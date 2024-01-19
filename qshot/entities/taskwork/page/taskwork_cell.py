@@ -344,21 +344,26 @@ def taskCellData(_, __, colConfig, rowData): # dataGetter
     }
 
 
-def activityCellData(_, __, colConfig, rowData): # dataGetter
-	html = (
-	    u'<b><font color=lightgreen>{label}</b></font>'
+def activityCellData(_, __, colConfig, rowData, hoursPage=False): # dataGetter
+	if rowData['step']:
+		html = u'<img src=":/step/%s"> ' % rowData['step']
+	else:
+		html = ''
+
+	html += u'<b><font color=lightgreen>{label}</b></font>'
+	if not hoursPage:
+		html += (
 	    u'<br>'
 	    u'<font color=#B4B4B4>{number}: </font>'
 	    u'<font color=lightblue>{category}</font>'
-	    .format(
-	        number = rowData['taskgroup.number'],
-	        category = rowData['taskgroup.category'],
-	        label = rowData['taskgroup.label']
-	    )
 	)
-	# '- <font color=#EEE8AA>{username}</b></font>'
-	# <><font color=grey>({nfi_number})</font>'
-
+	#if qshot.DEBUGMODE:
+	#	html += '<font color=grey> #9sa</font>'
+	html = html.format(
+        number = rowData['taskgroup.number'],
+        category = rowData['taskgroup.category'],
+        label = rowData['taskgroup.label']
+    )
 	return {
 	    'value': u'{number} - {actv}'.format(
 	        number = rowData['taskgroup.number'],
@@ -377,3 +382,37 @@ def dateCellData(_, __, colConfig, rowData): # dataGetter
 	cellData['display'] = html
 	cellData['group'] = cellData['display'].split('\n')[0]
 	return cellData
+
+
+"""
+def shitBoogie(_, __, colConfig, rowData): # dataGetter
+	from . import taskwork_cell
+	if qshot.DEBUGMODE:
+		from qshot.qsix import reload
+		reload(taskwork_cell)
+	return taskwork_cell.shitBooger(_, __, colConfig, rowData)
+
+def shitBooger(_, __, colConfig, rowData): # dataGetter
+	html = (
+	    u'<span style="color:rgb(200,200,200)"> {project[name]}</span>'
+	    '<br>'
+	    u'<b><font color=lightgreen>{label}</b></font>'
+	    '<br>'
+	    '<b><font color=yellow>{user[shortname]}</b></font> - {daystr} - {hours} hrs'
+	    .format(
+	        number = rowData['taskgroup.number'],
+	        category = rowData['taskgroup.category'],
+	        label = rowData['taskgroup.label'],
+	        daystr = rowData['date'].strftime('%a, %b %m'),
+	        **rowData
+	    )
+	)
+
+	return {
+	    'value': u'{number} - {actv}'.format(
+	        number = rowData['taskgroup.number'],
+	        actv = rowData['taskgroup.label']
+	    ),
+	    'display': html
+    }
+"""

@@ -11,24 +11,21 @@ from qshot import loggers
 try:
 	from ... import config
 	from ...config import constants as const
+	from ... import app_core
+	from ... import api
+	from ...config import columnkeys as ck
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
-	from qshot.apps.qclock import config # type: ignore
-	from qshot.apps.qclock.config import constants as const # type: ignore
+	from qshot.apps.qclock import config
+	from qshot.apps.qclock.config import constants as const
+	from qshot.apps.qclock import app_core
+	from qshot.apps.qclock import api
+	from qshot.apps.qclock.config import columnkeys as ck
 
 
 if qshot.TYPE_CHECKING:
     import qshot.api
     from ...datatypes import ActivityPanelTaskGroup, ActivityPanelProject, ActivityPanelTask
-
-try:
-	from ... import app_core
-	from ... import api
-	from ...config import columnkeys as ck
-
-except:
-	from qshot.apps.qclock import app_core
-	from qshot.apps.qclock import api
 
 
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
@@ -40,12 +37,14 @@ class ActivityApp(app_core.App):
 	_minor_version = 'a'
 	_log = loggers.getLogger(_LOGNAME + '.ActivityApp')
 
-	def __init__(self,
-                 attach_errorlogger = False,
-                 report_exceptions = 'dev' not in __file__.lower(),
-                 parent_app = None,
-                 running_gui = False,
-                 **swallow):
+	def __init__(
+	        self,
+	        attach_errorlogger = False,
+	        report_exceptions = 'dev' not in __file__.lower(),
+	        parent_app = None, # type: qshot.app_core.App | None
+	        running_gui = False,
+	        **swallow
+	    ):
 		super(ActivityApp, self).__init__(
             attach_errorlogger = attach_errorlogger,
             report_exceptions = report_exceptions,
@@ -55,6 +54,7 @@ class ActivityApp(app_core.App):
 		self._createActivitiesDialog = None
 
 	def set_context(self, context=None):
+		# type: (Context | None) -> Context
 		if context:
 			self.context = context
 		else:
@@ -66,20 +66,23 @@ class ActivityApp(app_core.App):
 			    .format(self.context, time.time()-tm)
 			)
 		self.push_context()
+		return self.context
 
-	def refresh_context(self,
-						refresh_projects = False,
-						refresh_activities = False,
-						refresh_tasks = False,
-						projects = None,  # type: list[ActivityPanelProject] | None
-						activities = None, # type: list[ActivityPanelTaskGroup] | None
-						tasks = None, # type: list[ActivityPanelTask] | None
-						active_project = None, # type: ActivityPanelProject | None
-						active_activity = None, # type: ActivityPanelTaskGroup | None
-						active_tasks = None, # type: list[ActivityPanelTaskGroup] | None
-						clear_tasks = False
-						):
+	def refresh_context(
+			self,
+			refresh_projects = False,
+			refresh_activities = False,
+			refresh_tasks = False,
+			projects = None,        # type: list[ActivityPanelProject] | None
+			activities = None,      # type: list[ActivityPanelTaskGroup] | None
+			tasks = None,           # type: list[ActivityPanelTask] | None
+			active_project = None,  # type: ActivityPanelProject | None
+			active_activity = None, # type: ActivityPanelTaskGroup | None
+			active_tasks = None,    # type: list[ActivityPanelTask] | None
+			clear_tasks = False
+		):
 		"""Update or refetch data for an existing context. """
+		# type: (...) -> Context
 		if activities:
 			qshot.RAISE_HELL('activities')
 		if projects and not isinstance(projects[0], ActivityPanelProject):
@@ -292,14 +295,19 @@ class ActivityApp(app_core.App):
 		}
 
 		if not self.context.active_project:
-			self.show_warning('Nothing selected',
-							  'Please select a project and an activity')
+			self.show_warning(
+			    'Nothing selected', 'Please select a project and an activity'
+			)
 		elif activity.get('_is_qshot') and not self.context.active_tasks:
-			self.show_warning('Nothing selected',
-							  'Please select a Qshot task')
+			self.show_warning(
+			    'Nothing selected',
+			    'Please select a Qshot task'
+			)
 		elif not activity:
-			self.show_warning('Nothing selected',
-							  'Please select an activity')
+			self.show_warning(
+			    'Nothing selected',
+			    'Please select an activity'
+			)
 		else:
 			# FixMe: Maybe doing this through parent app is clunky
 			if self._parent_app:
@@ -323,20 +331,21 @@ class ActivityApp(app_core.App):
 class Context(qshot.sdict):
 	_log = loggers.getLogger(_LOGNAME + '.Context')
 
-	def __init__(self,
-				 projects, # type: list[ActivityPanelProject]
-				 activities, # type: list[ActivityPanelTaskGroup]
-				 tasks,
-				 active_project=None,
-				 active_activity=None,
-				 active_tasks=None
-				 ):
+	def __init__(
+		     self,
+		     projects,             # type: list[ActivityPanelProject]
+		     activities,           # type: list[ActivityPanelTaskGroup]
+		     tasks,                # type: list[ActivityPanelTask]
+		     active_project=None,  # type: ActivityPanelProject | None
+		     active_activity=None, # type: ActivityPanelTaskGroup | None
+		     active_tasks=None     # type: list[ActivityPanelTask] | None
+		):
 		#self._context_created = dt.datetime.now()
 		self.projects        = projects or []
-		self.activities      = activities or [] # type: list[ActivityPanelTaskGroup]
+		self.activities      = activities or []
 		self.tasks           = tasks or []
 		self.active_project  = active_project
-		self.active_activity = active_activity # type: ActivityPanelTaskGroup | None
+		self.active_activity = active_activity
 		self.active_tasks    = active_tasks or []
 		assert isinstance(self.active_tasks, list)
 		self._log.info('[tg app] ' + str(self))

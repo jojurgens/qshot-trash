@@ -11,26 +11,23 @@ from qshot.qt.widgets import lineEdit
 from qshot import icons2 as qicons
 from qshot import loggers
 
-LOG = loggers.getLogger(__name__)
-
-if qshot.TYPE_CHECKING:
-	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
-
-SHOW_DEBUG_LABEL = False
-
 try:
 	from ...config import constants as const
 	from ...config import columnkeys as ck
-
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
 	from qshot.apps.qclock.config import columnkeys as ck # type: ignore
 
 if qshot.TYPE_CHECKING:
+	from typing import Union
+	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
 	from . import ActivityApp
 	from qshot import sdict
+	import qshot.icons2 as qicon
 
+LOG = loggers.getLogger(__name__)
+SHOW_DEBUG_LABEL = False
 class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
 	_defaultValues = {}
@@ -190,13 +187,9 @@ class ItemList(QtGui.QWidget):
 		return data[self._columnName]
 
 	def _getIcon(self, data, column='icon'):
+		# type: (dict, str) -> QtGui.QIcon | None
 		icon = data[column]
-		if isinstance(icon, QtGui.QIcon):
-			return icon
-		elif isinstance(icon, qicons.Icon):
-			return icon.QIcon
-		elif icon:
-			icon = qicons.Icon(icon).QIcon
+		return qicons.resolveQIcon(icon)
 
 	def _filtersChanged(self, what, state):
 		self.guiState[what] = state

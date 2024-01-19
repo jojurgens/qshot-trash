@@ -1,18 +1,14 @@
 # pyright: reportGeneralTypeIssues=false
-# elisabeth [147544, 147543]
-from qshot.qsix import long
-
-
 __all__ = ['find_or_create', 'copy_previous_week']
 
 import pprint
 from datetime import datetime, date, timedelta
 
 import qshot
+from qshot.qsix import long
 from qshot import loggers
 import qshot.constants as c
 from qshot.sql.model import TaskWork
-from . find import find
 from . import _base
 from . import task as api_task
 from .find import _gui_find_one
@@ -38,24 +34,24 @@ def find_or_create(
 		**swallow
 	):
 	"""
-    Creates or finds an existing TaskWork entry for a given task, user, and date.
+    Create or find an existing TaskWork entry for a given task, user, and date.
 
     Args:
-        user: Resolvable user (email, shortname, id or data)
-        task: Resolvable task (dict or Task/TaskEntity).
-        entity: Resolveable Asset, Sequence or Task object. If none, this will
-		        be extracted from given task object
-        step: Step for task.
-        date: Date of taskwork entry.
-        return_type: Type of return, either 'gui' or 'declarative'.
-        debug: Debug parameters dict.
-        add_to_session (bool): Whether to add new TaskWork to session.
-        commit (bool): Whether to commit the session.
+        `user`: Resolvable user (email, shortname, id or data)
+        `task`: Resolvable task (dict or Task/TaskEntity).
+        `entity`: Resolveable Asset, Sequence or Task object. If none, this will
+		          be extracted from given task object
+        `step`: Step for task.
+        `date`: Date of taskwork entry.
+        `debug`: Debug parameters dict.
+        `commit` (bool): Whether to commit the session.
+        `return_type`: Type of return, either 'gui' or 'declarative'.
+        `add_to_session` (bool): Whether to add new TaskWork to session.
 
     Returns:
         Returns TaskWork entry for given task, user, and date.
 	"""
-	_megalog(1, locals().copy())
+	_log_find_or_create(1, locals().copy())
 	# ..................................................................................
 
 	debug_args = debug or {}
@@ -81,11 +77,6 @@ def find_or_create(
 	user      = _base.resolve('User', user)  # type: User
 	"""
 	From qapi version:
-	try:
-		taskgroup = _base.resolve('TaskGroup', taskgroup) # type: TaskGroup
-	except:
-		qshot.report_exception()
-		taskgroup = None
 
 	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
 	if taskgroup:
@@ -96,27 +87,9 @@ def find_or_create(
 				raise qshot.exc.HandledError('Task/TaskGroup mismatch')
 			except:
 				qshot.report_exception()
-	"""	
+	"""
 	taskgroup = _base.resolve('TaskGroup', taskgroup) # type: TaskGroup
-
-	if 1:
-		if 1:
-			try:
-				# so much debug oh no
-				_taskgroup_project = taskgroup.project if taskgroup else None
-				LOG.info(
-					'[tw save] Creating TaskWork, woopti woop, using...'
-					'\n                 task: {task}'
-					'\n           task.users: {task[users]}'
-					'\n                 user: {user}'
-					'\n              project: {task[project]}'
-					'\n            taskgroup: {taskgroup}'
-					'\n    taskgroup_project: {_taskgroup_project}'
-					'\n          task_is_new: {task_is_new}'
-					.format(**locals())
-				)
-			except:
-				qshot.report_exception(logger=LOG)
+	_log_find_or_create(2, locals())
 
 	if task.taskgroup and (task.project != task.taskgroup.project):
 		# Send report on project mismatch
@@ -223,7 +196,7 @@ def find_or_create(
 	work2     = entyhash(work )
 	user      = entyhash(user     )
 
-	_megalog(2, locals().copy()) # type: ignore
+	#_log_find_or_create(2, locals().copy()) # type: ignore
 
 	if return_type=='declarative' or commit is False:
 		return work
@@ -233,35 +206,50 @@ def find_or_create(
 		else:
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
-def _megalog(wat, loc):
-	if wat==1:
-		LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
+#@qshot.catch_errors
+def _log_find_or_create(wat, loc):
+	#LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
+	if wat == 1:
 		task, entity, user = loc['task'], loc['entity'], loc['user']
+		logdata = loc.copy()
+		logdata.update({
+			'date': loc['date'],
+			'task': (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
+			'entity': qshot._entity_hash(entity) if entity else 'NA',
+			'user': (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
+		})
 		msg = (
 			u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
-			u" entity = '{entity},' user = '{user}'".format(
-			   date = loc['date'],
-			   task = (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
-			   entity = qshot._entity_hash(entity) if entity else 'NA',
-			   user = (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
-			)
+			u" entity = '{entity},' user = '{user}'".format(**logdata)
 		)
 		LOG.info(msg.replace('\n', ' ').replace('  ', ' '))
-##		except:
-##			qshot.report_exception()
-##	else:
-##		if 1:
-##			message = (
-##				u"Saved taskwork: '{work[code]}'/{work[id]}"
-##				u" on '{work[projectname]}' for {user[shortname]}/{date}"
-##				.format(**loc)
-##			)
-##			qshot.report_message(message, extra_data=loc, level='debug')
-##			LOG.notice(u'%s:\n%s' % (
-##				message, pprint.pformat(locals()).replace(" u'", " '").replace(" u'", " '")
-##			))
-##		#except:
-##		#	qshot.report_exception()
+
+		msg2 = u'\n'.join((
+		u"def find_or_create(",
+		u"    user = {user}",
+		u"    task = {task},",
+		u"    taskgroup = {taskgroup},",
+		u"    date = '{date},",
+		u"    entity = {entity},",
+		u"    step = '{step}',",
+		u"    return_type = '{return_type}',",
+		u"    add_to_session = True,",
+		u"    commit = True",
+		u")"
+		)).format(**logdata)
+		print(msg2)
+	else:
+		LOG.info(
+			'[tw save] Creating TaskWork, woopti woop, using...'
+			'\n                 task: {task}'
+			'\n           task.users: {task[users]}'
+			'\n                 user: {user}'
+			'\n              project: {task[project]}'
+			'\n            taskgroup: {taskgroup}'
+			'\n    taskgroup_project: {tg_prj}'
+			'\n          task_is_new: {task_is_new}'
+			.format(tg_prj=loc['taskgroup'].project if loc['taskgroup'] else None, **loc)
+		)
 
 def _resolve_rask(task, entity):
 	if task or (entity and entity['entity_type']=='Task') \

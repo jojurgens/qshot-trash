@@ -548,7 +548,7 @@ class QClock(app_core.App):
 			self.window.showWarning('Activity has ended')
 			return
 
-		if not taskgroup.tgrp_project_id:
+		if not taskgroup.tgrp_project_tb:
 			self.show_warning(
 				'Project has not been added to Tidsbanken yet. Please tell your boss.'
 			)
@@ -710,7 +710,7 @@ class QClock(app_core.App):
 			'week': self.context.week,
 			'year': self.context.date.year
 		}
-		
+
 		if qshot.REST:
 			result = qshot._api_request('qclock/copy_previous_week', params)
 		else:

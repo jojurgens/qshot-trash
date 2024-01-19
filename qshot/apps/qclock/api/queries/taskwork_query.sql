@@ -47,9 +47,9 @@ SELECT
 	Project.department AS "project.department",
 	Project.status AS "project.status",
 
-	User.id            AS "user.id",
-	User.tb            AS "user.tb",
-	User.shortname     AS "user.shortname",
+	`User`.id          AS "user.id",
+	`User`.tb          AS "user.tb",
+	`User`.shortname   AS "user.shortname",
 
 	Task.id            AS "task.id",
 	Task._thumbnail    AS "_thumbnail",
@@ -75,9 +75,9 @@ SELECT
 	Asset.id           AS "asset.id",
 	Asset.code         AS "asset.code",
 	Asset.type         AS "asset.type",
-	Sequence.id        AS "sequence.id",
-	Sequence.code      AS "sequence.code",
-	Sequence.title     AS "sequence.title",
+	`Sequence`.id      AS "sequence.id",
+	`Sequence`.code    AS "sequence.code",
+	`Sequence`.title   AS "sequence.title",
 
 	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1)   AS "taskgroup.category_number",
 	SUBSTRING_INDEX(Task_TgDefault.category, ' ', 1)     AS "task.category_number",
@@ -88,9 +88,9 @@ SELECT
 
 FROM TaskWork
 	LEFT OUTER JOIN Project                            ON TaskWork.project_id   = Project.id
-	LEFT OUTER JOIN User                               ON TaskWork.user_id      = User.id
+	LEFT OUTER JOIN `User`                             ON TaskWork.user_id      = `User`.id
 	LEFT OUTER JOIN Task                               ON TaskWork.task_id      = Task.id
-	LEFT OUTER JOIN Sequence                           ON Task.sequence_id      = Sequence.id
+	LEFT OUTER JOIN `Sequence`                         ON Task.sequence_id      =  `Sequence`.id
 	LEFT OUTER JOIN Asset                              ON Task.asset_id         = Asset.id
 	LEFT OUTER JOIN TaskGroup                          ON Taskwork.taskgroup_id = TaskGroup.id
 	LEFT OUTER JOIN TaskGroupDefault                   ON TaskGroup.taskgroupdefault_id   = TaskGroupDefault.id
@@ -101,6 +101,6 @@ WHERE
 	TaskWork.retired = FALSE
 	AND TaskWork.date >= :start_date
 	AND TaskWork.date <= :end_date
-	AND User.id = :user_id
+	AND `User`.id = :user_id
 GROUP BY taskwork.id
 ORDER BY TaskWork.code DESC
