@@ -223,9 +223,12 @@ class ActivityPanelTaskGroup(sdict):
 		self.tgrp_number      = data['number']
 		self.tgrp_id          = data['id']
 		self.tgrp_project_id  = data['project_id']
+
 		if not qshot.REST:
 			# FUCK, I forgot
 			pass
+		# what the heck was I thinking when i wrote the above? Must have been som other code there...
+
 		self.tgrp_project_tb  = data.get('project_tb', None)
 		self.tgrp_project_code= data['project_code']
 		self.tgrp_qshot_type  = data['qshot_type'] # type: str
