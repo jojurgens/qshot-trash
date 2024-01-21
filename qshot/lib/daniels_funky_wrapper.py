@@ -131,7 +131,7 @@ class DanielsFunkyWrapper(object):
 
 
 def _dprint(msg, echo, level=logging.DEBUG):
-	if echo and '-log_stdout' not in sys.argv:
+	if echo and '-log_to_stdout' not in sys.argv:
 		print(msg)
 	LOG._log(level, msg, None)
 

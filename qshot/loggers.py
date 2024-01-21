@@ -18,7 +18,7 @@ DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
 NAG2 = 4
-PRINT = logging.WARN
+PRINT = 100
 
 logging.addLevelName(NAG, "NAG")
 logging.addLevelName(NAG2, "NAG2")
@@ -128,7 +128,7 @@ class QshotLogger(logging.getLoggerClass()):
 	# A few extra log methods, and replacement of the default debug(), info() etc methods.
 	# These all repeat the same code in order to avoid the calls to  `self.isEnabledFor()`
 	# and  self.getEffectiveLevel() that the default logging methods make. This is to avoid
-	# extra method calls, as this can can make a certain amount of diference speed-wise when
+	# extra method calls, as this can can make a certain amount of difference speed-wise when
 	# emitting thousands of log statements.
 	# info(), warn(), critical() and error() are called a lot less often (presumably), so we
 	# won't bother overriding them here
@@ -275,10 +275,11 @@ class StdoutLogger(QshotLogger):
 		super(StdoutLogger, self).__init__(*args, **kwargs)
 
 	def _log(self, level, msg, args, exc_info=None, extra=None, frame=None, **kwargs):
-		msg = '# ' + '# %s'.join(msg.split('\n'))
-		# Todo: Replace the call to self.handle(), self.filter() and self.callHandlers()
-		# with the code from the original method, to save ourself an expensive method call.
-		# FixMe: Replace filter as well
+		if '\n' in msg:
+			# For print statements that span multiple lines, insert a linebreak at
+			# the beginning so that the first line appears aligned iwth the remainder.
+			msg = '...\n' + msg
+
 		if frame is not None:
 			tb = traceback.extract_stack()
 			fn, lno, func, x = tb[frame]
@@ -288,11 +289,27 @@ class StdoutLogger(QshotLogger):
 			else:
 				fn, lno, func = self.findCaller()
 
+		if fn.endswith('pprint.py'):
+			return
+
 		record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
 		self.handle(record)
 
-STDOUT_LOGGER = getLogger('qshot.stdout', PRINT, StdoutLogger) # type: StdoutLogger # type: ignore
+	# A few extra methods for use when redirecting print statements to the logger
+	def close(self):
+		pass
 
+	def flush(self):
+		pass
+
+	def write(self, *args):
+		if args[0]=='\n':
+			return
+		self._log(PRINT, u' '.join(args), [])
+
+STDOUT_LOGGER = getLogger('qshot.stdout', PRINT, StdoutLogger) # type: StdoutLogger # type: ignore
+##STDOUT_LOGGER.propagate = False
+##STDOUT_LOGGER.setLevel(100)
 
 # Various loggers that are disabled by default, to avoid insane amounts of
 # logging on things we usually don't need to see

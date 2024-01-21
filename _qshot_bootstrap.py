@@ -78,7 +78,8 @@ FAKE_LINUX = LINUX or '-linux' in sys.argv
 
 def get_username():
 	# Security through stupidity
-
+	if '-login' in sys.argv:
+		return sys.argv[sys.argv.index('-login')+1]
 	if MAC:
 		auth_file = os.getenv("HOME") + "/qnameset.txt"
 		if os.path.exists(auth_file):
@@ -209,7 +210,7 @@ def global_argparse(groups='all', name='', experimental=False):
 
 	    Logging:
 	      -log_broadcast
-	      -log_print
+	      -log_prints
 	      -logwindow
 	      -loglevel {NAG,DEBUG,INFO,WARN}
 	      -coverage             Run with Coverage. Output is saved to main Qshot
@@ -290,22 +291,25 @@ def global_argparse(groups='all', name='', experimental=False):
 			'-log_broadcast', action='store_true', help='Emit log statements over TCP/IP'
 		)
 		gr.add_argument(
-			'-log_print', action='store_true',
+			'-log_prints', action='store_true',
 			help = 'Print log statements'
 		)
 		gr.add_argument(
-			'-log_stdout', action='store_true',
+			'-log_to_stdout', action='store_true',
 			help = 'Redirect prints to logging'
 		)
 		gr.add_argument('-logwindow', action='store_true')
 		gr.add_argument('-loglevel',
 			            default = 'WARN',
 			            choices=['NAG2', 'NAG', 'DEBUG', 'INFO', 'WARN'])
+		gr.add_argument('-logfile',
+			            default='',
+						help='Path to logfile. Automatically generated when this isnt specified')
 
 		if _IS_MAYA:
 			# Maya's `-log` flag may interfere with our log flags, so add an empty
 			# placeholder to be on the safe side.
-			# maya.exe: error: ambiguous option: -log could match -log_print, -logwindow, etc...
+			# maya.exe: error: ambiguous option: -log could match -log_prints, -logwindow, etc...
 			gr.add_argument('-log', action='store_true', help='Maya placeholder')
 
 
@@ -331,6 +335,9 @@ def global_argparse(groups='all', name='', experimental=False):
 			'-linux', action='store_true',
 			help=("Pretend that Qshot is running on Linux, even when it's not")
 		)
+
+		gr.add_argument('-login', type=str, help=_argparse.SUPPRESS) # boom!
+
 
 		##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
@@ -381,7 +388,7 @@ def simple_argparse(echo=False):
 def simple_argstring():
 	argstring = ''
 	args = simple_argparse()
-	for flag in 'database testdb logging log_broadcast log_print loglevel'.split(' '):
+	for flag in 'database testdb logging log_broadcast log_prints loglevel'.split(' '):
 		if flag in args:
 			argstring += ' -%s %s' % (flag, args[flag])
 	return argstring
@@ -638,23 +645,29 @@ def background_import(no_thread=False):
 		_BACKGROUND_IMPORTS = True
 		return thread
 
-def setup_logging(loglevel = 0,
-				  log_broadcast = False,
-				  log_print = False,
-				  logwindow = False,
-				  log_stdout = None,
-				  format_template = '',
-				  **swallow
-				  ):
-
-	from qshot import loggers
+_LOG_BETA = True
+def setup_logging(
+	    loglevel = 0,
+	    log_broadcast = False,
+	    log_prints = False,
+	    log_to_stdout = None,
+	    logwindow = False,
+	    format_template = '',
+	    **swallow
+	):
 
 	sysargv = simple_argparse()
-	loglevel      = sysargv.get('loglevel') or loglevel
-	log_broadcast = sysargv.get('log_broadcast') or log_broadcast
-	log_print     = sysargv.get('log_print') or log_print
-	log_stdout    = sysargv.get('log_stdout') or log_stdout
-	logwindow     = sysargv.get('logwindow') or logwindow
+	loglevel      = sysargv.get('loglevel', loglevel)
+	log_broadcast = sysargv.get('log_broadcast', log_broadcast)
+	log_prints    = sysargv.get('log_prints', log_prints)
+	log_to_stdout = sysargv.get('log_to_stdout', log_to_stdout)
+	logwindow     = sysargv.get('logwindow', logwindow)
+
+	if _LOG_BETA:
+		from qshot.core.setup_logging import setup_logging
+		setup_logging(**locals())
+		return
+	from qshot import loggers
 
 
 	if loglevel:
@@ -665,13 +678,13 @@ def setup_logging(loglevel = 0,
 	if log_broadcast:
 		loggers.addSocketHandler()
 
-	if log_print:
+	if log_to_stdout:
 		loggers.addStdoutHandler(
 			logger = 'qshot',
 			format_template = format_template or loggers._FORMATTING_TEMPLATE,
 		)
 
-	if log_stdout:
+	if log_prints:
 		# Redirect printing to logger - this is mainly to help us locate
 		# annoying print statements that we can't find the source of
 		if hasattr(sys, '_original_sys_stdout'):
@@ -685,16 +698,19 @@ def setup_logging(loglevel = 0,
 		if os.name=="nt" and os.path.exists(pyw):
 			os.startfile(pyw)
 
+
 _LOGFILE = ''
-def setup_logging_output(name = '',
-						 echo = True,
-						 log_format_template = '',
-						 attach_error_reporter = ERRORLOGGER,
-						 logdir = '',
-						 stdout = False,
-						 stderr = False,
-						 env = False
-						 ):
+def setup_logging_output(
+	    name = '',
+	    echo = True,
+	    log_format_template = '',
+	    attach_error_reporter = ERRORLOGGER,
+	    logdir = '',
+		logfile = '',
+	    stdout = False,
+	    stderr = False,
+	    env = False
+	):
 	"""
     Configure log output for a script or app - usually Qshot or QClock.
 
@@ -707,6 +723,22 @@ def setup_logging_output(name = '',
 
 	If `attach_error_reporter` is True (default), `sys.excepthook` is connected to RollBar
     """
+	if not MAC and attach_error_reporter:
+		# Connect to RollBar so all exceptions are automatically logged there.
+		# ToDo: We have our own qclock reporter, but it gets mixed up with QShot reporter a lot, needs fixing
+		# FixMe: Is this disabled on Mac? If so, why?
+		from qshot.lib.qdebug import Reporter
+		rollbar = Reporter(name)
+		rollbar.attach_rollbar()
+
+	sysargv = simple_argparse()
+	logfile = sysargv.get('logfile') or logfile
+
+	if _LOG_BETA:
+		from qshot.core.setup_logging import setup_logging_output
+		setup_logging_output(**locals())
+		return
+
 	global _LOGFILE
 	import datetime
 	import _qshot_bootstrap
@@ -771,14 +803,6 @@ def setup_logging_output(name = '',
 		except:
 			with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
 				f.write('Python 2 can go fuck itself')
-
-	if not _qshot_bootstrap.MAC and attach_error_reporter:
-		# Connect to RollBar so all exceptions are automatically logged there.
-		# ToDo: We have our own qclock reporter, but it gets mixed up with QShot reporter a lot, needs fixing
-		# FixMe: Is this disabled on Mac? If so, why?
-		from qshot.lib.qdebug import Reporter
-		rollbar = Reporter(name)
-		rollbar.attach_rollbar()
 
 
 def setup_test_environment(username='', sqlite=True):

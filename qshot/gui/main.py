@@ -1165,7 +1165,7 @@ if __name__=='__main__':
 
 	# Override which database to connect to by providing a different MySQL url
 	# -database mysql://qshot_user:password@10.1.0.42:3306/qshot5_dev
-	# -database mysql://root:a@localhost:3306/qshot4 -log_print -loglevel DEBUG
+	# -database mysql://root:a@localhost:3306/qshot4 -log_prints -loglevel DEBUG
 
 	# Use the test database (currently qshot4_dev)
 	# -testdb
@@ -1173,7 +1173,7 @@ if __name__=='__main__':
 	# run with logging enabled, broadcast log and show LogWindow
 	# -log_broadcast -loglevel DEBUG -logwindow -print_imports
 
-	# -log_print -loglevel DEBUG
+	# -log_prints -loglevel DEBUG
 
 
 	launch()
