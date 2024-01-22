@@ -7,7 +7,10 @@ import qshot
 import qshot.constants as c
 
 _PRINT_ERRORS      = True
-_DIE_ON_ALL        = qshot.USERNAME=='jo.jurgens' and 'master' not in __file__
+_DIE_ON_ALL        = (
+	os.getenv('USERNAME', os.getenv('USER'))=='jo.jurgens'
+	and 'master' not in __file__
+)
 _DIE_ON_RAISE_HELL = _DIE_ON_ALL and not os.getenv('RUNNING_UNITTEST')
 
 class Environment(object):
@@ -185,13 +188,15 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 		except Exception as err:
 			print('Print error: ' + err.message)
 
-def _entity_hash(entities,  # type: list | dict # EntityList etc
-				 update_entity = True,
-				 include_projectname = True,
-                 include_name = True,
-				 minimal = False,
-				 extra_columns = None # type: list[str] | None
-				 ):
+def _entity_hash(
+	     entities, # type: list | dict # EntityList etc
+	     update_entity = True,
+	     include_projectname = True,
+         include_name = True,
+	     minimal = False,
+	     extra_columns = None # type: list[str] | None
+	):
+	# type: (...) -> dict
 	if not entities:
 		return entities
 

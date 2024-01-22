@@ -1,7 +1,7 @@
 
+from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 

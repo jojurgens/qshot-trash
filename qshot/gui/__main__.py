@@ -51,10 +51,6 @@ if MAC or FAKE_MAC:
 	qshot.REST = True
 	qshot.REST_NO_SQLA = True
 
-##from qshot import loggers
-##qslog = loggers.getLogger('qshot')
-##qslog.setLevel(loggers.DEBUG)
-
 if __name__=='__main__':
 	if LOG_TO_FILE:
 		from _qshot_bootstrap import setup_logging_output

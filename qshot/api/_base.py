@@ -30,7 +30,7 @@ DEFAULT_PROJECT_COLUMNS = (
 DEFAULT_USER_COLUMNS = (
     "id",  "tb",
     "code", "name", "shortname", "login", "email",
-    "active", "assign_tasks", "location"
+    "active", "assign_tasks", "location", "payment_type"
 )
 
 

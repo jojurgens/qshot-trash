@@ -70,14 +70,16 @@ class TaskGroupDefaultList(CategoryList):
 		super(TaskGroupDefaultList, self).__init__(parent, what, columnName, guiState)
 		self._rootItems = {}
 
-	def _applyFilters(self, rows):
-		# type: (list[TaskGroupDefault]) -> list[TaskGroupDefault]
+	def _applyFilters(self, rows, callback=None):
+		# type: (list[TaskGroupDefault], callable) -> list[TaskGroupDefault]
 		rows2 = []
 		for row in rows:
 			if not self.guiState['hidden'] and row.hidden:
 				continue
 			else:
 				rows2.append(row)
+		if callback:
+			callback(rows2)
 		return rows2
 
 	def addItem(self, entry):

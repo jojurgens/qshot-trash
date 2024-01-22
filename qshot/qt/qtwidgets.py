@@ -36,6 +36,7 @@ class _Base(object):
 
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
+		self = self # type: QtGui.QWidget # type hinting helper
 
 		self.set(self.setObjectName, objectName)
 		self.set(self.setMinimumWidth, minimumWidth)

@@ -25,9 +25,8 @@ class TaskWorkEntry(sdict): # tw
 	    tw_taskgroup_label, tw_user, tw_week
 
 	"""
-	def __init__(self,
-				 data # type: sqlalchemy.engine.row.LegacyRow
-				 ):
+	def __init__(self, data):
+		# type: (sqlalchemy.engine.row.Row) -> None
 		self._db_row = data.copy()
 
 		# Using butt ugly column names here, to make it easier to locate usages
@@ -132,11 +131,9 @@ class QClockRow(sdict): # qr
 		self.qr_number              = data['tw_number'] # type: dict
 		self.qr_days = {} # type: dict[str, TaskWorkEntry]
 
-
-
 		self.qr_task_status                 = data['tw_task']['status']
 		if not qshot.REST:
-			# FixMe: SQL query needs to be updsated in stable branch
+			# FixMe: SQL query needs to be updated in stable branch
 			self.qr_task_usernames              = data['tw_task']['usernames']
 			self.qr_task_project                = data['tw_task']['project']
 			self.qr_task_project_id             = data['tw_task']['project_id']
@@ -163,22 +160,8 @@ class QClockRow(sdict): # qr
 		self.qr_taskgroup_label2             = data['tw_taskgroup']['label']
 		self.qr_taskgroup_number             = data['tw_taskgroup']['number']
 
-
-		#for k in data.tw_task.keys():
-		#	print("self.qr_task%s = data['tg_task']['%s']" % (k, k))
-        #
 	def __repr__(self):
 		return _encode_str(u"<QClockRow '%s'>" % self.qr_name)
-
-	#def copy(self):
-	#	return QClockRow(**self._sourcedata)
-
-##class EntityData(sdict):
-##	def __init__(self, data):
-##		#self.__dict__ = data
-##		self.ent_id = data['id'] # type: int
-##		self.ent_code = data['code'] # type: str
-##		self.ent_entity_type = data['entity_type'] # type: str
 
 class TaskGroupDefault(sdict):
 	def __init__(self, data):
@@ -190,13 +173,19 @@ class ActivityPanelProject(sdict):
 	eventually be removed`"""
 	def __init__(self, data):
 		self.pisseskunk = data
+
 		self.pp_id           = data['id']     # type: int
 		self.pp_code         = data['code']   # type: str
 		self.pp_name         = data['name']   # type: str
 		self.pp_status       = data['status'] # type: str
 		self.pp_icon         = data['icon']   # type: qicons.Icon
-		self.pp_is_qshot     = data['qshot']  # type: bool
+		self.pp_is_qshot     = data[ck.project_is_qshot]  # type: bool
 		self.pp_project_type = data['project_type'] # type: str
+
+		# This does nothing - it's only to help us locate usages of certain columns here
+		self.__dict__.update({
+		    ck.project_is_qshot: self.pp_is_qshot
+		})
 
 	def __getattr__(self, key):
 		if key=='pisseskunk':
@@ -286,8 +275,6 @@ class TaskGroupDefault(sdict):
 	pass
 
 
-
-
 class ActivityPanelTask(sdict):
 	"""Dict-like class that holds data for task entitity fetched from
 	database. All keys are prefixed with `tt_` for debug purposes. This will
@@ -316,33 +303,3 @@ class SqlQueryString(unicode):
 class DayPlaceHolder(sdict):
 	def __init__(self, **data):
 		super(DayPlaceHolder, self).__init__(**data)
-
-##class QsDayEntry(sdict):
-##	def __init__(self, data):
-##		if _QCLOCK_VERSION==3:
-##			asdasdasdasd
-##		else:
-##			data2 = {k: data[k] for k in ('activity', 'date',
-##										 'code', 'hours', 'comment', )}
-##			data2['daystr'] = data2['date'].strftime('%a').lower()
-##			data2['activity_label'] = data2['activity']
-##			self.dd_activity_label = data2['activity_label'] # type: str
-##			self.dd_code = data['code'] # type:
-##		super(QsDayEntry, self).__init__(data2)
-##
-##	def __repr__(self):
-##		safestr = self.dd_activity_label.encode(errors='xmlcharrefreplace')
-##		return (u"<QsDayEntry '{activity_label_safe} {username} {daystr} {hours}'>"
-##				.format(activity_label_safe=safestr, **self))
-##
-##class QsTaskWorkEntry(sdict):
-##	def __init__(self, data):
-##		super(QsTaskWorkEntry, self).__init__(data)
-##		self.twrow_code = data['code'] # type: str
-##		self.twrow_id = data['id'] # type: str
-##
-##	def __repr__(self):
-##		safestr = self.twrow_code.encode(errors='xmlcharrefreplace')
-##		return (u"<QsTaskWorkEntry '{code} ({id})'>"
-##				.format(code = self.twrow_code.encode(errors='xmlcharrefreplace'),
-##						id = self.twrow_id))

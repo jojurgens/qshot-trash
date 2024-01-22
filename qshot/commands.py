@@ -14,6 +14,7 @@ from qshot.qsix import basestring, reload
 
 import subprocess
 import qshot
+import _qshot_bootstrap
 from qshot import constants as c
 from qshot import Path
 
@@ -126,7 +127,7 @@ def export_edl(entities):
 def snapshot_history(path=''):
 	import qload.gui.publishevents_panel as pubpanel
 	reload(pubpanel)
-	if qshot.core._IS_MAYA:
+	if _qshot_bootstrap._IS_MAYA:
 		import pymel.all as p
 		path = p.sceneName().parent
 		return pubpanel.standalone_maya(path)

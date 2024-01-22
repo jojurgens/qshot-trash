@@ -86,7 +86,10 @@ sourceGroup{i:>06d}_source : RVFileSource (1) {{
     }}"""
 
 if OVERLAY:
-	CUT_TEMPLATE += u""""""
+	CUT_TEMPLATE += u"""
+    {metadata}
+    {hud_bottom_left}
+    {hud_bottom_right}"""
 
 # float fps = {fps}
 CUT_TEMPLATE += u"""
