@@ -303,8 +303,7 @@ def get_steps(entity_type, projectname='', playable=False):
 	if entity_type in (c.DEADLINE_ENTITY_TYPE,
 					   c.DEADLINE_PAGETYPE):
 		entity_type = 'Shot'
-	if entity_type in ('stupid_tasknote_hack',
-					   c.QCLOCK_ENTITY_TYPE):
+	if entity_type in ('stupid_tasknote_hack', c.QCLOCK_ENTITY_TYPE, 'TaskWork'):
 		steps = list(STEPS3._all.values())
 	else:
 		if projectname in ('Asset','Sequence','Shot'):

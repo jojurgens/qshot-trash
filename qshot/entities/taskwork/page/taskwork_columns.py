@@ -18,10 +18,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 			hoursPage = gridConfig.get('hoursPage')
 		else:
 			hoursPage = False
+
 		self._columns_config = [
             ('thumbnail',      '',  'filmstrip', False,  {'width':32}),
             ('id',              '', 'id',        False,  {'hidden': True}),
-		    stepstatus_columns.StatusColumn(),
+		    stepstatus_columns.StatusColumn(hidden=hoursPage),
 
 
             task_columns.TaskProjectColumn(
@@ -112,13 +113,18 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 				'wordwrap': True,
 				'listValues': taskwork_cell.getFuckadoodle,
 				'cellContextMenu': taskwork_cell.ActivityMenu,
-				'dataSetter': taskwork_cell.activityCellData,
+				'dataSetter': (
+					lambda *x: taskwork_cell.activityCellData(hoursPage=hoursPage, *x)
+				),
 				'html': True,
 				'cellContextMenuArgs': {
 					'addNew': False,
 					'addNewLabel': 'Add new type...',
 					'values':  []
 			}}),
+            #('code2',               'ShitBoogie',                 'str',      False,  {'hidden': not hoursPage,
+			#																		   'html': True,
+			#																		   'dataSetter': taskwork_cell.shitBoogie,}),
 
             ('entity_name',         'Seq/Asset',            'str',      False,  {'wordwrap': True,
                                                                                  'dataSetter': taskwork_cell.taskCellData,
@@ -132,7 +138,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
             ('username',            '',                     'str',      False,  {'textColor': Color2('#FED8B1')}),
             ('hours',               '',                     'float',    True,   {'singleClick': True,
                                                                                  'textColor': Color2('#FFFFE0')}),
-            task_columns.TaskStepColumn(),
+            task_columns.TaskStepColumn(hidden=hoursPage),
             ('debug',               'Debug',                'str',      True,   {'hidden': True, 'wordwrap': True}),
             #('status',              'Debug Status',         'str',      True,   {'hidden': True, 'wordwrap': True}),
             ('sync_status',         'Sync\nStatus',         'str',      True,   {'hidden': True}),
@@ -171,7 +177,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 
             ('asset.code',          'Asset\nName',          'str',      False,  {'columnGroup': 'Asset', 'hidden': True}),
             ('asset.id',            'Asset\nid',            'int',      False,  {'columnGroup': 'Asset', 'hidden': True}),
-            ('asset.type',          'Asset\nType',          'str',      False,  {'columnGroup': 'Asset', 'hidden': False, 'alwaysVisible': True}),
+            ('asset.type',          'Asset\nType',          'str',      False,  {'columnGroup': 'Asset', 'hidden': hoursPage, 'alwaysVisible': True}),
 
             ('sequence.code',       'Sequence\nName',       'str',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
             ('sequence.id',         'Sequence\nid',         'int',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
@@ -191,7 +197,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
             ('task.category_number',     'Task Activity\nNumber',   'int',  False, self._taskGroup(private=True)),
             ('task.taskgroupdefault_id', 'Task Activity\nTgDef id', 'int',  False, self._taskGroup(private=True)),
 
-            ('comment',             '',                           'str',      True,    {}),
+            ('comment',             '',                           'str',      True,    {'wordwrap': True}),
         ]
 		self.args = {
             'gridConfig': gridConfig or {},

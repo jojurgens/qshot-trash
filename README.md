@@ -2,6 +2,12 @@ qshot
 =====
 
 ## 3.13.15
+* Arnfinn's Monthly Dump - Jupyter export QClock month data
+* QClock: Clean ActivityPanel a bit, hide project checkBoxes
+* Mega refactor logging setup
+* Updating initial sys.path setting; deprecating usage of `imp`
+* Rv session file formatting
+
 * QClock: Improve "ferie_fravaer" project - sorting, explanatory help text, 
   link button in toolbar to go straight to it
 * Show 'Hours' page to all users - taskworks only for that one user

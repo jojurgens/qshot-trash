@@ -8,7 +8,7 @@ __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
 	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback', 'coverage_end',
 	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing',
-	'Coverage', 'black_print'
+	'Coverage', 'black_print', 'locals_to_dict'
 ]
 
 
@@ -476,6 +476,19 @@ def black_print(data, print_=True, single_quotes=True):
 		print(text)
 	else:
 		return text
+
+def locals_to_dict(values, exclude=None):
+	if isinstance(exclude, str):
+		exclude = [exclude]
+	elif exclude is None:
+		exclude = []
+	exclude.extend(['self', '__class__'])
+	return {
+		k: v for
+		k, v in values.copy().items()
+		if k not in exclude
+	}
+
 
 #"""
 #list_callable() can be quite useful for populating ``__all``, so that we

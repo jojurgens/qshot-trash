@@ -3,8 +3,7 @@ This is the ugoly old legacy app. Don't use it!.
 The one you're looking for is in qshot.core.app
 """
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, long
+from qshot.qsix import basestring, long, reload
 import six
 
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands',
@@ -14,7 +13,6 @@ __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands',
 import os, sys
 import inspect
 import warnings
-import imp
 
 import _qshot_bootstrap
 import qshot
@@ -727,7 +725,7 @@ def connect_app(thing, app=None, name='', require_app=True):
 
 def restart_app(current):
 	import qshot.entities.note.note_application as note_application
-	imp.reload(note_application)
+	reload(note_application)
 	appi = note_application.NoteGuiApp()
 	for k in appi.registry.preserve_attributes:
 		setattr(appi, k, getattr(current, k))

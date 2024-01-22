@@ -532,5 +532,3 @@ def _stupidIcon():
 
 if __name__=='__main__':
 	_stupidIcon()
-	app_vlc.getQPixmap(invert=True)
-

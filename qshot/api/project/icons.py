@@ -12,9 +12,9 @@ else:
 
 
 def guess_project_icon(
-    project,
-    fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource=True,
-):
+        project,
+        fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource=True,
+	):
 	import qshot.icons2 as qicons
 
 	if not project:
@@ -25,7 +25,7 @@ def guess_project_icon(
 		icon = get_project_icon({'code': 'kardemommeby'})
 	elif 'kutoppen' in projectname.lower():
 		icon = get_project_icon({'code': 'kutoppen'})
-	elif 'aukrust' in projectname.lower():
+	elif any([x in projectname.lower() for x in ('aukrust', 'klypa', 'fullgass')]):
 		icon = get_project_icon({'code': 'aukrust'})
 	elif 'bukkene' in projectname.lower():
 		icon = get_project_icon({'code': 'bukkene'})
@@ -82,9 +82,9 @@ def get_project_logo(projectname):
 		return qicons.qvisten.sabeltann
 	elif 'knutsen' in projectname:
 		return qicons.qvisten.knutsen
-	elif any(
-	    [x in projectname for x in ('solan', 'aukrust', 'accelerator', 'rekorden')]
-	    ):
+	elif any([
+		x in projectname for x in ('solan', 'aukrust', 'accelerator', 'rekorden', 'fullgass')
+	]):
 		return qicons.qvisten.ludvig
 	elif projectname=='odd':
 		return qicons.qvisten.odd

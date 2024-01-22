@@ -1,4 +1,4 @@
-import time
+import sys
 if __name__=='__main__':
 	from qshot.apps.qclock.api.queries import fetch_raw_taskworks
 	tw = fetch_raw_taskworks(start_date='2023-03-03', end_date='2023-03-03', user_id=945)
@@ -9,6 +9,10 @@ from qshot import Path
 from qshot.qsix import map2
 from qshot import loggers
 from ...api import _sqlite_check
+
+if qshot.TYPE_CHECKING:
+	import datetime as dt
+	import sqlalchemy.engine.base
 
 LOG = loggers.getLogger(__name__)
 
@@ -140,3 +144,31 @@ def fetch_raw_taskworks(
 		return result # type: list[dict]
 	#print('\n'.join(['%s: %s' % (x['id'], x['code']) for x in result]))
 	#['%s: %s' % (x['id'], x['code']) for x in result]
+"""
+SELECT
+	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) AS "cat_number",
+	TaskGroupDefault.number AS "number",
+	IF ( LENGTH(TaskGroup.label) > 0,
+	     TaskGroup.label,
+		 TaskGroupDefault.label ) AS "label",
+	TaskGroup.ended               AS "ended",
+	round(sum(TaskWork.hours), 2) AS hours,
+	Project.code                  AS "project_code",
+	Project.name                  AS "project_name",
+	Project.project_type          AS "project_type",
+	Project.status                AS "project_status"
+
+FROM TaskWork
+	LEFT OUTER JOIN Project          ON TaskWork.project_id   = Project.id
+	LEFT OUTER JOIN TaskGroup        ON Taskwork.taskgroup_id = TaskGroup.id
+	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id   = TaskGroupDefault.id
+
+WHERE
+	TaskWork.retired = FALSE
+	AND TaskWork.hours > 0
+	AND TaskWork.date >= '2023-12-01'
+	AND TaskWork.date <= '2023-12-31'
+	AND Project.department = 2
+GROUP BY TaskGroup.id
+ORDER BY sum(TaskWork.hours) DESC
+"""

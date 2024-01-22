@@ -1,21 +1,19 @@
 # -*- coding: utf-8 -*-
-from __future__ import print_function
-from qshot.qsix import basestring
-from qshot.qsix import unicode
+if __name__ == '__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import os, sys
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
+
 __all__ = ['Qtake', 'iter_slates']
 
 import json
 from datetime import datetime
 
-if __name__=='__main__':
-	# Add this version of Qshot to top of sys.path when running this file directly
-	import os, sys, imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-
 import qshot
+from qshot.qsix import basestring, unicode
 from qshot import constants as c
 from qshot import api, Path
 import qshot.apps.sm.slatepaths as slatepaths

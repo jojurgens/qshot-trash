@@ -5,44 +5,54 @@ import os, sys
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
+LOG_TO_FILE = '' # r"C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\logs\qclock-dev.log"
 
-def _showSplashScreen():
-	from _init_qt import show_qshot_splashscreen
-	_qapp, _SPLASHSCREEN = show_qshot_splashscreen(
-		'qclock.jpg' if os.name=='nt' else 'qclock.png',
-		applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
-		max_dimensions = [500, 600]
-	)
-	if sys.platform=='darwin':
-		import qshot.icons2 as qicons
-		_qapp.setWindowIcon(qicons.launcher.clock.QIcon)
-	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
+	def _showSplashScreen():
+		from _init_qt import show_qshot_splashscreen
+		_qapp, _SPLASHSCREEN = show_qshot_splashscreen(
+			'qclock.jpg' if os.name=='nt' else 'qclock.png',
+			applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
+			max_dimensions = [500, 600]
+		)
+		if sys.platform=='darwin':
+			import qshot.icons2 as qicons
+			_qapp.setWindowIcon(qicons.launcher.clock.QIcon)
+		return _qapp, _SPLASHSCREEN
+
+
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import os, sys
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
+
+	# Hack: Logging is inited automatically when _qshot_bootstrap is imported, so
+	# force some options by injecting args into sys.argv
 	sys.argv.extend([
 		'-log_broadcast',
-		'-log_print',
-		'-log_stdout',
+		# '-testdb',
+		#'-log_prints',
+		'-log_to_stdout',
 		'-loglevel', 'DEBUG',
 		'-logwindow'
 	])
-	if not os.path.exists(__file__) and os.curdir=='.':
-		rootdir = os.path.abspath('.')
-	else:
-		rootdir = os.path.dirname(__file__)
+	import _qshot_bootstrap
 
-	import imp
-	while os.path.basename(rootdir) != 'qshot':
-		print(rootdir)
-		rootdir = os.path.dirname(rootdir)
-	imp.load_module('startup',
-					*imp.find_module('startup', [rootdir])).startup()
+	args = _qshot_bootstrap.global_argparse().parse_known_args()[0]
+	if args.logfile:
+		_LOGFILE = args.logfile
+	if LOG_TO_FILE:
+		sys.argv.append('-log_prints')
+
+	# Init QApplication and show splashscreen
 	_QAPP, _SPLASHSCREEN = _showSplashScreen()
 else:
 	_SPLASHSCREEN = None
 
 import qshot
-import _qshot_bootstrap
 from _qshot_bootstrap import MAC, FAKE_MAC
 
 if MAC or FAKE_MAC:
@@ -58,12 +68,16 @@ LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(
 
 def run(splashscreen=_SPLASHSCREEN):
 	import qshot
+	if LOG_TO_FILE:
+		from _qshot_bootstrap import setup_logging_output
+		setup_logging_output(logfile=LOG_TO_FILE)
+
 	from qshot.qt import QtGui, _patch_qt_logging
 	_patch_qt_logging()
 	if MAC:
 		# Make sure these actually work
-		from qshot.lib.daniels_funky_wrapper import request, _api_request
-		from qshot import _api_request
+		from qshot.lib.daniels_funky_wrapper import request, _api_request # type: ignore
+		from qshot import _api_request # type: ignore
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
@@ -121,7 +135,7 @@ if __name__ == '__main__':
 	# -log_broadcast -loglevel DEBUG -logwindow
 
 	# run with logging enabled and print to StdOut
-	# -log_print -loglevel DEBUG
+	# -log_prints -loglevel DEBUG
 
 	# Override which database to connect to by providing a different MySQL url
 	# -database mysql://qshot_user:password@10.1.0.42:3306/qshot5_dev

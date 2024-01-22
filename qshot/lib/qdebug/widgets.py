@@ -72,11 +72,16 @@ def build_debug_button(what, parent, parentLayout):
 		'exception': raiseException
 	}
 
-	button = qtw.FlatHoverButt2(parent, icon=icons[what],
-								flat=True, fixedSize=(30, 16),
-								tip = tips[what],
-								parentLayout = parentLayout,
-								clicked = lambda: signal[what]())
+	button = qtw2.PushButton(
+		parent,
+		icon=icons[what],
+		flat=True,
+		flatHover=True,
+		fixedSize=(30, 16),
+		tip=tips[what],
+		parentLayout=parentLayout,
+		clicked=lambda: signal[what](),
+	)
 	return button
 makeDebugButton = build_debug_button
 
@@ -130,14 +135,9 @@ def build_debugbar(parent, app=None):
 				self.app18 = qshot.connect_app2018(self, app)
 
 			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
-				##try:
-				##	self.setLayout(self.buttonLayout)
-				##except Exception as err:
-				##	# Seems this only results in a warning in PyQt4, while it
-				##   # raises an exception in PySide2
-				##	print(repr(err)+'#93w092h')
-				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-				                                            QtGui.QSizePolicy.Fixed))
+				self.buttonLayout.addItem(
+				    QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
+				)
 				build_reload_button(self, self.buttonLayout)
 				build_wing_button(self, self.buttonLayout)
 				build_logwindow_button(self, self.buttonLayout)
@@ -145,9 +145,11 @@ def build_debugbar(parent, app=None):
 				build_exception_button(self, self.buttonLayout)
 
 				if app:
-					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
-					                icon = qicons.actions.save_grey,
-					                clicked = self.app18.preferences2018.save_preferences)
+					qtw2.PushButton(
+						self, fixedSize=(20, 29), flat=True,
+						icon=qicons.actions.save_grey,
+						clicked=self.app18.preferences2018.save_preferences,
+					)
 	return DebugBar(parent, app)
 
 def showTracebackDialog(parent,

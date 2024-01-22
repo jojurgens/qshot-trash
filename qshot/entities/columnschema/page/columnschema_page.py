@@ -1,15 +1,17 @@
 # FIXME: columnschema_page.py & config_page.py are mainly the same code and should be combined
 from __future__ import print_function, absolute_import
 import os, time
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
 
-from qshot.qt import QtGui,QtCore,Qt
+if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import sys
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
+
+from qshot.qt import QtGui, QtCore, Qt
+
 if __name__=='__main__':
 	import qshot
 	qapp = QtGui.QApplication([])

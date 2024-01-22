@@ -10,9 +10,10 @@ from qshot import icons2 as qicons
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
 
 if qshot.TYPE_CHECKING:
+	from qshot.qt import QtGui
 	from .create_activity_panel import CreateActivityApp
 	from qshot.qt.projexui.widgets.xtreewidget.xtreewidgetitem import XTreeWidgetItem
-##	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup, TaskGroupDefaultCategory
+	from ...datatypes import TaskGroupDefault, TaskGroupDefaultCategory
 
 SHOW_DEBUG_LABEL = 'dev' in __file__.lower()
 
@@ -22,6 +23,7 @@ try:
 except:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
+	import qshot.apps.qclock.gui.activity_panel.listwidgets as actvpanel_listwidgets # type: ignore
 
 
 class CategoryList(actvpanel_listwidgets.ItemList):
@@ -51,11 +53,11 @@ class CategoryList(actvpanel_listwidgets.ItemList):
 
 	def _displayValue(self, data):
 		# type: (TaskGroupDefaultCategory) -> str
-		return data.pp_name
+		return data.pp_name # type: ignore
 
 	def _getIcon(self, data):
-		# type: (TaskGroupDefaultCategory) -> str
-		return super(CategoryList, self)._getIcon(data, 'pp_icon')
+		# type: (TaskGroupDefaultCategory) -> QtGui.QIcon | None
+		return super(CategoryList, self)._getIcon(data, 'pp_icon') # type: ignore
 
 
 class TaskGroupDefaultList(CategoryList):
@@ -68,14 +70,16 @@ class TaskGroupDefaultList(CategoryList):
 		super(TaskGroupDefaultList, self).__init__(parent, what, columnName, guiState)
 		self._rootItems = {}
 
-	def _applyFilters(self, rows):
-		# type: (list[TaskGroupDefault]) -> list[TaskGroupDefault]
+	def _applyFilters(self, rows, callback=None):
+		# type: (list[TaskGroupDefault], callable) -> list[TaskGroupDefault]
 		rows2 = []
 		for row in rows:
 			if not self.guiState['hidden'] and row.hidden:
 				continue
 			else:
 				rows2.append(row)
+		if callback:
+			callback(rows2)
 		return rows2
 
 	def addItem(self, entry):

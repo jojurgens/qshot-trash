@@ -5,6 +5,7 @@
 import os
 from qshot import Path, RAISE_HELL, _entity_hash
 from qshot import loggers
+import qshot.core.support
 from . import paths as fspaths
 
 LOG = loggers.getLogger(__name__)
@@ -74,7 +75,7 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 			else:
 				import qshot.apps.sm.takepaths as dragon_paths
 				for e in entities:
-					takedata = qshot.core.compatibility.entity_dict(e)
+					takedata = qshot.core.support.compatibility.entity_dict(e)
 					takedir = dragon_paths.get_paths(**takedata)['take_dir']
 					paths.append(takedir)
 		else:

@@ -87,7 +87,7 @@ def _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT):
 			    .format(hrs=(ohMyGod.hours or 0), **ohMyGod.DATA)
 			)
 		wrongnesses.append(
-		    'task: {task_created}: {task[code]}'
+		    'task: {task_created}: {task[code]} ({task[id]})'
 		    '\n   {count} taskworks from {start} to {end}'
 		    .format(task_created = task.created_at.strftime('%b %d, %y'),
 		            count = len(taskworks),

@@ -11,6 +11,7 @@ from qshot import icons2 as qicons
 from qshot.sql.helpers import execute_query
 from . import queries
 from .. import config
+from ..config import columnkeys as ck
 
 try:
 	from ..datatypes import (
@@ -74,12 +75,12 @@ def get_projects(state='active'):##, only_with_taskgroups=False):
 		# We're meant to only show projevcts with taskgroups, but this causes problems a few times too many
 		##if only_with_taskgroups and not prj.get('count_taskgroups', 1):
 		##	continue
-		prj['_is_qshot'] = prj['qshot']
+		#prj['_is_qshot'] = prj['qshot']
 
 		if qshot.database_config().sqlite:
-			prj['_is_qshot'] = True
+			prj[ck.project_is_qshot] = True
 		else:
-			prj['_is_qshot'] = prj['project_type'].lower() not in ('qore', 'qvisten')
+			prj[ck.project_is_qshot] = prj['project_type'].lower() not in ('qore', 'qvisten')
 
 		prj['_is_active'] = prj['status'] == 'Active'
 		prj['icon'] = _get_project_icon(prj)
@@ -276,7 +277,7 @@ def _get_project_icon(project):
 	if qshot.REST:
 		# fix later...
 		return
-	if project['_is_qshot']:
+	if project[ck.project_is_qshot]:
 		return api_project.guess_project_icon(project)
 	else:
 		return qshot.api.project.guess_project_icon(project)

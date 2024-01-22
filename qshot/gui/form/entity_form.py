@@ -186,7 +186,9 @@ class Form(object):
 				'entity_type': self.entity_type,
 				'id': self.current_entity['id']
 			})
-			result = api.batch_update2([changed_values], secret='NisseBolle') # todo: return whole record
+			result = api.batch_update(
+				[changed_values], secret='NisseBolle'
+			) # todo: return whole record
 
 			try:
 				import pprint

@@ -3,18 +3,13 @@ from __future__ import print_function
 __version__ = '2.1'
 
 import os, time, sys, time
-import subprocess
 
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	# set sys.path
-	import imp, os, sys
+if __name__ == '__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
 	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
 		x = os.path.dirname(x)
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
-	del(imp, startup)
+	sys.path.insert(1, x)
 # ------------------------------------------------------------------------------
 
 from qshot.qsix import unicode, reload

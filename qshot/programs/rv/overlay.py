@@ -95,14 +95,13 @@ class Huds(object):
 				value = '' if value is None else value
 			properties.append('string %s = "%s"' % (key, value))
 
-		text = '\n\t\t\t'.join(properties)
+		text = '\n        '.join(properties)
 
 		text = u"""
-		{name}
-		{{
-		    {text}
-		}}
-		""".format(**locals())
+    {name} {{
+        {text}
+        }}
+""".format(**locals())
 		return text
 
 	def get_metadata(self, cut, options):

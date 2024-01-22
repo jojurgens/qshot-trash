@@ -8,13 +8,13 @@ May 35, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
 # -*- coding: utf-8-*-
 # pyright: reportGeneralTypeIssues=true
 
-if __name__=='__main__':
-    # Add this version of Qshot to top of sys.path when running this file directly
-    import os, sys, imp; x = os.path.dirname(__file__)
-    while os.path.basename(x) != 'qshot':
-        x = os.path.dirname(x)
-    imp.load_module('startup', *imp.find_module('startup', [x])).startup() # type: ignore
-    del(x,imp)
+if __name__ == '__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import os, sys
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
 
 import datetime as dt
 from qshot.sql.model import TaskGroupDefault, TaskGroup, Project

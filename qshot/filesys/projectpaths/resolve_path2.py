@@ -6,6 +6,7 @@ from __future__ import division
 import os
 import warnings
 import qshot
+import _qshot_bootstrap
 from qshot import Path
 import qshot.lib.qtemplates as qtp
 
@@ -33,7 +34,7 @@ def resolve_path(what, path=''):
 	the same functionality. Please see the documentation for these fucntions for
 	more details.
 	"""
-	if not path and qshot.core._IS_MAYA:
+	if not path and _qshot_bootstrap._IS_MAYA:
 		import pymel.core as pc
 		path = pc.sceneName()
 

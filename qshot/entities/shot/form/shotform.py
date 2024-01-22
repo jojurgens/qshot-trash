@@ -9,6 +9,7 @@ import warnings
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.constants as qgconst
+import qshot.core.support
 import qshot.application
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
@@ -1019,7 +1020,7 @@ class Form(_FormBase):
 	def _set_framelength_label(self, sourcedata):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
-			data = qshot.core.compatibility.entity_dict(sourcedata[0])
+			data = qshot.core.support.compatibility.entity_dict(sourcedata[0])
 			self.gui.label_length.setText(
 				'{cut_duration} fr/{seconds}'.format(**data))
 		else:

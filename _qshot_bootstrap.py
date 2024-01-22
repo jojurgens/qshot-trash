@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.14.1-beta1'
+__version__ = '3.13.5-beta2'
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
@@ -78,7 +78,8 @@ FAKE_LINUX = LINUX or '-linux' in sys.argv
 
 def get_username():
 	# Security through stupidity
-
+	if '-login' in sys.argv:
+		return sys.argv[sys.argv.index('-login')+1]
 	if MAC:
 		auth_file = os.getenv("HOME") + "/qnameset.txt"
 		if os.path.exists(auth_file):
@@ -208,7 +209,7 @@ def global_argparse(groups='all', name='', experimental=True):
 
 	    Logging:
 	      -log_broadcast
-	      -log_print
+	      -log_prints
 	      -logwindow
 	      -loglevel {NAG,DEBUG,INFO,WARN}
 	      -coverage             Run with Coverage. Output is saved to main Qshot
@@ -290,22 +291,25 @@ def global_argparse(groups='all', name='', experimental=True):
 			help='Emit log statements over TCP/IP'
 		)
 		gr.add_argument(
-			'-log_print', action='store_true',
+			'-log_prints', action='store_true',
 			help = 'Print log statements'
 		)
 		gr.add_argument(
-			'-log_stdout', action='store_true',
+			'-log_to_stdout', action='store_true',
 			help = 'Redirect prints to logging'
 		)
 		gr.add_argument('-logwindow', action='store_true')
 		gr.add_argument('-loglevel',
 			            default = 'WARN',
 			            choices=['NAG2', 'NAG', 'DEBUG', 'INFO', 'WARN'])
+		gr.add_argument('-logfile',
+			            default='',
+						help='Path to logfile. Automatically generated when this isnt specified')
 
 		if _IS_MAYA:
 			# Maya's `-log` flag may interfere with our log flags, so add an empty
 			# placeholder to be on the safe side.
-			# maya.exe: error: ambiguous option: -log could match -log_print, -logwindow, etc...
+			# maya.exe: error: ambiguous option: -log could match -log_prints, -logwindow, etc...
 			gr.add_argument('-log', action='store_true', help='Maya placeholder')
 
 	if groups=='all' or 'debug' in groups or 'logging' in groups:
@@ -333,10 +337,13 @@ def global_argparse(groups='all', name='', experimental=True):
 			'-linux', action='store_true',
 			help=("Pretend that Qshot is running on Linux, even when it's not")
 		)
-	gr.add_argument(
-		'-api2', action='store_true',
-		help = "Use Qshot 4 api"
-	)
+		gr.add_argument(
+			'-api2', action='store_true',
+			help = "Use Qshot 4 api"
+		)
+
+		gr.add_argument('-login', type=str, help=_argparse.SUPPRESS) # boom!
+
 
 	##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 	# https://github.com/jiffyclub/snakeviz/blob/master/snakeviz/main.py
@@ -388,7 +395,7 @@ def simple_argparse(echo=False):
 def simple_argstring():
 	argstring = ''
 	args = simple_argparse()
-	for flag in 'database testdb logging log_broadcast log_print api2'.split(' '):
+	for flag in 'database testdb logging log_broadcast log_print loglevel'.split(' '):
 		if flag in args:
 			argstring += ' -%s' % flag
 	for flag in ('loglevel',):
@@ -627,151 +634,82 @@ def background_import(no_thread=False):
 		_BACKGROUND_IMPORTS = True
 		return thread
 
-def setup_logging(loglevel = 0,
-				  log_broadcast = False,
-				  log_print = False,
-				  logwindow = False,
-				  log_stdout = None,
-				  format_template = '',
-				  **swallow
-				  ):
-
-	from qshot import loggers
+_LOG_BETA = True
+def setup_logging(
+	    loglevel = 0,
+	    log_broadcast = False,
+	    log_prints = False,
+	    log_to_stdout = None,
+	    logwindow = False,
+	    format_template = '',
+	    **swallow
+	):
 
 	sysargv = simple_argparse()
-	loglevel      = sysargv.get('loglevel') or loglevel
-	log_broadcast = sysargv.get('log_broadcast') or log_broadcast
-	log_print     = sysargv.get('log_print') or log_print
-	log_stdout    = sysargv.get('log_stdout') or log_stdout
-	logwindow     = sysargv.get('logwindow') or logwindow
+	loglevel      = sysargv.get('loglevel', loglevel)
+	log_broadcast = sysargv.get('log_broadcast', log_broadcast)
+	log_prints    = sysargv.get('log_prints', log_prints)
+	log_to_stdout = sysargv.get('log_to_stdout', log_to_stdout)
+	logwindow     = sysargv.get('logwindow', logwindow)
 
-	qshot_logger = loggers.getLogger('qshot')
-	qload_logger = loggers.getLogger('qload')
+	from qshot.core.setup_logging import setup_logging
+	setup_logging(**locals())
 
-	if loglevel:
-		if isinstance(loglevel, str):
-			loglevel = loglevel.upper()
-		qshot_logger.setLevel(loglevel)
-		qload_logger.setLevel(loglevel)
-
-	if log_broadcast:
-		loggers.addSocketHandler(qshot_logger)
-		loggers.addSocketHandler(qload_logger)
-
-	if log_print:
-		loggers.addStdoutHandler(
-			logger = 'qshot',
-			format_template = format_template or loggers._FORMATTING_TEMPLATE,
-		)
-
-	if log_stdout:
-		# Redirect printing to logger - this is mainly to help us locate
-		# annoying print statements that we can't find the source of
-		if hasattr(sys, '_original_sys_stdout'):
-			raise RuntimeError('sys.sytdout has already been replaced with STDOUT_LOGGER')
-		sys._original_sys_stdout = sys.stdout
-		sys.stdout = loggers.STDOUT_LOGGER
-
-	if logwindow:
-		# Hard coded hack - deal with this later
-		pyw = 'C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw'
-		if os.name=="nt" and os.path.exists(pyw):
-			os.startfile(pyw)
 
 _LOGFILE = ''
-def setup_logging_output(name = '',
-						 echo = True,
-						 log_format_template = '',
-						 attach_error_reporter = ERRORLOGGER,
-						 logdir = '',
-						 stdout = False,
-						 stderr = False,
-						 env = False
-						 ):
+def setup_logging_output(
+	    name = '',
+	    echo = True,
+	    log_format_template = '',
+	    attach_error_reporter = ERRORLOGGER,
+	    logdir = '',
+		logfile = ''
+	):
 	"""
     Configure log output for a script or app - usually Qshot or QClock.
 
     This sets up logging to various outputs, including the console,
     separate log files for stderr, stdout and Python logging. The logging directory and
-    filenames are dynamically determined based on the current date and qshot session name. session details.
-
-    If `broadcast` is True (default is False), log statements are broadcast
-    on the network, usually for display in the Qt LogView gui.
+    filenames are dynamically determined based on the current date and qshot session name.
 
 	If `attach_error_reporter` is True (default), `sys.excepthook` is connected to RollBar
     """
-	global _LOGFILE
-	import datetime
-	import _qshot_bootstrap
-	from qshot import loggers
-	now = datetime.datetime.now()
-
-	log_format_template = (
-		log_format_template or (
-			'%(levelname)8s %(asctime)s - "%(funcName)35s" %(message)-120s - %(name)-45s - %(pathname)s:%(lineno)s'
-		)
-		#'%(levelname)7s %(asctime)s - %(name)s - %(filename)s:%(lineno)s - %(funcName)s - %(message)s'
-	)
-	# Add logging handlers to write log messages to the console, and to broadcast
-	# them on the network (for use in LogWindow)
-
-	if not logdir:
-		if _qshot_bootstrap.MAC:
-			logdir = os.path.join(
-				os.getenv("HOME"), 'logs', name,
-				now.strftime('%Y-%m-%d'), now.strftime('%H-%M-%S'),
-			)
-		else:
-			logdir = os.path.join(
-				_qshot_bootstrap.PACKAGE_ROOT,
-				'logs', name, now.strftime('%Y-%m-%d')#_%H.%M.%S')
-			)
-	if not os.path.exists(logdir):
-		os.makedirs(logdir)
-
-	# Log filenames are made up of date and Qshot session name - which
-	# contains hostname, start time and qshot version. The session names are
-	# added to EventLog records and RollBar reports, to make it easier to
-	# locate the corresponding log file
-	logname = '{session}_%s.%s'.format(
-		session = _qshot_bootstrap.SESSION_NAME
-	)
-
-	_LOGFILE = os.path.join(logdir, logname % ('log', 'log'))
-
-	if echo:
-		print('Writing logs to %s' % _LOGFILE)
-		print('-'*100)
-
-	if stdout:
-		sys.stdout = open(os.path.join(logdir, logname % ('output', 'ts')), 'w')
-	if stderr and not attach_error_reporter:
-		sys.stderr = open(os.path.join(logdir, logname % ('errors', 'ts')), 'w')
-
-	loggers.addFileHandler(
-		logger = None,
-		logfile = os.path.join(logdir, logname % ('log', 'log')),
-		format_template = log_format_template
-	)
-	#loggers.addStdoutHandler(logger='qshot')
-
-	if env:
-		from qshot.startup import get_environment
-		env = get_environment()
-		try:
-			with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
-				f.write(env['text'].encode('utf-8'))
-		except:
-			with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
-				f.write('Python 2 can go fuck itself')
-
-	if not _qshot_bootstrap.MAC and attach_error_reporter:
+	if not MAC and attach_error_reporter:
 		# Connect to RollBar so all exceptions are automatically logged there.
 		# ToDo: We have our own qclock reporter, but it gets mixed up with QShot reporter a lot, needs fixing
 		# FixMe: Is this disabled on Mac? If so, why?
 		from qshot.lib.qdebug import Reporter
 		rollbar = Reporter(name)
 		rollbar.attach_rollbar()
+
+	if not logfile:
+		if not logdir:
+			now = datetime.datetime.now()
+			if MAC:
+				logdir = os.path.join(
+					os.getenv("HOME"), 'logs', name,
+					now.strftime('%Y-%m-%d'), now.strftime('%H-%M-%S'),
+				)
+			else:
+				logdir = os.path.join(
+					PACKAGE_ROOT, 'logs', name, now.strftime('%Y-%m-%d')
+				)
+
+		# Log filenames are made up of date and Qshot session name - which
+		# contains hostname, start time and qshot version. The session names are
+		# added to EventLog records and RollBar reports, to make it easier to
+		# locate the corresponding log file
+		logname = '{}_%s.%s'.format(SESSION_NAME)
+		logfile = os.path.normpath('{}/{}.log'.format(logdir, SESSION_NAME))
+
+	global _LOGFILE
+	LOGFILE = logfile
+
+	from qshot.startup import get_environment
+	env = get_environment()['text']
+
+	from qshot.core.setup_logging import setup_logging_output
+	setup_logging_output(**locals())
 
 
 def setup_test_environment(username='', sqlite=True):
@@ -795,7 +733,7 @@ def bootstrap_sqalchemy(echo=False):
 		if echo:
 			print('bootstrap sql: ' + msg)
 		else:
-			_LOG.debug('bootstrap sql: ' + msg)
+			_LOG._log(logging.DEBUG, 'bootstrap sql: %s', msg)
 	global _BOOTSTRAPPED_SQL
 	if _BOOTSTRAPPED_SQL:
 		return

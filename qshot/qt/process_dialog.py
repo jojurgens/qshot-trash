@@ -8,10 +8,11 @@ sys.stdout.flush() after print statements.
 
 http://www.qtcentre.org/threads/23273-pyqt-4-readyReadStandardOutput-singal-only-emits-after-subprocess-completes
 """
+import sys, time
 import re
 from qshot.qsix import basestring, unicode, range2
 from qshot import loggers
-import sys, time
+import qshot.core.setup_logging
 # Aborted attempt at getting nice line colors
 
 if sys.version_info.major == 2:
@@ -22,7 +23,7 @@ elif sys.version_info.major == 3:
 if __name__ == '__main__':
 	_LOG = loggers.getLogger(__name__)
 	# Aborted attempt at getting nice line colors
-	loggers.addStdoutHandler(_LOG)
+	qshot.core.setup_logging.add_stdout_handler(_LOG)
 
 	if len(sys.argv) > 1:
 		print('Received args: %s' % sys.argv)
@@ -249,7 +250,6 @@ class ProcessWidget(QtGui.QWidget):
 			and 'process_dialog.py' not in text
 			and not text.startswith('</font><font color=yellow>"C:\Python FUCK YOU')
 		    ):
-			print('[adding line]: ' + text)
 			qshot._BREAKPOINT
 		else:
 			qshot._BREAKPOINT
