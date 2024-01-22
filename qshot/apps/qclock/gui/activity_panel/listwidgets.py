@@ -272,7 +272,7 @@ class ProjectList(ItemList):
 		if self._hideCheckBoxes:
 			# Arnfinn didn't want this, but just leaving it hidden for now
 			self.checkBoxes['activeOnly'].hide()
-			self.checkBoxes['activeOnly'].hide()
+			self.checkBoxes['qshotOnly'].hide()
 
 	def _buildListWidget(self):
 		super(ProjectList, self)._buildListWidget()

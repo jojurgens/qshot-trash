@@ -431,33 +431,51 @@ class DebugText(QtGui.QTextEdit):
 		app.connect(self)
 
 	def contextChanged(self, context):
-		text = [repr(context)]
-		html = ['<h4>%s</h4>' % repr(context).replace('<', '&lt;').replace('>', '&gt;')]
-		if context.active_project:
-			text.append(u'PROJECT:\n id: {pp_id}, name: {pp_name}, status: {pp_status}'
-						.format(**context.active_project))
-			html.append(u'PROJECT:<br>\n'
-						' <b>id:</b> {pp_id}, <b>name:</b> {pp_name}, <b>status:</b> {pp_status}'
-						'\n\n'
-						.format(**context.active_project))
-		if isinstance(context.active_activity, dict):
-			text.append(u'ACTIVITY:\nid: {id}, label: {_qore_activity_name},'
-						' ended_task: {ended}'
-						.format(**context.active_activity))
-			html.append(u'<br>ACTIVITY:<br>\n'
-						' <b>id:</b> {id}, <b>label:</b> {_qore_activity_name},'
-						' <b>ended_task:</b> {ended}\n\n'
-						.format(**context.active_activity))
-		if context.active_tasks:
-			text.append(u'TASKS:\n')
-			html.append(u'<br>TASKS:\n')
-			for task in context.active_tasks:
-				text.append(u'\nid: {tt_id}, code: {tt_code}, status: {tt_status}'
-							.format(**task.__dict__))
-				html.append(u'<b>id:</b> {tt_id}, <b>code:</b> {tt_code}, <b>status:</b> {tt_status}'
-							.format(**task.__dict__))
-		html.append('<pre>%s</pre>' % pprint.pformat(self.parent().guiState()))
-		self.setHtml('\n<br>'.join(html))
+		try:
+			text = [repr(context)]
+			html = ['<h4>%s</h4>' % repr(context).replace('<', '&lt;').replace('>', '&gt;')]
+			if context.active_project:
+				text.append(
+					u'PROJECT:\n id: {pp_id}, name: {pp_name}, status: {pp_status}'
+					.format(**context.active_project)
+				)
+				html.append(
+					u'PROJECT:<br>\n'
+					u' <b>id:</b> {pp_id}, <b>name:</b> {pp_name}, <b>status:</b> {pp_status}'
+					u'\n\n'
+					.format(**context.active_project)
+				)
+			if isinstance(context.active_activity, dict):
+				text.append(
+					u'ACTIVITY:\nid: {id}, label: {_qore_activity_name},'
+					' ended_task: {ended}'
+					.format(**context.active_activity)
+				)
+				html.append(
+					u'<br>ACTIVITY:<br>\n'
+					u' <b>id:</b> {id}, <b>label:</b> {_qore_activity_name},'
+					u' <b>ended_task:</b> {ended}\n\n'
+					.format(**context.active_activity)
+				)
+			if context.active_tasks:
+				text.append(u'TASKS:\n')
+				html.append(u'<br>TASKS:\n')
+				for task in context.active_tasks:
+					text.append(
+						u'\nid: {tt_id}, code: {tt_code}, status: {tt_status}'
+						.format(**task.__dict__)
+					)
+					html.append(
+						u'<b>id:</b> {tt_id}, <b>code:</b> {tt_code}, <b>status:</b> {tt_status}'
+						.format(**task.__dict__)
+					)
+			html.append(
+				'<pre>%s</pre>' % pprint.pformat(self.parent().guiState())
+			)
+			self.setHtml('\n<br>'.join(html))
+		except Exception as err:
+			self.setHtml('<pre>%s</pre>' % repr(err))
+
 
 
 class DebugPanel(qtw.Widget):
