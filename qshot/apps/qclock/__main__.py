@@ -21,6 +21,7 @@ if __name__=='__main__':
 			_qapp.setWindowIcon(qicons.launcher.clock.QIcon)
 		return _qapp, _SPLASHSCREEN
 
+
 	# Add this version of Qshot to top of sys.path when running this file directly
 	import os, sys
 	x = os.path.dirname(__file__)
@@ -28,7 +29,8 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	sys.path.insert(1, x)
 
-	# Various args that should be passed on commandline to decide logging setup etc.
+	# Hack: Logging is inited automatically when _qshot_bootstrap is imported, so
+	# force some options by injecting args into sys.argv
 	sys.argv.extend([
 		'-log_broadcast',
 		# '-testdb',
@@ -37,6 +39,11 @@ if __name__=='__main__':
 		'-loglevel', 'DEBUG',
 		'-logwindow'
 	])
+	import _qshot_bootstrap
+
+	args = _qshot_bootstrap.global_argparse().parse_known_args()[0]
+	if args.logfile:
+		_LOGFILE = args.logfile
 	if LOG_TO_FILE:
 		sys.argv.append('-log_prints')
 

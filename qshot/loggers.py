@@ -102,7 +102,7 @@ class QshotLogger(logging.getLoggerClass()):
 		if self.name=='qshot.stdout' and fn.endswith('pprint.py'):
 			return
 
-		if not msg.strip():
+		if not msg or not msg.strip():
 			# If empty message, use the fucntion name
 			msg = '<%s: %s>' % (func , lno)
 
@@ -371,6 +371,11 @@ def setLevel(level):
 	QSHOT_LOGGER.setLevel(level)
 
 def addSocketHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
+	"""
+	Attach a socket handler to a logger, allowing log messages to be sent
+	to a socket server at 'localhost' on port 9020. If the logger already has
+	a socket handler, no changes are made.
+	"""
 	logger = logger or QSHOT_LOGGER
 	if getattr(logger, '_socketHandler', False):
 		return
@@ -382,6 +387,12 @@ def addSocketHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
 	logger._socketHandler = True
 
 def addStdoutHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
+	"""
+	Adds a logging handler that directs log messages to the standard
+	output (usually the console). It takes a logger (either a string name or
+	an actual logger object) and an optional format template. If a logger of
+	given name already has a stdout handler, the function does nothing.
+	"""
 	if isinstance(logger, basestring):
 		logger = getLogger(logger)
 	else:
