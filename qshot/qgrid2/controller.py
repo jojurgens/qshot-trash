@@ -540,28 +540,30 @@ class Controller(QtCore.QObject):
 
 	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret=xx.pop('secret', 'skdjkdj'), *x, **xx)
 
-	def updateRows(self, rowData, # type: list[dict]
-				   insertNew=False,
-				   selectNewRows=True, scrollToNewRows=True,
-				   highlight=False, emitSelectionChanged=None, caller='', secret=None):
+	def updateRows(
+		    self, rowData, # type: list[dict]
+		    insertNew=False, selectNewRows=True, scrollToNewRows=True,
+		    highlight=False, caller='', secret='',
+			emitSelectionChanged='deprecated'
+		):
 		"""
 		Applies values from list of row data to corresponding grid rows.
 		Rows that aren't already displayed are inserted if ``insertNew` is True.
 		Only columns specified in each ``rowData`` entry are modified - the rest
 		are left untouched.
 
-		When just updating columns, it is sufficient to pass just row id and
+		If the goal is to insert new rows, the whole row should be passed.
+		When just updating columns, it is sufficient to simply pass row id and
 		the changed data.::
 
 		   [{'comment': u'nissebolle', 'id': 94139},
 		    {'comment': u'nissebolle', 'id': 94140}]
 
-		If the goal is to insert new rows, the whole shebang should be passed
 		"""
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')
-		if emitSelectionChanged is not None:
-			qshot.RAISE_HELL('pkay this is used')
+		if emitSelectionChanged != 'deprecated':
+			qshot.RAISE_HELL('okay this is used')
 
 		if 0:
 			# navigation helpers...
@@ -571,16 +573,12 @@ class Controller(QtCore.QObject):
 			DisplayData.updateRows, DisplayData._dataUpdateRows # nav helper
 		# ..................................................
 
-		##print('reloadRefactor updateRows')
 		# The row data passed here must be the complete data, so in order to
 		# fetch data from the database and add the results to an already
 		# populated grid, use GridLoader.load17(), which will do the actual
 		# database query and then pass the results to here
 		# FixMe: Clear cache -- FixMeMeMe - does it really have to be the complete data?
 		self.__log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
-
-		if emitSelectionChanged is not None:
-			qshot.RAISE_HELL('okay this is used')
 
 		if not isinstance(rowData, (list, tuple)) and 'entitylist' not in str(type(rowData)):
 			rowData = [rowData]
@@ -589,15 +587,15 @@ class Controller(QtCore.QObject):
 			# Hmm... DisplayData isn't set when grid is empty - like when
 			# no filters matched - which causes problems when we add new rows
 			if not insertNew:
-				raise qshot.exc.ArgumentError('Found no matching rows to update'
-											  '- try passing `insertNew=True`')
+				raise qshot.exc.ArgumentError(
+					'Found no matching rows to update - try passing `insertNew=True`'
+				)
 			else:
 				self.load(rowData)
 				return
 
-		#currentSelection = [x['id'] for x in self.selectedData()]
 		newRows, existingRows = self.DATA._dataUpdateRows(rowData, insertNew=insertNew)
-##		modelEmit = True
+
 		if newRows and CRASHY.refreshModelAfterUpdate: # True
 			# Force a reload of the grid model. We kind'a don't need to do this,
 			# but might get issues with sorting and grouping otherwise
@@ -616,37 +614,6 @@ class Controller(QtCore.QObject):
 		#if not newRows
 
 	assert qshot.constants.QGRID_UPDATEROWS
-
-	'''
-	def _updateRowsOnControllerDEPRECATED(self, rows, insertNew=False, refreshModel=True):
-		"""Not much used - pretty much only when adding thumbnails"""
-		if CRASHY.deprecateInjectGrid:
-			if 'dev' in __file__:
-				raise ArithmeticError('FUCK THIS FUUUUUUUUUCK')
-		currentSelection = [x['id'] for x in self.selectedData()]
-		if not self.DATA:
-			# Hmm... DisplayData isn't set when grid is empty - eg no filters
-			# matched - which causes problems when we add new rows
-			if not insertNew:
-				raise qshot.exc.ArgumentError('Found no matching rows to update'
-				                          '- try passing `insertNew=True`')
-			else:
-				self._loadGrid(rows)
-				return
-		new, updated = self.DATA._dataUpdateRows(rows, insertNew)
-		# For rows that exist in grid, inject passed data into each row's source data.
-		# For missing rows, add them to sourceData if `insertNew` is True, or
-		#raise an exception. Matching is done on the id column
-		if refreshModel:
-			# Force a reload of the grid model. We kind'a don't need to do this,
-			# but might get issues with sorting and grouping otherwise
-			self._onDisplayDataBuilt(self.DATA)
-			selectRows = [x['id'] for x in new] if new else currentSelection
-			self.viewManager.selectRowsById(selectRows, emitSelectionChanged=len(new)>0,
-											highlight=1, highlightColor=None)
-		else:
-			self.MODEL.layoutChanged.emit()
-	'''
 
 	def clearSelection(self, focusedOnly=False, secret=''):
 		if not secret: qshot.RAISE_HELL('Controller.clearSelection')
@@ -695,7 +662,7 @@ class Controller(QtCore.QObject):
 			self.__log.nag('%s - Get sort 2' % self._logName)
 			return {
 				'name': 'SORT_FIELD',
-				'num': self.COLUMNS.get('SORT_FIELD')['num'],
+				'num': self.COLUMNS._getColumn('SORT_FIELD')['num'],
 				'direction': Qt.AscendingOrder
 			}
 
@@ -708,11 +675,11 @@ class Controller(QtCore.QObject):
 		else:
 			for sortKey in ('code', 'name', 'Name'):
 				if sortKey in self.COLUMNS.getColumnNames():
-					colnum = self.COLUMNS.get(sortKey)['num']
+					colnum = self.COLUMNS._getColumn(sortKey)['num']
 					self.__log.debug('do initial model sort by %s/%i' % (sortKey,colnum))
 					return  {
 						'name': sortKey,
-						'num': self.COLUMNS.get(sortKey)['num'],
+						'num': self.COLUMNS._getColumn(sortKey)['num'],
 						'direction':Qt.AscendingOrder
 					}
 		self.__log.nag('%s - Get sort 4' % self._logName)

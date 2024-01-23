@@ -15,7 +15,7 @@ class DeadJobModel(qgrid.TreeModel):
 			return
 		_LOADLOG.info('DeadJobModel.sort()')
 
-		column = self.COLUMNS.get(numcol)
+		column = self.COLUMNS._getColumn(numcol)
 		groupingEnabled = self.modelGroupBy2 is not None
 		groupingByBatch = (self.modelGroupBy2
 						   and any([x['column']=='Batch' for x in self.modelGroupBy2]))
@@ -71,7 +71,7 @@ class DeadJobStore(qgrid.store.GroupingStore):
 
 		sortKeys = []
 		sortableGroupDict = {}
-		colConfig = self.COLUMNS.get(numcol)
+		colConfig = self.COLUMNS._getColumn(numcol)
 		nones = []
 		for gr in parentItem._store.items:
 			sortValues = []

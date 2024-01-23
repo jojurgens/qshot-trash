@@ -37,8 +37,11 @@ def showPopup(self, parent, option, index, editor):
 			rowdata = item.sourceData.__dict__.copy()
 		except:
 			rowdata = item.sourceData.copy()
-		[rowdata.pop(k, None) for k in ('_rowCachedAttributes18',
-										'_rowColumnConfig18', '_rowSourceData18' )]
+		[
+		    rowdata.pop(k, None) for k in (
+		        '_rowCachedValues', '_rowColumns', '_rowSourceData18'
+		    )
+		]
 
 	column = item.columnConfig(index.column())
 	colname = column.code

@@ -36,11 +36,15 @@ from .constants import PRIVATE_COLUMN
 from .stuff import data_setters
 from qshot.sql.schema import SCHEMA
 
-
 from qshot import loggers
 _CRAZY_LOGGING = False
 _COLWIDTH = qgconf.DEFAULT_COLUMN_WIDTH
 _SHOW_PRIVATE_COLUMNS = False
+
+
+if qshot.TYPE_CHECKING:
+	from typing import Union, Any, Optional
+	from qshot.qt.QtCore import QModelIndex
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
@@ -928,7 +932,7 @@ class ColumnList(DictMixin):
 		self._log.debug('')
 		if not isinstance(name, basestring):
 			raise TypeError('Expected string, got '+str(type(name)).split("'")[1])
-		return self.get(name)['hidden']
+		return self._getColumn(name)['hidden']
 
 	def isVisible(self, name):
 		self._log.debug('')
@@ -941,7 +945,7 @@ class ColumnList(DictMixin):
 
 	def hideColumn(self, name):
 		self._log.nag('')
-		col = self.get(name, None)
+		col = self._getColumnWithDefault(name, None)
 		if col:
 			col['hidden'] = True # emit
 		return col
@@ -953,7 +957,7 @@ class ColumnList(DictMixin):
 
 	def showColumn(self, name):
 		self._log.debug('')
-		col = self.get(name)
+		col = self._getColumn(name)
 		col['hidden'] = False # emit
 		return col
 
@@ -994,8 +998,20 @@ class ColumnList(DictMixin):
 		self._log.nag('')
 		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
 
-	def get(self, x, default=qshot.NULL):
-		#if _CRAZY_LOGGING: self._log.nag2(x)
+	def _getColumn(self, identifyer):
+		# type: (Union[QModelIndex, int, str]) -> Column
+		return self.get(identifyer, secret='foo')
+
+	def _getColumnWithDefault(self, identifyer, default=qshot.NULL):
+		# type: (Union[QModelIndex, int, str], Optional[str, int, float, bool, qshot.NULL]) -> Column
+		return self.get(identifyer, default, secret='foo')
+
+	def get(self, identifyer, default=qshot.NULL, secret=''):
+		# type: (QModelIndex | int | str) -> Column
+		##if _CRAZY_LOGGING: self._log.nag2(x)
+		x = identifyer
+		if not secret:
+			print('Use _getColumn')
 		if isinstance(x, QtCore.QModelIndex):
 			num = x.column()
 		elif isinstance(x, (int, long)):
@@ -1007,6 +1023,8 @@ class ColumnList(DictMixin):
 				if default is qshot.NULL:
 					raise err
 				else:
+					# Does returning a default here make any sense at all?
+					qshot.RAISE_HELL('Default waaat')
 					return default
 		else:
 			if default is qshot.NULL:

@@ -73,8 +73,7 @@ class _GroupingMixin(object):
 			self.blockSignals(False)
 
 		self = self # type: TreeView
-		columns = self.columns()
-		firstColumn = columns.get(0)
+		firstColumn = self.columns()._getColumn(0)
 		if firstColumn.code not in (_qgconf.firstColName, _qgconf.firstColNameDeprecated):
 			return
 
@@ -748,7 +747,7 @@ class _ResizeImage_mixin(object):
 
 		column = None
 		if num:
-			column = self.columns().get(num)
+			column = self.columns()._getColumn(num)
 		else:
 			column = self.resizableImage()
 			if column:
@@ -1752,7 +1751,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 
 	def _onHeaderClicked(self, col, text):
 		# Must cast to int for this to work in PySide
-		code = self.columns().get(col).code
+		code = self.columns()._getColumn(col).code
 		keyboardModifiers = int(QtGui.QApplication.keyboardModifiers())
 		if keyboardModifiers == int(Qt.ControlModifier | Qt.AltModifier):
 			# hide clicked column
@@ -2043,7 +2042,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 			if isinstance(c, basestring):
 				# if columns hasnt been shown, visualIndex only returns column name,
 				# so get config from columns
-				ordered[i] = self.columns().get(c)
+				ordered[i] = self.columns()._getColumn(c)
 		return ordered
 
 	def getSelectedLevel(self):

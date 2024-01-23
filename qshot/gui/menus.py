@@ -1084,7 +1084,7 @@ class CopyMenu(QtGui.QMenu):
 			row = row.copy()
 			for k in (
 			    '_HASH', '_custom_columns',
-			    '_rowCachedAttributes18', '_rowColumnConfig18', '_rowSourceData18',
+			    '_rowCachedValues', '_rowColumns', '_rowSourceData18',
 			    '_ICON_PIXMAP', '_ICON_STATUS', '_note_count', '_thumbnail',
 			    '_html_summary_data', '_html_summary_dates', '_html_summary_frames',
 			    '_thumbnail2', '_note_count', 'hello', 'hello-defer',

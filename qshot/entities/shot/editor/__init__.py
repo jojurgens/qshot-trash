@@ -14,7 +14,7 @@ class ShotEditorModel(TreeModel):
 
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData18
-		colConfigX = self.COLUMNS.get(index.column())
+		colConfigX = self.COLUMNS._getColumn(index.column())
 
 		if rowDataX[colConfigX.code] == newValue:
 			self._log.debug('Data not changed. Abort setting model data')

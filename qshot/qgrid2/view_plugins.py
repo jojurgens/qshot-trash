@@ -34,7 +34,7 @@ class ResizeThumbnails(object):
 
 		column = None
 		if num:
-			column = self.columns().get(num)
+			column = self.columns()._getColumn(num)
 		else:
 			column = self.resizableImage()
 			if column:

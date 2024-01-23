@@ -203,7 +203,7 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 				existing_task[0].update(newtask)
 			else:
 				row[qshot.RELX+'tasks'].append(newtask)
-			row._rowCachedAttributes18.clear()
+			row._rowCachedValues.clear()
 
 	def updateThumbnail(self, id, thumbnail):
 		row = {'id': id}
@@ -282,11 +282,11 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 	##	the cache forces it to be re-evaluated.
 	##	"""
 	##	for row in self.daddyGrid.DATA.gridRows18:
-	##		if row['id'] in ids and row._rowCachedAttributes18:
+	##		if row['id'] in ids and row._rowCachedValues:
 	##			# If any of the columns being injected are already stored as
 	##			# cached attributes (on task columns, for example), remove them
 	##			# so that they are set again with the new data
-	##			row._rowCachedAttributes18.pop(column, None)
+	##			row._rowCachedValues.pop(column, None)
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
