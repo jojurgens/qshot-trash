@@ -81,10 +81,7 @@ def find_or_create(
 
 	if task.taskgroup and (task.project != task.taskgroup.project):
 		# Send report on project mismatch
-		try:
-			raise ArithmeticError('task.project != task.taskgroup.project')
-		except:
-			qshot.report_exception(logger=LOG)
+		raise ArithmeticError('task.project != task.taskgroup.project')
 
 	if not task.project.tb:
 		# Die when Tidsbanken id missing on project
@@ -100,15 +97,9 @@ def find_or_create(
 			))
 			task.taskgroup = taskgroup
 		elif task.taskgroup_id != taskgroup.id:
-			try:
-				raise qshot.exc.HandledError('Task/TaskGroup mismatch')
-			except:
-				qshot.report_exception(logger=LOG)
+			raise ArithmeticError('Task/TaskGroup mismatch')
 	else:
-		try:
-			raise ArithmeticError('No taskgroup')
-		except:
-			qshot.report_exception(logger=LOG)
+		raise ArithmeticError('No taskgroup')
 
 	if not date:
 		date = datetime.now().date()
