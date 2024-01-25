@@ -66,31 +66,31 @@ class TaskWorkPivotPanel(QtGui.QWidget):
 		self.page = taskworkpivot_page.Page(**pageArgs)
 
 
-			# app_id=None,
-			# config_page=None,
-			# gridConfig=None,
-			# subTab=None,
-			# initialView='card',
-			# parentPage=None,
-			# viewLayout_box=True,
-			# viewLayout_card=False,
-			# has_toolbar=True,
-			# sidebar_width=700,
-			# auto_load=None,
-			# has_details=None,
-			# has_right_sidebar=None,
-			# has_movie=None,
-			# has_text_search=None,
-			# has_add_entity=True,
-			# has_edit_entity=None,
-			# has_open_dir=None,
-			# has_tabs=None,
-			# hasDetailsForm=None,
-			# has_retire=None,
-			# has_editMenu=None,
-			# side_tabs=None,
-			# thumbnailRatio=None
-		)
+		# app_id=None,
+		# config_page=None,
+		# gridConfig=None,
+		# subTab=None,
+		# initialView='card',
+		# parentPage=None,
+		# viewLayout_box=True,
+		# viewLayout_card=False,
+		# has_toolbar=True,
+		# sidebar_width=700,
+		# auto_load=None,
+		# has_details=None,
+		# has_right_sidebar=None,
+		# has_movie=None,
+		# has_text_search=None,
+		# has_add_entity=True,
+		# has_edit_entity=None,
+		# has_open_dir=None,
+		# has_tabs=None,
+		# hasDetailsForm=None,
+		# has_retire=None,
+		# has_editMenu=None,
+		# side_tabs=None,
+		# thumbnailRatio=None
+
 		self.page.buildPage()
 		lay.addWidget(self.page.widget)
 

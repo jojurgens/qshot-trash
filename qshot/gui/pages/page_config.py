@@ -4,6 +4,8 @@ from qshot.qsix import basestring
 from qshot import constants as c
 import qshot.sql.model
 import qshot.config
+if qshot.TYPE_CHECKING:
+	from typing import Optional
 
 _projects_with_takes = [
 	'solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby',
@@ -35,7 +37,9 @@ from qshot.apps.qproject import ENTITY_TYPES as _admin_types
 auto_load.extend([x for x in _admin_types if x not in auto_load])
 del _admin_types
 
-show_all_when_no_filters = ('Asset Computer SmLightSetup Element TaskWork TaskGroupDefault').split(' ')
+show_all_when_no_filters = (
+	'Asset Computer SmLightSetup Element TaskWork TaskGroupDefault'
+).split(' ')
 page_without_filters = ['Sequence']
 
 
@@ -159,8 +163,9 @@ class PageConfig(qshot.sdict):
 			#  `qshot.gui.pages.tabs.tabpanel.PagePanel._pageArgs()`
 			self.__dict__.update(config_page_passed)
 
+
 		# Repeat the above, just so that type hinting and autocomplete works better.
-		# Will refactor this eventualy
+		# Will refactor this eventually
 		self.auto_load                   = self.auto_load                   # type: bool
 		self.grid_acceptDrop             = self.grid_acceptDrop             # type: bool
 		self.grid_acceptEntityDrop       = self.grid_acceptEntityDrop       # type: bool
@@ -296,16 +301,17 @@ class PageConfig(qshot.sdict):
 			self.gridConfig[key] = value
 
 class DefaultPageConfig(qshot.sdict):
-	def __init__(self,
-				 has_sidebar       = False,
-				 side_tabs         = None, # type: Optional[list]
-				 has_right_sidebar = False,
-				 sidebar_width     = 300,
-				 auto_load         = False,
-				 rightTabs2023     = None, # type: Optional[list[tuple(str, dict)]]
-				 mainTabs2023      = None, # type: Optional[list[dict]]
-				 addDataPanel      = False
-				 ):
+	def __init__(
+			self,
+			has_sidebar       = False,
+			side_tabs         = None, # type: Optional[list]
+			has_right_sidebar = False,
+			sidebar_width     = 300,
+			auto_load         = False,
+			rightTabs2023     = None, # type: Optional[ list[tuple[str, dict]] ]
+			mainTabs2023      = None, # type: Optional[ list[dict] ]
+			addDataPanel      = False
+		):
 		self.has_sidebar       = has_sidebar
 		self.has_right_sidebar = has_right_sidebar
 		self.sidebar_width     = sidebar_width
@@ -333,22 +339,13 @@ class DefaultPageConfig(qshot.sdict):
 
 		if addDataPanel:
 			from qshot.gui.form import datatree
-			dataPanelConf = (
-					'Data',
-					{
-						'class': datatree.DataTreeWidget,
-						'code': 'datatree',
-						'name': 'Data',
-						'icon': "qicons.actions.edit_document",
-					}
-				)
+			dataPanelConf = ('Data', {
+				'class': datatree.DataTreeWidget,
+				'code':  'datatree',
+				'name':  'Data',
+				'icon':  "qicons.actions.edit_document",
+			})
 			if isinstance(addDataPanel, int):
 				self.rightTabs2023.insert(addDataPanel, dataPanelConf)
 			else:
 				self.rightTabs2023.append(dataPanelConf)
-
-
-##
-##def reactionaryRefactorFactory(view, schema, **kwargs):
-##	# We're going to reactor how contextmenus are called, so this is a temp solution
-##	kwargs

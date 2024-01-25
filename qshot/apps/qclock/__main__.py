@@ -21,7 +21,6 @@ if __name__=='__main__':
 			_qapp.setWindowIcon(qicons.launcher.clock.QIcon)
 		return _qapp, _SPLASHSCREEN
 
-
 	# Add this version of Qshot to top of sys.path when running this file directly
 	import os, sys
 	x = os.path.dirname(__file__)

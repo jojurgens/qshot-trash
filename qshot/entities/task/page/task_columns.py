@@ -238,7 +238,7 @@ class TaskProjectColumn(qgrid.columns.Column):
 		super(TaskProjectColumn, self).__init__(*args, **kwargs)
 
 	def dataSetter(self, _, __, ___, rowDataX):
-		projectname = rowDataX['projectname']
+		projectname = rowDataX['project']['code']
 		if projectname not in self._projectIcons:
 			if projectname:
 				icon = api.project.get_project_icon(rowDataX['project'])

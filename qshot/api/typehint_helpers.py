@@ -1,4 +1,7 @@
-from typing import Union
+try:
+	from typing import Union
+except:
+	Union = None # py27
 
 from qshot import sdict
 from qshot.sql.model import *
@@ -9,11 +12,18 @@ from qshot.sql.base import Base, EntityBase
 from .entitylist import *
 from .entitylist_base import EntityList, Entity
 
-ResolvableEntity   = Union[Base, EntityBase, Entity, sdict, dict,  int]
-ResolvableAsset    = Union[Asset, AssetEntity, Asset, sdict, dict,  int]
-ResolvableProject  = Union[Project, ProjectEntity, sdict, dict,  int, str]
-ResolvableSequence = Union[Sequence, SequenceEntity, sdict, dict,  int, str]
-ResolvableVersion  = Union[Version, VersionEntity, sdict, dict,  int]
+if Union:
+	ResolvableEntity   = Union[Base, EntityBase, Entity, sdict, dict,  int]
+	ResolvableAsset    = Union[Asset, AssetEntity, Asset, sdict, dict,  int]
+	ResolvableProject  = Union[Project, ProjectEntity, sdict, dict,  int, str]
+	ResolvableSequence = Union[Sequence, SequenceEntity, sdict, dict,  int, str]
+	ResolvableVersion  = Union[Version, VersionEntity, sdict, dict,  int]
+else:
+	ResolvableEntity   = Base
+	ResolvableAsset    = Asset
+	ResolvableProject  = Project
+	ResolvableSequence = Sequence
+	ResolvableVersion  = Version
 
 if 0:
 	# Some code for testing in IDE

@@ -76,44 +76,39 @@ FAKE_LINUX = LINUX or '-linux' in sys.argv
 
 # ======================================================================================
 
-def get_username():
+def _get_username():
 	# Security through stupidity
 	if '-login' in sys.argv:
-		return sys.argv[sys.argv.index('-login')+1]
+		key = 'USERNAME' if os.name=='nt' else 'USER'
+		os.environ[key] = sys.argv[sys.argv.index('-login')+1]
+		return os.environ[key]
 	if MAC:
 		auth_file = os.getenv("HOME") + "/qnameset.txt"
 		if os.path.exists(auth_file):
 			with open(auth_file, "r") as f:
-				USERNAME = f.read().strip()
+				username = f.read().strip()
 		else:
-			USERNAME = ''
+			username = ''
 	elif FAKE_MAC:
 		auth_file = r"c:\qvisten_pipeline\qnameset.txt"
 		if os.path.exists(auth_file):
 			with open(auth_file, "r") as f:
-				USERNAME = f.read().strip()
+				username = f.read().strip()
 		else:
-			USERNAME = ''
+			username = ''
 	else:
-		USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
+		username = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
+	return  username
 
-##	if 'dev' in __file__.lower():
-##		# Geir Testbruker, gugge, gaga@qvisten.no
-##		USERNAME = 'randi.vedeld'
-	return  USERNAME
-
-USERNAME = get_username()
+USERNAME = _get_username()
 
 
 def _get_executable():
 	executable = 'python'
-
-	if 'mayapy' in sys.executable.lower():
-		executable = 'mayapy'
-	else:
-		for _k in ('maya', 'hiero', 'nuke', 'rv', 'houdini'):
-			if _k in sys.executable.lower():
-				executable = _k
+	for _k in ('maya', 'mayapy', 'hiero', 'nuke', 'rv', 'houdini'):
+		if _k in sys.executable.lower():
+			executable = _k
+			break
 
 	return (
 		executable,
@@ -136,7 +131,7 @@ PACKAGE_ROOT = os.path.dirname(__file__)
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot')
 _DEPLOY_ROOT = os.path.dirname(PACKAGE_ROOT)
 
-# Nornmally, the Qshot source checkout will exist inside a deploy folder,
+# Normally, the Qshot source checkout will exist inside a deploy folder,
 # but it MAY be located somewhere else
 if not os.path.exists(_DEPLOY_ROOT + '/qshot_deploy.py'):
 	_DEPLOY_ROOT = ''
@@ -159,7 +154,7 @@ def __dev():
 # error catching is some areas, so that bugs are easier to discover. It
 # has been disabled or a very long while, so we are keeping it off, to
 # avoid unintended side effects due to changes that have been made since.
-# All occurences of qshot.DEV will be replaced with the stuff below
+# All occurrences of qshot.DEV will be replaced with the stuff below
 DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Enable stuff that may fail

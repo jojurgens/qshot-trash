@@ -73,7 +73,10 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_task_id            = data['task.id'] # type: int
 		self.tw_status             = data['task.status'] # type: str
 		self.tw_task_retired       = data['task.retired'] # type: bool
-		self.tw_data_type          = data.pop('data_type') # type: bool
+
+		self[ck.task_linktype]     = data.pop('data_type') # type: str
+		self.tw_data_type          = self[ck.task_linktype]
+
 		#self.tw_day_name           = data.pop('day_name') # type: str
 		self.tw_week               = data.pop('week') # type: int
 		self.tw_fetched            = data.pop('fetched')

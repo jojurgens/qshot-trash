@@ -4,7 +4,6 @@ import os
 import sys
 import time
 
-import _qshot_bootstrap
 import qshot
 import qshot.application
 import qshot.config as qsconfig

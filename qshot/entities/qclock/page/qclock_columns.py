@@ -247,8 +247,8 @@ class IconColumn(qgrid.columns.Column):
 
 	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
 		if clockconfig.QCLOCK_DEV:
-			return qclock_columns_scratch.FuckSHitFuck(
-			    self, _, colConfigX, rowDataX, cellDataX
+			return qclock_columns_scratch.toolTipSetter(
+				self, _, colConfigX, rowDataX, cellDataX
 			)
 
 def _formatFloat(value, zero=''):
@@ -289,8 +289,8 @@ class StatusColumn(status_columns.StatusColumn):
 
 	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
 		if clockconfig.QCLOCK_DEV:
-			return qclock_columns_scratch.FuckSHitFuck(
-			    self, _, colConfigX, rowDataX, cellDataX
+			return qclock_columns_scratch.toolTipSetter(
+				self, _, colConfigX, rowDataX, cellDataX
 			)
 
 

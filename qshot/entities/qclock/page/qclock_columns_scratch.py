@@ -56,7 +56,6 @@ if 1:
 			else:
 
 				if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id']==1172:
-					# activity has ended
 					bgColor = Color2('#383f45')
 					if date == today:
 						foregroundColor = Color2('#6eaa86')
@@ -86,8 +85,7 @@ if 1:
 				bgColor = Color2('#2e3e4e').hsvChange(0, -20, -5)
 
 		else:
-			bgColor =  Color2('#214365')
-
+			bgColor = Color2('#214365')
 
 		if not day:
 			display = 'nd' if qshot.DEBUGMODE else ''
@@ -154,7 +152,7 @@ if 1:
 		elif qshot.DEBUGMODE and start_date and _to_date(start_date) > today:
 			html += '<br><b>Activity not started</b>'
 
-		if 'dev' in __file__.lower():
+		if day and 'dev' in __file__.lower():
 			if day.get('placeholder'):
 				html += '<pre>%s</pre>' % pprint.pformat(day)
 			else:

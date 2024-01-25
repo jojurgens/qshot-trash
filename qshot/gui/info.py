@@ -124,9 +124,6 @@ CARD_HTML = {
 </table>
 ''',
 
-## <strong>{c}Start Date:{/c}</strong> {start_date}<br />
-## <strong>{c}Due Date:{/c}</strong> {due_date}<br />
-
     'User':  u'''
 <table border="0">
   <tr>
@@ -326,7 +323,6 @@ class StatusBarInfo(object):
 		return text
 
 	def shotText(self, length_key='', show_total=False):
-		tm = time.time()
 		what = self.pageType.lower() + 's'
 		length_key = 'cut_duration'
 
@@ -351,13 +347,10 @@ class StatusBarInfo(object):
 
 		text = '%i %s' % (count_all, what)
 
-		atleast = ''
 		length = 0
 		for s in shots:
 			if s[length_key]:
 				length += s[length_key]
-			else:
-				atleast = 'At least '
 
 		approx = ''
 		if slected and count_all != count_selected:
@@ -399,7 +392,6 @@ class StatusBarInfo(object):
 		if self.pageType=='Shot':
 			return self.shotText()
 		# Old style info
-		tm = time.time()
 		what = self.pageType.lower() + 's'
 		length_key = 'length_real'
 
@@ -477,7 +469,6 @@ class StatusBarInfo(object):
 		return text
 
 	def renderText(self):
-		tm = time.time()
 		if qshot.DEBUGMODE:
 			return 'Info text goes here'
 		else:
