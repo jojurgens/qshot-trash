@@ -318,7 +318,7 @@ class StatusBarInfo(object):
 			text = ['%i %ss' % (count_all, what)]
 
 		if self.pageType=='TaskWork':
-			text[0] += taskworkSummaryJallaballa(self.entities, self.selected, html=False)
+			text[0] += taskWorkSums(self.entities, self.selected, html=False)
 
 		return text
 
@@ -578,26 +578,40 @@ class StatusBarInfo(object):
 # Removed projectText() - show file count/size in StatusBar on projects.
 # Last seen in 80bb4864638825f3bcf6a30c6f3844ac55c7471c
 
-
-def taskworkSummaryJallaballa(entities, selected, html=True):
-	selected_hours = sum([x['hours'] for x in selected if x['hours']])
-	if selected_hours and selected_hours < 37.5:
-		selected_hours = round(selected_hours, 1)
+def taskWorkSums(entities, selected, html=True):
+	if not entities:
+		return ''
+	if 'hours' in entities[0]:
+		selected_hours = [x['hours'] for x in selected if x['hours']]
+		total_hours    = [x['hours'] for x in entities if x['hours']]
 	else:
-		selected_hours = int(selected_hours)
+		days = list(map(str, range(1, 32)))
+		total_hours = []
+		for ent in entities:
+			for day in days:
+				if ent.get(day):
+					total_hours.append(ent[day])
 
-	selected_days = selected_hours / 7.5
-	if selected_days and selected_days < 30:
-		selected_days = round(selected_days, 1)
-	else:
-		selected_days = int(selected_days)
+		selected_hours = []
+		for ent in selected:
+			for day in days:
+				if ent.get(day):
+					selected_hours.append(ent[day])
 
-	total_hours = sum([x['hours'] for x in entities if x['hours']])
-	total_days = round(total_hours / 7.5, 1)
-	if total_hours > 45:
-		total_hours = int(total_hours)
-	if total_days > 30:
-		total_days = int(total_days)
+	total_hours    = sum(total_hours)
+	total_days     = total_hours / 7.5
+	selected_hours = sum(selected_hours)
+	selected_days  = selected_hours / 7.5
+
+	def round_values(value, cutoff):
+		return (
+		    round(value, 1)
+		    if value < cutoff else int(value)
+	)
+	selected_hours = round_values(selected_hours, 37.5)
+	selected_days  = round_values(selected_days, 15)
+	total_hours    = round_values(total_hours, 37.5)
+	total_days     = round_values(total_days, 15)
 
 	if html:
 		sum_text = """

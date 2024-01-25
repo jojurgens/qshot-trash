@@ -17,3 +17,29 @@ class Page(entity_page.EntityPage):
 	def __init__(self, *args, **kwargs):
 		# This serves no purpose except it's a good place to set breakpoints
 		super(Page, self).__init__(*args, **kwargs)
+	def getPageFilters(self, *x, **xx):
+		if self._isQAdminPage():
+			return super(Page, self).getPageFilters()
+
+		from dateutil.relativedelta import relativedelta
+		toolbar = self.toolBar # type: twptb.ToolBar
+		date = toolbar.monthSelector.currentMonth()
+		return {
+            "conditions": [{
+                    "conditions": [
+	                    ["date", "larger_or_equal", date],
+                           ["date","smaller_or_equal", date + relativedelta(day=31),
+                        ]
+                    ],
+                    "operator": "all",
+                },
+                ["user_id", "is", qshot.LoggedInUser.id],
+            ],
+            "operator": "all",
+        }
+
+	def gridSelectionChanged(self, selectionData):
+		text = qshot.gui.info.taskWorkSums(
+		    self.entities(), self.selectedEntities()
+		)
+		self.toolBar.summaryLabel.setText(text)
