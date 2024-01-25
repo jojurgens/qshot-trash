@@ -40,7 +40,7 @@ class TaskWorkPivotPanel(QtGui.QWidget):
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
 	_log = loggers.getLogger(__name__+'.TaskWorkPivotPanel')
 
-	def __init__(self, parent, APPX, project, mainPage, standalone=False):
+	def __init__(self, parent, APPX, project, mainPage, standalone=False, **pageArgs):
 		#self._log.debug('')
 		self.DICT = self.__dict__
 		super(TaskWorkPivotPanel, self).__init__(parent) # reload fail
@@ -49,11 +49,22 @@ class TaskWorkPivotPanel(QtGui.QWidget):
 		self.form = self
 		self.gui = self # booo
 
-		self.page = taskworkpivot_page.Page(
-			self, APPX, project,
-			objectName2018=parent.page.objectName()+'/details',
-			has_sidebar=False,
-			has_subtabs=True,
+		# Just asserting that various args get passed here
+
+		pageArgs = pageArgs or {}
+		if qshot.DEBUGMODE:
+			assert pageArgs['config_page']['foo-barf-ding-dang-dong']
+			assert pageArgs['gridConfig']['yippeti-yappeti-boom-boom-boom']
+		pageArgs.update({
+			'parent': self,
+			'APPX': APPX,
+			'project': project,
+			'objectName2018': parent.page.objectName()+'/details',
+			'has_sidebar': pageArgs.get('has_sidebar') or False,
+			'has_subtabs': pageArgs.get('has_subtabs') or True,
+		})
+		self.page = taskworkpivot_page.Page(**pageArgs)
+
 
 			# app_id=None,
 			# config_page=None,

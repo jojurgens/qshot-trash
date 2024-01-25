@@ -9,7 +9,7 @@ import qshot
 import qshot.gui.pages.entity_page as entity_page
 from qshot.gui.pages.page_config import DefaultPageConfig
 from qshot import loggers
-from qshot.gui.info import taskworkSummaryJallaballa
+import qshot.gui.info
 from qshot.entities.taskwork.page import taskwork_pivotpanel
 import qshot.qt.spyder.icon_manager as ima
 
@@ -28,7 +28,7 @@ class Page(entity_page.EntityPage):
 				# from it, but it's how it's supposed to work, I think...
 				# This config is different than the rightTabs2023 - the latter doesnt make much sense, I think
 				{
-					'label': 'Hours View',
+					'label': 'Day View',
 					'icon': ima.icon2('clock-o'),  # "qicons.actions.edit_document",
 				},
 				{
@@ -36,6 +36,10 @@ class Page(entity_page.EntityPage):
 					'class': taskwork_pivotpanel.TaskWorkPivotPanel,
 					#'trf_pageType': 'TaskWorkPivot',
 					'icon': "qicons.actions.edit_document",
+					'pageArgs': {
+						'config_page': {'hoursPage': True, 'foo-barf-ding-dang-dong': 123},
+						'gridConfig': {'hoursPage': True, 'yippeti-yappeti-boom-boom-boom': 456},
+					}
 				},
 			],
 			rightTabs2023=[

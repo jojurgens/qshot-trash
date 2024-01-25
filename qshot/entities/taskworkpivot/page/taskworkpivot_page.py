@@ -7,11 +7,6 @@ class Page(entity_page.EntityPage):
 	_log = loggers.getLogger(__name__+'.Page')
 
 	_config_overrides = {
-	    'pageConfig2017': {
-	        'has_sidebar': True,
-	        'sidebar_width': 280,
-	    },
-
 	    c.PAGE_CLASSES: {
 	        c.QGRID_MENU: menu.ViewContextMenu
 	    },

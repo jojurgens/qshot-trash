@@ -123,6 +123,8 @@ class PageConfig(qshot.sdict):
 		self.objectName2018 = owner.objectName2018
 		self.config_global = owner.config_global
 
+		config_page_passed = config_page_passed or {}
+
 		pageArguments_novalue = {}
 		for k, v in pageArguments.copy().items():
 			if v is None:
