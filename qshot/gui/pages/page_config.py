@@ -192,6 +192,8 @@ class PageConfig(qshot.sdict):
 		self.subtabs_versions            = self.subtabs_versions            # type: bool
 		self.subtabs_work                = self.subtabs_work                # type: bool
 		# ..............................................................................
+		if self.page_type=='TaskWorkPivot':
+			self.has_subtabs = not config_page_passed.get('foo-barf-ding-dang-dong')
 
 		for k, v in self._defaultValues.items():
 			if k not in self:

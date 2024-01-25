@@ -184,7 +184,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 						  'icon': qicons.apps.deadline_grey.QIcon,
 						  'trf_hello': 'qd2fr'}])
 
-		if pageType == 'TaskWorkPivot': # dbconfig
+		if pageType == 'TaskWorkPivot' and not pconf.get('foo-barf-ding-dang-dong'):
 			self._addTaskWorkTab(tabConfig={'TaskWorkPivot': True})
 
 

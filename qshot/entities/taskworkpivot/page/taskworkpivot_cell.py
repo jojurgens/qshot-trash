@@ -1,4 +1,5 @@
 import qshot
+from qshot.qsix import reload
 from qshot.gui.widgets import value_widgets
 import qshot.qgrid2.formatters
 
@@ -153,3 +154,16 @@ def activityCellData(_, __, colConfig, rowData): # dataGetter
 	    'value': '%s/%s' % (rowData['taskgroup.category'], rowData['taskgroup.label']),
 	    'display': html
     }
+
+import qshot.entities.taskworkpivot.page.taskworkpivot_columns_scratch as honorary_ballsack
+def dayCellData(_, __, colConfig, rowData): # dataGetter
+	if qshot.DEBUGMODE:
+		reload(honorary_ballsack)
+	return honorary_ballsack.dayColumn_dataSetter(None, _, __, colConfig, rowData)
+
+
+def activityDataSetter(_, __, colConfig, rowData): # dataGetter
+	if qshot.DEBUGMODE:
+		from qshot.qsix import reload
+		reload(honorary_ballsack)
+	return honorary_ballsack.activityDataSetter(_, __, colConfig, rowData)
