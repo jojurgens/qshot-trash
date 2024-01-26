@@ -175,10 +175,11 @@ class StatusColumn(status_columns.StatusColumn):
 		return self._statuses[key]
 
 	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
-		if clockconfig.QCLOCK_DEV:
-			return qclock_columns_scratch.toolTipSetter(
-				self, _, colConfigX, rowDataX, cellDataX
-			)
+		pass
+		#if clockconfig.QCLOCK_DEV:
+		#	return qclock_columns_scratch.toolTipSetter(
+		#		self, _, colConfigX, rowDataX, cellDataX
+		#	)
 
 class StatusContextMenu(status_columns.StatusContextMenu):
 	def statusStepThings(self):

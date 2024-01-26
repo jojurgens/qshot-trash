@@ -111,7 +111,8 @@ class MonthCombo(qtw.Combo):
 
 	def currentMonth(self):
 		# type: () -> tuple[int, int]
-		date = self.currentData()
+		# date = self.currentData() pyside only?
+		date = self.model().item(self.currentIndex(), 0).data(Qt.UserRole)
 		return (date.year, date.month)
 
 	def _currentIndexCHanged(self, num):
