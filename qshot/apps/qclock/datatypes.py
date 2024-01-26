@@ -52,6 +52,7 @@ class TaskWorkEntry(sdict): # tw
 				except:
 					self
 
+		self.tw_thumbnail = data['_thumbnail'] # type: str
 		self.tw_taskgroup_category = data['taskgroup.category'] or '' # type: str
 		self.tw_taskgroup_label    = data['taskgroup.label'] or '' # type: str
 		self.tw_created_by_str     = data.pop('created_by_str') # type: str
@@ -108,6 +109,7 @@ class TaskWorkEntry(sdict): # tw
 
 class QClockRow(sdict): # qr
 	def __init__(self, data):
+		self._thumbnail = data['tw_thumbnail'] # type: str
 		self.qr_taskgroup_category = data['tw_taskgroup_category'] # type: str
 		self.qr_taskgroup_label    = data['tw_taskgroup_label'] # type: str
 		self.qr_project_name       = data['tw_project_name'] # type: str

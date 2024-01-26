@@ -52,7 +52,6 @@ SELECT
 	`User`.shortname   AS "user.shortname",
 
 	Task.id            AS "task.id",
-	Task._thumbnail    AS "_thumbnail",
 	Task.code          AS "task.code",
 	Task.step          AS "task.step",
 	Task.retired       AS "task.retired",
@@ -83,7 +82,11 @@ SELECT
 	SUBSTRING_INDEX(Task_TgDefault.category, ' ', 1)     AS "task.category_number",
 
 	CASE WHEN Taskwork.project_id       = Task.project_id         THEN true ELSE false END AS "match_project_id",
-	CASE WHEN TaskGroupDefault.number   = Task_TgDefault.number   THEN true ELSE false END AS "match_number"
+	CASE WHEN TaskGroupDefault.number   = Task_TgDefault.number   THEN true ELSE false END AS "match_number",
+
+	IF ( LENGTH(Task._thumbnail) > 0,
+	     Task._thumbnail,
+		 TaskGroupDefault._thumbnail ) AS "_thumbnail"
 
 
 FROM TaskWork

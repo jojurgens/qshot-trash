@@ -42,6 +42,7 @@ SELECT /* hello 29272 */
 	SUM(hours) AS total,
 	SUM(hours) / 7.5 AS total_days,
 
+	TaskGroupDefault.id AS "taskgroupdefault_id",
 	TaskGroupDefault.number AS "taskgroup.number",
     SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) as "taskgroup.category_number",
 
@@ -70,7 +71,12 @@ SELECT /* hello 29272 */
     Task.code           AS "task.code",
     Task.status         AS "task.status",
     Task.link_type      AS "task.link_type",
-    Task._thumbnail     AS "_thumbnail"
+    Task.sequence_id    AS "task.sequence_id",
+    Task.asset_id       AS "task.asset_id",
+
+	IF ( LENGTH(Task._thumbnail) > 0,
+	     Task._thumbnail,
+		 TaskGroupDefault._thumbnail ) AS "_thumbnail"
 
 FROM TaskWork
 	LEFT OUTER JOIN Project          ON TaskWork.project_id           = Project.id

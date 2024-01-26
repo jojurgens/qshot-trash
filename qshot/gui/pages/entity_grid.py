@@ -215,7 +215,8 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 			row['thumbnail'] = thumbnail
 
 		self.daddyGrid._gridUpdateRows([row], secret='20i2092')
-		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
+		dlg = self.daddyGrid.VIEW.delegates
+		dlg.get('thumbnail', dlg.get('_thumbnail'))._loadedPixmaps.clear()
 		# reloadRefactor
 		"""
 		self.daddyGrid._updateRowsOnControllerDEPRECATED([row]) # pretty much only use of this method on Controller
