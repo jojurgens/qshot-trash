@@ -524,11 +524,12 @@ def widgetInDialog(parent, cls, *args, **kwargs):
 
 def clipboardMimeData():
 	"""Helper to get hold of clipboard's QMimeData. Avoids errors in PySide2"""
+	# type: () -> QtCore.QMimeData
 	# Save clipboard to var first. Doing it in one operation with QApplication.clipboard().mimeData()
 	# may raise "Internal C++ object (PySide2.QtCore.QMimeData) already deleted." in PySide2
 	clipboard = QtGui.QApplication.clipboard()
 	mimedata = clipboard.mimeData()
-	return mimedata # type: QtCore.QMimeData
+	return mimedata
 
 def reprWidget(widget):
 	address = str(hex(id(widget)).upper().replace('X', 'x'))[0:-1]

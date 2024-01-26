@@ -189,7 +189,7 @@ def open_shot_folder(parent, takes):
 	# qshot.filesys.open_dir
 	from qshot import Path
 	from qshot.qt import QtGui
-	take = qshot.core.compatibility.entity_dict(takes[0])
+	take = qshot.core.support.compatibility.entity_dict(takes[0])
 	paths = dragpaths.get_paths(**take)
 
 	path = Path(paths['shot_dir'])

@@ -1,5 +1,6 @@
 # pyright: reportGeneralTypeIssues=false
 from  __future__ import absolute_import
+import pprint
 
 import qshot
 import qshot.config
@@ -11,25 +12,25 @@ from qshot.qt.widgets import lineEdit
 from qshot import icons2 as qicons
 from qshot import loggers
 
-LOG = loggers.getLogger(__name__)
-
-if qshot.TYPE_CHECKING:
-	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
-
-SHOW_DEBUG_LABEL = False
-
 try:
 	from ...config import constants as const
 	from ...config import columnkeys as ck
-
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
 	from qshot.apps.qclock.config import columnkeys as ck # type: ignore
 
 if qshot.TYPE_CHECKING:
+	from typing import Union
+	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
 	from . import ActivityApp
 	from qshot import sdict
+	import qshot.icons2 as qicon
+
+LOG = loggers.getLogger(__name__)
+
+SHOW_DEBUG_LABEL = False
+SHOW_DEBUG_TOOLTIP = qshot.DEBUGMODE
 
 class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
@@ -120,6 +121,13 @@ class ItemList(QtGui.QWidget):
 		self.listWidget.collapsed.connect(self._itemsExpandedCollapsed)
 		self.listWidget.expanded.connect(self._itemsExpandedCollapsed)
 
+		# CheckBoxes are added as simple configs, eg
+		#
+		#    _checkBoxConfigs = [
+		#         ('activeOnly', 'Active Projects Only'),
+		#         ('qshotOnly', 'Qshot Projects Only'),
+		#    ]
+		# When a checkBox is toggled, filetrsChanged is emitted with
 		if self.checkBoxes:
 			for propt, box in self.checkBoxes.items():
 				box.clicked[bool].connect(
@@ -131,13 +139,19 @@ class ItemList(QtGui.QWidget):
 		"""
 		LOG.debug('propsChanged %s' % props)
 		self.props = props # type: dict
-		rows = self._applyFilters(self.props[self._what])
-		self.refreshList(rows)
+		self._applyFilters(
+			self.props[self._what],
+			callback=self.refreshList
+		)
 		if SHOW_DEBUG_LABEL:
 			self.debugLabel.setText(str(props['_pushed']))
+		if SHOW_DEBUG_TOOLTIP:
+			self.setToolTip(pprint.pformat(self.guiState) + ' # 98eb38')
 
-	def _applyFilters(self, rows):
-		# t#pe: (list[sdict]) -> list[sdict]
+	def _applyFilters(self, rows, callback=None):
+		# type: (list[sdict], callable) -> list[sdict]
+		if callback:
+			callback(rows)
 		return rows
 
 	def refreshList(self, rows):
@@ -190,19 +204,18 @@ class ItemList(QtGui.QWidget):
 		return data[self._columnName]
 
 	def _getIcon(self, data, column='icon'):
+		# type: (dict, str) -> QtGui.QIcon | None
 		icon = data[column]
-		if isinstance(icon, QtGui.QIcon):
-			return icon
-		elif isinstance(icon, qicons.Icon):
-			return icon.QIcon
-		elif icon:
-			icon = qicons.Icon(icon).QIcon
+		return qicons.resolveQIcon(icon)
 
 	def _filtersChanged(self, what, state):
 		self.guiState[what] = state
-		rows = self._applyFilters(self.props[self._what])
-		self.refreshList(rows)
-		#self.setToolTip(pprint.pformat(self.guiState))
+		self._applyFilters(
+			self.props[self._what],
+			callback=self.refreshList
+		)
+		if qshot.DEBUGMODE:
+			self.setToolTip(pprint.pformat(self.guiState) + ' # 98eb38')
 
 	def _searchTextChanged(self, text):
 		self.guiState['searchText'] = text
@@ -243,22 +256,29 @@ class ProjectList(ItemList):
 		'activeOnly': True,
 		'qshotOnly': False
 	}
-	def __init__(self, *args, **kwargs):
-		super(ProjectList, self).__init__(*args, **kwargs)
+	_hideCheckBoxes = True
+	def __init__(self, parent, what, columnName, guiState=None):
+		if self._hideCheckBoxes:
+			# Hiding the checkBoxes cause they really don't work all that great
+			guiState.update({
+				u'activeOnly': True,
+				u'qshotOnly': False
+			})
+		super(ProjectList, self).__init__(parent, what, columnName, guiState)
 		self._rootItems = {}
+
+	def build(self):
+		super(ProjectList, self).build()
+		if self._hideCheckBoxes:
+			# Arnfinn didn't want this, but just leaving it hidden for now
+			self.checkBoxes['activeOnly'].hide()
+			self.checkBoxes['qshotOnly'].hide()
 
 	def _buildListWidget(self):
 		super(ProjectList, self)._buildListWidget()
-
-		#def showContextMenu()
 		self.listWidget.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.listWidget._contextMenu = ProjectListMenu(self)
 		self.listWidget.customContextMenuRequested.connect(self.listWidget.contextMenu)
-
-##	def contextMenu(self, position):
-##		self._log.debug('')
-##		globalPosition = self.viewport().mapToGlobal(position)
-##		self._contextMenu.exec_(globalPosition)
 
 	def addItem(self, entry):
 		# type: (ActivityPanelProject) -> xtreewidget.XTreeWidgetItem
@@ -289,9 +309,10 @@ class ProjectList(ItemList):
 		self._rootItems = {}
 		super(ProjectList, self).refreshList(rows)
 
-	def _applyFilters(self, rows):
+	def _applyFilters(self, rows, callback):
 		# type: (list[ActivityPanelProject]) -> list[ActivityPanelProject]
-		rows = super(ProjectList, self)._applyFilters(rows)
+		rows = super(ProjectList, self)._applyFilters(rows, callback)
+		rows_active_only = [row for row in rows if row.pp_status.lower()=='active']
 		rows2 = []
 		for row in rows:
 			if self.guiState.get('activeOnly') and row.pp_status.lower()!='active':
@@ -299,6 +320,9 @@ class ProjectList(ItemList):
 			if self.guiState.get('qshotOnly') and not row.pp_is_qshot:
 				continue
 			rows2.append(row)
+		LOG.debug('Showing %i of %i rows' % (len(rows2), len(rows_active_only)))
+		if callback:
+			callback(rows2)
 		return rows2
 
 	def _displayValue(self, data):
@@ -346,8 +370,8 @@ class ActivityList(ProjectList):
 		super(ActivityList, self).__init__(parent, what, columnName, guiState)
 		self._rootItems = {}
 
-	def _applyFilters(self, rows):
-		# type: (list[ActivityPanelTaskGroup]) -> list[ActivityPanelTaskGroup]
+	def _applyFilters(self, rows, callback=None):
+		# type: (list[ActivityPanelTaskGroup], callable) -> list[ActivityPanelTaskGroup]
 		rows2 = []
 		for row in rows:
 			if self.guiState['qshotOnly'] and not row[ck.is_qshot]:
@@ -376,7 +400,9 @@ class ActivityList(ProjectList):
 			rows_by_id = {x.tgrp_id: x for x in rows2}
 			order = [x[0] for x in order]
 			resorted_rows = [rows_by_id[id] for id in order if id in rows_by_id]
-			return resorted_rows
+			rows2 = resorted_rows
+		if callback:
+			callback(rows2)
 		return rows2
 
 	def addItem(self, entry):
@@ -385,8 +411,6 @@ class ActivityList(ProjectList):
 			parent = self.listWidget
 		else:
 			parent = self._getRootItem(entry.tgrp_listwidget_group)
-		##if entry['tgrp_project_id']==1630:
-		##	text = '' + self._displayValue(entry) + '**\nAnus'
 		text = self._displayValue(entry)
 		item = xtreewidget.XTreeWidgetItem(parent, [text])
 		item.setData(0, Qt.UserRole, entry) # used when emitting selection
@@ -420,7 +444,6 @@ class ActivityList(ProjectList):
 			item.setExpanded(True)
 		return self._rootItems[what]
 
-	# debugga
 
 	def _displayValue(self, data):
 		# type: (ActivityPanelTaskGroup) -> str
@@ -473,13 +496,12 @@ class TaskList(ItemList):
 					  ):
 		return task.tt_link_name # type: str
 
-	def _getIcon(self,
-				 task # type: ActivityPanelTaskGroup
-				 ):
+	def _getIcon(self, task):
+		# type: (ActivityPanelTask) -> QtGui.QIcon
 		return self._iconCache.get(task.tt_status)\
 			   or self._iconCache['default']
 
-	def _applyFilters(self, rows):
+	def _applyFilters(self, rows, callback=None):
 		# type: (list[ActivityPanelTask]) -> list[ActivityPanelTask]
 		rows = super(TaskList, self)._applyFilters(rows)
 		if self.guiState.get('hideFinal'):
@@ -495,7 +517,10 @@ class TaskList(ItemList):
 				if row.tt_status not in ('wtg', 'apr', 'wish', 'fin'):
 					rows2.append(row)
 			rows = rows2
-		self.refreshGui()
+		if callback:
+			callback(rows)
+		else:
+			self.refreshGui()
 		return rows
 
 	def refreshGui(self):
@@ -508,4 +533,3 @@ class TaskList(ItemList):
 			self.setVisible(context.active_project['code']!='ferie_fravaer')
 		else:
 			self.show()
-

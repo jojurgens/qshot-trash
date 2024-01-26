@@ -1040,8 +1040,12 @@ def toggleQlaunch(app, button):
 			from qlaunch import launcher
 		except ImportError:
 			import sys
-			sys.path.append(r'S:\pipeline\qscripts\qlaunch\qlaunch-master')
+			sys.path.insert(0, r'S:\pipeline\qscripts\qlaunch\qlaunch-master')
+			sys.path.insert(1, r'C:\qvisten_pipeline\qshot')
+			import qshot_deploy
 			from qlaunch import launcher
+			sys.path.pop(1)
+			sys.path.pop(0)
 
 		launcher.QSETTINGS_ID = ('qlaunch', 'qlaunch-qshot')
 

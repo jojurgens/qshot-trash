@@ -1,16 +1,14 @@
 from __future__ import print_function
 import six
 import sys
-# ------------------------------------------------------------------------------
-# set sys.path
-import os, imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
+
+if __name__ == '__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import os
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
 
 import qshot
 from qshot.qsix import basestring, map2, range2

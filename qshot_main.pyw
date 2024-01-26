@@ -1,20 +1,17 @@
 import os, sys
 import logging
 
-if sys.version_info.major==3 and os.name=='nt':
-	print('Py3 disabled!')
-	sys.exit(1)
+##if sys.version_info.major==3 and os.name=='nt':
+##	print('Py3 disabled!')
+##	sys.exit(1)
 
-if '-log_stdout' not in sys.argv:
-	sys.argv = list(sys.argv)
-	sys.argv.append('-log_stdout')
+# Hack: Logging is inited automatically when _qshot_bootstrap is imported, so
+# force some options by injecting args into sys.argv
+sys.argv.extend(['-log_prints', '-loglevel', 'DEBUG'])
 
-#sys._DONT_REROUTE_STDOUT = True
 sys.FORCE_ERRORLOGGER = True
 
 import _qshot_bootstrap
-#del sys._DONT_REROUTE_STDOUT
-
 import _init_qt
 
 if __name__=='__main__':
@@ -33,8 +30,10 @@ if __name__=='__main__':
 	# Write loggers to file. We used to also write stdout, but we're getting
 	# 'Bad File Descriptors' errors with pythonw, so it's currently disabled
 	_qshot_bootstrap.setup_logging_output('qshot')
-	logging.getLogger('qshot').setLevel(logging.DEBUG)
-	logging.getLogger('qshot.gui').setLevel(logging.INFO)
+	#_qshot_bootstrap.attach_reporter('qshot')
+
+##	logging.getLogger('qshot').setLevel(logging.DEBUG)
+##	logging.getLogger('qshot.gui').setLevel(logging.INFO)
 
 	# Checks if the most important packages required
 	# by Qshot are available, and prints various Python path info.

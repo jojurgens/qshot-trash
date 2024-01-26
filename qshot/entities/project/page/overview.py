@@ -110,7 +110,7 @@ class Page(entity_page.EntityPage):
 				u'jQuery-Ez-Background-Resize/' % qshot.ROOT
 			)
 		)
-		if not cache:
+		if not cache and hasattr(self.gui.webView, 'settings'):
 			self.gui.webView.settings().setObjectCacheCapacities(0, 0, 0)
 		self.gui.webView.setHtml(html)
 

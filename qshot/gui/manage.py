@@ -1,6 +1,5 @@
 from __future__ import print_function, absolute_import
 import os, sys
-import subprocess
 
 def _showSplashScreen():
 	import _qshot_bootstrap
@@ -181,7 +180,7 @@ if __name__=='__main__':
 
 	# Override which database to connect to by providing a different MySQL url
 	# -database mysql://qshot_user:password@10.1.0.42:3306/qshot5_dev
-	# -database mysql://root:a@localhost:3306/qshot4 -log_print -loglevel DEBUG
+	# -database mysql://root:a@localhost:3306/qshot4 -log_prints -loglevel DEBUG
 
 	# Use the test database
 	# -testdb

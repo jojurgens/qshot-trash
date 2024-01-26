@@ -1,13 +1,19 @@
 qshot
 =====
 
-## 3.13.15
+## 3.13.6
+* Arnfinn's Monthly Dump - Jupyter export QClock month data
+* QClock: Clean ActivityPanel a bit, hide project checkBoxes
+* Mega refactor logging setup
+* Updating initial sys.path setting; deprecating usage of `imp`
+* Rv session file formatting
+
+## 3.13.5
 * Mega clean Create Activity panel, remove duplicate code, added 'Show Hidden' filter
 * Added 'hidden' column to TaskGroupDefault
 * Show warning when tb not set on project; added project.tb to TaskGroup
 * Moved Create Taskwork debug poopers to separate file
 * Computer: Added print local disk space command
-
 
 ## 3.13.4
 * Upgrade QApi's version of Qshot

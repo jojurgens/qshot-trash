@@ -1,14 +1,13 @@
 import json
 from datetime import datetime
 
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
+if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
-	import os, imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
+	import os, sys
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
 		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
+	sys.path.insert(1, x)
 
 import qshot.programs.tidsbanken.tidsbanken_rest as dritten
 

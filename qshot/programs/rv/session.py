@@ -2,15 +2,12 @@
 Simple example: ::
 
     CUT_TEMPLATE = """
-    sourceGroup{i:>06d}_source : RVFileSource (1)
-    {{
-        media
-        {{
+    sourceGroup{i:>06d}_source : RVFileSource (1) {{
+        media {{
             string movie = [ "{source}" ]
         }}
 
-        cut
-        {{
+        cut {{
             int in = {cut_in}
             int out = {cut_out}
         }}
@@ -39,17 +36,14 @@ import qshot.programs.rv
 import qshot.programs.rv.overlay as overlay_hud
 
 HEADER = """GTOa (4)
-rv : RVSession (4)
-{{
-    foo
-    {{
+rv : RVSession (4) {{
+    foo {{
         string bar = "{fuck}"
     }}
 
 """
 MATTE = """
-    matte
-    {{
+    matte {{
         int show = 1
         float aspect = {aspect}
         float opacity = {opacity}
@@ -72,26 +66,27 @@ MATTE = """
 ##    }}
 
 CUT_TEMPLATE__MOVIE = """
-sourceGroup{i:>06d}_source : RVFileSource (1)
-{{
-    media
-    {{
-        string movie = [ "{source}" ]
+sourceGroup{i:>06d}_source : RVFileSource (1) {{
+    media {{
+        string movie = [
+            "{source}"
+        ]
     }}
 }}
 """
 
 
 CUT_TEMPLATE = u"""
-sourceGroup{i:>06d}_source : RVFileSource (1)
-{{
-    media
-    {{
-        string movie = [ "{source}" "{audio}" ]
+sourceGroup{i:>06d}_source : RVFileSource (1) {{
+    media {{
+        string movie = [
+            "{source}"
+            "{audio}"
+        ]
     }}"""
+
 if OVERLAY:
 	CUT_TEMPLATE += u"""
-
     {metadata}
     {hud_bottom_left}
     {hud_bottom_right}"""
@@ -99,36 +94,28 @@ if OVERLAY:
 # float fps = {fps}
 CUT_TEMPLATE += u"""
     {cut_in_out}
-
-group
-    {{
+    group {{
         float audioOffset = {audio_offset_seconds}
+        }}
     }}
-}}
 
-
-sourceGroup{i:>06d}_transform2D : RVTransform2D (1)
-{{
-    transform
-    {{
-        float rotate = {rotate}
-    }}
+    sourceGroup{i:>06d}_transform2D : RVTransform2D (1) {{
+        transform {{
+            float rotate = {rotate}
+        }}
 }}
 """
 
 CUT_IN_OUT_TEMPLATE = '''
-    cut
-    {{
+    cut {{
         int in = {cut_in}
         int out = {cut_out}
     }}
 '''
 
 CROP_TEMPLATE = """
-sourceGroup{i:>06d}_format : RVFormat (1)
-{{
-    crop
-    {{
+sourceGroup{i:>06d}_format : RVFormat (1) {{
+    crop {{
         int active = 1
         int xmin = 0
         int ymin = 131
