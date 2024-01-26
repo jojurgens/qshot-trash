@@ -299,9 +299,11 @@ class _DragDropMixin(QtCore.QObject):
 						   self.gridConfig['htmlHeaders'].get('highlight'),
 						   colConfigX.htmlHeaders.get('highlighgt')))
 
-				if (_qgrid_config.HTML_HEADERS['default']
+				if (
+					_qgrid_config.HTML_HEADERS['default']
 					or colConfigX.htmlHeaders
-					or self.gridConfig['htmlHeaders']):
+					or self.gridConfig['htmlHeaders']
+					) and hasattr(self, 'header'):
 					#cellUncerCursorChanged =  (
 					#   previousUnderCursor
 					#    and self._underCursor

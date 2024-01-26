@@ -9,15 +9,21 @@ class Page(entity_page.EntityPage):
 	page_type = 'TaskWorkPivot'
 	_log = loggers.getLogger(__name__+'.Page')
 
-	_config_overrides = {
-	    c.PAGE_CLASSES: {
-	        c.QGRID_MENU: menu.ViewContextMenu
-	    },
-	    'gridConfig2017': {
-	        'htmlHeaders': {'enabled': True, 'highlight': True}
-	    }
-	}
+
 	def __init__(self, *args, **kwargs):
+		self._config_overrides = {
+		    c.PAGE_CLASSES: {
+		        c.QGRID_MENU: menu.ViewContextMenu
+		    },
+		    'gridConfig2017': {
+		        'htmlHeaders': {'enabled': True, 'highlight': True},
+		        'defaultGrouping': 'username',
+		        'overrideSavedGrouping': True
+		    }
+		}
+		if (kwargs.get('config_page') or {}).get('foo-barf-ding-dang-dong'):
+			self._config_overrides['gridConfig2017']['defaultGrouping'] = ''
+			self._config_overrides['gridConfig2017'].pop('overrideSavedGrouping')
  		super(Page, self).__init__(*args, **kwargs)
 
 	def _isQAdminPage(self):
