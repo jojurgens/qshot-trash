@@ -483,7 +483,7 @@ class TaskList(ItemList):
 		# widget, we also want to receive propsChanged when `active_project` is
 		# changed. This is so we can hide/unhide this depending on which
 		# project is selcted *currently only affects the ferie_fravaer project)
-		self.app.connect(self)
+		self.app._connect_child(self)
 
 	def setGuiState(self, *args, **kwargs):
 		super(TaskList, self).setGuiState(*args, **kwargs)
@@ -491,9 +491,8 @@ class TaskList(ItemList):
 		self.checkBoxes['hideFinal'].setEnabled(enableHideFinal)
 		self.refreshGui()
 
-	def _displayValue(self,
-					  task # type: ActivityPanelTask
-					  ):
+	def _displayValue(self, task):
+		# type: (ActivityPanelTask) -> str
 		return task.tt_link_name # type: str
 
 	def _getIcon(self, task):

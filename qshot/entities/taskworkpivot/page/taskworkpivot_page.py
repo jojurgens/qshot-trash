@@ -24,7 +24,7 @@ class Page(entity_page.EntityPage):
 		if (kwargs.get('config_page') or {}).get('foo-barf-ding-dang-dong'):
 			self._config_overrides['gridConfig2017']['defaultGrouping'] = ''
 			self._config_overrides['gridConfig2017'].pop('overrideSavedGrouping')
- 		super(Page, self).__init__(*args, **kwargs)
+		super(Page, self).__init__(*args, **kwargs)
 
 	def _isQAdminPage(self):
 		return self.config_page.get('foo-barf-ding-dang-dong')

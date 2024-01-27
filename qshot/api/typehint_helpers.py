@@ -16,12 +16,14 @@ if Union:
 	ResolvableEntity   = Union[Base, EntityBase, Entity, sdict, dict,  int]
 	ResolvableAsset    = Union[Asset, AssetEntity, Asset, sdict, dict,  int]
 	ResolvableProject  = Union[Project, ProjectEntity, sdict, dict,  int, str]
+	REsolvableUser     = Union[User, UserEntity, sdict, dict,  int, str]
 	ResolvableSequence = Union[Sequence, SequenceEntity, sdict, dict,  int, str]
 	ResolvableVersion  = Union[Version, VersionEntity, sdict, dict,  int]
 else:
 	ResolvableEntity   = Base
 	ResolvableAsset    = Asset
 	ResolvableProject  = Project
+	ResolvableUser     = User
 	ResolvableSequence = Sequence
 	ResolvableVersion  = Version
 
