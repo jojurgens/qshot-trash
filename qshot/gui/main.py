@@ -14,7 +14,7 @@ from __future__ import print_function
 # extract: apir.retire
 # extract: shotfolder menus
 
-# MOVED STUFF:::
+# MOVE STUFF:::
 """
 qshot.apps.qclock_old > qshot.apps.qproject.qore_sync.qcock
 qshot._timing > qshot.core._timing
@@ -525,8 +525,14 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if writeJson:
 			import qshot.config
 			if not qshot.config.experimental.JSONPREFS:
-				import qshot.qt.qsettings
-				qshot.qt.qsettings.dumpAll()
+				if qshot.__version__.startswith('4'):
+					from qshot.qt.qsettings import JsonSettings
+					JsonSettings(qshot.__id2__, 'QshotWindow').save()
+					JsonSettings(qshot.__id2__, 'OLD_CONFIG').save()
+				else:
+					import qshot.qt.qsettings
+					qshot.qt.qsettings.dumpAll()
+		_PREFSLOG.debug('Save settings done')
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):

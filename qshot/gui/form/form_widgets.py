@@ -130,7 +130,7 @@ class FormLineEdit(QtGui.QLineEdit):
 			reply = QtGui.QMessageBox.question(
 				self, 'Careful!',
 				project_code_warning,
-			    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
 			)
 			if reply == QtGui.QMessageBox.No:
 				self.setText(self._defaultValue)

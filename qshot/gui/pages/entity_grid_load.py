@@ -402,6 +402,10 @@ class GridLoader(object):
 
 
 	def _loadTasks(self, instantLoad, entity_list, entity_type, caller, TITS):
+		for row in entity_list:
+			if not isinstance(row, dict):
+				qshot.RAISE_HELL('TypeError: row is %s - should be dict' % type(row))
+
 		if instantLoad:
 			if _TIMING:
 				TITS.tm = time.time()

@@ -519,7 +519,7 @@ class _FormBase(object):
 
 		self.set_dirty(False, '_load_form')
 
-		self.app18.gui.hidePopupThing()
+		self.app18.gui.hidePopup()
 		self.daddy.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if not sourcedata:

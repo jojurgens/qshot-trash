@@ -89,10 +89,10 @@ def studio_context(action='', projectname='', **kwargs):
 		from studio.environment.temp_env import StudioContext # type: ignore
 	return StudioContext(action, projectname, **kwargs)
 
-#class EnvironmentContext(object):
 class Environment2(object):
-	"""The first version of the Environment class is used by the QCache submitter.
-	Here we have a slightly simpler version"""
+class EnvironmentContext(object):
+	""The first version of the Environment class is used by the QCache submitter.
+	Here we have a slightly simpler version""
 	_original_env = (
 		os.environ._data
 		if sys.version_info.major==3
@@ -133,6 +133,7 @@ class Environment2(object):
 		os_environ_data.update(cls._original_env)
 		sys.path = cls._original_syspath
 '''
+
 
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	qshot.RAISE_HELL('Use qshot.thumbnail.extract_thumbnail')

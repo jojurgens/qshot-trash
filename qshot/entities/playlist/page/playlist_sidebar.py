@@ -60,7 +60,7 @@ class PlayListWidget(sidebar_seqlist.SeqListWidget):
 		import qshot.api as api
 		self.data = api._gui_find('Playlist',
 		                          project_id = self.config_page['project']['id'],
-		                          order_by = 'created_at',
+		                          qq_order_by = ['created_at'],
 		                          map_entity = False)
 		self.data.execute()
 		self.data._raw.reverse()

@@ -153,7 +153,13 @@ class ToolBar(QtGui.QToolBar):
 
 	def _add_create_button(self, force=False, label=''):
 		if not self._pageIsSubtab():
+			#window = qshot.get_app(self).window
 			if force or self.config_page['has_add_entity']:
+				if 0:
+					# qs3 nav helper: When emitting signal_create, we'll end up here
+					qshot.gui.main.CreateEntityDialogs.showDialog
+					self.mainWindow().create.showDialog
+
 				self.createButton = qtw.PushButton(
 					self,
 					objectName = self.objectName()+'/createButton',

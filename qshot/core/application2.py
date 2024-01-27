@@ -87,7 +87,7 @@ class Application2(object):
 ##			self.__class__.__name__, self.id[0], self.id[1], hex(int(id(self))),
 ##		)
 
-	def register_widget(self, name, widget, persistent=True):
+	def register_widget(self, name, widget, persistent=True, *x, **xx):
 		# FIXME: `not persistent` not implemented (though kind'a pointless)
 		return
 		self.registry.connected_list.append(widget)

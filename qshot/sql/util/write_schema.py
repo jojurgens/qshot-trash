@@ -19,10 +19,23 @@ TEMPLATE = """
 # qshot {version}
 
 from __future__ import print_function
+from qshot import sdict
+
+class Schema(sdict):
+	def __init__(self, tablename, data):
+		self.__dict__ = data.copy()
+		self.__tablename__ = tablename
+
+	def __repr__(self):
+		return "<Schema '%s' (%i columns)>" % (self.__tablename__, len(self.keys()))
+
+	def keys(self, lowercase=True):
+		keys = super(Schema, self).keys()
+		return [k for k in keys if k != '__tablename__']
 
 SCHEMA = {schema_data}
 
-# We dont save default data to schema.py, in order to save some space
+# We don't save default data to schema.py, in order to save some space
 # Restore any keys that have been removed
 def restore_attrs(schema):
 	for typ, columns in schema.items():
@@ -48,7 +61,7 @@ if __name__ == '__main__':
 	import sys
 	def print_schema(name, schema):
 		from qshot.lib.prettytable import PrettyTable
-		headers = 'name type length uselist secondary primaryjoin'.split(' ')
+		headers = 'name type length uselist secondary primaryjoin doc'.split(' ')
 		tbl = PrettyTable(headers)
 		tbl.sortby = "name"
 		for h in headers:
@@ -56,7 +69,7 @@ if __name__ == '__main__':
 		tbl.align['length'] = 'r'
 
 		for entry in schema.values():
-			rowdata = dict((k, entry.get(k)) for k in ('name', 'type', 'length', 'info'))
+			rowdata = dict((k, entry.get(k, '')) for k in ('name', 'type', 'length', 'info', 'doc'))
 			if entry['relationship']:
 				rowdata['uselist'] = entry['relationship']['uselist']
 				rowdata['primaryjoin'] = entry['relationship']['primaryjoin_str']
@@ -67,7 +80,7 @@ if __name__ == '__main__':
 		print(tbl)
 
 	if len(sys.argv)>1:
-		print_schema(sys.argv[1], SCHEMA[sys.argv[1]])
+		print_schema(sys.argv[1], SCHEMA[sys.argv[1].capitalize()])
 	else:
 		for k in sorted(SCHEMA.keys()):
 			print_schema(k, SCHEMA[k])
@@ -98,6 +111,7 @@ def main():
 		date = dt.datetime.fromtimestamp(tm).strftime('%B %d, %Y %H:%M:%S'),
 		version = qshot.__version__,
 	).replace('\r', '\n')#.replace('\r\n', '\n').replace('\n\r', '\r')
+
 	schemafile = Path(Path(__file__).up(2), 'schema.py')
 	schemafile.write(text, linesep='\n')
 	print('Wrote schema in {:.3f}s'.format(time.time()-tm))

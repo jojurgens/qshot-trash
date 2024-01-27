@@ -181,7 +181,7 @@ class Gui(object):
 		# Moved from Qshot MainWindow
 		import qshot.qt.gpl.message as pop
 		window = self.app.window
-		self.hidePopupThing()
+		self.hidePopup()
 
 		if not message:
 			# just keep popup hidden

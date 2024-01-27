@@ -1,11 +1,12 @@
+import qshot
 from qshot.lib import qtemplates
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-import qshot
 if qshot.TYPE_CHECKING:
 	from qshot.sql.model import Asset
 	from qshot.api import AssetEntity, AssetList
+	from qshot import Path
 
 PRINT = False
 

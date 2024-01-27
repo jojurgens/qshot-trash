@@ -218,7 +218,7 @@ class CoreApp(object):
 		Same as ``App.connect()``. Provided for backwards compatibility with
 		widgets that also need to work with the Qshot version of this class
 		"""
-		if qshot.__version__.startswith('4'):
+		if qshot.__version__.startswith('4') and 'secret' not in xx:
 			qshot.RAISE_HELL('Use _connect_child()')
 		self._connect_child(widget)
 

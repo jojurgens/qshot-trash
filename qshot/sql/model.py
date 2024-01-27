@@ -36,8 +36,8 @@ import warnings
 
 from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 import sqlalchemy
-from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
-from ._sqlalchemy_imports import NOT, AND, OR # some modules are import these from here
+from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED # type: ignore
+from ._sqlalchemy_imports import NOT, AND, OR # type: ignore # some modules import these from here
 
 import qshot
 from qshot.gui.tooltips import COLUMNS as _HELP
@@ -53,7 +53,6 @@ from .config import LAZYLOAD as _LAZYLOAD
 from .schema import SCHEMA
 
 # import additional tables from other model files
-from .users_projects import Project, User
 from .model_task import Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen
 from .users_projects import (
     Project, User, Department, Role, Position,
@@ -102,8 +101,10 @@ _DANGER_ZONE = {
 	'User':     ['_read_notes']
 }
 
-
 def commit(events=None):
+	if os.getenv('QSHOT_SQLITE') or os.getenv('RUNNING_UNITTEST'):
+		#raise RuntimeError("No, can't do") huh?
+		pass
 	_b.EntityBase.commit(events) # type: ignore
 
 

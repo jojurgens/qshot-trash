@@ -4,7 +4,7 @@ import time
 
 import qshot
 from qshot import constants as c
-from qshot.api._base import Operators as op
+from qshot.api import Operators as op
 from qshot import loggers
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful2 as stateful2

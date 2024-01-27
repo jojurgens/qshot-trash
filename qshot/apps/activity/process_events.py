@@ -4,7 +4,12 @@ import datetime as dt
 import _qshot_bootstrap
 default_user = _qshot_bootstrap.setup_test_environment()
 import qshot
-import qshot.sql.model_sqlite as m
+if qshot.__version__.startswith('3'):
+	import qshot.sql.model_sqlite as m
+else:
+	import qshot.sql
+	qshot.sql.use_sqlite()
+	import qshot.sql.model as m
 
 from qshot import api
 from qshot.config.tasks.status import STATUS_WAITING, STATUS_WAITING, STATUS_WORKING

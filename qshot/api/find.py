@@ -157,6 +157,9 @@ def _fnd(entity_type,
     Returns:
     A list of records matching the search criteria.
     """ # ai doc
+	if kwargs.get('qq_order_by'):
+		assert not order_by
+		order_by = kwargs.pop('qq_order_by')
 	if use_api2 or (use_api2 is not False and config.USE_API2):
 		api2_strip_args = (
 			'include_ids', 'custom_filters', 'precommit', 'kwargs', 'use_api2',

@@ -22,7 +22,7 @@ import qshot.qt.style as qtstyle
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 from qshot.apps import qproject
-from qshot import Path
+from qshot import Path, Qpath
 from qshot import loggers
 from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
@@ -400,6 +400,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		if dev_version or qshot.database_config().test_db:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
+	@qshot.catch_errors
 	def _addGitInfo(self):
 		def setLabel():
 			text = self._gitProcess.readAllStandardOutput().data().decode().strip()
@@ -421,10 +422,12 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		command = 'git -C "%s" branch --show-current' % os.path.join(root, '.git')
 		"""
 		#git branch --show-current
+
+		gitdir = Qpath(qshot.PACKAGE_ROOT, '.git')
+		if not gitdir.exists():
+			gitdir = Qpath(qshot_bootstrap.deploy_config.ROOT, '.git')
 		p = self._gitProcess = QtCore.QProcess()
 		p.readyReadStandardOutput.connect(setLabel)
-		gitdir = (qshot.PACKAGE_ROOT if Path(qshot.PACKAGE_ROOT, '.git').exists()
-				  else _qshot_bootstrap.deploy_config.ROOT)
 		command = 'git -C "%s" branch --show-current' % gitdir
 		p.start(command)
 

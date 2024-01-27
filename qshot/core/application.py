@@ -161,7 +161,7 @@ class Application(object):
 		       % (self.__class__.__name__, self.id_2018[0],
 		          self.id_2018[1], hex(int(id(self))))
 
-	def register_widget(self, name, widget, persistent=True):
+	def register_widget(self, name, widget, persistent=True, secret=''):
 		# FIXME: `not persistent` not implemented (though kind'a pointless)
 		if widget in self.registry.connected_list:
 			return
@@ -639,7 +639,7 @@ def get_app_from_parent(widget, require_app=True):
 get_app = get_app_from_parent # type: Application | None
 
 
-def connect_to_app2(widget, app=None, name='', persistent=True):
+def connect_to_app2(widget, app=None, name='', persistent=True, secret=''):
 	#if not app:
 	#	app = get_app_from_parent(widget)
 	if not app:
@@ -658,7 +658,7 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 
 	if not name:
 		name = str(widget).split(' ')[0][1:]
-	app.register_widget(name, widget, persistent)
+	app.register_widget(name, widget, persistent, secret='ascdasdc')
 	return app
 connect_to_app2020 = connect_to_app2
 
@@ -720,7 +720,7 @@ def connect_app(thing, app=None, name='', require_app=True):
 	if not name:
 		raise AttributeError('Could not determine name of widget')
 
-	app.register_widget(name, thing)
+	app.register_widget(name, thing, secret='boo')
 	return app # type: Application
 
 def restart_app(current):

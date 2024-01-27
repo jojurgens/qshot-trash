@@ -335,6 +335,16 @@ class PageManager(QtGui.QWidget):
 			return self._setPage_3(previous_page=previous_page, **args)
 	_mainPagesSetPage = setPage
 
+	def _deathMurderKill(self):
+		# Experiment with flat out deleting all pages tosave memory
+		# Obiously, this will crash real bad and needs lots of lovin'
+		for p in self._allPages:
+			p.widget.deleteLater()
+
+		from copy import deepcopy
+		self.pages = deepcopy(PAGES)
+		self.pageSets = dict((x, []) for x in PAGES.keys())
+
 	def _setPage2__pageAlreadySelected(self,
 	                                   project,           # type: CachedEntity
 	                                   page_type,         # type: str

@@ -1,8 +1,9 @@
 from __future__ import print_function
+import six
 from qshot.qsix import basestring, long, map2
 
 __all__ = ['DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS', 'schema',
-           'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
+           'Keywords', 'Operators', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
            'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type']
 
@@ -74,6 +75,10 @@ class Keywords:
 
 	_like_operators = (startswith, not_startswith, contains,
 	                   not_contains, endswith, not_endswith)
+
+	_is_like_operators = (startswith, contains, endswith)
+	_not_like_operators = (not_startswith, not_contains, not_endswith)
+
 	_operators = []
 Keywords._operators = [getattr(Keywords, x) for x in dir(Keywords) if not x.startswith('_')]
 
@@ -201,9 +206,7 @@ def resolve(entity_type, patterns,
             declarative=_RESOLVE_DECLARATIVE,
             connection = None,
             force_return_list=False):
-	if patterns is None:
-		return None
-	elif patterns in ([], (), set()):
+	if patterns in (None, [], (), set()):
 		return patterns
 	args = locals().copy()
 	del args['force_return_list']

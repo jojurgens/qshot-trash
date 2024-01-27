@@ -1,4 +1,4 @@
-__all__ = ['find', 'find_user', 'baked_query']
+__all__ = ['find', 'find_user', 'baked_query', 'entity_dump']
 
 import time, datetime as dt
 from qshot.qsix import reload

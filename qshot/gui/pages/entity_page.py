@@ -445,7 +445,7 @@ class EntityPage(object):
 		"""
 		args = locals().copy(); del args['self']
 
-		if 0: #debug
+		if 0: # nogo
 			# This will call the following:
 			from . import entity_grid_load
 			__helper = [

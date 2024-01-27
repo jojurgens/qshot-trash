@@ -18,6 +18,7 @@ from qshot import loggers
 from . import sidebar_box2
 PRINT_CONDITIONS = False
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
+_QSHOT_3 = qshot.__version__.startswith('3')
 
 class DateBox(sidebar_box2.Box2):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
@@ -333,9 +334,11 @@ class ShotVersionDateBox(VersionDateBox):
 		                    query_name='q::ShotVersionDateBox')
 
 		if versions:
+			if _QSHOT_3:
+				versions = versions['data']
 			if PRINT_CONDITIONS:
-				print('Ugly ass query with %i versions' % len(versions['data']))
-			result = ['id', 'is', [v['shot_id'] for v in versions['data']]]
+				print('Ugly ass query with %i versions' % len(versions))
+			result = ['id', 'is', [v['shot_id'] for v in versions]]
 		else:
 			# Hack, ensure query will return nothing
 			result = ['id', 'is', -1]

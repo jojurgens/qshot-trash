@@ -106,8 +106,8 @@ class Form(object):
 					)
 		self.populateWidgets()
 		# type hinting hacks:
-##		if hasattr(self.ui, 'thumbnailButton'):
-##			self.gui.thumbnailButton = self.gui.thumbnailButton # type: qshot.gui.form.form_widgets.ThumbnailButton
+		if qshot.TYPE_CHECKING: # and hasattr(self.gui, 'thumbnailButton')
+			self.gui.thumbnailButton = self.gui.thumbnailButton # type: qshot.gui.form.form_widgets.ThumbnailButton
 
 
 	def loadForm(self, rows, **xx):

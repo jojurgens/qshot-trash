@@ -17,6 +17,7 @@ from sqlalchemy.orm.collections import InstrumentedList
 
 import qshot
 from qshot import Path # type: ignore
+from qshot import constants as c
 from qshot.core.exceptions import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
@@ -34,6 +35,7 @@ if qshot.TYPE_CHECKING:
 	from sqlalchemy.orm.properties import ColumnProperty
 	from sqlalchemy.orm.relationships import RelationshipProperty
 
+_RAISE_ON_UNKNOWN_COLUMNS = True
 
 DeclarativeBase = sq.declarative_base() # type: sqlalchemy.orm.decl_api.Base # type: ignore
 
@@ -442,17 +444,17 @@ class Base(object):
 			# that you have the latest version of each record.
 			# This is currently the default, but should be changed to optional.
 			tm = time.time()
-			cls._log.nag('Query - precommit', classname=cls.__name__)
+			cls._log.nag('Query - precommit')
 			cls.commit(is_precommit=True)
 
 			if time.time()-tm > 1:
 				print('SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4))
 				cls._log.warn('SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4))
 		else:
-			cls._log.nag('Query - no precommit', classname=cls.__name__)
+			cls._log.nag('Query - no precommit')
 
 		# convert string args to list
-		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):
+		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by', 'group_by'):
 			if k in kwargs.copy():
 				v = kwargs[k]
 				if v == -1:
@@ -480,6 +482,9 @@ class Base(object):
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			query = query.order_by(*order_by)
+
+		if kwargs.get('group_by'):
+			query = query.group_by(*kwargs['group_by'])
 
 		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
 			# can never remember how to write joinedload, lazyload, so just allow both
@@ -515,6 +520,8 @@ class Base(object):
 	@classmethod
 	def find(cls, *filters, **query_args):
 		# type: (Any, Any) -> list[EntityBase]
+		if 'qq_order_by' in query_args:
+			raise qshot.exc.ArgumentError('qq_order_by')
 		tm = time.time()
 		limit = query_args.pop('limit', None)
 

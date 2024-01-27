@@ -139,7 +139,7 @@ if 1:
 				getattr(gui, k).setVisible(state!='create_note')
 
 		if state=='create_note':
-			self.NoteApp.gui.hidePopupThing()
+			self.NoteApp.gui.hidePopup()
 			self.DADDY.newNoteBox.startedEditing('', doAddNoteSjhit=False)
 			self.DADDY.newNoteBox.f_subject.setFocus()
 			self.gui.f_subject_edit.setText('', blockSignals=True)
@@ -200,7 +200,7 @@ if 1:
 		if state != 'add_reply' and self.gui.add_reply_textedit.toPlainText():
 			self.gui.add_reply_textedit.setPlainText('')
 
-		qth.setComboValue(gui.combo_state, state, True)
+		qth.setComboValue(gui.combo_state, state, blockSignals=True, addMissing=True)
 		if state in ('edit_note', 'add_reply', 'create_note'):
 			self.gui.combo_state.setStyleSheet('color:yellow')
 		else:

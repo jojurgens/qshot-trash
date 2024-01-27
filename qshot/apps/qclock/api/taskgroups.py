@@ -64,7 +64,7 @@ def get_projects(state='active'):##, only_with_taskgroups=False):
 			filters,
 			add_custom_columns=True,
 			map_entity=False,
-			order_by = 'project_type'
+			qq_order_by = ['project_type']
 		)
 
 	projects = []

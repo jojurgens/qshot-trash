@@ -28,7 +28,6 @@ from . import mail_templates as tmpl
 from ._base import resolve
 from . import note as api_note
 
-
 class Email(object):
 	_users = None
 
@@ -94,8 +93,8 @@ class Email(object):
             'body':    body_html
         }
 		if data.get('attachments'):
-			print(NotImplementedError('mail attachments'))
-			# mail['attachments'] = data['attachments']
+			print( NotImplementedError('mail attachments'))
+			#mail['attachments'] = data['attachments']
 		return mail
 
 	def send(self, callback=None, error_callback=None):
@@ -277,8 +276,8 @@ class NoteMail(Email):
 					if Path(thm).exists():
 						enttype = link_column.capitalize()[:-1]
 						data['attachments'].append(
-                            {'path': thm, 'name': '%s thumbnail' % enttype}
-                        )
+						    {'path': thm, 'name': '%s thumbnail' % enttype}
+						)
 						return
 
 

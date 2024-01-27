@@ -19,6 +19,7 @@ from qshot.sql.model import Asset, Task
 
 PROJECTNAME = 'sabeltann2'
 CSV = r"C:\Users\jo\Downloads\SB2 nedbrekk 31.01.2023 - export_for_Qshot2.csv"
+
 def read_csv():
 
 	with open(CSV, 'rt') as f:
@@ -62,7 +63,7 @@ def create_missing_assets(project, rows, missing=None):
 	for code, asstype in missing:
 		new_assets.append(
 			api.create_asset(code, asstype, project=project,
-							 assert_unique=False, add_to_session=False, commit=False))
+							 assert_unique=False, add_to_session=True, commit=False))
 	if new_assets:
 		new_assets[0].commit()
 		print('Created assets:\n\t%s' % '\n\t'.join(map2(unicode, new_assets)))
