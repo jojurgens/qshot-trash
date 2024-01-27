@@ -80,7 +80,7 @@ def _make_column(key, coltype, conf, no_events=False, **kwargs):
 	return col
 
 
-class TaskGroupDefault(EntityBase, DeclarativeBase):
+class TaskGroupDefault(EntityBase, DeclarativeBase, _b.Thumbnail_mixin):
 	__tablename__ = 'TaskGroupDefault'
 	__repr_columns__ = ['category', 'label', 'number']
 	_column_config = {

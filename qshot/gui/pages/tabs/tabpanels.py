@@ -715,3 +715,47 @@ class TaskWorkLinks(PagePanel):
 			)
 		else:
 			self.content.clear()
+
+
+class TaskWorkPivotLinks(PagePanel):
+	_log = loggers.getLogger(__name__+'.TaskWorkPivotLinks')
+
+	def _pageArgs(self):
+		args = super(TaskWorkPivotLinks, self)._pageArgs()
+		args['project'] = qshot.config.projects.default_projects['NO_PROJECT']
+		args['config_page'] = {'project': qshot.config.projects.default_projects['NO_PROJECT']} # fick
+		return args
+
+	def loadPanel(self, parentPageData):
+		parentSelection = self.parentSelectedEntities()
+		filters = []
+		if parentSelection:
+			parentSelection = parentSelection[0]
+
+			if self._trf_pageType=='Shot':
+				filters.append(
+				    ['sequence_id', 'is', parentSelection['task']['sequence_id'] or -1]
+				)
+
+			elif self._trf_pageType=='Asset':
+				id = parentSelection['task']['asset_id']
+				filters = [['id', 'is', id or -1]]
+
+			elif self._trf_pageType=='Task':
+				if parentSelection['task.id']:
+					filters.append(['id', 'is', parentSelection['task.id']])
+				if parentSelection['sequence.id']:
+					filters.append(['sequence_id', 'is', parentSelection['sequence.id']])
+				if parentSelection['asset.id']:
+					filters.append(['asset_id', 'is', parentSelection['asset.id']])
+
+		if filters:
+			self.content.loadManager.gigaLoad({
+			    'conditions': {
+			        'conditions': filters,
+			        'operator': 'and'
+			        }
+			    }
+			)
+		else:
+			self.content.clear()

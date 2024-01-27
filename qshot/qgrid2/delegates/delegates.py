@@ -732,8 +732,10 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 
 	def __init__(self, parent, **kwargs):
 		super(__LinkDelegate, self).__init__(parent)
-		assert isinstance(parent, QtGui.QAbstractItemView), "The first argument must be the view"
-
+		assert (
+			isinstance(parent, QtGui.QAbstractItemView),
+			"The first argument must be the view"
+		)
 		# We need that to receive mouse move events in editorEvent
 		# parent.setMouseTracking(True)
 

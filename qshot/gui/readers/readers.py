@@ -157,19 +157,7 @@ if 1:
 
 		elif entity_type=='TaskWorkPivot':
 			from qshot.apps.qclock.api.queries import fetch_taskworks_pivot
-			twhack = fetch_taskworks_pivot(filters)
-			for row in twhack:
-				# move this:
-				for relation in ('Project', 'User', 'TaskGroup'):
-					row[relation.lower()] = {
-						k.split('.')[1]: v
-						for k, v in row.items() if k.startswith(relation.lower()+'.')
-					}
-					row[relation.lower()]['entity_type'] = relation
-				row['entity_type'] = 'TaskWork'
-				row['projectname'] = row['project.code']
-				row['user']['code'] = row['user']['shortname']
-			return twhack
+			return fetch_taskworks_pivot(filters)
 
 		elif entity_type=='TaskGroup':
 			from qshot.apps.qclock.api.taskgroups import get_taskgroups_with_filters

@@ -54,16 +54,23 @@ if 1:
 		##	self.show_error('Images only, thank you')
 		##	return
 
-		if self.page_type in ('Asset', 'User'):
+		if self.page_type in ('Asset', 'User', 'TaskWorkPivot', 'TaskGroupDefault'):
 			w,h, fit = 320, 320, 'square' # Get this from config
 		else:
 			w,h, fit = 320, 180, '16:9'
 
 		self._log.debug('Create thumbnail from dropped image')
 		import qshot.thumbnail as thm
+
+		entity_type = self.page_type
+		entity_id = receivingRow['id']
+		if entity_type == 'TaskWorkPivot':
+			entity_type = 'TaskGroupDefault'
+			entity_id =  receivingRow['taskgroupdefault_id']
+
 		args = dict(projectname = self.projectname,
-		            entity_type = self.page_type,
-		            entity_id = receivingRow['id'],
+		            entity_type = entity_type,
+		            entity_id = entity_id,
 		            source = dropped['droppedFiles'][0] if isinstance(dropped, dict) else dropped,
 		            fit = fit,
 		            error_callback = lambda *x: self.app18.gui.show_error(*x),

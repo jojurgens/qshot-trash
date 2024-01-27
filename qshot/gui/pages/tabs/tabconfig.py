@@ -67,78 +67,106 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageType == 'Slate':
 			self._addSlateStuff()
 
-		if pageType in ('TaskWork', 'Task'):
-			TABS.append([
-				'TaskWork>Asset', {
-					'class': panels.TaskWorkLinks,
-					'trf_pageType': 'Asset',
-					'code': 'TaskWork>Asset',
-					'title': 'Asset',
-					'icon': qicons.shotgun.Asset.QIcon,
-					'trf_hello': '54a2age'
-				 }
-			])
-			TABS.append([
-				'TaskWork>Shots', {
-					'class': panels.TaskWorkLinks,
-					'trf_pageType': 'Shot',
-					'code': 'TaskWork>Shots',
-					'title': 'Shots',
-					'icon': qicons.shotgun.Shot.QIcon,
-					'trf_hello': '54a2age'
-				 }
-			])
-		if pageType == 'TaskWork':
-			TABS.append([
-				'TaskWork>Tasks', {
-					'class': panels.TaskWorkLinks,
-					'trf_pageType': 'Task',
-					#'code': 'TaskWork>Task',
-					'title': 'Task',
-					'icon': qicons.shotgun.Task.QIcon,
-					'trf_hello': '54a2age'
-				 }
-			])
-
-			TABS.append([
-				'TaskWork>TaskWork', {
-					'class': panels.TaskWorkLinks,
-					'trf_pageType': 'TaskWork',
-					#'code': 'TaskWork>Task',
-					'title': (
-						'All Time Logs on Task'
-						if pageType=='TaskWork' else 'Time Logs'
-					),
-					'icon': ima.icon2('clock-o'),
-					'trf_hello': '54a2age'
-				 }
-			])
-			if not getattr(pconf, 'hoursPage', None):
-				# GDPR!
+		def task_taskwork_tabs(pageType, TABS):
+			if pageType in ('TaskWork', 'Task'):
 				TABS.append([
-					'TaskWork>TaskWorkDay', {
+					'TaskWork>Asset', {
+						'class': panels.TaskWorkLinks,
+						'trf_pageType': 'Asset',
+						'code': 'TaskWork>Asset',
+						'title': 'Asset',
+						'icon': qicons.shotgun.Asset.QIcon,
+						'trf_hello': '54a2age'
+					 }
+				])
+				TABS.append([
+					'TaskWork>Shots', {
+						'class': panels.TaskWorkLinks,
+						'trf_pageType': 'Shot',
+						'code': 'TaskWork>Shots',
+						'title': 'Shots',
+						'icon': qicons.shotgun.Shot.QIcon,
+						'trf_hello': '54a2age'
+					 }
+				])
+			if pageType == 'TaskWork':
+				TABS.append([
+					'TaskWork>Tasks', {
+						'class': panels.TaskWorkLinks,
+						'trf_pageType': 'Task',
+						#'code': 'TaskWork>Task',
+						'title': 'Task',
+						'icon': qicons.shotgun.Task.QIcon,
+						'trf_hello': '54a2age'
+					 }
+				])
+
+				TABS.append([
+					'TaskWork>TaskWork', {
 						'class': panels.TaskWorkLinks,
 						'trf_pageType': 'TaskWork',
 						#'code': 'TaskWork>Task',
-						'title': 'All Time Logs on User/Date',
+						'title': (
+							'All Time Logs on Task'
+							if pageType=='TaskWork' else 'Time Logs'
+						),
 						'icon': ima.icon2('clock-o'),
-						'trf_hello': '54a2age',
-						'trf_tabConfig': {'foo': 'barf'}
+						'trf_hello': '54a2age'
 					 }
 				])
+				if not getattr(pconf, 'hoursPage', None):
+					# GDPR!
+					TABS.append([
+						'TaskWork>TaskWorkDay', {
+							'class': panels.TaskWorkLinks,
+							'trf_pageType': 'TaskWork',
+							#'code': 'TaskWork>Task',
+							'title': 'All Time Logs on User/Date',
+							'icon': ima.icon2('clock-o'),
+							'trf_hello': '54a2age',
+							'trf_tabConfig': {'foo': 'barf'}
+						 }
+					])
+					TABS.append([
+						'TaskWork>TidsBanken', {
+							'class': 'qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page.TidsbankenPanel',
+							'trf_pageType': 'TidsBanken',
+							#'code': 'TaskWork>Task',
+							'title': 'TidsBanken',
+							'icon': ima.icon2('clock-o'),
+							'trf_hello': '54a2age',
+							'trf_tabConfig': {'foo': 'barf'}
+						 }
+					])
+		if pageType in ('TaskWork', 'Task'):
+			task_taskwork_tabs(pageType, TABS)
 
-			if qshot.config.QADMIN:
+		if pageType == 'TaskWorkPivot':
+			def taskWorkPivotTabs(pageType, TABS):
+
+				self._addTaskWorkTab(tabConfig={'TaskWorkPivot': True})
+
 				TABS.append([
-					'TaskWork>TidsBanken', {
-						'class': 'qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page.TidsbankenPanel',
-						'trf_pageType': 'TidsBanken',
-						#'code': 'TaskWork>Task',
-						'title': 'TidsBanken',
-						'icon': ima.icon2('clock-o'),
-						'trf_hello': '54a2age',
-						'trf_tabConfig': {'foo': 'barf'}
+					'TaskWorkPivot>Asset', {
+						'class': panels.TaskWorkPivotLinks,
+						'trf_pageType': 'Asset',
+						'code': 'TaskWork>Asset',
+						'title': 'Asses',
+						'icon': qicons.shotgun.Asset.QIcon,
+						'trf_hello': '54a2age'
 					 }
 				])
+				TABS.append([
+					'TaskWorkPivot>Shots', {
+						'class': panels.TaskWorkPivotLinks,
+						'trf_pageType': 'Shot',
+						'code': 'TaskWork>Shots',
+						'title': 'Shits',
+						'icon': qicons.shotgun.Shot.QIcon,
+						'trf_hello': '54a2age'
+					 }
+				])
+			taskWorkPivotTabs(pageType, TABS)
 
 		if self._pageType=='Skattefunn':
 			TABS.append(['GitLog', self._addGitLogTab])
@@ -186,8 +214,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 						  'icon': qicons.apps.deadline_grey.QIcon,
 						  'trf_hello': 'qd2fr'}])
 
-		if pageType == 'TaskWorkPivot': # dbconfig
-			self._addTaskWorkTab(tabConfig={'TaskWorkPivot': True})
+##		if pageType == 'TaskWorkPivot' and not pconf.get('foo-barf-ding-dang-dong'):
+##			self._addTaskWorkTab(tabConfig={'TaskWorkPivot': True})
 
 
 	def addExplorerTab(self, TABS):
@@ -345,15 +373,17 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      trf_hello = '24rta')
 
 	def _addTaskWorkTab(self, tabConfig=None):
-		self.daddy.addLazyTab(panels.TaskWorkTab,
-							  tabname = TABNAMES.taskWork,
-							  trf_pageType = 'TaskWork',
-		                      label = 'Time Logs',
-		                      icon = ima.icon2('clock-o'),
-		                      trf_initialView = 'initialView',
-		                      trf_defaultGrouping='',
-							  trf_tabConfig = tabConfig,
-		                      trf_hello = 'eeiq')
+		self.daddy.addLazyTab(
+			panels.TaskWorkTab,
+			tabname = TABNAMES.taskWork,
+			trf_pageType = 'TaskWork',
+			label = 'Time Logs',
+			icon = ima.icon2('clock-o'),
+			trf_initialView = 'initialView',
+			trf_defaultGrouping='',
+			trf_tabConfig = tabConfig,
+			trf_hello = 'eeiq'
+		)
 
 	def _addLinkedTakesTab(self):
 		self.daddy.addLazyTab(panels.LinkedTakesTab, TABNAMES.take, 'Takes',

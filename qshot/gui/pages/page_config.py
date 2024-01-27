@@ -4,6 +4,8 @@ from qshot.qsix import basestring
 from qshot import constants as c
 import qshot.sql.model
 import qshot.config
+if qshot.TYPE_CHECKING:
+	from typing import Optional
 
 _projects_with_takes = [
 	'solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby',
@@ -27,15 +29,15 @@ has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 c.PLAYLIST_PAGETYPE, 'Element', c.DEADLINE_PAGETYPE]
 
 
-auto_load = [
-	'Asset', 'Candidate',  'Config', 'Note',  'PublishEvent', 'PublishFile',
-	'Render', 'Sequence', 'Task', 'Work',
-]
+auto_load = ['Asset', 'Candidate',  'Config', 'Note',  'PublishEvent', 'PublishFile',
+			 'Render', 'Sequence', 'Task', 'Work']
+
 from qshot.apps.qproject import ENTITY_TYPES as _admin_types
 auto_load.extend([x for x in _admin_types if x not in auto_load])
 del _admin_types
 
-show_all_when_no_filters = ('Asset Computer SmLightSetup Element TaskWork TaskGroupDefault').split(' ')
+show_all_when_no_filters = ['Asset', 'Computer', 'SmLightSetup', 'Element',
+							'TaskWork', 'TaskGroupDefault']
 page_without_filters = ['Sequence']
 
 
@@ -56,7 +58,8 @@ has_editMenu    = ['Shot']
 grid_enableDrag = ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie',
 				   'PublishFile', 'Take', 'Slate', 'Element']
 grid_acceptDrop = ['Asset', 'Assetfile', 'Sequence','Shot', 'Movie', 'Project',
-				   'PublishFile', 'User', 'Slate', 'Element']
+				   'PublishFile', 'User', 'Slate', 'Element',
+				   'TaskWorkPivot', 'TaskGroupDefault']
 grid_acceptEntityDrop = {
 	# What kind of entity types can be dropped into various pages
 	'Slate': ['Shot', 'Sequence', 'Slate'],
@@ -123,6 +126,8 @@ class PageConfig(qshot.sdict):
 		self.objectName2018 = owner.objectName2018
 		self.config_global = owner.config_global
 
+		config_page_passed = config_page_passed or {}
+
 		pageArguments_novalue = {}
 		for k, v in pageArguments.copy().items():
 			if v is None:
@@ -157,8 +162,9 @@ class PageConfig(qshot.sdict):
 			#  `qshot.gui.pages.tabs.tabpanel.PagePanel._pageArgs()`
 			self.__dict__.update(config_page_passed)
 
+
 		# Repeat the above, just so that type hinting and autocomplete works better.
-		# Will refactor this eventualy
+		# Will refactor this eventually
 		self.auto_load                   = self.auto_load                   # type: bool
 		self.grid_acceptDrop             = self.grid_acceptDrop             # type: bool
 		self.grid_acceptEntityDrop       = self.grid_acceptEntityDrop       # type: bool
@@ -185,6 +191,8 @@ class PageConfig(qshot.sdict):
 		self.subtabs_versions            = self.subtabs_versions            # type: bool
 		self.subtabs_work                = self.subtabs_work                # type: bool
 		# ..............................................................................
+		if self.page_type=='TaskWorkPivot':
+			self.has_subtabs = not config_page_passed.get('foo-barf-ding-dang-dong')
 
 		for k, v in self._defaultValues.items():
 			if k not in self:
@@ -294,16 +302,17 @@ class PageConfig(qshot.sdict):
 			self.gridConfig[key] = value
 
 class DefaultPageConfig(qshot.sdict):
-	def __init__(self,
-				 has_sidebar       = False,
-				 side_tabs         = None, # type: Optional[list]
-				 has_right_sidebar = False,
-				 sidebar_width     = 300,
-				 auto_load         = False,
-				 rightTabs2023     = None, # type: Optional[list[tuple(str, dict)]]
-				 mainTabs2023      = None, # type: Optional[list[dict]]
-				 addDataPanel      = False
-				 ):
+	def __init__(
+			self,
+			has_sidebar       = False,
+			side_tabs         = None, # type: Optional[list]
+			has_right_sidebar = False,
+			sidebar_width     = 300,
+			auto_load         = False,
+			rightTabs2023     = None, # type: Optional[ list[tuple[str, dict]] ]
+			mainTabs2023      = None, # type: Optional[ list[dict] ]
+			addDataPanel      = False
+		):
 		self.has_sidebar       = has_sidebar
 		self.has_right_sidebar = has_right_sidebar
 		self.sidebar_width     = sidebar_width
@@ -331,22 +340,13 @@ class DefaultPageConfig(qshot.sdict):
 
 		if addDataPanel:
 			from qshot.gui.form import datatree
-			dataPanelConf = (
-					'Data',
-					{
-						'class': datatree.DataTreeWidget,
-						'code': 'datatree',
-						'name': 'Data',
-						'icon': "qicons.actions.edit_document",
-					}
-				)
+			dataPanelConf = ('Data', {
+				'class': datatree.DataTreeWidget,
+				'code':  'datatree',
+				'name':  'Data',
+				'icon':  "qicons.actions.edit_document",
+			})
 			if isinstance(addDataPanel, int):
 				self.rightTabs2023.insert(addDataPanel, dataPanelConf)
 			else:
 				self.rightTabs2023.append(dataPanelConf)
-
-
-##
-##def reactionaryRefactorFactory(view, schema, **kwargs):
-##	# We're going to reactor how contextmenus are called, so this is a temp solution
-##	kwargs

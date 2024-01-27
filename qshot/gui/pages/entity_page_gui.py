@@ -620,7 +620,10 @@ class EntityPage_Gui(object):
 			tm = ttm()
 			import qshot # stupid python
 			conf = self.config_page
+
+			# figure out which class to use
 			if conf.get('mainTabs2023'):
+				# Yet another way of doing this stupid shit. Only used by TaskWork page
 				DetailsPanel = conf.mainTabs2023[1]['class']
 			else:
 				# Big time hacking while we implement Project Details
@@ -631,9 +634,18 @@ class EntityPage_Gui(object):
 				else:
 					raise Exception('no details here')
 
-			tab_details = DetailsPanel(
-				self.widget, self.app2018, self.project, self.page
+			# Build it
+			if conf.get('mainTabs2023'):
+				#kwargs = {k: v for k, v in conf['mainTabs2023'] if k not in }
+				tab_details = DetailsPanel(
+					self.widget, self.app2018, self.project, self.page,
+					**conf['mainTabs2023'][1].get('pageArgs', {})
+				)
+			else:
+				tab_details = DetailsPanel(
+					self.widget, self.app2018, self.project, self.page
 				) # type: qshot.entities.shot.form.shotform.DetailsPanel
+
 			if self.page_type=='Project':
 				tab_details.form.widget._DISABLE_SAVE_HACK_BOING = True
 			self.mainTabs['entityForm'] = tab_details
@@ -746,15 +758,18 @@ class EntityPage_Gui(object):
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):
-			toolbar.view_buttons.setViewState(self.guiGrid.viewManager.currentViewType,
-			                                  blockSignals=True)
+			toolbar.view_buttons.setViewState(
+				self.guiGrid.viewManager.currentViewType, blockSignals=True
+			)
 
 		if hasattr(toolbar, 'signal_reload_grid'):
 			toolbar.signal_reload_grid.connect(
 			    lambda: self.page.reloadGridFromPage(
 			        caller='jklhlkjhklj',
 			        emit_selection_changed=True,
-			        busyCursor=True))
+			        busyCursor=True
+				)
+			)
 
 			# Replacing signal_reload_grid with reloadFromToolbarSignal. the latter can pass args as well
 			toolbar.reloadFromToolbarSignal.connect(
@@ -764,7 +779,6 @@ class EntityPage_Gui(object):
 			        busyCursor=True,
 			        **args
 			    ))
-			x = None # pooh
 			toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
 			toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
 			toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))

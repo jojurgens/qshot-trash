@@ -7,14 +7,14 @@ import datetime as dt
 
 import qshot
 from qshot import loggers
+from qshot.core import app_2022
+##from . import app_core
 
 try:
-	from ... import app_core
 	from ... import api
 	from ...config import constants as const
 except:
 	# This error usually occurs when running app directly, rather than from QClock
-	from qshot.apps.qclock import app_core
 	from qshot.apps.qclock import api
 	from qshot.apps.qclock.config import constants as const # type: ignore
 
@@ -28,7 +28,7 @@ _ACTIVITY_PAGE = False
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
 
-class CreateActivityApp(app_core.App):
+class CreateActivityApp(app_2022.CoreApp):
 	"""CoPilot:
 
 	``set_context``: This method sets the context for the app. If a

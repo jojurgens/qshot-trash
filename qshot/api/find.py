@@ -174,8 +174,6 @@ def _fnd(entity_type,
 	)
 
 	if map_entity is None:
-		##if not _qshot._QGRID_ENTITY and qshot.DEV:
-		##	raise MapEntityError(entity_type)
 		map_entity = _qshot._QGRID_ENTITY
 	# ....................................................
 

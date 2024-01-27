@@ -37,7 +37,6 @@ class FilmStripDelegate(ThumbnailBaseClass):
 	def paint(self, painter, option, index):
 		if TNEW:
 			tm = ttime()
-			tm_entry = TNEW['tt_PAINT_TOTAL']
 
 		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail = self._getData(index)
 		if itemX.isGroupingRow:
@@ -61,7 +60,8 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 	def createEditor(self, parent, option, index):
 		# BaseDelegate's createEditor isn't called by PySide for some reason
-		pass
+		if qshot.DEBUGMODE:
+			super(FilmStripDelegate, self).createEditor(parent, option, index)
 
 	def _paintFilmStrip(self, painter, option, index,
 	                    itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail,

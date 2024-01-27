@@ -27,10 +27,11 @@ from qshot.qt import QtGui # type: ignore
 from qshot.qt import QtCore # type: ignore
 from qshot.qt import Qt # type: ignore
 import qshot.lib.helpers as h
+from qshot.core import app_2022
+##from . import app_core
 
 from . import config
 from . import __version__, __minor_version__
-from . import app_core
 from . import api as api
 from .api import write
 from .config import constants as const
@@ -44,13 +45,14 @@ LOG = loggers.getLogger(__name__)
 from qshot import TYPE_CHECKING
 
 if TYPE_CHECKING:
+	from typing import Optional, Callable, List, Dict, Any, Union, Tuple
 	import qshot.apps.qclock.gui.window
 	from . import datatypes
 	from .datatypes import QClockRow, TaskWorkEntry
 	from .gui import window as win
 	from qshot.sql.model import User
 	from qshot.api import UserEntity
-	from qshot.api.typehint_helpers import ResolvableEntity
+	from qshot.api.typehint_helpers import ResolvableEntity, ResolvableUser
 
 
 FLEXHOURS = 'inject_context'  # refresh_context
@@ -58,7 +60,7 @@ FLEXHOURS_DEBUG = qshot.DEBUGMODE
 _REFRESH_FLEXHOURS_AFTER_EDIT = False
 
 
-class QClock(app_core.App):
+class QClock(app_2022.CoreApp):
 	_name = 'QClock'
 	_version = __version__
 	_minor_version = __minor_version__
@@ -72,7 +74,7 @@ class QClock(app_core.App):
 		week = None, # type: int | None
 		attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
 		report_exceptions = _qshot_bootstrap.ERRORLOGGER,
-		parent_app = None,
+		parent_app = None, # type: app_2022.CoreApp | None
 		running_gui = False,
 		**swallow
 	):
@@ -92,11 +94,11 @@ class QClock(app_core.App):
 			parent_app = parent_app,
 			running_gui = running_gui
 		)
-
 		if isinstance(date, basestring):
 			self.date = dt.datetime.strptime(date, '%Y-%m-%d') # type: ignore
 		else:
 			self.date = dt.date.today()
+
 		self.week = week or self.date.isocalendar()[1]
 		self.hide_empty = None
 
@@ -135,10 +137,10 @@ class QClock(app_core.App):
 	def set_context(
 		self,
 		why = '',
-		week = None, # type: int # type: ignore
-		date = None, # type: dt.datetime # type: ignore
-		user = None, # type: dict | qshot.api.UserEntity # type: ignore
-		qclock_entries = None, # type: list[QClockRow] # type: ignore
+		week = None, # type: Optional[int]
+		date = None, # type: Optional[dt.datetime]
+		user = None, # type: Optional[ResolvableUser]
+		qclock_entries = None, # type: Optional[ list[QClockRow] ]
 		tasks = None, # type: list # type: ignore
 		force = False,
 	):
@@ -378,7 +380,7 @@ class QClock(app_core.App):
 		self._subscribers.append((widget, keys))
 
 	if 0:
-		def ____COMMANDS__________________________________________________(self):
+		def ____COMMANDS__________________________________________________(self): # noqa
 			pass
 
 	def message_from_child(self, action, *args, **kwargs):
@@ -457,7 +459,9 @@ class QClock(app_core.App):
 				self._show_flex_hours(kwargs)
 
 		elif action=='refresh_user_flexi_hours':
-			self.syncer._refresh_user_flex_hours(self.context.user, self.context.week)
+			self.syncer._refresh_user_flex_hours(
+				self.context.user, self.context.week
+			)
 
 		elif action=='failRequest':
 			print('failRequest', kwargs)
@@ -628,8 +632,8 @@ class QClock(app_core.App):
 							'id', 'tg_code', 'tdef_code', 'category', 'label', 'number',
 						]
 					}
-				except:
-					params['_taskgroup_data'] = 'ERROR'
+				except Exception as err:
+					params['_taskgroup_data'] = 'ERROR: ' + repr(err)
 
 			# Fetch or create TaskWork entries for given tasks
 			self._log.nag('Doing task: %s' % pprint.pformat(task))
@@ -820,10 +824,10 @@ class QClock(app_core.App):
 			self.update_context('flex_hours', kwargs['response']['balance'])
 
 	if 0:
-		def ____GUI_MESSAGES_____________________________________________(self):
+		def ____GUI_MESSAGES_____________________________________________(self): # noqa
 			pass
 
-	def show_message(self, text, timeout=2000):
+	def show_message(self, text='', timeout=2000):
 		"""
 		Shows given text in a popup box when running in gui (not a QmessageBox!),
 		or just prints the message text if running headless."""
@@ -860,7 +864,7 @@ class CallbackHell(object):
 		self.window = window # type: win.QClockWindow
 
 	def _weekview_edited(self, what, value, daystr, rows):
-		# type: (str, float | str, str, list[QClockRow]) -> None
+		# type: (str, float|str, str, list[QClockRow]) -> None
 		"""
 		Various checks, validations, and actions to perform the edit
 		operation, including communicating with the database or REST API,
@@ -956,13 +960,14 @@ class CallbackHell(object):
 			self._refresh_user_flex_hours(self.context.user, self.context.week)
 
 	def _trigger_tidsbanken_sync(self, params):
+		# type: (dict) -> None
 		if self.app._request_thread:
 			self.app._request_thread.add_request(
 				'trigger-tidsbanken-sync', params.copy()
 			)
 
 	def _refresh_user_flex_hours(self, user, date_or_week):
-		# type: (dict, dt.date) -> None
+		# type: (dict, dt.date | int) -> None
 		assert FLEXHOURS
 		if isinstance(date_or_week, int):
 			week = date_or_week

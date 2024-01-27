@@ -2,8 +2,6 @@
 
 from __future__ import absolute_import
 import os, sys
-import warnings
-warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 LOG_TO_FILE = '' #r"C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\logs\qshot-dev.log"
 

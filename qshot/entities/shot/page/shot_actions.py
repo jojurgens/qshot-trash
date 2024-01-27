@@ -267,19 +267,19 @@ def set_sequence_prefix(daddy, daddyWidget=None, showWarning=True):
 
 	daddyWidget = daddyWidget or daddy
 	entities = daddy.entities()
-
+	app = qshot.get_app(daddyWidget)
 	seq_id = set([x['sequence_id'] for x in entities])
 	if len(seq_id)>1:
 		errorMessage(daddyWidget, "Currently displayed shots belong to more than one sequence")
 		return
 
-	message = ('Are you sure you want to set the sequence prefix on each shot '
-	           'name to match the parent sequence?')#Please make sure that this does '
-	#           'not result in any duplicate shot names!')
-	reply = QtGui.QMessageBox.question(daddyWidget, "Careful!", message,
-                                       QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-	                                   QtGui.QMessageBox.Ok)
-	if reply==QtGui.QMessageBox.Cancel:
+	reply = QtGui.QMessageBox.question(
+		app.window, "Careful!",
+		'Are you certain you want to set the sequence prefix on each shot '
+		'name to match the parent sequence? Please ensure that this does '
+		'not result in any duplicate shot names!'
+	)
+	if reply==QtGui.QMessageBox.No:
 		return
 
 	result = shot_commands.set_sequence_prefix(entities)
@@ -296,15 +296,15 @@ def rename_shots(daddy, daddyWidget=None):
 	daddyWidget = daddyWidget or daddy
 	view = daddy.parent()
 	entities = view.CONTROLLER.sourceData()
+	app = qshot.get_app(daddyWidget)
 
 	seq_id = set([x['sequence_id'] for x in entities])
 	if len(seq_id)>1:
 		errorMessage(daddyWidget, "Currently displayed shots belong to more than one sequence")
 		return
 
-	#num = ['','%i '%len(slected)][len(slected)>1]
-	#s   = ['','s'][len(slected)>1]
-	message = (
+	reply = QtGui.QMessageBox.question(
+		app.window, "Careful!",
 		'<h3>DANGER!</h3>'
 		'Are you sure you want to rename the shots in sequence %s?<br><br>'
 		'All shots wil be renumbered and prefixed with the '
@@ -313,18 +313,13 @@ def rename_shots(daddy, daddyWidget=None):
 		'or any other column first.<br><br>'
 		'Please, only do this if you fully understand how this works '
 	   ' and know how to fix it if something goes wrong!'
-	   ) % (entities[0]['seqname'])
-	reply = QtGui.QMessageBox.question(daddyWidget, "Careful!", message,
-                                       QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-	                                   QtGui.QMessageBox.Ok)
-	if reply==QtGui.QMessageBox.Cancel:
+	   ) % (entities[0]['seqname']
+	)
+	if reply==QtGui.QMessageBox.No:
 		return
 
 	happy = shot_commands.rename_shots(entities, daddyWidget)
-
 	if happy:
-		#QtGui.QMessageBox.information(daddyWidget, 'Happy sucker',
-		#                              ('Renamed/renumbered shots.'))
 		daddy.signal_reloadData.emit()
 
 

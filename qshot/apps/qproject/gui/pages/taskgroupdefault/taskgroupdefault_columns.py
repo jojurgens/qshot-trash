@@ -29,6 +29,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	_default_columns_settings = {
 	    'order': [
+			'_thumbnail',
 			'hidden',
 			'version',
 			'category_number',
@@ -43,6 +44,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		],
 	    'labels': {
+			'_thumbnail':      'Thumbnail',
 			'category_number': 'Category\nNumber',
 			'category_label':  'Category\nLabel',
 			'number':          'Nfi\nNumber',
@@ -135,20 +137,22 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				'updated_by_id', 'created_at', 'updated_at',
 			)
 
+			datatype = 'thumbnail' if colname=='_thumbnail' else datatypes[colschema['type']]
 			entry = self._create_column_entry(
 				code          = colname,
 				name          = label,
 				hidden        = colname in hidden or audit,
 				width         = widths.get(colname, 60),
-				datatype      = datatypes[colschema['type']],
+				datatype      = datatype,
 				editable      = editable==[] or colname in editable, # stupid
 				headerToolTip = docstrings.get(colname, ''),
 				columnGroup   = 'Auditing' if audit else None,
 			)
-			if colname in settings.get('delegates', {}):
-				entry['cellDelegateClass'] = settings['delegates'][colname]
-			elif settings.get('defaultDelegate') and entry['datatype'] != 'bool':
-				entry['cellDelegateClass'] = settings['defaultDelegate']
+			if datatype != 'thumbnail':
+				if colname in settings.get('delegates', {}):
+					entry['cellDelegateClass'] = settings['delegates'][colname]
+				elif settings.get('defaultDelegate') and entry['datatype'] != 'bool':
+					entry['cellDelegateClass'] = settings['defaultDelegate']
 
 			if colname=='version':
 				entry.update({

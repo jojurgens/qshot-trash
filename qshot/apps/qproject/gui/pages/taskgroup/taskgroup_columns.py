@@ -17,6 +17,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		EDIT = True # qshot.USERNAME in ('jo.jurgens', 'EDITinn.moseng')
 		columns = [
 		    # code                name                         type    editable  config
+            ('thumbnail',      '',  'filmstrip', False,  {'width':32}),
 			('project_name',      'Project Name',             'str',   False,   {}),
 			('project_code',      'Project Code',             'str',   False,   hidden),
 			('version',           'NFI Acccounts\nVersion',   'int',   False,   hidden),

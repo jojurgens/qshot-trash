@@ -298,9 +298,11 @@ class _DragDropMixin(QtCore.QObject):
 						   self.gridConfig['htmlHeaders'].get('highlight'),
 						   colConfigX.htmlHeaders.get('highlighgt')))
 
-				if (_qgrid_config.HTML_HEADERS['default']
+				if (
+					_qgrid_config.HTML_HEADERS['default']
 					or colConfigX.htmlHeaders
-					or self.gridConfig['htmlHeaders']):
+					or self.gridConfig['htmlHeaders']
+					) and hasattr(self, 'header'):
 					#cellUncerCursorChanged =  (
 					#   previousUnderCursor
 					#    and self._underCursor
@@ -1339,6 +1341,7 @@ class _ViewBase(_DragDropMixin):
 						from qshot.gui.widgets.value_widgets2 import SimpleCellValueMenu # type: ignore
 					if str(menuClass) not in (
 						"<class 'qshot.gui.widgets.value_widgets2.SimpleCellValueMenu'>",
+						"qshot.gui.widgets.value_widgets.CustomListMenu"
 						):
 						qshot.RAISE_HELL('Splendid!')
 

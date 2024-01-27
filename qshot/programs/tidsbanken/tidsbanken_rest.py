@@ -118,7 +118,23 @@ def getProjectsHours():
 	#POST PARAMS = [['Dato', 'gt', '2016-01-31'], ['Dato', 'lt', '2016-01-31']]
 	#eller [['Dato', 'larger', '2016-01-31'], ['Dato', 'smaller', '2016-01-31']]
 
+	start = '2024-01-03'
+	end = '2024-01-04'
+	url = quote(
+		"http://api.tidsbanken.net/dev/Timelister/Finn?$filter="
+		"Dato gt datetime('{start}')"
+		" and Dato lt datetime('{end}')"
+	).format(**locals())
 
+	#url = ''.join([
+	#	"http://api.tidsbanken.net/dev/Timelister/Finn?$filter=",
+	#	quote(
+	#		"Dato gt datetime('{start}')"
+	#		" and Dato lt datetime('{end}')"
+	#		.format(**locals())
+	#	)
+	#])
+	url = "http://api.tidsbanken.net/dev/Timelister/Finn?fra={start}&til={end}"
 	r = restFactory(url, data)
 
 	# extracting data in json format

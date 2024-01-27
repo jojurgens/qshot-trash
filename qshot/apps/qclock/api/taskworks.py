@@ -11,6 +11,7 @@ from qshot import helpers as h, constants as c
 
 from ..datatypes import QClockRow, DayPlaceHolder
 from .. import config as qclock_config
+from ..config import columnkeys as ck
 from . import queries
 from .. import datatypes
 ##from . import mega_shitball_query
@@ -239,6 +240,7 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
+			assert ck.task_linktype # nav helper
 			if not data['taskgroup.category']:
 				data['data_type'] = 'ERROR NO CATEGORY 15744'
 			elif (data['taskgroup.category'].lower()

@@ -352,7 +352,7 @@ class Application(object):
 		elif hasattr(self, operation):
 			method = getattr(self, operation)
 			method()
-		elif qload_const and operation.replace('integrator_','') in dir(qload_const.HOOKS):
+		elif qload_const and operation.replace('integrator_','') in dir(qload_const):
 			self._execute_qload_command(operation, args)
 		else:
 			raise RuntimeError("Unknown operation: '%s'" % operation)

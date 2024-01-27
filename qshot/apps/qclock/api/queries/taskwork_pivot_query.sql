@@ -1,13 +1,10 @@
 SELECT /* hello 29272 */
     IF ( LENGTH(TaskGroup.category) > 0,
 	     TaskGroup.category,
-		 TaskGroupDefault.category_label )
-		 AS "taskgroup.category",
+		 TaskGroupDefault.category_label ) AS "taskgroup.category",
 	IF ( LENGTH(TaskGroup.label) > 0,
 	     TaskGroup.label,
-		 TaskGroupDefault.label )
-		 AS "taskgroup.label",
-
+		 TaskGroupDefault.label ) AS "taskgroup.label",
 
     IFNULL(MAX(CASE WHEN DATE = '{year}-{month}-01' THEN HOURS END), '') AS "1",
     IFNULL(MAX(CASE WHEN DATE = '{year}-{month}-02' THEN HOURS END), '') AS "2",
@@ -45,28 +42,18 @@ SELECT /* hello 29272 */
 	SUM(hours) AS total,
 	SUM(hours) / 7.5 AS total_days,
 
-
+	TaskGroupDefault.id AS "taskgroupdefault_id",
 	TaskGroupDefault.number AS "taskgroup.number",
     SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) as "taskgroup.category_number",
 
     TaskGroup.id           AS "id",
-#	TaskGroup.start_date   AS "taskgroup.start_date",
-#	TaskGroup.end_date     AS "taskgroup.end_date",
 	TaskGroup.ended        AS "taskgroup.ended",
 	TaskGroup.projectname  AS "taskgroup.projectname",
 
-#	TaskWork.created_by_str,
-#	TaskWork.taskgroup_id,
-#	TaskWork.id,
 	TaskWork.code AS taskgroup_name,
 	TaskWork.code,
-#	TaskWork.name,
-#	TaskWork.date,
     TaskWork.username,
     TaskWork.step,
-#	TaskWork.hours,
-#	TaskWork.comment,
-#	TaskWork._metadata,
 
 	Project.id           AS "project.id",
 	Project.code         AS "project.code",
@@ -75,23 +62,31 @@ SELECT /* hello 29272 */
 	Project.brand        AS "project.brand",
 	Project.department   AS "project.department",
 	Project.status       AS "project.status",
-	#Project.tb          AS "project.tb",
-	#Project.fm          AS "project.fm",
-	#Project.start_date  AS "project.start_date",
-	#Project.due_date    AS "project.due_date",
 
 	User.id             AS "user.id",
 	User.tb             AS "user.tb",
-	User.shortname      AS "user.shortname"
+	User.shortname      AS "user.shortname",
+
+	Task.id             AS "task.id",
+    Task.code           AS "task.code",
+    Task.status         AS "task.status",
+    Task.link_type      AS "task.link_type",
+    Task.sequence_id    AS "task.sequence_id",
+    Task.asset_id       AS "task.asset_id",
+
+	IF ( LENGTH(Task._thumbnail) > 0,
+	     Task._thumbnail,
+		 TaskGroupDefault._thumbnail ) AS "_thumbnail"
 
 FROM TaskWork
 	LEFT OUTER JOIN Project          ON TaskWork.project_id           = Project.id
 	LEFT OUTER JOIN User             ON TaskWork.user_id              = User.id
+	LEFT OUTER JOIN Task             ON TaskWork.task_id              = Task.id
 	LEFT OUTER JOIN TaskGroup        ON TaskWork.taskgroup_id         = TaskGroup.id
 	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 WHERE
 	TaskWork.retired = FALSE
 	AND TaskWork.date >= '{year}-{month}-01'
 	AND TaskWork.date <= '{year}-{month}-31'
-GROUP BY TaskGroup.id, TaskGroup.user_id
+GROUP BY TaskGroup.id, TaskWork.user_id
 ORDER BY TaskWork.code DESC

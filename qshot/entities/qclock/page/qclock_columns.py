@@ -44,7 +44,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		debug = {'columnGroup': 'Debug', 'hidden': 'dev' not in __file__}
 		audit = {'columnGroup': 'Auditing', 'hidden': True}
 		self._columns_config = [
-		    IconColumn('qr_icon'),
+            ('thumbnail',      '',  'filmstrip', False,  {'width': 42, 'hidden': False}),
+		    IconColumn('qr_icon', nicename='Icon'),
 		    StepColumn('qr_step', gridConfig=gridConfig),
 
 		    ('title',                 'Project/Activity',  'str',    True,     {'html': True,
@@ -116,8 +117,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			})
 		for col in self._columns_config:
 			if (isinstance(col, tuple)
-			    and col[0] not in ('shittyRowHeightHack', 'title', 'total',
-			                       'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')):
+			    and col[0] not in (
+					'title', 'total', 'thumbnail', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'
+					)):
 				col[-1]['hidden'] = True
 
 		self.args = {
@@ -247,8 +249,8 @@ class IconColumn(qgrid.columns.Column):
 
 	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
 		if clockconfig.QCLOCK_DEV:
-			return qclock_columns_scratch.FuckSHitFuck(
-			    self, _, colConfigX, rowDataX, cellDataX
+			return qclock_columns_scratch.toolTipSetter(
+				self, _, colConfigX, rowDataX, cellDataX
 			)
 
 def _formatFloat(value, zero=''):
@@ -289,8 +291,8 @@ class StatusColumn(status_columns.StatusColumn):
 
 	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
 		if clockconfig.QCLOCK_DEV:
-			return qclock_columns_scratch.FuckSHitFuck(
-			    self, _, colConfigX, rowDataX, cellDataX
+			return qclock_columns_scratch.toolTipSetter(
+				self, _, colConfigX, rowDataX, cellDataX
 			)
 
 

@@ -2,17 +2,24 @@ import datetime as dt
 
 import qshot
 import _qshot_bootstrap
+import qshot
 import qshot.startup
-from qshot.qsix import basestring
 from qshot.lib import qdebug
-if qshot.TYPE_CHECKING:
-	from .app import Context
-	from .app import QClock
-	from qshot.qt.window import FunkyWindow
+from qshot.qsix import basestring
 
 try:
 	from qshot.qt.qthelpers import simpleRepr
 except:
+	simpleRepr = repr
+
+if qshot.TYPE_CHECKING:
+	from typing import Optional, Callable
+	from .app import Context
+	from qshot.qt.window import FunkyWindow
+
+try:
+	from qshot.qt.qthelpers import simpleRepr
+except ImportError:
 	simpleRepr = repr
 
 class App(object):
@@ -21,63 +28,75 @@ class App(object):
 	_minor_version = 0
 	_log = None # type: qshot.loggers.QshotLogger # type: ignore
 
-	def __init__(self,
-                 attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
-                 report_exceptions = _qshot_bootstrap.ERRORLOGGER,
-                 parent_app = None,
-                 running_gui = False,
-                 **swallow):
+	def __init__(
+		    self,
+		    attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+		    report_exceptions = _qshot_bootstrap.ERRORLOGGER,
+		    parent_app = None, # type: Optional[App]
+		    running_gui = False,
+		    **swallow
+		):
+		"""
+		`attach_errorlogger`: Whether to attach the error logger to sys.stderr.
+		`report_exceptions`: Whether to report exceptions.
+		`parent_app`: Parent app - usually None, but may be the main QShot app.
+		"""
 		if swallow:
 			qshot.RAISE_HELL('I swallowed')
 		self._id = (self._name, self._version)
-		self._version_str = '%s %s-beta%s' % (self._name, self._version,
-                                              self._minor_version)
+		self._version_str = (
+			'{_name} {_version}-beta{_minor_version}'.format(
+				_name = self._name, _version = self._version,
+				_minor_version = self._minor_version
+			)
+		)
 		self._running_gui = running_gui
-
+		if self._log is None:
+			from qshot.loggers import getLogger
+			self._log = getLogger('%s.App (%s)' % (__name__ , self.__class__.__name__))
 
 		# One app may be connected to another app. In this case, the ActivityApp
 		# is usually connected to the QClock app - though it will work fine in
 		# standalone mode. Parent apps do not currently serve any purpose, but
 		# may be used for having the top level app managing preference saving on
 		# shutdown. Really haven't decidced
-		self._parent_app = parent_app # type: QClock # type: ignore
+		self._parent_app = parent_app # type: App # type: ignore
 
 		if self._parent_app and attach_errorlogger:
 			self.reporter = self._parent_app.reporter
 
 		# Setup logging to RollBar
-		# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
+		# FixMe: Make child apps inherit from main app (QClock > ActivityApp)
 		if attach_errorlogger:
 			from qshot.lib.qdebug import Reporter
 			self.reporter = Reporter(
 				project = self._name.lower(),
-				environment = self._version
+				environment = '%s-b%s' % (self._version, self._minor_version),
 			)
 			if report_exceptions:
 				self.reporter.attach_rollbar(raise_exceptions=True)
-		else:
-			self.reporter = None
 
 		self.logged_in_user = qshot.startup.LoggedInUser.user
 		#self.report_message('Started {} {}'.format(*self._id))
 
-		self.context = None # type: Context # type: ignore
+		self.context = None # type: Context | None
 		self.window = None # type: FunkyWindow | None
 		self._children = []
 		self._subscribers = []
 		self._previous_context = self.context
 
 	def set_context(self, context):
+		"""Sets the current context for the app and pushes the context to all child objects."""
 		self.context = context
 		self.push_context()
 
-	def refresh_context(self, activities=False, tasks=False, qclock_entries=False,
-                        user_tasks=False, recent_tasks=False):
+	def refresh_context(self, *x, **xx):
+		"""Refreshes the context. Must be implemented in the child class."""
 		raise Exception('Must be implemented on child class')
 
 	def push_context(self):
 		"""
-		Each time context changes, we iter through all child objects (usually
+		Each time context changes, we loop through all child objects (usually
 		Qt widgets) that have registered themselves with the app by calling
 		``app.connect()``.
 
@@ -88,15 +107,16 @@ class App(object):
 		We then look for child objects that have registered interest in specific
 		context data, and push it to them if the data in question has changed.
 
-		Note that whereas connected children receive a complete context through
-		``contextChanged`` or ``context_changed``, must decide on their own what
-		to do with it the context data. They receive an updated context every
-		time it is changed, whereas objects that subscribe to specific data,
-		only receive it if the value has changed.
+		Connected children receive the complete context when ever it is changed -
+		and, must decide on their own what to do with the context data.
+		Objects that subscribe to specific data, on the other hand, only receive
+		when that particular value has changed in the context.
 		"""
 		self._log.debug('[context] Push context `%s`' % self.context)
 		for child in self._children:
-			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
+			func = getattr(
+				child, 'contextChanged', getattr(child, 'context_changed', None)
+			) # type: Optional[Callable[[Context], None]]
 			if func:
 				blocked = None
 				if hasattr(child, 'blockSignals'):
@@ -110,10 +130,11 @@ class App(object):
 					child.blockSignals(True)
 
 				# Call the contextChanged/context_changed method
-				self._log.nag('Call {}.{}()'.format(
-					str(func).split('of <')[-1].split(' ()')[0],
-					func.__name__
-				))
+				self._log.nag(
+					'Call {}.{}()'.format(
+						str(func).split('of <')[-1].split(' ()')[0], func.__name__
+					)
+				)
 				if 'dev' in __file__:
 					func(self.context)
 				else:
@@ -124,7 +145,7 @@ class App(object):
 							# Set a breakpoint here if you wanna try again on fails.
 							# It will still fail, but at least you can try to figure
 							# stuff out, if you're the breakpoint kind'a guy
-							qshot._BREAKPOINT
+							qshot._BREAKPOINT # type: ignore
 							func(self.context)
 						# fixme: handle errors better here
 						print('CONTEXT FAIL: ' + repr(err))
@@ -135,13 +156,17 @@ class App(object):
 		self._push_to_subscribers()
 
 	def _push_to_subscribers(self):
+		"""
+		Push relevant context data to subscribed child objects.
+		Subscribers receive updates only if the value has changed.
+		"""
 		for child, properties in self._subscribers:
 			if not properties:
 				continue
 			if isinstance(properties, basestring):
 				properties = [properties]
 			data = {}
-			blocked = None
+
 			for prop in properties:
 				if (not self._previous_context
 					or self.context[prop] != self._previous_context[prop]):
@@ -169,20 +194,22 @@ class App(object):
 			#	# Temp hack to ensure we actually clear the stupid list
 			#	child.propsChanged([])
 
-	def connect(self, child):
+	_connect_child = lambda slf, *x: slf.connect(secret='kdjdjd', *x)
+	_app_connect = lambda slf, *x: slf.connect(secret='kdjdjd', *x)
+
+	def connect(self, child, secret=''):
 		"""
-		Children may connect themselves to the app, in order to recieve the
-		context each time it is changed.
+		Connects a child object to the app so that it can receive updates on context changes.
 		"""
-		# same in `qshot.apps.qclock.app_core` and `qshot.core.app_2022`
+		if not secret:
+			qshot.RAISE_HELL('Use _connect_child()')
 		if child not in self._children:
 			self._log.debug('Connected child %s to app' % simpleRepr(child))
 			self._children.append(child)
 		return self
-	_app_connect = lambda slf, *x: slf.connect(*x)
-	_connect_child = lambda slf, *x: slf.connect(*x)
 
 	def subscribe(self, widget, keys):
+		"""Subscribes a child object, so that it receives updates for specific keys in the context."""
 		if isinstance(keys, basestring):
 			keys = [keys]
 		self._subscribers.append((widget, keys))
@@ -196,10 +223,21 @@ class App(object):
 		"""
 		raise Exception('Must be implemented on child class')
 
-	def report_message(self, msg, extra_data=None, payload_data=None,
-                       level='info', prefix=''):
+	def report_message(
+		    self,
+		    msg, # type: str
+		    extra_data = None, # type: dict | None
+		    payload_data = None, # type: dict | None
+		    level = 'info',
+		    prefix=''
+		):
 		"""Send data to RollBar - or any other service we may support in the future."""
-		## payload_data.update({'app_user': qshot.startup.LoggedInUser.shortname})
+		assert msg
+		payload_data = payload_data or {}
+		payload_data.update({
+			'app-version': self._version_str,
+			'user':        qshot.startup.LoggedInUser.shortname
+		})
 		if prefix:
 			msg = prefix + msg
 
@@ -213,25 +251,26 @@ class App(object):
 		else:
 			qdebug.report_message(**args)
 
-	def show_message(self, text, timeout=2000):
+	def show_message(self, text='', timeout=2000):
 		"""
 		Shows given text in a popup box when running in gui (not a QmessageBox!),
-		or just prints the message text if running headless."""
+		or just prints the message text if running commandline.
+		"""
 		if self._running_gui:
-			self.window.showPopup(text, timeout=timeout,
-								  parent=self.window.header)
+			parent = getattr(self.window, 'header', self.window)
+			self.window.showPopup(text, timeout=timeout, parent=parent)
 		else:
 			print(text)
 
 	def show_error(self, text, dialog_title=''):
 		if self._running_gui:
-			self.window._showMessagebox('error', dialog_title, text)
+			self.window.showError(title=dialog_title, message=text)
 		else:
 			raise Exception(text)
 
 	def show_warning(self, text='', dialog_title='', none_gui='warn'):
 		if self._running_gui:
-			self.window._showMessagebox('warn', dialog_title, text)
+			self.window.showWarning(title=dialog_title, message=text)
 			print('WARNING: ' + text)
 		else:
 			if none_gui=='raise':
@@ -247,7 +286,7 @@ class App(object):
 		Qshot uses QSettings, but that sucks in multiple ways. So should we use
 		json, yaml, .ini files, database?
 
-		Database is probably the best, since user settings won't be boind to the
+		Database is probably the best, since user settings won't be bound to the
 		machine it is saved on. But maybe we should have a fallback to some kind
 		of local storage for offline use.
 

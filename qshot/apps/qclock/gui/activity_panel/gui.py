@@ -397,7 +397,7 @@ class UserTasksDialog(RecentTasksDialog):
 class HelpText(QtGui.QTextEdit):
 	def __init__(self, parent, app):
 		super(HelpText, self).__init__(parent)
-		app.connect(self)
+		app._connect_child(self)
 		self.setText("""
 Freelancers - meaning those that invoice (fakturerer),
 should only log '11 Off Work (freelancers)' and do not need to log
