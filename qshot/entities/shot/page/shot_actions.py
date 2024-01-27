@@ -114,9 +114,9 @@ def create_subshots(parent, shot):
 
 	def do_it(parent, shot, childnames):
 		LOG.info('')
-		import qshot.api.shot
+		from qshot.api import shot as api_shot
 		try:
-			qshot.api.shot.create_subshots(shot, childnames)
+			api_shot.create_subshots(shot, childnames)
 		except Exception as err:
 			if isinstance(err, (qshot.exc.UserError, qshot.exc.ArgumentError, qshot.exc.UniqueNameError)):
 				QtGui.QMessageBox.critical(parent, err.__class__.__name__,

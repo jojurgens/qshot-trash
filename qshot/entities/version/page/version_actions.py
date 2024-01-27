@@ -3,9 +3,9 @@ from qshot.qsix import unicode, map2
 import six
 
 import qshot
+from qshot.api import version as api_version
 from qshot import Path
 from qshot.qt import QtGui, Qt, QtCore
-import qshot.api.version as version
 from qshot.qsix import unicode, reload, map2
 
 LOG = qshot.loggers.getLogger(__name__)
@@ -136,7 +136,7 @@ class DuplicateVersionDialog(QtGui.QDialog):
 					QtGui.QMessageBox.critical(
 						self, 'Seriously...', 'Select a version first')
 					return
-				version.duplicate_version(self.parent().selectedEntities()[0], shotID)
+				api_version.duplicate_version(self.parent().selectedEntities()[0], shotID)
 			except Exception as err:
 				QtGui.QMessageBox.critical(
 					self, err.__class__.__name__, unicode(err)

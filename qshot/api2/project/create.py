@@ -6,13 +6,12 @@ import qshot
 import qshot.core.exceptions
 import qshot.config as CONFIG
 from qshot.lib.helpers import str_safe
-from ..cache import ProjectCache, ProjectCache2
 
 def create_project(code,
 				   name           = '',
 				   fps            = qshot.constants.FPS_DEFAULT,
 				   year           = date.today().year,
-				   assert_unique  = True,
+				   #assert_unique  = True,
 				   path_template  = 2020.0,
 				   add_to_session = True,      # Add the project to the current SqlAlchemy session.
 				   force          = False,     # Force creation without certain validations.
@@ -42,11 +41,10 @@ def create_project(code,
 		code = str_safe(name.lower())
 
 	from .. import create # avoid circular import in py2
-	project = create.create(
+	project = create(
 		'Project', code=code, name=name, called_from_create_function=True, **kwargs
 	)
 	#ProjectCache.clear()
-	#ProjectCache2.clear()
 	return project
 
 

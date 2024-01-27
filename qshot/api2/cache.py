@@ -2,7 +2,6 @@
 #       so they can't actually be used at the same time!
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
-from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long, map2
 
 if __name__=='__main__':
@@ -15,16 +14,16 @@ if __name__=='__main__':
 	this._test2()
 	import sys
 	sys.exit(1)
-		
-__all__ = ['CachedEntity', 'ProjectCache', 'ProjectCache2',
-		   'TagCacheOld', 'TagCacheNew', 'GigaCache']
+
+__all__ = [
+	'CachedEntity', 'ProjectCache', 'ProjectCache2',
+	'TagCacheOld', 'TagCacheNew', 'GigaCache'
+]
 
 import time
 import datetime as dt
 import qshot
-import qshot.config as CONFIG
 from qshot.lib.dicts import BasicDict
-import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.thumbnail
 from . import _base
@@ -38,6 +37,10 @@ class CachedEntity(BasicDict):
 	def __init__(self, *args, **kwargs):
 		super(CachedEntity, self).__init__(*args, **kwargs)
 		self._HASH = qshot._entity_hash(self)
+		# autocomplete helpers:
+		self.code = self.code
+		self.id = self.id
+		self.entity_type = self.entity_type
 
 	def __repr__(self):
 		return "<{cls} ({entity_type}/{code}/{id}) at {address}>".format(
@@ -48,7 +51,26 @@ class CachedEntity(BasicDict):
 		return self.__dict__[key]
 
 class CachedProject(CachedEntity):
-	pass
+	def __init__(self, *args, **kwargs):
+		if args and not kwargs:
+			kwargs = args[0]
+		# 	k = x.replace('Project.', ''); print('self.{0:<20} = kwargs["{0}"]'.format(k))
+		self._thumbnail    = kwargs["_thumbnail"]
+		self.code          = kwargs["code"]
+		self.department    = kwargs["department"]
+		self.fps           = kwargs["fps"]
+		self.id            = kwargs["id"]
+		self.name          = kwargs["name"]
+		self.path_root     = kwargs["path_root"]
+		self.path_template = kwargs["path_template"]
+		self.path_unc      = kwargs["path_unc"]
+		self.project_type  = kwargs["project_type"]
+		self.properties    = kwargs["properties"]
+		self.resolution    = kwargs["resolution"]
+		self.status        = kwargs["status"]
+		self.tb            = kwargs["tb"]
+		self.technique     = kwargs["technique"]
+		self.url           = kwargs["url"]
 
 class EntityCache(object):
 	entity_type = ''
@@ -173,6 +195,7 @@ class AssetCache2(AssetCache):
 		else:
 			project = ProjectCache.get(project)
 			project_id = project.id
+
 		if project_id not in cls.projects or refresh:
 			entities = cls.execute(cls.columns, project_id=project_id)
 			if entities:
@@ -357,11 +380,11 @@ class ProjectCache(object):
 
 	@classmethod
 	def _fetch(cls):
-		from ._all import _fnd
+		from .find import _fnd
 		tm = time.time()
 		projects = _fnd(
 			'Project', add_custom_columns=False, map_entity=True,
-			query_name='ProjectCache2._fetch'
+			query_name='ProjectCache._fetch'
 		)
 		projects.execute()
 		tm = time.time()
@@ -652,36 +675,6 @@ class GigaCache(object):
 					cls._data.pop(key)
 		else:
 			del cls._data[:]
-
-
-def _test1():
-	from .find import _fnd
-
-	p = ProjectCache()
-	active_projects = _fnd('Project', status='Active')
-	for prj in active_projects:
-		assert prj.code in p.projects
-		assert prj.id in p.projects_by_id
-
-
-	assert 'big_buck_bunny' not in ProjectCache.projects
-	bunny = p.get('big_buck_bunny')
-	assert 'big_buck_bunny' in ProjectCache.projects
-
-	##print 'SEQS'
-	##seqs = SequenceCache.get(project_id=bunny.id)
-	##assert sorted([q['code'] for q in seqs]) == ['08_a-team', '09_tree_trunk']
-
-	##print 'SHOTS'
-	##shots = ShotCache.get(project_id=bunny.id)
-	##assert len(shots)==1
-	##shotnames  = sorted([q['c1ode'] for q in seqs]) == ['08_a-team', '09_tree_trunk']
-	##print shots
-
-	##print 'TAGS'
-	##assert TagCacheOld.get('Shot', project_id=bunny.id) == ['More Things', 'Stuff', 'stuff']
-	##print
-
 
 def _test_thread():
 	tm = time.time()

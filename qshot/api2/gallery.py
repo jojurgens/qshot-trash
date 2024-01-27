@@ -32,13 +32,15 @@ def _log(level, text, verbosity, start_time=0):
 		pass # screw it
 
 
-OVERWRITE = True
-LATEST_SHITBANG_VERSION = True
 _GALLERY = qshot.constants.GALLERY
 
 
-def find_galleryitems(fancyfilters=None, conditions=None,
-                      query_name='q::api.gallery.find', **swallow):
+def find_galleryitems(
+        fancyfilters=None,
+        conditions=None,
+        query_name='q::api.gallery.find',
+        **swallow
+    ):
 	##tm = time.time() # fixme: Belongs to reader, not api
 
 	find = _fnd(_GALLERY,
@@ -60,18 +62,19 @@ def find(*args, **kwargs):
 	return find_galleryitems(*args, **kwargs)
 
 def create_galleryitem(
-           entity, dropped,
-           type = None,
-           version = '',
-           single_frame = '',
-           framenumber = None,
-           qube_label = None,
-           errors = 'warn',
-           verbosity = 3,
-           start_time = None,
-           refresh = False,
-           caller = '',
-           **kwargs):
+        entity, dropped,
+        type = None,
+        version = '',
+        single_frame = '',
+        framenumber = None,
+        qube_label = None,
+        errors = 'warn',
+        verbosity = 3,
+        start_time = None,
+        refresh = False,
+        caller = '',
+        **kwargs
+    ):
 	##LOG(dropped)
 	 # avoid circular imports:
 	import qshot.filesys.projectpaths.hacks as prp_hacks

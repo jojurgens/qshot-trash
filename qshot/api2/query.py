@@ -158,12 +158,12 @@ class QuerySet(object):
 		q_columns = query_helpers.cleanup_columns_argument(self.table, q_columns)
 
 		self.query = self.table.query(
-		    group_by = q_group_by,
+		    #group_by = q_group_by,
 		    include_retired = include_retired,
 		    precommit = c.precommit_false,
 		    *(q_columns or [])
 		) # type: sqlalchemy.orm.query.Query
-		del q_columns, q_group_by, include_retired
+		del q_columns, include_retired
 
 		if expressions:
 			_log.nag('Add expressions to query') # type: ignore
@@ -193,6 +193,14 @@ class QuerySet(object):
 
 		self.add_conditions(conditions, joins)
 		del joins
+
+		if q_group_by: # this should be in Base.query()  (task_sidebar_load)
+			# -- missing coverage
+			_log.debug('Add group_by to query')
+			if isinstance(q_group_by, basestring):
+				q_group_by = [q_group_by]
+			self.group_by(*q_group_by)
+		del q_group_by
 
 		self.order_by(q_order_by)
 		del q_order_by
@@ -241,6 +249,16 @@ class QuerySet(object):
 				for instr_attr in cond_joins:
 					self.query = self.query.join(instr_attr)
 
+	def group_by(self, *criterions):
+		"""apply one or more GROUP BY criterion to the query and return
+		the newly resulting :class:`.Query`"""
+		criterions2 = []
+		for entry in criterions:
+			if isinstance(entry, basestring) and qshot.sql.SQA_1_4:
+				entry = sqlalchemy.text(entry)
+			criterions2.append(entry)
+		self.query = self.query.group_by(*criterions2) # todo: Resolve columns
+		return self
 	def order_by(self, columns):
 		"""
 		Add an ``ORDER BY`` clause to the query.
@@ -294,15 +312,17 @@ class QuerySet(object):
 		other_attr =  getattr(m.TABLES[other_type], other_attr)
 
 		comparison, value = joins[0][1:]                         #    'is', [123, 456, 789, 666]
-		if comparison != IS: # pragma: no cover
+		if comparison != IS:
 			raise ArgumentError('only is')
-		if not isinstance(value, list): # pragma: no cover
+		if not isinstance(value, (list, tuple)):
 			raise ArgumentError('value must be list')
 
 		_log.debug('Add join to query, on %s/%s' % (attr, other_attr))
-		self.query = self.query.join(attr)\
-	                                 .filter(other_attr.in_(value))\
-	                                 .group_by(self.table.id)
+		self.query = (
+		    self.query.join(attr)
+		              .filter(other_attr.in_(value))
+		              .group_by(self.table.id)
+		)
 		# DISTINCT!
 		return self.query # type: sqlalchemy.orm.query.Query
 

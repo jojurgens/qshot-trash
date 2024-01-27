@@ -211,7 +211,7 @@ def validate_code(entity_type, code, detailed_message=False):
 		else:
 			return True, ''
 
-	if entity_type=='Sequence':
+	elif entity_type=='Sequence':
 		allowed_chars = '.'
 	elif entity_type=='Shot':
 		allowed_chars = '_.'
@@ -220,22 +220,15 @@ def validate_code(entity_type, code, detailed_message=False):
 	else:
 		allowed_chars = '_'
 
-	code_cleaned = h.str_safe(code, allow='_')
+	code_cleaned = h.str_safe(code, allow=allowed_chars)
 	if code != code_cleaned:
 		return False, (
-			"code '%s' contains illegal characters. Only A-Z, 0-9 and %s allowed"
-			% (code, allowed_chars)
+			"code '%s' contains illegal characters. Only A-Z, 0-9%s allowed"
+			% (code, ' and %s' % allowed_chars if allowed_chars else '')
 		)
 
 	if entity_type == 'Project' and code != code.lower():
 		return False, "code '%s' contains upper case characters" % code
-
-	code_cleaned = h.str_safe(code, allow='_')
-	if code != code_cleaned:
-		return False, (
-			u"code '%s' contains illegal characters. Only A-Z, 0-9 and underscore allowed"
-			% code
-		)
 
 	return True, ''
 
@@ -341,6 +334,13 @@ def validate_types(entity_type, values, raise_exception=True, error_callback=Non
 			elif val=='0':
 				corrected_values[name] = False
 
+		elif coltype=='RelationshipProperty':
+			if isinstance(val, m.Base):
+				if val.__tablename__ != schema['relationship']['other_side']:
+					errors.append([name, coltype])
+			else:
+				# ToDo: Simply attempt to resolve the desired record. Or too much magic?
+				errors.append([name, coltype])
 		elif (
 			isinstance(val, (int, long)) and coltype in ('BigInteger', 'Integer')
 			or isinstance(val, float) and coltype == 'Float'

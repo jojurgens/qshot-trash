@@ -74,7 +74,7 @@ class test_Shot2shot(unittest.TestCase):
 	def test_1duplicate_shot(self):
 		warnings.warn('Duplicate Shot has not been fully ported to Qshot 3')
 		return
-		import qshot.api.duplicate as dupe
+		from qshot.api import duplicate as dupe
 		# api_duplicate.DuplicateShot(parent, code=childname)
 		assert_raises(qshot.UniqueNameError,
 		              dupe.DuplicateShot, self.shot1, code=self.shot1.code)

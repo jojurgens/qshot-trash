@@ -6,6 +6,7 @@ import sys as _sys
 REST         = _os.getenv('QSHOT_REST')=='1'
 REST_URL     = ''
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
+_API2 = '-api2' in _sys.argv
 
 from _qshot_bootstrap import (
 	__version__, __doc_version__, __major_version__,
@@ -85,7 +86,7 @@ else:
 	TYPE_CHECKING = False
 
 _PPATHS_REFACTOR = True
-_QGRID = 3 if 'dev' in __file__.lower() else 2
+_QGRID = 2 # 3 if 'dev' in __file__.lower() else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False

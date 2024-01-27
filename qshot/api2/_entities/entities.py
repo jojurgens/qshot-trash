@@ -9,6 +9,7 @@ from ..entity_relations import TaskMixin as _TaskMixin, FetchOneToMany
 from ..entitylist_base import Entity, EntityList
 
 
+
 class ActivityList(EntityList):
     _entity_type_ = 'Activity' # stupid
     entity_type = 'Activity'
@@ -8931,6 +8932,14 @@ class ProjectEntity(Entity, _TaskMixin):
     @status.setter
     def status(self, value):
         self.setattr('status', value)
+
+    @property
+    def storage_tb(self):
+        return self.DATA['storage_tb']
+
+    @storage_tb.setter
+    def storage_tb(self, value):
+        self.setattr('storage_tb', value)
 
     @property
     def stuffs(self):
@@ -18566,6 +18575,14 @@ class TaskGroupDefaultList(EntityList):
 class TaskGroupDefaultEntity(Entity):
     _entity_type_ = 'TaskGroupDefault' # stupid
     entity_type = 'TaskGroupDefault'
+
+    @property
+    def _thumbnail(self):
+        return self.DATA['_thumbnail']
+
+    @_thumbnail.setter
+    def _thumbnail(self, value):
+        self.setattr('_thumbnail', value)
 
     @property
     def asset_type(self):

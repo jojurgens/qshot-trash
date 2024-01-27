@@ -1,3 +1,41 @@
+"""
+
+
+# qshot3
+
+find('User', [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	]
+)
+
+find('User', {
+	'conditions': [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	],
+	'operator': 'any'
+	}
+)
+# .....................................................
+
+# qshot4
+find('User', [
+	['or', [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	]]]
+)
+
+
+find('User', [
+	['or', [
+		'status is active',
+		'info is_not "Service User"'
+	]]]
+)
+"""
+
 from qshot.qsix import basestring, long, unicode
 
 __all__ = ['find', '_fnd', 'find_one']
@@ -32,6 +70,7 @@ from ._base import Operators as op
 ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
 	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
 )
+_QSHOT_VERSION = _qshot.__version__
 
 def find_one(entity_type, *args, **kwargs):
 	# type: (Any) -> entitylist.Entity
@@ -133,10 +172,9 @@ def find(entity_type,
     A list-like `EntityList` object (`ShotList`,  `AssetList`, etc) containing records
 	matching the search criteria. If `map_emntity` is True, these are `Entity` instances,
 	otherwise, they're dicts.
-    """
 	"""
 	if (
-		_qshot.__version__.startswith('3')
+		_QSHOT_VERSION.startswith('3')
 		and 'api2' not in __file__
 		and (use_api2 or (use_api2 is not False and config.USE_API2))
 		):
@@ -149,7 +187,7 @@ def find(entity_type,
 		#ARGS['map_entity'] = False
 		from qshot.api2.find import find2
 		return find2(**ARGS)
-	"""
+
 	if not fancyfilters and 'filters' in kwargs:
 		fancyfilters = kwargs.pop('filters')
 
@@ -434,7 +472,11 @@ def _gui_find(*args, **kwargs):
 		##raise _qshot.ArgumentError('Cannot pass map_entity to _gui_find')
 		kwargs.pop('map_entity', None)
 	return _fnd(map_entity = False,
-				add_custom_columns = kwargs.pop('add_custom_columns', True),
+				add_custom_columns = (
+					kwargs.pop('add_custom_columns', True)
+					and not kwargs.get('columns')
+					and not kwargs.get('qq_group_by') and not kwargs.get('group_by')
+				),
 				*args, **kwargs)
 
 def _gui_find_one(*args, **kwargs):
@@ -511,8 +553,7 @@ def _inject_project_clause(table, project, conditions, fancyfilters):
 
 	from .entitylist import Entity
 	if not isinstance(project, Entity):
-		projectcache = _api_cache.ProjectCache()
-		project = projectcache.get(project)
+		project = _api_cache.ProjectCache.get(project)
 	if not project:
 		raise FilterError('project')
 

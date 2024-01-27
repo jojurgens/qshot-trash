@@ -15,16 +15,16 @@ import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA as _SCHEMA
 import qshot.config.tasks as config_tasks
 from qshot.core.exceptions import QueryError
-from .find import _fnd
-from .find import find_one as _find_one
-from .query import QuerySet
-from . import _base
+##from .find import _fnd
+##from .find import find_one as _find_one
+##from .query import QuerySet
+##from . import _base
 from . import db as _db
 from . import cache as _api_cache
 from ._base import _REFACTOR, Operators as op
 from . import entity_relations
 
-_DEFAULT_EXPIRE = False
+##_DEFAULT_EXPIRE = False
 _AUTO_EXECUTE = True
 _DISABLE_MAGIC_METHODS = False
 _WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE') # avoid grief with Wing debugger when calling len on EntityList

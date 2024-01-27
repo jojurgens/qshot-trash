@@ -37,13 +37,13 @@ class FetchOneToMany(object):
     Args:
         entity (``api.Entity`` or ``api.EntityList``):
            The entity for which to fetch the relationship. For example *Sequence*.
-           If its is an ``EntityList`` object, relationships are resolved for all members of the list.
+           If it's an ``EntityList`` object, related records are fetched for all members of the list.
         link_type (str):
            The type of entity for which to fetch the relationship data. For example *shots*.
         filters (dict, optional):
-           Additional filters to apply to fetch request fetched data. Defaults to None.
+           Additional filters to apply to fetch request fetched data.
         relation_column (str, optional):
-          The name of the column that represents the relationship. Defaults to '', in which
+          The name of the column that represents the relationship. Defaults is empty, in which
           case we'll assume that the column name is a plural version of the link type -
           for examle *Shot* > *shots*.
         set_attribute (bool, optional):
@@ -51,8 +51,8 @@ class FetchOneToMany(object):
           if no custom filters are specified. For example, this will set a `shots`
           property on the `SequenceEntity` object.
         set_backref (bool, optional):
-           Whether to set the back-reference on the child entities. Defaults to True.
-           For example, when fetching shots belomnging to a sequence, a *sequence*
+           Whether to set the back-reference on the child entities.
+           For example, when fetching shots belonging to a sequence, a *sequence*
            attribute is set on each shot object.
         backref_attr_on_parent (str, optional):
            The name of the back-reference attribute on the parent entity. Defaults to ''.
@@ -186,6 +186,7 @@ class FetchOneToMany(object):
 
 		self.RESULT = other_side
 		self.filters = final_filter
+		self.args = args
 
 	def _set_attr(self,
 				  entity, # type: Entity | EntityList

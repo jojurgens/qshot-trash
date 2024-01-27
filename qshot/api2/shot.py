@@ -12,6 +12,7 @@ import qshot.core.exceptions
 from qshot import loggers
 import qshot.sql.model as m
 import qshot.config.naming as qname
+from . import typehint_helpers
 
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE
@@ -24,54 +25,26 @@ from . import db
 LOG = loggers.getLogger(__name__)
 
 def create_shot(code = '',
-                project = None,
-                sequence = None,
+                project = None, # type: typehint_helpers.ResolvableProject
+                sequence = None, # type: typehint_helpers.ResolvableSequence
                 assert_unique = True,
                 commit = True,
                 **kwargs):
-	args = kwargs.copy()
-	args['code'] = code
+	from .create import create
+	if not project:
+		# Simply assuming that `sequence` is a resolvable entity
+		try:
+			project = sequence['project']
+		except:
+			raise TypeError('project')
 
-	if not all([code, project, sequence]):
-		raise qshot.exc.ArgumentError('Missing required arguments (code, project, sequence)')
-
-	project = base.resolve_entity('Project', project)
+	project  = base.resolve_entity('Project', project)
 	sequence = base.resolve_entity('Sequence', sequence, project)
-	args['project'] = project
-	args['sequence'] = sequence
-	LOG.debug(u'Create shot: %s (%s/%s)' % (code, project, sequence))
 
-	if assert_unique:
-		if not project or project.id is None:
-			# project must be comitted in order to check uniqueness. Probably stupid
-			raise Exception('Cannot check uniqueness of shotname when no project '
-			                'specified, or project hasn\'t been comitted yet')
-		assets_w_same_code = db.execute_query(
-		    "SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
-		if assets_w_same_code:
-			raise qshot.core.exceptions.UniqueNameError(
-				"A Shot named '%s' already exists in project '%s'"
-				% (code, project.code)
-			)
+	return create(
+		'Shot', code=code, project=project, sequence=sequence, commit=True, **kwargs
+	)
 
-	ARGS = {}
-	columns = m.Shot.columns()
-	for k, v in args.items():
-		if k in columns:
-			ARGS[k] = v
-
-	ENTITY = m.Shot(**ARGS)
-	ENTITY.add_to_session()
-
-	if commit:
-		ENTITY.commit()
-
-	LOG.info(u'Created shot: %s/%s (%s/%s)' % (code, ENTITY.id, project, sequence))
-	return ENTITY
-
-def create(*args, **kwargs):
-	qshot.RAISE_HELL('renamed function create')
-	return create_shot(*args, **kwargs)
 '''
 def __linked_tasks(shots): # not in use yet
 	"""Given a list of shots, fetches tasks for each shot and adds them to

@@ -5,6 +5,7 @@ import os, sys
 import qshot
 import qshot.constants as c
 
+
 _PRINT_ERRORS      = True
 _DIE_ON_ALL        = (
 	os.getenv('USERNAME', os.getenv('USER'))=='jo.jurgens'
@@ -222,7 +223,7 @@ def _entity_hash(
 		else:
 			if isinstance(entity, dict):
 				data = entity
-			elif qshot.__version__.startswith('4'):
+			elif qshot._API2 or qshot.__version__.startswith('4'):
 				data = entity.__dict__.get('DATA') or entity.__dict__
 			else:
 				data = entity.__dict__

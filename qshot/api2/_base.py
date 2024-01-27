@@ -2,10 +2,12 @@ from __future__ import print_function
 import six
 from qshot.qsix import basestring, long, map2
 
-__all__ = ['DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS',
-           'Keywords', 'Operators', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
-           'resolve', 'resolve_columns', 'resolve_entities',
-           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type']
+__all__ = [
+	'DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS', 'schema',
+	'Keywords', 'Operators', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
+	'resolve', 'resolve_columns', 'resolve_entities', 'ReturnTypes', 'Result',
+	'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type'
+]
 
 import sys
 import six
@@ -16,6 +18,7 @@ import qshot
 import qshot.constants as c
 import qshot.sql
 from qshot.lib.qdebug import typecheck
+
 if qshot.TYPE_CHECKING:
     from qshot.sql.model import EntityBase
 
@@ -25,30 +28,14 @@ DEFAULT_PROJECT_COLUMNS = (
     'Project.name', 'Project.project_type',
     'Project.technique', 'Project.fps', 'Project.department',
     'Project.properties', 'Project.fm', 'Project.tb',
-    'Project._thumbnail', 'Project.resolution'
+    'Project._thumbnail', 'Project.resolution', 'Project.url'
 )
 
 DEFAULT_USER_COLUMNS = (
-    "id", "fm", "tb",
+    "id",  "tb",
     "code", "name", "shortname", "login", "email",
-    "active", "assign_tasks", "location"
+    "active", "assign_tasks", "location", "payment_type"
 )
-if qshot.DEBUGMODE:
-	# Skip `fm`
-	DEFAULT_PROJECT_COLUMNS = (
-		'Project.id', 'Project.code', 'Project.status',
-		'Project.path_root', 'Project.path_unc', 'Project.path_template',
-		'Project.name', 'Project.project_type',
-		'Project.technique', 'Project.fps',
-		'Project.properties', 'Project.tb', 'Project.department',
-		'Project._thumbnail', 'Project.resolution'
-	)
-
-	DEFAULT_USER_COLUMNS = (
-		"id", "tb",
-		"code", "name", "shortname", "login", "email",
-		"active", "assign_tasks", "location"
-	)
 
 
 class Keywords:
@@ -134,9 +121,11 @@ class Operators: # refactor of above KeyWords class
 	_size_operators = (SMALLER, LARGER, SMALLER_OR_EQUAL, LARGER_OR_EQUAL)
 	_operators = [] # stupid PyLance
 
-Operators._operators = [getattr(Operators, _x)
-                        for _x in dir(Operators)
-                        if not _x.startswith('_') or _x in ('ALL', 'ANY')] # type: ignore
+Operators._operators = [
+	getattr(Operators, _x)
+	for _x in dir(Operators)
+	if not _x.startswith('_') or _x in ('ALL', 'ANY')
+]  # type: ignore
 
 
 
@@ -733,7 +722,6 @@ def get_entity_type(entities): # only used once
 		raise qshot.exc.ArgumentError('More than one entity type in list')
 	return typ[0]
 
-
 def schema(entity_type, simplified=True, python_types=True, names_only=False):
 	from qshot.sql.util.introspect import get_table_metadata, cleanup, DATA_TYPES
 	schema = get_table_metadata(entity_type)
@@ -751,16 +739,17 @@ def schema(entity_type, simplified=True, python_types=True, names_only=False):
 			entry['type'] = DATA_TYPES.get(entry['type'], entry['type'])
 	schema.pop('_thumbnail2', None)
 	return schema
+
 def _return_entitity(entity, return_type='record'):
 	if not return_type:
-		raise qshot.exc.ArgumentError('return_type not specified')
+		qshot.RAISE_HELL('return_type not specified')
 		return_type = 'record'
 	if isinstance(entity, m.Base):
 		if return_type=='record':
 			return entity
 		elif return_type=='entity':
 			from .find import find_one
-			return find_one(entity.entity_type, id=entity.id)
+			return find_one(entity.__tablename__, id=entity.id)
 		elif return_type=='dict':
 			return entity.extract()
 		else:

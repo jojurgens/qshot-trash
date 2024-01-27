@@ -7,7 +7,7 @@ from qshot.sql.users_projects import (
         Software, SoftwareAssignment, Service, UserService, ProjectService
     ) # type: ignore
 from qshot.sql.model_task import Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, Work
-from qshot.api2 import ProjectEntity
+from qshot.api import ProjectEntity
 
 def create_project(
     code: str,                         # The unique identifier or code for the project.

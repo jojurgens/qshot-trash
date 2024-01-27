@@ -6,8 +6,9 @@ import os
 import _qshot_bootstrap
 import qshot
 import qshot.sql.model as m
+import qshot.startup
 
-USE_API2 = _qshot_bootstrap.simple_argparse().get('api2', False) # type: bool
+USE_API2 = _qshot_bootstrap.simple_argparse().get('api2', False) # type: bool # type: ignore
 
 class Config(object):
 	def __init__(self, ids=None):
@@ -89,9 +90,7 @@ class Config(object):
 		return entries
 
 	def get_userprefs(self, username='', values_only=False):
-		import os
-		import qshot
-		username = username or qshot.LoggedInUser._USERNAME
+		username = username or qshot.startup.LoggedInUser._USERNAME
 		if username=='joju':
 			username = 'jo'
 

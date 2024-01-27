@@ -53,7 +53,7 @@ class Base(object):
 	"""
 	Qshot model classes need to inherit Base or EntityBase first, then DeclarativeBase.
 	Base does not include standard Qshot columns - id, code, created_by, retired, etc,
-	 so it will work with any table. Base is the default for all standard Qshot tables. 
+	 so it will work with any table. Base is the default for all standard Qshot tables.
 	 The standard Qshot columns are defined on EntityBase
 	"""
 	__tablename__ = ''
@@ -228,7 +228,6 @@ class Base(object):
 		#        slate > shot > slates
 		import qshot
 		import qshot.thumbnail
-		import qshot.api.db as db
 
 		qshot._entity_hash(self)
 		data = {'id': self.id, 'entity_type': self.__tablename__.capitalize()}

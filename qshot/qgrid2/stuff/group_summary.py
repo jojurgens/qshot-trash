@@ -74,9 +74,10 @@ def doGroupColSummary(columnNames, ROWDATA):
 						print('remain_total_days error')
 						result[k] = -1
 				else:
-					qshot.RAISE_HELL('leftover from 1qs 4')
-					result[k] = sum([x[k] for x in ROWDATA if x[k]])
-					result[k] = round(result[k], 1)
+					#qshot.RAISE_HELL('leftover from 1qs 4')
+					#result[k] = sum([x[k] for x in ROWDATA if x[k]])
+					#result[k] = round(result[k], 1)
+					result[k] = 666
 
 	elif entity_type=='TaskWork':
 		hours = sum([x['hours'] for x in ROWDATA if x['hours']])

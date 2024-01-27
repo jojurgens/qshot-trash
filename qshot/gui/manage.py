@@ -21,7 +21,6 @@ ARGS, _ = _parser.parse_known_args()
 del _parser, _
 
 import qshot
-import qshot.api.config
 import _qshot_bootstrap
 import qshot.startup
 import qshot.application

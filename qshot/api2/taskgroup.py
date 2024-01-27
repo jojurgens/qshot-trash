@@ -1,7 +1,9 @@
 # pyright: reportGeneralTypeIssues=false
 
 from datetime import date
+
 if __name__=='__main__':
+	import sys
 	from qshot.sql.model import TaskGroup
 	taskgroups = TaskGroup.find(joined_load=['taskgroupdefault'])
 	foo = ('*******************************', '', None)

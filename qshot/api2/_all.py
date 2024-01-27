@@ -42,7 +42,6 @@ if __prnt__: tm = _print_time('db', tm)
 
 from .query import *
 from . import query
-
 if __prnt__: tm = _print_time('query', tm)
 
 from . import query_condition
@@ -86,13 +85,14 @@ for _wrong_pyc in (
 		os.remove(_wrong_pyc)
 del _here, _wrong_pyc
 
+
 from . import _base
 from . import asset
 from . import cache
 from . import computer
 from . import config
 from . import config2
-from . import create
+from .create import create
 from . import custom_columns
 from . import db
 from . import duplicate
@@ -113,10 +113,9 @@ from . import query_condition
 ##from . import query_condition_trash
 from . import query_custom
 from . import query_debug
-from . import query_debug_validate_conditions
 from . import query_helpers
 from . import requests
-from . import rest
+##from . import rest
 from . import retire
 ##from . import scratch
 from . import sequence
