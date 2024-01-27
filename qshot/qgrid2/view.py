@@ -1342,6 +1342,7 @@ class _ViewBase(_DragDropMixin):
 						from qshot.gui.widgets.value_widgets2 import SimpleCellValueMenu # type: ignore
 					if str(menuClass) not in (
 						"<class 'qshot.gui.widgets.value_widgets2.SimpleCellValueMenu'>",
+						"qshot.gui.widgets.value_widgets.CustomListMenu"
 						):
 						qshot.RAISE_HELL('Splendid!')
 

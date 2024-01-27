@@ -166,7 +166,7 @@ class Controller(QtCore.QObject):
 
 		    #'grouping2016': grouping2016,
 		    'defaultGrouping': defaultGrouping,
-		    'overrideSavedGrouping': defaultGrouping,
+		    'overrideSavedGrouping': overrideSavedGrouping,
 		    'sort2016': sort2016,
 		    'defaultSorting': defaultSorting,
 

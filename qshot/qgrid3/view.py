@@ -317,9 +317,11 @@ class TreeView(QtGui.QTreeView):
 						   self.gridConfig['htmlHeaders'].get('highlight'),
 						   colConfigX.htmlHeaders.get('highlighgt')))
 
-				if (_qgrid_config.HTML_HEADERS['default']
+				if (
+					_qgrid_config.HTML_HEADERS['default']
 					or colConfigX.htmlHeaders
-					or self.gridConfig['htmlHeaders']):
+					or self.gridConfig['htmlHeaders']
+					) and hasattr(self, 'header'):
 					#cellUncerCursorChanged =  (
 					#   previousUnderCursor
 					#    and self._underCursor
@@ -1894,7 +1896,7 @@ class TreeView(QtGui.QTreeView):
 
 	def hideColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
-		col = self.columns().hide(name) # update qgrid.columns.ColumnList
+		col = self.columns().hideColumn(name) # update qgrid.columns.ColumnList
 		if col:
 			self._log.debug('%i - hide %s/%i (v: %i)'
 						% (id(self), name, col['num'],
@@ -1903,7 +1905,7 @@ class TreeView(QtGui.QTreeView):
 
 	def showColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
-		col = self.columns().show(name)
+		col = self.columns().showColumn(name)
 		self._log.nag('%i - show %s/%s (v: %i)'
 					  % (id(self), name, col['num'],
 						 self.header().visualIndex(col['num'])))
