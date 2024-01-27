@@ -16,6 +16,7 @@ from . config import CRASHY
 from . import config as _qgrid_config
 
 if 0:
+	from qshot import qgrid
 	from .controller import Controller
 	from .model import TreeModel
 
@@ -47,7 +48,7 @@ class ViewManager(object):
 		self.gridConfig = gridConfig
 		self.currentViewType = ''
 		self.GROUPINGCOCK = None
-		self.currentView = None # type: _qgrid_view.TreeView | _qgrid_view_boxes.ListView
+		self.currentView = None # type: Optional[qgrid.TreeView, qgrid.ListView]
 
 		self._parentName2018 = parentName2018
 
@@ -69,7 +70,7 @@ class ViewManager(object):
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig
 		    }
-		klass = self.classes['View'] # type: _qgrid_view_boxes.ListView|_qgrid_view.TreeView
+		klass = self.classes['View'] # type: qgrid.ListView|qgrid.TreeView
 		self.gridView = klass(
 			objectName2018=self._parentName2018+'/TrView',
 			**args) # type: _qgrid_view.TreeView

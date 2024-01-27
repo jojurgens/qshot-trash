@@ -1,4 +1,3 @@
-from __future__ import print_function, absolute_import
 
 from qshot.qsix import basestring, unicode
 
@@ -16,6 +15,9 @@ from . import columns
 from . import formatters
 from .config import CRASHY
 
+if qshot.TYPE_CHECKING:
+	from typing import Union, Optional
+	from qshot.qgrid import TreeItem, Column
 _TIMING = None
 if qtm.OPTIONS[qtm.QGRID_DATA]:
 	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_DATA]
@@ -32,7 +34,7 @@ class Cell(object):
 
 
 class RowDataX(sdict):
-	def __init__(self, data, columnConfig, preserveSourceDataType=False):
+	def __init__(self, data, gridColumns, preserveSourceDataType=False):
 		# type: (dict, columns.Column, bool) -> None
 		if preserveSourceDataType:
 			self._rowSourceData18 = data
@@ -44,8 +46,8 @@ class RowDataX(sdict):
 			except:
 				self.__dict__ = data.__dict__.copy()
 				self._rowSourceData18 = data.__dict__
-		self._rowColumnConfig18 = columnConfig
-		self._rowCachedAttributes18 = {}
+		self._rowColumns = gridColumns
+		self._rowCachedValues = {}
 		self._preserveSourceDataType = preserveSourceDataType
 
 	def __repr__(self):
@@ -69,7 +71,7 @@ class RowDataX(sdict):
 		# Cells that have data methods etc will have stored their values on
 		# _rowCachedAttributes18. Delete this so that all display values for the
 		# row are re-calculated
-		self._rowCachedAttributes18.clear()
+		self._rowCachedValues.clear()
 
 		if updateSourceData:
 			# also uodate the original source data. This is kind'a hacky to have
@@ -107,16 +109,16 @@ class RowDataX(sdict):
 			qshot.RAISE_HELL('not index and not columnConfig')
 
 		if isinstance(colConfigX, basestring):
-			colConfigX = self._rowColumnConfig18.get(colConfigX) # type: columns.Column
+			colConfigX = self._rowColumns._getColumn(colConfigX)
 		elif not colConfigX:
-			colConfigX = self._rowColumnConfig18.get(index.column()) # type: columns.Column
+			colConfigX = self._rowColumns._getColumn(index.column())
 
-		if colConfigX.code in self._rowCachedAttributes18:
+		if colConfigX.code in self._rowCachedValues:
 			if _TIMING:
 				tt[0] += 1;  tt[1] += time.time()-tm
 
 			return (
-				item, colConfigX, rowDataX, self._rowCachedAttributes18[colConfigX.code]
+				item, colConfigX, rowDataX, self._rowCachedValues[colConfigX.code]
 			)
 
 		if hasattr(colConfigX, 'dataSetter'):
@@ -143,7 +145,7 @@ class RowDataX(sdict):
 			# it means data still hasn't loaded for this column, so don't
 			# cache it, and just keep banging this method until it's loaded.
 			if cellDataX['value'] != 'deferred_load':
-				self._rowCachedAttributes18[colConfigX.code] = cellDataX
+				self._rowCachedValues[colConfigX.code] = cellDataX
 
 			if _TIMING:
 				tt[0] += 1;  tt[1] += time.time()-tm
@@ -226,15 +228,16 @@ class DisplayData(object):
 		emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
 	_log = loggers.getLogger('qshot.gui.LOAD.DisplayData')
 
-	def __init__(self,
-				 sourceData, # type: list[dict] # type: ignore
-				 columns,  # type: dict[str, columns.Column]
-				 controller, # deprecated
-				 requestRefreshCallback=None, # type: callable
-				 gridConfig = None, # type: dict
-				 rowDataClass = None, # type: RowDataX | None
-				 **kwargs
-				 ):
+	def __init__(
+			self,
+			sourceData, # type: list[dict] # type: ignore
+			columns,  # type: dict[str, columns.Column]
+			controller, # deprecated
+			requestRefreshCallback=None, # type: callable
+			gridConfig = None, # type: dict
+			rowDataClass = None, # type: RowDataX | None
+			**kwargs
+		):
 		super(DisplayData, self).__init__()
 		_LOADLOG.debug('Create %s' % self.__class__.__name__)
 		if qshot.DEBUGMODE:
@@ -278,14 +281,15 @@ class DisplayData(object):
 				row['_rowC olumnConfig18'] = self.columns
 				row['_rowC achedAttributes18'] = {}
 
+	_dataUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret='skdjkdj', *x, **xx)
 	def updateRows(self, rows, insertNew=False, updateSourceData=True, secret=None):
 		"""
 		For rows that exist in grid, inject passed data into each row's source data.
 		For missing rows, add them to sourceData if `insertNew` is True, or
 		raise ``qshot.exc.ArgumentError``. Matching is done on the id column'
 		"""
-		##if not secret:
-		##	qshot.RAISE_HELL('Dont call Rowdata.update directly')
+		if not secret:
+			qshot.RAISE_HELL('Dont call Rowdata.update directly')
 		if 0:
 			from .controller import Controller # nav helper
 			Controller.updateRows, Controller._gridUpdateRows # nav helper
@@ -301,17 +305,16 @@ class DisplayData(object):
 		existingRows, newRows = [], []
 		for row in rows:
 			# Match on id to find rows that already exist in grid.
-			existingRow = self._find_row('id', row['id'])
-			if existingRow:
+			foundRows = self._findRows('id', row['id'])
+			if foundRows:
 				# Insert new rows. We'll assume that they contain all the data
 				# that is required by the schema - we won't do any validation here
-				existingRows.append((existingRow[0], row))
+				existingRows.append((foundRows[0], row))
 			elif insertNew:
 				newRows.append(row)
 			else:
 				raise qshot.exc.ArgumentError(
-					'Found no matching rows to update - try passing'
-					' `insertNew=True` if you intend to do that'
+					'Found no matching rows to update and `insertNew` is False'
 				)
 		for existingRow, newData in existingRows:
 			# why in heaven's name only updating sourcedata when MEMORY_LEAK_FIX=True?
@@ -325,8 +328,6 @@ class DisplayData(object):
 		if CRASHY.dataEmitLayoutChanged:# False
 			self.emitLayoutChanged.emit()
 		return newRows, existingRows
-
-	_dataUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret='skdjkdj', *x, **xx)
 
 	def addRows(self, sourceData):
 		self._log.nag('Add %i rows' % len(sourceData))
@@ -350,16 +351,22 @@ class DisplayData(object):
 		for row in self.gridRows18:
 			yield row
 
-	def find(self, key, value):
-		rows = [x for x in self.gridRows18 if x._rowSourceData18[key] == value] # fastgrid
+	def _findRows(self, columnName, columnValue):
+		"""Find rows where given column matches given value"""
+		return self.find(columnName, columnValue, secret='foo')
+
+	def find(self, columnName, columnValue, secret=''):
+		"""Find rows where given column matches given value"""
+		if not secret:
+			qshot.RAISE_HELL('use _findRows')
+		rows = [x for x in self.gridRows18 if x._rowSourceData18[columnName] == columnValue]
 		return rows
-	_find_row = lambda slf, k, v: slf.find(k, v)
 
 	def find_one(self, key, value):
+		qshot.RAISE_HELL("FixMe: This method is kind'a pointless")
 		rows = self.find(key, value)
 		if len(rows) > 1:
 			raise Exception('Found %i rows matching criteria' % len(rows)) # fastgrid always raise
 		if not rows:
 			raise Exception('Found no rows matching criteria') # fastgrid always raise
 		return rows[0]
-	_find_one_row = lambda slf, k, v: slf.find_one(k, v)

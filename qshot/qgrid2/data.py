@@ -230,7 +230,7 @@ class DisplayData(object):
 	_log = loggers.getLogger('qshot.gui.LOAD.DisplayData')
 
 	def __init__(
-		    self,
+			self,
 			sourceData, # type: list[dict] # type: ignore
 			columns,  # type: dict[str, columns.Column]
 			controller, # deprecated

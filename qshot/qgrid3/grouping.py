@@ -309,7 +309,7 @@ class GroupingControl(QtGui.QWidget):
 		for i, entry in enumerate(groupConf18):
 			row = self.rowWidgets[i]
 			#row.menuButton.setDisabled(i+1 > len(groupConf18))
-			columnTitle = self._grid.COLUMNS.get(entry['column']).nicename
+			columnTitle = self._grid.COLUMNS._getColumn(entry['column']).nicename
 			row.menuButton.setText(columnTitle)
 			row.downButton.setDisabled(False)
 			row.upButton.setDisabled(False)

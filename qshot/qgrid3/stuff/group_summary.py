@@ -63,8 +63,16 @@ def doGroupColSummary(columnNames, ROWDATA):
 					print('worked_total_days error')
 					result[k] = -1
 			else:
-				result[k] = sum([x[k] for x in ROWDATA if x[k]])
-				result[k] = round(result[k], 1)
+				if k == 'remain_total_days' and (
+					qshot.__version__.startswith('4') or qshot.api.config.USE_API2
+				):
+					# fails in 4x on qshot.constants.TASK_REMAIN ('remain_total_days')
+					try:
+						result[k] = sum([x[k] for x in ROWDATA if x[k]])
+						result[k] = round(result[k], 1)
+					except:
+						print('remain_total_days error')
+						result[k] = -1
 
 	elif entity_type=='TaskWork':
 		hours = sum([x['hours'] for x in ROWDATA if x['hours']])
@@ -75,12 +83,15 @@ def doGroupColSummary(columnNames, ROWDATA):
 			for i in days:
 				hours = [x[i] for x in ROWDATA if x[i]]
 				num = sum(hours)
+				#if num > 100:
+				#	num = int(num)
 				if num > 30:
 					result[i] = '{:.1f}d'.format(num / 7.5).replace('.0', '')
 				elif num:
 					result[i] = str(num).replace('.0', '')
 				else:
 					result[i] = ''
+
 ##				if num > 100:
 ##					num = int(num)
 ##				else:

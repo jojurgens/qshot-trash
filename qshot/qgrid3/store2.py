@@ -35,6 +35,7 @@ _SKIP_QSHOT_CRAP = True
 _DEADLINE_BATCH_SORT = 1
 
 if qshot._PY3:
+	# Not in use, but maybe...
 	# Annoying change to Python 3 sorting - can no longer compare various types
 	# against None. This just breaks a lot of code that has worked for 10 years,
 	# but so be it
@@ -53,9 +54,9 @@ class RowStore(object):
 	_log.setLevel(LOGLEVELS['qshot.qgrid.store'])
 
 	def __init__(self,
-				 items, # type: list[qgrid.TreeItem] | None
-				 displayData, # type: qgrid.DisplayData
-				 columns,  # type: dict[qgrid.Column]
+				 items,        # type: list[qgrid.TreeItem] | None
+				 displayData,  # type: qgrid.DisplayData
+				 columns,      # type: qgrid.ColumnList
 				 savedSettings # type: qgrid.GridPreferences
 				 ):
 		"""
@@ -123,7 +124,7 @@ class RowStore(object):
 			##qshot.RAISE_HELL('Shouldnt have made it here!')
 			return self.items
 
-		colConfig = self.columns.get(numcol)
+		colConfig = self.columns._getColumn(numcol)
 
 		if _TIMING:
 			tm_total = time.time()
@@ -504,7 +505,7 @@ if groupDefinition['hasChildGroups']:
 ##				#groupItem._store = storeHack
 ####		else:
 ##			# 2016-08-27 - old sorting here, totally broken so deprecated
-####			##-			print id(groupItem), [c.get('task:comp').value['status'] for c in groupDefinition['children'].values()]
+####			##-			print id(groupItem), [c._getColumn('task:comp').value['status'] for c in groupDefinition['children'].values()]
 ####			children = list(groupDefinition['children'].values())
 ####			try:
 ####				children_sorted = sorted(children, key = lambda c: c.getSortValue('code'))
@@ -542,9 +543,9 @@ if groupDefinition['hasChildGroups']:
 			else:
 				##groupByname = GROUP_COLNAME.capitalize()
 				if 'task:' in GROUP_COLNAME and '/' in GROUP_COLNAME:
-					colNiceName = self.COLUMNS.get(GROUP_COLNAME.split('/')[0]).nicename
+					colNiceName = self.COLUMNS._getColumn(GROUP_COLNAME.split('/')[0]).nicename
 				else:
-					colNiceName = self.COLUMNS.get(GROUP_COLNAME).nicename
+					colNiceName = self.COLUMNS._getColumn(GROUP_COLNAME).nicename
 
 				if colNiceName=='Project/Activity':
 					# fuckit: deal with this later (qlock)

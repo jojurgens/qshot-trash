@@ -88,8 +88,7 @@ class TreeView(QtGui.QTreeView):
 			self.blockSignals(False)
 
 		self = self # type: TreeView
-		columns = self.columns()
-		firstColumn = columns.get(0)
+		firstColumn = self.columns()._getColumn(0)
 		if firstColumn.code not in (_qgconf.firstColName, _qgconf.firstColNameDeprecated):
 			return
 
@@ -317,9 +316,11 @@ class TreeView(QtGui.QTreeView):
 						   self.gridConfig['htmlHeaders'].get('highlight'),
 						   colConfigX.htmlHeaders.get('highlighgt')))
 
-				if (_qgrid_config.HTML_HEADERS['default']
+				if (
+					_qgrid_config.HTML_HEADERS['default']
 					or colConfigX.htmlHeaders
-					or self.gridConfig['htmlHeaders']):
+					or self.gridConfig['htmlHeaders']
+					) and hasattr(self, 'header'):
 					#cellUncerCursorChanged =  (
 					#   previousUnderCursor
 					#    and self._underCursor
@@ -429,7 +430,7 @@ class TreeView(QtGui.QTreeView):
 			mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, paths))
 
 		elif entity_type == 'Assetfile':
-			import qshot.api.gallery as api_gallery
+			from qshot.api import gallery as api_gallery
 			paths = api_gallery.get_paths(slected)
 			paths = map2(os.path.normpath, paths)
 			mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, paths))
@@ -769,7 +770,7 @@ class TreeView(QtGui.QTreeView):
 
 		column = None
 		if num:
-			column = self.columns().get(num)
+			column = self.columns()._getColumn(num)
 		else:
 			column = self.resizableImage()
 			if column:
@@ -1686,7 +1687,7 @@ class TreeView(QtGui.QTreeView):
 
 	def _onHeaderClicked(self, col, text):
 		# Must cast to int for this to work in PySide
-		code = self.columns().get(col).code
+		code = self.columns()._getColumn(col).code
 		keyboardModifiers = int(QtGui.QApplication.keyboardModifiers())
 		if keyboardModifiers == int(Qt.ControlModifier | Qt.AltModifier):
 			# hide clicked column
@@ -1894,7 +1895,7 @@ class TreeView(QtGui.QTreeView):
 
 	def hideColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
-		col = self.columns().hide(name) # update qgrid.columns.ColumnList
+		col = self.columns().hideColumn(name) # update qgrid.columns.ColumnList
 		if col:
 			self._log.debug('%i - hide %s/%i (v: %i)'
 						% (id(self), name, col['num'],
@@ -1903,7 +1904,7 @@ class TreeView(QtGui.QTreeView):
 
 	def showColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
-		col = self.columns().show(name)
+		col = self.columns().showColumn(name)
 		self._log.nag('%i - show %s/%s (v: %i)'
 					  % (id(self), name, col['num'],
 						 self.header().visualIndex(col['num'])))
@@ -1977,7 +1978,7 @@ class TreeView(QtGui.QTreeView):
 			if isinstance(c, basestring):
 				# if columns hasnt been shown, visualIndex only returns column name,
 				# so get config from columns
-				ordered[i] = self.columns().get(c)
+				ordered[i] = self.columns()._getColumn(c)
 		return ordered
 
 	def getSelectedLevel(self):

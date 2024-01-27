@@ -441,10 +441,11 @@ class ColumnsMenu(_BaseMenu):
 		qth.makeAction(
 			menu, 'Hide Frame Numbers', lambda x: emit('hide', fnumbers)
 		)
-		if not self.columns.get('cut_in_tc', {}).get(PRIVATE_COLUMN):
-			menu.addSeparator()
-			qth.makeAction(menu, 'Show TimeCodes', lambda x: emit('show', tcodes))
-			qth.makeAction(menu, 'Hide TimeCodes', lambda x: emit('hide', tcodes))
+		if 'cut_in_tc' in self.columns.getColumnNames():
+			if not self.columns._getColumn('cut_in_tc').get(PRIVATE_COLUMN):
+				menu.addSeparator()
+				qth.makeAction(menu, 'Show TimeCodes', lambda x: emit('show', tcodes))
+				qth.makeAction(menu, 'Hide TimeCodes', lambda x: emit('hide', tcodes))
 		menu.addSeparator()
 
 class SortingMenu(ColumnsMenu):

@@ -24,6 +24,8 @@ _CACHE_ITEMS = False
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
 
+if qshot.TYPE_CHECKING:
+	from qshot import qgrid
 ##ii = {'i': 0, 'getItem': 666} # grouping - old hack used by TreeView._super_mousePressEvent
 
 class ModelFuckFail(Exception):
@@ -153,7 +155,7 @@ class TreeItem(object):
 		if self._COUNT_CALLS: self._countCalls('columnConfig')
 		if self.isGroupingRow:
 			return None
-		return self.DATA.columns.get(key)
+		return self.DATA.columns._getColumn(key)
 
 	def _data(self, colNum):
 		if colNum < 0:
@@ -404,7 +406,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData18
-		colConfigX = self.COLUMNS.get(index.column())
+		colConfigX = self.COLUMNS._getColumn(index.column())
 
 		if qshot._RUNNING_QCLOCK:
 			if 'qr_days' in rowDataX:
@@ -808,7 +810,7 @@ class TreeModel(_TreeModelCore):
 	def sort(self, numcol, order, _initial_sort=False, secret='', check=True):
 		if check and self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
 			return
-		column = self.COLUMNS.get(numcol)
+		column = self.COLUMNS._getColumn(numcol)
 		if self.modelGroupBy2 and any([x['column']=='Batch' for x in self.modelGroupBy2]):
 			if order != self.modelSortConfig['direction'] \
 			   or column['name'] != self.modelSortConfig['name']:
