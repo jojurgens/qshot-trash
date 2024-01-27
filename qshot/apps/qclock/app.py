@@ -27,10 +27,11 @@ from qshot.qt import QtGui # type: ignore
 from qshot.qt import QtCore # type: ignore
 from qshot.qt import Qt # type: ignore
 import qshot.lib.helpers as h
+from qshot.core import app_2022
+##from . import app_core
 
 from . import config
 from . import __version__, __minor_version__
-from . import app_core
 from . import api as api
 from .api import write
 from .config import constants as const
@@ -58,7 +59,7 @@ FLEXHOURS_DEBUG = qshot.DEBUGMODE
 _REFRESH_FLEXHOURS_AFTER_EDIT = False
 
 
-class QClock(app_core.App):
+class QClock(app_2022.CoreApp):
 	_name = 'QClock'
 	_version = __version__
 	_minor_version = __minor_version__
