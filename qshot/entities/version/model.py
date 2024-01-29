@@ -29,6 +29,12 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	_auto_set_code = False
 	_force_project = False
 
+	"""
+	ALTER TABLE `qshot4`.`version`
+	CHANGE `_thumbnail` `_thumbnail` TEXT CHARSET latin1 COLLATE latin1_swedish_ci NULL,
+	CHANGE `_thumbnail2` `_thumbnail2` TEXT CHARSET latin1 COLLATE latin1_swedish_ci NULL;
+	"""
+
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64), **_with_events)
 	shotname  = sq.Column(sq.VARCHAR(64), **_no_events)
@@ -75,19 +81,15 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	#equal_length = _DEFERRED(sq.Column(sq.Boolean))
 	#overshoot    = _DEFERRED(sq.Column(sq.Boolean))
 
-	comment    = sq.Column(sq.VARCHAR(2048), **_with_events)
-	tagstr     = sq.Column(sq.Unicode(512), default=u'', **_with_events)
-	_filetypes      = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
-	#_id_passes      = sq.Column(sq.VARCHAR(1), info={'join':  ',', 'no_events': True})
-	if _dbconf.db_name.startswith('qshot5'):
-		_render_passes  = sq.Column(sq.Text, info={'join':  ',', 'no_events': True})
-		_errors         = sq.Column(sq.Text, info={'join': ';;', 'no_events': True})
-		_metadata       = sq.Column(sq.Text, **_no_events)
-	else:
-		_render_passes  = sq.Column(sq.VARCHAR(1000), info={'join':  ',', 'no_events': True})
-		_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
-	_metadata       = sq.Column(sq.VARCHAR(6666), **_no_events)
-	missing_frameranges = sq.Column(sq.String(1000), **_no_events)
+	comment        = sq.Column(sq.Text, **_with_events)
+	tagstr         = sq.Column(sq.Unicode(512), default=u'', **_with_events)
+	_filetypes     = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
+	_render_passes = sq.Column(sq.Text, info={'join':  ',', 'no_events': True})
+	_errors        = sq.Column(sq.Text, info={'join': ';;', 'no_events': True})
+	_metadata      = sq.Column(sq.Text, **_no_events)
+	#_id_passes    = sq.Column(sq.VARCHAR(1), info={'join':  ',', 'no_events': True})
+
+	missing_frameranges = sq.Column(sq.Text, **_no_events)
 	blast_version   = sq.Column(sq.Integer, default=0, **_no_events)
 
 	_duplicate = {
