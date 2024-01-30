@@ -68,7 +68,12 @@ if 1:
 					'backgroundColor':  Color2('#383f45'),
 					'foregroundColor':  Color2((127, 127, 127))
 				}
-
+			"""values = {
+				'ended': rowDataX['taskgroup.ended'],
+				#'days': rowDataX['qr_days'],
+				#'day': rowDataX['qr_days'].get(columnConfig.code),
+				#'taskgroup_id': rowDataX['taskgroup.id'],
+			}"""
 			daystr = date.strftime('%a')
 			ended = rowDataX['taskgroup.ended']
 
@@ -80,10 +85,13 @@ if 1:
 					else:
 						foregroundColor = Color2((127, 127, 127))
 				elif date == today:
+					# today's column
 					bgColor = Color2('#3d7051')
 				elif date > today and daystr not in ('Sat', 'Sun'):
+					# the future
 					bgColor = Color2('#2e3e4e')
 				else:
+					# the past
 					bgColor = Color2('#3a637c')
 
 			if daystr in ('Sat', 'Sun'):
@@ -103,16 +111,16 @@ if 1:
 		if not hours:
 			cellConfig = {'value': 0, 'display': ''}
 		else:
-			valuestr = str(hours)
-			if valuestr.endswith('.0'):
-				valuestr = valuestr.split('.')[0]
+			#valuestr = str(hours)
+			#if valuestr.endswith('.0'):
+			#	valuestr = valuestr.split('.')[0]
 			cellConfig = {
 				'value': hours,
-				'display': valuestr
+				'display': _formatFloat(hours)
 			}
 		cellConfig['backgroundColor'] = bgColor
 		cellConfig['foregroundColor'] = foregroundColor
-		cellConfig['hello'] = 'd02ehd0'
+		cellConfig['hello'] = 'tawopic-d0ehd0'
 
 		return cellConfig
 

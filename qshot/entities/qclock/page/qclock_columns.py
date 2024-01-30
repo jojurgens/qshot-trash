@@ -45,14 +45,17 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		audit = {'columnGroup': 'Auditing', 'hidden': True}
 		self._columns_config = [
             ('thumbnail',      '',  'filmstrip', False,  {'width': 42, 'hidden': False}),
-		    IconColumn('qr_icon', nicename='Icon'),
-		    StepColumn('qr_step', gridConfig=gridConfig),
 
-		    ('title',                 'Project/Activity',  'str',    True,     {'html': True,
-		                                                                        'dataSetter': self.titleDataSetter,
-		                                                                        'saveWidthMinimum': 211,
-		                                                                        'wordwrap': True}),
-		    StatusColumn('qr_status', nicename='Status', gridConfig=gridConfig),
+		    #IconColumn('qr_icon', nicename='Icon'),
+
+		    ('title', 'Project/Activity',  'str',    True, {
+				'html': True,
+				'dataSetter': self.titleDataSetter,
+				'saveWidthMinimum': 211,
+				'wordwrap': True
+				}),
+		    StepColumn('shittBallZ', nicename='Task\nStep', gridConfig=gridConfig),
+		    StatusColumn('qr_status', nicename='Task\nStatus', gridConfig=gridConfig),
 
 		    DayColumn('mon'),
 		    DayColumn('tue'),
@@ -131,7 +134,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		        'fm_category_label': 51,
 		        'hrs_activity_label': 67,
 		        'hrs_activity_name': 67,
-		        'title': 211
+		        'title': 211,
+				'shittBallZ': 30
 		        },
 		    'columns_hide': [],
 		    'tooltips': {}
@@ -149,6 +153,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		}
 
 	def titleDataSetter(self, x, xx, xxx, data):
+		qshot.qsix.reload(qclock_columns_scratch)
+		return qclock_columns_scratch.activityProjectSetter(self, x, xx, xxx, data)
 		if data.qr_task['link_type'] == 'Qore':
 			html_tpl = _QCLOCK_3_QORE_TITLE#\
 		else:

@@ -123,6 +123,7 @@ class QClockRow(sdict): # qr
 		self.qr_week               = data['tw_week'] # type: int
 		self.qr_task               = data['tw_task'] # type: dict
 		self.qr_step               = data['tw_step'] # type: str
+		self.shittBallZ            = data['tw_step'] # type: str
 		self.qr_status             = data['tw_status'] # type: str
 		self.qr_fetched            = data['tw_fetched'] # type: dt.datetime
 		self.qr_projectname        = data['projectname'] # type: dict

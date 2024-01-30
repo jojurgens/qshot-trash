@@ -5,24 +5,29 @@ import pprint
 
 import qshot
 from qshot import TYPE_CHECKING
+"""
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
 
 from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
+"""
 import datetime as dt
 
 import qshot
+import qshot.icons2 as qicons
+"""
 from qshot.entities.task.page.task_columns import TaskStepColumn
 import qshot.config.tasks as config_tasks
 import qshot.apps.qclock.config as clockconfig
+"""
 import qshot.gui.columns.status
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 if TYPE_CHECKING:
-	from qshot.apps.qclock.api.mega_shitball_query import TaskWorkEntry, DayPlaceHolder
+	from qshot.apps.qclock.datatypes import TaskWorkEntry, DayPlaceHolder
 
 if 1:
 
@@ -46,36 +51,35 @@ if 1:
 		day = rowDataX.qr_days.get(columnConfig.code) # type: TaskWorkEntry
 		foregroundColor = None
 		if columnConfig.code in rowDataX.qr_days:
+
 			day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
 			date = _to_date(day.tw_date)
 			daystr = date.strftime('%a')
+			ended = rowDataX.qr_taskgroup['ended']
 
 			if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
 				foregroundColor = Color2('black')
 				bgColor = Color2((255, 1, 1))
 			else:
 
-				if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id']==1172:
+				if ended:
 					bgColor = Color2('#383f45')
 					if date == today:
 						foregroundColor = Color2('#6eaa86')
 					else:
 						foregroundColor = Color2((127, 127, 127))
-
 				elif date == today:
 					# today's column
 					bgColor = Color2('#3d7051')
-
 				elif date > today and daystr not in ('Sat', 'Sun'):
 					# the future
 					bgColor = Color2('#2e3e4e')
-
 				else:
 					# the past
 					bgColor = Color2('#3a637c')
 
 			if daystr in ('Sat', 'Sun'):
-				if rowDataX.qr_taskgroup['ended']:
+				if ended:
 					bgColor = bgColor.hsvChange(0, -35, 10)
 				else:
 					bgColor = bgColor.hsvChange(0, -70, -50)
@@ -116,6 +120,83 @@ def _to_date(date):
 		return date.date()
 	return date
 
+
+_TABLE_TEMPLATE = """
+<table>
+   <tr>
+      <td valign=top><img src={icon} width={iconSize} height={iconSize}></td>
+      <td><img src={transparent} width=5 height=5></td>
+      <td>%s
+      </td>
+   </tr>
+</table>
+"""
+_QSHOT_TASK_HTML = _TABLE_TEMPLATE % ("""
+         <b> <font color={headingColor}>
+		  {qr_task[code]}
+		 </font> </b>
+         <br>{messages}
+         <font color={textColor}>
+		   {prname}
+		 </font><br>
+""")
+
+_NOT_QSHOT_TASK_HTML = _TABLE_TEMPLATE % ("""
+         <b> <font color={headingColor}>
+           {qr_taskgroup_label}
+         </font> </b>
+           <br>{messages}
+         <font color={textColor}>
+           {prname}
+         </font><br>
+""")
+##import qshot.gui.icons
+import qshot.api.project.icons as picons
+
+if 1:
+	def activityProjectSetter(self, x, xx, xxx, data):
+		# type (ColumnConfig, TreeItem, QClockRow, Column('title'), QClockRow) -> dict
+		if data.qr_task['link_type'] == 'Qore':
+			html_tpl = _NOT_QSHOT_TASK_HTML
+		else:
+			html_tpl = _QSHOT_TASK_HTML
+
+		if (
+		    not qshot.REST
+		    and not (
+		        data.qr_task_project_id
+		        == data.qr_taskgroup_project_id
+		        == data.qr_project['id']
+		        )):
+			messages = '<font color=yellow>ERROR - please tell pipe!</font>'
+		else:
+			messages = ''
+
+		icon = picons.get_project_logo(data.qr_project['code'])
+		if not icon:
+			icon = picons.get_project_icon(data.qr_project)
+		if icon:
+			icon = icon.resource()
+		else:
+			icon = qicons.gui.transparent.resource()
+		html = html_tpl.format(
+			icon = icon,
+			transparent = qicons.gui.transparent.resource(),
+			iconSize = 16,
+		    prname = data.qr_project_name,
+		    taskgroup_label = data.qr_taskgroup_label,
+		    messages = messages,
+		    headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
+		    textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
+		    **data
+		)
+
+		return {
+		    'value': data.qr_taskgroup_label,
+		    'display': html,
+		    'sort': data.code, # qr_code
+		    'group': data.qr_project_name
+		}
 
 if 1:
 
