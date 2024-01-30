@@ -18,6 +18,7 @@ class Icon(Path):
 	__cached_pixmaps__ = {}
 	__cached_icons__ = {}
 	__cached_images__ = {}
+	__resourced = []
 
 	def getQPixmap(self, invert=False):
 		# type: (Union[bool, str]) -> QtGui.QPixmap
@@ -75,6 +76,26 @@ class Icon(Path):
 	@property
 	def QPixmap(self):
 		return self.getQPixmap()
+
+	def resource(self, size=None, disabled=False):
+		url = self.url
+		key = (url, size, disabled)
+		if key not in self.__resourced:
+			from qshot.qt import QtGui, Qt
+
+			pixmap = self.getQPixmap()
+			if size:
+				pixmap = pixmap.scaled(
+					size, size, Qt.IgnoreAspectRatio,Qt.SmoothTransformation
+				)
+			doc = QtGui.QTextDocument()
+			doc.addResource
+			doc.addResource(
+				QtGui.QTextDocument.ImageResource, url, pixmap)
+			doc.deleteLater()
+			self.__resourced.append((url, size, disabled))
+		return url
+
 
 _MISSING_ICONS = []
 
