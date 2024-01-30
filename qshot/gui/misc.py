@@ -867,6 +867,7 @@ class HotKeys(object):
 			('Alt+K',          lambda: window.setPage('Take'     , window.project), 'Go to Take page'),
 			('Alt+L',          lambda: window.setPage('Slate'    , window.project), 'Go to Slate page'),
 			('Alt+G',          lambda: window.setPage(qshot.constants.GALLERY, window.project), 'Go to Gallery page'),
+			('Alt+H',          lambda: window.setPage('Hours', window.project), 'Go to Hours page'),
 			('-','-','-'),
 			#('F1',             lambda: window.setPage('Help'), 'Show Help'),
 			('Ctrl+F1',        self.showHelp, 'Show Help'),

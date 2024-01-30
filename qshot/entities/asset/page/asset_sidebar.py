@@ -83,7 +83,7 @@ class SideBar(sidebar.SideBar):
 					ass['projectname'] for ass in pif
 					if ass['projectname'] and 'delete' not in ass['projectname']
 				],
-				key=lambda x: x.lower() # py2/3 str/unicode bouaaah
+				key=lambda x: str(x).lower()
 			)
 
 		bx18['projectname'] = {
@@ -99,6 +99,7 @@ class SideBar(sidebar.SideBar):
 			assetTypes = get_stuff('type', self.projectname)
 			assetTypes = [a['value'] for a in assetTypes if a['value']]
 			return assetTypes
+
 		bx18[c.ASSET_TYPE] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Asset Types',
@@ -112,6 +113,7 @@ class SideBar(sidebar.SideBar):
 			subtypes = get_stuff('subtype', self.projectname)
 			subtypes = [a['value'] for a in subtypes if a['value']]
 			return subtypes
+
 		bx18['subtype'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Asset SubTypes',

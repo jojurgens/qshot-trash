@@ -44,7 +44,7 @@ class Permissions:
 	create_taskgroups = SUPERUSERS
 	"""Can create TaskGroups (activities)"""
 
-	show_hours_page = SUPERUSERS + ['randi.vedeld', 'martin.andersson', 'karl.erlandsen']
+	show_hours_page = []
 
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
