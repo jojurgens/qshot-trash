@@ -167,3 +167,4 @@ def activityDataSetter(_, __, colConfig, rowData): # dataGetter
 		from qshot.qsix import reload
 		reload(honorary_ballsack)
 	return honorary_ballsack.activityDataSetter(_, __, colConfig, rowData)
+

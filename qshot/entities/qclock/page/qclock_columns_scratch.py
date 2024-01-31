@@ -199,7 +199,7 @@ if 1:
 		}
 
 if 1:
-
+	from qshot.apps.qclock.config import columnkeys as ck
 	def toolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
 		try:
 			rowData = rowDataX.__dict__ # type: ignore
@@ -207,7 +207,7 @@ if 1:
 			rowData = rowDataX # type: ignore
 
 		today = dt.date.today()
-		day = rowDataX.qr_days.get(colConfigX.code)  # type: TaskWorkEntry
+		day = rowDataX[ck.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
 		commentstr = id = daystr = 'na'
 		if day:
 			daystr = day.tw_date.strftime('%A, %B %d')

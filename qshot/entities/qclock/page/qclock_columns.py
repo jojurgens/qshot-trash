@@ -204,6 +204,14 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		}
 
 class DayColumn(qgrid.columns.Column):
+	# ToDo: Merge overlapping functionality
+	if 0:
+		from qshot.entities.qclodk.page.qclock_columns import DayColumn
+		from qshot.entities.taskworkpivot.page.taskworkpivot_columns import DayColum
+		from qshot.entities.qclock.page.qclock_columns_scratch import dayColumn_dataSetter
+		from qshot.entities.taskworkpivot.page.taskworkpivot_columns_scratch import dayColumn_dataSetter
+
+
 	def __init__(self, code, **kwargs):
 		super(DayColumn, self).__init__(
 		    code, code.capitalize(),

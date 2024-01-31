@@ -5,6 +5,7 @@ from qshot.entities.task.page import task_columns
 import qshot.qgrid.formatters as frm
 from qshot.gui.widgets import value_widgets
 from qshot.entities.taskworkpivot.page import taskworkpivot_cell
+from qshot.entities.taskworkpivot.page import taskworkpivot_columns_scratch
 from qshot.qgrid2.delegates.delegates import FunkyFloatDelegate
 from  qshot.qt.color import Color2
 from qshot.entities.qclock.page import qclock_columns
@@ -112,17 +113,17 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		idx = self._columns_config.index('DAY_COLUMNS_GO_HERE')
 		self._columns_config.pop(idx)
 		for i in range(1, 32):
-			self._columns_config.insert(idx, {
-				'code': str(i),
-				'datatype': 'float',
-				'editable': True,
-				'align': 'right',
-				'singleClick': True,
-				'columnGroup': 'Dates',
-				'width': 34,
-				'dataSetter': taskworkpivot_cell.dayCellData,
-				'multiEdit': False
-			})
+			self._columns_config.insert(idx, DayColumn(str(i)))
+##				'code': str(i),
+##				'datatype': 'float',
+##				'editable': True,
+##				'align': 'right',
+##				'singleClick': True,
+##				'columnGroup': 'Dates',
+##				'width': 34,
+##				'dataSetter': taskworkpivot_cell.dayCellData,
+##				'multiEdit': False
+##			})
 			idx += 1
 		self.do_that_thing()
 
@@ -148,6 +149,37 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 import qshot.gui.columns.status as status_columns
 import qshot.apps.qclock.config as clockconfig
 import qshot.config.tasks as config_tasks
+
+class DayColumn(qgrid.columns.Column):
+	# ToDo: Merge overlapping functionality
+	if 0:
+		from qshot.entities.qclock.page.qclock_columns import DayColumn
+		from qshot.entities.taskworkpivot.page.taskworkpivot_columns import DayColumn
+		from qshot.entities.qclock.page.qclock_columns_scratch import dayColumn_dataSetter, toolTipSetter
+		from qshot.entities.taskworkpivot.page.taskworkpivot_columns_scratch import dayColumn_dataSetter
+
+
+	def __init__(self, code, **kwargs):
+		super(DayColumn, self).__init__(
+		    code = code,
+			#nicename = code.capitalize(),
+		    datatype = 'float',
+		    editable = True,
+			align = 'right',
+			singleClick = True,
+			columnGroup = 'Dates',
+			width = 34,
+			#dataSetter = taskworkpivot_cell.dayCellData,
+		    #cellDelegateClass = DayDelegate,
+		    multiEdit = False
+		)
+
+	def dataSetter(self, x, xx, colConfigX, rowDataX):
+		return taskworkpivot_cell.dayCellData(x, xx, colConfigX, rowDataX)
+
+	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+		return taskworkpivot_columns_scratch.toolTipSetter(item, colConfigX, rowDataX, cellDataX)
+
 
 
 class StatusColumn(status_columns.StatusColumn):

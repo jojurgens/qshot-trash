@@ -14,6 +14,7 @@ from qshot import TYPE_CHECKING
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
+from qshot.apps.qclock.config import columnkeys as ck
 
 from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
 import datetime as dt
@@ -23,6 +24,7 @@ from qshot.entities.task.page.task_columns import TaskStepColumn
 import qshot.config.tasks as config_tasks
 import qshot.apps.qclock.config as clockconfig
 import qshot.gui.columns.status
+
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -47,11 +49,9 @@ if 1:
 
 	def dayColumn_dataSetter(self, x, xx, columnConfig, rowDataX):
 		"""
-		rowDataX looks like this: {'taskgroup.category': 'Etterarbeid', 'taskgroup.label': 'Etterarbeidskoordinator', '1': 3.0, '2': 2.0, '3': 0, '4': 2.0, '5': 0, '6': 0, '7': 0, '8': 0, '9': 0, '10': 0, '11': 0, '12': 0, '13': 0, '14': 0, '15': 1.0, '16': 22.0, '17': 0, '18': 0, '19': 0, '20': 0, '21': 0, '22': 0, '23': 0, '24': 0, '25': 0, '26': 0, '27': 0, '28': 0, '29': 0, '30': 0, '31': 0, 'total': '30 h', 'total_days': '4 d', 'taskgroup.number': 511160, 'taskgroup.category_number': '51', 'id': 2308, 'taskgroup.ended': 0, 'taskgroup.projectname': 'pca_tv_270', 'taskgroup_name': 'Etterarbeid - Etterarbeidskoordinator', 'code': 'Etterarbeid - Etterarbeidskoordinator', 'username': 'Jo', 'step': None, 'project.id': 1775, 'project.code': 'pca_tv_270', 'project.name': 'PCA TV 270', 'project.type': 'Commercial', 'project.brand': 'rein film', 'project.department': 3, 'project.status': 'Active', 'user.id': 15, 'user.tb': 53, 'user.shortname': 'Jo', 'task.id': 347807, 'task.code': 'Etterarbeid - Etterarbeidskoordinator', 'task.status': 'wtg', '_thumbnail': None, 'entity_type': 'TaskWork', 'month': 1, 'year': 2024, 'taskgroup_id': 2308, '_hello': 'we323hd', 'project': {'id': 1775, 'code': 'pca_tv_270', 'name': 'PCA TV 270', 'type': 'Commercial', 'brand': 'rein film', 'department': 3, 'status': 'Active', 'entity_type': 'Project'}, 'user': {'id': 15, 'tb': 53, 'shortname': 'Jo', 'entity_type': 'User', 'code': 'Jo'}, 'taskgroup': {'category': 'Etterarbeid', 'label': 'Etterarbeidskoordinator', 'number': 511160, 'category_number': '51', 'ended': 0, 'projectname': 'pca_tv_270', 'entity_type': 'TaskGroup'}, 'projectname': 'pca_tv_270', 'thumbnail': 'not_extracted'}
+		rowDataX looks like this: {'taskgroup.category': 'Etterarbeid', 'taskgroup.label': 'Etterarbeidskoordinator', '1': 3.0, '2': 2.0, '3': 0, '4': 2.0, '5': 0, '6': 0, '7': 0, '8': 0, '9': 0, '10': 0, '11': 0, '12': 0, '13': 0, '14': 0, '15': 1.0, '16': 22.0, '17': 0, '18': 0, '19': 0, '20': 0, '21': 0, '22': 0, '23': 0, '24': 0, '25': 0, '26': 0, '27': 0, '28': 0, '29': 0, '30': 0, '31': 0, 'total': '30 h', 'total_days': '4 d', 'taskgroup.number': 511160, 'taskgroup.category_number': '51', 'id': 2308, 'taskgroup.ended': 0, 'taskgroup.projectname': 'pca_tv_270', 'taskgroup_name': 'Etterarbeid - Etterarbeidskoordinator', 'code': 'Etterarbeid - Etterarbeidskoordinator', 'username': 'Jo', 'step': None, 'project.id': 1775, 'project.code': 'pca_tv_270', 'project.name': 'PCA TV 270', 'project.type': 'Commercial', 'project.brand': 'rein film', 'project.department': 3, 'project.status': 'Active', 'user.id': 15, 'user.tb': 53, 'user.shortname': 'Jo', 'task.id': 347807, 'task.code': 'Etterarbeid - Etterarbeidskoordinator', 'task.status': 'wtg', '_thumbnail': None, 'entity_type': 'TaskWork', ck.tpiv_month: 1, 'year': 2024, 'taskgroup_id': 2308, '_hello': 'we323hd', 'project': {'id': 1775, 'code': 'pca_tv_270', 'name': 'PCA TV 270', 'type': 'Commercial', 'brand': 'rein film', 'department': 3, 'status': 'Active', 'entity_type': 'Project'}, 'user': {'id': 15, 'tb': 53, 'shortname': 'Jo', 'entity_type': 'User', 'code': 'Jo'}, 'taskgroup': {'category': 'Etterarbeid', 'label': 'Etterarbeidskoordinator', 'number': 511160, 'category_number': '51', 'ended': 0, 'projectname': 'pca_tv_270', 'entity_type': 'TaskGroup'}, 'projectname': 'pca_tv_270', 'thumbnail': 'not_extracted'}
 
-		 """
-
-		suffix = ''
+		"""
 		today = dt.date.today()
 
 		hours = rowDataX.get(columnConfig.code) # type: TaskWorkEntry
@@ -59,7 +59,7 @@ if 1:
 
 		if 1:
 			try:
-				date = dt.date(rowDataX['year'], rowDataX['month'], int(columnConfig.code))
+				date = dt.date(rowDataX[ck.tpiv_year], rowDataX[ck.tpiv_month], int(columnConfig.code))
 			except ValueError:
 				# February 31 etc
 				return {
@@ -111,9 +111,6 @@ if 1:
 		if not hours:
 			cellConfig = {'value': 0, 'display': ''}
 		else:
-			#valuestr = str(hours)
-			#if valuestr.endswith('.0'):
-			#	valuestr = valuestr.split('.')[0]
 			cellConfig = {
 				'value': hours,
 				'display': _formatFloat(hours)
@@ -131,53 +128,76 @@ def _to_date(date):
 
 
 if 1:
+	import datetime as dt
+	def toolTipSetter(item, colConfig, rowData, cellDataX):
+		"""
+		rowData looks like this:
 
-	def toolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
+{
+ u'code': u'It - Qshot 3.5',
+ 'days': {'24-01-30': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-31': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-18': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-19': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-10': {'comment': u'', 'hours': 0.0, 'status': u'', 'id': 158242L}, '24-01-11': {'comment': u'', 'hours': 0.0, 'status': u'', 'id': 158243L}, '24-01-12': {'comment': u'', 'hours': 0.0, 'status': u'', 'id': 158244L}, '24-01-13': {'comment': u'', 'hours': 0.0, 'status': u'', 'id': 157142L}, '24-01-14': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-15': {'comment': u'', 'hours': 1.0, 'status': u'', 'id': 157509L}, '24-01-16': {'comment': u'', 'hours': 2.0, 'status': u'', 'id': 157960L}, '24-01-17': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-23': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-22': {'comment': u'', 'hours': 0, 'status': u'', 'id': 158777L}, '24-01-21': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-20': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-09': {'comment': u'', 'hours': 0.0, 'status': u'', 'id': 158241L}, '24-01-08': {'comment': u'', 'hours': 0.0, 'status': u'', 'id': 157125L}, '24-01-25': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-24': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-27': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-26': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-03': {'comment': u'', 'hours': 5.5, 'status': u'', 'id': 157139L}, '24-01-02': {'comment': u'', 'hours': 5.5, 'status': u'', 'id': 157138L}, '24-01-01': {'comment': u'', 'hours': 1.0, 'status': u'', 'id': 157120L}, '24-01-07': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-06': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-05': {'comment': u'', 'hours': 5.5, 'status': u'', 'id': 157141L}, '24-01-04': {'comment': u'', 'hours': 5.5, 'status': u'', 'id': 157140L}, '24-01-29': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}, '24-01-28': {'comment': u'', 'hours': 0, 'status': u'', 'id': None}}
+
+ 'entity_type': 'TaskWorkPivot',
+ u'id': 1704L,
+ 'month': 1,
+ u'project': {u'brand': u'',
+              u'code': u'pipe',
+              u'department': 1,
+              u'id': 1546L,
+              u'name': u'Pipeline / IT-Drift',
+              u'status': u'Active',
+              u'type': u'Qvisten'},
+ u'step': u'',
+ u'task': {u'asset_id': None,
+           u'code': u'It - Qshot 3.5',
+           u'id': 311086L,
+           u'link_type': u'Qore',
+           u'sequence_id': None,
+           u'status': u'ip'},
+ u'taskgroup': {u'category': u'It',
+                u'category_number': u'49',
+                u'ended': 0,
+                u'label': u'Qshot 3.5',
+                u'number': 492902L,
+                u'projectname': u'pipe'},
+ 'taskgroup_id': 1704L,
+ u'taskgroup_name': u'It - Qshot 3.5',
+ u'taskgroupdefault_id': 1135L,
+ 'thumbnail': {'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/None/TaskGroupDefault/1135/thumbnail_320.png',
+               u'thumbnail_sizes': [[320, 320]],
+}, u'total': '26 h',
+ u'total_days': '3.5 d',
+ u'user': {'code': u'Jo', u'id': 15L, u'shortname': u'Jo', u'tb': 53L},
+ u'user.id': 15L,
+ u'user.shortname': u'Jo',
+ u'user.tb': 53L,
+ u'username': u'Jo',
+ 'year': 2024}
+
+
+		"""
 		try:
-			rowData = rowDataX.__dict__ # type: ignore
+			rowData = rowData.__dict__ # type: ignore
 		except:
-			rowData = rowDataX # type: ignore
+			rowData = rowData # type: ignore
 
-		today = dt.date.today()
-		day = rowDataX.qr_days.get(colConfigX.code)  # type: TaskWorkEntry
-		commentstr = id = daystr = 'na'
-		if day:
-			daystr = day.tw_date.strftime('%A, %B %d')
-			if day.get('placeholder'):
-				commentstr = ''
-			elif day.tw_comment:
-				commentstr = '<br><i>%s</i><br>' % day.tw_comment
-			else:
-				commentstr = ''
+		datestr = dt.date(
+			rowData[ck.tpiv_year], rowData[ck.tpiv_month], int(colConfig.code)
+		).strftime('%y-%m-%d')
 
-		html = (
-			u'<b>{qr_taskgroup_category} - {qr_taskgroup_label}</b><br>'
-			u'{qr_project_name}<br>'
-			u'{day}'
-			u'{commentstr}'
-		).format(day=daystr, commentstr=commentstr, **rowDataX)
+		"""for example
 
-		start_date = rowDataX.qr_taskgroup.get('start_date')
-		ended = rowDataX.qr_taskgroup['ended']
+		{'comment': u'Incompetent refactor attempt, and fixing User Task list. Too soon. * Cleaning',
+		'hours': 7.5,
+		'id': 157130L,
+		'status': u''}"""
 
-		if ended or rowDataX.qr_taskgroup['id'] == 1172:
-			html += '<br><b>Activity ended</b>'
-		elif qshot.DEBUGMODE and start_date and _to_date(start_date) > today:
-			html += '<br><b>Activity not started</b>'
-
-		if 'dev' in __file__.lower():
-			if day.get('placeholder'):
-				html += '<pre>%s</pre>' % pprint.pformat(day)
-			else:
-				html += (
-					u'<br><b>TaskWork:</b> {tw_name} ({tw_id})'
-					u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
-					u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
-					u'<font color=grey> #k237s</font>'
-				).format(**day)
-		return html
-
-
+		day = rowData[ck.tpiv_dates][datestr]
+		if day['comment']:
+			tooltip = day['comment'].replace(' * ', '\n*')
+		else:
+			tooltip = '-'
+		return tooltip
 
 def activityDataSetter(_, __, colConfig, rowData): # dataGetter
 	#	    u'<span style="color:rgb(200,200,200)"> {project[name]}</span>'
