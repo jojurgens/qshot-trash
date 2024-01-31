@@ -9,8 +9,9 @@ from qshot.entities.task.page.task_columns import TaskStepColumn
 import qshot.config.tasks as config_tasks
 import qshot.apps.qclock.config as clockconfig
 import qshot.gui.columns.status
-from qshot.entities.qclock.page import qclock_columns_scratch
-
+from qshot.entities.qclock.page.hour_column import DayColumn
+from qshot.entities.qclock.page.activity_column import ProjectActivityColumn
+qshot.entities.qclock.page.activity_column
 
 if qshot.TYPE_CHECKING:
 	from qshot.apps.qclock.datatypes import TaskWorkEntry
@@ -48,12 +49,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		    #IconColumn('qr_icon', nicename='Icon'),
 
-		    ('title', 'Project/Activity',  'str',    True, {
-				'html': True,
-				'dataSetter': self.titleDataSetter,
-				'saveWidthMinimum': 211,
-				'wordwrap': True
-				}),
+		    ProjectActivityColumn(),
 		    StepColumn('shittBallZ', nicename='Task\nStep', gridConfig=gridConfig),
 		    StatusColumn('qr_status', nicename='Task\nStatus', gridConfig=gridConfig),
 
@@ -152,41 +148,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'display': _formatFloat(total, '0')
 		}
 
-	def titleDataSetter(self, x, xx, xxx, data):
-		qshot.qsix.reload(qclock_columns_scratch)
-		return qclock_columns_scratch.activityProjectSetter(self, x, xx, xxx, data)
-		if data.qr_task['link_type'] == 'Qore':
-			html_tpl = _QCLOCK_3_QORE_TITLE#\
-		else:
-			html_tpl = _QCLOCK_3_QSHOT_TASK_TITLE
-
-		if (
-		    not qshot.REST
-		    and not (
-		        data.qr_task_project_id
-		        == data.qr_taskgroup_project_id
-		        == data.qr_project['id']
-		        )):
-			messages = '<font color=yellow>ERROR - please tell pipe!</font>'
-		else:
-			messages = ''
-
-		html = html_tpl.format(
-		    prname          = data.qr_project_name,
-		    taskgroup_label = data.qr_taskgroup_label,
-		    messages        = messages,
-		    headingColor    = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
-		    textColor       = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
-		    **data
-		)
-
-		return {
-		    'value': data.qr_taskgroup_label,
-		    'display': html,
-		    'sort': data.code, # qr_code
-		    'group': data.qr_project_name
-		}
-
 	def _sortColumnSetter(self, x, xx, xxx, data):
 		return {
 		    'value': data.code,
@@ -202,31 +163,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'display': unicode(data),
 			'hello':'4jr03h'
 		}
-
-class DayColumn(qgrid.columns.Column):
-	# ToDo: Merge overlapping functionality
-	if 0:
-		from qshot.entities.qclodk.page.qclock_columns import DayColumn
-		from qshot.entities.taskworkpivot.page.taskworkpivot_columns import DayColum
-		from qshot.entities.qclock.page.qclock_columns_scratch import dayColumn_dataSetter
-		from qshot.entities.taskworkpivot.page.taskworkpivot_columns_scratch import dayColumn_dataSetter
-
-
-	def __init__(self, code, **kwargs):
-		super(DayColumn, self).__init__(
-		    code, code.capitalize(),
-		    datatype = 'float',
-		    editable = True,
-		    cellDelegateClass = DayDelegate,
-		    singleClick = True,
-		    columnGroup = 'Days'
-		)
-
-	def dataSetter(self, x, xx, colConfigX, rowDataX):
-		return qclock_columns_scratch.dayColumn_dataSetter(self, x, xx, colConfigX, rowDataX)
-
-	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-		return qclock_columns_scratch.toolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
 
 class IconColumn(qgrid.columns.Column):
 	_pixmaps = {}
@@ -261,11 +197,11 @@ class IconColumn(qgrid.columns.Column):
 		}
 		return entry
 
-	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
-		if clockconfig.QCLOCK_DEV:
-			return qclock_columns_scratch.toolTipSetter(
-				self, _, colConfigX, rowDataX, cellDataX
-			)
+##	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
+##		if clockconfig.QCLOCK_DEV:
+##			return qclock_columns_scratch.toolTipSetter(
+##				self, _, colConfigX, rowDataX, cellDataX
+##			)
 
 def _formatFloat(value, zero=''):
 	if not value:
@@ -303,11 +239,11 @@ class StatusColumn(status_columns.StatusColumn):
 			self._statuses[key] = config_tasks.get_statuses(*key)
 		return self._statuses[key]
 
-	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
-		if clockconfig.QCLOCK_DEV:
-			return qclock_columns_scratch.toolTipSetter(
-				self, _, colConfigX, rowDataX, cellDataX
-			)
+##	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
+##		if clockconfig.QCLOCK_DEV:
+##			return qclock_columns_scratch.toolTipSetter(
+##				self, _, colConfigX, rowDataX, cellDataX
+##			)
 
 
 class StatusContextMenu(status_columns.StatusContextMenu):

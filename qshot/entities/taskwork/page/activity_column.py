@@ -61,12 +61,6 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		addSections = hasattr(self, 'addSection')
 		def addActions(menu, values):
 			if qshot.USERNAME != 'jo.jurgens':
-				from qshot import icons2 as qicons
-				qth.makeAction(
-			        menu, "Changing activities has been disabled because it's too bloody buggy at the moment. Please ask pipe to fix",
-			        icon=qicons.icons.bug,
-				    enabled=False
-			    )
 				return
 			for category in sorted(values):
 				if addSections:
@@ -382,37 +376,3 @@ def dateCellData(_, __, colConfig, rowData): # dataGetter
 	cellData['display'] = html
 	cellData['group'] = cellData['display'].split('\n')[0]
 	return cellData
-
-
-"""
-def shitBoogie(_, __, colConfig, rowData): # dataGetter
-	from . import taskwork_cell
-	if qshot.DEBUGMODE:
-		from qshot.qsix import reload
-		reload(taskwork_cell)
-	return taskwork_cell.shitBooger(_, __, colConfig, rowData)
-
-def shitBooger(_, __, colConfig, rowData): # dataGetter
-	html = (
-	    u'<span style="color:rgb(200,200,200)"> {project[name]}</span>'
-	    '<br>'
-	    u'<b><font color=lightgreen>{label}</b></font>'
-	    '<br>'
-	    '<b><font color=yellow>{user[shortname]}</b></font> - {daystr} - {hours} hrs'
-	    .format(
-	        number = rowData['taskgroup.number'],
-	        category = rowData['taskgroup.category'],
-	        label = rowData['taskgroup.label'],
-	        daystr = rowData['date'].strftime('%a, %b %m'),
-	        **rowData
-	    )
-	)
-
-	return {
-	    'value': u'{number} - {actv}'.format(
-	        number = rowData['taskgroup.number'],
-	        actv = rowData['taskgroup.label']
-	    ),
-	    'display': html
-    }
-"""
