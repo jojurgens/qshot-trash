@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import map2
+from qshot.qsix import map2, unicode
 
 __all__ = ['GridPreferences']
 import time
@@ -57,8 +57,10 @@ class GridPreferences(object):
 
 	def getAll(self):
 		_LOG.nag('')
-		data = dict((k,v) for k, v in self.__dict__.items()
-		            if not k.startswith('_') and k not in ('objectName','app18','DADDY'))
+		data = dict(
+			(k, v) for k, v in self.__dict__.items()
+			if not k.startswith('_') and k not in ('objectName','app18','DADDY')
+		)
 		return data
 
 	def savedSettings(self, qsettings=None):
@@ -80,12 +82,13 @@ class GridPreferences(object):
 			settings['grouping2018'] = self._grid.gridConfig['defaultGrouping']
 		settings['appliedDefaultGrouping'] = True
 
+		# Deb hack
 		self.app18.preferences2018._fix_string_bools(settings)
 		_LOG.debug('Read grid settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 
 	def update(self):
-		"""Update ``self`` to match current gui state"""
+		"""Update ``GridPreferences`` to match current gui state"""
 		_LOG.nag('')
 		grid = self._grid
 		if not grid:
@@ -115,6 +118,9 @@ class GridPreferences(object):
 			'appliedDefaultGrouping': True,
 		    'autoCollapseGroups': self.autoCollapseGroups
 			}
+		columnsVersion = getattr(grid.COLUMNS, '_columnsVersion', None)
+		if columnsVersion:
+			currentState['columnsVersion'] = columnsVersion
 
 		try:
 			# fixme 2018 Project page - TypeError: int() argument must be a string or a number, not 'NoneType'
@@ -127,3 +133,65 @@ class GridPreferences(object):
 		currentState['selected'] = slected
 		self.__dict__.update(currentState)
 		return currentState
+
+	def print_(self):
+		dct = self.__dict__
+		for k in {
+			'columnsVersion'
+			'currentView',
+			'columnsWidth',
+			'columnsHidden',
+			'columnsVisible',
+			'columnOrder',
+			'sort2016',
+			'grouping2018',
+			'appliedDefaultGrouping',
+			'autoCollapseGroups',
+		}:
+			if k in dct:
+				value = unicode(self.__dict__[k])
+				if len(value) > 175:
+					value = value[:150] + '...'
+				print('{:<23}{}'.format(k, value))
+
+"""
+
+
+	def __restoreDefaults(self): # deprecating
+		self.__log.info('%s - Apply preferences' % self._logName)
+		self._RESTORE_DEFAULTS = True
+		self.savedSettings.setDefaults(preserve=['currentView',
+		                                         'autoCollapseGroups','selected'])
+		#self._loadGrid(self.DATA.gridRows18)
+		#self.applyPreferences()
+		v = self.VIEW
+		visible = [x['code'] for x in self.COLUMNS._initialColumnConfig if not x['hidden']]
+		for col, conf in self.COLUMNS._initialColumnConfig.items():
+			v.setColumnHidden(conf['hidden'])
+
+		def doIt():
+			columnOrder = self.COLUMNS.getColName
+
+			header = self.gridView.header()
+			for col in self.COLUMNS:
+				header.resizeSection(col.num, col.width)
+
+			for col in self.COLUMNS._initialColumnConfig:
+				if col.get('hidden'):
+					self.VIEW.hideColumn(col['code'])
+				else:
+					self.VIEW.showColumn(col['code'])
+
+			for i, col in enumerate(self.COLUMNS._initialColumnConfig):
+				logicalIndex = header.logicalIndex(i)
+				header.moveSection(logicalIndex,i)
+
+		# This is buggy, but running it several times seems to help. Deal with later
+		from qshot.qt import BlockAppSignals
+		with BlockAppSignals():
+			for i in range2(5):
+				doIt()
+
+		if self.gridConfig['defaultGrouping']:
+			self.setGroupingNEW(self.gridConfig['defaultGrouping'], 'restorePreferences')
+"""

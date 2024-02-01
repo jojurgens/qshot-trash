@@ -20,8 +20,10 @@ from qshot.qt import QtGui
 import qshot.entities.project.page.project_columns as projcol
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
-	_columnsVersion = '3.14.0-beta1x'
-	_restorePrefs = {'order': True, 'visible': True, 'hidden': True, 'widths': False}
+	_columnsVersion = '3.14.0-beta1x3s2'
+	_restorePrefs = {
+		'all': False, 'order': True, 'visible': True, 'hidden': True, 'widths': True
+	}
 
 	def __init__(self, project, gridConfig):
 		if gridConfig:

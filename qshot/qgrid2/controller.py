@@ -225,7 +225,14 @@ class Controller(QtCore.QObject):
 			c.QGRID_COLUMNLIST: self._classes.get(c.QGRID_COLUMNLIST, self._classes.get('columnlist', _qgrid_columns.ColumnList)),
 			c.QGRID_MENU:       self._classes.get(c.QGRID_MENU,       _qgrid_menus.ViewContextMenu),
 		})
-		self._initColumns(columnConfig)
+
+		self._columnsConfig = columnConfig
+		self.COLUMNS = self._classes[c.QGRID_COLUMNLIST](
+			columnConfig,
+			gridConfig = self.gridConfig
+		)
+		isinstance(self.COLUMNS, _qgrid_columns.ColumnList)
+
 		self.DATA = None #self._setupData(data)
 		self.MODEL = self._setupModel()
 		self.grouping2018 = _qgrid_grouping.Grouping2018(self)
@@ -249,18 +256,6 @@ class Controller(QtCore.QObject):
 		self.applyPreferences()
 		self.__log.debug('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
 	_buildGrid = build
-
-	def __model(): pass
-
-	def _initColumns(self, columnConfig):
-		cls = self._classes[c.QGRID_COLUMNLIST]
-		self.__log.debug('%s - Create columns (%s)' % (self._logName, cls))
-
-		self.COLUMNS = cls(
-			columnConfig, None,
-			self.savedSettings.get('columnOrder'),
-			gridConfig = self.gridConfig
-		) # type: qgrid_columns.ColumnList
 
 	def _setupModel(self, caller=''):
 		_LOADLOG.debug('%s - Create model (%s)' % (self._logName, self._classes['Model']))
@@ -814,50 +809,35 @@ class Controller(QtCore.QObject):
 
 	def applyPreferences(self, *x):
 		self.__log.debug('%s - Apply preferences' % self._logName)
-		self.COLUMNS.setColumnsVisibility(self.savedSettings.columnsHidden,
-		                                  self.savedSettings.columnsVisible)
+		currentColumnVersion = getattr(self.COLUMNS, '_columnsVersion', None)
+		savedColumnVersion = self.savedSettings.get('columnsVersion', None)
+		if currentColumnVersion and currentColumnVersion != savedColumnVersion:
+			restoreWhat = getattr(self.COLUMNS, '_restorePrefs', {}) #  {'order': True, 'visible': True, 'hidden': True, 'widths': False}
+			restoreAll = restoreWhat.get('all')
+			if restoreAll or restoreWhat.get('order'):
+				self.savedSettings.columnOrder = []
+			if restoreAll or restoreWhat.get('visible'):
+				self.savedSettings.columnsVisible = []
+			if restoreAll or restoreWhat.get('hidden'):
+				self.savedSettings.columnsHidden = []
+			if restoreAll or restoreWhat.get('widths'):
+				self.savedSettings.columnsWidth = {}
+
+		if 1:#self.savedSettings.columnsVisible or self.savedSettings.columnsHidden:
+			self.COLUMNS.setColumnsVisibility(
+				self.savedSettings.columnsHidden,
+				self.savedSettings.columnsVisible
+			)
 		self.gridView._columnHideHack()
 
-		self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
-		self.gridView.setColumnWidths()
+		if self.savedSettings.columnOrder:
+			self.COLUMNS.setColumnOrder(self.savedSettings.columnOrder)
 
-	def __restoreDefaults(self): # deprecating
-		self.__log.info('%s - Apply preferences' % self._logName)
-		self._RESTORE_DEFAULTS = True
-		self.savedSettings.setDefaults(preserve=['currentView',
-		                                         'autoCollapseGroups','selected'])
-		#self._loadGrid(self.DATA.gridRows18)
-		#self.applyPreferences()
-		v = self.VIEW
-		visible = [x['code'] for x in self.COLUMNS._initialColumnConfig if not x['hidden']]
-		for col, conf in self.COLUMNS._initialColumnConfig.items():
-			v.setColumnHidden(conf['hidden'])
-
-		def doIt():
-			columnOrder = self.COLUMNS.getColName
-
-			header = self.gridView.header()
-			for col in self.COLUMNS:
-				header.resizeSection(col.num, col.width)
-
-			for col in self.COLUMNS._initialColumnConfig:
-				if col.get('hidden'):
-					self.VIEW.hideColumn(col['code'])
-				else:
-					self.VIEW.showColumn(col['code'])
-
-			for i, col in enumerate(self.COLUMNS._initialColumnConfig):
-				logicalIndex = header.logicalIndex(i)
-				header.moveSection(logicalIndex,i)
-
-		# This is buggy, but running it several times seems to help. Deal with later
-		from qshot.qt import BlockAppSignals
-		with BlockAppSignals():
-			for i in range2(5):
-				doIt()
-
-		if self.gridConfig['defaultGrouping']:
-			self.setGroupingNEW(self.gridConfig['defaultGrouping'], 'restorePreferences')
+		if self.savedSettings.columnOrder:
+			self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
+		self.gridView.setColumnWidths(
+			self.savedSettings.columnsWidth or self.COLUMNS.getColumnWidths()
+		)
 
 	if 0:
 		def _STUFF___________________________________(x): pass
