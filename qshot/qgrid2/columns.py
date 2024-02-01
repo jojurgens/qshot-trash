@@ -793,10 +793,19 @@ class ColumnList(DictMixin):
 	_log = loggers.getLogger('qshot.qgrid.ColumnList')
 	_log.setLevel(qgconf.LOGLEVELS['qshot.qgrid.ColumnList'])
 
-	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
+	def __init__(
+		    self,
+		    columns=None, # type: list[dict] | ColumnConfig | ColumnConfig2 | ColumnConfig3
+##		    columnOrder=None, # type: list[str]
+##		    columnsVersion='',
+		    gridConfig=None # type: dict
+		):
 		self._log.debug('')
 
-		self._initialColumnConfig = columns[:]
+		if isinstance(columns, (ColumnConfig, ColumnConfig2, ColumnConfig3)):
+			columns = columns.columns
+
+##		self._initialColumnConfig = columns[:]
 
 		if columns[0].get('code') != ' ':
 			columns.insert(0, {

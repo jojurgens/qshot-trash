@@ -81,7 +81,7 @@ class PageGrid(qgrid.Controller):
 								  APPX = APPX,
 								  parent = self._parent_widget,
 								  classes = classes,
-								  columnConfig = columnConfig.columns,
+								  columnConfig = columnConfig,#.columns,
 								  #subtabNameHack = self._subtabNameHack,
 								  objectName2018 = objectName2018,
 								  logName = logName,
