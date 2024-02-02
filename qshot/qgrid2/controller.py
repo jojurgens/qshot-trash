@@ -24,9 +24,8 @@ from . import columns as _qgrid_columns
 from . import menus as _qgrid_menus
 from . import grouping as _qgrid_grouping
 from . import preferences as _qgrid_preferences
-from . import constants as qgconst
-from . config import CRASHY, _CRASHING_IS_BAD
-
+from . config import CRASHY
+from . import config as _cnf
 from qshot import loggers
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 _LOADLOG.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid_loading'])
@@ -225,13 +224,15 @@ class Controller(QtCore.QObject):
 			c.QGRID_COLUMNLIST: self._classes.get(c.QGRID_COLUMNLIST, self._classes.get('columnlist', _qgrid_columns.ColumnList)),
 			c.QGRID_MENU:       self._classes.get(c.QGRID_MENU,       _qgrid_menus.ViewContextMenu),
 		})
-
-		self._columnsConfig = columnConfig
-		self.COLUMNS = self._classes[c.QGRID_COLUMNLIST](
-			columnConfig,
-			gridConfig = self.gridConfig
-		)
-		isinstance(self.COLUMNS, _qgrid_columns.ColumnList)
+		if _cnf.COLUMNS_RESTORE_DEFAULTS:
+			self._columnsConfig = columnConfig
+			self.COLUMNS = self._classes[c.QGRID_COLUMNLIST](
+				columnConfig,
+				gridConfig = self.gridConfig
+			)
+			isinstance(self.COLUMNS, _qgrid_columns.ColumnList)
+		else:
+			self._initColumns(columnConfig)
 
 		self.DATA = None #self._setupData(data)
 		self.MODEL = self._setupModel()
@@ -256,6 +257,16 @@ class Controller(QtCore.QObject):
 		self.applyPreferences()
 		self.__log.debug('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
 	_buildGrid = build
+
+	if not _cnf.COLUMNS_RESTORE_DEFAULTS:
+		def _initColumns(self, columnConfig):
+			cls = self._classes[c.QGRID_COLUMNLIST]
+			self.__log.debug('%s - Create columns (%s)' % (self._logName, cls))
+			self.COLUMNS = cls(
+				columns = columnConfig,
+				columnOrder = self.savedSettings.get('columnOrder'),
+				gridConfig = self.gridConfig
+			) # type: qgrid_columns.ColumnList
 
 	def _setupModel(self, caller=''):
 		_LOADLOG.debug('%s - Create model (%s)' % (self._logName, self._classes['Model']))
@@ -480,7 +491,7 @@ class Controller(QtCore.QObject):
 			# sys.getrefcount(previousModel.store)
 			# gc.get_referrers(previousModel)
 
-		assert _CRASHING_IS_BAD
+		assert _cnf._CRASHING_IS_BAD
 		if CRASHY.clearModel: # Empty previous TreeModel - True
 			"""
 			Empty previous model and delete the objects when replacing the model
@@ -590,9 +601,10 @@ class Controller(QtCore.QObject):
 				self.load(rowData)
 				return
 
-		#currentSelection = [x['id'] for x in self.selectedData()]
+		# DO IT.........................................................................
 		newRows, existingRows = self.DATA._dataUpdateRows(rowData, insertNew=insertNew)
-##		modelEmit = True
+		# ........................................................................DID IT
+
 		if newRows and CRASHY.refreshModelAfterUpdate: # True
 			# Force a reload of the grid model. We kind'a don't need to do this,
 			# but might get issues with sorting and grouping otherwise
@@ -809,6 +821,15 @@ class Controller(QtCore.QObject):
 
 	def applyPreferences(self, *x):
 		self.__log.debug('%s - Apply preferences' % self._logName)
+		if not _cnf.COLUMNS_RESTORE_DEFAULTS:
+			self.COLUMNS.setColumnsVisibility(self.savedSettings.columnsHidden,
+			                                  self.savedSettings.columnsVisible)
+			self.gridView._columnHideHack()
+
+			self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
+			self.gridView.setColumnWidths()
+			return
+
 		currentColumnVersion = getattr(self.COLUMNS, '_columnsVersion', None)
 		savedColumnVersion = self.savedSettings.get('columnsVersion', None)
 		if currentColumnVersion and currentColumnVersion != savedColumnVersion:

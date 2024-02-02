@@ -5,9 +5,8 @@ __all__ = ['GridPreferences']
 import time
 import qshot
 from qshot.lib import helpers as h
-from qshot.qt import QtCore, QtGui
-
 from qshot import loggers
+from . import config as cnf
 _LOG = loggers.getLogger('qshot.PREFS.grid')
 
 
@@ -118,9 +117,10 @@ class GridPreferences(object):
 			'appliedDefaultGrouping': True,
 		    'autoCollapseGroups': self.autoCollapseGroups
 			}
-		columnsVersion = getattr(grid.COLUMNS, '_columnsVersion', None)
-		if columnsVersion:
-			currentState['columnsVersion'] = columnsVersion
+		if cnf.COLUMNS_RESTORE_DEFAULTS:
+			columnsVersion = getattr(grid.COLUMNS, '_columnsVersion', None)
+			if columnsVersion:
+				currentState['columnsVersion'] = columnsVersion
 
 		try:
 			# fixme 2018 Project page - TypeError: int() argument must be a string or a number, not 'NoneType'

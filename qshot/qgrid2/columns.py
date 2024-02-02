@@ -34,6 +34,7 @@ from qshot.lib.dicts import DictMixin
 from . import config as qgconf
 from .constants import PRIVATE_COLUMN
 from .stuff import data_setters
+from .config import COLUMNS_RESTORE_DEFAULTS
 from qshot.sql.schema import SCHEMA
 
 
@@ -789,6 +790,7 @@ class Column(DictMixin):
 		return self._pixmaps[str(image)]
 
 
+
 class ColumnList(DictMixin):
 	_log = loggers.getLogger('qshot.qgrid.ColumnList')
 	_log.setLevel(qgconf.LOGLEVELS['qshot.qgrid.ColumnList'])
@@ -796,11 +798,14 @@ class ColumnList(DictMixin):
 	def __init__(
 		    self,
 		    columns=None, # type: list[dict] | ColumnConfig | ColumnConfig2 | ColumnConfig3
+		    columnOrder=None, # COLUMNS_RESTORE_DEFAULTS
 		    gridConfig=None # type: dict
 		):
 		self._log.debug('')
-		self._columnsVersion = getattr(columns, '_columnsVersion', None)
-		self._restorePrefs = getattr(columns, '_restorePrefs', None)
+
+		if COLUMNS_RESTORE_DEFAULTS:
+			self._columnsVersion = getattr(columns, '_columnsVersion', None)
+			self._restorePrefs = getattr(columns, '_restorePrefs', None)
 
 		if isinstance(columns, (ColumnConfig, ColumnConfig2, ColumnConfig3)):
 			columns = columns.columns
@@ -816,6 +821,7 @@ class ColumnList(DictMixin):
 				'width': qgconf.firstColIndentation
 			})
 		self.gridConfig = gridConfig
+
 
 		self._columns_ = []
 		for i, c in enumerate(columns):
@@ -845,6 +851,17 @@ class ColumnList(DictMixin):
 			if c['datatype'] in ('int','float'):
 				# todo: datatype percent - float/int editor with percent - maybe percent delegate?
 				c['align'] = 'right'
+
+		# *****************************************
+		if not COLUMNS_RESTORE_DEFAULTS:
+			# re-order columns if needed
+			if columnOrder:
+				self.setColumnOrder(columnOrder)
+
+			# set colnumber after reordering
+			for i, c in enumerate(self._columns_):
+				c['num'] = i
+		# *****************************************
 
 		attrs = dir(self)
 		for col in self._columns_:
@@ -895,6 +912,9 @@ class ColumnList(DictMixin):
 
 	def setColumnOrder(self, columnOrder):
 		"""Called by ColumnList.__init__"""
+		tawopiHack = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16'.split(' ')
+		if all([x in columnOrder for x in tawopiHack]):
+			return
 		# type: list[str] -> None
 		self._log.debug('')
 		by_name = dict([(c['name'], c) for c in self._columns_])
