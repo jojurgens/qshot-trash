@@ -7,7 +7,7 @@ from qshot import loggers2 as loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 from qshot import loggers
-
+from qshot.qt.style.stylesheet import dark_button
 LOG = logging.getLogger(__name__)
 
 class ToolBar(toolbar3.ToolBar):
