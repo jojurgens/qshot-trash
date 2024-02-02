@@ -185,8 +185,17 @@ def fetch_taskworks_pivot(
                     'status':  row.pop('%s_status' % day)
                 }
             except ValueError:
-                # Probably invaldi date - I don't care
+                # Probably invalid date - I don't care
                 pass
+
+        if all([
+            day['status']=='apr'
+            for day in row[ck.tpiv_dates].values()
+            if day['id']
+        ]):
+            row['status'] = 'apr'
+        else:
+            row['status'] = ''
 
         for k, v in row.copy().items():
             if '.' in k:
@@ -194,7 +203,6 @@ def fetch_taskworks_pivot(
                 row.setdefault(group, {})
                 row[group][key] = v
         row['user']['code'] = row['user']['shortname']
-
     return result
 
 

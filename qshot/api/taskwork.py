@@ -233,7 +233,7 @@ def _validate_taskgroup(taskgroup, task, entity):
 					if not tw.task.asset_id and not tw.task.retired and not tw.retired
 				]
 
-				if not no_task_asset_id:
+				if no_task_asset_id:
 					_handle_error('asset not set on all tasks in taskgroup', deathmurderkill=False)
 
 			elif entity.entity_type=='Sequence':

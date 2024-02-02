@@ -2,17 +2,39 @@ import datetime as dt
 import logging
 import qshot.qt.all as qt
 from qshot.qt.all import Qt
+import qshot.qt.all as qt
 from qshot import icons2 as qicons
 from qshot import loggers2 as loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 from qshot import loggers
-from qshot.qt.style.stylesheet import dark_button
+from qshot.qt.style.stylesheet import dark_button as butt
 LOG = logging.getLogger(__name__)
+
+BOFFA = """
+QPushButton {
+	padding: 10px;
+	margin-left: 10px;
+	font-weight: bold;
+	background: #4479BA;
+	color: #FFF;
+	border: solid 1px #20538D;
+	border-radius: 4px;
+}
+QPushButton::hover {
+	background: orange;
+	color: black;
+}
+QPushButton::checked {
+	background: #4479BA;
+	color: white;
+}"""
+
 
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'TaskWork'
 	_log = loggers.getLogger(__name__+'.ToolBar')
+	approveButtonCLicked = qt.Signal()
 
 	def addItemsFirst(self):
 		self.summaryLabel = qtw.Label(
@@ -21,8 +43,16 @@ class ToolBar(toolbar3.ToolBar):
 		)
 		self.mainLayout.addWidget(self.summaryLabel)
 
+		if self.page._isQAdminPage():
+			self.approveButton = qtw.PushButton(
+				self, 'Approve!',
+				styleSheet = BOFFA,
+				clicked = self.approveButtonCLicked.emit,
+				parentLayout = self.mainLayout
+			)
 
-		if not self.page._isQAdminPage():
+
+		else:
 			spacerLeft = qtw.Label(self, fixedWidth=100, parentLayout=self.mainLayout)
 			spacerLeft.setFixedWidth(50)
 			#spacerLeft.setStyleSheet('background-color:yellow')

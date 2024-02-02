@@ -11,6 +11,7 @@ import qshot.apps.qclock.config as clockconfig
 import qshot.config.tasks as config_tasks
 from qshot.gui.widgets import value_widgets
 from qshot.qgrid2.delegates.delegates import FunkyFloatDelegate
+import qshot.gui.columns.status as stepstatus_columns
 
 
 
@@ -37,6 +38,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('task.asset_id',             'Task\nAsset Id',         'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
             ('taskgroup.id',               'Activity\nid',          'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
             ('user.id',                   'User\nid',               'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
+
+		    stepstatus_columns.StatusColumn(editable=False),
 
             task_columns.TaskProjectColumn(
                 code='project.name',      nicename='Project\nName',

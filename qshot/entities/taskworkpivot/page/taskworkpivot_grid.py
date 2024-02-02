@@ -80,3 +80,34 @@ class PageGrid(qshot.gui.pages.entity_grid.PageGrid):
 			}],
 	        caller = 'save_refactor.GRID_onDataChanged'
 		) # reloadRefactor
+
+
+
+	def BATCH_APPROVE_BASJ(self, rows):
+		"""
+		[{
+		    'dates': {
+			   '24-01-01': {
+			       'comment': u'Did a lot of hours',
+				   'date': datetime.date(2024, 1, 1),
+				   'hours': 1,
+				   'id': 98978,
+				   'status': 'rej'
+				},
+				'24-01-02' ...
+			  ]
+		    '1': '7.5',
+		    '2': '1.1',
+			 2-30...
+			'31': '7.5',
+			'code': 'Foo Baz',
+			'entity_type': 'TaskWork',
+			'id': 1669,
+			'month': 1,
+			'project': {'code': 'ferie_fravaer', 'id': 1630},
+			'taskgroup': {'category':...'category_number' 'ended' 'entity_type' 'label': ...},
+			'user': {'code': 'Julija', 'id': 938},
+			'year': 2024}
+			]
+		"""
+		ids = ids
