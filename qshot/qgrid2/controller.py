@@ -261,15 +261,14 @@ class Controller(QtCore.QObject):
 		_LOADLOG.debug('%s - Create model (%s)' % (self._logName, self._classes['Model']))
 		caller += 'Cntr._setupModel > '
 		model = self._classes['Model'](
-			                  controller = self,
-		                      data = self.DATA,
-		                      columns = self.COLUMNS,
-		                      savedSettings = self.savedSettings,
-		                      sortConfig = self.getSort(),
-		                      darkScheme = True, # fix!
-		                      caller = '',
-		                      secret = 'o2wi020e2i0ei',
-		                      storeClass = self._classes.get(c.QGRID_STORE))  #type: _qgrid_model.TreeModel
+			controller = self,
+			data = self.DATA,
+			columns = self.COLUMNS,
+			savedSettings = self.savedSettings,
+			sortConfig = self.getSort(),
+			storeClass = self._classes.get(c.QGRID_STORE)
+		)  # type: _qgrid_model.TreeModel
+		isinstance(model, _qgrid_model.TreeModel)
 
 		model.rebuildModel.connect(lambda: self._onDisplayDataBuilt(self.DATA))
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
@@ -725,6 +724,7 @@ class Controller(QtCore.QObject):
 	# untouched for a while, until we're 100% certain it's completely stable
 	# (it used to crash a lot up until July 2021). Once we feel it's safe, we'll
 	# refactor this whole thing big time"""
+	# 2024 - yeah, it works fine, but haven't refactored it yet...
 
 	def _setMultiGrouping(self, level, thing):
 		self.__log.debug('%s - Set multi grouping (%s, %s)' % (self._logName, level, thing))
@@ -828,7 +828,7 @@ class Controller(QtCore.QObject):
 				self.savedSettings.columnsHidden,
 				self.savedSettings.columnsVisible
 			)
-		self.gridView._columnHideHack()
+			self.gridView._columnHideHack()
 
 		if self.savedSettings.columnOrder:
 			self.COLUMNS.setColumnOrder(self.savedSettings.columnOrder)

@@ -119,7 +119,7 @@ def fetch_taskworks_pivot(
         clauses_hack = api_querystr.split("WHERE ")[-1].split("ORDER BY")[0]
         querystr = (
             "{querystr} /*api_query*/\nWHERE  {clauses_hack}"
-            " GROUP BY taskgroup.id, taskwork.user_id"
+            " GROUP BY TaskWork.task_id"
             " ORDER BY TaskWork.code DESC".format(**locals())
         )
     else:
@@ -174,9 +174,12 @@ def fetch_taskworks_pivot(
             else:
                 row[day] = 0
             try:
-                datestr = dt.date(year, month, int(day)).strftime("%y-%m-%d")
+                date = dt.date(year, month, int(day))
+                datestr = date.strftime("%y-%m-%d")
+
                 row[ck.tpiv_dates][datestr] = {
                     'id':      row.pop('%s_id' % day),
+                    'date':    date,
                     'hours':   row[day],
                     'comment': row.pop('%s_comment' % day),
                     'status':  row.pop('%s_status' % day)

@@ -148,7 +148,7 @@ SELECT /* hello 29272 */
 	TaskGroupDefault.number AS "taskgroup.number",
     SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) as "taskgroup.category_number",
 
-    TaskGroup.id           AS "id",
+    TaskGroup.id           AS "taskgroup.id",
 	TaskGroup.ended        AS "taskgroup.ended",
 	TaskGroup.projectname  AS "taskgroup.projectname",
 
@@ -161,20 +161,22 @@ SELECT /* hello 29272 */
 	Project.code         AS "project.code",
 	Project.name         AS "project.name",
 	Project.project_type AS "project.type",
-	Project.brand        AS "project.brand",
+	#Project.brand        AS "project.brand",
 	Project.department   AS "project.department",
-	Project.status       AS "project.status",
+	#Project.status       AS "project.status",
 
 	User.id             AS "user.id",
 	User.tb             AS "user.tb",
 	User.shortname      AS "user.shortname",
 
+	Task.id             AS "id",
 	Task.id             AS "task.id",
     Task.code           AS "task.code",
     Task.status         AS "task.status",
     Task.link_type      AS "task.link_type",
     Task.sequence_id    AS "task.sequence_id",
     Task.asset_id       AS "task.asset_id",
+    Task.usernames      AS "task.usernames",
 
 	IF ( LENGTH(Task._thumbnail) > 0,
 	     Task._thumbnail,
@@ -190,5 +192,5 @@ WHERE
 	TaskWork.retired = FALSE
 	AND TaskWork.date >= '{year}-{month}-01'
 	AND TaskWork.date <= '{year}-{month}-31'
-GROUP BY TaskGroup.id, TaskWork.user_id
+GROUP BY TaskWork.task_id
 ORDER BY TaskWork.code DESC

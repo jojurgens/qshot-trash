@@ -75,15 +75,12 @@ def doGroupColSummary(columnNames, ROWDATA):
 			for i in days:
 				hours = [x[i] for x in ROWDATA if x[i]]
 				num = sum(hours)
-				#if num > 100:
-				#	num = int(num)
 				if num > 30:
 					result[i] = '{:.1f}d'.format(num / 7.5).replace('.0', '')
 				elif num:
 					result[i] = str(num).replace('.0', '')
 				else:
 					result[i] = ''
-
 ##				if num > 100:
 ##					num = int(num)
 ##				else:

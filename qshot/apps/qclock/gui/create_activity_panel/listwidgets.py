@@ -1,13 +1,8 @@
 from qshot.qsix import basestring
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
-import qshot.qt.qtwidgets2 as qtw
-import qshot.qt.qthelpers as qth
+from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.projexui.widgets import xtreewidget
-from qshot.qt.widgets import lineEdit
-from qshot import icons2 as qicons
-from qshot.gui.widgets.projectmenu import ProjectMenuButton
 
 if qshot.TYPE_CHECKING:
 	from qshot.qt import QtGui
@@ -18,11 +13,9 @@ if qshot.TYPE_CHECKING:
 SHOW_DEBUG_LABEL = 'dev' in __file__.lower()
 
 try:
-	from ...config import constants as const
 	from ..activity_panel import listwidgets as actvpanel_listwidgets
 except:
 	# This error usually occurs when running app directly, rather than from QClock
-	from qshot.apps.qclock.config import constants as const # type: ignore
 	import qshot.apps.qclock.gui.activity_panel.listwidgets as actvpanel_listwidgets # type: ignore
 
 

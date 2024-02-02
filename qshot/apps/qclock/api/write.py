@@ -233,39 +233,3 @@ def save_taskworks(
 	})
 	LOG.debug('[tw save] END')
 	return data
-
-### martina
-##a, b = [Task('sabeltann2/Animasjon - Cg supervisor/Martina/', id=315061),
-##		Task('sabeltann2/Animasjon - Cgi supervisor/Martina/ip', id=310433)]
-##a
-### julian fixed
-##a = Task('sabeltann2/Animasjon - Asset supervisor/Julian/', id=316619)
-##b = Task('sabeltann2/Animasjon - Asset supervisor/Julian/', id=313566)
-##"""
-##	task: May 30, 23: Animasjon - Asset supervisor (316619
-##	   50 taskworks from May 30, 23 to Jan 10, 24
-##	task: Apr 24, 23: Animasjon - Asset supervisor (313566
-##	   14 taskworks from Apr 24, 23 to May 26, 23
-##"""
-##	create_missing_studio_tasks(**{
-##		'category': 'Animasjon',
-##		'label': 'Asset supervisor',
-##		'project_code': 'sabeltann2',
-##		'project_id': 1476,
-##		'taskgroup_id': 1953,
-##		'user_id': 945
-##	})
-##if __name__=='__main__':
-##	# duplicates:
-##	#     Animasjon - Cg supervisor (127110) - 2023-05-30, 2.0 h - tg: 46: Animasjon / Cg supervisor (464310)) (1954) - task tg: 46: Animasjon / Cg supervisor (464310)) (1954)
-##	#     Animasjon - Cg supervisor (127806) - 2023-05-30, 0 h - tg: 46: Animasjon / Cg supervisor (464310)) (1954) - task tg: 46: Animasjon / Cg supervisor (464310)) (1954)
-##
-##
-##	create_missing_studio_tasks(**{
-##		'category': 'Animasjon',
-##		'label': 'Cg supervisor',
-##		'project_code': 'sabeltann2',
-##		'project_id': 1476,
-##		'taskgroup_id': 1954,
-##		'user_id': 825
-##	})

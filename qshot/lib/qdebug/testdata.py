@@ -19,7 +19,7 @@ ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 ANIMALS = sorted(
 	[w.strip().replace('@',' ') for w in ANIMALS if w],
-	key=lambda x: str(x).lower
+	key=lambda x: str(x).lower()
 )
 
 ##ANIMALS_STR = (

@@ -358,7 +358,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 		if modifiers == QtCore.Qt.ShiftModifier:
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
-			qshot._PY3_ERRORS['projexBox sorting'] = 1 # if value is None
+			qshot._PY3_ERRORS.append('projexBox sorting') # if value is None
 			selectedData = sorted(
 				[x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
 			)

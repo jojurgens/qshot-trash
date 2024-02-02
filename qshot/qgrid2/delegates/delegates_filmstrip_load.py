@@ -142,7 +142,7 @@ class PixmapRefreshThread(QtCore.QThread):
 					      % (i, (round(time.time() - self.timePassed, 2) if self.timePassed else 'x'),
 					         str(self).split(' ')[-1][:-1].replace('00','')),)
 			if self.timePassed==0:
-				# `4._onPixmapLoaded` hasn't updated
+				# `ThumbnailBaseClass._onPixmapLoaded` hasn't updated
 				# `self.timePassed` yet, so nothing to do
 				if _DEBUG_PRINTING['timePassed']:
 					print('timePassed is 0 (%i) %s' % ((i+1), self))

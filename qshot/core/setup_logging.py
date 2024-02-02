@@ -175,8 +175,11 @@ def setup_logging_output(
 		os.makedirs(logdir)
 
 	with open(logfile, 'w') as f:
-		f.write(env + '\n\n' + ('-' * 100) + '\n\n')
-
+		try:
+			f.write(env + '\n\n' + ('-' * 100) + '\n\n')
+		except UnicodeEncodeError:
+			f.write('FUCK PYTHON 2') # The usual problems
+			
 	add_file_handler(
 		logfile = logfile,
 		format_template = log_format_template or LOGFILE_FORMATTING

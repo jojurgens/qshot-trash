@@ -94,7 +94,7 @@ def find_or_create(
 
 	if not task.project.tb:
 		# Die when Tidsbanken id missing on project
-		raise TaskWorkError('tb not set on project %s' % task.project)
+		raise TaskWorkError('Tidsbanken/24-7 id (tb) not set on project %s' % task.project)
 
 	# Trying to avoid THAT bug
 	_validate_taskgroup(taskgroup, task, entity)
@@ -175,8 +175,8 @@ def _validate_taskgroup(taskgroup, task, entity):
 	probably due to a gui bug with the Add Activity panel"""
 	# type: (TaskGroup, Task, Asset | Sequence) -> None
 
-	def _handle_error(msg):
-		if qshot.DEBUGMODE:
+	def _handle_error(msg, deathmurderkill=True):
+		if qshot.DEBUGMODE and deathmurderkill:
 			raise TaskWorkError(msg)
 		else:
 			try:
@@ -191,8 +191,15 @@ def _validate_taskgroup(taskgroup, task, entity):
 		} # type: ignore
 	if not taskgroup:
 		raise TaskWorkError('TaskGroup is None')
-	if any([tw.task.retired for tw in taskgroup.taskwork]):
-		qshot.RAISE_HELL(['taskgroup has retired tasks'])
+
+	for tw in taskgroup.taskwork:
+		if not tw.task:
+			print('No task on %s' % tw)
+		elif tw.task.retired:
+			# tw,tw.task
+			#(TaskWork('sabeltann2 / parrotSabeltann_model - Svein.Otto (2023-02-28) False', hours=0.5, id=22786),
+			# Task(id=304558))
+			_handle_error('taskgroup has retired tasks', deathmurderkill=False)
 
 		if task.taskgroup_id != taskgroup.id:
 			_handle_error('Task/TaskGroup mismatch')
@@ -209,9 +216,26 @@ def _validate_taskgroup(taskgroup, task, entity):
 				# Slightly inefficient way of writing this - casting ids to a list
 				#  first and then checking them, but we want to ensure
 				# that we have enough debug data later on if an exception is raised
-				task_asset_ids = [tw.task.asset_id for tw in taskgroup.taskwork]
-				if not all(task_asset_ids):
-					_handle_error('asset not set on all tasks in taskgroup')
+				"""
+				[Task(id=304558),
+				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
+				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
+				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935)]
+				"""
+				no_task_asset_id = [
+					tw.task.id
+					for tw in taskgroup.taskwork
+					if not tw.task.asset_id and not tw.task.retired and not tw.retired
+				]
+
+				if not no_task_asset_id:
+					_handle_error('asset not set on all tasks in taskgroup', deathmurderkill=False)
+
 			elif entity.entity_type=='Sequence':
 				seq_ids = [tw.task.sequence_id for tw in taskgroup.taskwork]
 				if not all(seq_ids):

@@ -796,8 +796,6 @@ class ColumnList(DictMixin):
 	def __init__(
 		    self,
 		    columns=None, # type: list[dict] | ColumnConfig | ColumnConfig2 | ColumnConfig3
-##		    columnOrder=None, # type: list[str]
-##		    columnsVersion='',
 		    gridConfig=None # type: dict
 		):
 		self._log.debug('')
@@ -806,8 +804,6 @@ class ColumnList(DictMixin):
 
 		if isinstance(columns, (ColumnConfig, ColumnConfig2, ColumnConfig3)):
 			columns = columns.columns
-
-##		self._initialColumnConfig = columns[:]
 
 		if columns[0].get('code') != ' ':
 			columns.insert(0, {
@@ -820,12 +816,6 @@ class ColumnList(DictMixin):
 				'width': qgconf.firstColIndentation
 			})
 		self.gridConfig = gridConfig
-
-		# TODO: Watch out for duplicate entries in columnOrder
-		columns = columns or []
-		if data:
-			qshot.RAISE_HELL('ColumnList.data?')
-			self.DATA = data or []
 
 		self._columns_ = []
 		for i, c in enumerate(columns):
@@ -867,7 +857,6 @@ class ColumnList(DictMixin):
 		self.__dict__.update({col['name']: col for col in self._columns_})
 
 	def __getattr__(self, key):
-		#self._log.debug('')
 		if isinstance(key, int):
 			return self._columns_[key]
 		elif key in self.__dict__:

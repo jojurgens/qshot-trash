@@ -23,7 +23,7 @@ Can see TaskWork page, Skattefunn, job applications
 QADMIN = SUPERUSERS + [
 	'arnt.scheele', 'henrik.linnes', 'joseph.reyes',
 	'martin.andersson', 'karl.erlandsen', 'stian.tveiten',
-	'heidi.sandberg', 'cecilie.tidemann'
+	'cecilie.tidemann'
 ]
 """
 Can see Admin area, but NOT TaskWorks. Can see Activities but not create them
@@ -44,7 +44,7 @@ class Permissions:
 	create_taskgroups = SUPERUSERS
 	"""Can create TaskGroups (activities)"""
 
-	show_hours_page = []
+	show_hours_page = QADMIN + ['randi.vedeld']
 
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
