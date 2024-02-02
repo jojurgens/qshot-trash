@@ -3,19 +3,16 @@ import qshot
 from qshot import qgrid
 from qshot.entities.task.page import task_columns
 import qshot.qgrid.formatters as frm
-from qshot.gui.widgets import value_widgets
 from qshot.entities.taskworkpivot.page import activity_column
-from qshot.qgrid2.delegates.delegates import FunkyFloatDelegate
 from  qshot.qt.color import Color2
-from qshot.entities.qclock.page import qclock_columns
 from qshot.entities.taskworkpivot.page import hour_column, activity_column
 import qshot.gui.columns.status as status_columns
 import qshot.apps.qclock.config as clockconfig
 import qshot.config.tasks as config_tasks
+from qshot.gui.widgets import value_widgets
+from qshot.qgrid2.delegates.delegates import FunkyFloatDelegate
 
 
-import qshot.qt.qthelpers as qth
-from qshot.qt import QtGui
 
 import qshot.entities.project.page.project_columns as projcol
 
@@ -34,6 +31,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		self._columns_config = [
 			# code                        name                      dtype   editable  config
             ('thumbnail',                 '',                       'filmstrip', False, {'width': 40}),
+
+            ('id',                        'Task\nId',               'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+            ('task.sequence_id',          'Task\nSeq Id',           'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+            ('task.asset_id',             'Task\nAsset Id',         'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+            ('taskgroup.id',               'Activity\nid',          'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
+            ('user.id',                   'User\nid',               'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
+
             task_columns.TaskProjectColumn(
                 code='project.name',      nicename='Project\nName',
                 wordwrap=True,            editable=False
@@ -60,6 +64,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('total_days',                'Total\nDays',            'str',   False,  {'align': 'right',
                                                                                        'textColor': Color2('lightblue')}),
             'DAY_COLUMNS_GO_HERE',
+
             ('taskgroup.category',        'Activity\nCategory',     'str',   False,  {'wordwrap': True,  'hidden': True}),
             ('taskgroup.label',           'Activity\nLabel',        'str',   False,  {'wordwrap': True,  'hidden': True}),
             ('taskgroup.ended',           'Activity\nEnded',        'bool',  False,  {'wordwrap': True,  'hidden': True}),
@@ -67,40 +72,42 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('taskgroup.category_number', 'Activity Category\nNumber',
                                                                      'int',   False,  {'wordwrap': False, 'hidden': True}),
 
-            ('id',                        'Activity\nid',           'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
-            ('user_id',                   'User\nid',               'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
-
-            ('task.code',                 'Task',                   'str',   False,  {'columnGroup': 'Task', 'hidden': 0}),
+            ('task.code',                 'Task',                   'str',   False,  {'columnGroup': 'Task', 'wordwrap': True, 'hidden': 0}),
             StatusColumn(code='task.status', nicename='Task\nStatus', columnGroup='Task'),
             task_columns.TaskStepColumn(gridConfig=gridConfig, nicename='Task\nStep'),
 			('task.link_type',            'Task\nLink Type',        'str',   False,  {'columnGroup': 'Task', 'hidden': True}),
             ('task.usernames',            'Task\nUser',             'str',   False,  {'columnGroup': 'Task', 'hidden': True}),
-            ('task.id',                   'Task\nId',               'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
-            ('task.sequence_id',          'Task\nSeq Id',           'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
-            ('task.asset_id',             'Task\nAsset Id',         'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
-
 		]
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],
 		    'defaultColumnWidths': {
+				'9': 30,
 				'code': 164,
-				'comment': 105,
-				'project.code': 100,
-				'project.brand': 86,
-				'project.department': 73,
+				'created_at': 79,
+				'created_by_str': 74,
+				'id': 30,
+				'project.code': 96,
+				'project.department': 63,
 				'project.name': 126,
 				'project.status': 69,
 				'project.type': 117,
-
-				'sequence.title': 146,
-				'step': 71,
-				'taskgroup.category': 114,
-				'taskgroup.category_number': 59,
-				'taskgroup.label': 99,
-				'taskgroup.number': 56,
-				},
+				'step': 44,
+				'task.code': 80,
+				'task.status': 56,
+				'task.usernames': 76,
+				'taskgroup.category': 96,
+				'taskgroup.category_number': 48,
+				'taskgroup.ended': 30,
+				'taskgroup.label': 159,
+				'taskgroup.number': 57,
+				'thumbnail': 40,
+				'total_days': 46,
+				'updated_at': 40,
+				'updated_by_str': 126,
+				'username': 65
+			},
 		    'columns_hide': {},
 		    'tooltips': {}
 		}

@@ -150,7 +150,7 @@ def fetch_taskworks_pivot(
             "entity_type": "TaskWorkPivot",
             ck.tpiv_year: year,
             ck.tpiv_month: month,
-            "taskgroup_id": row["id"],
+            #"taskgroup_id": row["id"],
             "_hello": "we323hd",
         })
         if row['total'] is None:

@@ -117,51 +117,6 @@ class DayColumn(qgrid.columns.Column):
 
 		return cellConfig
 
-	def oldTtoolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-		try:
-			rowData = rowDataX.__dict__ # type: ignore
-		except:
-			rowData = rowDataX # type: ignore
-
-		today = dt.date.today()
-		day = rowDataX[ck.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
-		commentstr = id = daystr = 'na'
-		if day:
-			daystr = day.tw_date.strftime('%A, %B %d')
-			if day.get('placeholder'):
-				commentstr = ''
-			elif day.tw_comment:
-				commentstr = '<br><i>%s</i><br>' % day.tw_comment
-			else:
-				commentstr = ''
-
-		html = (
-			u'<b>{qr_taskgroup_category} - {qr_taskgroup_label}</b><br>'
-			u'{qr_project_name}<br>'
-			u'{day}'
-			u'{commentstr}'
-		).format(day=daystr, commentstr=commentstr, **rowDataX)
-
-		start_date = rowDataX.qr_taskgroup.get('start_date')
-		ended = rowDataX.qr_taskgroup['ended']
-
-		if ended or rowDataX.qr_taskgroup['id'] == 1172:
-			html += '<br><b>Activity ended</b>'
-		elif qshot.DEBUGMODE and start_date and _to_date(start_date) > today:
-			html += '<br><b>Activity not started</b>'
-
-		if day and 'dev' in __file__.lower():
-			if day.get('placeholder'):
-				html += '<pre>%s</pre>' % pprint.pformat(day)
-			else:
-				html += (
-					u'<br><b>TaskWork:</b> {tw_name} ({tw_id})'
-					u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
-					u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
-					u'<font color=grey> #k237s</font>'
-				).format(**day)
-		return html
-
 
 	def toolTipSetter2019(self, item, columnConfig, rowData, cellDataX):
 		try:
@@ -187,7 +142,7 @@ class DayColumn(qgrid.columns.Column):
 			tip += '<hr>' + h.wordwrap(day['comment'].strip().replace('\n', '<br>').replace(' * ', '<br>* '))
 
 
-		if qshot.DEBUGMODE:
+		if 0:# qshot.DEBUGMODE:
 			tip += '\n'.join([
 				u'<hr>',
 				u'<b>TaskWork.id</b>: {day_id}',

@@ -160,13 +160,14 @@ SELECT /* hello 29272 */
 	Project.id           AS "project.id",
 	Project.code         AS "project.code",
 	Project.name         AS "project.name",
+	Project.status       AS "project.status",
 	Project.project_type AS "project.type",
-	#Project.brand        AS "project.brand",
+	#Project.brand       AS "project.brand",
 	Project.department   AS "project.department",
-	#Project.status       AS "project.status",
+	#Project.status      AS "project.status",
 
 	User.id             AS "user.id",
-	User.tb             AS "user.tb",
+	#User.tb            AS "user.tb",
 	User.shortname      AS "user.shortname",
 
 	Task.id             AS "id",
