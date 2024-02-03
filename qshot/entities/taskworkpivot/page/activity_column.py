@@ -177,6 +177,7 @@ class ActivityColumn(qgrid.columns.Column):
 		)
 		return {
 		    'value': rowData['taskgroup']['label'],
+		    'sortValue': rowData['taskgroup']['label'], # gonna rename this arg to something
 		    'groupValue': rowData['taskgroup']['label'],
 		    'display': html
 		}
