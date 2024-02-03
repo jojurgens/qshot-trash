@@ -168,16 +168,25 @@ class ActivityColumn(qgrid.columns.Column):
 			color = 'lightgreen'
 		else:
 			color = 'lightblue'
-		html = u'<b><font color=%s>%s</b></font>' % (color, rowData['taskgroup']['label'])
+		html = (
+		    u'<b><font color={firstRowColor}>{label}</b></font>'
+		    u'<br><font color=#969696>{number}'
+		    .format(
+		        firstRowColor=color,
+		        label=rowData['taskgroup']['label'],
+		        number=rowData['taskgroup']['number'],
+		    )
+		)
 		if rowData['task']['link_type'] in ('Sequence', 'Asset'):
 			html += (
-				'<br><b><font color=lightgreen>%s</b></font>'
+				' - <font color=#969696>%s</font>'
 				%  '_'.join(rowData['task']['code'].split('_')[:-1])
 			.format(**rowData)
 		)
 		return {
-		    'value': rowData['taskgroup']['label'],
-		    'sortValue': rowData['taskgroup']['label'], # gonna rename this arg to something
+		    #'value': rowData['taskgroup']['label'],
+		    'value': '{number} - {label}'.format(**rowData['taskgroup']),
+		    'sortValue': '{number} - {label}'.format(**rowData['taskgroup']),
 		    'groupValue': rowData['taskgroup']['label'],
 		    'display': html
 		}

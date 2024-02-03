@@ -38,6 +38,14 @@ def _to_date(date):
 		return date.date()
 	return date
 
+class RowColors:
+	bgEnded = Color2('#383f45')
+	fgEndedToday = Color2('#6eaa86')
+	fgEnded = Color2((127, 127, 127))
+	bgToday = Color2('#3d7051')
+	#bgToday = Color2('darkorange')
+	bgFuture = Color2('#2e3e4e')
+	bgPast = Color2('#405866')
 
 
 class DayColumn(qgrid.columns.Column):
@@ -71,20 +79,20 @@ class DayColumn(qgrid.columns.Column):
 		ended = rowData['taskgroup.ended']
 
 		if ended:
-			bgColor = Color2('#383f45')
+			bgColor = RowColors.bgEnded
 			if date == today:
-				foregroundColor = Color2('#6eaa86')
+				foregroundColor = RowColors.fgEndedToday
 			else:
-				foregroundColor = Color2((127, 127, 127))
+				foregroundColor = RowColors.fgEnded
 		elif date == today:
 			# today's column
-			bgColor = Color2('#3d7051')
+			bgColor = RowColors.bgToday
 		elif date > today and daystr not in ('Sat', 'Sun'):
 			# the future
-			bgColor = Color2('#2e3e4e')
+			bgColor = RowColors.bgFuture
 		else:
 			# the past
-			bgColor = Color2('#405866')
+			bgColor = RowColors.bgPast
 
 		if daystr in ('Sat', 'Sun'):
 			if ended:
