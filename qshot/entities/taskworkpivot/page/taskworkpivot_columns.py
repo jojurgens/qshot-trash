@@ -76,7 +76,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
                                                                      'int',   False,  {'wordwrap': False, 'hidden': True}),
 
             ('task.code',                 'Task',                   'str',   False,  {'columnGroup': 'Task', 'wordwrap': True, 'hidden': 0}),
-            StatusColumn(code='task.status', nicename='Task\nStatus', columnGroup='Task'),
+            StatusColumn(
+				code='task.status', nicename='Task\nStatus',
+				columnGroup='Task', editable=False
+			),
             task_columns.TaskStepColumn(gridConfig=gridConfig, nicename='Task\nStep'),
 			('task.link_type',            'Task\nLink Type',        'str',   False,  {'columnGroup': 'Task', 'hidden': True}),
             ('task.usernames',            'Task\nUser',             'str',   False,  {'columnGroup': 'Task', 'hidden': True}),
@@ -147,7 +150,7 @@ class StatusColumn(status_columns.StatusColumn):
 
 	def statusStepThingsDefaults(self):
 		defaults = super(StatusColumn, self).statusStepThingsDefaults()
-		defaults['cellContextMenu'] = StatusContextMenu
+		defaults['cellContextMenu'] = None # StatusContextMenu
 		return defaults
 
 	def dataSetter(self, x, xx, col, rowData):
@@ -169,7 +172,7 @@ class StatusColumn(status_columns.StatusColumn):
 		#	return qclock_columns_scratch.toolTipSetter(
 		#		self, _, colConfigX, rowDataX, cellDataX
 		#	)
-
+"""
 class StatusContextMenu(status_columns.StatusContextMenu):
 	def statusStepThings(self):
 		linkType = self.firstEntity['task.link_type']
@@ -188,3 +191,4 @@ class StatusContextMenu(status_columns.StatusContextMenu):
 		}
 		app = qshot.get_app(self)
 		app.message_from_child(clockconfig.constants.SET_TASK_STATUS, args)
+"""

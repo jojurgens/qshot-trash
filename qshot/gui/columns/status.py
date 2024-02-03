@@ -50,6 +50,11 @@ class StatusDelegate(qgrid.delegates.BaseDelegate):
 class StatusColumn(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.statusStepThingsDefaults()
+
+		if kwargs.get('editable') is False:
+			# Only using this to display the icon, for example on TaskWorkPivot page
+			self._defaults['cellContextMenu'] = None
+
 		self._entries_by_code = {st.code: st for st in config_tasks.get_all_statuses()}
 		self._entries_by_name = {st.name: st for st in config_tasks.get_all_statuses()}
 		super(StatusColumn, self).__init__(*args, **kwargs)
@@ -172,7 +177,7 @@ class StatusContextMenu(ViewContextMenu):
 	def statusStepThings(self):
 		return config_tasks.get_statuses(
 			self.firstEntity['entity_type'],
-			self.firstEntity['projectname']
+			self.firstEntity.get('projectname', '')
 		)
 
 	def _emit(self, status_code):
