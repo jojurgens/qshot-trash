@@ -6,22 +6,25 @@ import warnings
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qgrid.constants as qgconst
+##import qshot.qgrid.constants as qgconst
 import qshot.application
 import qshot.icons2 as qicons2
 from qshot.entities.taskworkpivot.page import taskworkpivot_page
 
 from qshot import loggers
 
-AUTO_SAVE = True
+##AUTO_SAVE = True
+##
+##_ENABLE_GRIDCOMBO = False
+##_ENABLE_WHEEL_NAV = False
+##
+##SHOTS = 'entities/shot' in __file__.lower().replace('\\', '/')
+##PROJECTS = 'entities/project' in __file__.lower().replace('\\', '/')
+##ENTITY_TYPE = 'Shot' if SHOTS else 'Project'
+##WIDGET_PREFIX = 'f_' if SHOTS else 'w_'
 
-_ENABLE_GRIDCOMBO = False
-_ENABLE_WHEEL_NAV = False
-
-SHOTS = 'entities/shot' in __file__.lower().replace('\\', '/')
-PROJECTS = 'entities/project' in __file__.lower().replace('\\', '/')
-ENTITY_TYPE = 'Shot' if SHOTS else 'Project'
-WIDGET_PREFIX = 'f_' if SHOTS else 'w_'
+if qshot.TYPE_CHECKING:
+	from qshot.entities._all import *
 
 if 0:
 	# Navigation helpers...
@@ -64,6 +67,11 @@ class TaskWorkPivotPanel(QtGui.QWidget):
 			'has_subtabs': pageArgs.get('has_subtabs') or True,
 		})
 		self.page = taskworkpivot_page.Page(**pageArgs)
+
+
+##		self.page.pageGrid.signal_afterGridSelectionChanged.connect(
+##	        self._formGridSelectionChanged
+##		)
 
 
 		# app_id=None,

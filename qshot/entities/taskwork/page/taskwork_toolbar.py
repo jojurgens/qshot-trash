@@ -3,10 +3,13 @@ from qshot import loggers2 as loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 from qshot.qt.style.stylesheet import dark_button as butt
+import qshot.icons2 as qicons
 
 BOFFA = """
 QPushButton {
 	padding: 10px;
+	padding-left: 25px;
+	padding-right: 25px;
 	margin-left: 10px;
 	font-weight: bold;
 	background: #4479BA;
@@ -35,7 +38,8 @@ class ToolBar(toolbar3.ToolBar):
 			parentLayout = self.mainLayout
 		)
 		self.approveButton = qtw.PushButton(
-			self, 'Approve Selected Entries',
+			self, 'Approve',
+			icon = qicons.icons.very_happy.QIcon,
 			styleSheet = BOFFA,
 			clicked = self.approveButtonCLicked.emit,
 			parentLayout = self.mainLayout

@@ -13,6 +13,8 @@ import qshot.gui.info
 from qshot.entities.taskwork.page import taskwork_pivotpanel
 import qshot.qt.spyder.icon_manager as ima
 
+if qshot.TYPE_CHECKING:
+	from qshot.entities._all import *
 
 class Page(entity_page.EntityPage):
 	page_type = 'TaskWork'
@@ -66,22 +68,22 @@ class Page(entity_page.EntityPage):
 	def buildPage(self, *args, **kwargs):
 		super(Page, self).buildPage(*args, **kwargs)
 
-
 		if 0: # typehint helpers
-			self.toolBar = self.toolBar # type: qshot.entities.taskwork.page.taskwork_toolbar.ToolBar
-			self.sidebar = self.sidebar # type: qshot.entities.taskwork.page.taskwork_sidebar.SideBar
-
+			self.toolBar = self.toolBar # type: taskwork_toolbar.ToolBar
+			self.sidebar = self.sidebar # type: taskwork_sidebar.SideBar
 
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()
 
 		self.pageGrid.signal_gridSelectionChanged.connect(self.gridSelectionChanged)
 		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
-		self.toolBar.approveButtonCLicked.connect(self.approveSelected)
+		if hasattr(self.toolBar, 'approveButtonCLicked'):
+			self.toolBar.approveButtonCLicked.connect(self.approveSelected)
 
 	def approveSelected(self):
 		from qshot.gui.pages.entity_grid_save_refactor import GRID_onDataChanged
 		slected = self.selectedEntities()
+
 		args = {
 			'column': 'status',
 			'entities': qshot._entity_hash(slected),

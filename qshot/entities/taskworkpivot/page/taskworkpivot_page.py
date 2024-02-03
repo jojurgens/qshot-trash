@@ -31,15 +31,14 @@ class Page(entity_page.EntityPage):
 	def _isQAdminPage(self):
 		return self.config_page.get('foo-barf-ding-dang-dong')
 
-
 	def buildPage(self, *args, **kwargs):
 		super(Page, self).buildPage(*args, **kwargs)
 
 
 		if 0: # typehint helpers
-			self.toolBar = self.toolBar # type: qshot.entities.taskworkpivot.page.taskworkpivot_toolbar.ToolBar
-			self.sidebar = self.sidebar # type: qshot.entities.taskworkpivot.page.taskworkpivot_sidebar.SideBar
-			self.pageGrid = self.pageGrid # type: qshot.entities.taskworkpivot.page.taskworkpivot_grid.PageGrid
+			self.toolBar = self.toolBar   # type: taskworkpivot_toolbar.ToolBar
+			self.sidebar = self.sidebar   # type: taskworkpivot_sidebar.SideBar
+			self.pageGrid = self.pageGrid # type: taskworkpivot_grid.PageGrid
 
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()

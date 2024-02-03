@@ -176,7 +176,7 @@ class ActivityColumn(qgrid.columns.Column):
 			.format(**rowData)
 		)
 		return {
-		    'value': html,
+		    'value': rowData['taskgroup']['label'],
 		    'groupValue': rowData['taskgroup']['label'],
 		    'display': html
 		}

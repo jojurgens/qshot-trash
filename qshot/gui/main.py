@@ -28,19 +28,6 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	sys.path.insert(1, x)
 
-# old way of adding to sys.path:
-"""
-if sys.version_info.major==2:
-	import imp
-	imp.load_module('startup', *imp.find_module('startup', [x]))
-	del x, imp
-else:
-	from importlib import util # type: ignore
-	spec = util.spec_from_file_location('startup', os.path.join(x, 'startup.py'))
-	spec.loader.exec_module(util.module_from_spec(spec))
-	del x, util, spec
-"""
-
 import _qshot_bootstrap
 _parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
 ARGS, _ = _parser.parse_known_args()

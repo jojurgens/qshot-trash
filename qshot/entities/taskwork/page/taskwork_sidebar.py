@@ -35,7 +35,7 @@ class SideBar(sidebar.SideBar):
 			'boxSuper': 'ListFilterBox',
 			'entity_type': self.page_type,
 			'project': self.config_page.project,
-			'boxCollapse': True,
+			'boxCollapse': False,
 			'hello': '2233w3jd02i'
 		}
 
@@ -47,6 +47,7 @@ class SideBar(sidebar.SideBar):
 				'boxTitle': 'Users',
 				'boxSuper': 'ListFilterBox',
 				'height': 175,
+				'boxCollapse': False,
 				'hello': 'fqw3ry3245'
 			}
 
@@ -55,6 +56,7 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Project',
 		    'boxSuper': 'ListFilterBox',
 			'height': 175,
+			'boxCollapse': True,
 			'hello': '2y534'
 		}
 

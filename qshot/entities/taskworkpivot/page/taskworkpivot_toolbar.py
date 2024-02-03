@@ -14,7 +14,9 @@ LOG = logging.getLogger(__name__)
 BOFFA = """
 QPushButton {
 	padding: 10px;
-	margin-left: 10px;
+	margin-right: 10px;
+	padding-left: 25px;
+	padding-right: 25px;
 	font-weight: bold;
 	background: #4479BA;
 	color: #FFF;
@@ -37,22 +39,22 @@ class ToolBar(toolbar3.ToolBar):
 	approveButtonCLicked = qt.Signal()
 
 	def addItemsFirst(self):
+
+		if self.page._isQAdminPage():
+			self.approveButton = qtw.PushButton(
+				self, 'Approve',
+				icon = qicons.icons.very_happy.QIcon,
+				styleSheet = BOFFA,
+				clicked = self.approveButtonCLicked.emit,
+				parentLayout = self.mainLayout
+			)
 		self.summaryLabel = qtw.Label(
 			self, 'foo<br>bar', styleSheet='color:rgb(200,200,200);font-size:13px',
 			fixedSize = (200, 40)
 		)
 		self.mainLayout.addWidget(self.summaryLabel)
 
-		if self.page._isQAdminPage():
-			self.approveButton = qtw.PushButton(
-				self, 'Approve!',
-				styleSheet = BOFFA,
-				clicked = self.approveButtonCLicked.emit,
-				parentLayout = self.mainLayout
-			)
-
-
-		else:
+		if not self.page._isQAdminPage():
 			spacerLeft = qtw.Label(self, fixedWidth=100, parentLayout=self.mainLayout)
 			spacerLeft.setFixedWidth(50)
 			#spacerLeft.setStyleSheet('background-color:yellow')

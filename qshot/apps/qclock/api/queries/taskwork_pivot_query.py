@@ -126,9 +126,9 @@ def fetch_taskworks_pivot(
         querystr = querystr_orig.format(**locals())
 
     # Print the modified query for debugging
-    print1 = "\nAND".join(querystr.split("AND"))
-    print2 = "\nGROUP BY".join(print1.split("GROUP BY"))
-    print(print2)
+    ##print1 = "\nAND".join(querystr.split("AND"))
+    ##print2 = "\nGROUP BY".join(print1.split("GROUP BY"))
+    ##print(print2)
 
     # If no connection is specified, get one from SqlAlchemy
     if connection is None:
