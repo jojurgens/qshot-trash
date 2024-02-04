@@ -82,55 +82,35 @@ class Page(entity_page.EntityPage):
 
 	def approveSelected(self):
 		from qshot.gui.pages.entity_grid_save_refactor import GRID_onDataChanged
+		entities = []
 		slected = self.selectedEntities()
 
-		args = {
-			'column': 'status',
-			'entities': qshot._entity_hash(slected),
-			'hello': 3038,
-			'value': 'apr'
-		}
-		GRID_onDataChanged(self.pageGrid, **args)
+		if slected:
+			entities = qshot._entity_hash(slected)
+		elif self.config_page.is_subtab:
+			# It's okay to approve stuff without having selected it when doing it from the Time Logs sub panel
+			user_task_month = [(x['user']['id'], x['task']['id'], x['month']) for x in self.entities()]
+			user_date = [(x['user']['id'], x['date']) for x in self.entities()]
 
+			if len(set(user_task_month)) == 1 or len(set(user_date)):
+				entities = qshot._entity_hash(self.entities())
+
+		if entities:
+			args = {
+				'column': 'status',
+				'entities': entities,
+				'hello': 3038,
+				'value': 'apr'
+			}
+			GRID_onDataChanged(self.pageGrid, **args)
+			self.pageGrid.viewManager.currentView.repaint()
+
+			self.widget._editedHoursTempSignal.emit(self, args)
 
 	def gridSelectionChanged(self, selectionData):
 		if not self.config_page.is_subtab:
 			text = qshot.gui.info.taskWorkSums(self.entities(), self.selectedEntities())
 			self.toolBar.summaryLabel.setText(text)
-
-	def _command_delegator(self, what, args):
-		if what=='created_taskwork':
-			qshot.RAISE_HELL('Oops, thought this was deprecated...')
-			ids = [x['id'] for x in args['work']]
-			assert qshot.constants.QGRID_UPDATEROWS
-			if not self.ENTITY_LIST2:# reloadRefactor
-				self.reloadGridFromPage(include_ids=ids,
-										select_rows=ids)# reloadRefactor
-			else:
-				self.pageGrid._gridUpdateRows(args['work'], insertNew=True,
-											  caller='TaskWork.'+what)# reloadRefactor
-				###except AttributeError:
-				###	try:
-				###		self._updateGridRowsFromPage([args['work']],
-				###									 caller='TaskWork.'+what)
-				###	except:
-				###		# A whole bunch of incompatibility issues that we'll deal
-				###		# with when everything else is stable
-				###		self.reloadGridFromPage(include_ids=ids,
-				###								select_rows=ids)
-				##if args['new']:
-				##	# Temp fix for refreshing model after inserting or updating row
-				##	self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
-				# reloadRefactor
-				"""
-				self.reloadGridFromPage(include_ids = ids,
-										select_rows = ids)
-				self.pageGrid.scrollToById(ids)
-				"""
-				##self.pageGrid.scrollToById(ids)
-				##self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
-		else:
-			super(Page, self)._command_delegator(what, args)
 
 
 

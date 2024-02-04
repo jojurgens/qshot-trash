@@ -3,7 +3,7 @@ from qshot import loggers2 as loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 import qshot.icons2 as qicons
-from qshot.entities.taskworkpivot.page.taskworkpivot_toolbar import BLUE_BUTTON
+from qshot.entities.taskworkpivot.page.taskworkpivot_toolbar import BLUE_BUTTON, GREY_BUTTON
 
 
 class ToolBar(toolbar3.ToolBar):
@@ -13,9 +13,12 @@ class ToolBar(toolbar3.ToolBar):
 
 	def addItemsFirst(self):
 		self.approveButton = qtw.PushButton(
-			self, 'Approve',
+			self, ' Approve',
 			icon = qicons.icons.very_happy.QIcon,
-			styleSheet = BLUE_BUTTON,
+			styleSheet = (
+				GREY_BUTTON.replace('padding: 10px', 'padding: 5px')
+				if self.config_page.is_subtab
+				else BLUE_BUTTON),
 			clicked = self.approveButtonCLicked.emit,
 			parentLayout = self.mainLayout
 		)
