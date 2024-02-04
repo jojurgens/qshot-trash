@@ -350,6 +350,7 @@ class EntityPage(object):
 		self._internal['built'] = True
 		self.restoreSettings()
 		self._afterBuild()
+		self.widget.signal_pageBuilt.emit(self)
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
@@ -469,22 +470,22 @@ class EntityPage(object):
 		slected = self.pageGrid.selectedData()
 
 		if not qshot._CENTER_TABWIDGET:
-		# Load the same content into details panels/forms as in the main tab
-		loadDetailsPanel = None
-		if self.GUI.mainTabs.get('entityForm'):
-			loadDetailsPanel = self.GUI.mainTabs['entityForm']._loadSameAsMainPanel
+			# Load the same content into details panels/forms as in the main tab
+			loadDetailsPanel = None
+			if self.GUI.mainTabs.get('entityForm'):
+				loadDetailsPanel = self.GUI.mainTabs['entityForm']._loadSameAsMainPanel
 
-		elif (
-		    self.GUI.hasMainTabs()
-		    and hasattr(self.PANELS.detailsTab, '_loadSameAsMainPanel')
-		    ):
-			loadDetailsPanel = self.PANELS.detailsTab._loadSameAsMainPanel
+			elif (
+				self.GUI.hasMainTabs()
+				and hasattr(self.PANELS.detailsTab, '_loadSameAsMainPanel')
+				):
+				loadDetailsPanel = self.PANELS.detailsTab._loadSameAsMainPanel
 
-		if loadDetailsPanel:
-			loadDetailsPanel(parentRows = self.ENTITY_LIST2,
-			                 parentSelection = self.selectedEntities(),
-			                 parentFilters = self.pageGrid.LOADER._currentFilters,
-			                 caller = 'Page.finishedLoadingGrid')
+			if loadDetailsPanel:
+				loadDetailsPanel(parentRows = self.ENTITY_LIST2,
+								 parentSelection = self.selectedEntities(),
+								 parentFilters = self.pageGrid.LOADER._currentFilters,
+								 caller = 'Page.finishedLoadingGrid')
 
 		if self.toolBar:
 			self.toolBar._refreshAfterGridLoaded(self.ENTITY_LIST2, slected)

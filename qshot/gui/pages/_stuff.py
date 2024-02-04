@@ -14,6 +14,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_data_loaded          = QtCore.Signal(object)
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
+	signal_pageBuilt            = QtCore.Signal(object)
 
 	def __init__(self, parent, page, objectName2018):
 		super(EntityPage_mainWidget, self).__init__(parent)
