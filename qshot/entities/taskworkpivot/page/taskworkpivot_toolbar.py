@@ -8,10 +8,9 @@ from qshot import loggers2 as loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 from qshot import loggers
-from qshot.qt.style.stylesheet import dark_button as butt
 LOG = logging.getLogger(__name__)
 
-BOFFA = """
+BLUE_BUTTON = """
 QPushButton {
 	padding: 10px;
 	margin-right: 10px;
@@ -31,28 +30,60 @@ QPushButton::checked {
 	background: #4479BA;
 	color: white;
 }"""
+GREY_BUTTON = """
+QPushButton {
+	padding: 10px;
+	margin-right: 10px;
+	padding-left: 10px;
+	background: grey;
+	color: #FFF;
+	font-weight: bold;
+	border: solid 1px #20538D;
+	border-radius: 4px;
+}
+QPushButton::hover {
+	background: orange;
+	color: black;
+}
+QPushButton::checked {
+	background: grey;
+	color: white;
+}"""
 
 
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'TaskWork'
 	_log = loggers.getLogger(__name__+'.ToolBar')
 	approveButtonCLicked = qt.Signal()
+	clearButtonClicked = qt.Signal()
 
 	def addItemsFirst(self):
-
 		if self.page._isQAdminPage():
 			self.approveButton = qtw.PushButton(
-				self, 'Approve',
+				self, ' Approve',
 				icon = qicons.icons.very_happy.QIcon,
-				styleSheet = BOFFA,
+				styleSheet = BLUE_BUTTON,
 				clicked = self.approveButtonCLicked.emit,
 				parentLayout = self.mainLayout
 			)
+			self.rejectButton = qtw.PushButton(
+				self, 'Clear',
+				styleSheet = GREY_BUTTON,
+				clicked = self.clearButtonClicked.emit,
+				parentLayout = self.mainLayout
+			)
+
 		self.summaryLabel = qtw.Label(
-			self, 'foo<br>bar', styleSheet='color:rgb(200,200,200);font-size:13px',
+			self, '<br>', styleSheet='color:rgb(200,200,200);font-size:13px',
 			fixedSize = (200, 40)
 		)
 		self.mainLayout.addWidget(self.summaryLabel)
+
+		self.selectionLabel = qtw.Label(
+			self, '<br>', fixedSize = (200, 40)
+		)
+		self.mainLayout.addWidget(self.selectionLabel)
+
 
 		if not self.page._isQAdminPage():
 			spacerLeft = qtw.Label(self, fixedWidth=100, parentLayout=self.mainLayout)
@@ -62,6 +93,11 @@ class ToolBar(toolbar3.ToolBar):
 
 			self.monthSelector = MonthSelector(self)
 			self.mainLayout.addWidget(self.monthSelector)
+
+	def setSummaryLabels(self, summaryText, selectionText):
+		self.summaryLabel.setText(summaryText)
+		self.selectionLabel.setText(selectionText)
+
 
 
 class MonthSelector(qt.QWidget):

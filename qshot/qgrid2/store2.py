@@ -147,7 +147,7 @@ class RowStore(object):
 			if hasattr(colConfig, 'sortSetter'):
 				sortValue = colConfig.sortSetter(cellDataX)
 			elif 'sort' in cellDataX:
-				qshot.RAISE_HELL('Gonna rename this arg')
+				#qshot.RAISE_HELL('Gonna rename this arg')
 				sortValue = cellDataX['sort']
 			elif 'sortValue' in cellDataX:
 				sortValue = cellDataX['sortValue']

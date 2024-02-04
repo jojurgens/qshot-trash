@@ -51,7 +51,8 @@ class Page(entity_page.EntityPage):
 			)
 		self.pageGrid.signal_gridSelectionChanged.connect(self.gridSelectionChanged)
 		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
-		self.toolBar.approveButtonCLicked.connect(self.approveSelected)
+		self.toolBar.approveButtonCLicked.connect(self.setApproved)
+		self.toolBar.clearButtonClicked.connect(self.clearApproval)
 
 	def getPageFilters(self, *x, **xx):
 		if self._isQAdminPage():
@@ -74,7 +75,13 @@ class Page(entity_page.EntityPage):
             "operator": "all",
         }
 
-	def approveSelected(self):
+	def setApproved(self):
+		self._setStatus('apr')
+
+	def clearApproval(self):
+		self._setStatus('')
+
+	def _setStatus(self, status):
 		rows = self.selectedEntities()
 		if not rows:
 			rows = self.entities()
@@ -92,17 +99,16 @@ class Page(entity_page.EntityPage):
 					ids.append(day['id'])
 					#days.append((row['task']['code'], day))
 					days.append(day)
+
 		from qshot.sql.model import TaskWork
 		taskworks = TaskWork.find(TaskWork.id.in_(ids))
 		for tw in taskworks:
-			tw.status = 'apr'
+			tw.status = status
 		TaskWork.commit()
 		for day in days:
-			day['status'] = 'apr'
+			day['status'] = status
 
 		self.reloadGridFromPage()
-
-		taskworks
 
 ##		for row in rows:
 ##			for day in row[ck.tpiv_dates].values():
@@ -119,8 +125,21 @@ class Page(entity_page.EntityPage):
 
 ##		self.pageGrid.BATCH_APPROVE_BASJ(self.selectedEntities())
 
-	def gridSelectionChanged(self, selectionData):
-		text = qshot.gui.info.taskWorkSums(
-		    self.entities(), self.selectedEntities()
+	def gridSelectionChanged(self, *x):
+		# FixMe: This isnt called whn changing rows with the arrow keys
+		selected = self.selectedEntities()
+		summaryText = qshot.gui.info.taskWorkSums(
+		    self.entities(), selected
 		)
-		self.toolBar.summaryLabel.setText(text)
+
+		if not selected:
+			selectionText = ''
+		elif len(selected) > 1:
+			selectionText = '<font color=grey><br>Multiple Selected</font>'
+		else:
+			selectionText = (
+				'<font color=lightgrey>{project[name]}<br>'
+				'{taskgroup[label]} - {user[shortname]}'
+				.format(**self.selectedEntities()[0])
+			)
+		self.toolBar.setSummaryLabels(summaryText, selectionText)

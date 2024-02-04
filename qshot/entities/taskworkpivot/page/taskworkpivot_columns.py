@@ -75,7 +75,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('taskgroup.category_number', 'Activity Category\nNumber',
                                                                      'int',   False,  {'wordwrap': False, 'hidden': True}),
 
-            ('task.code',                 'Task',                   'str',   False,  {'columnGroup': 'Task', 'wordwrap': True, 'hidden': 0}),
+            #('task.code',                 'Task',                   'str',   False,  {'columnGroup': 'Task', 'wordwrap': True, 'hidden': 0}),
             StatusColumn(
 				code='task.status', nicename='Task\nStatus',
 				columnGroup='Task', editable=False
@@ -101,7 +101,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				'project.type': 117,
 				'step': 44,
 				'task.code': 80,
-				'task.status': 56,
+				'task.status': 30,
+				'task.step': 30,
 				'task.usernames': 76,
 				'taskgroup.category': 96,
 				'taskgroup.category_number': 48,

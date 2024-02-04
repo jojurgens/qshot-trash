@@ -24,14 +24,28 @@ class PageGrid(qgrid.Controller):
 	# Class inherits from qgrid.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
 	_log = loggers.getLogger(__name__+'.PageGrid')
+
 	_dataSavedSignalFromPageGrid = QtCore.Signal(object, dict)
+
 	finishedLoadingAllSignal = QtCore.Signal()
+	"""
+	Similar to the standard grid signal that is emitted when grid has
+	been populated - `signal_data_loaded` - but this is only emitted after
+	ALL data has been loaded, so that reciever also gets data that is lazy
+	loaded after the main grid data is loaded.
+
+	For example, after the shot data has been loaded into the shot grid
+	(haha), we then load connected assets, tasks and versions. The shot
+	details form needs access to ALL data - assets and main version, for
+	example - so we delay refreshing it until all related data is loaded and
+	this signal is emitted.
+	"""
 
 	def __init__(self,
-	             APPX,                      # type: qshot.core.Application | qshot.application.QshotApp
-	             DADDY,                     # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
-	             page_type = '',            #
-	             project = None,            # type: dict | None | qshot.api.ProjectEntity
+				 APPX,                      # type: qshot.core.Application | qshot.application.QshotApp
+				 DADDY,                     # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
+				 page_type = '',            #
+				 project = None,            # type: dict | None | qshot.api.ProjectEntity
 	             projectname = '',          #
 	             parent_widget = None,      # type: qshot.gui.pages._stuff.EntityPage_mainWidget | QtGui.QWidget | None
 	             classes_or_modules = None, # type: dict | None
