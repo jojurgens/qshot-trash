@@ -986,7 +986,7 @@ class PageLoader(object):
 			except Exception as err:
 				# Something went wrong, so just show the default page This method
 				# cannot be allowed to fail, as the entire gui will fail to load then
-				self._log.exception(err)
+				self._log.exception(repr(err))
 				self._setPage('Help')
 
 				if qshot.DEBUGMODE:
@@ -1143,24 +1143,6 @@ def launch(**kwargs):
 main = launch
 
 if __name__=='__main__':
-	# The gui can be started with sqlite as data source, and optionally with a
-	# default project already created. The Sqlite database will be an in-memory
-	# database unless path to ``sqlite_file`` is given (use . for the Qshot root folder).
-
-	# -sqlite -sqlite_file . -create_demo_project
-	# -sqlite -sqlite_file C:\qvisten_pipeline\QSHOT.db -create_demo_project
-
-	# Override which database to connect to by providing a different MySQL url
-	# -database mysql://qshot_user:password@10.1.0.42:3306/qshot5_dev
-	# -database mysql://root:a@localhost:3306/qshot4 -log_prints -loglevel DEBUG
-
-	# Use the test database (currently qshot4_dev)
-	# -testdb
-
-	# run with logging enabled, broadcast log and show LogWindow
-	# -log_broadcast -loglevel DEBUG -logwindow -print_imports
-
-	# -log_prints -loglevel DEBUG
-
-
+	# Try to use __main__.py in the same folder as this
 	launch()
+

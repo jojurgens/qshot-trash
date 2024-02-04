@@ -105,11 +105,12 @@ class TabConfig(splitTabManager.SplitTabManager):
 					'TaskWork>TaskWork', {
 						'class': panels.TaskWorkLinks,
 						'trf_pageType': 'TaskWork',
+						'title': 'Time Logs',
 						#'code': 'TaskWork>Task',
-						'title': (
-							'All Time Logs on Task'
-							if pageType=='TaskWork' else 'Time Logs'
-						),
+						#'title': (
+						#	'All Time Logs on Task'
+						#	if pageType=='TaskWork' else 'Time Logs'
+						#),
 						'icon': ima.icon2('clock-o'),
 						'trf_hello': '54a2age'
 					 }
@@ -121,23 +122,23 @@ class TabConfig(splitTabManager.SplitTabManager):
 							'class': panels.TaskWorkLinks,
 							'trf_pageType': 'TaskWork',
 							#'code': 'TaskWork>Task',
-							'title': 'All Time Logs on User/Date',
+							'title': 'User/Date',
 							'icon': ima.icon2('clock-o'),
 							'trf_hello': '54a2age',
 							'trf_tabConfig': {'foo': 'barf'}
 						 }
 					])
-					TABS.append([
-						'TaskWork>TidsBanken', {
-							'class': 'qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page.TidsbankenPanel',
-							'trf_pageType': 'TidsBanken',
-							#'code': 'TaskWork>Task',
-							'title': 'TidsBanken',
-							'icon': ima.icon2('clock-o'),
-							'trf_hello': '54a2age',
-							'trf_tabConfig': {'foo': 'barf'}
-						 }
-					])
+					##TABS.append([
+					##	'TaskWork>TidsBanken', {
+					##		'class': 'qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page.TidsbankenPanel',
+					##		'trf_pageType': 'TidsBanken',
+					##		#'code': 'TaskWork>Task',
+					##		'title': 'TidsBanken',
+					##		'icon': ima.icon2('clock-o'),
+					##		'trf_hello': '54a2age',
+					##		'trf_tabConfig': {'foo': 'barf'}
+					##	 }
+					##])
 		if pageType in ('TaskWork', 'Task'):
 			task_taskwork_tabs(pageType, TABS)
 

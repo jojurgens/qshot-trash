@@ -80,55 +80,61 @@ class Icon(Path):
 	def QPixmap(self):
 		return self.getQPixmap()
 
-	if _qshot._PY3:
-		def resource(self, size=None, disabled=False):
-			url = self.url
-			key = (url, size, disabled)
-			if key not in self.__resourced:
-				from PySide2.QtCore import QUrl, Qt
-				from PySide2.QtGui import QTextDocument
+	def resource(self, size=None, disabled=False):
+		from _init_qt import QT_VERSION
+		if QT_VERSION=='PyQt4':
+			return self._qt4_resource(size, disabled)
+		else:
+			return self.qt5_resource(size, disabled)
 
-				pixmap = self.getQPixmap()
-				if size:
-					pixmap = pixmap.scaled(
-						size, size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation
-					)
-				doc = QTextDocument()
-				doc.addResource
-				doc.addResource(
-					QTextDocument.ImageResource, QUrl(url), pixmap)
-				doc.deleteLater()
-				self.__resourced.append((url, size, disabled))
-			return url
-	else:
-		def resource(self, size=None, disabled=False):
-			import base64
-			from tempfile import NamedTemporaryFile
-			from PyQt4.QtCore import Qt
+	def qt5_resource(self, size=None, disabled=False):
+		url = self.url
+		key = (url, size, disabled)
+		if key not in self.__resourced:
+			from qshot.qt.QtCore import QUrl, Qt
+			from qshot.qt.QtGui import QTextDocument
 
-			url = self.url
-			key = (url, size, disabled)
-			if key not in self.__resourced:
-				pixmap = self.getQPixmap()
+			pixmap = self.getQPixmap()
+			if size:
+				pixmap = pixmap.scaled(
+					size, size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation
+				)
+			doc = QTextDocument()
+			doc.addResource
+			doc.addResource(
+				QTextDocument.ImageResource, QUrl(url), pixmap)
+			doc.deleteLater()
+			self.__resourced.append((url, size, disabled))
+		return url
 
-				if size:
-					pixmap = pixmap.scaled(
-						size, size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation
-					)
-					temp_file = NamedTemporaryFile(delete=False, suffix='.png')
-					pixmap.save(temp_file.name, 'PNG')
+	def _qt4_resource(self, size=None, disabled=False):
+		import base64
+		from tempfile import NamedTemporaryFile
+		from PyQt4.QtCore import Qt
 
-					with open(self, 'rb') as f:
-						image_data = f.read()
-					temp_file.close()
-				else:
-					with open(self, 'rb') as f:
-						image_data = f.read()
+		url = self.url
+		key = (url, size, disabled)
+		if key not in self.__resourced:
+			pixmap = self.getQPixmap()
 
-				encoded_image = base64.b64encode(image_data).decode('utf-8')
-				text = 'data:image/png;base64,%s' % encoded_image
-				self.__resourced[key] = text
-			return self.__resourced[key]
+			if size:
+				pixmap = pixmap.scaled(
+					size, size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation
+				)
+				temp_file = NamedTemporaryFile(delete=False, suffix='.png')
+				pixmap.save(temp_file.name, 'PNG')
+
+				with open(self, 'rb') as f:
+					image_data = f.read()
+				temp_file.close()
+			else:
+				with open(self, 'rb') as f:
+					image_data = f.read()
+
+			encoded_image = base64.b64encode(image_data).decode('utf-8')
+			text = 'data:image/png;base64,%s' % encoded_image
+			self.__resourced[key] = text
+		return self.__resourced[key]
 ##			# Convert QImage to byte array in PNG format
 ##			byte_array = io.BytesIO()
 ##			buffer =  QBuffer(byte_array)

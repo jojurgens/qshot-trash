@@ -270,6 +270,7 @@ def _stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE):
 
 @qshot.catch_errors
 def database_version_warnings(override=''):
+	# type: (str) -> tuple[str, str]
 	dbconfig = DatabaseConfig()
 	if dbconfig.sqlite:
 		msg = (
@@ -287,7 +288,7 @@ def database_version_warnings(override=''):
 				' will not be saved when Qshot quits.'
 			)
 		#QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
-		return 'warn', 'Demo Warning', msg
+		return 'Demo Warning', msg
 
 	elif override or dbconfig.test_db:
 		msg = (

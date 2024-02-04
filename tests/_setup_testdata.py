@@ -159,18 +159,6 @@ def shots_with_tasks(data, commit=True):
 		m.Project.commit()
 	return data
 
-[u'billy_design',
- u'billy_model',
- u'bobby_design',
- u'bobby_model',
- u'seq1_shot1_anim',
- u'seq1_shot1_light',
- u'seq1_shot2_anim',
- u'seq1_shot2_comp',
- u'seq1_shot2_layout',
- u'seq1_shot2_light',
- u'seq1_shot3_comp']
-
 
 def assets_with_tasks(data, commit=True):
 	data = data or project_seq_shots(commit=False)
@@ -288,9 +276,9 @@ def taskgroups(data):
 	tgdefs = {}
 	tgdef_data = [
 			# num, cat num, category,     label,          qshot_type,  version,
-			(1,    1,       'Animasjon',  'Asset Artist', 'Asset',     2),
-			(2,    1,       'Animasjon',  'Animator',     'Sequence',  2),
-			(3,    1,       'Animasjon',  'Director',     '',          2),
+			(1,    1,       'Animasjon',  'Director',     '',          2),
+			(2,    1,       'Animasjon',  'Asset Artist', 'Asset',     2),
+			(3,    1,       'Animasjon',  'Animator',     'Sequence',  2),
 			(4,    2,       'Studio',     'FoozBall',     '',          2),
 			(5,    2,       'Studio',     'ShitHead',     '',          2),
 		]
@@ -329,6 +317,41 @@ def taskgroups(data):
 		taskgroups.append(tg)
 	taskgroups[0].commit()
 
+	import qshot.api.taskwork as api_taskwork
+	import datetime as dt
+
+
+
+	#tw = find_or_create(
+	#	user = data['users']['frank'],
+	#	task = None,
+	#	taskgroup = taskgroups[0],
+	#	date = dt.date.today(),
+	#	entity = None,
+	#	step = 'foo',
+	#	return_type = 'declarative',
+	#	debug = None,
+	#	add_to_session = True,
+	#	commit = True
+	#)
+	import qshot.apps.qclock.api.write as qclock_write
+
+	task = qclock_write.create_missing_studio_tasks(
+	    user_id = data['users']['frank'].id,
+	    taskgroup_id = taskgroups[0],
+	    project_id = data['project'].id,
+	    project_code = data['project'].code,
+	    category = taskgroups[0].category,
+	    label = taskgroups[0].label,
+	    error_callback = None
+	)
+
+	qclock_write.find_or_create_taskwork(
+		user = data['users']['frank'],
+		task = None,
+		date = dt.date.today(),
+		taskgroup = taskgroups[0]
+	)
 	return tgdefs, taskgroups
 
 ##def make_ass(self, project, code, subtype=None, description=None):

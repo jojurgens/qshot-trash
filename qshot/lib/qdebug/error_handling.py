@@ -114,8 +114,10 @@ def print_error(prefix, exc_info=None, function_with_wrongness=None):
 	# FixMe: filter out "qdebug/error_handling", qdebug/reporter.py from simple_traceback
 	trace_text = helpers.simple_traceback()
 	sep = ('# ' + '-'*100)
-	text = [u'{sep}\nError caught by `{prefix}`:'.format(**locals()),
-			('  %s' % '\n  '.join(trace_text))]
+	text = [
+		u'{sep}\nError caught by `{prefix}`:'
+		.format(**locals()), ('  %s' % '\n  '.join(trace_text))
+	]
 	if function_with_wrongness:
 		text.append(u'Exception raised by `%s`:'
 					% repr(function_with_wrongness).split(' at ')[0]+'>')
