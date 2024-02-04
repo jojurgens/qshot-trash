@@ -494,6 +494,8 @@ class EntityPage(object):
 		# Call App. Qload uses this - not sure if we need it
 		args = locals().copy(); del args['self']
 		self.app18.execute_command('subTabs_lazyWidgetBuilt', args)
+		args['parentPage'] = self
+		self.widget.signal_subTabBuilt.emit(args)
 
 		# Connect the formSaved signal from forms to grid's _onDataChanged(),
 		# so that we can update data in grid when it is canged in form.
