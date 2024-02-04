@@ -465,8 +465,10 @@ class EntityPage(object):
 
 		if self.pageGrid.sourceData() != self.ENTITY_LIST2:
 			qshot.RAISE_HELL('self.pageGrid.sourceData() != self.ENTITY_LIST2')
+
 		slected = self.pageGrid.selectedData()
 
+		if not qshot._CENTER_TABWIDGET:
 		# Load the same content into details panels/forms as in the main tab
 		loadDetailsPanel = None
 		if self.GUI.mainTabs.get('entityForm'):

@@ -330,6 +330,8 @@ class HappyPanels(object):
 
 class LazyWidget(QtGui.QWidget):
 	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.LazyWidget')
+	if qshot._CENTER_TABWIDGET:
+		lazyWidgetBuilt = QtCore.Signal(object)
 
 	def __init__(self, parent, build_method):
 		super(LazyWidget, self).__init__(parent)
@@ -353,7 +355,8 @@ class LazyWidget(QtGui.QWidget):
 				layout.addWidget(self.child_widget.widget)
 			if load:
 				self.child_widget._initialLoad(force=True)
-
+		if qshot._CENTER_TABWIDGET:
+			self.lazyWidgetBuilt.emit(self.child_widget)
 		return self.child_widget
 
 
