@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-import time
+import os, sys, time
 import datetime as dt
 import qshot
 from qshot import api
@@ -41,19 +41,19 @@ class NicelySortedProjects(object):
 		self._departments_by_key = {dep['value']: dep for dep in self._departments}
 		projects_sorted = self._initialSort()
 
-
+		today = dt.date.today()
 		active, inactive, new, updated = [], [], [], []
 		for p in self.projects:
 			if p.status=='Active':
 				active.append(p)
 			else:
 				inactive.append(p)
-			if (p.created_at
-				and (dt.date.today() - p.created_at.date()).days <= _NEW_MAX_DAYS):
-				new.append(p)
-			elif (p.updated_at
-				and (dt.date.today() - p.updated_at.date()).days <= _UPDATED_MAX_DAYS):
-				updated.append(p)
+			if '-sqlite' not in sys.argv and '-sqlite_file' not in sys.argv:
+				# cant sort by date. Deal with it later...
+				if p.created_at and (today - p.created_at.date()).days <= _NEW_MAX_DAYS:
+					new.append(p)
+				elif p.updated_at and (today - p.updated_at.date()).days <= _UPDATED_MAX_DAYS:
+					updated.append(p)
 		self.new_projects = sorted(new, key=lambda x: (x.created_at), reverse=True)
 		self.updated_projects = sorted(updated, key=lambda x: (x.updated_at), reverse=True)
 
@@ -155,7 +155,7 @@ class NicelySortedProjects(object):
 			elif getattr(p, 'show_first_in_projectmenu', False):
 				projects_sorted['top1'].append(p)
 
-			elif getattr(p, 'show_in_main_projectmenu', False):
+			elif getattr(p, 'show_in_main_projectmenu', False) or os.getenv('QSHOT_SQLITE'):
 				projects_sorted['top2'].append(p)
 
 			else:

@@ -522,6 +522,7 @@ def create_demo_project(name='demo_project'):
 	else:
 		sys.path.append(os.path.join(qshot.PACKAGE_ROOT, 'tests'))
 		import _setup_testdata # type: ignore
+
 		projectdata = {
 		    'code': name.replace(' ', '_').lower(),
 		    'name': ' '.join([x.capitalize() for x in name.split(' ')]),
@@ -529,11 +530,14 @@ def create_demo_project(name='demo_project'):
 		    'technique': '3d'
 		}
 		data = _setup_testdata.project_seq_shots(commit=False, project_args=projectdata)
+
 		_setup_testdata.shots_with_tasks(data, commit=False)
 		_setup_testdata.assets_with_tasks(data, commit=False)
 		_setup_testdata.takes_with_versions(data, commit=True)
 		_setup_testdata.assign_assets_to_shots(data)
 		_setup_testdata.assign_assets_to_shots(data)
+		_setup_testdata.taskgroups(data)
+
 		return data['project']
 
 

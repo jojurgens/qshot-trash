@@ -321,7 +321,11 @@ for x in list(default_projects.values()):
 # If alternate is supplied, clicking the logo button on the left in the header
 # will toggle between the default and the alternmate
 import _qshot_bootstrap
-if _qshot_bootstrap.simple_argparse().get('sqlite'):
+if '-sqlite' in sys.argv or 'sqlite_file' in sys.argv:
+	import logging
+	logging.getLogger(__name__).warn(
+		'Running with SQlite. Stetting default project to `demo_project`'
+	)
 	default_projects['default'] = default_projects['demo_project']
 else:
 	default_projects['default'] = default_projects['spermageddon']

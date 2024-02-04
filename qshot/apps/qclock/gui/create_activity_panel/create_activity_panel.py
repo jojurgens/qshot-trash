@@ -2,7 +2,7 @@
 # pyright: reportGeneralTypeIssues=true
 
 from  __future__ import absolute_import
-import time
+import os, time
 import datetime as dt
 
 import qshot
@@ -74,6 +74,7 @@ class CreateActivityApp(app_2022.CoreApp):
 		self._i_am_important_enough_to_do_this = (
 			qshot.LoggedInUser._userdata['login']
 			in qshot.config.Permissions.create_taskgroups
+			or os.getenv('QSHOT_SQLITE')
 		)
 
 		if _ACTIVITY_PAGE:

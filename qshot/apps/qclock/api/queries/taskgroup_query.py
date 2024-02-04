@@ -1,4 +1,4 @@
-import time
+import os, time
 if __name__=='__main__':
 	from qshot.apps.qclock.api.queries import get_taskworks
 	tw = get_taskworks(start_date='2023-03-03', end_date='2023-03-03', user_id=945)
@@ -54,6 +54,16 @@ def get_taskgroups_with_filters(filters):
 	where = query._queryset.format_query().split('WHERE ')[1]
 	where = where.replace('`TaskGroup`', 'tg')
 	combined_query = TASKGROUP_QUERY2 + ' WHERE ' + where
+
+	if os.getenv('QSHOT_SQLITE'):
+		# Need to use Python 3.11 here for IF statement to work
+		combined_query = combined_query.replace(
+			'IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",',
+			'tgdef.category_label as category,'
+		).replace(
+			'IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "label",',
+			'tgdef.label AS "label",'
+		)
 	data = _sq_exe(combined_query)
 
 	for x in data:
