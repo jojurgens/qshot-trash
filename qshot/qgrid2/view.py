@@ -1660,6 +1660,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		header = _TreeViewHeader(Qt.Horizontal, self)
 		self.setHeader(header)
 		header.signal_clickedSection.connect(self._onHeaderClicked)
+		header.setMinimumSectionSize(20)
 		self._setupHeaderMenu()
 
 		# should be connected by controller?
