@@ -58,8 +58,8 @@ class DayColumn(qgrid.columns.Column):
 			align = 'right',
 			singleClick = True,
 			columnGroup = 'Dates',
-			width = 34,
-			saveWidthMinimum = 30,
+			width = 32,
+			saveWidthMinimum = 32,
 		    multiEdit = False
 		)
 

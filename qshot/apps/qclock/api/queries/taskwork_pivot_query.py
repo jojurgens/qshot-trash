@@ -188,12 +188,11 @@ def fetch_taskworks_pivot(
                 # Probably invalid date - I don't care
                 pass
 
-        if all([
-            day['status']=='apr'
-            for day in row[ck.tpiv_dates].values()
-            if day['id']
-        ]):
-            row['status'] = 'apr'
+        statuses = [
+            day['status'] for day in row[ck.tpiv_dates].values() if day['id']
+        ]
+        if statuses and len(set(statuses))==1:
+            row['status'] = statuses[0]
         else:
             row['status'] = ''
 

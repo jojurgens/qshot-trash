@@ -79,7 +79,7 @@ class Page(entity_page.EntityPage):
 		self._setStatus('apr')
 
 	def clearApproval(self):
-		self._setStatus('')
+		self._setStatus('rev')
 
 	def _setStatus(self, status):
 		rows = self.selectedEntities()

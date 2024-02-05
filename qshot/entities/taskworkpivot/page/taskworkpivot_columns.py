@@ -17,6 +17,39 @@ import qshot.gui.columns.status as stepstatus_columns
 
 import qshot.entities.project.page.project_columns as projcol
 
+"""
+import qshot.api.project.icons as picons
+
+class ProjectColumn(qgrid.columns.Column):
+	def dataSetter(self, x, xx, xxx, data):
+		icon = picons.get_project_logo(data.qr_project['code'])
+		if not icon:
+			icon = picons.get_project_icon(data.qr_project)
+		if icon:
+			icon = icon.resource()
+		else:
+			icon = qicons.gui.transparent.resource()
+
+		html = html_tpl.format(
+			icon = icon,
+			transparent = qicons.gui.transparent.resource(),
+			iconSize = 16,
+		    prname = data.qr_project_name,
+		    taskgroup_label = data.qr_taskgroup_label,
+		    messages = messages,
+		    headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
+		    textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
+		    **data
+		)
+
+		return {
+		    'value': data.qr_taskgroup_label,
+		    'display': html,
+		    'sort': data.code, # qr_code
+		    'group': data.qr_project_name
+		}
+"""
+
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	_columnsVersion = '3.14.0-beta1x3s2'
 	_restorePrefs = {

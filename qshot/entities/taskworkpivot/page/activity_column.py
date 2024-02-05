@@ -184,9 +184,8 @@ class ActivityColumn(qgrid.columns.Column):
 			.format(**rowData)
 		)
 		return {
-		    #'value': rowData['taskgroup']['label'],
-		    'value': '{number} - {label}'.format(**rowData['taskgroup']),
-		    'sortValue': '{number} - {label}'.format(**rowData['taskgroup']),
+		    'value':     u'{number} - {label}'.format(**rowData['taskgroup']),
+		    'sortValue': u'{number} - {label}'.format(**rowData['taskgroup']),
 		    'groupValue': rowData['taskgroup']['label'],
-		    'display': html
+		    'display':    html
 		}

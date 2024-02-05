@@ -84,7 +84,6 @@ class ToolBar(toolbar3.ToolBar):
 		)
 		self.mainLayout.addWidget(self.selectionLabel)
 
-
 		if not self.page._isQAdminPage():
 			spacerLeft = qtw.Label(self, fixedWidth=100, parentLayout=self.mainLayout)
 			spacerLeft.setFixedWidth(50)
