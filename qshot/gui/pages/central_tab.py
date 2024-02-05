@@ -57,28 +57,42 @@ class CentralTabWidget(StatefulTabWidget):
 		widget.page.widget.signal_pageBuilt.connect(self.pageAdded)
 		self.pageAdded(widget.page)
 
+	def _subTabBuilt(self, parentPage, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
+		if tabName in ('TaskWork>TaskWorkDay', 'TaskWork>TaskWork'):
+			self.pageAdded(tabWidget.content)
+
+
 	def pageAdded(self, page):
-		# type: (qshot.gui.pages.entity_page.Page) -> None
-		page.widget.signal_go_to_project            .connect(lambda *x: self.somethingHappened(page, 'page.signal_go_to_project',             *x))
-		page.widget.signal_command                  .connect(lambda *x: self.somethingHappened(page, 'page.signal_command',                   *x))
-		page.widget.signal_showDialog               .connect(lambda *x: self.somethingHappened(page, 'page.signal_showDialog',                *x))
-		page.widget.signal_data_loaded              .connect(lambda *x: self.somethingHappened(page, 'page.signal_data_loaded',               *x))
-		#page.widget.signal_gridSelectionChanged     .connect(lambda *x: self.somethingHappened(page, 'page,signal_gridSelectionChanged',      *x))
-		#page.widget.signal_afterGridSelectionChanged.connect(lambda *x: self.somethingHappened(page, 'page.signal_afterGridSelectionChanged', *x))
-
 		grid = page.pageGrid
-		grid.signal_doubleClick              .connect(lambda *x: self.somethingHappened(page, 'grid.signal_doubleClick',               *x))
-		grid.signal_gridSelectionChanged     .connect(lambda *x: self.somethingHappened(page, 'grid.signal_gridSelectionChanged',      *x))
-		grid.signal_afterGridSelectionChanged.connect(lambda *x: self.somethingHappened(page, 'grid.signal_afterGridSelectionChanged', *x))
-		grid.signal_mouseReleased            .connect(lambda *x: self.somethingHappened(page, 'grid.signal_mouseReleased',             *x))
-		grid.signal_modelDataEdited          .connect(lambda *x: self.somethingHappened(page, 'grid.signal_modelDataEdited',           *x))
-		grid.signal_injectedColumn           .connect(lambda *x: self.somethingHappened(page, 'grid.signal_injectedColumn',            *x))
-		grid.signal_delayedLoad              .connect(lambda *x: self.somethingHappened(page, 'grid.signal_delayedLoad',               *x))
-		grid.signal_groupingChanged          .connect(lambda *x: self.somethingHappened(page, 'grid.signal_groupingChanged',           *x))
-		grid.finishedLoadingAllSignal        .connect(lambda *x: self.somethingHappened(page, 'grid.finishedLoadingAllSignal',         *x))
-		grid._dataSavedSignalFromPageGrid    .connect(lambda *x: self.somethingHappened(page, 'grid._dataSavedSignalFromPageGrid',     *x))
 
-	def somethingHappened(self, page, what, *args):
+		page.widget._editedHoursTempSignal.connect(
+			lambda *x: self._editedHoursTempHack(*x)
+		)
+		page.widget.signal_subTabBuilt.connect(
+			lambda args: self._subTabBuilt(**args)
+		)
+		grid.signal_gridSelectionChanged.connect(
+			lambda *x: self._afterGridSelectionChanged(page, *x)
+		)
+
+		# type: (qshot.gui.pages.entity_page.Page) -> None
+		page.widget.signal_go_to_project            .connect(lambda *x: self._handleSignal(page, 'page.signal_go_to_project',             *x))
+		page.widget.signal_command                  .connect(lambda *x: self._handleSignal(page, 'page.signal_command',                   *x))
+		page.widget.signal_showDialog               .connect(lambda *x: self._handleSignal(page, 'page.signal_showDialog',                *x))
+		page.widget.signal_data_loaded              .connect(lambda *x: self._handleSignal(page, 'page.signal_data_loaded',               *x))
+		#page.widget.signal_gridSelectionChanged     .connect(lambda *x: self._handleSignal(page, 'page,signal_gridSelectionChanged',      *x))
+		#page.widget.signal_afterGridSelectionChanged.connect(lambda *x: self._handleSignal(page, 'page.signal_afterGridSelectionChanged', *x))
+		grid.signal_doubleClick              .connect(lambda *x: self._handleSignal(page, 'grid.signal_doubleClick',               *x))
+		grid.signal_afterGridSelectionChanged.connect(lambda *x: self._handleSignal(page, 'grid.signal_afterGridSelectionChanged', *x))
+		grid.signal_mouseReleased            .connect(lambda *x: self._handleSignal(page, 'grid.signal_mouseReleased',             *x))
+		grid.signal_modelDataEdited          .connect(lambda *x: self._handleSignal(page, 'grid.signal_modelDataEdited',           *x))
+		grid.signal_injectedColumn           .connect(lambda *x: self._handleSignal(page, 'grid.signal_injectedColumn',            *x))
+		grid.signal_delayedLoad              .connect(lambda *x: self._handleSignal(page, 'grid.signal_delayedLoad',               *x))
+		grid.signal_groupingChanged          .connect(lambda *x: self._handleSignal(page, 'grid.signal_groupingChanged',           *x))
+		grid.finishedLoadingAllSignal        .connect(lambda *x: self._handleSignal(page, 'grid.finishedLoadingAllSignal',         *x))
+		grid._dataSavedSignalFromPageGrid    .connect(lambda *x: self._handleSignal(page, 'grid._dataSavedSignalFromPageGrid',     *x))
+
+	def _handleSignal(self, page, what, *args):
 		print('GOT SIGNAL:', what, page.objectName(), args)
 		if what=='grid.finishedLoadingAllSignal':
 			if page is self.BALLZ[0] and len(self.BALLZ) > 1:
@@ -87,24 +101,26 @@ class CentralTabWidget(StatefulTabWidget):
 						filters = page.pageGrid.LOADER._currentFilters,
 						caller='TaskWorkPivotPanel._loadSameAsMainPanel'
 					)
-		if what=='grid.signal_afterGridSelectionChanged':
-			for otherPage in self.BALLZ:
-				if otherPage is not page:
-					# Gotta deal with difference between TaskWork and TaskWorkPivot pages
-					if otherPage.page_type=='TaskWork' and page.page_type=='TaskWorkPivot':
-						from qshot.apps.qclock.config import columnkeys as ck
-						selectedTaskWoerkIds = []
-						for row in page.selectedEntities():
-							selectedTaskWoerkIds.extend([
-								day['id'] for day in row[ck.tpiv_dates].values() if day['id']
-							])
-						otherPage.pageGrid._slectRowsById(
-							selectedTaskWoerkIds,
-							emitSelectionChanged=False # dont think it works anyway
-						)
-						otherPage.afterGridSelectionChangedSlot({
-							'page': otherPage,
-							'selectedRowsData': otherPage.selectedEntities()
-						})
 
+	def _afterGridSelectionChanged(self, currentPage, *args):
+		for otherPage in self.BALLZ:
+			if otherPage is not currentPage:
+				# Gotta deal with difference between TaskWork and TaskWorkPivot pages
+				if otherPage.page_type=='TaskWork' and currentPage.page_type=='TaskWorkPivot':
+					from qshot.apps.qclock.config import columnkeys as ck
+					selectedTaskWoerkIds = []
+					for row in currentPage.selectedEntities():
+						selectedTaskWoerkIds.extend([
+							day['id'] for day in row[ck.tpiv_dates].values() if day['id']
+						])
+					otherPage.pageGrid._slectRowsById(
+						selectedTaskWoerkIds,
+						emitSelectionChanged=False # dont think it works anyway
+					)
+					otherPage.afterGridSelectionChangedSlot({
+						'page': otherPage,
+						'selectedRowsData': otherPage.selectedEntities()
+					})
 
+	def _editedHoursTempHack(self, currentPage, changes):
+		self
