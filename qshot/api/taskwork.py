@@ -182,7 +182,7 @@ def _validate_taskgroup(taskgroup, task, entity):
 			try:
 				raise TaskWorkError(msg)
 			except:
-				qshot.report_exception(msg)
+				qshot.report_exception()
 
 	_debug = {
 		'taskgroup': qshot._entity_hash(taskgroup),
@@ -194,7 +194,7 @@ def _validate_taskgroup(taskgroup, task, entity):
 
 	for tw in taskgroup.taskwork:
 		if not tw.task:
-			print('No task on %s' % tw)
+			qshot.RAISE_HELL('No task on %s' % tw)
 		elif tw.task.retired:
 			# tw,tw.task
 			#(TaskWork('sabeltann2 / parrotSabeltann_model - Svein.Otto (2023-02-28) False', hours=0.5, id=22786),
@@ -207,7 +207,7 @@ def _validate_taskgroup(taskgroup, task, entity):
 		if taskgroup.project_id != task.project_id:
 			_handle_error('TaskGroup/Task project mismatch (%s/%s)' % (taskgroup.project_id, task.project_id))
 
-		if taskgroup.step != task.step:
+		if (taskgroup.step or '') != (task.step or ''):
 			_handle_error('TaskGroup/Task step mismatch (%s/%s)' % (taskgroup.step, task.step))
 
 		# Some extra assertions to safeguard us from evil bugs
