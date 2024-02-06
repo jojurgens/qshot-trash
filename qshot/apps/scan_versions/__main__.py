@@ -2,17 +2,18 @@ from __future__ import print_function
 
 import os, sys
 
-if os.getenv('USERNAME')=='jo.jurgens':
-	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\lib\qdebug')
-	from helpers import wing # type: ignore
-	wing()
-	sys.path.pop(0)
-
+if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	x = os.path.dirname(__file__)
 	while not os.path.exists(x + '/_qshot_bootstrap.py'):
 		x = os.path.dirname(x)
 	sys.path.insert(1, x)
+
+if os.getenv('USERNAME')=='jo.jurgens':
+	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\lib\qdebug')
+	from helpers import wing # type: ignore
+	wing()
+	sys.path.pop(0)
 
 # -project spermageddon -steps cache_anim -shots q020.0_s001.0 -loglevel DEBUG
 #  -project spermageddon -steps assetsim render comp anim2d crowdsim vfx cache_anim preview -shots q020.0_s001.0 -loglevel DEBUG
