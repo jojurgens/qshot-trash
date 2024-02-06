@@ -1,10 +1,12 @@
 from __future__ import print_function
 from qshot.qsix import basestring, long, map2
 
-__all__ = ['DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS',
-           'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
-           'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
-           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type']
+__all__ = [
+    'DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS',
+    'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
+    'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
+    'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type',
+    '_return_entitity']
 
 import sys
 import six

@@ -18,7 +18,7 @@ PRINT_SQL_QUERIES = False
 TIME_OFF_PROJECT_ID = 1630
 
 QCLOCK_DEV = _qshot.USERNAME in (
-    'jo.jurgens', 'henrik.linnes', 'raymond.kreppene', 'arnfinn.moseng'
+    'jo.jurgens',
 )
 
 class constants:
@@ -52,3 +52,10 @@ TASK_TYPES['all'] = [x for x in TASK_TYPES['qshot']] + [x for x in TASK_TYPES['o
 class columnkeys:
     is_qshot = 'tgrp_is_qshot'
     project_is_qshot = 'pp_is_qshot'
+    task_linktype = 'tw_data_type'
+
+    qr_days = 'qr_days'
+
+    tpiv_dates = 'dates'
+    tpiv_year = 'year'
+    tpiv_month = 'month'

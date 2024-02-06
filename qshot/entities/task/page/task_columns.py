@@ -238,7 +238,7 @@ class TaskProjectColumn(qgrid.columns.Column):
 		super(TaskProjectColumn, self).__init__(*args, **kwargs)
 
 	def dataSetter(self, _, __, ___, rowDataX):
-		projectname = rowDataX['projectname']
+		projectname = rowDataX['project']['code']
 		if projectname not in self._projectIcons:
 			if projectname:
 				icon = api.project.get_project_icon(rowDataX['project'])
@@ -267,7 +267,6 @@ class TaskProjectColumn(qgrid.columns.Column):
 				 'pixmap_big':  self._projectIcons_notScaled[projectname],
 				 'hello':   'e0ejf0e'}
 		return entry
-
 
 class TaskLinkColumn(entity_columns.EntityTypeColumn):
 	def __init__(self, *args, **kwargs):

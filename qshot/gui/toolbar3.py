@@ -7,8 +7,6 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets as widgets
-from qshot import loggers
-import qshot.config as CONFIG
 import qshot.qt.qtwidgets as qtw
 import qshot.qgrid.toolbar as qgrid_toolbar
 from qshot.qsix import range2

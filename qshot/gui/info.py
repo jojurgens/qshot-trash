@@ -124,9 +124,6 @@ CARD_HTML = {
 </table>
 ''',
 
-## <strong>{c}Start Date:{/c}</strong> {start_date}<br />
-## <strong>{c}Due Date:{/c}</strong> {due_date}<br />
-
     'User':  u'''
 <table border="0">
   <tr>
@@ -321,12 +318,11 @@ class StatusBarInfo(object):
 			text = ['%i %ss' % (count_all, what)]
 
 		if self.pageType=='TaskWork':
-			text[0] += taskworkSummaryJallaballa(self.entities, self.selected, html=False)
+			text[0] += taskWorkSums(self.entities, self.selected, html=False)
 
 		return text
 
 	def shotText(self, length_key='', show_total=False):
-		tm = time.time()
 		what = self.pageType.lower() + 's'
 		length_key = 'cut_duration'
 
@@ -351,13 +347,10 @@ class StatusBarInfo(object):
 
 		text = '%i %s' % (count_all, what)
 
-		atleast = ''
 		length = 0
 		for s in shots:
 			if s[length_key]:
 				length += s[length_key]
-			else:
-				atleast = 'At least '
 
 		approx = ''
 		if slected and count_all != count_selected:
@@ -399,7 +392,6 @@ class StatusBarInfo(object):
 		if self.pageType=='Shot':
 			return self.shotText()
 		# Old style info
-		tm = time.time()
 		what = self.pageType.lower() + 's'
 		length_key = 'length_real'
 
@@ -477,7 +469,6 @@ class StatusBarInfo(object):
 		return text
 
 	def renderText(self):
-		tm = time.time()
 		if qshot.DEBUGMODE:
 			return 'Info text goes here'
 		else:
@@ -587,26 +578,40 @@ class StatusBarInfo(object):
 # Removed projectText() - show file count/size in StatusBar on projects.
 # Last seen in 80bb4864638825f3bcf6a30c6f3844ac55c7471c
 
-
-def taskworkSummaryJallaballa(entities, selected, html=True):
-	selected_hours = sum([x['hours'] for x in selected if x['hours']])
-	if selected_hours and selected_hours < 37.5:
-		selected_hours = round(selected_hours, 1)
+def taskWorkSums(entities, selected, html=True):
+	if not entities:
+		return ''
+	if 'hours' in entities[0]:
+		selected_hours = [x['hours'] for x in selected if x['hours']]
+		total_hours    = [x['hours'] for x in entities if x['hours']]
 	else:
-		selected_hours = int(selected_hours)
+		days = list(map(str, range(1, 32)))
+		total_hours = []
+		for ent in entities:
+			for day in days:
+				if ent.get(day):
+					total_hours.append(ent[day])
 
-	selected_days = selected_hours / 7.5
-	if selected_days and selected_days < 30:
-		selected_days = round(selected_days, 1)
-	else:
-		selected_days = int(selected_days)
+		selected_hours = []
+		for ent in selected:
+			for day in days:
+				if ent.get(day):
+					selected_hours.append(ent[day])
 
-	total_hours = sum([x['hours'] for x in entities if x['hours']])
-	total_days = round(total_hours / 7.5, 1)
-	if total_hours > 45:
-		total_hours = int(total_hours)
-	if total_days > 30:
-		total_days = int(total_days)
+	total_hours    = sum(total_hours)
+	total_days     = total_hours / 7.5
+	selected_hours = sum(selected_hours)
+	selected_days  = selected_hours / 7.5
+
+	def round_values(value, cutoff):
+		return (
+		    round(value, 1)
+		    if value < cutoff else int(value)
+	)
+	selected_hours = round_values(selected_hours, 37.5)
+	selected_days  = round_values(selected_days, 15)
+	total_hours    = round_values(total_hours, 37.5)
+	total_days     = round_values(total_days, 15)
 
 	if html:
 		sum_text = """

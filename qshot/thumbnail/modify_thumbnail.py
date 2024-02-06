@@ -87,6 +87,10 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		else:
 			print('refresh_thumbnails2: %s sec' % round(time.time()-tm, 3))
 			return
+
+	if entity_type=='TaskWorkPivot':
+		entity_type = 'TaskGroupDefault'
+
 	entities = api.resolve(entity_type, entities)
 
 	for i, ent in enumerate(entities):

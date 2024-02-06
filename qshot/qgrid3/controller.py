@@ -166,6 +166,7 @@ class Controller(QtCore.QObject):
 
 		    #'grouping2016': grouping2016,
 		    'defaultGrouping': defaultGrouping,
+		    'overrideSavedGrouping': overrideSavedGrouping,
 		    'sort2016': sort2016,
 		    'defaultSorting': defaultSorting,
 
@@ -254,10 +255,12 @@ class Controller(QtCore.QObject):
 	def _initColumns(self, columnConfig):
 		cls = self._classes[c.QGRID_COLUMNLIST]
 		self.__log.debug('%s - Create columns (%s)' % (self._logName, cls))
-		self.COLUMNS = cls(columnConfig, None,
-		                   self.savedSettings.get('columnOrder'),
-		                   gridConfig = self.gridConfig)
-		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
+
+		self.COLUMNS = cls(
+			columnConfig, None,
+			self.savedSettings.get('columnOrder'),
+			gridConfig = self.gridConfig
+		) # type: qgrid_columns.ColumnList
 
 	def _setupModel(self, caller=''):
 		_LOADLOG.debug('%s - Create model (%s)' % (self._logName, self._classes['Model']))

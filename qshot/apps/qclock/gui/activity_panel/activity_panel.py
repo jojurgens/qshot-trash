@@ -7,18 +7,18 @@ import datetime as dt
 
 import qshot
 from qshot import loggers
+from qshot.core import app_2022
+##from . import app_core
 
 try:
 	from ... import config
 	from ...config import constants as const
-	from ... import app_core
 	from ... import api
 	from ...config import columnkeys as ck
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock import config
 	from qshot.apps.qclock.config import constants as const
-	from qshot.apps.qclock import app_core
 	from qshot.apps.qclock import api
 	from qshot.apps.qclock.config import columnkeys as ck
 
@@ -31,7 +31,7 @@ if qshot.TYPE_CHECKING:
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
 
-class ActivityApp(app_core.App):
+class ActivityApp(app_2022.CoreApp):
 	_name = 'ActivityApp'
 	_version = 0.1
 	_minor_version = 'a'

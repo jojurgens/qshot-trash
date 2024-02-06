@@ -656,25 +656,26 @@ class TaskWorkLinks(PagePanel):
 		args['config_page'] = {'project': qshot.config.projects.default_projects['NO_PROJECT']} # fick
 		return args
 
+
 	def loadPanel(self, parentPageData):
 		parentSelection = self.parentSelectedEntities()
 		filters = []
 		if parentSelection:
 			parentSelection = parentSelection[0]
-
+	
 			if self._trf_pageType=='Shot':
 				if self.trf_parentPageConfig.page_type=='TaskWork':
 					if parentSelection['sequence.id']:
 						filters = [['sequence_id', 'is', parentSelection['sequence.id'] or -1]]
 				else:
 					filters = [['id', 'is', parentSelection['shot_id'] or -1]]
-
+	
 			elif self._trf_pageType=='Asset':
 				id = parentSelection.get(
-				    'asset.id', parentSelection.get('asset_id')
+					'asset.id', parentSelection.get('asset_id')
 				)
 				filters = [['id', 'is', id or -1]]
-
+	
 			elif self._trf_pageType=='Task':
 				if parentSelection['task.id']:
 					filters.append(['id', 'is', parentSelection['task.id']])
@@ -682,14 +683,24 @@ class TaskWorkLinks(PagePanel):
 					filters.append(['sequence_id', 'is', parentSelection['sequence.id']])
 				if parentSelection['asset.id']:
 					filters.append(['asset_id', 'is', parentSelection['asset.id']])
-
+	
 			elif self._trf_tabConfig.get('foo'):
 				filters.extend([
-				    ['user_id', 'is', parentSelection['user.id']],
-				    ['date', 'is', parentSelection['date']],
-				    ])
-
+					['user_id', 'is', parentSelection['user.id']],
+					['date', 'is', parentSelection['date']],
+				])
+	
 			elif self._trf_pageType=='TaskWork':
+				# QuickFix while making linje happy: ONLY show selected month/user
+				import calendar, datetime as dt
+				year, month = parentSelection['year'], parentSelection['month']
+				filters = [
+					['task_id', 'is', parentSelection['task']['id']],
+					['user_id', 'is', parentSelection['user']['id']],
+					['date', 'larger_or_equal',  dt.date(year, month, 1)],
+					['date', 'smaller_or_equal', dt.date(year, month, calendar.monthrange(year, month)[1])]
+				]
+				"""
 				if parentSelection['entity_type']=='Task':
 					qshot.RAISE_HELL('too much hassle at the moment')
 					if parentSelection['shot_id']:
@@ -704,6 +715,50 @@ class TaskWorkLinks(PagePanel):
 						filters.append(['task_id', 'is', parentSelection['id']])
 				elif parentSelection.get('task.id'):
 					filters.append(['task_id', 'is', parentSelection['task.id']])
+				"""
+	
+		if filters:
+			self.content.loadManager.gigaLoad({
+				'conditions': {
+					'conditions': filters,
+					'operator': 'and'
+				}
+			})
+		else:
+			self.content.clear()		
+
+
+class TaskWorkPivotLinks(PagePanel):
+	_log = loggers.getLogger(__name__+'.TaskWorkPivotLinks')
+
+	def _pageArgs(self):
+		args = super(TaskWorkPivotLinks, self)._pageArgs()
+		args['project'] = qshot.config.projects.default_projects['NO_PROJECT']
+		args['config_page'] = {'project': qshot.config.projects.default_projects['NO_PROJECT']} # fick
+		return args
+
+	def loadPanel(self, parentPageData):
+		parentSelection = self.parentSelectedEntities()
+		filters = []
+		if parentSelection:
+			parentSelection = parentSelection[0]
+
+			if self._trf_pageType=='Shot':
+				filters.append(
+				    ['sequence_id', 'is', parentSelection['task']['sequence_id'] or -1]
+				)
+
+			elif self._trf_pageType=='Asset':
+				id = parentSelection['task']['asset_id']
+				filters = [['id', 'is', id or -1]]
+
+			elif self._trf_pageType=='Task':
+				if parentSelection['task.id']:
+					filters.append(['id', 'is', parentSelection['task.id']])
+				if parentSelection['sequence.id']:
+					filters.append(['sequence_id', 'is', parentSelection['sequence.id']])
+				if parentSelection['asset.id']:
+					filters.append(['asset_id', 'is', parentSelection['asset.id']])
 
 		if filters:
 			self.content.loadManager.gigaLoad({
@@ -715,3 +770,5 @@ class TaskWorkLinks(PagePanel):
 			)
 		else:
 			self.content.clear()
+
+

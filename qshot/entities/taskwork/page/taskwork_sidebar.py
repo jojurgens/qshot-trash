@@ -28,6 +28,17 @@ class SideBar(sidebar.SideBar):
 			'hello': 'ergt32g'
 		}
 
+		bx18[qshot.constants.sbv_status] = {
+			'boxClass': status_widgets.StatusFilterBox,
+		    'boxTitle': 'Approval',
+			'maximumHeight': 220,
+			'boxSuper': 'ListFilterBox',
+			'entity_type': self.page_type,
+			'project': self.config_page.project,
+			'boxCollapse': False,
+			'hello': '2233w3jd02i'
+		}
+
 		if not self.config_page.get('hoursPage'):
 			# Onlys howing user filter box when on the Admin page.
 			# Normal users don't have this option
@@ -36,6 +47,7 @@ class SideBar(sidebar.SideBar):
 				'boxTitle': 'Users',
 				'boxSuper': 'ListFilterBox',
 				'height': 175,
+				'boxCollapse': False,
 				'hello': 'fqw3ry3245'
 			}
 
@@ -44,19 +56,9 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Project',
 		    'boxSuper': 'ListFilterBox',
 			'height': 175,
+			'boxCollapse': True,
 			'hello': '2y534'
 		}
-
-		if clockconfig.QCLOCK_DEV:
-			bx18[qshot.constants.sbv_status] = {
-				'boxClass': status_widgets.StatusFilterBox,
-				'maximumHeight': 220,
-				'boxSuper': 'ListFilterBox',
-				'entity_type': self.page_type,
-				'project': self.config_page.project,
-				'boxCollapse': True,
-				'hello': '2233w3jd02i'
-			}
 
 		bx18['taskgroup_name'] = {
 		    'boxClass': boxes.TaskgGroupBox,

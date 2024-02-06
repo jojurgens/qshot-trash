@@ -397,7 +397,7 @@ class UserTasksDialog(RecentTasksDialog):
 class HelpText(QtGui.QTextEdit):
 	def __init__(self, parent, app):
 		super(HelpText, self).__init__(parent)
-		app.connect(self)
+		app._connect_child(self)
 		self.setText("""
 Freelancers - meaning those that invoice (fakturerer),
 should only log '11 Off Work (freelancers)' and do not need to log
@@ -428,7 +428,7 @@ class DebugText(QtGui.QTextEdit):
 	def __init__(self, parent, app):
 		super(DebugText, self).__init__(parent)
 		self.setWordWrapMode(QtGui.QTextOption.NoWrap)
-		app.connect(self)
+		app._connect_child(self)
 
 	def contextChanged(self, context):
 		try:
@@ -483,7 +483,7 @@ class DebugPanel(qtw.Widget):
 		super(DebugPanel, self).__init__(parent)
 		from .activity_panel import get_app
 		self.app = get_app(self) # type: ActivityApp
-		self.app.connect(self)
+		self.app._connect_child(self)
 		self.setMinimumWidth(300)
 
 		callback = self.app.message_from_child

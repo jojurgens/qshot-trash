@@ -22,6 +22,7 @@ _CRASHING_IS_BAD = True
 # beta functionality
 HIGHLIGHT_ACTIVE_CELL = False # '#546b3b' if qshot.DEBUGMODE else False
 HIGHLIGHT_VERTICAL    = '#44617b' if qshot.DEBUGMODE else False
+COLUMNS_RESTORE_DEFAULTS = False
 
 class CRASHY:
 	dataIsQObject = False

@@ -237,7 +237,7 @@ STATUS_CONFIG = [
     ['prw',        'Preview',             'qicons.shotgun.prw'],
     ['prw_apr',    'Preview Approved',     'qicons.shotgun.prw_apr'],
     ['urg',        'Urgent',              'qicons.qshot.urgent'],
-    ['ip',         'In Progress',         'qicons.qshot.sg_ip'],
+    ['ip',         'In Progress',         'qicons.qshot.sg_ip_yellow'],
     ['wait',       'Wait',                'qicons.shotgun.hld'],
     ['rsum',       'Resume',              'qicons.qshot.resume'],
     ['prv_ip',     'Preview in Progress', 'qicons.shotgun.prw'],

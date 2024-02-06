@@ -23,7 +23,7 @@ Can see TaskWork page, Skattefunn, job applications
 QADMIN = SUPERUSERS + [
 	'arnt.scheele', 'henrik.linnes', 'joseph.reyes',
 	'martin.andersson', 'karl.erlandsen', 'stian.tveiten',
-	'heidi.sandberg', 'cecilie.tidemann'
+	'cecilie.tidemann'
 ]
 """
 Can see Admin area, but NOT TaskWorks. Can see Activities but not create them

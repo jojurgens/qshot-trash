@@ -118,7 +118,7 @@ def _fnd(entity_type,
 	    Deprecating - we qill have qa single first argument which may either be
 		a list of simple filters, or a dict of conditions.
     conditions (mixed):
-	    Deprecating - we qill have qa single first argument which may either be
+	    Deprecating - we will have a single first argument which may either be
 		a list of simple filters, or a dict of conditions.
     text_search (str):
 	    A string to search for within specific columns - usually `code`.
@@ -161,8 +161,6 @@ def _fnd(entity_type,
 	)
 
 	if map_entity is None:
-		##if not _qshot._QGRID_ENTITY and qshot.DEV:
-		##	raise MapEntityError(entity_type)
 		map_entity = _qshot._QGRID_ENTITY
 	# ....................................................
 

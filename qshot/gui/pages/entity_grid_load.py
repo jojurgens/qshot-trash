@@ -985,7 +985,7 @@ class GridLoader(object):
 			# may have if `selectRowsAfterLoad` is True. For grid that are loaded
 			# progressively - like when we first load shot list and then load versons,
 			# tasks and assets we don't do it until all loading has been done by
-			# self._loadProgressively() This is so that he Shot Details page etc has
+			# self._loadProgressively() This is so that the Shot Details page etc has
 			# access to ALL data, including assets
 			self._selectRowsAfterLoad(selectRows, emit_selection_changed,
 									  highlight, highlightColor)

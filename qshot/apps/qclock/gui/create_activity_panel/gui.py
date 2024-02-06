@@ -322,7 +322,7 @@ class DebugText(QtGui.QTextEdit):
 	def __init__(self, parent, app):
 		super(DebugText, self).__init__(parent)
 		self.setWordWrapMode(QtGui.QTextOption.NoWrap)
-		app.connect(self)
+		app._connect_child(self)
 
 	def contextChanged(self, context):
 		text = [repr(context)]
@@ -359,7 +359,7 @@ class DebugPanel(qtw.Widget):
 		super(DebugPanel, self).__init__(parent)
 		from .create_activity_panel import get_app
 		self.app = get_app(self) # type: CreateActivityApp
-		self.app.connect(self)
+		self.app._connect_child(self)
 		self.setMinimumWidth(300)
 
 		callback = self.app.message_from_child

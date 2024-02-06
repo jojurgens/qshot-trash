@@ -165,13 +165,31 @@ class PageLayout(_Widget):
 		# Doing some butt ugy refactor of this horrible mainTabs/tabDetails poop
 
 		if self._config['hasMainTabs'] or self._config['mainTabs2023']:
-			# Add the shotlist/shot deatils tabwidget.
-			# This is parented later, but we need it BEFORE building grids,
-			# in order to hook up signals (how silly)
-			self.centerTabWidget = \
-			    StatefulTabWidget(self, self.appx,
-								  self.objectName() + '/centerTabWidget',
-								  parentSplitter = None)
+			if  qshot._CENTER_TABWIDGET and 'TaskWork' in self.objectName():
+				"""
+				The main/secondary tab system (ShotList, ShotDetails, for example) is
+				an aboslute nightmare pile of spaghetti code that remains largely unchanged
+				since 2014 or something (was written in a state of panic for Solan 2)
+
+				Syncing selection and updates of both tabs is MADDENINGLY difficult,
+				so starting a refactor here for the TimeLog panel, because we really
+				really need it there.
+				"""
+				from . central_tab import CentralTabWidget
+
+				self.centerTabWidget = CentralTabWidget(
+					self, self.appx,
+					self.objectName() + '/centerTabWidget',
+					parentSplitter = None,
+					config = self._config['mainTabs2023']
+				)
+			else:
+				# This is parented later, but we need it BEFORE building grids,
+				# in order to hook up signals (how silly)
+				self.centerTabWidget = \
+					StatefulTabWidget(self, self.appx,
+									  self.objectName() + '/centerTabWidget',
+									  parentSplitter = None)
 			self.centerTabWidget.setDocumentMode(True)
 
 		with qtw2.HBoxLayout(self, objectName='mainPageLayout') as self.mainPageLayout:
@@ -303,9 +321,14 @@ class PageLayout(_Widget):
 
 			gridWidget = _Widget(self, 'gridWidget')
 			gridWidget.setLayout(self.grid_mainLayout)
-			self.centerTabWidget.addTab(gridWidget, firstTab['label'])
-			self.centerTabWidget.setTabIcon(0, firstTab['icon'])
-			# space below tabBar
+
+			if qshot._CENTER_TABWIDGET and getattr(self.centerTabWidget, '_centralTabRefactor2024', None):
+				self.centerTabWidget._addPrimaryTab(gridWidget)
+			else:
+				self.centerTabWidget.addTab(gridWidget, firstTab['label'])
+				self.centerTabWidget.setTabIcon(0, firstTab['icon'])
+				# space below tabBar
+
 			if not _DEBUG_LABEL:
 				# space below tabBar
 				gridWidget.setContentsMargins(5, 10, 5, 0)
@@ -336,11 +359,14 @@ class PageLayout(_Widget):
 			self.grid_mainLayout.insertWidget(0, toolbar)
 
 	def insertDetailsTab(self, widget, label, icon):
-		self.centerTabWidget.addTab(widget, label)
-		if icon:
-			self.centerTabWidget.setTabIcon(1, icon)
-		if 'maya' in sys.executable.lower():
-			widget.hide()
+		if qshot._CENTER_TABWIDGET and hasattr(self.centerTabWidget, '_centralTabRefactor2024'):
+			self.centerTabWidget._addSecondaryTab(widget)
+		else:
+			self.centerTabWidget.addTab(widget, label)
+			if icon:
+				self.centerTabWidget.setTabIcon(1, icon)
+			if 'maya' in sys.executable.lower():
+				widget.hide()
 
 	def insertSubTabs(self, tabWidget):
 		#if _DEMO:
@@ -349,30 +375,7 @@ class PageLayout(_Widget):
 
 	def insertSidePanel(self, panel):
 		self.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
-
-		# There used to be a splitter here, but not quite sure what it was meant for
-		# No, wait, something goes wrong without it!
-		# or maybe not...
-
-		# ho hey
-		"""
-		if _NEW_SPLITTER:
-			rightSplitter = StatefulSplitter2(self, self.appx,
-											  self.objectName()+'/splitter_center',
-											  initialSize = (None, 100),
-											  collapse = True)
-		else:
-			rightSplitter = StatefulSplitter(lay, self.objectName()+'/splitter_center',
-											 initialSize = (None, 100))
-		self.mainSplitter_right_horSplitter = rightSplitter
-
-		if _DEBUG_LABEL or _SPLITTER_LABELS:
-			_debugLabel(self.mainSplitter_contentRightLayout,
-						'splitter_center', 'vertical')
-
-		rightSplitter.addWidget(panel)
-		self.mainSplitter_contentRightLayout.addWidget(panel)
-		"""
+		# removed some splitter code here - last seen in 99be60364919571c27b73ac22c38b088b0244c1d
 		self.mainSplitter_contentRightLayout.addWidget(panel)
 
 

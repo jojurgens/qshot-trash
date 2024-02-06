@@ -56,6 +56,7 @@ class ItemList(QtGui.QWidget):
 		return '<%s %s at %s>' % (
 			self.__class__.__name__, self.objectName(), hex(int(id(self))),
 		)
+
 	def build(self):
 		LOG.debug('Build stuff')
 		self._buildWidgets()
@@ -99,8 +100,14 @@ class ItemList(QtGui.QWidget):
 		self.mainLayout.addWidget(self.searchLine)
 		self.mainLayout.addWidget(self.listWidget)
 		if self.checkBoxes:
+			if getattr(self, '_checkBoxDirection', '')=='horizontal':
+				layout = QtGui.QHBoxLayout()
+				self.mainLayout.addLayout(layout)
+				layout.setContentsMargins(0,0,0,0)
+			else:
+				layout = self.mainLayout
 			for prop, label in self._checkBoxConfigs:
-				self.mainLayout.addWidget(self.checkBoxes[prop])
+				layout.addWidget(self.checkBoxes[prop])
 		if SHOW_DEBUG_LABEL:
 			self.mainLayout.addWidget(self.debugLabel)
 
@@ -483,7 +490,7 @@ class TaskList(ItemList):
 		# widget, we also want to receive propsChanged when `active_project` is
 		# changed. This is so we can hide/unhide this depending on which
 		# project is selcted *currently only affects the ferie_fravaer project)
-		self.app.connect(self)
+		self.app._connect_child(self)
 
 	def setGuiState(self, *args, **kwargs):
 		super(TaskList, self).setGuiState(*args, **kwargs)
@@ -491,9 +498,8 @@ class TaskList(ItemList):
 		self.checkBoxes['hideFinal'].setEnabled(enableHideFinal)
 		self.refreshGui()
 
-	def _displayValue(self,
-					  task # type: ActivityPanelTask
-					  ):
+	def _displayValue(self, task):
+		# type: (ActivityPanelTask) -> str
 		return task.tt_link_name # type: str
 
 	def _getIcon(self, task):

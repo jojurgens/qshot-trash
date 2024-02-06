@@ -79,9 +79,9 @@ def save_timelogs():
 		json.dump(timelogs_reduced, f, indent=4, sort_keys=True)
 
 if __name__=='__main__':
-	save_projects()
-	save_employees()
-	save_activities()
+##	save_projects()
+##	save_employees()
+##	save_activities()
 	save_timelogs()
 
 """

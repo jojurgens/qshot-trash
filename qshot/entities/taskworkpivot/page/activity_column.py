@@ -1,4 +1,5 @@
 import qshot
+from qshot.qsix import reload
 from qshot.gui.widgets import value_widgets
 import qshot.qgrid2.formatters
 
@@ -37,6 +38,9 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		self.setStyleSheet('')
 		if values:
 			qshot.RAISE_HELL('Not supposed to get this argument')
+
+		if qshot.USERNAME != 'jo.jurgens':
+			return
 
 		values = self.getTaskGroups(entities)
 		addSections = hasattr(self, 'addSection')
@@ -132,24 +136,56 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			})
 		return entries
 
-def activityCellData(_, __, colConfig, rowData): # dataGetter
-	html = (
-	    u'<b><font color=lightgreen>{label}</b></font>'
-	    u'<br>'
-	    u'<font color=grey>{catg_num}: </font>'
-	    u'<font color=lightblue>{category}:</font>'
-	    .format(
-	        catg_num = rowData['taskgroup.category_number'],
-	        category = rowData['taskgroup.category'],
-	        label = rowData['taskgroup.label'],
-	        username = rowData['username'],
-	        nfi_number = rowData['taskgroup.number'],
-	    )
-	)
-	# '- <font color=#EEE8AA>{username}</b></font>'
-	# <><font color=grey>({nfi_number})</font>'
+from qshot import qgrid
+from qshot.apps.qclock.config import columnkeys as ck
 
-	return {
-	    'value': '%s/%s' % (rowData['taskgroup.category'], rowData['taskgroup.label']),
-	    'display': html
-    }
+class ActivityColumn(qgrid.columns.Column):
+	def __init__(self, **kwargs):
+		args = {
+		    'code': 'code',
+		    'nicename': 'Activity',
+		    'datatype': 'str',
+		    'editable': False,
+		    'wordwrap': True,
+		    #'listValues': taskworkpivot_cell.getFuckadoodle,
+		    'cellContextMenu': ActivityMenu,
+		    #'dataSetter': activity_column.activityDataSetter,
+		    'html': True,
+		    'cellContextMenuArgs': {
+		        'addNew': False,
+		        'addNewLabel': 'Add new type...',
+		        'values':  []
+		    }
+		}
+		super(ActivityColumn, self).__init__(**args)
+
+
+	def dataSetter(self, _, __, colConfig, rowData): # dataGetter
+		statuses = [d['status'] for d in rowData[ck.tpiv_dates].values() if d['hours']]
+		if not statuses:
+			color = 'lightgrey'
+		elif list(set(statuses)) == ['apr']:
+			color = 'lightgreen'
+		else:
+			color = 'lightblue'
+		html = (
+		    u'<b><font color={firstRowColor}>{label}</b></font>'
+		    u'<br><font color=#969696>{number}'
+		    .format(
+		        firstRowColor=color,
+		        label=rowData['taskgroup']['label'],
+		        number=rowData['taskgroup']['number'],
+		    )
+		)
+		if rowData['task']['link_type'] in ('Sequence', 'Asset'):
+			html += (
+				' - <font color=#969696>%s</font>'
+				%  '_'.join(rowData['task']['code'].split('_')[:-1])
+			.format(**rowData)
+		)
+		return {
+		    'value':     u'{number} - {label}'.format(**rowData['taskgroup']),
+		    'sortValue': u'{number} - {label}'.format(**rowData['taskgroup']),
+		    'groupValue': rowData['taskgroup']['label'],
+		    'display':    html
+		}

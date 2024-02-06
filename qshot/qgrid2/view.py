@@ -299,9 +299,11 @@ class _DragDropMixin(QtCore.QObject):
 						   self.gridConfig['htmlHeaders'].get('highlight'),
 						   colConfigX.htmlHeaders.get('highlighgt')))
 
-				if (_qgrid_config.HTML_HEADERS['default']
+				if (
+					_qgrid_config.HTML_HEADERS['default']
 					or colConfigX.htmlHeaders
-					or self.gridConfig['htmlHeaders']):
+					or self.gridConfig['htmlHeaders']
+					) and hasattr(self, 'header'):
 					#cellUncerCursorChanged =  (
 					#   previousUnderCursor
 					#    and self._underCursor
@@ -1321,27 +1323,23 @@ class _ViewBase(_DragDropMixin):
 				if 'values' not in cellContextMenuArgs:
 					cellContextMenuArgs['values'] = None
 				try:
+					if qshot.TYPE_CHECKING:
+						# navigation helpers
+						from qshot.entities.taskwork.page.activity_column import ActivityMenu       # type: ignore
+						from qshot.gui.widgets.value_widgets import SimpleCellValueMenu             # type: ignore
+						from qshot.entities.taskworkpivot.page.activity_column import ActivityMenu  # type: ignore
 					menu = menuClass(
 						parent = self,
 						column = first.kolumnConfig,
 						entities = [x.sourcedata for x in selected],
 						**cellContextMenuArgs
 					)
-					if str(menuClass) not in (
-						"<class 'qshot.entities.taskwork.page.taskwork_cell.ActivityMenu'>",
-						"<class 'qshot.gui.widgets.value_widgets.SimpleCellValueMenu'>",
-						"<class 'qshot.entities.taskworkpivot.page.taskworkpivot_cell.ActivityMenu'>"
-						):
-						qshot.RAISE_HELL('Marvellous!')
 				except TypeError:
 					# stupid debugging:
 					if qshot.TYPE_CHECKING:
 						# navigation helpers
 						from qshot.gui.widgets.value_widgets2 import SimpleCellValueMenu # type: ignore
-					if str(menuClass) not in (
-						"<class 'qshot.gui.widgets.value_widgets2.SimpleCellValueMenu'>",
-						):
-						qshot.RAISE_HELL('Splendid!')
+						from qshot.gui.widgets.value_widgets import CustomListMenu # type: ignore
 
 					menu = menuClass(
 						parent = self,
@@ -1662,6 +1660,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		header = _TreeViewHeader(Qt.Horizontal, self)
 		self.setHeader(header)
 		header.signal_clickedSection.connect(self._onHeaderClicked)
+		header.setMinimumSectionSize(20)
 		self._setupHeaderMenu()
 
 		# should be connected by controller?
@@ -1912,7 +1911,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		self.sort(colname, direction)
 
 	def _sortTaskColumnHack(self, step, what): # hack - obviously this belongs to controller
-		model = self.model()
 		for colConfig in self.columns()._columns_:
 			if colConfig.code.startswith('task:'):
 				colConfig._sortTaskColumnHack = what
@@ -1937,12 +1935,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		self.header().customContextMenuRequested.connect(headerMenu)
 
 	def columns(self):
-		columnList = self.CONTROLLER.COLUMNS
-		isinstance(columnList, qgrid_columns.ColumnList)
-		return columnList
+		# type: () -> qgrid_columns.ColumnList
+		return self.CONTROLLER.COLUMNS
 
 	def data(self):
-		return self.CONTROLLER.COLUMNS
+		qshot.RAISE_HELL('view.data()')
+		return self.CONTROLLER.DATA
 
 	def __columns(): pass
 
@@ -1988,6 +1986,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		return columns
 
 	def setColumnWidths(self, widths=None, resizeTheRest=True):
+		# type: (list[tuple[int, str, int]], bool) -> None
 		self._log.debug('')
 		widths = widths or self.columns().getColumnWidths()
 

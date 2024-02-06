@@ -245,7 +245,8 @@ class PageManager(QtGui.QWidget):
 			return page
 
 		if entity_type=='Hours':
-			from qshot.entities.taskwork.page.taskwork_page import Page
+			entity_type = 'TaskWorkPivot'
+			"""from qshot.entities.taskwork.page.taskwork_page import Page
 
 			name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
 			page = Page(
@@ -262,7 +263,7 @@ class PageManager(QtGui.QWidget):
 			)
 			self._allPages.append(page)
 			return page
-
+			"""
 		pageModule = get_page_module(entity_type, project['code'], 'page')
 
 		if pageModule is None:

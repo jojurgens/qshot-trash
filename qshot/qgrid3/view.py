@@ -317,9 +317,11 @@ class TreeView(QtGui.QTreeView):
 						   self.gridConfig['htmlHeaders'].get('highlight'),
 						   colConfigX.htmlHeaders.get('highlighgt')))
 
-				if (_qgrid_config.HTML_HEADERS['default']
+				if (
+					_qgrid_config.HTML_HEADERS['default']
 					or colConfigX.htmlHeaders
-					or self.gridConfig['htmlHeaders']):
+					or self.gridConfig['htmlHeaders']
+					) and hasattr(self, 'header'):
 					#cellUncerCursorChanged =  (
 					#   previousUnderCursor
 					#    and self._underCursor
@@ -1344,28 +1346,23 @@ class TreeView(QtGui.QTreeView):
 				if 'values' not in cellContextMenuArgs:
 					cellContextMenuArgs['values'] = None
 				try:
+					if qshot.TYPE_CHECKING:			
+						# navigation helpers			
+						from qshot.entities.taskwork.page.activity_column import ActivityMenu       # type: ignore
+						from qshot.gui.widgets.value_widgets import SimpleCellValueMenu             # type: ignore
+						from qshot.entities.taskworkpivot.page.activity_column import ActivityMenu  # type: ignore
 					menu = menuClass(
 						parent = self,
 						column = first.kolumnConfig,
 						entities = [x.sourcedata for x in selected],
 						**cellContextMenuArgs
 					)
-					if str(menuClass) not in (
-						"<class 'qshot.entities.taskwork.page.taskwork_cell.ActivityMenu'>",
-						"<class 'qshot.gui.widgets.value_widgets.SimpleCellValueMenu'>",
-						"<class 'qshot.entities.taskworkpivot.page.taskworkpivot_cell.ActivityMenu'>"
-						):
-						qshot.RAISE_HELL('Marvellous!')
 				except TypeError:
 					# stupid debugging:
 					if qshot.TYPE_CHECKING:
 						# navigation helpers
 						from qshot.gui.widgets.value_widgets2 import SimpleCellValueMenu # type: ignore
-					if str(menuClass) not in (
-						"<class 'qshot.gui.widgets.value_widgets2.SimpleCellValueMenu'>",
-						"qshot.gui.widgets.value_widgets.CustomListMenu"
-						):
-						qshot.RAISE_HELL('Splendid!')
+						from qshot.gui.widgets.value_widgets import CustomListMenu # type: ignore
 
 					menu = menuClass(
 						parent = self,
@@ -1894,7 +1891,7 @@ class TreeView(QtGui.QTreeView):
 
 	def hideColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
-		col = self.columns().hide(name) # update qgrid.columns.ColumnList
+		col = self.columns().hideColumn(name) # update qgrid.columns.ColumnList
 		if col:
 			self._log.debug('%i - hide %s/%i (v: %i)'
 						% (id(self), name, col['num'],
@@ -1903,7 +1900,7 @@ class TreeView(QtGui.QTreeView):
 
 	def showColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
-		col = self.columns().show(name)
+		col = self.columns().showColumn(name)
 		self._log.nag('%i - show %s/%s (v: %i)'
 					  % (id(self), name, col['num'],
 						 self.header().visualIndex(col['num'])))

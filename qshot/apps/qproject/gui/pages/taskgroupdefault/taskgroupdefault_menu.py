@@ -18,27 +18,26 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def merge(self, what):
 		app = qshot.get_app(self)
 		slected = self.selectedEntities()
-		noneZero = [x for x in slected if x['version'] > 0]
-		zero = [x for x in slected if x['version'] == 0]
+		unHidden = [x for x in slected if x['version'] > 0]
+		hidden = [x for x in slected if x['version'] == 0]
 
-		if len(noneZero) != 1 or not zero:
+		if len(unHidden) != 1 or not hidden:
 			self.showAppMessage(
 				'warn', 'Warny Warn',
-				'Make sure ONE selected row has version higher than 0, while ALL others have 0'
+				'Make sure ONE selected row is unhidden, while ALL others are hidden'
 			)
 			return
 
 		entryText = '{number} - {category_label} (id: {id})'
 		message = (
 			'Are you sure you want to merge\n\n%s\n\nto\n\n%s?' % (
-				'\n'.join([entryText.format(**x) for x in zero]),
-				entryText.format(**noneZero[0])
+				'\n'.join([entryText.format(**x) for x in hidden]),
+				entryText.format(**unHidden[0])
 			)
 		)
 		reply = QtGui.QMessageBox.question(
-			app.window, 'Hey ho, Arnfinn!', message,
-			#QtGui.QMessageBox.Yes | QtGui.QMessageBox.No, QtGui.QMessageBox.Yes
+			app.window, 'Hey ho, Arnfinn!', message
 		)
 		if reply == QtGui.QMessageBox.Yes:
-			qshot.api.taskgroup.merge_default_taskgroups(zero, noneZero[0], True)
+			qshot.api.taskgroup.merge_default_taskgroups(hidden, unHidden[0], True)
 			self.signal_reloadData.emit()

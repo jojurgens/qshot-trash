@@ -73,11 +73,14 @@ def doGroupColSummary(columnNames, ROWDATA):
 	elif entity_type=='TaskWorkPivot':
 		if len(ROWDATA)>1:
 			for i in days:
-				num = sum([float(x[i]) for x in ROWDATA if x[i]])
-				if num:
-					result[i] = '{:.1f}'.format(num / 7.5).replace('.0', '')
+				hours = [x[i] for x in ROWDATA if x[i]]
+				num = sum(hours)
+				if num > 30:
+					result[i] = '{:.1f}d'.format(num / 7.5).replace('.0', '')
+				elif num:
+					result[i] = str(num).replace('.0', '')
 				else:
-					result[i] = 0
+					result[i] = ''
 ##				if num > 100:
 ##					num = int(num)
 ##				else:
