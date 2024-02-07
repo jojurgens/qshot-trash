@@ -306,15 +306,16 @@ class PageConfig(qshot.sdict):
 class DefaultPageConfig(qshot.sdict):
 	def __init__(
 			self,
-			has_sidebar       = False,
-			side_tabs         = None, # type: Optional[list]
+			has_sidebar = False,
+			side_tabs = None,     # type: Optional[list]
 			has_right_sidebar = False,
-			sidebar_width     = 300,
-			auto_load         = False,
-			rightTabs2023     = None, # type: Optional[ list[tuple[str, dict]] ]
-			mainTabs2023      = None, # type: Optional[ list[dict] ]
-			addDataPanel      = False,
-			subtabs_tearoff   = False
+			has_retire = False,
+			sidebar_width = 300,
+			auto_load = False,
+			rightTabs2023 = None, # type: Optional[ list[tuple[str, dict]] ]
+			mainTabs2023 = None,  # type: Optional[ list[dict] ]
+			addDataPanel = False,
+			subtabs_tearoff = False
 		):
 		self.has_sidebar       = has_sidebar
 		self.has_right_sidebar = has_right_sidebar
@@ -324,6 +325,7 @@ class DefaultPageConfig(qshot.sdict):
 		self.side_tabs         = side_tabs or []
 		self.mainTabs2023      = mainTabs2023 or []
 		self.subtabs_tearoff   = subtabs_tearoff
+		self.has_retire        = has_retire
 
 		if mainTabs2023:
 			if not isinstance(mainTabs2023, (tuple, list)):

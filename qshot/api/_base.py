@@ -150,7 +150,7 @@ def resolve_table(table):
 		if table in m.TABLES:
 			return m.TABLES[table]
 		else:
-			raise KeyError("No database table named '%s' exists")
+			raise KeyError("No database table named '%s' exists" % table)
 	else:
 		raise TypeError('could not resolve %s' % table)
 
@@ -524,9 +524,18 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 	return resolved
 
 
-def _find_one(table, key, value, project_id=None,
-              errors=None, joinedload=None, precommit=c.precommit,
-			  declarative=_RESOLVE_DECLARATIVE, connection=None):
+def _find_one(
+        table, # type: m.EntityBase
+        key, # type: str
+        value,
+        project_id = None, # type: int | None
+        errors = '', # type: str # strict, warn
+        joinedload = None,  # type: list[str] | None
+        precommit = c.precommit, # type: bool
+        declarative = _RESOLVE_DECLARATIVE, # type: bool
+        connection = None, # type: sqlalchemy.engine.base.Connection | None
+        include_retired = False
+    ):
 	if qshot.sql.SQA_1_4:
 		if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.Mapped:
 			# not sure about this
@@ -537,9 +546,12 @@ def _find_one(table, key, value, project_id=None,
 	_typecheck(**locals())
 
 	if declarative:
-		query = table.query(joinedload=joinedload).filter(key==value)
+		query = table.query(
+		    joinedload=joinedload,
+		    include_retired=include_retired
+		).filter(key==value)
 		if project_id:
-			query = query.filter(table.project_id==project_id)
+			query = query.filter(table.project_id==project_id) # type: ignore
 		result = query.all() # sqh.print_query(query)
 	else:
 		qshot.RAISE_HELL('None-declarative find_one')
@@ -731,3 +743,24 @@ def _return_entitity(entity, return_type='record'):
 			raise NotImplemented('return type: %s' % return_type)
 	else:
 		raise NotImplemented('return type: %s' % return_type)
+
+def verbose_name(entity_type, plural=False, default='row'):
+	from qshot.lib.helpers import str_plural
+	try:
+		table = resolve_table(entity_type)
+
+		if hasattr(table, 'Meta'):
+			if plural:
+				if hasattr(table.Meta, 'verbose_name_plural'):
+					return table.Meta.verbose_name_plural
+				elif hasattr(table.Meta, 'verbose_name'):
+					return str_plural(table.Meta.verbose_name)
+			elif hasattr(table.Meta, 'verbose_name'):
+				return table.Meta.verbose_name
+
+		if plural:
+			return str_plural(entity_type)
+		else:
+			return entity_type
+	except:
+		return str_plural(default) if plural else default

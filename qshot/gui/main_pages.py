@@ -15,6 +15,7 @@ import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
 import qshot.sql.helpers as sqh
 from qshot.apps import qproject
+import qshot.lib.helpers
 
 tm = time.time()
 import qshot.gui.pages
@@ -823,20 +824,74 @@ class PageSet(QtGui.QTabWidget):
 		return self._fixStupidTabNames(title)
 
 	def _fixStupidTabNames(self, title):
-		return title.replace('Assetfiles', 'Gallery')\
-		       .replace('Mytaskss', 'Tasks')\
-		            .replace('Taskworks', 'TimeLogs')\
-		            .replace('Taskgroups', 'Activities')\
-		            .replace('Taskgroupdefaults', 'Nfi Accounts')\
-		            .replace('Overviews', 'Overview')\
-		            .replace('Cutlists', 'Editorial')\
-		            .replace('Columnschemas', 'Custom Columns')\
-		            .replace('SmLightSetups', 'Light Setup')\
-		            .replace('Departments', 'Teams')
+		"""
+		The following was way more hassle than it's worth, cause we need to deal
+		with compatibility with older names that have already been saved to
+		prefs
+
+		def _fixStupidTabNames(self, title):
+			from qshot.sql.model import TABLES
+			splat = title.split(' ')
+			if ' ' in title:
+				if all([x.isdigit() for x in splat[-1].strip()]):
+					name = ' '.join(splat[:-1])
+					num = splat[-1]
+				else:
+					name = title
+					num = ''
+
+			if name[:-1] in TABLES.keys() and name[-1]=='s':
+				name = name[:-1]
+
+			if name in TABLES.keys():
+				try:
+					name = qshot.api._base.verbose_name(title, plural=True)
+				except:
+					name = qshot.lib.helpers.str_plural(name)
+
+				if num:
+					return '%s %s' % (name, num)
+			for stupid, nice in [
+				...
+
+			try:
+				title = qshot.api._base.verbose_name(title, plural=True)
+			except:
+				title = qshot.lib.helpers.str_plural
+		"""
+		if title.endswith('ss'):
+			title = title[:-1]
+		for stupid, nice in [
+			('Deadjob', 'Render Jobs'),
+			('Assetfile', 'Gallery'),
+			('Mytask', 'Tasks'),
+			('Taskgroupdefault', 'Nfi Accounts'),
+			('Taskworkpivot', 'Time Logs'),
+			('Hourss', 'Hours'),
+			('Taskwork', 'Time Logs'),
+			('Taskgroup', 'Activities'),
+			('Task', 'Nfi Accounts'),
+##			('Overview', 'Overview'),
+			('Cutlist', 'Editorial'),
+			('Columnschema', 'Custom Columns'),
+			('SmLightSetup', 'Light Setup'),
+			('Department', 'Teams')
+		]:
+			if stupid+'s' in title:
+				title = title.replace(stupid+'s', nice)
+			elif stupid in title:
+				title = title.replace(stupid+'s', nice)
+
+		if title.endswith('ss'):
+			title = title[:-1]
+		if title.endswith('ss '):
+			title = title[:-2]
+		for whatAmess in ('Overviews', ):
+			title = title.replace(whatAmess, whatAmess[:-1])
+		return title
 
 	def tabObjectName(self, index):
 		return '{project[code]}/{pageType}/tab[{i}]'.format(i=index, **self.__dict__)
-	# % (self.project['code'], self.pageType, index)
 
 	def currentPage(self):
 		return self.currentWidget().daddy

@@ -401,14 +401,10 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 		pageconf = self.parentPage.config_page # type: qshot.gui.pages.page_config.PageConfig
 		if pageconf.has_retire:
+			from qshot.api._base import verbose_name
 			self.addSeparator()
-			entity_type_names = {
-			    'TaskWork': 'Task Hours Entry'
-			}
-			entity_type_name = entity_type_names.get(self.entity_type, self.entity_type)
-
 			self.makeAction(
-			    "Delete " + entity_type_name,
+			    "Delete " + verbose_name(self.entity_type, plural=len(self.selected)>1),
 			    self.retire,
 			    qicons.actions.kill,
 			    tooltip=qhelp.delete_entity
@@ -534,8 +530,11 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 			if reply==QtGui.QMessageBox.Yes:
 				if operation=='delete':
+					def error_callback(msg):
+						QtGui.QMessageBox.warning(window, 'Fail!', msg)
+
 					try:
-						retire.retire(entity_type, slected)
+						retire.retire(entity_type, slected, error_callback=error_callback)
 					except Exception as err:
 						if str(err) == 'Cannot retire a slate that has takes':
 							msg = (
@@ -545,8 +544,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 							    '\n\nAre you sure you want to continue?'
 							)
 							reply = QtGui.QMessageBox.warning(
-							    window, 'DANGER!', msg,
-							    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+							    window, 'DANGER!', msg
 							)
 							if reply==QtGui.QMessageBox.Yes:
 								retire.retire(entity_type, slected, force=True)
