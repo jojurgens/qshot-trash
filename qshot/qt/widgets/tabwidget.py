@@ -325,6 +325,7 @@ class TornOffPanelWindow(QtGui.QMainWindow):
 		self._WIDGETNAMEX = name+'/TearOffWindow'
 		self._defaultSize = defaultSize
 		self._defaultPosition = defaultPosition
+		self.setWindowTitle("Isn't this nice?")
 
 	def showEvent(self, event):
 		if SAVE_TEAROFF_POS:

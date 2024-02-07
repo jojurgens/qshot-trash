@@ -1,6 +1,47 @@
 qshot
 =====
 
+## 3.14.0
+* Approve hours in QShot
+* Lots and lots of improvement to TimeLog (taskwork) pages 
+  - Pretty colors
+  - Happy thumbnails
+  - Edit hours in Month View (TaskWorkPivot)
+  - Only show current month in TaskWork TimeLogs sub panel
+  - Cleanup and make separate classes for hours and Activity columns
+  - TaskWorkPivot pretty colors, activity column display
+  - Limit TaskGroupDefaults list to those with version 0 and 2
+  - Merge TaskGroups - use hidden status to decide what to merge
+  - taskwork group summaries
+  - Hours page month-selector & summary widgets
+* QClock
+  - Replace QClock app core with new one
+  - Improve & clean TaskWorkPivot reader
+  - TaskWork error checking  
+  - Totally raise exception on 'Task/TaskGroup mismatch'
+* Communication between panels/tabs 
+  - Starting mega refactor of central tabs
+  - Moved TaskWork and TaskWorkPivot tabs to new CentralTabWidget
+  - Added `subTabBuilt and `pageBuilt` signals to page
+* QGrid
+  - Set columnVersion on ColumnConfig classes, in order to force restoring to defaults.
+    Not enabled yet. 
+  - Pass full ColumnConfig to Controller and on to ColumnList
+  - Specify model sortValue
+  - QGrid columns - smaller minimum column width
+* Gui
+  - Fixed asset type/subtype menu bug
+  - Tag filters toggle is/is_not (asset page)
+  - Yellow In Progress status icon!
+  - Page loading - passing args to pages and DetailsTab
+  - Hide menu on StatusColumn when editable is False
+* Qt:
+  - Make Qt resource from icon/pixmap - PyQt4 hackfix
+* SQL: 
+  SqLite in gui fixes
+  Change some version columns to Text
+
+
 ## 3.13.6
 * Arnfinn's Monthly Dump - Jupyter export QClock month data
 * QClock: Clean ActivityPanel a bit, hide project checkBoxes

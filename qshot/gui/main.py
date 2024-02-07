@@ -882,26 +882,26 @@ class PageLoader(object):
 				self._log.nag("Set project specific page")
 				self._setPage(currentPage.page_type, project)
 
-
-	def _setPage(self,
-				 pageType, # type: str
-				 project = None, # type: str | int | dict | CahcedProject | projectEntity
-				 setProject = True,
-				 caller = 'PageLoader',
-				 addToHistory = True,
-				 newStyleCustomPage2017 = False,
-				 **kwargs
-				 ):
+	def _setPage(
+		    self,
+		    pageType, # type: str
+		    project = None, # type: str | int | dict | CahcedProject | projectEntity
+		    setProject = True,
+		    caller = 'PageLoader',
+		    addToHistory = True,
+		    newStyleCustomPage2017 = False,
+		    **kwargs
+		):
 		self._log.debug(
 			'Set page: %s/%s' % (pageType, project['code'] if project else None)
 		)
 		c._nav.QPROJECT # window._setPage
 		if pageType == 'ProjectsMain':
-				pageType = 'Project'
+			pageType = 'Project'
 		elif pageType=='Admin':
 			pageType = self._currentAdminPage or 'Project'
-			self.w._admin = pageType in qproject.ENTITY_TYPES
-			self.w.gui.projectBar.toggleAdminBar(self.w._admin)
+		self.w._admin = pageType in qproject.ENTITY_TYPES
+		self.w.gui.projectBar.toggleAdminBar(self.w._admin)
 		if self.w._admin:
 			self._currentAdminPage = pageType
 
