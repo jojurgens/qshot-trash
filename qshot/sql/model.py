@@ -227,6 +227,10 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
                 _b.ProjectLink_mixin,
                 _b.Thumbnail_mixin):
 	__tablename__ =  'Assetfile' # two caps! case sensitive pain
+
+	class Meta:
+		verbose_name = 'gallery item'
+
 	name           = sq.Column(sq.Unicode(256), default=u'')
 	type           = sq.Column(sq.Unicode(256), default=u'')
 	step           = sq.Column(sq.Unicode(16), default=u'')
@@ -812,6 +816,10 @@ class SmLightSetup(_b.EntityBase, DeclarativeBase,
 				   _b.ProjectLink_mixin,
 				   _b.Thumbnail_mixin):
 	__tablename__ = 'SmLightSetup'
+
+	class Meta:
+		verbose_name = 'light setup'
+
 	unit       = sq.Column(sq.Integer)
 	status     = sq.Column(sq.String(16), default='')
 	location   = sq.Column(sq.String(128), default='')
@@ -2184,6 +2192,10 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 class Retired(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'Retired'
+
+	class Meta:
+		verbose_name = 'retiree'
+
 	entity_type     = sq.Column(sq.String(16), default='') # This column must be renamed!
 	projectname     = sq.Column(sq.String(256), default='')
 	code            = sq.Column(sq.Unicode(256), default=u'')
@@ -2520,6 +2532,9 @@ sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
 
 class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ = 'Stuff'
+
+	class Meta:
+		verbose_name = 'thing'
 
 	text = sq.Column(sq.Text)
 	data = sq.Column(sq.Text) #sq.JSON)

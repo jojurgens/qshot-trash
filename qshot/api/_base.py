@@ -150,7 +150,7 @@ def resolve_table(table):
 		if table in m.TABLES:
 			return m.TABLES[table]
 		else:
-			raise KeyError("No database table named '%s' exists")
+			raise KeyError("No database table named '%s' exists" % table)
 	else:
 		raise TypeError('could not resolve %s' % table)
 
@@ -731,3 +731,24 @@ def _return_entitity(entity, return_type='record'):
 			raise NotImplemented('return type: %s' % return_type)
 	else:
 		raise NotImplemented('return type: %s' % return_type)
+
+def verbose_name(entity_type, plural=False, default='row'):
+	from qshot.lib.helpers import str_plural
+	try:
+		table = resolve_table(entity_type)
+
+		if hasattr(table, 'Meta'):
+			if plural:
+				if hasattr(table.Meta, 'verbose_name_plural'):
+					return table.Meta.verbose_name_plural
+				elif hasattr(table.Meta, 'verbose_name'):
+					return str_plural(table.Meta.verbose_name)
+			elif hasattr(table.Meta, 'verbose_name'):
+				return table.Meta.verbose_name
+
+		if plural:
+			return str_plural(entity_type)
+		else:
+			return entity_type
+	except:
+		return str_plural(default) if plural else default

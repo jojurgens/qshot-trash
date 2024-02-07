@@ -83,6 +83,10 @@ def _make_column(key, coltype, conf, no_events=False, **kwargs):
 class TaskGroupDefault(EntityBase, DeclarativeBase, _b.Thumbnail_mixin):
 	__tablename__ = 'TaskGroupDefault'
 	__repr_columns__ = ['category', 'label', 'number']
+
+	class Meta:
+		verbose_name = 'NFI account'
+
 	_column_config = {
 		'docstrings': {
 		   'category':       'NFI category',
@@ -119,13 +123,14 @@ class TaskGroupDefault(EntityBase, DeclarativeBase, _b.Thumbnail_mixin):
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
-class TaskGroup(EntityBase,
-				DeclarativeBase,
-				_b.ProjectLink_mixin):
+class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""
 	Equivalent to Tidsbanken ProjektLinje
 	"""
 	__tablename__ = 'TaskGroup'
+	class Meta:
+		verbose_name = 'activity'
+		verbose_name_plural = 'activities'
 
 	_column_config = {
 		'docstrings': {
@@ -491,6 +496,9 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.Thumbnail_mixin):
 	__tablename__ = 'TaskWork'
 
+	class Meta:
+		verbose_name = 'time log'
+
 	_column_config = {
 	    'docstrings': {
 
@@ -629,6 +637,11 @@ sqh.setup_one_to_many(User, TidsBanken, backref='tidsbanken')
 
 class TidsBiffen(_b.Base, DeclarativeBase):
 	__tablename__ = 'TidsBiffen'
+
+	class Meta:
+		verbose_name = 'Tidsbiff'
+		verbose_name = 'Tidsbiffer'
+
 	def __init__(self, *args, **kwargs):
 		super(TidsBiffen, self).__init__(*args, **kwargs)
 
