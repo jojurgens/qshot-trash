@@ -248,9 +248,9 @@ def _validate_taskgroup(taskgroup, task, entity):
 				if errors:
 					_handle_error('asset or sequence set on task that shouldnt have any')
 
-		LOG.info(u'[tw save] Set taskgroup on task: %s/%s > %s/%s' % (
-			task.code, task.id, taskgroup.code, taskgroup.id
-		))
+		##LOG.info(u'[tw save] Set taskgroup on task: %s/%s > %s/%s' % (
+		##	task.code, task.id, taskgroup.code, taskgroup.id
+		##))
 
 @qshot.catch_errors
 def _log_find_or_create(wat, loc):
