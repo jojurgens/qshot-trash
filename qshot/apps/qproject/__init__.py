@@ -1,4 +1,3 @@
-from qshot import _QPROJECT as ENABLE
 from qshot import icons2 as qicons
 
 SIMPLE_PAGES = [

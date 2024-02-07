@@ -752,6 +752,7 @@ class ProjectNavBar(object):
 					v.blockSignals(False)
 
 	def toggleAdminBar(self, show=False):
+		qshot.constants._nav.QPROJECT # Show admin bar
 		if show and not _SHOW_ADMIN:
 			self.toggleAdminBar(False)
 			return

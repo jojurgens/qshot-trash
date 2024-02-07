@@ -356,54 +356,6 @@ if CONFIG2:
 
 # =============================================================================
 
-if not qshot._QPROJECT:
-	class Computer(_b.EntityBase, DeclarativeBase):
-		__tablename__ =  'Computer'
-		name                = sq.Column(sq.String(256),   default='')
-		category            = sq.Column(sq.String(32),    default='New Entry')
-		device_type         = sq.Column(sq.String(72),    default='')
-		primary_owner_name  = sq.Column(sq.String(128),   default='')
-		#last_login          = sq.Column(sq.String(128),   default='')
-		comments            = sq.Column(sq.Unicode(2048), default=u'')
-		site                = sq.Column(sq.VARCHAR(128),  default='')
-		location            = sq.Column(sq.VARCHAR(128),  default='')
-		manufacturer        = sq.Column(sq.String(128),   default='')
-		raw_model           = sq.Column(sq.String(128),   default='')
-		processor_type      = sq.Column(sq.String(128),   default='')
-		human_readable_memory = sq.Column(sq.String(128), default='')
-		ip_address          = sq.Column(sq.String(128),   default='')
-		#last_boot_up_time   = sq.Column(sq.DateTime, info={'no_events': True})
-		#number_of_processors= sq.Column(sq.Integer,       default=0)
-		#spiceworks_id       = sq.Column(sq.Integer,       default=0, info={'no_events': True})
-		#spiceworks_sync     = sq.Column(sq.DateTime)
-		qshot               = sq.Column(sq.String(24),    default='')
-		qshot_branch        = sq.Column(sq.String(24),    default='master')
-		qshot_master             = sq.Column(sq.String(24),    default='')
-		qshot_35            = sq.Column(sq.String(24),    default='')
-		python              = sq.Column(sq.String(128),   default='')
-		python_benchmark    = sq.Column(sq.Float,         default=0.0)
-		python_deploy       = sq.Column(sq.String(128),   default='')
-		#comprank_group      = sq.Column(sq.Integer,       default=0)
-		tagstr              = sq.Column(sq.Unicode(2048), default=u'')
-		#qube_groups         = sq.Column(sq.String(128),   default='')
-		#qube_description    = sq.Column(sq.String(128),   default='')
-		#env_paths           = sq.Column(sq.Unicode(2222), default=u'')
-		#env_paths_main      = sq.Column(sq.Unicode(2222), default=u'')
-		#pythonpath          = sq.Column(sq.Unicode(2222), default=u'')
-		#maya2018            = sq.Column(sq.String(3),     default='')
-		#maya2019            = sq.Column(sq.String(3),     default='')
-		maya2020            = sq.Column(sq.String(3),     default='')
-		maya2022            = sq.Column(sq.String(3),     default='')
-		rv                  = sq.Column(sq.String(3),     default='')
-		linux               = sq.Column(sq.Boolean,       default=0)
-		#comprank            = sq.Column(sq.Integer,       default=0)
-		fm                  = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
-		fm_note             = sq.Column(sq.String(255),   default='')
-		os                  = sq.Column(sq.String(100),   default='')
-		gpu                 = sq.Column(sq.String(200),   default='')
-
-# =============================================================================
-
 class Sequence(_b.EntityBase, DeclarativeBase,
                _b.ProjectLink_mixin,
                _b.Thumbnail_mixin):
@@ -2747,26 +2699,23 @@ for table in TASKABLE_ENTITIES:
 	setattr(Task, name,       sq.orm.relationship(Name, back_populates='tasks', lazy='select'))
 del(Name, name, table)
 
-# -----------------------------------------------------------------------------
-
 
 # -----------------------------------------------------------------------------
 def _make_tables_dicts():
 
-	TABLES = {}
+	all_tables = {}
 	for k, v in globals().copy().items():
 		if getattr(v, '__tablename__', ''):
-			TABLES[k] = v
+			all_tables[k] = v
 
-	_PROJECTABLE = sorted([t for t in TABLES.values()
-	                       if issubclass(t, _b.ProjectLink_mixin)],
-	                      key = lambda t: t.__tablename__)
+	tables_with_project = sorted(
+	    [t for t in all_tables.values()
+	     if issubclass(t, _b.ProjectLink_mixin)],
+	    key = lambda t: t.__tablename__
+	)
+	tables_with_project.extend([Position, ProjectCost])  # Department, Role, Client, Software
+	return all_tables, tables_with_project
 
-	if qshot._QPROJECT:
-		for table in (Position, ProjectCost): # Department, Role, Client, Software
-			_PROJECTABLE.append(table)
-		del table
-	return TABLES, _PROJECTABLE
 TABLES, _PROJECTABLE= _make_tables_dicts()
 
 def _add_column_comments():

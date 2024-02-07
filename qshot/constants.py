@@ -204,3 +204,7 @@ PAGE_SUBTABS = 'entity_tabs'
 PAGE_TOOLBAR = 'toolbar'
 
 QCLOCK_DATA = 'QClock'
+
+class _nav:
+	# Ide navigation helpers
+	QPROJECT = True

@@ -91,36 +91,35 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 		#sync_status = sq.Column(sq.String(128), doc = "ignore, synced, new, updated, error")
 		#sync_date   = sq.Column(sq.DateTime,    doc = "Date of last sync with Tidsbanken")
 
-	if qshot._QPROJECT:
-		# User.positions <> Positon.user
-		positions = relationship(
-				'Position',
-				back_populates = 'user',
-				cascade = 'all, delete-orphan',
-				primaryjoin ='User.id==Position.user_id'
-			)
-		department_assignments = association_proxy(
-				'positions',
-				'department',
-				creator=lambda d: not_implemented(d)
-			)
-		project_assignments = association_proxy(
-				'positions',
-				'project',
-				creator=lambda d: not_implemented(d)
-			)
+	# User.positions <> Positon.user
+	positions = relationship(
+			'Position',
+			back_populates = 'user',
+			cascade = 'all, delete-orphan',
+			primaryjoin ='User.id==Position.user_id'
+		)
+	department_assignments = association_proxy(
+			'positions',
+			'department',
+			creator=lambda d: not_implemented(d)
+		)
+	project_assignments = association_proxy(
+			'positions',
+			'project',
+			creator=lambda d: not_implemented(d)
+		)
 
-		computers = relationship('Computer',
-								back_populates='user',
-								primaryjoin='Computer.user_id==User.id')
+	computers = relationship('Computer',
+							back_populates='user',
+							primaryjoin='Computer.user_id==User.id')
 
-		@property
-		def departments(self):
-			return sorted(set(self.department_assignments), key=lambda x: x.id)
+	@property
+	def departments(self):
+		return sorted(set(self.department_assignments), key=lambda x: x.id)
 
-		@property
-		def users(self):
-			return sorted(set(self.project_assignments), key=lambda x: x.id)
+	@property
+	def users(self):
+		return sorted(set(self.project_assignments), key=lambda x: x.id)
 
 
 	def __repr__(self):

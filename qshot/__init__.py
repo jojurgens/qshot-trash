@@ -99,12 +99,7 @@ _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'
 _CENTER_TABWIDGET = True
-
-
-_QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff in gui
-
 _SHOTS_USE_VERSION_AUDIO = False
-
 _RUNNING_QCLOCK = False
 
 
