@@ -174,7 +174,7 @@ def _retire_children(rec):
 		qshot.RAISE_HELL('Cant retire unknown child type: %s' % children)
 
 
-def retire(entity_type, records, force=False):
+def retire(entity_type, records, force=False, error_callback=None):
 	if not isinstance(records, list):
 		records = [records]
 	records = resolve_entities(entity_type, records)
@@ -200,6 +200,8 @@ def retire(entity_type, records, force=False):
 			retire_version(rec, commit=False)
 		elif entity_type=='TaskWork':
 			retire_taskwork(rec, commit=False)
+		elif entity_type=='TaskGroup':
+			retire_taskgroup(rec, commit=False, error_callback=error_callback)
 		elif entity_type=='ColumnSchema':
 			retire_columnschema(rec, commit=False)
 		elif entity_type in ('Config', 'Computer'):
@@ -651,7 +653,7 @@ def restore_task(record, commit=True):
 def retire_taskwork(rec, commit=True):
 	rec = resolve_entity('TaskWork', rec) # type: m.TaskWork
 
-	retire = Retired(
+	retiree = Retired(
 	    entity_type = rec.__tablename__,
 	    entity_id   = rec.id,
 	    code        = rec.code,
@@ -663,7 +665,7 @@ def retire_taskwork(rec, commit=True):
 	        'taskgroup_id': rec.taskgroup_id,
 	        'environment': qshot.get_environment(minimal=True)
 	    })
-	retire.add_to_session()
+	retiree.add_to_session()
 	TASK = rec.task; TGROUP = rec.taskgroup; TSK_TG = rec.task.taskgroup
 	rec.project = None
 	rec.task = None
@@ -673,7 +675,45 @@ def retire_taskwork(rec, commit=True):
 	rec.code =  rec.code+'(RETIRED)'
 	if commit:
 		rec.commit(catch_errors=False)
-	return retire
+	return retiree
+
+def retire_taskgroup(rec, commit=True, force=False, error_callback=None):
+	rec = resolve_entity('TaskGroup', rec) # type: m.TaskGroup
+
+	has_hours = [tw for tw in rec.taskwork if tw.hours and not tw.retired]
+	if has_hours and not force:
+		if error_callback:
+			error_callback(
+			    u'Activity %s cannot be deleted, as it has hour entries' % rec.label
+			)
+			return
+		else:
+			raise Exception(u'Activity has hours: %s' % has_hours)
+
+	retiree = Retired(
+	    entity_type = rec.__tablename__,
+	    entity_id   = rec.id,
+	    code        = rec.code,
+	    projectname = rec.projectname,
+	    data = {
+	        'project_id':  rec.project_id,
+	        'taskgroupdefault_id': rec.taskgroupdefault_id,
+	        'taskwork_ids': [tw.id for tw in rec.taskwork],
+	        'taskgroupdefault_id': rec.taskgroupdefault_id,
+	        'environment': qshot.get_environment(minimal=True)
+	    }
+	)
+	retiree.add_to_session()
+
+	for tw in rec.taskwork:
+		retire_taskwork(tw, commit=False)
+	rec.project = None
+	rec.taskgroupdefault = None
+	rec.retired = True
+	if commit:
+		rec.commit()
+	return retiree
+
 
 def retire_empty_taskworks():
 	import qshot
@@ -878,12 +918,10 @@ def	retire_columnschema(rec, commit=True):
 		rec.commit()
 
 def retire_message(entity_type, code, operation='delete', wrap_length=79):
+	from qshot.api._base import verbose_name
 	from qshot.lib.helpers import wordwrap
 	if isinstance(code, basestring):
 		code = [code]
-	#s = ['','s'][len(code)>1]
-	#this_these = ['this','these'][len(code)>1]
-	#names = ', '.join(code)
 
 	children = {
 	    'Asset':    'tasks and notes',
@@ -891,11 +929,12 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	    'Shot':     'versions, tasks and notes',
 	    'Take':     'versions',
 	    'Slate':    'takes and shoot versions',
+	    'TaskGroup':  'time logs',
 	    'TaskWork':  ''
 	}
 
 	string_formatting = {
-	    'type':       entity_type.lower(),
+	    'type':       verbose_name(entity_type, len(code)!=1).lower(),
 	    'this_these': ['this', 'these'][len(code)>1],
 	    'it_them':    ['it', 'them'][len(code)>1],
 	    's':          ['', 's'][len(code)>1],
@@ -904,6 +943,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	    'code':       code,
 	    'children': children.get(entity_type,'')
 	}
+
 	if entity_type=='ColumnSchema':
 		return (
 		    'Are you sure you want to delete {this_these} column{s}?'
@@ -916,7 +956,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 		)
 	if operation=='delete':
 		message = (
-			"Are you sure you want to delete the {type}{s} <b>{names}</b>? "
+			"Are you sure you want to delete the {type} <b>{names}</b>? "
 			"<br>This can NOT be undone. "
 			"<br><br>"
 			"Any {children} linked to {this_these} {type} will be deleted as well."
@@ -925,7 +965,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 		)
 	else:
 		message = (
-			"Are you sure you want to move the {type}{s} <b>{names}</b>? "
+			"Are you sure you want to move the {type} <b>{names}</b>? "
 			"<br><br>"
 			"Any {children} linked to {this_these} {type} will be moved as well."
 		)
