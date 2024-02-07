@@ -5,7 +5,7 @@ import warnings
 from qshot import loggers
 import qshot.qt
 from qshot.qt import QtCore, QtGui
-import qshot.qt.widgets.stateful2 as stateful2
+import qshot.qt.widgets.tabwidget
 import qshot.icons2 as qicons
 from qshot.lib.qdebug import typecheck
 import qshot.qt.spyder.icon_manager as ima
@@ -16,7 +16,12 @@ class LazyWidget(QtGui.QWidget):
 	signal_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object) # tabWidget tabName, tabLabel, lazyWidget, tab
 	_log = loggers.getLogger(__name__+'.LazyWidget')
 
-	def __init__(self, parent, build_method, tabName_tabLabel=''):#, widget_class_, **build_arguments):
+	def __init__(
+		    self,
+		    parent, # type: QtGui.QWidget | qshot.gui.pages._stuff.EntityPage_mainWidget
+		    build_method, # type: callable
+		    tabName_tabLabel = ''
+		):
 		super(LazyWidget, self).__init__(parent, objectName=tabName_tabLabel[0])
 		self._log.debug('Init LazyWidget - build_method:%s, name: %s' % (build_method, tabName_tabLabel))
 		self._built = False
@@ -104,17 +109,17 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 
 	def __init__(
 		    self,
-		    parent, # type: QtGui.QWidget | qshot.gui.pages._stuff.EntityPage_mainWidget
-		    APPX, # type: qshot.core.Application
-		    SUBTAB_ARGS, # type: dict
+		    parent,                      # type: QtGui.QWidget | qshot.gui.pages._stuff.EntityPage_mainWidget
+		    APPX,                        # type: qshot.core.Application
+		    SUBTAB_ARGS,                 # type: dict
 		    HACK_SHIT_daddy_Page = None, # type: qshot.gui.pages.entity_page.EntityPage
-		    tabConfig = None, # type: dict | None
+		    tabConfig = None,            # type: dict | None
 		    side = 'bottom',
 		    lazy = False,
-		    parentSplitter = None, # type: qshot.qt.widgets.stateful2.StatefulSplitter | None
+		    parentSplitter = None,       # type: qshot.qt.widgets.stateful2.StatefulSplitter | None
 			enableTearoff = False,
-			tearOffCallback = None, # type: callable | None
-			restoreCallback = None, # type: callable | None
+			tearOffCallback = None,      # type: callable | None
+			restoreCallback = None,      # type: callable | None
 		    **kwargs
 		):
 		self._log.nag('Build EntityTabWidget')
@@ -160,7 +165,6 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 
 		if not lazy:
 			self._doBuild()
-
 		self.currentChanged.connect(self._currentTabChanged)
 
 	@qshot.catch_errors
@@ -179,6 +183,7 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 		self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 	def tabConfig(self, side='bottom'):
+		# type: (str) -> tabconfig.TabConfig
 		if not self._tabConfig:
 			from . import tabconfig # avoid circular import
 			self._tabConfig = tabconfig.TabConfig(self)
@@ -214,7 +219,15 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 			else:
 				function_or_config()
 
-	def addLazyTab(self, class_, tabname, label, icon, trf_pageType='', **kwargs):
+	def addLazyTab(
+		    self,
+		    class_, # type: Class
+		    tabname, # type: str
+		    label, # type: str
+		    icon, # type: str | QtGui.QIcon
+		    trf_pageType='',
+		    **kwargs
+		):
 		if not trf_pageType:
 			return
 		self._log.nag("%s tabname:'%s'" % (class_, tabname))
@@ -227,7 +240,6 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 			from . import tabpanels
 
 			if getattr(class_, '_tabRefactor', False):
-				##qshot.RAISE_HELL('old school tab')
 				tabpanels.GalleryPanel
 				tabpanels.PagePanel.__init__
 				ARGS = {
@@ -284,7 +296,14 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 		self.tabs[tabname] = lazyWidget
 		self.lazyTabs[tabname] = lazyWidget
 
-	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
+	def subTabBuilt2018(
+		    self,
+		    tabLayout, # type: qshot.gui.pages.page_layout._Widget
+		    tabName, # type: str
+		    tabLabel, # type: str
+		    lazyWidget, # type: LazyWidget
+		    tabWidget # type: qshot.gui.pages.tabs.tabpanels.PagePanel
+		):
 		"""
 		**signal_subTabs_lazyWidgetBuilt** is emitted by TabWidget and picked up
 		by ``EntityPage_Gui``, which passes it on to ``Page._onSubTabSelectionChanged()``.
@@ -363,7 +382,13 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 		if self.width() > 100 or self.height() > 100:
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
-	def loadVisibleTabs(self, data=None, tabPanel=None, passPageWholeWay=None, **deprecated_args):
+	def loadVisibleTabs(
+		    self,
+		    data = None, # type: list[dict]
+		    tabPanel = None, # type: qshot.gui.pages.tabs.tabpanels.PagePanel
+		    #passPageWholeWay = None,
+		    **deprecated_args
+		):
 		self._lastLoadArgs = {'data': data}
 		if deprecated_args:
 			qshot.RAISE_HELL('Deprecated args passed to EntityTabWidget.loadVisibleTabs(): %s'
@@ -453,11 +478,11 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 				if hasattr(tab, 'loadForm'):
 					DO_LOAD(tab.loadForm, rows=allData)
 				else:
-					if passPageWholeWay:
-						qshot.RAISE_HELL('passPageWholeWay')
-						DO_LOAD(tab.loadPanel, parentPageData=allData, passPageWholeWay=passPageWholeWay)
-					else:
-						DO_LOAD(tab.loadPanel, parentPageData=allData)
+					#if passPageWholeWay:
+					#	qshot.RAISE_HELL('passPageWholeWay')
+					#	DO_LOAD(tab.loadPanel, parentPageData=allData, passPageWholeWay=passPageWholeWay)
+					#else:
+					DO_LOAD(tab.loadPanel, parentPageData=allData)
 
 	def setDefaultSize(self, width, height):
 		self._log('Set default size: %s/%s' % (width, height))

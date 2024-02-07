@@ -120,7 +120,7 @@ def create_missing_studio_tasks(
 		}
 		try:
 			LOG.info(
-			    "Creating new task: '{code}' for {usernames} on project '{projectname}'"
+			    u"Creating new task: '{code}' for {usernames} on project '{projectname}'"
 			    .format(**args)
 			)
 		except UnicodeDecodeError: # æøå

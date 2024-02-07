@@ -178,8 +178,8 @@ def setup_logging_output(
 		try:
 			f.write(env + '\n\n' + ('-' * 100) + '\n\n')
 		except UnicodeEncodeError:
-			f.write('FUCK PYTHON 2') # The usual problems
-			
+			f.write('FUCK PYTHON 2')
+
 	add_file_handler(
 		logfile = logfile,
 		format_template = log_format_template or LOGFILE_FORMATTING
