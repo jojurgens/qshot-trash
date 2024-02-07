@@ -450,6 +450,11 @@ class PageManager(QtGui.QWidget):
 						qshot.report_exception()
 			return page
 		else:
+##			try:
+##				previous_page.widget.hide()
+##				page.PAGESET_HACK.show()
+##			except:
+##				pass
 			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)
 
 		if clear:

@@ -81,6 +81,7 @@ grid_thumbnailRatio = {
 	'Cut': 1.7777777
 }
 
+subtabs_tearoff = []
 subtabs_explorer = ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 					'Movie', 'Version', 'Slate', 'Assetfile', 'Render',
 					c.PLAYLIST_PAGETYPE, 'Element', c.DEADLINE_PAGETYPE)
@@ -190,6 +191,7 @@ class PageConfig(qshot.sdict):
 		self.subtabs_tasks               = self.subtabs_tasks               # type: bool
 		self.subtabs_versions            = self.subtabs_versions            # type: bool
 		self.subtabs_work                = self.subtabs_work                # type: bool
+		self.subtabs_tearoff             = self.subtabs_tearoff             # type: bool
 		# ..............................................................................
 		if self.page_type=='TaskWorkPivot':
 			self.has_subtabs = not config_page_passed.get('foo-barf-ding-dang-dong')
@@ -311,7 +313,8 @@ class DefaultPageConfig(qshot.sdict):
 			auto_load         = False,
 			rightTabs2023     = None, # type: Optional[ list[tuple[str, dict]] ]
 			mainTabs2023      = None, # type: Optional[ list[dict] ]
-			addDataPanel      = False
+			addDataPanel      = False,
+			subtabs_tearoff   = False
 		):
 		self.has_sidebar       = has_sidebar
 		self.has_right_sidebar = has_right_sidebar
@@ -320,6 +323,7 @@ class DefaultPageConfig(qshot.sdict):
 		self.rightTabs2023     = rightTabs2023 or []
 		self.side_tabs         = side_tabs or []
 		self.mainTabs2023      = mainTabs2023 or []
+		self.subtabs_tearoff   = subtabs_tearoff
 
 		if mainTabs2023:
 			if not isinstance(mainTabs2023, (tuple, list)):

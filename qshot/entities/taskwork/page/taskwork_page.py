@@ -27,6 +27,7 @@ class Page(entity_page.EntityPage):
 				has_sidebar = True,
 				sidebar_width = 300,
 				auto_load = False,
+				subtabs_tearoff = True,
 				rightTabs2023 = [
 					(
 						'Data',

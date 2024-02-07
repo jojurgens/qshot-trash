@@ -83,7 +83,8 @@ class LazyWidget(QtGui.QWidget):
 		return self.child_widget
 
 
-class EntityTabWidget(stateful2.StatefulTabWidget):
+#class EntityTabWidget(tearoff.TearOffableTabWidget):
+class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 	# The TabWidget used to be a SplitTabWidget. It never worked all that great,
 	# and having tearoff tab functionality might be better in any case.
 	# Also, getting save/restore state to work with it is a lot of hassle
@@ -101,12 +102,22 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		EntityPage_Gui._buildSubTabs
 	_log = loggers.getLogger(__name__+'.EntityTabWidget')
 
-	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
-	             tabConfig=None, side='bottom', lazy=False, parentSplitter=None, **kwargs):
+	def __init__(
+		    self,
+		    parent, # type: QtGui.QWidget | qshot.gui.pages._stuff.EntityPage_mainWidget
+		    APPX, # type: qshot.core.Application
+		    SUBTAB_ARGS, # type: dict
+		    HACK_SHIT_daddy_Page = None, # type: qshot.gui.pages.entity_page.EntityPage
+		    tabConfig = None, # type: dict | None
+		    side = 'bottom',
+		    lazy = False,
+		    parentSplitter = None, # type: qshot.qt.widgets.stateful2.StatefulSplitter | None
+			enableTearoff = False,
+			tearOffCallback = None, # type: callable | None
+			restoreCallback = None, # type: callable | None
+		    **kwargs
+		):
 		self._log.nag('Build EntityTabWidget')
-		from .. import entity_page as pg
-		# typecheck(APPX, qshot.core.Application, True) qclock blablabla
-		typecheck(HACK_SHIT_daddy_Page, pg.EntityPage, True)
 		typecheck(tabConfig, dict, False)
 		typecheck(side, str, True)
 		typecheck(tabConfig, dict, False)
@@ -116,10 +127,15 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		self._side = side
 
 		objectName = self.config_page['objectName2018'] + '/SubTabs-%s' % side
-		super(EntityTabWidget, self).__init__(parent, APPX, objectName, parentSplitter)
+		super(EntityTabWidget, self).__init__(
+			parent, APPX, objectName, parentSplitter,
+			enableTearoff = enableTearoff,
+			tearOffCallback = tearOffCallback,
+			restoreCallback = restoreCallback
+		)
 
 		self.tabBar().setObjectName('EntityTabs-tabBar')
-		self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
+		self.setDocumentMode(True)
 
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.SUBTAB_ARGS = SUBTAB_ARGS
