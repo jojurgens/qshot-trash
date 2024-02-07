@@ -789,6 +789,7 @@ class PageLoader(object):
 		self._log.debug('')
 		self.w = window
 		self.pm = window.pageManager
+		self._currentAdminPage = ''
 		isinstance(window, QshotWindow)
 
 		# Ths History functionality is supposed to let us go back and forth
@@ -809,8 +810,9 @@ class PageLoader(object):
 			self._setPage('Overview')
 
 	def _showAdmin(self, onOff):
+		c._nav.QPROJECT # Toggle Admin bar visibility
 		if onOff:
-			self._setPage('Project')
+			self._setPage('Admin')
 		else:
 			self._setPage('Overview')
 
@@ -893,11 +895,15 @@ class PageLoader(object):
 		self._log.debug(
 			'Set page: %s/%s' % (pageType, project['code'] if project else None)
 		)
-		if qshot._QPROJECT:
-			if pageType in ('ProjectsMain', 'Admin'):
+		c._nav.QPROJECT # window._setPage
+		if pageType == 'ProjectsMain':
 				pageType = 'Project'
+		elif pageType=='Admin':
+			pageType = self._currentAdminPage or 'Project'
 			self.w._admin = pageType in qproject.ENTITY_TYPES
 			self.w.gui.projectBar.toggleAdminBar(self.w._admin)
+		if self.w._admin:
+			self._currentAdminPage = pageType
 
 		if pageType == 'PlayItem':
 			pageType = 'Playlist'  # PlayList/PlayItem hack #93810
