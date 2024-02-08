@@ -12,10 +12,20 @@ import qshot.entities.taskwork.page.taskwork_sidebar_boxes as boxes
 import qshot.gui.widgets.statusWidgets as status_widgets
 import qshot.apps.qclock.config as clockconfig
 
+MEGANICE_REFACTOR = False
 
 class SideBar(sidebar.SideBar):
 	page_type = 'TaskWork'
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(TaskWork)')
+
+
+	def __init__(self, *args, **kwargs):
+		super(SideBar, self).__init__(*args, **kwargs)
+		self._boxFilters = {
+			'department': None,
+			'start_date': None,
+			'end_date': None,
+		}
 
 	def _boxConfig2018(self):
 		bx18 = odict()
@@ -93,6 +103,28 @@ class SideBar(sidebar.SideBar):
 
 	def _afterSideBarBuild(self):
 		# Projex boxes will be populated lazily, but not ready for that yet
+
+		from qshot.config.projects import project_departments
+		departments = project_departments()
+
+		lay = QtGui.QHBoxLayout()
+		lay.setContentsMargins(15, 10, 25, 10)
+		self.mainLayout.insertLayout(0, lay)
+
+		label = QtGui.QLabel('Department')
+		label.setMaximumWidth(80)
+		lay.addWidget(label)
+
+		if MEGANICE_REFACTOR:
+			self.departmentCombo = QtGui.QComboBox()
+			lay.addWidget(self.departmentCombo)
+			self.departmentCombo.addItem('')
+			for dept in departments:
+				self.departmentCombo.addItem(dept['label'], dept['value'])
+			self.departmentCombo.currentIndexChanged.connect(
+				lambda *x: self._emit_filters_changed()
+			)
+
 		self.hideZero = QtGui.QCheckBox('Hide empty entries')
 		self.hideZero.setChecked(True)
 		self.hideZero.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
@@ -117,7 +149,6 @@ class SideBar(sidebar.SideBar):
 			if conf:
 				steps.append(conf)
 		return steps
-
 
 	def _getDebug(self):
 		poofers = api.execute_query(
@@ -144,7 +175,7 @@ class SideBar(sidebar.SideBar):
 				return cond
 		cond = find_operator_level(cond)
 
-		# Seting user restictionbs on thsi query should be done upsdtaurs maybe,
+		# Seting user restictions on this query should be done upstairs maybe,
 		# but this will have to do...
 		if not cond:
 			cond = {'conditions': [], 'operator': 'all'}
@@ -164,6 +195,55 @@ class SideBar(sidebar.SideBar):
 			cond['conditions'].append(
 				['user_id', 'is', qshot.LoggedInUser.id]
 			)
+
+		boxFilters = {
+			'department': None,
+			'start_date': None,
+			'end_date': None,
+		}
+
+		if MEGANICE_REFACTOR:
+			department = self.departmentCombo.itemData(self.departmentCombo.currentIndex())
+			if department:
+				cond['PROJECT_DEPARTMENT'] = department
+			if department != self._boxFilters['department']:
+				boxFilters['department'] = department
+
+			dates = self.boxes['date'].getGuiValues()
+			"""dates example:
+			{'before_after': 'On/After',
+			 'enabled': True,
+			 'end_date': datetime.date(2024, 2, 8),
+			 'end_date_enable': False,
+			 'filter_column': 'Date',
+			 'start_date': datetime.date(2024, 2, 1)
+			}
+			"""
+			if dates['enabled']:
+				if dates['before_after'] == 'On/After':
+					boxFilters['start_date'] = dates['start_date']
+					if dates['end_date_enable']:
+						boxFilters['end_date'] = dates['end_date']
+					else:
+						boxFilters['end_date'] = None
+				elif dates['before_after'] == 'Before':
+					boxFilters['start_date'] = None
+					boxFilters['end_date'] = dates['start_date']
+				elif dates['before_after'] == 'On':
+					boxFilters['start_date'] = dates['start_date']
+					boxFilters['end_date'] = dates['start_date']
+			else:
+				boxFilters['start_date'] = None
+				boxFilters['end_date'] = None
+
+			if boxFilters != self._boxFilters:
+				#print('boxFilters:', boxFilters)
+				self._boxFilters = boxFilters
+
+				#self.boxes['projectname'].loadWithFilters(**boxFilters)
+				#self.boxes['user_id'].loadWithFilters(**boxFilters)
+				#self.boxes['user_id'].loadWithFilters(**boxFilters)
+
 		return cond
 
 	def applySidebarSettings(self, *args, **kwargs):
