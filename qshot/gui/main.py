@@ -13,6 +13,7 @@ from __future__ import print_function
 # extract: qt_init -> spashscreen
 # extract: apir.retire
 # extract: shotfolder menus
+#          step_status_config,
 
 import os, sys, time
 import warnings

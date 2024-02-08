@@ -15,6 +15,7 @@ if os.getenv('USERNAME')=='jo.jurgens':
 	wing()
 	sys.path.pop(0)
 
+# -project sabeltann2 -steps cfxsim slaprender -shots q027.0_s002.0 -loglevel DEBUG
 # -project spermageddon -steps cache_anim -shots q020.0_s001.0 -loglevel DEBUG
 #  -project spermageddon -steps assetsim render comp anim2d crowdsim vfx cache_anim preview -shots q020.0_s001.0 -loglevel DEBUG
 # -project sabeltann2 -steps render -shots q401.0_s001.0 -loglevel DEBUG
@@ -85,17 +86,18 @@ def str_to_list(value):
 ERRORS = []
 
 
-def run(project,  # type: int | str | dict | ProjectEntity | Project
-		shots,  # type: list[int | str | dict | ShotEntity | Shot]
-		steps,  # type: list[str]
-		render_rootdir='',  # type: str
-		render_dirs=None,  # type: list[str]
-		set_version_status='',  # type: list
-		set_task_status='',
-		thumbnails_only=False,
-		manifest='',
-		skip_thumbnails=None,
-		**swallow
+def run(
+	    project,  # type: int | str | dict | ProjectEntity | Project
+	    shots,  # type: list[int | str | dict | ShotEntity | Shot]
+	    steps,  # type: list[str]
+	    render_rootdir = '',  # type: str
+	    render_dirs = None,  # type: list[str]
+	    set_version_status = '',  # type: list
+	    set_task_status = '',
+	    thumbnails_only = False,
+	    manifest = '',
+	    skip_thumbnails = None,
+	    **swallow
 	):
 	"""
 	Run a scanner for the specified project and shots.
