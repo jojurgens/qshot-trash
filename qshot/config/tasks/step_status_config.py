@@ -35,7 +35,7 @@ STEP_STATUS_CONFIG = _(
 		'shoot', 'clean','slap', 'offline', 'color2d', 'anim2d' ,
 		'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',
 		'clothsim', 'fursim', 'hairsim', 'prep', 'prodlight', 'colkey',
-		 'crowdsim', 'animcache', 'slaprender'
+		 'crowdsim', 'animcache', 'slaprender', 'cfxsim'
 	],
 
     playable_steps_2 = _( # @049231
@@ -144,11 +144,12 @@ STEP_STATUS_CONFIG = _(
                             'cache_anim', 'animcache', 'water', 'slaprender',
                             'prep', 'prodlight',
                             #'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
-                            'colkey', 'focus', 'sim', 'assetsim', 'clothsim', 'hairsim', 'crowdsim',
+                            'colkey', 'focus', 'sim', 'assetsim', 'cfxsim', 'clothsim', 'hairsim', 'crowdsim',
                             'vfx', VFX,
 
                             # light/render/comp
-                            'preview', 'light', 'render', CLEAN, 'slap','comp'),
+                            'preview', 'light', 'lightprep', 'render', CLEAN, 'slap','comp'
+							),
 
                 Cut =      ('shoot', 'anim', 'light','render', CLEAN, 'comp'),
                 Take     = ('anim', 'render', CLEAN),
@@ -353,6 +354,7 @@ def get_step_icon(step):
 	    'assfx':      qicons2.tasks.fx_12,
 
 	    'assetsim': qicons2.tasks.fx_12,
+	    'cfxsim': qicons2.tasks.fx_12,
 	    'vfx':    qicons2.tasks.fx_12,
 	    'slap':   qicons2.qshot.slap,
 	    'comp':   qicons2.tasks.comp_12,

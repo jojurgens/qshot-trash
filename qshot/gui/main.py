@@ -14,6 +14,7 @@ from __future__ import print_function
 # extract: apir.retire
 # extract: shotfolder menus
 # extract: stateful2 > tabWidget
+#          step_status_config,
 
 import os, sys, time
 import warnings

@@ -138,8 +138,8 @@ class Page(entity_page.EntityPage):
 			selectionText = '<font color=grey><br>Multiple Selected</font>'
 		else:
 			selectionText = (
-				'<font color=lightgrey>{project[name]}<br>'
-				'{taskgroup[label]} - {user[shortname]}'
+				u'<font color=lightgrey>{project[name]}<br>'
+				u'{taskgroup[label]} - {user[shortname]}'
 				.format(**self.selectedEntities()[0])
 			)
 		self.toolBar.setSummaryLabels(summaryText, selectionText)

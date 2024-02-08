@@ -208,3 +208,4 @@ QCLOCK_DATA = 'QClock'
 class _nav:
 	# Ide navigation helpers
 	QPROJECT = True
+	NOGO = False
