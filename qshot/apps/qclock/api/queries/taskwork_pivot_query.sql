@@ -193,5 +193,5 @@ WHERE
 	TaskWork.retired = FALSE
 	AND TaskWork.date >= '{year}-{month}-01'
 	AND TaskWork.date <= '{year}-{month}-31'
-GROUP BY TaskWork.task_id
+GROUP BY TaskWork.task_id, TaskWork.user_id
 ORDER BY TaskWork.code DESC

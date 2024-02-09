@@ -119,7 +119,7 @@ def fetch_taskworks_pivot(
         clauses_hack = api_querystr.split("WHERE ")[-1].split("ORDER BY")[0]
         querystr = (
             "{querystr} /*api_query*/\nWHERE  {clauses_hack}"
-            " GROUP BY TaskWork.task_id"
+            " GROUP BY TaskWork.task_id, TaskWork.user_id"
             " ORDER BY TaskWork.code DESC".format(**locals())
         )
     else:
