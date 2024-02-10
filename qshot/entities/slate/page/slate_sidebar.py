@@ -5,7 +5,7 @@ from qshot import constants as c
 import qshot.api.requests as requests
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
+import qshot.gui.sidebar.datefilterbox.old_datebox as sidebar_datebox
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar # @import_error_wtf 2019-10-10
 import qshot.config.tasks as config_tasks
 from qshot import loggers

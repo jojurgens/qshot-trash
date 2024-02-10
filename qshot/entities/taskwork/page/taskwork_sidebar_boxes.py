@@ -1,6 +1,6 @@
 import datetime as dt
 import qshot.qt.qtwidgets2 as qtw
-import qshot.gui.sidebar.sidebar_datebox2 as sidebar_datebox2
+import qshot.gui.sidebar.datefilterbox.taskworks_datebox as sidebar_datebox2
 import qshot.gui.sidebar.sidebar_box_projex2 as sidebar_box_projex2
 import qshot.entities.taskwork.page.taskwork_sidebar_queries as queries
 

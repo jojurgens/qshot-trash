@@ -13,7 +13,7 @@ import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
-import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
+import qshot.gui.sidebar.datefilterbox.old_datebox as sidebar_datebox
 import qshot.apps.fmsync.filemaker as fm
 import qshot.entities.skattefunn.page.skattefunn_config as skattefunn_config
 

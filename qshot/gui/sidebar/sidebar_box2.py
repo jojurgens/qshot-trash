@@ -37,7 +37,7 @@ class Box2(q.QFrame):
 		self.widgets = []
 
 		qshot.qt.setStrictObjectName(self, boxObjectName)
-		self._appPrefsPassToBox = appPrefsPassToBox
+		self._appPrefsPassToBox = appPrefsPassToBox or {}
 		self.config_page = config_page
 
 		if height:

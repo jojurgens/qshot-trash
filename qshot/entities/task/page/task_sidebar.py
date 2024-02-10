@@ -20,7 +20,7 @@ accordion.AccordionWidget.NoDragDrop = True
 
 from qshot import odict
 import qshot.gui.sidebar.sidebar as sidebar
-import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
+import qshot.gui.sidebar.datefilterbox.old_datebox as sidebar_datebox
 import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as tsb_load
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug

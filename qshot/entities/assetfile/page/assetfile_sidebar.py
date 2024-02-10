@@ -11,7 +11,7 @@ import qshot.qt.widgets.lineEdit2 as lineEdit
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_filters as sbf
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
+import qshot.gui.sidebar.datefilterbox.old_datebox as sidebar_datebox
 import qshot.entities.assetfile.page.assetfile_folderlist as folderlist
 import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.statusWidgets as status_widgets
