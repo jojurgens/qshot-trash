@@ -13,6 +13,7 @@ import qshot.gui.widgets.statusWidgets as status_widgets
 import qshot.apps.qclock.config as clockconfig
 
 MEGANICE_REFACTOR = False
+DATEBOX_BETA = True
 
 class SideBar(sidebar.SideBar):
 	page_type = 'TaskWork'
@@ -30,13 +31,21 @@ class SideBar(sidebar.SideBar):
 	def _boxConfig2018(self):
 		bx18 = odict()
 
-
-		bx18['date'] = {
-		    'boxClass': boxes.TaskWorkDateBox,
-		    'boxTitle': 'Date',
-		    'what': 'date',
-			'hello': 'ergt32g'
-		}
+		if DATEBOX_BETA:
+			bx18['date'] = {
+				'boxClass': boxes.TaskWorkDateBoxBeta,
+				'boxTitle': 'Date (beta)',
+				'what': 'dateBeta',
+				'boxCollapse': True,
+				'hello': '1322ww3'
+			}
+		else:
+			bx18['date'] = {
+				'boxClass': boxes.TaskWorkDateBox,
+				'boxTitle': 'Date',
+				'what': 'date',
+				'hello': 'ergt32g'
+			}
 
 		bx18[qshot.constants.sbv_status] = {
 			'boxClass': status_widgets.StatusFilterBox,
@@ -111,11 +120,11 @@ class SideBar(sidebar.SideBar):
 		lay.setContentsMargins(15, 10, 25, 10)
 		self.mainLayout.insertLayout(0, lay)
 
-		label = QtGui.QLabel('Department')
-		label.setMaximumWidth(80)
-		lay.addWidget(label)
-
 		if MEGANICE_REFACTOR:
+			label = QtGui.QLabel('Department')
+			label.setMaximumWidth(80)
+			lay.addWidget(label)
+
 			self.departmentCombo = QtGui.QComboBox()
 			lay.addWidget(self.departmentCombo)
 			self.departmentCombo.addItem('')
@@ -125,16 +134,13 @@ class SideBar(sidebar.SideBar):
 				lambda *x: self._emit_filters_changed()
 			)
 
-		self.hideZero = QtGui.QCheckBox('Hide empty entries')
-		self.hideZero.setChecked(True)
-		self.hideZero.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
+		self.hideZero = qtw.CheckBox(
+			self.gui, 'Hide empty entries',
+			checked = True,
+			clicked = lambda *x: self.sidebar_filters_changed.emit(),
+		)
 		self.gui.mainLayout.insertWidget(0, self.hideZero)
-
-		self.noActivity = QtGui.QCheckBox('Missing Activity')
-		self.noActivity.setChecked(False)
-		self.noActivity.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
-		self.gui.mainLayout.insertWidget(1, self.noActivity)
-		self.gui.mainLayout.insertWidget(2, QtGui.QLabel(''))
+		self.gui.mainLayout.insertWidget(3, QtGui.QLabel(''))
 
 		for box in self.gui.boxes.values():
 			if hasattr(box, '_populateXListFilterBox'):
@@ -185,11 +191,6 @@ class SideBar(sidebar.SideBar):
 				['hours', 'larger', 0],
 				['hours', 'is_not', None],
 			])
-
-		if self.noActivity.isChecked():
-			cond['conditions'].append(
-				{'conditions': [['taskgroup_id', 'is', None]], 'operator': 'all'}
-			)
 
 		if self.config_page.get('hoursPage'):
 			cond['conditions'].append(
@@ -257,6 +258,5 @@ class SideBar(sidebar.SideBar):
 
 	def _appPrefs_save(self, *args, **kwargs):
 		return super(SideBar, self)._appPrefs_save(*args, **kwargs)
-
 
 
