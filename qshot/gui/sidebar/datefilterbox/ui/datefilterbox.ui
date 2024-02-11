@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>245</width>
-    <height>452</height>
+    <width>298</width>
+    <height>751</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -860,6 +860,12 @@ Click on the right to show the calendar.</string>
       <enum>Qt::Horizontal</enum>
      </property>
     </widget>
+   </item>
+   <item>
+    <widget class="QCalendarWidget" name="calendarStart"/>
+   </item>
+   <item>
+    <widget class="QCalendarWidget" name="calendarEnd"/>
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_4">

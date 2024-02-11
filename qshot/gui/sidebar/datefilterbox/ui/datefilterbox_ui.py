@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(245, 452)
+		Form.resize(298, 751)
 		Form.setMaximumSize(QtCore.QSize(338, 16777215))
 
 		self.verticalLayout_7 = QtGui.QVBoxLayout(Form)
@@ -320,6 +320,14 @@ class Ui_Form(object):
 		self.line.setFrameShadow(QtGui.QFrame.Sunken)
 		self.line.setObjectName(_fromUtf8("line"))
 		self.verticalLayout_7.addWidget(self.line)
+
+		self.calendarStart = QtGui.QCalendarWidget(Form)
+		self.calendarStart.setObjectName(_fromUtf8("calendarStart"))
+		self.verticalLayout_7.addWidget(self.calendarStart)
+
+		self.calendarEnd = QtGui.QCalendarWidget(Form)
+		self.calendarEnd.setObjectName(_fromUtf8("calendarEnd"))
+		self.verticalLayout_7.addWidget(self.calendarEnd)
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
