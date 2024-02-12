@@ -195,15 +195,6 @@ def get_software_assignments(filters=None):
 	else:
 		data = _sq_exe(SOFTWARE_ASSIGNMENT_QUERY + ' WHERE swa.retired=0')
 
-
 	for x in data:
-		x['entity_type'] = 'ProjectService'
-		#x['project'] = {
-		#	'entity_type': 'Project',
-		#	'name': x['project_name'],
-		#	'code': x['project_code'],
-		#	'id': x['project_id'],
-		#}
-		#if '*' in x['code']:
-		#	x['code'] = ''
+		x['entity_type'] = 'SoftwareAssignment'
 	return data

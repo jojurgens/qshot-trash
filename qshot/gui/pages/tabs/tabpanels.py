@@ -662,20 +662,20 @@ class TaskWorkLinks(PagePanel):
 		filters = []
 		if parentSelection:
 			parentSelection = parentSelection[0]
-	
+
 			if self._trf_pageType=='Shot':
 				if self.trf_parentPageConfig.page_type=='TaskWork':
 					if parentSelection['sequence.id']:
 						filters = [['sequence_id', 'is', parentSelection['sequence.id'] or -1]]
 				else:
 					filters = [['id', 'is', parentSelection['shot_id'] or -1]]
-	
+
 			elif self._trf_pageType=='Asset':
 				id = parentSelection.get(
 					'asset.id', parentSelection.get('asset_id')
 				)
 				filters = [['id', 'is', id or -1]]
-	
+
 			elif self._trf_pageType=='Task':
 				if parentSelection['task.id']:
 					filters.append(['id', 'is', parentSelection['task.id']])
@@ -683,13 +683,13 @@ class TaskWorkLinks(PagePanel):
 					filters.append(['sequence_id', 'is', parentSelection['sequence.id']])
 				if parentSelection['asset.id']:
 					filters.append(['asset_id', 'is', parentSelection['asset.id']])
-	
+
 			elif self._trf_tabConfig.get('foo'):
 				filters.extend([
 					['user_id', 'is', parentSelection['user.id']],
 					['date', 'is', parentSelection['date']],
 				])
-	
+
 			elif self._trf_pageType=='TaskWork':
 				# QuickFix while making linje happy: ONLY show selected month/user
 				import calendar, datetime as dt
@@ -716,7 +716,7 @@ class TaskWorkLinks(PagePanel):
 				elif parentSelection.get('task.id'):
 					filters.append(['task_id', 'is', parentSelection['task.id']])
 				"""
-	
+
 		if filters:
 			self.content.loadManager.gigaLoad({
 				'conditions': {
@@ -725,7 +725,7 @@ class TaskWorkLinks(PagePanel):
 				}
 			})
 		else:
-			self.content.clear()		
+			self.content.clear()
 
 
 class TaskWorkPivotLinks(PagePanel):
@@ -772,3 +772,17 @@ class TaskWorkPivotLinks(PagePanel):
 			self.content.clear()
 
 
+class BasicPanel(PagePanel):
+	#def __init__(self, filterColumn='', *args, **kwargs):
+	#	super(BasicPanel, self).__init__(*args, **kwargs)
+	#	self._filterColumn = filterColumn
+
+	def loadPanel(self, parentPageData):
+		self.content.loadManager.gigaLoad({
+		    'conditions': {
+		        'conditions': [
+		            [self._trf_tabConfig['filterColumn'], 'is', parentPageData[0]['id']]
+		        ],
+		        'hello': 'SoftwareAssignment.loadPanel',
+		        'operator': 'all',
+		    }})

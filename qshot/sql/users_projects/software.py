@@ -66,7 +66,7 @@ class SoftwareAssignment(base.EntityBase,
 	software_id   = Column(Integer, ForeignKey('Software.id'))
 	_softwarename = Column(String(256), default='')
 
-	#status = Column(String(256), default='')
+	status = Column(String(256), default='')
 	active = Column(Boolean, default=True)
 
 	def __repr__(self):
