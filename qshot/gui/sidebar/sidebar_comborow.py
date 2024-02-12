@@ -170,7 +170,7 @@ class ClearableComboWidget(QtGui.QWidget):
 
 
 	def __repr__(self):
-		return '<%s at %s>' % (self.objectName(), hex(id(self)))
+		return "<ClearableComboWidget '%s' at %s>" % (self.objectName(), hex(id(self)))
 
 	def setComboData(self, comboValues):
 		if NEW_COMBO:

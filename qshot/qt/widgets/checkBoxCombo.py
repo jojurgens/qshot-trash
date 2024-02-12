@@ -435,8 +435,7 @@ def makeComboEntries(items, **kwargs):
 		if 'name' in itemData:
 			data['name'] = itemData.pop('name')
 		else:
-			data['name'] = ' '.join([x.capitalize()
-		                          for x in data['code'].split('_')])
+			data['name'] = ' '.join([x for x in data['code'].split('_')])
 		data.update({
 		    'id':        itemData.pop('id', None),
 		    'icon':      itemData.pop('icon', None),
