@@ -221,3 +221,16 @@ if __name__=='__main__':
 	#
 	#import pprint
 	#kuk = request('qclock/save_taskworks', params)
+
+"""
+Jo's corner: Rant City
+Docker fun - this isn't confusing at all:
+
+Pushing qshot/api/master triggers build of qshot:latest
+qshot:latest triggers qdead:latest
+qdead:latest triggers qapi:[development|production|latest]
+Pushing qdead/master triggers build of qdead:latest
+qdead:latest triggers qapi:[development|production|latest]
+Pushing qapi/master triggers build of qapi:production and qapi:latest
+Pushing qapi/dev triggers build of qapi:development
+"""

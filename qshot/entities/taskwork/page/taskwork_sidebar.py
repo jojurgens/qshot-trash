@@ -13,7 +13,7 @@ import qshot.gui.widgets.statusWidgets as status_widgets
 import qshot.apps.qclock.config as clockconfig
 
 MEGANICE_REFACTOR = False
-DATEBOX_BETA = True
+DATEBOX_BETA = False
 
 class SideBar(sidebar.SideBar):
 	page_type = 'TaskWork'
@@ -211,15 +211,6 @@ class SideBar(sidebar.SideBar):
 				boxFilters['department'] = department
 
 			dates = self.boxes['date'].getGuiValues()
-			"""dates example:
-			{'before_after': 'On/After',
-			 'enabled': True,
-			 'end_date': datetime.date(2024, 2, 8),
-			 'end_date_enable': False,
-			 'filter_column': 'Date',
-			 'start_date': datetime.date(2024, 2, 1)
-			}
-			"""
 			if dates['enabled']:
 				if dates['before_after'] == 'On/After':
 					boxFilters['start_date'] = dates['start_date']

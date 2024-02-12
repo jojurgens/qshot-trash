@@ -93,7 +93,7 @@ class CentralTabWidget(StatefulTabWidget):
 		grid._dataSavedSignalFromPageGrid    .connect(lambda *x: self._handleSignal(page, 'grid._dataSavedSignalFromPageGrid',     *x))
 
 	def _handleSignal(self, page, what, *args):
-		print('GOT SIGNAL:', what, page.objectName(), args)
+		#print('GOT SIGNAL:', what, page.objectName(), args)
 		if what=='grid.finishedLoadingAllSignal':
 			if page is self.BALLZ[0] and len(self.BALLZ) > 1:
 				for secondaryPage in self.BALLZ[1:]:

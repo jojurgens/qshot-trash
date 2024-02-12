@@ -754,10 +754,7 @@ class TagFilterBox(ListFilterBox):
 				objectName='noTagsCheckbox',
 				clicked=lambda *x: self.signal_boxChanged_2018.emit()
 			)
-##			self.equalNotEqualButton = qtw.PushButton(
-##				self, 'Include Seleccted', flat=True, height=20,
-##				icon=qicons.view.equal.QIcon
-##			)
+
 			with qtw.HBoxLayout(parentLayout=self.bottomLayout, spacing=0, margin=0):
 				self.equalNotEqualButton = qtw.PushButton(
 					self, 'Show Selected', flat=True,
@@ -779,48 +776,6 @@ class TagFilterBox(ListFilterBox):
 			self.equalNotEqualButton.setIcon(qicons.view.equal_not.QIcon)
 			self.equalNotEqualButton.setText('Hide Selected')
 		self.signal_boxChanged_2018.emit()
-
-
-##				self.notEqualCheckBox = qtw.CheckBox(
-##					self, 'Not equal',
-##					checked=True,
-##					objectName='notEqualCheckBox',
-##					clicked=lambda *x: self.signal_boxChanged_2018.emit()
-##			)
-##			#self.equalRadioButton = qtw.RadioButton(
-##			#	self, 'Include Selected',
-##			#	objectName=self.objectName() + '/equalRadioButton',
-##			#	clicked=lambda *x: self.signal_boxChanged_2018.emit()
-##			#)
-##			#self.notEqualRadioButton = qtw.RadioButton(
-##			#	self, 'Exclude Selected',
-##			#	objectName=self.objectName() + '/notEqualRadioButton',
-##			#	clicked=lambda *x: self.signal_boxChanged_2018.emit()
-##			#)
-		"""
-		with qtw.HBoxLayout(parentLayout=self.mainLayout) as self.bottomLayout2:
-			# Toggle displayStyle buttons. Not implemented
-			from  qshot.qt.qtwidgets import FlatHoverButt2
-			import qshot.icons2 as qicons
-			FlatHoverButt2(
-				self, maximumWidth=16, maximumHeight=16,
-				clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.ListMode),
-				icon=qicons.gui.listWidget_1.QIcon,
-				parentLayout=self.bottomLayout
-			)
-			FlatHoverButt2(
-				self, maximumWidth=16, maximumHeight=16,
-				icon=qicons.gui.listWidget_2.QIcon,
-				clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.IconMode),
-				parentLayout=self.bottomLayout
-			)
-			FlatHoverButt2(
-				self, maximumWidth=16, maximumHeight=16,
-				icon=qicons.gui.listWidget_3.QIcon,
-				clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.IconMode),
-				parentLayout=self.bottomLayout
-			)
-		"""
 
 	def load(self, values):
 		qshot.RAISE_HELL('Well, hello there')

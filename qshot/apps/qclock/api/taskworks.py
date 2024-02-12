@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from qshot.qsix import range2, basestring, long
+
 import logging
 import datetime as dt
 
@@ -11,10 +12,9 @@ from qshot import helpers as h, constants as c
 
 from ..datatypes import QClockRow, DayPlaceHolder
 from .. import config as qclock_config
-from ..config import columnkeys as ck
-from . import queries
+from ..config import columnkeys as _
 from .. import datatypes
-##from . import mega_shitball_query
+from . import queries
 
 LOG = logging.getLogger(__name__)
 
@@ -23,12 +23,12 @@ if qshot.TYPE_CHECKING:
 	from qshot import api
 	from ..datatypes import TaskWorkEntry
 
-def get_taskworks(user, # type: dict | m.User | api.UserEntity
-##				  dates = None, # type: dt.date
-				  week = None, # type: int
-				  year = None, # type: int
-                  hide_empty=False
-                  ):
+def get_taskworks(
+	    user, # type: dict | m.User | api.UserEntity
+	    week = None, # type: int
+	    year = None, # type: int
+	    hide_empty=False
+	):
 	u"""
     The task rows in the main QClock gui
 
@@ -240,7 +240,7 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
-			assert ck.task_linktype # nav helper
+			assert _.task_linktype # nav helper
 			if not data['taskgroup.category']:
 				data['data_type'] = 'ERROR NO CATEGORY 15744'
 			elif (data['taskgroup.category'].lower()

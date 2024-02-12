@@ -6,9 +6,10 @@ __all__ = [
     'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
     'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
     'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type',
-    '_return_entitity']
+    '_return_entitity', 'verbose_name']
 
 import sys
+import re
 import six
 import sqlalchemy
 from sqlalchemy.orm.base import instance_state
@@ -744,7 +745,7 @@ def _return_entitity(entity, return_type='record'):
 	else:
 		raise NotImplemented('return type: %s' % return_type)
 
-def verbose_name(entity_type, plural=False, default='row'):
+def verbose_name(entity_type, plural=False, default='row', spaces=False):
 	from qshot.lib.helpers import str_plural
 	try:
 		table = resolve_table(entity_type)
@@ -759,8 +760,18 @@ def verbose_name(entity_type, plural=False, default='row'):
 				return table.Meta.verbose_name
 
 		if plural:
-			return str_plural(entity_type)
+			text = str_plural(entity_type)
 		else:
-			return entity_type
+			text = entity_type
 	except:
-		return str_plural(default) if plural else default
+		text = str_plural(default) if plural else default
+
+	if spaces:
+		try:
+			def camel_case_split(identifier):
+				matches = re.finditer('.+?(?:(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|$)', identifier)
+				return ' ' .join([m.group(0) for m in matches])
+			text = camel_case_split(text)
+		except:
+			pass
+	return text

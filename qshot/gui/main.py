@@ -105,10 +105,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		self._hotkeyActions = None
 
-		self.config_global = main_config.GuiConfig(self, app=app,
-		                                           clear_settings=False,
-		                                           projectname=projectname,
-		                                           page=page)
+		self.config_global = main_config.GuiConfig(
+			self, app=app,
+			clear_settings=False,
+			projectname=projectname,
+			page=page
+		)
 
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = False
@@ -279,7 +281,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 				thread = MessageBoxThread(self)
 				thread.start()
-
 			else:
 				QtGui.QMessageBox.warning(self, *warnings)
 
@@ -287,31 +288,54 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def setWindowTitle(self, title=''):
+		import re
+		from qshot.api._base import verbose_name
 		if title in (None, '', 'Qshot'):
 			pageType = (
 				self.pageManager.currentPage().page_type
 				if hasattr(self, 'pageManager') else ''
 			)
 			project = self.project['name'] if hasattr(self, 'project') else ''
+			pageTypeText = ''
+			for stupid, nice in [
+				('Assetfile', 'Gallery'),
+				('DeadJob', 'Render Jobs'),
+				('TaskWorkPivot', 'Time Logs'),
+				('TaskGroupDefault', 'Nfi Accounts'),
+				('Taskwork', 'Time Logs'),
+				('Taskgroup', 'Activities'),
+				('Overview', 'Project Overview'),
+				('PlayItem', 'PlayLists'),
+				('Computer', 'Pooters'),
+				('Software', 'Software'),
+				('ColumnSchema', 'Custom Clumns')
+			]:
+				if pageType.lower()==stupid.lower():
+					pageTypeText = nice
+
+			if not pageTypeText:
+				pageTypeText = verbose_name(
+					pageType, plural=True, default=pageType, spaces=True
+				)
 
 			version = qshot.__version__.replace('_', ' ')
 			formatArgs = {
 				'version': version,
-				'pageType': pageType,
+				'pageType': pageTypeText,
 				'project': (' -%s- ' % project) if project else ''
 			}
 			if qshot.config.experimental.MULTI_WINDOW_SUPPORT:
 				if hasattr(self, 'pageManager') and pageType in self.pageManager.pages['standalone_pages']:
-					title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
+					title = u'Qshot {version} - {pageType}'.format(**formatArgs)
 				elif pageType:
-					title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
+					title = u'Qshot {version}{project} {pageType}'.format(**formatArgs)
 				else:
 					title = u'Qshot {version}{project}'.format(**formatArgs)
 			else:
 				if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
-					title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
+					title = u'Qshot {version} - {pageType}'.format(**formatArgs)
 				elif pageType:
-					title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
+					title = u'Qshot {version}{project} {pageType}'.format(**formatArgs)
 				else:
 					title = u'Qshot {version}{project}'.format(**formatArgs)
 
@@ -594,9 +618,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 				    ['link_type', 'is', entity_type],
 				]
 				page.load({
-				        'conditions': {'conditions': conditions, 'operator': 'and'},
-				        'operator': 'and',
-				    })
+					'conditions': {'conditions': conditions, 'operator': 'and'},
+					'operator': 'and',
+				})
 
 		elif what=='page_selected':
 			if self.__dict__.get('BUILDING_WINDOW'):
@@ -636,17 +660,21 @@ class QshotWindow(qtwindow.FunkyWindow):
 			else:
 				warnings.warn('set_dirty not implemented on hidden pages')
 
-		elif what in ('after_take_edited',
-					  'after_shoot_finished',
-					  'after_shoot_approved'):
+		elif what in (
+			'after_take_edited',
+			'after_shoot_finished',
+			'after_shoot_approved'
+			):
 			page = self.pageManager.currentPage()
 			page.reloadGridFromPage(emit_selection_changed=True)
 
-		elif what in ('runAllPageTests',
-		              'runPageTests',
-		              'runClickTest',
-		              'runGalleryTest',
-		              'runEditTest'):
+		elif what in (
+			'runAllPageTests',
+			'runPageTests',
+			'runClickTest',
+			'runGalleryTest',
+			'runEditTest'
+			):
 			self.runTest(what, True)
 
 		elif what=='stopRunningTests':

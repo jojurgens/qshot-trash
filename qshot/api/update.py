@@ -283,6 +283,9 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	elif entity_type=='Taskgroup':
 		# Kill me
 		entity_type = 'TaskGroup'
+	elif entity_type=='Softwareassignment':
+		# What IS this shit?
+		entity_type = 'SoftwareAssignment'
 
 	table = m.TABLES[entity_type]
 

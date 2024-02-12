@@ -2,8 +2,6 @@ import time
 import datetime as dt
 import pprint
 
-
-
 if __name__=='__main__':
 	while 1:
 
@@ -81,13 +79,13 @@ class RequestThread(QThread):
 				operation, params = self._requests[0]
 				if operation in (
 					'trigger-tidsbanken-sync', 'refresh_user_flexi_hours'
-					) and 'localhost' in API_URLS[0]:
+					) and 'localhost' in API_URLS[0]: # type: ignore
 					if self.__class__._showedLOcalHOstWarning < 5:
 						LOG.warn('Tidsbanken stuff disabled while running QApi on localhost')
 					self.__class__._showedLOcalHOstWarning += 1
 					self._requests.pop(0)
 					return
-					
+
 				if operation=='trigger-tidsbanken-sync':
 					response = _api_request('qsync/trigger-tidsbanken-sync')
 					#qshot.report_message('trigger-tidsbanken-sync (thread)', payload_data=params)

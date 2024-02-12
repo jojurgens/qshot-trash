@@ -45,14 +45,15 @@ class GridLoader(object):
 	_loadprog = loggers.getLogger('qshot.gui.LOAD.loadprog')
 	_loadtime = loggers.getLogger('qshot.gui.LOAD.time')
 
-	def __init__(self,
-				 grid,     # type: entity_grid.PageGrid
-				 APPX,     # type: qshot.core.Application | qshot.application.QshotApp
-				 project,  # type: dict
-				 parent,   # type: entity_grid.PageGrid
-				 pageType, # type: str
-				 DADDY     # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
-				 ):
+	def __init__(
+		    self,
+		    grid,     # type: entity_grid.PageGrid
+		    APPX,     # type: qshot.core.Application | qshot.application.QshotApp
+		    project,  # type: dict
+		    parent,   # type: entity_grid.PageGrid
+		    pageType, # type: str
+		    DADDY     # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
+		):
 		self.daddyGrid = grid
 
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'GridLoader', False) # make restartable?
@@ -63,33 +64,39 @@ class GridLoader(object):
 		self._setCurrentFilters(qshot.NULL, caller='GridLoader.__init__')
 		self._logTiming = _LogTiming(self.pageType)
 
-	def load17(self,
-	           filters = None, # type: list | dict | None
-	           clear = False,
-	           force = False,
-	           maintain_selection = True,
-	           clear_subtabs = True,
-	           caller = '',
-	           select_rows = None, # type: list | None
-	           emit_selection_changed = False,
-	           limit = None, # type: int | None
-	           injectRows2018 = False,
-	           injectDataIntoRows = None,
-	           **kwargs):
+	def load17(
+		    self,
+		    filters = None, # type: list | dict | None
+		    clear = False,
+		    force = False,
+		    maintain_selection = True,
+		    clear_subtabs = True,
+		    caller = '',
+		    select_rows = None, # type: list | None
+		    emit_selection_changed = False,
+		    limit = None, # type: int | None
+		    injectRows2018 = False,
+		    injectDataIntoRows = None,
+		    **kwargs
+		):
 
 		for arg in (
 			#'clear',
 			#'force',
 			#'maintain_selection',
 			#'clear_subtabs',
-			#'select_rows',
-			'emit_selection_changed',
+			'select_rows',
+			#'emit_selection_changed',
 			#'limit', # nah
 			'injectRows2018',
 			'injectDataIntoRows',
 			):
 			if locals()[arg]:
 				print('arg IS used: ' + arg)
+		if 'inject' in kwargs:
+			kwargs # still passed to here, but not further
+		if 'gigaLoad' in kwargs:
+			kwargs
 
 		self._loadlog.info("%s.load() - page: %s, caller: %s"
 		                   % (self.__class__.__name__, self.pageType, caller))
@@ -100,13 +107,9 @@ class GridLoader(object):
 		if SPLASHSCREEN.VISIBLE:
 			SPLASHSCREEN._showSplashMessage('Loading data')
 
-		# get filters ----------------------------------------------------------
+		# Check filters ----------------------------------------------------------
 		if filters in (None, qshot._NO_VALUE, qshot.NULL):
 			filters = {}
-			if self.DADDY.isSubTab() and self.DADDY.page_type=='Take':
-				# PageGrid reload BUG: `_currentFilters` may not be set on page if it's a subtab.
-				# It is also set on GridLoader. This caused Take subtab to load ALL takes ever created!
-				raise Exception('Take subtab filter hack - dont load everything ever')
 
 		if filters == self._currentFilters and not force:
 			# If filters haven't changed, normally we don't want to initiate a load.
@@ -114,9 +117,6 @@ class GridLoader(object):
 			#  todo: make sure we're passing `force` when doing reload from gui
 			self._loadlog.debug('filters havent changed- abort load')
 			return
-
-		# Deprecating ugly old stuff -------------------------------------------
-		_stupid_load_debug(kwargs, filters)
 
 		# ======================================================================
 
@@ -166,40 +166,17 @@ class GridLoader(object):
 			if entity_list == 'bloody reader_compat.load_takes hack': # take hack
 				#qshot.RAISE_HELL("bloody reader_compat.load_takes hack 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
-
 			_print_timing_9281(self, entity_list)
 
+			# **************************************************************************
 			# Load results in grid
-			if injectRows2018 and self.daddyGrid.DATA: #entity_list[0]['task']
-				# breakpoint 2018-09-20
-				#self.daddyGrid._updateRowsOnControllerDEPRECATED(entity_list, insertNew=True)
-
-				#def updateRows(self, rowData, insertNew=False,
-				#			   selectNewRows=True, scrollToNewRows=True, refreshModel=True,
-				#			   highlight=False, emitSelectionChanged=None, caller='', ):
+			if injectRows2018 and self.daddyGrid.DATA:
 				self.daddyGrid.updateRows(entity_list, insertNew=True)
 			else:
 				self.fillGrid(entity_list,
 				              caller='PageGrid.load',
 				              injectDataIntoRows = injectDataIntoRows,
 				              emit_selection_changed=emit_selection_changed)
-			# # reloadRefactor - ugly old:
-			"""
-			# Load results in grid
-			from qshot.qgrid.config import CRASHY
-			fuck =  CRASHY.deprecateInjectGrid
-			if injectRows2018:
-				qshot.RAISE_HELL('injectRows2018')
-			#	from qshot.qgrid.config import CRASHY
-			#	if CRASHY.deprecateInjectGrid and 'dev':
-			#
-			#	self.daddyGrid._updateRowsOnControllerDEPRECATED#(entity_list, insertNew=True)
-			#else:
-			self.fillGrid(entity_list,
-						  caller='PageGrid.load',
-						  injectDataIntoRows = injectDataIntoRows,
-						  emit_selection_changed=emit_selection_changed)
-			"""
 
 			_print_timing_3145(self, entity_list)
 
@@ -231,9 +208,14 @@ class GridLoader(object):
 			filters = deepcopy(filters)
 		self._currentFilters = filters
 
-	def _loadProgressively(self, entity_type, filters,
-	                       injectDataIntoRows = None,
-	                       emit_selection_changed=False, caller=''):
+	def _loadProgressively(
+		    self,
+		    entity_type, # type: str
+		    filters, # type: list | dict
+		    injectDataIntoRows = None,
+		    emit_selection_changed=False,
+		    caller=''
+		):
 		self._loadprog.info('_loadProgressively %s (caller: %s)' % (entity_type, caller))
 		TITS = _TIMING() if _TIMING else None
 		tm = time.time()
@@ -401,7 +383,14 @@ class GridLoader(object):
 		raise NotImplementedError('_instantLoadRelations')
 
 
-	def _loadTasks(self, instantLoad, entity_list, entity_type, caller, TITS):
+	def _loadTasks(
+		    self,
+		    instantLoad,  # type: bool
+		    entity_list,  # type: list[dict]
+		    entity_type,  # type: str
+		    caller,       # type: str
+		    TITS          # type: _TIMING
+		):
 		if instantLoad:
 			if _TIMING:
 				TITS.tm = time.time()
@@ -441,6 +430,7 @@ class GridLoader(object):
 		# This needs to be cleaned up bigtime of course, but let's leave it as is
 		# for the time being, since it's super stable.
 		# 2021: This has been fixed in another branch, but not merged to devg/master
+		# 2024: Yeah, I know
 		selected_step_only = self.app18.preferences2018.playPrefs\
 		    .get(c.show_selected_step_only, False)
 		parent = self.daddyGrid
@@ -770,15 +760,18 @@ class GridLoader(object):
 
 
 	"""Dont make new load_id when just reloading""" # ???
-	def reload17(self, caller='',
-	             clear = False,
-	             filters = None,
-	             force_load = None, # decrepating
-	             include_ids = None,
-	             select_rows = None,
-	             busyCursor = True,
-	             emit_selection_changed = False,
-	             limit = CONFIG.TASK_TOTAL):
+	def reload17(
+		    self,
+			caller='',
+		    clear = False,
+		    filters = None,
+		    force_load = None,  # decrepating
+		    include_ids = None, # type: list[int] | None
+		    select_rows = None, # type: list[int] | None
+		    busyCursor = True,
+		    emit_selection_changed = False,
+		    limit = CONFIG.TASK_TOTAL # type: int
+		):
 		"""
 		:param bool clear:         Clear grid before reloading. Default ``False``.
 		:param list filters:       Usually none, then we use ``self._currentFilters``.
@@ -895,17 +888,18 @@ class GridLoader(object):
 			self.DADDY.clearSubtabs()
 
 
-	def fillGrid(self,
-				 entities = None,                # type: list[dict] | entityList.EntityList | list[entitylist_base.Entity]
-				 inject = False,
-				 emit_selection_changed = None,  # type: bool | None
-				 caller = '?',
-				 selectRows = None,              # type: list | None
-				 injectDataIntoRows = None,      # type: dict | None
-				 selectRowsAfterLoad = True,
-				 highlight = 0,
-				 highlightColor = None           # Qtgui.QColor | list(int) | str
-				 ):
+	def fillGrid(
+		    self,
+		    entities = None,                # type: list[dict] | entityList.EntityList | list[entitylist_base.Entity]
+		    inject = False,
+		    emit_selection_changed = None,  # type: bool | None
+		    caller = '?',
+		    selectRows = None,              # type: list | None
+		    injectDataIntoRows = None,      # type: dict | None
+		    selectRowsAfterLoad = True,
+		    highlight = 0,
+		    highlightColor = None           # Qtgui.QColor | list(int) | str
+		):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
 		assert isinstance(inject, bool)
@@ -930,8 +924,7 @@ class GridLoader(object):
 			if not hasattr(self.DADDY, 'page_type'):
 				qshot.RAISE_HELL('filthy monkey bug')
 
-			elif self.DADDY.page_type=='Take'\
-			     and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
+			elif self.DADDY.page_type=='Take' and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
 				# Fix Knut's load Qtake bug - entity_lists not cleared in all places
 				# This must be implemented everywhere, but only Take subtab in 2.2.3
 				#
@@ -999,8 +992,13 @@ class GridLoader(object):
 		if SPLASHSCREEN.VISIBLE:
 			SPLASHSCREEN._showSplashMessage('Loaded data')
 
-	def _selectRowsAfterLoad(self, selectRows=None, emit_selection_changed=None,
-							 highlight=None, highlightColor=None):
+	def _selectRowsAfterLoad(
+		    self,
+		    selectRows=None, # type: list[int]
+		    emit_selection_changed=None, # type: bool | None
+		    highlight=None,
+		    highlightColor=None
+		):
 		grid = self.daddyGrid
 
 		if not selectRows:
@@ -1049,24 +1047,6 @@ class GridLoader(object):
 
 # =============================================================================
 
-def _stupid_load_debug(kwargs, filters):
-	if 'inject' in kwargs:
-		kwargs # still passed to here, but not further
-	if 'gigaLoad' in kwargs:
-		kwargs
-	if 'LOAD_ID' in kwargs:
-		qshot.RAISE_HELL('LOAD_ID')
-
-	if filters in (None, qshot._NO_VALUE, qshot.NULL):
-		raise qshot.exc.FilterError('load: filters=qshot._NO_VALUE')
-
-	if filters and filters == {'custom_search_filter': False,
-	                           'text_search': u''}:
-		raise qshot.exc.FilterError('custom_search_filter, text_search')
-
-	if isinstance(filters, dict) and sorted(filters.keys()) == ['text_search', 'uid'] :
-		raise qshot.exc.FilterError('text_search, uid')
-
 
 
 def _printtime_0292(self, tm):
@@ -1074,8 +1054,6 @@ def _printtime_0292(self, tm):
 		tm, xx, message = \
 		    PRTIME('update entList', self.pageType,
 		           'PageGrid.fillGrid - update entity_list #1', tm)
-		self.TITS.prnt('update entList', self.pageType,
-		               'PageGrid.fillGrid - update entity_list #2', time_load=tm)
 		self._loadlog.debug(message)
 
 def _printtime_2415(self, tm):
