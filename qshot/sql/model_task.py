@@ -270,13 +270,13 @@ class Task(_b.EntityBase, DeclarativeBase,
 	asset_type        = _column('asset_type',        sq.String(32))                 # type: str
 	custom_task       = _column('custom_task',       sq.Boolean)                    # type: bool
 	master_task       = _column('master_task',       sq.Boolean)                    # type: bool
-	comment           = _column('comment',           sq.Unicode(2048))              # type: str
+	comment           = _column('comment',           sq.Text),                      # type: str
 	_note_count       = _column('_note_count',       sq.String(256), no_events=True)# type: str
 	tb                = _column('tb',                sq.Integer, no_events=True)    # type: int
 
 	#if _dbconf.db_name.startswith('qshot5'):
 	#	_metadata   =_column('_metadata', sq.Text, info={'no_events': True})
-	_metadata   = _column('_metadata', sq.VARCHAR(9000), info={'no_events': True})
+	_metadata   = _column('_metadata', sq.Text, info={'no_events': True})
 
 	# Auto completion hacks - these will be set after class has been declared:
 	asset_id = shot_id = sequence_id = slate_id = taskgroup_id = taskwork_id = None # type: int
