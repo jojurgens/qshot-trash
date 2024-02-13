@@ -1,4 +1,13 @@
-from __future__ import print_function, absolute_import
+
+if __name__ == '__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import os, sys, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+
 from qshot.qsix import reload
 
 
@@ -9,7 +18,9 @@ from fnmatch import fnmatch
 import qshot
 from qshot.api import Keywords as kw
 from qshot.qt import QtGui as Qtg, QtWidgets as Qtw, QtCore as Qtc
-import qshot.qt.qthelpers as qth
+from qshot.qt import qthelpers as qth
+from qshot.qt import qtwidgets2 as qtw
+from qshot import icons2 as qicons
 from qshot import loggers
 from qshot.gui.sidebar  import sidebar_box2
 from qshot.gui.sidebar.datefilterbox.ui import datefilterbox_ui as ui
@@ -192,6 +203,7 @@ class DateBox2(sidebar_box2.Box2):
 	def __init__(self, *args, **kwargs):
 		self.guiState = BoxState(**kwargs.get('appPrefsPassToBox', {}))
 		self._previousState = ''
+		self.calendarsDialog = None # type: Qtg.QWidget | None
 		super(DateBox2, self).__init__(*args, **kwargs)
 
 	def buildBox(self):
@@ -263,6 +275,10 @@ class DateBox2(sidebar_box2.Box2):
 
 		# ..............................................................................
 
+		ui.w_num_days.valueChanged.connect(self.setNumDays)
+		ui.showCalendarsButton.clicked.connect(self.toggleCalendarsDialog)
+
+##		ui.showCalendars.clicked.connect(self._resizeHack)
 		# Date widgets that emit specific dates:
 		ui.w_start_date.dateChanged.connect(
 			lambda *x: self.setDateRange(
@@ -273,31 +289,30 @@ class DateBox2(sidebar_box2.Box2):
 				'end_date:%s' % ui.w_end_date.date().toPyDate().strftime('%Y-%m-%d')
 			))
 
+		self._connectCalendarSignals(ui.calendarStart, ui.calendarEnd)
+
+	def _connectCalendarSignals(self, startCal, endCal):
 		# Add signals to QCalendarWidgets
-		ui.calendarStart.clicked.connect(
+		startCal.clicked.connect(
 			lambda *x: self.setDateRange(
-				'start_date:%s' % ui.calendarStart.selectedDate().toPyDate().strftime('%Y-%m-%d')
+				'start_date:%s' % startCal.selectedDate().toPyDate().strftime('%Y-%m-%d')
 			))
-		ui.calendarEnd.clicked.connect(
+		endCal.clicked.connect(
 			lambda *x: self.setDateRange(
-				'end_date:%s' % ui.calendarEnd.selectedDate().toPyDate().strftime('%Y-%m-%d')
+				'end_date:%s' % endCal.selectedDate().toPyDate().strftime('%Y-%m-%d')
 			))
 
-		ui.calendarStart.currentPageChanged.connect(
+		startCal.currentPageChanged.connect(
 			lambda year, month: self.setDateRange(
 				'start_date:%s' % dt.datetime(year, month, 1).strftime('%Y-%m-%d')
 			)
 		)
-		ui.calendarEnd.currentPageChanged.connect(
+		endCal.currentPageChanged.connect(
 			lambda year, month: self.setDateRange(
 				'end_date:%s' % dt.datetime(
 					year, month, calendar.monthrange(year, month)[1]
 				).strftime('%Y-%m-%d')
-			)
-		)
-
-		ui.w_num_days.valueChanged.connect(self.setNumDays)
-##		ui.showCalendars.clicked.connect(self._resizeHack)
+			))
 
 	def _populateDateCombos(self):
 		#self.gui.w_dateRange.clear()
@@ -324,7 +339,6 @@ class DateBox2(sidebar_box2.Box2):
 		if refreshGui:
 			self.appPrefs_boxApplyState(blockSignals=False, prefs=self.guiState)
 			self._enableFiltersClicked(True)
-
 
 	def setDateRange(self, what):
 		self.setNumDays(0, True, False)
@@ -479,22 +493,44 @@ class DateBox2(sidebar_box2.Box2):
 			calendarEnd.setSelectedDate(getQDate(state.daterange.end_date))
 			calendarEnd.blockSignals(False)
 
+		if self.calendarsDialog:
+			calendarStart = self.calendarsDialog.calendarStart # type: QtGui.QCalendarWidget
+			calendarEnd   = self.calendarsDialog.calendarEnd # type: QtGui.QCalendarWidget
+			calendarStart.blockSignals(True)
+			calendarStart.setSelectedDate(getQDate(state.daterange.start_date))
+			calendarStart.blockSignals(False)
+
+			calendarEnd.blockSignals(True)
+			calendarEnd.setSelectedDate(getQDate(state.daterange.end_date))
+			calendarEnd.blockSignals(False)
+
 	def _debugStuff(self, state=None):
 		if hasattr(self.gui, 'debugBoooBoo'):
 			state = self._previousState.replace('\t', '').split('\n')
 			self.gui.debugBoooBoo.setPlainText('\n'.join(state[1:-1]))
 
 	def	toggleDebugWidgets(self, visible):
-		for w in self.ui.__dict__.values():
-			if hasattr(w, 'whatsThis') and w.whatsThis()=='debug':
-				w.setVisible(visible)
-##		if visible:
-##			self.setMaximumHeight(self.height()+150)
-##		else:
-##			self.setMaximumHeight(self.height()+150)
+		if visible:
+			self.ui.debugWidget.show()
+		else:
+			self.ui.debugWidget.hide()
 
-##	def _resizeHack(self):
-##		self.resize(1, 1)
+	def toggleCalendarsDialog(self):
+		if not self.calendarsDialog:
+			self.calendarsDialog = CalendarDialog(self)
+			pos = self.mapToGlobal(self.ui.showCalendarsButton.pos())
+			self.calendarsDialog.move(pos.x()+200, pos.y())
+			self._connectCalendarSignals(
+				self.calendarsDialog.calendarStart,
+				self.calendarsDialog.calendarEnd
+			)
+		if self.calendarsDialog.isVisible():
+			self.calendarsDialog.hide()
+			self.ui.showCalendarsButton.setText('Show Calendars Window')
+		else:
+			self.calendarsDialog.show()
+			self.ui.showCalendarsButton.setText('Hide Calendars Window')
+
 
 
 def getQDate(date):
@@ -518,6 +554,63 @@ def _fixCalendar(widget):
 
 			hh.setMinimumSectionSize(0)
 			#vh.setMinimumSectionSize(0)
+
+class CalendarDialog(Qtg.QDialog):
+	def __init__(self, parent):
+		super(CalendarDialog, self).__init__(parent)
+		self.setWindowTitle('Happy Calendar Box')
+		self.setWindowIcon(qicons.launcher.calendar.QIcon)
+
+		with qtw.VBoxLayout(self) as self.mainLayout:
+			with qtw.VBoxLayout() as self.vbox:
+				qtw.Label(
+					'Start Date', self,
+					styleSheet='font-weight: bold; font-size: 11px'
+				)
+				self.calendarStart = Qtg.QCalendarWidget(self)
+				self.calendarStart.setFirstDayOfWeek(Qtc.Qt.Monday)
+				self.calendarStart.setLocale(_LOCALE)
+				self.calendarStart.setGridVisible(True)
+				self.calendarStart.clicked.connect(lambda *x: self._clicked('start'))
+				self.calendarStart.currentPageChanged.connect(lambda *x: self._currentPageChanged('start'))
+				self.vbox.addWidget(self.calendarStart)
+			with qtw.VBoxLayout() as self.vbox:
+				qtw.Label(
+					'End Date', self,
+					styleSheet='font-weight: bold; font-size: 12px'
+				)
+				self.calendarEnd = Qtg.QCalendarWidget(self)
+				self.calendarEnd.setFirstDayOfWeek(Qtc.Qt.Monday)
+				self.calendarEnd.setLocale(_LOCALE)
+				self.calendarEnd.setGridVisible(True)
+				self.calendarEnd.clicked.connect(lambda *x: self._clicked('start'))
+				self.calendarEnd.currentPageChanged.connect(lambda *x: self._currentPageChanged('start'))
+				self.vbox.addWidget(self.calendarEnd)
+
+		for calendar in (self.calendarStart, self.calendarEnd):
+			calendar.setFirstDayOfWeek(Qtc.Qt.Monday)
+			calendar.setLocale(_LOCALE)
+			calendar.setGridVisible(True)
+
+			calendarView = None
+			for i in calendar.children():
+				if isinstance(i, Qtg.QTableView):
+					calendarView = i
+					hh = calendarView.horizontalHeader()
+					#vh = calendarView.verticalHeader()
+					font = calendarView.font()
+					font.setPointSize(6)
+					calendarView.setFont(font)
+					hh.setMinimumSectionSize(0)
+
+	def closeEvent(self, e):
+		self.hide()
+		e.ignore()
+
+	def _clicked(self, *args):
+		print('clicked')
+	def _currentPageChanged(self, *args):
+		print('currentPageChanged')
 
 
 def date_clause(column, operator, date, end_date=None):

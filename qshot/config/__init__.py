@@ -12,8 +12,12 @@ Can switch user in Qshot gui
 
 SUPERUSERS = SUPDADUPAMEGAUSERS + [
 	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare',
-	'marte.brekken', 'nikoline.bangen', 'ase.royset', 'kenneth.bonde',
-	'hans.kristian.lund', 'agnete.thorsheim', 'erlend.sakshaug',
+	'marte.brekken', 'nikoline.bangen', 'ase.royset', 'erlend.sakshaug',
+	'hans.kristian.lund', 'agnete.thorsheim',
+
+	 # Not really superuser, but already sees everything
+	 # in his Graphana gui anyway:
+	 'karl.erlandsen'
 ]
 """
 Can switch user in QClock.
@@ -22,8 +26,7 @@ Can see TaskWork page, Skattefunn, job applications
 
 QADMIN = SUPERUSERS + [
 	'arnt.scheele', 'henrik.linnes', 'joseph.reyes',
-	'martin.andersson', 'karl.erlandsen', 'stian.tveiten',
-	'cecilie.tidemann'
+	'martin.andersson', 'stian.tveiten', 'cecilie.tidemann'
 ]
 """
 Can see Admin area, but NOT TaskWorks. Can see Activities but not create them

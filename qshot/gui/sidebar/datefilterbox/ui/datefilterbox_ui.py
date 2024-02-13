@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(298, 797)
+		Form.resize(338, 914)
 		Form.setMaximumSize(QtCore.QSize(338, 16777215))
 
 		self.verticalLayout_7 = QtGui.QVBoxLayout(Form)
@@ -38,7 +38,7 @@ class Ui_Form(object):
 		self.horizontalLayout_2.addItem(spacerItem)
 
 		self.l_num_days = QtGui.QLabel(Form)
-		self.l_num_days.setMinimumSize(QtCore.QSize(24, 0))
+		self.l_num_days.setMinimumSize(QtCore.QSize(0, 0))
 		self.l_num_days.setMaximumSize(QtCore.QSize(24, 16777215))
 		self.l_num_days.setObjectName(_fromUtf8("l_num_days"))
 		self.horizontalLayout_2.addWidget(self.l_num_days)
@@ -62,6 +62,10 @@ class Ui_Form(object):
 		self.w_num_days.setProperty("value", 0)
 		self.w_num_days.setObjectName(_fromUtf8("w_num_days"))
 		self.horizontalLayout_2.addWidget(self.w_num_days)
+
+		self.label = QtGui.QLabel(Form)
+		self.label.setObjectName(_fromUtf8("label"))
+		self.horizontalLayout_2.addWidget(self.label)
 		self.verticalLayout_7.addLayout(self.horizontalLayout_2)
 
 		self.w_dateRange = QtGui.QComboBox(Form)
@@ -290,6 +294,14 @@ class Ui_Form(object):
 		self.line.setObjectName(_fromUtf8("line"))
 		self.verticalLayout_7.addWidget(self.line)
 
+		self.showCalendarsButton = QtGui.QPushButton(Form)
+
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../resources/icons/icons/view/calendar.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.showCalendarsButton.setIcon(icon)
+		self.showCalendarsButton.setObjectName(_fromUtf8("showCalendarsButton"))
+		self.verticalLayout_7.addWidget(self.showCalendarsButton)
+
 		self.horizontalLayout_10 = QtGui.QHBoxLayout()
 		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
 
@@ -310,26 +322,15 @@ class Ui_Form(object):
 		self.calendarEnd.setObjectName(_fromUtf8("calendarEnd"))
 		self.verticalLayout_7.addWidget(self.calendarEnd)
 
-		self.horizontalLayout_4 = QtGui.QHBoxLayout()
-		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
+		self.debugWidget = QtGui.QFrame(Form)
+		self.debugWidget.setFrameShape(QtGui.QFrame.StyledPanel)
+		self.debugWidget.setFrameShadow(QtGui.QFrame.Sunken)
+		self.debugWidget.setObjectName(_fromUtf8("debugWidget"))
 
-		self.l_column = QtGui.QLabel(Form)
-		self.l_column.setMaximumSize(QtCore.QSize(70, 16777215))
-		self.l_column.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.l_column.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_column.setObjectName(_fromUtf8("l_column"))
-		self.horizontalLayout_4.addWidget(self.l_column)
+		self.verticalLayout_2 = QtGui.QVBoxLayout(self.debugWidget)
+		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
-		self.w_filter_column = QtGui.QComboBox(Form)
-		self.w_filter_column.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.w_filter_column.setObjectName(_fromUtf8("w_filter_column"))
-		self.w_filter_column.addItem(_fromUtf8(""))
-		self.w_filter_column.addItem(_fromUtf8(""))
-		self.w_filter_column.addItem(_fromUtf8(""))
-		self.horizontalLayout_4.addWidget(self.w_filter_column)
-		self.verticalLayout_7.addLayout(self.horizontalLayout_4)
-
-		self.debugBoooBoo = QtGui.QPlainTextEdit(Form)
+		self.debugBoooBoo = QtGui.QPlainTextEdit(self.debugWidget)
 		self.debugBoooBoo.setMinimumSize(QtCore.QSize(0, 180))
 
 		font = QtGui.QFont()
@@ -338,12 +339,12 @@ class Ui_Form(object):
 		self.debugBoooBoo.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.debugBoooBoo.setLineWrapMode(QtGui.QPlainTextEdit.NoWrap)
 		self.debugBoooBoo.setObjectName(_fromUtf8("debugBoooBoo"))
-		self.verticalLayout_7.addWidget(self.debugBoooBoo)
+		self.verticalLayout_2.addWidget(self.debugBoooBoo)
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout()
 		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
 
-		self.w_end_date_enable = QtGui.QCheckBox(Form)
+		self.w_end_date_enable = QtGui.QCheckBox(self.debugWidget)
 		self.w_end_date_enable.setMaximumSize(QtCore.QSize(54, 16777215))
 		self.w_end_date_enable.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.w_end_date_enable.setObjectName(_fromUtf8("w_end_date_enable"))
@@ -352,27 +353,47 @@ class Ui_Form(object):
 		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_9.addItem(spacerItem1)
 
-		self.debug_applyDefaultStateButton = QtGui.QPushButton(Form)
+		self.debug_applyDefaultStateButton = QtGui.QPushButton(self.debugWidget)
 		self.debug_applyDefaultStateButton.setEnabled(False)
 		self.debug_applyDefaultStateButton.setMaximumSize(QtCore.QSize(20, 20))
 		self.debug_applyDefaultStateButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.debug_applyDefaultStateButton.setObjectName(_fromUtf8("debug_applyDefaultStateButton"))
 		self.horizontalLayout_9.addWidget(self.debug_applyDefaultStateButton)
 
-		self.debug_saveStateButton = QtGui.QPushButton(Form)
+		self.debug_saveStateButton = QtGui.QPushButton(self.debugWidget)
 		self.debug_saveStateButton.setMinimumSize(QtCore.QSize(0, 0))
 		self.debug_saveStateButton.setMaximumSize(QtCore.QSize(166, 20))
 		self.debug_saveStateButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.debug_saveStateButton.setObjectName(_fromUtf8("debug_saveStateButton"))
 		self.horizontalLayout_9.addWidget(self.debug_saveStateButton)
 
-		self.debug_applyStateButton = QtGui.QPushButton(Form)
+		self.debug_applyStateButton = QtGui.QPushButton(self.debugWidget)
 		self.debug_applyStateButton.setMinimumSize(QtCore.QSize(0, 0))
 		self.debug_applyStateButton.setMaximumSize(QtCore.QSize(166, 20))
 		self.debug_applyStateButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.debug_applyStateButton.setObjectName(_fromUtf8("debug_applyStateButton"))
 		self.horizontalLayout_9.addWidget(self.debug_applyStateButton)
-		self.verticalLayout_7.addLayout(self.horizontalLayout_9)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_9)
+
+		self.horizontalLayout_4 = QtGui.QHBoxLayout()
+		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
+
+		self.l_column = QtGui.QLabel(self.debugWidget)
+		self.l_column.setMaximumSize(QtCore.QSize(70, 16777215))
+		self.l_column.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.l_column.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_column.setObjectName(_fromUtf8("l_column"))
+		self.horizontalLayout_4.addWidget(self.l_column)
+
+		self.w_filter_column = QtGui.QComboBox(self.debugWidget)
+		self.w_filter_column.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.w_filter_column.setObjectName(_fromUtf8("w_filter_column"))
+		self.w_filter_column.addItem(_fromUtf8(""))
+		self.w_filter_column.addItem(_fromUtf8(""))
+		self.w_filter_column.addItem(_fromUtf8(""))
+		self.horizontalLayout_4.addWidget(self.w_filter_column)
+		self.verticalLayout_2.addLayout(self.horizontalLayout_4)
+		self.verticalLayout_7.addWidget(self.debugWidget)
 
 		self.retranslateUi(Form)
 		self.w_dateRange.setCurrentIndex(0)
@@ -399,17 +420,12 @@ class Ui_Form(object):
 		Form.setTabOrder(self.showCalendars, self.showDebugWidgets)
 		Form.setTabOrder(self.showDebugWidgets, self.calendarStart)
 		Form.setTabOrder(self.calendarStart, self.calendarEnd)
-		Form.setTabOrder(self.calendarEnd, self.debug_applyStateButton)
-		Form.setTabOrder(self.debug_applyStateButton, self.debug_applyDefaultStateButton)
-		Form.setTabOrder(self.debug_applyDefaultStateButton, self.debug_saveStateButton)
-		Form.setTabOrder(self.debug_saveStateButton, self.debugBoooBoo)
-		Form.setTabOrder(self.debugBoooBoo, self.w_end_date_enable)
-		Form.setTabOrder(self.w_end_date_enable, self.w_filter_column)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.enableFilters.setText(_translate("Form", "Search by Date", None))
-		self.l_num_days.setText(_translate("Form", "Days", None))
+		self.l_num_days.setText(_translate("Form", "Last", None))
+		self.label.setText(_translate("Form", "days", None))
 		self.w_dateRange.setItemText(1, _translate("Form", "Today", None))
 		self.w_dateRange.setItemText(2, _translate("Form", "Yesterday", None))
 		self.w_dateRange.setItemText(3, _translate("Form", "Last 2 Days", None))
@@ -489,14 +505,9 @@ class Ui_Form(object):
 "Click on the right to show the calendar.", None))
 		self.w_end_date.setStatusTip(_translate("Form", "Select the text for year, month or day and then\\nuse the scroll wheel to cycle through values.\\nClick on the right to show the calendar.", None))
 		self.w_end_date.setDisplayFormat(_translate("Form", "MMM d, yyyy", None))
-		self.showCalendars.setText(_translate("Form", "Show Calendars", None))
+		self.showCalendarsButton.setText(_translate("Form", "Show Calendar Window", None))
+		self.showCalendars.setText(_translate("Form", "Show Calendars Here", None))
 		self.showDebugWidgets.setText(_translate("Form", "Show Debug Stuff", None))
-		self.l_column.setWhatsThis(_translate("Form", "debug", None))
-		self.l_column.setText(_translate("Form", "Column", None))
-		self.w_filter_column.setWhatsThis(_translate("Form", "debug", None))
-		self.w_filter_column.setItemText(0, _translate("Form", "Date", None))
-		self.w_filter_column.setItemText(1, _translate("Form", "Created At", None))
-		self.w_filter_column.setItemText(2, _translate("Form", "Updated At", None))
 		self.debugBoooBoo.setWhatsThis(_translate("Form", "debug", None))
 		self.debugBoooBoo.setPlainText(_translate("Form", "              what: next_week\n"
 "   date_range_text: \n"
@@ -520,6 +531,12 @@ class Ui_Form(object):
 		self.debug_applyStateButton.setStatusTip(_translate("Form", "Apply state (debug only)", None))
 		self.debug_applyStateButton.setWhatsThis(_translate("Form", "debug", None))
 		self.debug_applyStateButton.setText(_translate("Form", "Apply Prefs", None))
+		self.l_column.setWhatsThis(_translate("Form", "debug", None))
+		self.l_column.setText(_translate("Form", "Column", None))
+		self.w_filter_column.setWhatsThis(_translate("Form", "debug", None))
+		self.w_filter_column.setItemText(0, _translate("Form", "Date", None))
+		self.w_filter_column.setItemText(1, _translate("Form", "Created At", None))
+		self.w_filter_column.setItemText(2, _translate("Form", "Updated At", None))
 
 
 if __name__ == "__main__":
