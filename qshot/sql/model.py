@@ -290,7 +290,7 @@ class Config(_b.EntityBase, DeclarativeBase):
 	category         = sq.Column(sq.String(256),  default='')  #uc
 	key              = sq.Column(sq.String(256),  default='')  #uc
 	code             = sq.Column(sq.String(256),  default='')  #uc
-	value            = sq.Column(sq.Unicode(9999),default=u'') #uc
+	value            = sq.Column(sq.Text) #uc
 	data             = sq.Column(sq.PickleType)
 	datatype         = sq.Column(sq.Unicode(16),  default=u'') #uc
 	qshot            = sq.Column(sq.Boolean,      default=False)
@@ -300,7 +300,7 @@ class Config(_b.EntityBase, DeclarativeBase):
 	retired          = sq.Column(sq.Boolean,      default=False)
 	type             = sq.Column(sq.Unicode(64),  default=u'') #uc
 	username         = sq.Column(sq.Unicode(64),  default=u'') #uc
-	description      = sq.Column(sq.Unicode(9999),default=u'') #uc
+	description      = sq.Column(sq.Text) #uc
 	project_id  = sq.Column(sq.Integer, sq.ForeignKey(cap('Project.id')))
 	project     = sq.orm.relationship(cap('Project'),
 	                                  primaryjoin='Config.project_id==Project.id',
@@ -1883,7 +1883,7 @@ class PublishEvent(_b.EntityBase, DeclarativeBase,
 	if _dbconf.db_name.startswith('qshot5'):
 		message        = sq.Column(sq.Text)
 	else:
-		message        = sq.Column(sq.Unicode(9999), default=u'')
+		message        = sq.Column(sq.Text)
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
 	audit          = sq.Column(sq.String(256),   info={'no_events': True})
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
@@ -1941,7 +1941,7 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 	version         = sq.Column(sq.Integer)
 	step            = sq.Column(sq.String(256))
 	category        = sq.Column(sq.String(64))
-	tagstr          = sq.Column(sq.String(2048))
+	tagstr          = sq.Column(sq.Text)
 	file_name       = sq.Column(sq.Unicode(256))
 	file_created    = sq.Column(sq.DateTime)
 	file_modified   = sq.Column(sq.DateTime)
@@ -2421,10 +2421,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	id               = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	code             = sq.Column(sq.String(256), default='')
 
-	if _dbconf.db_name.startswith('qshot5'):
-		value            = sq.Column(sq.Text)
-	else:
-		value            = sq.Column(sq.Unicode(19999))
+	value            = sq.Column(sq.Text)
 	number_value     = sq.Column(sq.Float)
 	#int_value        = sq.Column(sq.Integer)
 	#float_value      = sq.Column(sq.Float)
