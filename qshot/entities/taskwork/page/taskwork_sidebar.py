@@ -13,7 +13,12 @@ import qshot.gui.widgets.statusWidgets as status_widgets
 import qshot.apps.qclock.config as clockconfig
 
 MEGANICE_REFACTOR = False
-DATEBOX_BETA = False
+DATEBOX_BETA = qshot.USERNAME in [
+	'jo.jurgens', 'raymond.kreppene',
+	'marte.brekken', 'erlend.sakshaug',
+	'martin.andersson', 'karl.erlandsen',
+	'randi.vedeld'
+]
 
 class SideBar(sidebar.SideBar):
 	page_type = 'TaskWork'

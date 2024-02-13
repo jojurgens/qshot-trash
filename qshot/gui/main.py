@@ -308,7 +308,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				('PlayItem', 'PlayLists'),
 				('Computer', 'Pooters'),
 				('Software', 'Software'),
-				('ColumnSchema', 'Custom Clumns')
+				('ColumnSchema', 'Custom Columns')
 			]:
 				if pageType.lower()==stupid.lower():
 					pageTypeText = nice

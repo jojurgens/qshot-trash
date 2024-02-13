@@ -56,10 +56,8 @@ Logging:
                         must be implemented manually in each script that wants
                         to use Coverage.
   -instances INSTANCES  Launch n number of Qshot windows simultaneously
-  -mac                  Pretend that Qshot is running on Mac, even when it's
-                        not
-  -linux                Pretend that Qshot is running on Linux, even when it's
-                        not
+  -mac                  Pretend that Qshot is running on Mac, even when it's not
+  -linux                Pretend that Qshot is running on Linux, even when it's not
 """
 # pyright: reportGeneralTypeIssues=false
 
