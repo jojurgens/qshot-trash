@@ -540,6 +540,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		#	and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
 		SELECTED = option.state & QtGui.QStyle.State_Selected
 
+		if TIMING_COLOR:
+			_tm_backgroundColor = time.time()
 		if SELECTED and self.delegateConfig['highlightSelectedRow']:
 			if index.row() % 2==0:
 				backgroundColor = COLORS['cachedColors_rowSelectedDark']
@@ -571,7 +573,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 					backgroundColor = COLORS['cachedColors_rowLightRefactor']
 					self.__colorWhere = 10
 				if TIMING_COLOR:
-					TIMING_COLOR['default backgroundColor'][1] += time.time()-tm1
+					TIMING_COLOR['default backgroundColor'][1] += time.time()-_tm_backgroundColor
 					TIMING_COLOR['default backgroundColor'][0] += 1
 			else:
 				backgroundColor = COLORS['cachedColors_rowLightRefactor']

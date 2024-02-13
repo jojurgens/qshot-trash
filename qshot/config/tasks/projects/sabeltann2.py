@@ -30,14 +30,13 @@ PIPELINE_STEPS = _(
                           'layout',
                           'block',
                           'anim',
-                          #'anim2d',
-                          'cache_anim',
                           'animcache',
-                          'assetsim',
                           'assembly',
+                          'cfxsim',
                           'crowdsim',
                           'slaprender',
                           'vfx',
+                          'lightprep',
                           'light',
                           'preview',
                           'render',
@@ -92,11 +91,11 @@ for _st in PIPELINE_STEPS.steps.Shot + PIPELINE_STEPS.steps.Sequence:
 
 # Steps that wil have statuses from Deadline
 for _st in ('cache_anim', 'animcache', 'slaprender', 'assetsim', 'vfx', 'render', 'preview', 'comp'):
-    index = _statuses[_st].index('view') # index = position in list to insert
-    _statuses[_st].insert(index, 'pend')
-    #_statuses[_st].insert(index+1, 'started')
-    _statuses[_st].insert(index+2, 'run')
-    _statuses[_st].insert(index+3, 'resubmit')
+    if _st in _statuses:
+        index = _statuses[_st].index('view') # index = position in list to insert
+        _statuses[_st].insert(index, 'pend')
+        _statuses[_st].insert(index+2, 'run')
+        _statuses[_st].insert(index+3, 'resubmit')
 
 if __name__=='__main__':
     print('STATUS_ASSET')

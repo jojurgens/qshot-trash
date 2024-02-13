@@ -663,24 +663,24 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 class TreeModel(_TreeModelCore):
 	def __init__(self,
-		         controller,
+		         controller, # type: qgrid.Controller
 		         data,
-		         columns,
-		         savedSettings = None,
+		         columns, # type: qgrid.ColumnList
+		         savedSettings = None, # qgrid.preferences.GridPreferences
 		         #groupConfig='',
-		         sortConfig='',
+		         sortConfig='', # type: dict
 		         parent=None,
-		         darkScheme = False,
-		         caller = '',
-		         objectName2018 = '',
-		         secret = '',
-		         storeClass = None
+		         #caller = '',
+		         #objectName2018 = '',
+		         #secret = '',
+		         storeClass = None,
+				 **swallow
 		         ):
 		if qsconfig.debug2.PYSIDE_CRASH:
 			_KEEP_ALIVE_HACK.append(self)
+		if swallow:
+			qshot.RAISE_HELL('JULEBRUS PARTY %s' % swallow)
 		self.DICT = self.__dict__
-		if secret!='o2wi020e2i0ei':
-			qshot.RAISE_HELL('JULEBRUS PARTY')
 
 		"""
 		self.DESTROYED/abortWhenModelDestroyed:
@@ -715,7 +715,6 @@ class TreeModel(_TreeModelCore):
 		# just loads nothing then. Refactor next year (2023)
 		self.modelGroupBy2 = None # savedSettings.grouping2018
 		self.modelSortConfig = sortConfig
-		##self.dark = darkScheme
 
 		self.DATA = data
 		self.COLUMNS = columns

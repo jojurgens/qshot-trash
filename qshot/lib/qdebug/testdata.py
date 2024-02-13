@@ -15,8 +15,12 @@ ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 	sheep silver@fox skunk sloth snake springbok squirrel stallion steer
 	tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
 	wolf wolverine wombat woodchuck'''
+
 ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
-ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
+ANIMALS = sorted(
+	[w.strip().replace('@',' ') for w in ANIMALS if w],
+	key=lambda x: str(x).lower()
+)
 
 ##ANIMALS_STR = (
 ##	'aardvark,alligator,anteater,antelope,ape,armadillo,ass,baboon,badger,bat,bear,beaver,bighorn,bison,boar,buffalo,bull,bunny,burro,camel,canary,cat,chameleon,chamois,cheetah,chimpanzee,chinchilla,'

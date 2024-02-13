@@ -53,3 +53,9 @@ class columnkeys:
     is_qshot = 'tgrp_is_qshot'
     project_is_qshot = 'pp_is_qshot'
     task_linktype = 'tw_data_type'
+
+    qr_days = 'qr_days'
+
+    tpiv_dates = 'dates'
+    tpiv_year = 'year'
+    tpiv_month = 'month'

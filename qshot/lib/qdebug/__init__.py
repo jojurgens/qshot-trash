@@ -14,7 +14,10 @@ _USE_QSHOT4 = (
 )
 
 if _IN_QSHOT:
-	from qshot import __version__
+	try:
+		from qshot import __version__
+	except ImportError:
+		__version__ = '123456'
 else:
 	_opd = _os.path.dirname
 	_version = _opd(_opd(__file__)) + '/README.md'

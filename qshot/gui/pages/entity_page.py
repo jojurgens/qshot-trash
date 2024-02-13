@@ -351,6 +351,7 @@ class EntityPage(object):
 		self._internal['built'] = True
 		self.restoreSettings()
 		self._afterBuild()
+		self.widget.signal_pageBuilt.emit(self)
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
@@ -467,24 +468,26 @@ class EntityPage(object):
 
 		if self.pageGrid.sourceData() != self.ENTITY_LIST2:
 			qshot.RAISE_HELL('self.pageGrid.sourceData() != self.ENTITY_LIST2')
+
 		slected = self.pageGrid.selectedData()
 
-		# Load the same content into details panels/forms as in the main tab
-		loadDetailsPanel = None
-		if self.GUI.mainTabs.get('entityForm'):
-			loadDetailsPanel = self.GUI.mainTabs['entityForm']._loadSameAsMainPanel
+		if not qshot._CENTER_TABWIDGET:
+			# Load the same content into details panels/forms as in the main tab
+			loadDetailsPanel = None
+			if self.GUI.mainTabs.get('entityForm'):
+				loadDetailsPanel = self.GUI.mainTabs['entityForm']._loadSameAsMainPanel
 
-		elif (
-		    self.GUI.hasMainTabs()
-		    and hasattr(self.PANELS.detailsTab, '_loadSameAsMainPanel')
-		    ):
-			loadDetailsPanel = self.PANELS.detailsTab._loadSameAsMainPanel
+			elif (
+				self.GUI.hasMainTabs()
+				and hasattr(self.PANELS.detailsTab, '_loadSameAsMainPanel')
+				):
+				loadDetailsPanel = self.PANELS.detailsTab._loadSameAsMainPanel
 
-		if loadDetailsPanel:
-			loadDetailsPanel(parentRows = self.ENTITY_LIST2,
-			                 parentSelection = self.selectedEntities(),
-			                 parentFilters = self.pageGrid.LOADER._currentFilters,
-			                 caller = 'Page.finishedLoadingGrid')
+			if loadDetailsPanel:
+				loadDetailsPanel(parentRows = self.ENTITY_LIST2,
+								 parentSelection = self.selectedEntities(),
+								 parentFilters = self.pageGrid.LOADER._currentFilters,
+								 caller = 'Page.finishedLoadingGrid')
 
 		if self.toolBar:
 			self.toolBar._refreshAfterGridLoaded(self.ENTITY_LIST2, slected)
@@ -493,6 +496,8 @@ class EntityPage(object):
 		# Call App. Qload uses this - not sure if we need it
 		args = locals().copy(); del args['self']
 		self.app18.execute_command('subTabs_lazyWidgetBuilt', args)
+		args['parentPage'] = self
+		self.widget.signal_subTabBuilt.emit(args)
 
 		# Connect the formSaved signal from forms to grid's _onDataChanged(),
 		# so that we can update data in grid when it is canged in form.

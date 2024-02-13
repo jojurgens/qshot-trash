@@ -2,8 +2,11 @@
 # and most likely nobody cares and only want to search for 'newest' in any case.
 # Last seen in 027b349377b9da85ad1bf93b217e24250cf784c8
 
-from __future__ import print_function
-from __future__ import absolute_import
+__all__ = [
+	'DateBox', 'VersionDateBox', 'SlateDateBox',
+	'ShotVersionDateBox',  'GalleryDateBox', 'date_clause'
+]
+
 import time
 import datetime as dt
 import pprint
@@ -15,7 +18,7 @@ from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 from qshot import loggers
-from . import sidebar_box2
+from qshot.gui.sidebar import sidebar_box2
 PRINT_CONDITIONS = False
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 _QSHOT_3 = qshot.__version__.startswith('3')
@@ -223,7 +226,7 @@ class DateBox(sidebar_box2.Box2):
 
 class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
-	import qshot.gui.ui.sidebar_datebox.sidebar_version_date_ui as _ui_file
+	import qshot.gui.sidebar.datefilterbox.ui.sidebar_version_date_ui as _ui_file
 	_filterColumn = 'newest'
 
 	def buildBox(self):
@@ -234,7 +237,7 @@ class VersionDateBox(DateBox):
 
 
 class SlateDateBox(VersionDateBox):
-	import qshot.gui.ui.sidebar_datebox.sidebar_slate_date_ui as _ui_file
+	import qshot.gui.sidebar.datefilterbox.ui.sidebar_slate_date_ui as _ui_file
 	_filterWidgets = [
 		'enableFilters', 'before_after', 'column',
 		'start_date', 'end_date', 'end_date_enable',
@@ -348,7 +351,7 @@ class ShotVersionDateBox(VersionDateBox):
 
 
 class GalleryDateBox(VersionDateBox):
-	import qshot.gui.ui.sidebar_datebox.sidebar_assetfile_date_ui as _ui_file
+	import qshot.gui.sidebar.datefilterbox.ui.sidebar_assetfile_date_ui as _ui_file
 	_filterColumn = {
 		'Date Added': 'created_at',
 		'File Saved': 'file_modified',
@@ -365,7 +368,7 @@ class GalleryDateBox(VersionDateBox):
 
 
 class __TaskDateBox(DateBox): # not in use
-	import qshot.gui.ui.sidebar_datebox.sidebar_task_date_ui as _ui_file
+	import qshot.gui.sidebar.datefilterbox.ui.sidebar_task_date_ui as _ui_file
 	def buildBox(self):
 		super(TaskDateBox, self).buildBox()
 		self.gui.verticalLayout_2.insertWidget(1, Separator(self))
@@ -391,3 +394,22 @@ def date_clause(column, operator, date, end_date=None):
 	else:
 		clauses = [[column, kw.smaller_or_equal, str(date)+' 23:59:59']]
 	return clauses
+
+if __name__=='__main__':
+	from qshot.qt.style import applyStyle
+	qapp = QtGui.QApplication([])
+	applyStyle()
+
+	versionBox = VersionDateBox(None, 'MaBox', {})
+	versionBox.show()
+
+	slateBox = SlateDateBox(None, 'MaBox', {})
+	slateBox.show()
+
+	#shotVersionsBox = ShotVersionDateBox(None, 'MaBox', {})
+	#shotVersionsBox.show()
+
+	galleryBox = GalleryDateBox(None, 'MaBox', {})
+	galleryBox.show()
+
+	qapp.exec_()

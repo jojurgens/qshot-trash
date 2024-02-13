@@ -268,7 +268,6 @@ class TaskProjectColumn(qgrid.columns.Column):
 				 'hello':   'e0ejf0e'}
 		return entry
 
-
 class TaskLinkColumn(entity_columns.EntityTypeColumn):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {

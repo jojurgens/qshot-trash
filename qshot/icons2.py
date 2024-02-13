@@ -18,6 +18,10 @@ class Icon(Path):
 	__cached_pixmaps__ = {}
 	__cached_icons__ = {}
 	__cached_images__ = {}
+	if _qshot._PY3:
+		__resourced = []
+	else:
+		__resourced = {}
 
 	def getQPixmap(self, invert=False):
 		# type: (Union[bool, str]) -> QtGui.QPixmap
@@ -61,7 +65,7 @@ class Icon(Path):
 
 	@property
 	def url(self):
-		return 'file:///'+self.fslash.str
+		return 'file:///' + str(self.fslash) # py2 str!
 
 	@property
 	def QUrl(self):
@@ -75,6 +79,74 @@ class Icon(Path):
 	@property
 	def QPixmap(self):
 		return self.getQPixmap()
+
+	def resource(self, size=None, disabled=False):
+		from _init_qt import QT_VERSION
+		if QT_VERSION=='PyQt4':
+			return self._qt4_resource(size, disabled)
+		else:
+			return self.qt5_resource(size, disabled)
+
+	def qt5_resource(self, size=None, disabled=False):
+		url = self.url
+		key = (url, size, disabled)
+		if key not in self.__resourced:
+			from qshot.qt.QtCore import QUrl, Qt
+			from qshot.qt.QtGui import QTextDocument
+
+			pixmap = self.getQPixmap()
+			if size:
+				pixmap = pixmap.scaled(
+					size, size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation
+				)
+			doc = QTextDocument()
+			doc.addResource
+			doc.addResource(
+				QTextDocument.ImageResource, QUrl(url), pixmap)
+			doc.deleteLater()
+			self.__resourced.append((url, size, disabled))
+		return url
+
+	def _qt4_resource(self, size=None, disabled=False):
+		import base64
+		from tempfile import NamedTemporaryFile
+		from PyQt4.QtCore import Qt
+
+		url = self.url
+		key = (url, size, disabled)
+		if key not in self.__resourced:
+			pixmap = self.getQPixmap()
+
+			if size:
+				pixmap = pixmap.scaled(
+					size, size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation
+				)
+				temp_file = NamedTemporaryFile(delete=False, suffix='.png')
+				pixmap.save(temp_file.name, 'PNG')
+
+				with open(self, 'rb') as f:
+					image_data = f.read()
+				temp_file.close()
+			else:
+				with open(self, 'rb') as f:
+					image_data = f.read()
+
+			encoded_image = base64.b64encode(image_data).decode('utf-8')
+			text = 'data:image/png;base64,%s' % encoded_image
+			self.__resourced[key] = text
+		return self.__resourced[key]
+##			# Convert QImage to byte array in PNG format
+##			byte_array = io.BytesIO()
+##			buffer =  QBuffer(byte_array)
+##			buffer.open(QIODevice.WriteOnly)
+##			image.save(buffer, 'PNG')  # 'PNG' can be replaced with other formats
+##
+##			# Encode byte array to Base64
+##			encoded_image = base64.b64encode(byte_array.getvalue()).decode('utf-8')
+##
+##			return 'data:image/png;base64,%s' % encoded_image
+
+
 
 _MISSING_ICONS = []
 

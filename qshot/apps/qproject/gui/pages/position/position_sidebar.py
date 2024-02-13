@@ -11,9 +11,7 @@ from qshot.api import GigaCache
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.sidebar.sidebar as sidebar
-import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
-import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 
 
 import sqlalchemy as sqa

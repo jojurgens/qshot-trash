@@ -160,8 +160,11 @@ class ActivityApp(app_2022.CoreApp):
 				args[key] = previous
 			else:
 				args[key] = passed
+
 		if clear_tasks:
 			args['tasks'] = []
+			# FUCK ME:
+			args['active_tasks'] = []
 
 		self.context = Context(**args)
 		self.push_context(force_clear_tasks)

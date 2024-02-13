@@ -1781,6 +1781,8 @@ class Path(PathStr):
 
 	def open(self, mode='r'):
 		""" Open this file. Creates the file if it doesnt exist. Returns a file object. """
+		from qshot import RAISE_HELL
+		RAISE_HELL('This is just SO deprecated, you lazy bastard')
 		if self.isdir():
 			raise Exception("'%s' is a directory. Cannot write." % self)
 		if not os.path.exists(self):

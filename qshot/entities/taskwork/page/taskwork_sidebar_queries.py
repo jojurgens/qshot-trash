@@ -1,3 +1,4 @@
+import os
 from qshot import api
 import qshot.icons2 as qicons
 from qshot.sql.helpers import _sq_exe
@@ -48,6 +49,40 @@ def fetch_users(active_only):
 
 
 def fetch_taskgroups(ended=False):
+	if 0:
+		from qshot.sql.model import TaskGroup, TaskGroupDefault, TaskWork
+		ended_condition = TaskGroup.ended == 0 if not ended else None
+
+		query = session.query(
+			TaskGroupDefault.number.label("number"),
+			func.substring_index(TaskGroupDefault.category, ' ', 1).label("category_number"),
+			case(
+				[
+					(func.length(TaskGroup.category) > 0, TaskGroup.category),
+					],
+				else_=TaskGroupDefault.category_label
+				).label("taskgroup_category"),
+			case(
+				[
+					(func.length(TaskGroup.label) > 0, TaskGroup.label),
+					],
+				else_=TaskGroupDefault.label
+				).label("taskgroup_label"),
+			TaskGroup.id.label("id"),
+			TaskGroup.ended.label("ended"),
+		).join(
+			TaskGroup, TaskWork.taskgroup_id == TaskGroup.id
+		).join(
+			TaskGroupDefault, TaskGroup.taskgroupdefault_id == TaskGroupDefault.id
+		).filter(
+			TaskWork.retired == 0,
+			*([ended_condition] if ended_condition is not None else [])
+		).group_by(
+			TaskWork.taskgroup_id
+		).order_by(
+			"taskgroup_category", "taskgroup_label"
+		)
+
 	querystr = """
 SELECT
 	TaskGroupDefault.`number`,
@@ -73,7 +108,25 @@ SELECT
 	ORDER BY taskgroup_category, taskgroup_label
 	""".strip().format(ended=' AND ended=0' if not ended else '')
 
+	if os.getenv('QSHOT_SQLITE'):
+		# FixMe 2024:  TaskGroupDefault.category_number has been set, right?
+		# Need to use Python 3.11 here for IF statement to work
+		querystr = """SELECT
+	       TaskGroupDefault.`number`,
+	       TaskGroupDefault.category_number AS "category_number",
+           TaskGroupDefault.category_label AS "taskgroup_category",
+	       TaskGroupDefault.label AS "taskgroup_label",
+	       TaskGroup.id AS "id", TaskGroup.ended AS "ended"
+	       FROM TaskWork
+	       JOIN TaskGroup         ON Taskwork.taskgroup_id = TaskGroup.id
+	       JOIN TaskGroupDefault  ON TaskGroup.taskgroupdefault_id   = TaskGroupDefault.id
+	       WHERE TaskWork.retired=0 {ended}
+	       GROUP BY Taskwork.taskgroup_id
+	       ORDER BY taskgroup_category, taskgroup_label
+	       """.strip().format(ended=' AND ended=0' if not ended else '')
+
 	all_groups = _sq_exe(querystr)
+
 	groups = {}
 	for gr in all_groups:
 		key = (gr['number'], gr['taskgroup_category'], gr['taskgroup_label'])

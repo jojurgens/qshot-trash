@@ -864,8 +864,8 @@ class HotKeys(object):
 			('Alt+N',          lambda: window.setPage('Note'     , window.project), 'Go to Note page'),
 			('Alt+V',          lambda: window.setPage('Version'  , window.project), 'Go to Version page'),
 			('Alt+K',          lambda: window.setPage('Take'     , window.project), 'Go to Take page'),
-			('Alt+L',          lambda: window.setPage('Slate'    , window.project), 'Go to Slate page'),
 			('Alt+G',          lambda: window.setPage(qshot.constants.GALLERY, window.project), 'Go to Gallery page'),
+			('Alt+H',          lambda: window.setPage('Hours', window.project), 'Go to Hours page'),
 			('-','-','-'),
 			#('F1',             lambda: window.setPage('Help'), 'Show Help'),
 			('Ctrl+F1',        self.showHelp, 'Show Help'),
@@ -904,6 +904,11 @@ class HotKeys(object):
 			('F',  lambda: self.hotkeyPressed('F'), 'Show open folder menu, where applicable'),
 			('U',  lambda: self.hotkeyPressed('U'), 'Open Nuke menu, where applicable'),
 		]
+		if qshot.config.Permissions.show_taskwork_page:
+			c._nav.QPROJECT # adding TaskWork page hotkey
+			self._hotkeyActions.append(
+				('Alt+L', lambda: window.setPage('TaskWork', window.project), 'Go to Time Logs page'),
+			)
 
 		# hotkey actions
 		for hotkey, callback, x in self._hotkeyActions:

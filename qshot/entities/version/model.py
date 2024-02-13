@@ -33,6 +33,12 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	_auto_set_code = False
 	_force_project = False
 
+	"""
+	ALTER TABLE `qshot4`.`version`
+	CHANGE `_thumbnail` `_thumbnail` TEXT CHARSET latin1 COLLATE latin1_swedish_ci NULL,
+	CHANGE `_thumbnail2` `_thumbnail2` TEXT CHARSET latin1 COLLATE latin1_swedish_ci NULL;
+	"""
+
 	name            = sq.Column(sq.VARCHAR(64), **_with_events)            # type: str      | InstrumentedAttribute
 	shotname        = sq.Column(sq.VARCHAR(64), **_no_events)              # type: str      | InstrumentedAttribute
 	seqname         = sq.Column(sq.VARCHAR(64), **_no_events)              # type: str      | InstrumentedAttribute
@@ -75,18 +81,17 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	blast_version   = sq.Column(sq.Integer, **_no_events)                  # type: int      | InstrumentedAttribute
 	movie_outdated  = sq.Column(sq.Boolean, **_no_events)                  # type: bool     | InstrumentedAttribute
 
-	comment         = sq.Column(sq.VARCHAR(2048), **_with_events)          # type: str      | InstrumentedAttribute
+	comment        = sq.Column(sq.Text, **_with_events)
 	tagstr          = sq.Column(sq.Unicode(512),
 	                            default=u'', **_with_events)               # type: str      | InstrumentedAttribute
-	_filetypes      = sq.Column(sq.String(32),
-								info={'join': ',', 'no_events': True})     # type: str      | InstrumentedAttribute
-	_render_passes  = sq.Column(sq.VARCHAR(1000),
-	                            info={'join': ',', 'no_events': True})     # type: str      | InstrumentedAttribute
-	_errors         = sq.Column(sq.VARCHAR(512),
-	                            info={'join': ';;', 'no_events': True})    # type: str      | InstrumentedAttribute
-	_metadata       = sq.Column(sq.VARCHAR(6666), **_no_events)            # type: str      | InstrumentedAttribute
-	missing_frameranges = sq.Column(sq.String(1000), **_no_events)         # type: str      | InstrumentedAttribute
-	blast_version   = sq.Column(sq.Integer, default=0, **_no_events)       # type: int      | InstrumentedAttribute
+	_filetypes     = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
+	_render_passes = sq.Column(sq.Text, info={'join':  ',', 'no_events': True})
+	_errors        = sq.Column(sq.Text, info={'join': ';;', 'no_events': True})
+	_metadata      = sq.Column(sq.Text, **_no_events)
+	#_id_passes    = sq.Column(sq.VARCHAR(1), info={'join':  ',', 'no_events': True})
+
+	missing_frameranges = sq.Column(sq.Text, **_no_events)
+	blast_version   = sq.Column(sq.Integer, default=0, **_no_events)
 	_duplicate = {
 	    'exclude': ['id','created_at','created_by_id','created_by_str',
 	                'updated_at','updated_by_id','updated_by_str',],

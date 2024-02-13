@@ -35,7 +35,7 @@ STEP_STATUS_CONFIG = _(
 		'shoot', 'clean','slap', 'offline', 'color2d', 'anim2d' ,
 		'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',
 		'clothsim', 'fursim', 'hairsim', 'prep', 'prodlight', 'colkey',
-		 'crowdsim', 'animcache', 'slaprender'
+		 'crowdsim', 'animcache', 'slaprender', 'cfxsim'
 	],
 
     playable_steps_2 = _( # @049231
@@ -47,10 +47,11 @@ STEP_STATUS_CONFIG = _(
 	step_gui_names = {
 		# gui display names used in asset/shot/seq columns and task filters box
 		'cache_anim': 'Cache',
-		'animcache': 'Cache',
-		'assembly': 'Assmbl',
-		'crowdsim': 'Crowd',
-		'assetsim': 'AssetSim',
+		'animcache':  'Cache',
+		'assembly':   'Assmbl',
+		'lightprep':  'LPrep',
+		'crowdsim':   'Crowd',
+		'assetsim':   'AssetSim',
 		'slaprender': 'Slap',
 	},
 	shotlist_steps_hidden={
@@ -143,11 +144,12 @@ STEP_STATUS_CONFIG = _(
                             'cache_anim', 'animcache', 'water', 'slaprender',
                             'prep', 'prodlight',
                             #'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
-                            'colkey', 'focus', 'sim', 'assetsim', 'clothsim', 'hairsim', 'crowdsim',
+                            'colkey', 'focus', 'sim', 'assetsim', 'cfxsim', 'clothsim', 'hairsim', 'crowdsim',
                             'vfx', VFX,
 
                             # light/render/comp
-                            'preview', 'light', 'render', CLEAN, 'slap','comp'),
+                            'preview', 'light', 'lightprep', 'render', CLEAN, 'slap','comp'
+							),
 
                 Cut =      ('shoot', 'anim', 'light','render', CLEAN, 'comp'),
                 Take     = ('anim', 'render', CLEAN),
@@ -341,21 +343,26 @@ def get_step_icon(step):
 	    'anim':   qicons2.tasks.anim_12,
 	    'anim2d': qicons2.qshot.design,
 	    'prep':   qicons2.qshot.techCheck,
-	    'light':  qicons2.tasks.light_12,
-	    'prodlight': qicons2.tasks.light_12,
-	    'render': qicons2.tasks.render_12,
-	    'preview':qicons2.tasks.render_12,
-	    'assfx':  qicons2.tasks.fx_12,
+
+	    'lightprep':  qicons2.tasks.light_12,
+	    'light':      qicons2.tasks.light_12,
+	    'prodlight':  qicons2.tasks.light_12,
+
+	    'slaprender': qicons2.tasks.render_12, #qtawesome.icon('ei.asl'), #qicons2.qshot.slap, hmmm...
+	    'render':     qicons2.tasks.render_12,
+	    'preview':    qicons2.tasks.render_12,
+	    'assfx':      qicons2.tasks.fx_12,
+
 	    'assetsim': qicons2.tasks.fx_12,
+	    'cfxsim': qicons2.tasks.fx_12,
 	    'vfx':    qicons2.tasks.fx_12,
 	    'slap':   qicons2.qshot.slap,
-##	    'slaprender':qtawesome.icon('ei.asl'), #qicons2.qshot.slap, hmmm...
 	    'comp':   qicons2.tasks.comp_12,
 	    'cleanup':qicons2.tasks.cleanup_12,
 	    'clean':  qicons2.tasks.cleanup_12,
 	    'water':  qicons2.qshot.water,
 	    'cache_anim': qicons2.filetypes.document_12,
-	    'animcache': qicons2.filetypes.document_12,
+	    'animcache':  qicons2.filetypes.document_12,
 
 	    'cache_previz': qicons2.filetypes.document_12,
 	    'hairsim': qicons2.qshot.fur,

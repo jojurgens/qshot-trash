@@ -3,8 +3,6 @@ from qshot import qgrid
 ##from qshot.sql.model import ProjectService
 
 class ColumnConfig(qgrid.columns.ColumnConfig2):
-	#table = ProjectService
-	#_autoSchema = qshot.constants.QGRID_AUTO_SCHEMA
 
 	_default_columns_settings = {
 		'widths': {
@@ -37,7 +35,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	}
 
 	def __init__(self, project, gridConfig):
-		audit = {'treeGroup': 'Auditing', 'columnGroup': 'Auditing'}
+		audit = {'treeGroup': 'Auditing'}#, 'columnGroup': 'Auditing'}
 		self._columns_config = [
 			# code,                  name                      datatype editable, hidden config
 			('id',                   '',                       'int',      False,  True,  audit),
@@ -49,15 +47,15 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('_username',           '',                        'str',      False,  False, {'treeGroup': 'User'}),
 			('user.shortname',      'user\nshortname',         'str',      False,  True,  {'treeGroup': 'User'}),
 			('user_id',             'User\nID',                'int',      False,  True,  {'treeGroup': 'User'}),
-			('user.fm',             'User\nFM',                'int',      False,  True,  {'treeGroup': 'User'}),
-			('status',               '',                       'str',      False,  False,  {}),
+			('user.tb',             'User\nTB',                'int',      False,  True,  {'treeGroup': 'User'}),
+			('active',              '',                        'bool',     True,   False,  {}),
+			('status',              'Comment',                 'str',      True,   False,  {}),
+			#('User1.active',        'User\nActive',            'bool',     False,  False,  {}),
 
-
-
-		    ('created_by_str',      'Created\nBy',             'str',      False, False, audit),
-		    ('created_at',          'Created\nOn',             'date',     False, False, audit),
-		    ('updated_by_str',      'Updated\nBy',             'str',      False, False, audit),
-		    ('updated_at',          'Updated\nOn',             'date',     False, False, audit),
+		    ('created_by_str',      'Created\nBy',             'str',      False, False, {'treeGroup': 'Auditing'}),
+		    ('created_at',          'Created\nOn',             'date',     False, False, {'treeGroup': 'Auditing'}),
+		    ('updated_by_str',      'Updated\nBy',             'str',      False, False, {'treeGroup': 'Auditing'}),
+			('updated_at',          'Updated\nOn',             'date',     False, True, {'treeGroup': 'Auditing', 'alwaysVisible': True}),
 		]
 		self.args = {
 		    'gridConfig': gridConfig or {},

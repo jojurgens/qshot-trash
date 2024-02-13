@@ -14,6 +14,10 @@ if __name__=='__main__':
 
 
 if __name__=='__main__':
+	with open(__file__.replace('.py', '_url.txt')) as f:
+		url = f.read().strip()
+	sys.argv.extend(['-database', url])
+
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
@@ -54,7 +58,4 @@ def init(database  = _dbconfig.database,
 
 
 if __name__=='__main__':
-	with open(__file__.replace('.py', '_url.txt')) as f:
-		url = f.read().strip()
-	sys.argv.extend(['-database', url])
 	init()

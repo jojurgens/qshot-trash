@@ -656,6 +656,7 @@ class TaskWorkLinks(PagePanel):
 		args['config_page'] = {'project': qshot.config.projects.default_projects['NO_PROJECT']} # fick
 		return args
 
+
 	def loadPanel(self, parentPageData):
 		parentSelection = self.parentSelectedEntities()
 		filters = []
@@ -671,7 +672,7 @@ class TaskWorkLinks(PagePanel):
 
 			elif self._trf_pageType=='Asset':
 				id = parentSelection.get(
-				    'asset.id', parentSelection.get('asset_id')
+					'asset.id', parentSelection.get('asset_id')
 				)
 				filters = [['id', 'is', id or -1]]
 
@@ -685,11 +686,21 @@ class TaskWorkLinks(PagePanel):
 
 			elif self._trf_tabConfig.get('foo'):
 				filters.extend([
-				    ['user_id', 'is', parentSelection['user.id']],
-				    ['date', 'is', parentSelection['date']],
-				    ])
+					['user_id', 'is', parentSelection['user.id']],
+					['date', 'is', parentSelection['date']],
+				])
 
 			elif self._trf_pageType=='TaskWork':
+				# QuickFix while making linje happy: ONLY show selected month/user
+				import calendar, datetime as dt
+				year, month = parentSelection['year'], parentSelection['month']
+				filters = [
+					['task_id', 'is', parentSelection['task']['id']],
+					['user_id', 'is', parentSelection['user']['id']],
+					['date', 'larger_or_equal',  dt.date(year, month, 1)],
+					['date', 'smaller_or_equal', dt.date(year, month, calendar.monthrange(year, month)[1])]
+				]
+				"""
 				if parentSelection['entity_type']=='Task':
 					qshot.RAISE_HELL('too much hassle at the moment')
 					if parentSelection['shot_id']:
@@ -704,15 +715,15 @@ class TaskWorkLinks(PagePanel):
 						filters.append(['task_id', 'is', parentSelection['id']])
 				elif parentSelection.get('task.id'):
 					filters.append(['task_id', 'is', parentSelection['task.id']])
+				"""
 
 		if filters:
 			self.content.loadManager.gigaLoad({
-			    'conditions': {
-			        'conditions': filters,
-			        'operator': 'and'
-			        }
-			    }
-			)
+				'conditions': {
+					'conditions': filters,
+					'operator': 'and'
+				}
+			})
 		else:
 			self.content.clear()
 
@@ -759,3 +770,19 @@ class TaskWorkPivotLinks(PagePanel):
 			)
 		else:
 			self.content.clear()
+
+
+class BasicPanel(PagePanel):
+	#def __init__(self, filterColumn='', *args, **kwargs):
+	#	super(BasicPanel, self).__init__(*args, **kwargs)
+	#	self._filterColumn = filterColumn
+
+	def loadPanel(self, parentPageData):
+		self.content.loadManager.gigaLoad({
+		    'conditions': {
+		        'conditions': [
+		            [self._trf_tabConfig['filterColumn'], 'is', parentPageData[0]['id']]
+		        ],
+		        'hello': 'SoftwareAssignment.loadPanel',
+		        'operator': 'all',
+		    }})

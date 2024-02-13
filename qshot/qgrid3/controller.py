@@ -255,9 +255,10 @@ class Controller(QtCore.QObject):
 	def _initColumns(self, columnConfig):
 		cls = self._classes[c.QGRID_COLUMNLIST]
 		self.__log.debug('%s - Create columns (%s)' % (self._logName, cls))
+
 		self.COLUMNS = cls(
 			columnConfig, None,
-		                   self.savedSettings.get('columnOrder'),
+			self.savedSettings.get('columnOrder'),
 			gridConfig = self.gridConfig
 		) # type: qgrid_columns.ColumnList
 

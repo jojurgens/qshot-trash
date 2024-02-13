@@ -4,7 +4,7 @@ from qshot.qsix import unicode
 from qshot import qgrid
 from qshot.entities.task.page import task_columns
 from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
-from qshot.entities.taskwork.page import taskwork_cell
+from qshot.entities.taskwork.page import activity_column
 import qshot.entities.project.page.project_columns as projcol
 from qshot.qt.color import Color2
 import qshot.gui.columns.status as stepstatus_columns
@@ -87,17 +87,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                     'taskgroup.code2',
                     'task_taskgroup.code2'
 			]),
-
-            ('project.department', 'Project\nDepartment', 'int', False,  {
+            (
+				'project.department', 'Project\nDepartment', 'int', False,  {
 				'hidden': True,
 				'dataSetter': projcol.departmentDataSetter,
-				#'cellContextMenu': departmentMenuFactory,
 				'columnGroup': 'Project',
 				'showMenuOnDoubleClick': True,
-			}),
-
-            ('project.brand',       'Project\nBrand',       'str',      False,  {
-				'columnGroup': 'Project', 'wordwrap': False,  'hidden': True
 			}),
 
             projcol.ProjectTypeColumn(
@@ -111,10 +106,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 
             ('code',  'Activity', 'str', False,  {
 				'wordwrap': True,
-				'listValues': taskwork_cell.getFuckadoodle,
-				'cellContextMenu': taskwork_cell.ActivityMenu,
+				'listValues': activity_column.getFuckadoodle,
+				'cellContextMenu': activity_column.ActivityMenu,
 				'dataSetter': (
-					lambda *x: taskwork_cell.activityCellData(hoursPage=hoursPage, *x)
+					lambda *x: activity_column.activityCellData(hoursPage=hoursPage, *x)
 				),
 				'html': True,
 				'cellContextMenuArgs': {
@@ -122,16 +117,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 					'addNewLabel': 'Add new type...',
 					'values':  []
 			}}),
-            #('code2',               'ShitBoogie',                 'str',      False,  {'hidden': not hoursPage,
-			#																		   'html': True,
-			#																		   'dataSetter': taskwork_cell.shitBoogie,}),
 
             ('entity_name',         'Seq/Asset',            'str',      False,  {'wordwrap': True,
-                                                                                 'dataSetter': taskwork_cell.taskCellData,
+                                                                                 'dataSetter': activity_column.taskCellData,
                                                                                  'html': True
                                                                                  }),
             ('date',                '',                     'date',     False,  {'html': True,
-                                                                                 'dataSetter': taskwork_cell.dateCellData}),
+                                                                                 'dataSetter': activity_column.dateCellData}),
             ('year',                '',                     'int',      False,  {'hidden': True}),
             ('month',               '',                     'int',      False,  {'hidden': True}),
             ('week',                '',                     'int',      False,  {'hidden': hoursPage}),
@@ -141,61 +133,41 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
             task_columns.TaskStepColumn(hidden=hoursPage),
             ('debug',               'Debug',                'str',      True,   {'hidden': True, 'wordwrap': True}),
             #('status',              'Debug Status',         'str',      True,   {'hidden': True, 'wordwrap': True}),
-            ('sync_status',         'Sync\nStatus',         'str',      True,   {'hidden': True}),
-            ('sync_errors',         'Sync\nErrors',         'str',      True,   {'hidden': True}),
+            ('sync_status',         'Sync\nStatus',         'str',      True,   {'hidden': True, 'private': True}),
+            ('sync_errors',         'Sync\nErrors',         'str',      True,   {'hidden': True, 'private': True}),
             ('stupidError',         'Stupid\nErrors',       'str',      False,  {
 				'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('pink')}),
-##
-##
-##
-##
-##
-##
-##
-##
-##
-##
-##			"""
-##			force forget visibility hack boom
-##            ('taskgroup.code2',     'Activity\nCode',       'str',      False,  self._activityGroup(wordwrap=True)),
-##            ('taskgroup.category',  'Activity\nCategory',   'str',      False,  self._activityGroup(wordwrap=True)),
-##            ('taskgroup.label',     'Activity\nLabel',      'str',      False,  self._activityGroup(wordwrap=True)),
-##			"""
-##
-#### * /* */ * * * * * 65sd9v9wv*w*v*w3r/v*2v*/
-##
-##
-##
-##
-##
-##
 
+			#force forget visibility hack boom
+            ##('taskgroup.code2',     'Activity\nCode',       'str',      False,  self._activityGroup(wordwrap=True)),
+            ##('taskgroup.category',  'Activity\nCategory',   'str',      False,  self._activityGroup(wordwrap=True)),
+            ##('taskgroup.label',     'Activity\nLabel',      'str',      False,  self._activityGroup(wordwrap=True)),
 
             ('taskgroup.ended',     'Activity\nEnded',      'bool',     False,   self._activityGroup(hidden=True)),
-##            ('taskgroup.number',    'Activity\nNumber',     'int',      False,  self._activityGroup()),
-##            ('taskgroup.id',        'Activity\nId',         'int',      False,  self._activityGroup()),
+			##('taskgroup.number',    'Activity\nNumber',     'int',      False,  self._activityGroup()),
+			##('taskgroup.id',        'Activity\nId',         'int',      False,  self._activityGroup()),
 
             ('asset.code',          'Asset\nName',          'str',      False,  {'columnGroup': 'Asset', 'hidden': True}),
             ('asset.id',            'Asset\nid',            'int',      False,  {'columnGroup': 'Asset', 'hidden': True}),
             ('asset.type',          'Asset\nType',          'str',      False,  {'columnGroup': 'Asset', 'hidden': hoursPage, 'alwaysVisible': True}),
 
             ('sequence.code',       'Sequence\nName',       'str',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
-            ('sequence.id',         'Sequence\nid',         'int',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
+            ('sequence.id',         'Sequence\nid',         'int',      False,  {'columnGroup': 'Sequence', 'hidden': True, 'private': True}),
             ('sequence.title',      'Sequence\nTitle',      'str',      False,  {'columnGroup': 'Sequence', 'hidden': True, 'wordwrap': True}),
 
-            ('task.code',           'Task\nCode',           'str',      False,  self._taskGroup()),
-            ('task.id',             'Task\nid',             'int',      False,  self._taskGroup(private=True)),
-            ('task.status',         'Task\nStatus',         'str',      False,  self._taskGroup(hidden=False, alwaysVisible=True)),
-            ('task.step',           'Task\nStep',           'str',      False,  self._taskGroup()),
-            ('task.retired',        'Task\nRetired',        'int',      False,  self._taskGroup()),
-            ('task.link_type',      'Task\nLinkType',       'str',      False,  self._taskGroup()),
-            ('task.usernames',      'Task\nUsers',          'str',      False,  self._taskGroup()),
-            ('task.project',        'Task\nProject',        'int',      False,  self._taskGroup()),
-            ('task.project_id',     'Task\nProject Id',     'int',      False,  self._taskGroup(private=True)),
-            ('task_taskgroup.id',        'Task Activity\nId',       'str',  False, self._taskGroup(wordwrap=True, private=True)),
-            ('task_taskgroup.code',      'Task Activity\nCode',     'str',  False, self._taskGroup(wordwrap=True)),
-            ('task.category_number',     'Task Activity\nNumber',   'int',  False, self._taskGroup(private=True)),
-            ('task.taskgroupdefault_id', 'Task Activity\nTgDef id', 'int',  False, self._taskGroup(private=True)),
+            ('task.code',                'Task\nCode',           'str',      False,  self._taskGroup()),
+            ('task.id',                  'Task\nid',             'int',      False,  self._taskGroup(private=True)),
+            ('task.status',              'Task\nStatus',         'str',      False,  self._taskGroup(hidden=False, alwaysVisible=True)),
+            ('task.step',                'Task\nStep',           'str',      False,  self._taskGroup()),
+            ('task.retired',             'Task\nDeleted',        'bool',     False,  self._taskGroup()),
+            ('task.link_type',           'Task\nLinkType',       'str',      False,  self._taskGroup()),
+            ('task.usernames',           'Task\nUsers',          'str',      False,  self._taskGroup()),
+            #('task.project',             'Task\nProject',        'int',      False,  self._taskGroup()),
+            #('task.project_id',          'Task\nProject Id',     'int',      False,  self._taskGroup(private=True)),
+            #('task_taskgroup.id',        'Task Activity\nId',       'str', False, self._taskGroup(wordwrap=True, private=True)),
+            #('task_taskgroup.code',      'Task Activity\nCode',     'str', False, self._taskGroup(wordwrap=True, private=True)),
+            #('task.category_number',     'Task Activity\nNumber',   'int', False, self._taskGroup(private=True, private=True)),
+            #('task.taskgroupdefault_id', 'Task Activity\nTgDef id', 'int', False, self._taskGroup(private=True, private=True))),
 
             ('comment',             '',                           'str',      True,    {'wordwrap': True}),
         ]
@@ -203,30 +175,38 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
             'gridConfig': gridConfig or {},
             'no_grouping': [],
             'defaultColumnWidths': {
-                'code': 150,
-                'comment': 122,
-                'created_by_str': 56,
-                'date': 89,
-                'hours': 57,
-                'name': 184,
-                'task': 120,
-                'project.code': 100,
-                'project.brand': 86,
-                'project.department': 73,
-                'project.name': 126,
-                'project.status': 69,
-                'project.type': 117,
-                'sequence.title': 126,
-                'step': 71,
-                'task.code': 175,
-                'task.usernames': 49,
-                'taskgroup.category': 80,
-                'taskgroup.category_number': 35,
-                'taskgroup.label': 87,
-                'taskgroup_name': 204,
-                'thumbnail': 35,
-                'username': 68
-                },
+				'asset.code': 89,
+				'asset.type': 62,
+				'comment': 346,
+				'created_at': 89,
+				'created_by_str': 48,
+				'date': 89,
+				'hours': 41,
+				'match_nfi_category': 44,
+				'match_number': 61,
+				'match_project_id': 45,
+				'match_taskgroup_code': 262,
+				'match_taskgroup_id': 47,
+				'match_taskgroupdefault_id': 35,
+				'month': 49,
+				'project.department': 52,
+				'project.name': 101,
+				'project.status': 69,
+				'project.type': 117,
+				'sequence.code': 69,
+				'sequence.title': 126,
+				'status': 25,
+				'step': 68,
+				'stupidError': 176,
+				'task.code': 175,
+				'task.link_type': 65,
+				'task.usernames': 63,
+				'thumbnail': 32,
+				'updated_at': 115,
+				'updated_by_str': 63,
+				'username': 71,
+				'week': 40
+			},
             'columns_hide': {},
             'tooltips': {}
         }

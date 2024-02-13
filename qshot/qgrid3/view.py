@@ -1345,28 +1345,23 @@ class TreeView(QtGui.QTreeView):
 				if 'values' not in cellContextMenuArgs:
 					cellContextMenuArgs['values'] = None
 				try:
+					if qshot.TYPE_CHECKING:			
+						# navigation helpers			
+						from qshot.entities.taskwork.page.activity_column import ActivityMenu       # type: ignore
+						from qshot.gui.widgets.value_widgets import SimpleCellValueMenu             # type: ignore
+						from qshot.entities.taskworkpivot.page.activity_column import ActivityMenu  # type: ignore
 					menu = menuClass(
 						parent = self,
 						column = first.kolumnConfig,
 						entities = [x.sourcedata for x in selected],
 						**cellContextMenuArgs
 					)
-					if str(menuClass) not in (
-						"<class 'qshot.entities.taskwork.page.taskwork_cell.ActivityMenu'>",
-						"<class 'qshot.gui.widgets.value_widgets.SimpleCellValueMenu'>",
-						"<class 'qshot.entities.taskworkpivot.page.taskworkpivot_cell.ActivityMenu'>"
-						):
-						qshot.RAISE_HELL('Marvellous!')
 				except TypeError:
 					# stupid debugging:
 					if qshot.TYPE_CHECKING:
 						# navigation helpers
 						from qshot.gui.widgets.value_widgets2 import SimpleCellValueMenu # type: ignore
-					if str(menuClass) not in (
-						"<class 'qshot.gui.widgets.value_widgets2.SimpleCellValueMenu'>",
-						"qshot.gui.widgets.value_widgets.CustomListMenu"
-						):
-						qshot.RAISE_HELL('Splendid!')
+						from qshot.gui.widgets.value_widgets import CustomListMenu # type: ignore
 
 					menu = menuClass(
 						parent = self,

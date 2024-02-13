@@ -13,6 +13,8 @@ from __future__ import print_function
 # extract: qt_init -> spashscreen
 # extract: apir.retire
 # extract: shotfolder menus
+# extract: stateful2 > tabWidget
+#          step_status_config,
 
 # MOVE STUFF:::
 """
@@ -35,19 +37,6 @@ if __name__=='__main__':
 	while not os.path.exists(x + '/_qshot_bootstrap.py'):
 		x = os.path.dirname(x)
 	sys.path.insert(1, x)
-
-# old way of adding to sys.path:
-"""
-if sys.version_info.major==2:
-	import imp
-	imp.load_module('startup', *imp.find_module('startup', [x]))
-	del x, imp
-else:
-	from importlib import util # type: ignore
-	spec = util.spec_from_file_location('startup', os.path.join(x, 'startup.py'))
-	spec.loader.exec_module(util.module_from_spec(spec))
-	del x, util, spec
-"""
 
 import _qshot_bootstrap
 _parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
@@ -124,10 +113,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		self._hotkeyActions = None
 
-		self.config_global = main_config.GuiConfig(self, app=app,
-		                                           clear_settings=False,
-		                                           projectname=projectname,
-		                                           page=page)
+		self.config_global = main_config.GuiConfig(
+			self, app=app,
+			clear_settings=False,
+			projectname=projectname,
+			page=page
+		)
 
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = False
@@ -300,7 +291,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 				thread = MessageBoxThread(self)
 				thread.start()
-
 			else:
 				QtGui.QMessageBox.warning(self, *warnings)
 
@@ -308,31 +298,54 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def setWindowTitle(self, title=''):
+		import re
+		from qshot.api._base import verbose_name
 		if title in (None, '', 'Qshot'):
 			pageType = (
 				self.pageManager.currentPage().page_type
 				if hasattr(self, 'pageManager') else ''
 			)
 			project = self.project['name'] if hasattr(self, 'project') else ''
+			pageTypeText = ''
+			for stupid, nice in [
+				('Assetfile', 'Gallery'),
+				('DeadJob', 'Render Jobs'),
+				('TaskWorkPivot', 'Time Logs'),
+				('TaskGroupDefault', 'Nfi Accounts'),
+				('Taskwork', 'Time Logs'),
+				('Taskgroup', 'Activities'),
+				('Overview', 'Project Overview'),
+				('PlayItem', 'PlayLists'),
+				('Computer', 'Pooters'),
+				('Software', 'Software'),
+				('ColumnSchema', 'Custom Columns')
+			]:
+				if pageType.lower()==stupid.lower():
+					pageTypeText = nice
+
+			if not pageTypeText:
+				pageTypeText = verbose_name(
+					pageType, plural=True, default=pageType, spaces=True
+				)
 
 			version = qshot.__version__.replace('_', ' ')
 			formatArgs = {
 				'version': version,
-				'pageType': pageType,
+				'pageType': pageTypeText,
 				'project': (' -%s- ' % project) if project else ''
 			}
 			if qshot.config.experimental.MULTI_WINDOW_SUPPORT:
 				if hasattr(self, 'pageManager') and pageType in self.pageManager.pages['standalone_pages']:
-					title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
+					title = u'Qshot {version} - {pageType}'.format(**formatArgs)
 				elif pageType:
-					title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
+					title = u'Qshot {version}{project} {pageType}'.format(**formatArgs)
 				else:
 					title = u'Qshot {version}{project}'.format(**formatArgs)
 			else:
 				if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
-					title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
+					title = u'Qshot {version} - {pageType}'.format(**formatArgs)
 				elif pageType:
-					title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
+					title = u'Qshot {version}{project} {pageType}'.format(**formatArgs)
 				else:
 					title = u'Qshot {version}{project}'.format(**formatArgs)
 
@@ -621,9 +634,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 				    ['link_type', 'is', entity_type],
 				]
 				page.load({
-				        'conditions': {'conditions': conditions, 'operator': 'and'},
-				        'operator': 'and',
-				    })
+					'conditions': {'conditions': conditions, 'operator': 'and'},
+					'operator': 'and',
+				})
 
 		elif what=='page_selected':
 			if self.__dict__.get('BUILDING_WINDOW'):
@@ -663,17 +676,21 @@ class QshotWindow(qtwindow.FunkyWindow):
 			else:
 				warnings.warn('set_dirty not implemented on hidden pages')
 
-		elif what in ('after_take_edited',
-					  'after_shoot_finished',
-					  'after_shoot_approved'):
+		elif what in (
+			'after_take_edited',
+			'after_shoot_finished',
+			'after_shoot_approved'
+			):
 			page = self.pageManager.currentPage()
 			page.reloadGridFromPage(emit_selection_changed=True)
 
-		elif what in ('runAllPageTests',
-		              'runPageTests',
-		              'runClickTest',
-		              'runGalleryTest',
-		              'runEditTest'):
+		elif what in (
+			'runAllPageTests',
+			'runPageTests',
+			'runClickTest',
+			'runGalleryTest',
+			'runEditTest'
+			):
 			self.runTest(what, True)
 
 		elif what=='stopRunningTests':
@@ -817,6 +834,7 @@ class PageLoader(object):
 		self._log.debug('')
 		self.w = window
 		self.pm = window.pageManager
+		self._currentAdminPage = ''
 		isinstance(window, QshotWindow)
 
 		# Ths History functionality is supposed to let us go back and forth
@@ -837,8 +855,9 @@ class PageLoader(object):
 			self._setPage('Overview')
 
 	def _showAdmin(self, onOff):
+		c._nav.QPROJECT # Toggle Admin bar visibility
 		if onOff:
-			self._setPage('Project')
+			self._setPage('Admin')
 		else:
 			self._setPage('Overview')
 
@@ -908,24 +927,28 @@ class PageLoader(object):
 				self._log.nag("Set project specific page")
 				self._setPage(currentPage.page_type, project)
 
-
-	def _setPage(self,
-				 pageType, # type: str
-				 project = None, # type: str | int | dict | CahcedProject | projectEntity
-				 setProject = True,
-				 caller = 'PageLoader',
-				 addToHistory = True,
-				 newStyleCustomPage2017 = False,
-				 **kwargs
-				 ):
+	def _setPage(
+		    self,
+		    pageType, # type: str
+		    project = None, # type: str | int | dict | CahcedProject | projectEntity
+		    setProject = True,
+		    caller = 'PageLoader',
+		    addToHistory = True,
+		    newStyleCustomPage2017 = False,
+		    **kwargs
+		):
 		self._log.debug(
 			'Set page: %s/%s' % (pageType, project['code'] if project else None)
 		)
-		if qshot._QPROJECT:
-			if pageType in ('ProjectsMain', 'Admin'):
-				pageType = 'Project'
-			self.w._admin = pageType in qproject.ENTITY_TYPES
-			self.w.gui.projectBar.toggleAdminBar(self.w._admin)
+		c._nav.QPROJECT # window._setPage
+		if pageType == 'ProjectsMain':
+			pageType = 'Project'
+		elif pageType=='Admin':
+			pageType = self._currentAdminPage or 'Project'
+		self.w._admin = pageType in qproject.ENTITY_TYPES
+		self.w.gui.projectBar.toggleAdminBar(self.w._admin)
+		if self.w._admin:
+			self._currentAdminPage = pageType
 
 		if pageType == 'PlayItem':
 			pageType = 'Playlist'  # PlayList/PlayItem hack #93810
@@ -1015,7 +1038,7 @@ class PageLoader(object):
 			except Exception as err:
 				# Something went wrong, so just show the default page This method
 				# cannot be allowed to fail, as the entire gui will fail to load then
-				self._log.exception(err)
+				self._log.exception(repr(err))
 				self._setPage('Help')
 
 				if qshot.DEBUGMODE:
@@ -1172,24 +1195,6 @@ def launch(**kwargs):
 main = launch
 
 if __name__=='__main__':
-	# The gui can be started with sqlite as data source, and optionally with a
-	# default project already created. The Sqlite database will be an in-memory
-	# database unless path to ``sqlite_file`` is given (use . for the Qshot root folder).
-
-	# -sqlite -sqlite_file . -create_demo_project
-	# -sqlite -sqlite_file C:\qvisten_pipeline\QSHOT.db -create_demo_project
-
-	# Override which database to connect to by providing a different MySQL url
-	# -database mysql://qshot_user:password@10.1.0.42:3306/qshot5_dev
-	# -database mysql://root:a@localhost:3306/qshot4 -log_prints -loglevel DEBUG
-
-	# Use the test database (currently qshot4_dev)
-	# -testdb
-
-	# run with logging enabled, broadcast log and show LogWindow
-	# -log_broadcast -loglevel DEBUG -logwindow -print_imports
-
-	# -log_prints -loglevel DEBUG
-
-
+	# Try to use __main__.py in the same folder as this
 	launch()
+

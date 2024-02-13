@@ -8,6 +8,7 @@ from qshot.qsix import range2
 q = QtGui
 
 import qshot
+from qshot import icons2 as qicons
 from qshot import constants as c
 from qshot import loggers
 import qshot.config as CONFIG
@@ -36,7 +37,7 @@ class Box2(q.QFrame):
 		self.widgets = []
 
 		qshot.qt.setStrictObjectName(self, boxObjectName)
-		self._appPrefsPassToBox = appPrefsPassToBox
+		self._appPrefsPassToBox = appPrefsPassToBox or {}
 		self.config_page = config_page
 
 		if height:
@@ -746,28 +747,33 @@ class TagFilterBox(ListFilterBox):
 		self.listWidget.setSpacing(4)
 
 		with qtw.HBoxLayout(parentLayout=self.mainLayout) as self.bottomLayout:
-			self.nadaCheckBox = qtw.CheckBox(self, 'Show stuff without tags',
-											 objectName='noTagsCheckbox',
-											 clicked=lambda *x: self.signal_boxChanged_2018.emit()
-											 )
+			self.nadaCheckBox = qtw.CheckBox(
+				self, 'Show Untagged',
+				objectName='noTagsCheckbox',
+				clicked=lambda *x: self.signal_boxChanged_2018.emit()
+			)
+
+			with qtw.HBoxLayout(parentLayout=self.bottomLayout, spacing=0, margin=0):
+				self.equalNotEqualButton = qtw.PushButton(
+					self, 'Show Selected', flat=True,
+					width=100, height=20,
+					icon=qicons.view.equal.QIcon,
+					clicked=self._toggleOperation
+				)
+				self.equalNotEqualButton._equal = True
 			if self.unknownArgs.get('showNadaBox') is False:
 				self.nadaCheckBox.hide()
 
-			# Toggle displayStyle buttons. Not implemented
-			#from  qshot.qt.qtwidgets import FlatHoverButt2
-			#import qshot.icons as qicons
-			#b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
-			#					clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.ListMode),
-			#					icon=qicons.gui.listWidget_1.QIcon,
-			#					parentLayout=self.bottomLayout)
-			#b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
-			#					icon=qicons.gui.listWidget_2.QIcon,
-			#					clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.IconMode),
-			#					parentLayout=self.bottomLayout)
-			#b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
-			#                    icon=qicons.gui.listWidget_3.QIcon,
-			#                    clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.IconMode),
-			#                    parentLayout=self.bottomLayout)
+	def _toggleOperation(self):
+		state = not self.equalNotEqualButton._equal
+		self.equalNotEqualButton._equal = state
+		if state:
+			self.equalNotEqualButton.setIcon(qicons.view.equal.QIcon)
+			self.equalNotEqualButton.setText('Show Selected')
+		else:
+			self.equalNotEqualButton.setIcon(qicons.view.equal_not.QIcon)
+			self.equalNotEqualButton.setText('Hide Selected')
+		self.signal_boxChanged_2018.emit()
 
 	def load(self, values):
 		qshot.RAISE_HELL('Well, hello there')
@@ -778,11 +784,12 @@ class TagFilterBox(ListFilterBox):
 			super(TagFilterBox, self).load(values)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+		operator = 'is' if  self.equalNotEqualButton._equal else 'is_not'
 		if self.nadaCheckBox.isChecked():
 			return {
 	            'operator': 'all',
 	            '_hello': '3w9u3e8u3e',
-	            'conditions': [self.what, 'is', '']
+	            'conditions': [self.what, operator, '']
 	        }
 		else:
 			tags = [x.text() for x in self.listWidget.selectedItems()]
@@ -790,7 +797,7 @@ class TagFilterBox(ListFilterBox):
 				return {
 					'operator': 'all',
 					'_hello': '302ui202',
-					'conditions': [self.what, 'is', tags]
+					'conditions': [self.what, operator, tags]
 				}
 			return {}
 

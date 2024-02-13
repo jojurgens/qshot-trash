@@ -13,6 +13,7 @@ import qshot
 from qshot import api, Path
 from qshot.qsix import map2
 from qshot import loggers
+from qshot.apps.qclock.config import columnkeys as ck
 from ...api import _sqlite_check
 
 if qshot.TYPE_CHECKING:
@@ -34,8 +35,13 @@ from sqlalchemy.sql import text
 
 
 def fetch_taskworks_pivot(
-    qshot_filters, year=None, month=None, connection=None, engine=None, close=True
-):
+        qshot_filters, # type: dict
+		year=None, # type: int
+		month=None,  # type: int
+		connection=None,  # type: sqlalchemy.engine.base.Connection | None
+	    engine=None, # type: sqlalchemy.engine.Engine | None
+	    close=True
+	):
     """
     Fetches task works pivot data based on the provided filters.
 
@@ -55,8 +61,9 @@ def fetch_taskworks_pivot(
 
     Returns:
             list: List of dicts
-
     """
+    # type: (...) -> list[dict]
+
     # Temp hack for hours page
     if not qshot_filters:
         qshot_filters = {
@@ -114,16 +121,16 @@ def fetch_taskworks_pivot(
         clauses_hack = api_querystr.split("WHERE ")[-1].split("ORDER BY")[0]
         querystr = (
             "{querystr} /*api_query*/\nWHERE  {clauses_hack}"
-            " GROUP BY taskgroup.id, taskwork.user_id"
+            " GROUP BY TaskWork.task_id, TaskWork.user_id"
             " ORDER BY TaskWork.code DESC".format(**locals())
         )
     else:
         querystr = querystr_orig.format(**locals())
 
     # Print the modified query for debugging
-    print1 = "\nAND".join(querystr.split("AND"))
-    print2 = "\nGROUP BY".join(print1.split("GROUP BY"))
-    print(print2)
+    ##print1 = "\nAND".join(querystr.split("AND"))
+    ##print2 = "\nGROUP BY".join(print1.split("GROUP BY"))
+    ##print(print2)
 
     # If no connection is specified, get one from SqlAlchemy
     if connection is None:
@@ -142,13 +149,12 @@ def fetch_taskworks_pivot(
     for row in result:
         # Add extra data required by gui
         row.update({
-                "entity_type": "TaskWorkPivot",
-                "month": month,
-                "year": year,
-                "taskgroup_id": row["id"],
-                "_hello": "we323hd",
-            }
-        )
+            "entity_type": "TaskWorkPivot",
+            ck.tpiv_year: year,
+            ck.tpiv_month: month,
+            #"taskgroup_id": row["id"],
+            "_hello": "we323hd",
+        })
         if row['total'] is None:
             row['total'] = 0
         days = row['total'] / 7.5
@@ -163,11 +169,34 @@ def fetch_taskworks_pivot(
             row['total'] = row['total'].split('.')[0]
         row['total'] += ' h'
 
+        row[ck.tpiv_dates] = {}
         for day in map(str, range(1, 32)):
             if row[day]:
                 row[day] = round(float(row[day]), 2)
             else:
                 row[day] = 0
+            try:
+                date = dt.date(year, month, int(day))
+                datestr = date.strftime("%y-%m-%d")
+
+                row[ck.tpiv_dates][datestr] = {
+                    'id':      row.pop('%s_id' % day),
+                    'date':    date,
+                    'hours':   row[day],
+                    'comment': row.pop('%s_comment' % day),
+                    'status':  row.pop('%s_status' % day)
+                }
+            except ValueError:
+                # Probably invalid date - I don't care
+                pass
+
+        statuses = [
+            day['status'] for day in row[ck.tpiv_dates].values() if day['id']
+        ]
+        if statuses and len(set(statuses))==1:
+            row['status'] = statuses[0]
+        else:
+            row['status'] = ''
 
         for k, v in row.copy().items():
             if '.' in k:
@@ -175,7 +204,6 @@ def fetch_taskworks_pivot(
                 row.setdefault(group, {})
                 row[group][key] = v
         row['user']['code'] = row['user']['shortname']
-
     return result
 
 

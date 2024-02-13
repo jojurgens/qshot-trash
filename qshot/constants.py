@@ -206,3 +206,7 @@ PAGE_TOOLBAR = 'toolbar'
 
 QCLOCK_DATA = 'QClock'
 DISABLED_TEST = 'basj'
+class _nav:
+	# Ide navigation helpers
+	QPROJECT = True
+	NOGO = False

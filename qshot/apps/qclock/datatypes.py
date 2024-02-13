@@ -123,6 +123,7 @@ class QClockRow(sdict): # qr
 		self.qr_week               = data['tw_week'] # type: int
 		self.qr_task               = data['tw_task'] # type: dict
 		self.qr_step               = data['tw_step'] # type: str
+		self.shittBallZ            = data['tw_step'] # type: str
 		self.qr_status             = data['tw_status'] # type: str
 		self.qr_fetched            = data['tw_fetched'] # type: dt.datetime
 		self.qr_projectname        = data['projectname'] # type: dict
@@ -217,9 +218,13 @@ class ActivityPanelTaskGroup(sdict):
 		self.tgrp_number      = data['number']
 		self.tgrp_id          = data['id']
 		self.tgrp_project_id  = data['project_id']
+
 		if not qshot.REST:
 			# FUCK, I forgot
 			pass
+		# what the heck was I thinking when I wrote the above?
+		# Must have been some other code there that since got removed...
+
 		self.tgrp_project_tb  = data.get('project_tb', None)
 		self.tgrp_project_code= data['project_code']
 		self.tgrp_qshot_type  = data['qshot_type'] # type: str

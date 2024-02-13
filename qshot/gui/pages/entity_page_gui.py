@@ -331,6 +331,8 @@ class HappyPanels(object):
 
 class LazyWidget(QtGui.QWidget):
 	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.LazyWidget')
+	if qshot._CENTER_TABWIDGET:
+		lazyWidgetBuilt = QtCore.Signal(object)
 
 	def __init__(self, parent, build_method):
 		super(LazyWidget, self).__init__(parent)
@@ -354,7 +356,8 @@ class LazyWidget(QtGui.QWidget):
 				layout.addWidget(self.child_widget.widget)
 			if load:
 				self.child_widget._initialLoad(force=True)
-
+		if qshot._CENTER_TABWIDGET:
+			self.lazyWidgetBuilt.emit(self.child_widget)
 		return self.child_widget
 
 
@@ -543,17 +546,29 @@ class EntityPage_Gui(object):
 			self._log.nag('Dont build subtabs - this is already a subtab')
 			return
 
-		parentWidget =self.page_layout.centerSplitter_bottomContentWidget
+		def tearOffCallback(widget):
+			if 0:
+				# Called from...
+				from qshot.qt.widgets.tabwidget import FunkyTabWidget
+				FunkyTabWidget.tearOff
+			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
-		if self.config_page['has_subtabs']:
+		def restoreCallback(widget):
+			if 0:
+				# Called from...
+				from qshot.qt.widgets.tabwidget import FunkyTabWidget
+				FunkyTabWidget.restore
+			self.page_layout.centerSplitter_bottomContentLayout.addWidget(widget)
+			self.page_layout.centerSplitter_bottomContentWidget.show()
+
+		if self.config_page.has_subtabs:
 			tm = ttm()
 			self._log.debug('/START _buildSubTabs (%s)' % (self.parentName2018))
 
 			module = self._get_module(c.PAGE_SUBTABS)
-			cls = module.EntityTabWidget # type: qshot.gui.pages.tabs.EntityTabWidget # type: ignore
-			subTabs = cls(
-				self.widget,
-				self.app2018,
+			subTabs = module.EntityTabWidget(
+				parent = self.widget,
+				APPX = self.app2018,
 				SUBTAB_ARGS = {
 					'projectname': self.projectname,
 					'page_type':   self.page_type,
@@ -561,7 +576,9 @@ class EntityPage_Gui(object):
 					'config_global': self.config_global
 				  },
 				HACK_SHIT_daddy_Page = self.page,
-				hideOnTearOff = parentWidget,
+				enableTearoff = self.config_page.subtabs_tearoff,
+				tearOffCallback = tearOffCallback,
+				restoreCallback = restoreCallback,
 				parentSplitter = self.page_layout.centerSplitter,
 				positionInLayout = 0
 			) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget

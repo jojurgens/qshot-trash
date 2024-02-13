@@ -26,18 +26,20 @@ from sqlalchemy.sql import text
 
 def fetch_raw_taskworks(
 	    start_date = None, # type: dt.date | dt.datetime | str | None
-		end_date = None,   # type: dt.date | dt.datetime | str | None
-		user_id = None,    # type: int | None
-		engine=None,       # type: sqlalchemy.engine.base.Engine | None
-		connection=None,   # type: sqlalchemy.engine.base.Connection | None # type: ignore
-		close=True,        # Close the database connection after the query is executed
-		exclude_ammefri = False,
-		qshot_filters   = None,
-		return_query = False
+	    end_date = None,   # type: dt.date | dt.datetime | str | None
+	    user_id = None,    # type: int | None
+	    engine=None,       # type: sqlalchemy.engine.base.Engine | None
+	    connection=None,   # type: sqlalchemy.engine.base.Connection | None # type: ignore
+	    close=True,        # Close the database connection after the query is executed
+	    exclude_ammefri = False,
+	    qshot_filters   = None,
+	    return_query = False
 	):
-	LOG.debug("fetch_raw_taskworks(start_date='{start_date}', end_date='{end_date}',"
-			 " user_id={user_id})".format(**locals().copy()))
-
+	# type: (...) -> list[dict]
+	LOG.debug(
+		"fetch_raw_taskworks(start_date='{start_date}', end_date='{end_date}',"
+		" user_id={user_id})".format(**locals().copy())
+	)
 	# FixMe: Do some cleaning so that we only return the data we may actually have
 	# some use for in QClock. The queries above will be optimized so that we
 	# don't fetch so much redundant data that we're just throwing away here
@@ -53,8 +55,7 @@ def fetch_raw_taskworks(
 		taskworkFind = find('TaskWork', qshot_filters, query_name='fetch_raw_taskworks')
 		where = taskworkFind._queryset.format_query().split('WHERE ')[-1]
 		qshot_clauses = taskworkFind._queryset.format_query().split('WHERE')[-1]
-		## debug: qshot_clauses = qshot_clauses.replace("`TaskWork`.retired = false",
-		## "`TaskWork`.retired = false AND TaskWork.project_id!=qclock_config.TIME_OFF_PROJECT_ID")
+
 		querystr = (
 			u'{megaquery} WHERE {qshot_clauses}'
 			.format(
@@ -141,34 +142,6 @@ def fetch_raw_taskworks(
 	if return_query:
 		return querystr, result
 	else:
-		return result # type: list[dict]
-	#print('\n'.join(['%s: %s' % (x['id'], x['code']) for x in result]))
-	#['%s: %s' % (x['id'], x['code']) for x in result]
-"""
-SELECT
-	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) AS "cat_number",
-	TaskGroupDefault.number AS "number",
-	IF ( LENGTH(TaskGroup.label) > 0,
-	     TaskGroup.label,
-		 TaskGroupDefault.label ) AS "label",
-	TaskGroup.ended               AS "ended",
-	round(sum(TaskWork.hours), 2) AS hours,
-	Project.code                  AS "project_code",
-	Project.name                  AS "project_name",
-	Project.project_type          AS "project_type",
-	Project.status                AS "project_status"
-
-FROM TaskWork
-	LEFT OUTER JOIN Project          ON TaskWork.project_id   = Project.id
-	LEFT OUTER JOIN TaskGroup        ON Taskwork.taskgroup_id = TaskGroup.id
-	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id   = TaskGroupDefault.id
-
-WHERE
-	TaskWork.retired = FALSE
-	AND TaskWork.hours > 0
-	AND TaskWork.date >= '2023-12-01'
-	AND TaskWork.date <= '2023-12-31'
-	AND Project.department = 2
-GROUP BY TaskGroup.id
-ORDER BY sum(TaskWork.hours) DESC
-"""
+		return result
+	## print('\n'.join(['%s: %s' % (x['id'], x['code']) for x in result]))
+	## ['%s: %s' % (x['id'], x['code']) for x in result]

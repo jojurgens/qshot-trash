@@ -144,8 +144,10 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 
 	def _buildTagsRow(self):
 		from qshot.api import cache as api_cache
-		tags = api_cache.TagCacheOld.get_tags(self.config_page['page_type'],
-										   self.config_page.project['id'])
+		tags = api_cache.TagCacheOld.get_tags(
+			self.config_page['page_type'],
+			self.config_page.project['id']
+		)
 
 		if self.config_page.projectname=='solan3':
 			# Alvaro's Vfx tags hack
@@ -154,14 +156,16 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		else:
 			tagstrings = [{'code': t, 'id': t} for t in tags]
 
-		rowConfig = dict(code = 'tagstr',
-			             label = 'Tags',
-			             operator = ['is','is_not'],
-			             values = tagstrings,
-			             active = True,
-			             viewWidth = None,
-			             anyNoneClauses = False,
-			             checkableCombo = True)
+		rowConfig = dict(
+			code = 'tagstr',
+			label = 'Tags',
+			operator = ['is','is_not'],
+			values = tagstrings,
+			active = True,
+			viewWidth = None,
+			anyNoneClauses = False,
+			checkableCombo = True
+		)
 		self._applyRowDefaults(rowConfig)
 
 		# Alvaro's vfx request - separate filter combo for tags starting with "vfx_"
@@ -172,11 +176,13 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				          for t in tags if t.lower().startswith('vfx')]
 
 			rowConfigVfx = rowConfig.copy()
-			rowConfigVfx.update({'code': 'tagstr',
-				                 'label': 'Vfx',
-				                 'values': vfx_tagstrings,
-				                 'operator': ['is','is_not'],
-				                 'viewWidth': None})
+			rowConfigVfx.update({
+				'code': 'tagstr',
+				'label': 'Vfx',
+				'values': vfx_tagstrings,
+				'operator': ['is','is_not'],
+				'viewWidth': None
+			})
 
 			self.TAGS_2016_vfx = self._buildComboWidget(rowConfigVfx)
 

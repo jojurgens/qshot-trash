@@ -12,20 +12,55 @@ import qshot.entities.taskwork.page.taskwork_sidebar_boxes as boxes
 import qshot.gui.widgets.statusWidgets as status_widgets
 import qshot.apps.qclock.config as clockconfig
 
+MEGANICE_REFACTOR = False
+DATEBOX_BETA = qshot.USERNAME in [
+	'jo.jurgens', 'raymond.kreppene',
+	'marte.brekken', 'erlend.sakshaug',
+	'martin.andersson', 'karl.erlandsen',
+	'randi.vedeld'
+]
 
 class SideBar(sidebar.SideBar):
 	page_type = 'TaskWork'
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(TaskWork)')
 
+
+	def __init__(self, *args, **kwargs):
+		super(SideBar, self).__init__(*args, **kwargs)
+		self._boxFilters = {
+			'department': None,
+			'start_date': None,
+			'end_date': None,
+		}
+
 	def _boxConfig2018(self):
 		bx18 = odict()
 
+		if DATEBOX_BETA:
+			bx18['date'] = {
+				'boxClass': boxes.TaskWorkDateBoxBeta,
+				'boxTitle': 'Date (beta)',
+				'what': 'dateBeta',
+				'boxCollapse': True,
+				'hello': '1322ww3'
+			}
+		else:
+			bx18['date'] = {
+				'boxClass': boxes.TaskWorkDateBox,
+				'boxTitle': 'Date',
+				'what': 'date',
+				'hello': 'ergt32g'
+			}
 
-		bx18['date'] = {
-		    'boxClass': boxes.TaskWorkDateBox,
-		    'boxTitle': 'Date',
-		    'what': 'date',
-			'hello': 'ergt32g'
+		bx18[qshot.constants.sbv_status] = {
+			'boxClass': status_widgets.StatusFilterBox,
+		    'boxTitle': 'Approval',
+			'maximumHeight': 220,
+			'boxSuper': 'ListFilterBox',
+			'entity_type': self.page_type,
+			'project': self.config_page.project,
+			'boxCollapse': False,
+			'hello': '2233w3jd02i'
 		}
 
 		if not self.config_page.get('hoursPage'):
@@ -36,6 +71,7 @@ class SideBar(sidebar.SideBar):
 				'boxTitle': 'Users',
 				'boxSuper': 'ListFilterBox',
 				'height': 175,
+				'boxCollapse': False,
 				'hello': 'fqw3ry3245'
 			}
 
@@ -44,19 +80,9 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Project',
 		    'boxSuper': 'ListFilterBox',
 			'height': 175,
+			'boxCollapse': True,
 			'hello': '2y534'
 		}
-
-		if clockconfig.QCLOCK_DEV:
-			bx18[qshot.constants.sbv_status] = {
-				'boxClass': status_widgets.StatusFilterBox,
-				'maximumHeight': 220,
-				'boxSuper': 'ListFilterBox',
-				'entity_type': self.page_type,
-				'project': self.config_page.project,
-				'boxCollapse': True,
-				'hello': '2233w3jd02i'
-			}
 
 		bx18['taskgroup_name'] = {
 		    'boxClass': boxes.TaskgGroupBox,
@@ -91,16 +117,35 @@ class SideBar(sidebar.SideBar):
 
 	def _afterSideBarBuild(self):
 		# Projex boxes will be populated lazily, but not ready for that yet
-		self.hideZero = QtGui.QCheckBox('Hide empty entries')
-		self.hideZero.setChecked(True)
-		self.hideZero.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
-		self.gui.mainLayout.insertWidget(0, self.hideZero)
 
-		self.noActivity = QtGui.QCheckBox('Missing Activity')
-		self.noActivity.setChecked(False)
-		self.noActivity.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
-		self.gui.mainLayout.insertWidget(1, self.noActivity)
-		self.gui.mainLayout.insertWidget(2, QtGui.QLabel(''))
+		from qshot.config.projects import project_departments
+		departments = project_departments()
+
+		lay = QtGui.QHBoxLayout()
+		lay.setContentsMargins(15, 10, 25, 10)
+		self.mainLayout.insertLayout(0, lay)
+
+		if MEGANICE_REFACTOR:
+			label = QtGui.QLabel('Department')
+			label.setMaximumWidth(80)
+			lay.addWidget(label)
+
+			self.departmentCombo = QtGui.QComboBox()
+			lay.addWidget(self.departmentCombo)
+			self.departmentCombo.addItem('')
+			for dept in departments:
+				self.departmentCombo.addItem(dept['label'], dept['value'])
+			self.departmentCombo.currentIndexChanged.connect(
+				lambda *x: self._emit_filters_changed()
+			)
+
+		self.hideZero = qtw.CheckBox(
+			self.gui, 'Hide empty entries',
+			checked = True,
+			clicked = lambda *x: self.sidebar_filters_changed.emit(),
+		)
+		self.gui.mainLayout.insertWidget(0, self.hideZero)
+		self.gui.mainLayout.insertWidget(3, QtGui.QLabel(''))
 
 		for box in self.gui.boxes.values():
 			if hasattr(box, '_populateXListFilterBox'):
@@ -115,7 +160,6 @@ class SideBar(sidebar.SideBar):
 			if conf:
 				steps.append(conf)
 		return steps
-
 
 	def _getDebug(self):
 		poofers = api.execute_query(
@@ -142,7 +186,7 @@ class SideBar(sidebar.SideBar):
 				return cond
 		cond = find_operator_level(cond)
 
-		# Seting user restictionbs on thsi query should be done upsdtaurs maybe,
+		# Seting user restictions on this query should be done upstairs maybe,
 		# but this will have to do...
 		if not cond:
 			cond = {'conditions': [], 'operator': 'all'}
@@ -153,15 +197,50 @@ class SideBar(sidebar.SideBar):
 				['hours', 'is_not', None],
 			])
 
-		if self.noActivity.isChecked():
-			cond['conditions'].append(
-				{'conditions': [['taskgroup_id', 'is', None]], 'operator': 'all'}
-			)
-
 		if self.config_page.get('hoursPage'):
 			cond['conditions'].append(
 				['user_id', 'is', qshot.LoggedInUser.id]
 			)
+
+		boxFilters = {
+			'department': None,
+			'start_date': None,
+			'end_date': None,
+		}
+
+		if MEGANICE_REFACTOR:
+			department = self.departmentCombo.itemData(self.departmentCombo.currentIndex())
+			if department:
+				cond['PROJECT_DEPARTMENT'] = department
+			if department != self._boxFilters['department']:
+				boxFilters['department'] = department
+
+			dates = self.boxes['date'].getGuiValues()
+			if dates['enabled']:
+				if dates['before_after'] == 'On/After':
+					boxFilters['start_date'] = dates['start_date']
+					if dates['end_date_enable']:
+						boxFilters['end_date'] = dates['end_date']
+					else:
+						boxFilters['end_date'] = None
+				elif dates['before_after'] == 'Before':
+					boxFilters['start_date'] = None
+					boxFilters['end_date'] = dates['start_date']
+				elif dates['before_after'] == 'On':
+					boxFilters['start_date'] = dates['start_date']
+					boxFilters['end_date'] = dates['start_date']
+			else:
+				boxFilters['start_date'] = None
+				boxFilters['end_date'] = None
+
+			if boxFilters != self._boxFilters:
+				#print('boxFilters:', boxFilters)
+				self._boxFilters = boxFilters
+
+				#self.boxes['projectname'].loadWithFilters(**boxFilters)
+				#self.boxes['user_id'].loadWithFilters(**boxFilters)
+				#self.boxes['user_id'].loadWithFilters(**boxFilters)
+
 		return cond
 
 	def applySidebarSettings(self, *args, **kwargs):
@@ -175,6 +254,5 @@ class SideBar(sidebar.SideBar):
 
 	def _appPrefs_save(self, *args, **kwargs):
 		return super(SideBar, self)._appPrefs_save(*args, **kwargs)
-
 
 

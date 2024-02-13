@@ -892,21 +892,21 @@ class CallbackHell(object):
 			return
 
 		if not dayEntry['tw_project']['tb']:
-			msg = 'Project has not been added TidsBanken. Please tell your supervisor!'
+			msg = 'Project has not been added to TidsBanken. Please tell your supervisor!'
 			LOG.warn('[tw save]' + msg)
 			self.app.show_error('Annoying Error', msg)
 			return
 
-		if dayEntry.tw_status == 'locked':
-			# Show warning message if the timelog entry is locked. NOt actually
-			# implemented yet, I think... FixMe: Check for ended activity
-			msg = (
-				'This timelog entry has been locked.'
-				' Please talk to your line producer if you need to edit it.'
-			)
-			LOG.warn('[tw save]' + msg)
-			self.app.show_warning(msg)
-			return
+		##if dayEntry.tw_status == 'locked':
+		##	# Show warning message if the timelog entry is locked. NOt actually
+		##	# implemented yet, I think... FixMe: Check for ended activity
+		##	msg = (
+		##		'This timelog entry has been locked.'
+		##		' Please talk to your line producer if you need to edit it.'
+		##	)
+		##	LOG.warn('[tw save]' + msg)
+		##	self.app.show_warning(msg)
+		##	return
 
 		# Args that will be passed to QClock api for saving the TaskWork
 		params = {

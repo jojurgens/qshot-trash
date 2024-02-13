@@ -271,7 +271,7 @@ def task_row(self, task, doc):
 	         '<td><img src="file:///{icon}"> {user}</td></tr>').format(**task_data)
 
 
-import time
+from qshot.api._base import verbose_name
 class StatusBarInfo(object):
 	def __init__(self, pageType, entities, selected, ):
 		self.pageType = pageType
@@ -306,16 +306,18 @@ class StatusBarInfo(object):
 
 		what = self.pageType.lower()
 		if what=='assetfile':
-			what = 'item'
-		elif what=='taskwork':
-			what = 'entrie'
+			what = 'item' if count_all==1 else 'items'
+		else:
+			what = verbose_name(self.pageType, plural=count_all != 1).lower()
+
 		if count_all==0:
 			text = ['']
-
-		elif items and count_all!=count_selected:
-			text = ['%i/%s %ss' % (count_selected, count_all, what)]
+		elif items and count_all != count_selected:
+			text = [
+			    '{count_selected}/{count_all} {what}'.format(**locals())
+			]
 		else:
-			text = ['%i %ss' % (count_all, what)]
+			text =  ['{count_all} {what}'.format(**locals())]
 
 		if self.pageType=='TaskWork':
 			text[0] += taskWorkSums(self.entities, self.selected, html=False)

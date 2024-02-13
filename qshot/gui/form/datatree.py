@@ -1,4 +1,5 @@
 import qshot
+import qshot.constants as c
 from qshot.qsix import unicode
 from qshot import loggers, Path as QPath
 from qshot.qt import QtGui, QtCore, Qt
@@ -10,8 +11,12 @@ from qshot.entities.taskwork.page import taskwork_columns as columns
 if qshot.TYPE_CHECKING:
 	from qshot import qgrid
 
-_LOG = loggers.getLogger(__name__)
+if 0:#qshot.constants._nav.NOGO:
+	# ToDo; A lot of overlap here:
+	from qshot.gui.form.datatree import DataTreeWidget, DataListWIdget # type: ignore
+	from qshot.gui.sidebar.sidebar_box_projex3 import XTreeFilterBox3, XTreeFilterWidget3 # type: ignore
 
+_LOG = loggers.getLogger(__name__)
 class DataTreeWidget(QtGui.QWidget):
 	_taskgroups = {}
 
@@ -118,7 +123,7 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 		self.clear()
 		groups = {}
 		nameColumn = 'code' if _SHOW_CODE_COLUMN else 'nicename'
-		columnsByLabel = {c[nameColumn]: c for c in self.gridColumns.columns}
+		columnsByLabel = {col[nameColumn]: col for col in self.gridColumns.columns}
 		columns = self.gridColumns.columns[:]
 
 		if data['entity_type'] == 'TaskWork':

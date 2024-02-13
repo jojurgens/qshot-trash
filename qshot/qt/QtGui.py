@@ -87,22 +87,31 @@ if _init_qt._QT5:
 QCheckBox.cbClicked = QCheckBox.clicked
 QRadioButton.rbClicked = QRadioButton.clicked
 
+##if DISABLE_SCROLLWHEEL_VALUECHANGE:
+##	class QSpinBox(QSpinBox):
+##		def wheelEvent(self, event):
+##			if DISABLE_SCROLLWHEEL_VALUECHANGE:
+##				return
+##
+##	class QDoubleSpinBox(QDoubleSpinBox):
+##		def wheelEvent(self, event):
+##			if DISABLE_SCROLLWHEEL_VALUECHANGE:
+##				return
+##
+##	class QComboBox(QComboBox):
+##		def wheelEvent(self, event):
+##			if DISABLE_SCROLLWHEEL_VALUECHANGE:
+##				return
+"""
 if DISABLE_SCROLLWHEEL_VALUECHANGE:
-	class QSpinBox(QSpinBox):
-		def wheelEvent(self, event):
-			if DISABLE_SCROLLWHEEL_VALUECHANGE:
-				return
-
-	class QDoubleSpinBox(QDoubleSpinBox):
-		def wheelEvent(self, event):
-			if DISABLE_SCROLLWHEEL_VALUECHANGE:
-				return
-
-	class QComboBox(QComboBox):
-		def wheelEvent(self, event):
-			if DISABLE_SCROLLWHEEL_VALUECHANGE:
-				return
-
+	def _cancelWheelEvent(slf, event):
+		if DISABLE_SCROLLWHEEL_VALUECHANGE and not getattr(slf, '_enableWheelEvent', False):
+			return
+		event.accept()
+	QSpinBox.wheelEvent       = _cancelWheelEvent
+	QDoubleSpinBox.wheelEvent = _cancelWheelEvent
+	QComboBox.wheelEvent      = _cancelWheelEvent
+"""
 # ......................................................................................
 
 # QMessageBOxes can be parented to all sorts of silly things in PyQt4, like menus,

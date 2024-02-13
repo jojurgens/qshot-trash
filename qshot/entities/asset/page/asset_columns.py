@@ -22,7 +22,7 @@ def _get_asset_columnvalues(what, project_id, refresh=False):
 		'Asset', project_id=project_id,
 		columns=[what], qq_group_by=what,
 	).execute()
-	return sorted([x[what] for x in values if x[what]], key=lambda x: x.lower())
+	return sorted([x[what] for x in values if x[what]], key=lambda x: str(x).lower)
 
 def _refresh_type_subtype(what, project_id, view, value):
 	# FixMe: Silly page reload when creat8ing new type
@@ -70,10 +70,14 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    'html': True, 'wordwrap': True,
 		    'hidden': False,
 		    'cellDelegateArgs': {
-		        'listGetter': lambda *x: _get_asset_columnvalues('subtype', self.project['id']),
+		        'listGetter': lambda *x: _get_asset_columnvalues(
+		            'subtype', self.project['id']
+		        ),
 		        'allow_custom': True,
 		        'whatsThisThing': 'Asset SubType',
-		        'after_delegate_setvalue': lambda *x: _refresh_type_subtype('subtype', *x),
+		        'after_delegate_setvalue': lambda *x: _refresh_type_subtype(
+		            what='subtype', project_id=self.project['id'], view=None, value=x
+		        ),
 		        'listWidth': 150
 		    }
 		}

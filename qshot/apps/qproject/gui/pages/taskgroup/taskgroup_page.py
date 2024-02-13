@@ -36,6 +36,7 @@ class Page(entity_page.EntityPage):
 			sidebar_width = 350,
 			auto_load = True,
 			addDataPanel = 1,
+			has_retire = True,
 			rightTabs2023 = [
 				(
 					'Form',

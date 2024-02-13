@@ -2,14 +2,13 @@ import qshot
 from .. import config
 from .project import Project
 from .user import User
-if qshot._QPROJECT:
-    from .department import Department
-    from .position import Role, Position
-    from .client import Client
-    from .computer import Computer
-    from .projectcost import ProjectCost
-    from .software import Software, SoftwareAssignment
-    from .services import Service, UserService, ProjectService
+from .department import Department
+from .position import Role, Position
+from .client import Client
+from .computer import Computer
+from .projectcost import ProjectCost
+from .software import Software, SoftwareAssignment
+from .services import Service, UserService, ProjectService
 
 """
 ALTER TABLE `qshot4_dev`.`role` DROP FOREIGN KEY `Role.created_by_id`, DROP FOREIGN KEY `Role.updated_by_id`, DROP FOREIGN KEY `role_ibfk_1`, DROP FOREIGN KEY `role_ibfk_2`, DROP FOREIGN KEY `role_ibfk_3`, DROP FOREIGN KEY `role_ibfk_4`;

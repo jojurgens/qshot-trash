@@ -105,5 +105,5 @@ WHERE
 	AND TaskWork.date >= :start_date
 	AND TaskWork.date <= :end_date
 	AND `User`.id = :user_id
-GROUP BY taskwork.id
+GROUP BY taskwork.id, TaskWork.user_id
 ORDER BY TaskWork.code DESC

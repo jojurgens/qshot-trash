@@ -3,18 +3,59 @@ import qshot
 from qshot import qgrid
 from qshot.entities.task.page import task_columns
 import qshot.qgrid.formatters as frm
-from qshot.gui.widgets import value_widgets
-from qshot.entities.taskworkpivot.page import taskworkpivot_cell
-from qshot.qgrid2.delegates.delegates import FunkyFloatDelegate
+from qshot.entities.taskworkpivot.page import activity_column
 from  qshot.qt.color import Color2
-from qshot.entities.qclock.page import qclock_columns
+from qshot.entities.taskworkpivot.page import hour_column, activity_column
+import qshot.gui.columns.status as status_columns
+import qshot.apps.qclock.config as clockconfig
+import qshot.config.tasks as config_tasks
+from qshot.gui.widgets import value_widgets
+from qshot.qgrid2.delegates.delegates import FunkyFloatDelegate
+import qshot.gui.columns.status as stepstatus_columns
 
-import qshot.qt.qthelpers as qth
-from qshot.qt import QtGui
+
 
 import qshot.entities.project.page.project_columns as projcol
 
+"""
+import qshot.api.project.icons as picons
+
+class ProjectColumn(qgrid.columns.Column):
+	def dataSetter(self, x, xx, xxx, data):
+		icon = picons.get_project_logo(data.qr_project['code'])
+		if not icon:
+			icon = picons.get_project_icon(data.qr_project)
+		if icon:
+			icon = icon.resource()
+		else:
+			icon = qicons.gui.transparent.resource()
+
+		html = html_tpl.format(
+			icon = icon,
+			transparent = qicons.gui.transparent.resource(),
+			iconSize = 16,
+		    prname = data.qr_project_name,
+		    taskgroup_label = data.qr_taskgroup_label,
+		    messages = messages,
+		    headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
+		    textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
+		    **data
+		)
+
+		return {
+		    'value': data.qr_taskgroup_label,
+		    'display': html,
+		    'sort': data.code, # qr_code
+		    'group': data.qr_project_name
+		}
+"""
+
 class ColumnConfig(qgrid.columns.ColumnConfig):
+	_columnsVersion = '3.14.0-beta1x3s2'
+	_restorePrefs = {
+		'all': False, 'order': True, 'visible': True, 'hidden': True, 'widths': True
+	}
+
 	def __init__(self, project, gridConfig):
 		if gridConfig:
 			hoursPage = gridConfig.get('yippeti-yappeti-boom-boom-boom') is None
@@ -22,107 +63,98 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			hoursPage = False
 
 		self._columns_config = [
-            # code                  name                    dtype     editable  config
-             ('thumbnail',      '',  'filmstrip', False,  {'width':40}),
+			# code                        name                      dtype   editable  config
+            ('thumbnail',                 '',                       'filmstrip', False, {'width': 40}),
+
+            ('id',                        'Task\nId',               'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+            ('task.sequence_id',          'Task\nSeq Id',           'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+            ('task.asset_id',             'Task\nAsset Id',         'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+            ('taskgroup.id',               'Activity\nid',          'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
+            ('user.id',                   'User\nid',               'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
+
+		    stepstatus_columns.StatusColumn(editable=False),
+
             task_columns.TaskProjectColumn(
-				code='project.name', nicename='Project\nName',
-				wordwrap=True, editable=False
+                code='project.name',      nicename='Project\nName',
+                wordwrap=True,            editable=False
+            ),
+
+            ('project.code',              'Project\nCode',          'str',   False,   {'wordwrap': False,
+                                                                                       'hidden': True}),
+            ('project.department',        'Project\nDepartment',    'int',   False,   {'hidden': True,
+                                                                                       'dataSetter': projcol.departmentDataSetter,
+                                                                                       'columnGroup': 'Project'}),
+
+            projcol.ProjectTypeColumn(
+                code='project.type',      nicename='Project\nType', editable=False, hidden=True, columnGroup='Project'
+            ),
+            projcol.ProjectStatusColumn(
+                code='project.status',    nicename='Project\nStatus', editable=False, hidden=True, columnGroup='Project'
+            ),
+            activity_column.ActivityColumn(),
+
+            ('username',                  'User',                   'str',   False,  {'hidden': hoursPage}),
+            ('total',                     'Total\nHours',           'str',   False,  {'align': 'right',
+                                                                                       'textColor': Color2('lightblue')}),
+            #('status',                  'Sync Status',            'str',   True,   {'hidden': True}),
+            ('total_days',                'Total\nDays',            'str',   False,  {'align': 'right',
+                                                                                       'textColor': Color2('lightblue')}),
+            'DAY_COLUMNS_GO_HERE',
+
+            ('taskgroup.category',        'Activity\nCategory',     'str',   False,  {'wordwrap': True,  'hidden': True}),
+            ('taskgroup.label',           'Activity\nLabel',        'str',   False,  {'wordwrap': True,  'hidden': True}),
+            ('taskgroup.ended',           'Activity\nEnded',        'bool',  False,  {'wordwrap': True,  'hidden': True}),
+            ('taskgroup.number',          'Nfi\nNumber',            'int',   False,  {'wordwrap': False, 'hidden': True}),
+            ('taskgroup.category_number', 'Activity Category\nNumber',
+                                                                     'int',   False,  {'wordwrap': False, 'hidden': True}),
+
+            #('task.code',                 'Task',                   'str',   False,  {'columnGroup': 'Task', 'wordwrap': True, 'hidden': 0}),
+            StatusColumn(
+				code='task.status', nicename='Task\nStatus',
+				columnGroup='Task', editable=False
 			),
-
-            ('project.code',        'Project\nCode',     'str',         False,  {'wordwrap': False,  'hidden': True}),
-            ('project.department',  'Project\nDepartment','int',        False,  {'hidden': True,
-                                                                                 'dataSetter': projcol.departmentDataSetter,
-                                                                                 'showMenuOnDoubleClick': True,}),
-
-			('project.brand',       'Project\nBrand',       'str',      False,  {'wordwrap': False,  'hidden': True}),
-
-			projcol.ProjectTypeColumn(
-				code='project.type', nicename='Project\nType', editable=False, hidden=True
-			),
-			projcol.ProjectStatusColumn(
-				code='project.status', nicename='Project\nStatus', editable=False, hidden=True
-			),
-
-            {
-				'code': 'code',
-				'nicename': 'Activity',
-				'datatype': 'str',
-				'editable': False,
-				'wordwrap': True,
-				'listValues': taskworkpivot_cell.getFuckadoodle,
-				'cellContextMenu': taskworkpivot_cell.ActivityMenu,
-				'dataSetter': taskworkpivot_cell.activityDataSetter,
-				'html': True,
-				'cellContextMenuArgs': {
-					'addNew': False,
-					'addNewLabel': 'Add new type...',
-					'values':  []
-		        }
-			},
-			StatusColumn(code='task.status', nicename='Task\nStatus', columnGroup='Task'),
-            task_columns.TaskStepColumn(gridConfig=gridConfig, hidden=True),
-
-            ('username',           'User',                  'str',      False, {'hidden': hoursPage}),
-            ('total',              'Total\nHours',          'str',      False, {'align': 'right',
-																				'textColor': Color2('lightblue')}),
-            #('status',             'Sync Status',           'str',      True,  {'hidden': True}),
-            ('total_days',         'Total\nDays',           'str',      False, {'align': 'right',
-																				'textColor': Color2('lightblue')}),
-			'DAY_COLUMNS_GO_HERE',
-
-            ('task.code',  'Task',   'str',      False,  {'columnGroup': 'Task', 'hidden': True}),
-            ('task.id',    'Task',   'int',      False,  {'columnGroup': 'Task', 'hidden': True}),
-##            ('task.status','Task',   'str',      False,  {'columnGroup': 'Task', 'hidden': True}),
-
-            ('taskgroup.category',  'Activity\nCategory',   'str',      False,  {'wordwrap': True,  'hidden': True}),
-            ('taskgroup.label',     'Activity\nLabel',      'str',      False,  {'wordwrap': True,  'hidden': True}),
-            ('taskgroup.ended',     'Activity\nEnded',      'bool',     False,  {'wordwrap': True,  'hidden': True}),
-            ('taskgroup.number',    'Nfi\nNumber',          'int',      False,  {'wordwrap': False, 'hidden': True}),
-            ('taskgroup.category_number','Activity Category\nNumber',
-			                                                'int',     False,   {'wordwrap': False, 'hidden': True}),
-
-            ('id',                  'Activity\nid',         'int',      False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
-            ('user_id',             'User\nid',             'int',      False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
-
+            task_columns.TaskStepColumn(gridConfig=gridConfig, nicename='Task\nStep'),
+			('task.link_type',            'Task\nLink Type',        'str',   False,  {'columnGroup': 'Task', 'hidden': True}),
+            ('task.usernames',            'Task\nUser',             'str',   False,  {'columnGroup': 'Task', 'hidden': True}),
 		]
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],
 		    'defaultColumnWidths': {
+				'9': 30,
 				'code': 164,
-				'comment': 105,
-				'project.code': 100,
-				'project.brand': 86,
-				'project.department': 73,
+				'created_at': 79,
+				'created_by_str': 74,
+				'id': 30,
+				'project.code': 96,
+				'project.department': 63,
 				'project.name': 126,
 				'project.status': 69,
 				'project.type': 117,
-
-				'sequence.title': 146,
-				'step': 71,
-				'taskgroup.category': 114,
-				'taskgroup.category_number': 59,
-				'taskgroup.label': 99,
-				'taskgroup.number': 56,
-				},
+				'step': 44,
+				'task.code': 80,
+				'task.status': 30,
+				'task.step': 30,
+				'task.usernames': 76,
+				'taskgroup.category': 96,
+				'taskgroup.category_number': 48,
+				'taskgroup.ended': 30,
+				'taskgroup.label': 159,
+				'taskgroup.number': 57,
+				'thumbnail': 40,
+				'total_days': 46,
+				'updated_at': 40,
+				'updated_by_str': 126,
+				'username': 65
+			},
 		    'columns_hide': {},
 		    'tooltips': {}
 		}
 		idx = self._columns_config.index('DAY_COLUMNS_GO_HERE')
 		self._columns_config.pop(idx)
 		for i in range(1, 32):
-			self._columns_config.insert(idx, {
-				'code': str(i),
-				'datatype': 'float',
-				'editable': True,
-				'align': 'right',
-				'singleClick': True,
-				'columnGroup': 'Dates',
-				'width': 34,
-				'dataSetter': taskworkpivot_cell.dayCellData,
-				'multiEdit': False
-			})
+			self._columns_config.insert(idx, hour_column.DayColumn(str(i)))
 			idx += 1
 		self.do_that_thing()
 
@@ -144,12 +176,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			return qgrid.columns.EMPTY_CELL
 
 
-
-import qshot.gui.columns.status as status_columns
-import qshot.apps.qclock.config as clockconfig
-import qshot.config.tasks as config_tasks
-
-
 class StatusColumn(status_columns.StatusColumn):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.statusStepThingsDefaults()
@@ -158,7 +184,7 @@ class StatusColumn(status_columns.StatusColumn):
 
 	def statusStepThingsDefaults(self):
 		defaults = super(StatusColumn, self).statusStepThingsDefaults()
-		defaults['cellContextMenu'] = StatusContextMenu
+		defaults['cellContextMenu'] = None # StatusContextMenu
 		return defaults
 
 	def dataSetter(self, x, xx, col, rowData):
@@ -180,7 +206,7 @@ class StatusColumn(status_columns.StatusColumn):
 		#	return qclock_columns_scratch.toolTipSetter(
 		#		self, _, colConfigX, rowDataX, cellDataX
 		#	)
-
+"""
 class StatusContextMenu(status_columns.StatusContextMenu):
 	def statusStepThings(self):
 		linkType = self.firstEntity['task.link_type']
@@ -199,3 +225,4 @@ class StatusContextMenu(status_columns.StatusContextMenu):
 		}
 		app = qshot.get_app(self)
 		app.message_from_child(clockconfig.constants.SET_TASK_STATUS, args)
+"""

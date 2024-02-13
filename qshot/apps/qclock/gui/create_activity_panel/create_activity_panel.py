@@ -2,7 +2,7 @@
 # pyright: reportGeneralTypeIssues=true
 
 from  __future__ import absolute_import
-import time
+import os, time
 import datetime as dt
 
 import qshot
@@ -42,8 +42,8 @@ class CreateActivityApp(app_2022.CoreApp):
 	app. It's provided for backwards compatibility with widgets that also
 	need to work with the Qshot version of this class.
 
-	``message_from_child``: This method is used to handle messages from child
-	widgets. It takes a string and a dictionary as arguments, and based on
+	``message_from_child``: Handles messages from child widgets or objects.
+	It takes a string and a dictionary as arguments, and based on
 	the string, it performs different actions.
 
 	``create_taskgroup``: This method is used to create a new task group. It
@@ -58,13 +58,13 @@ class CreateActivityApp(app_2022.CoreApp):
 	_log = loggers.getLogger(_LOGNAME + '.CreateActivityApp')
 
 	def __init__(
-		self,
-		attach_errorlogger = False,
-		report_exceptions = 'dev' not in __file__.lower(),
-		parent_app = None,
-		running_gui = False,
-		**swallow
-		):
+	        self,
+	        attach_errorlogger = False,
+	        report_exceptions = 'dev' not in __file__.lower(),
+	        parent_app = None, # type: app_2022.CoreApp | None
+	        running_gui = False,
+	        **swallow
+	    ):
 		super(CreateActivityApp, self).__init__(
             attach_errorlogger = attach_errorlogger,
             report_exceptions = report_exceptions,
@@ -74,6 +74,7 @@ class CreateActivityApp(app_2022.CoreApp):
 		self._i_am_important_enough_to_do_this = (
 			qshot.LoggedInUser._userdata['login']
 			in qshot.config.Permissions.create_taskgroups
+			or os.getenv('QSHOT_SQLITE')
 		)
 
 		if _ACTIVITY_PAGE:
@@ -89,7 +90,7 @@ class CreateActivityApp(app_2022.CoreApp):
 			self.context = context
 		else:
 			tm = time.time()
-			categories = api.taskgroups.get_taskgroup_categories()
+			categories = self._fetch_taskgroup_categories()
 			self.context = Context(categories, [], None) # type: Context
 			msg = (u'Set Context `{}` in {:.1f} seconds'
 				   .format(self.context, time.time()-tm))
@@ -97,17 +98,17 @@ class CreateActivityApp(app_2022.CoreApp):
 		self.push_context()
 
 	def refresh_context(
-		self,
-		refresh_projects = False,
-		refresh_activities = False,
-		refresh_tasks = False,
-		categories = None,  # type: list[ActivityPanelProject] | None
-		activities = None, # type: list[ActivityPanelTaskGroup] | None
-		project_taskgroups = None, # type: list[ActivityPanelTask] | None
-		active_category = None, # type: ActivityPanelProject | None
-		active_taskgroup_default = None, # type: ActivityPanelTaskGroup | None
-		active_tasks = None, # type: list[ActivityPanelTaskGroup] | None
-		active_project = None, # type: ProjectEntity | None
+		    self,
+		    refresh_projects = False,
+		    refresh_activities = False,
+		    refresh_tasks = False,
+		    categories = None,  # type: list[ActivityPanelProject] | None
+		    activities = None, # type: list[ActivityPanelTaskGroup] | None
+		    project_taskgroups = None, # type: list[ActivityPanelTask] | None
+		    active_category = None, # type: ActivityPanelProject | None
+		    active_taskgroup_default = None, # type: ActivityPanelTaskGroup | None
+		    active_tasks = None, # type: list[ActivityPanelTaskGroup] | None
+		    active_project = None, # type: ProjectEntity | None
 		):
 		"""Update or refetch data for an existing context. """
 		self._log.debug('App refreshing context...')
@@ -120,7 +121,7 @@ class CreateActivityApp(app_2022.CoreApp):
 		if refresh_projects:
 			self._log.debug('Context: Refresh categories')
 			active_category = curr_ctx.active_category
-			categories = api.taskgroups.get_projects()
+			categories = self._fetch_projects()
 
 		if active_category and active_category != curr_ctx.active_category:
 			# Project has changed, so clear the data that belonged to
@@ -144,23 +145,8 @@ class CreateActivityApp(app_2022.CoreApp):
 			curr_ctx.activities = []
 			curr_ctx.active_taskgroup_default = None
 			#assert active_category
-			activities = api.taskgroups.get_taskgroupdefaults(active_category.category_number)
+			activities = self._fetch_taskgroup_defaults(active_category.category_number)
 			self._log.debug('context: Fetched %i activities' % len(activities))
-
-		#if active_taskgroup_default != curr_ctx.active_taskgroup_default:
-		#
-		#
-		#if refresh_tasks:
-		#	# FixMe: When switching between activities, maybe we should try to
-		#	# preserve which asset/seq is selected in the task panel, so that if
-		#	# we're on the `char:model `activity and the `bobby_model` task is
-		#	# selected, when we then jump to `char:rig`, the corresponding `bobby_rig`
-		#	# task is selected if available
-		#	self._log.debug('context: Refresh project_taskgroups')
-		#	curr_ctx.project_taskgroups = []
-		#	project  = active_project or curr_ctx.active_project
-		#	project_taskgroups = api.taskgroups.get_taskgroups(project)
-		#	self._log.debug('context: Fetched %i project_taskgroups' % len(project_taskgroups))
 
 		args = {}
 		data = (
@@ -182,6 +168,18 @@ class CreateActivityApp(app_2022.CoreApp):
 		self.push_context()
 		return self.context
 
+	def _fetch_taskgroup_categories(self):
+		# type: () -> list[TaskGroupDefaultCategory]
+		return api.taskgroups.get_taskgroup_categories()
+
+	def _fetch_projects(self):
+		# type: () -> list[ActivityPanelProject]
+		return api.taskgroups.get_projects()
+
+	def _fetch_taskgroup_defaults(self, category_number):
+		# type: () -> list[TaskGroupDefault]
+		return api.taskgroups.get_taskgroupdefaults(category_number)
+
 	if _ACTIVITY_PAGE:
 		def register_widget(self, objectName, widget, *x, **xx):
 			"""
@@ -189,13 +187,14 @@ class CreateActivityApp(app_2022.CoreApp):
 			widgets that also need to work with the Qshot version of this class"""
 			self._app_connect(widget)
 
-	def message_from_child(self, what, args): # type: (str, dict) -> None
+	def message_from_child(self, what, args):
 		"""
 		Lazy ass alternative to passing signals from a widget all the way
 		up to the app, so that we don't have to chain a million QSignals.
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
+		# type: (str, dict) -> None
 		msg = ("App received message: '%s'" % what)
 		if 'called_from' in args:
 			msg += ' from %s' % args.pop('called_from')
@@ -234,16 +233,16 @@ class CreateActivityApp(app_2022.CoreApp):
 			)
 
 	def create_taskgroup(self,
-		category, # type: str
-		label, # type: str
-		qshot_type, # type: str
-		asset_type, # type: str
-		step, # type: str
-		start_date, # type: datetime.date
-		end_date, # type: datetime.date
-		ended, # type: bool
-		billable, # type: bool
-		**swallow
+		    category, # type: str
+		    label, # type: str
+		    qshot_type, # type: str
+		    asset_type, # type: str
+		    step, # type: str
+		    start_date, # type: datetime.date
+		    end_date, # type: datetime.date
+		    ended, # type: bool
+		    billable, # type: bool
+		    **swallow
 		):
 		self._log.debug('create_taskgroup() called')
 
@@ -264,7 +263,7 @@ class CreateActivityApp(app_2022.CoreApp):
 			billable = billable,
 		)
 		if self._parent_app:
-			# HAckBalzzz. Need to figure out a way of passingthis up to a parent
+			# HAckBalzzz. Need to figure out a way of passing this up to a parent
 			self._parent_app.something_happened('created_taskgroup', {'taskgroup': shitfuck})
 		return shitfuck
 
@@ -272,15 +271,16 @@ class CreateActivityApp(app_2022.CoreApp):
 class Context(qshot.sdict):
 	_log = loggers.getLogger(_LOGNAME + '.Context')
 
-	def __init__(self,
-				 categories, # type: list[ActivityPanelProject]
-				 activities, # type: list[ActivityPanelTaskGroup]
-				 project_taskgroups,
-				 active_category=None,
-				 active_taskgroup_default=None,
-				 active_tasks=None,
-				 active_project=None
-				 ):
+	def __init__(
+		    self,
+		    categories, # type: list[ActivityPanelProject]
+		    activities, # type: list[ActivityPanelTaskGroup]
+		    project_taskgroups,
+		    active_category=None,
+		    active_taskgroup_default=None,
+		    active_tasks=None,
+		    active_project=None
+		):
 		#self._context_created = dt.datetime.now()
 		self.categories         = categories or []
 		self.activities         = activities or [] # type: list[ActivityPanelTaskGroup]

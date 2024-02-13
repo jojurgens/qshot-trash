@@ -40,12 +40,14 @@ SELECT /* hello: 2ee21 */
 	tgdef.number              AS "tgdef.number"         ,
 	tgdef.version             AS "tgdef.version"        ,
 	tgdef.fm                  AS "tgdef.fm"             ,
+	/*
 	tgdef.qvisten_custom      AS "tgdef.qvisten_custom" ,
+	tgdef.important           AS "tgdef.important"      ,
+	*/
 	tgdef.description         AS "tgdef.description"    ,
 	tgdef.qshot_type          AS "tgdef.qshot_type"     ,
 	tgdef.asset_type          AS "tgdef.asset_type"     ,
 	tgdef.step                AS "tgdef.step"           ,
-	tgdef.important           AS "tgdef.important"      ,
 	tgdef.taskgroup_count     AS "tgdef.taskgroup_count",
 	tgdef._thumbnail          AS "_thumbnail"
 

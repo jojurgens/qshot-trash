@@ -56,6 +56,7 @@ class ItemList(QtGui.QWidget):
 		return '<%s %s at %s>' % (
 			self.__class__.__name__, self.objectName(), hex(int(id(self))),
 		)
+
 	def build(self):
 		LOG.debug('Build stuff')
 		self._buildWidgets()
@@ -99,8 +100,14 @@ class ItemList(QtGui.QWidget):
 		self.mainLayout.addWidget(self.searchLine)
 		self.mainLayout.addWidget(self.listWidget)
 		if self.checkBoxes:
+			if getattr(self, '_checkBoxDirection', '')=='horizontal':
+				layout = QtGui.QHBoxLayout()
+				self.mainLayout.addLayout(layout)
+				layout.setContentsMargins(0,0,0,0)
+			else:
+				layout = self.mainLayout
 			for prop, label in self._checkBoxConfigs:
-				self.mainLayout.addWidget(self.checkBoxes[prop])
+				layout.addWidget(self.checkBoxes[prop])
 		if SHOW_DEBUG_LABEL:
 			self.mainLayout.addWidget(self.debugLabel)
 

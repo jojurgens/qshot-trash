@@ -1,7 +1,9 @@
 import qshot
+from qshot import api
 from qshot import loggers, constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.taskwork.page.taskwork_menu as menu
+from qshot.apps.qclock.config import columnkeys as ck
 if qshot.TYPE_CHECKING:
 	import qshot.entities.taskworkpivot.page.taskworkpivot_toolbar as twptb
 
@@ -29,6 +31,15 @@ class Page(entity_page.EntityPage):
 	def _isQAdminPage(self):
 		return self.config_page.get('foo-barf-ding-dang-dong')
 
+	def buildPage(self, *args, **kwargs):
+		super(Page, self).buildPage(*args, **kwargs)
+
+
+		if 0: # typehint helpers
+			self.toolBar = self.toolBar   # type: taskworkpivot_toolbar.ToolBar
+			self.sidebar = self.sidebar   # type: taskworkpivot_sidebar.SideBar
+			self.pageGrid = self.pageGrid # type: taskworkpivot_grid.PageGrid
+
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()
 		if not self._isQAdminPage():
@@ -40,6 +51,8 @@ class Page(entity_page.EntityPage):
 			)
 		self.pageGrid.signal_gridSelectionChanged.connect(self.gridSelectionChanged)
 		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
+		self.toolBar.approveButtonCLicked.connect(self.setApproved)
+		self.toolBar.clearButtonClicked.connect(self.clearApproval)
 
 	def getPageFilters(self, *x, **xx):
 		if self._isQAdminPage():
@@ -62,8 +75,71 @@ class Page(entity_page.EntityPage):
             "operator": "all",
         }
 
-	def gridSelectionChanged(self, selectionData):
-		text = qshot.gui.info.taskWorkSums(
-		    self.entities(), self.selectedEntities()
+	def setApproved(self):
+		self._setStatus('apr')
+
+	def clearApproval(self):
+		self._setStatus('rev')
+
+	def _setStatus(self, status):
+		rows = self.selectedEntities()
+		if not rows:
+			rows = self.entities()
+			user_ids = [row['user']['id'] for row in rows]
+			if len(set(user_ids)) > 1:
+				self.app18.show_warning(
+					'Can only batch approve one user at a time, unless specific rows are selected'
+				)
+				return
+		ids = []
+		days = []
+		for row in rows:
+			for day in row[ck.tpiv_dates].values():
+				if day['id']:
+					ids.append(day['id'])
+					#days.append((row['task']['code'], day))
+					days.append(day)
+
+		from qshot.sql.model import TaskWork
+		taskworks = TaskWork.find(TaskWork.id.in_(ids))
+		for tw in taskworks:
+			tw.status = status
+		TaskWork.commit()
+		for day in days:
+			day['status'] = status
+
+		self.reloadGridFromPage()
+
+##		for row in rows:
+##			for day in row[ck.tpiv_dates].values():
+##				if day['id']:
+##					taskwork = api.taskwork.find_or_create(
+##						date = day['date'],
+##						user = row['user']['id'],
+##						project = row['project']['id'],
+##						taskgroup = row['taskgroup']['id'],
+##						task = row['task.id'],
+##						return_type = 'declarative',
+##						#commit = False
+##					)
+
+##		self.pageGrid.BATCH_APPROVE_BASJ(self.selectedEntities())
+
+	def gridSelectionChanged(self, *x):
+		# FixMe: This isnt called whn changing rows with the arrow keys
+		selected = self.selectedEntities()
+		summaryText = qshot.gui.info.taskWorkSums(
+		    self.entities(), selected
 		)
-		self.toolBar.summaryLabel.setText(text)
+
+		if not selected:
+			selectionText = ''
+		elif len(selected) > 1:
+			selectionText = '<font color=grey><br>Multiple Selected</font>'
+		else:
+			selectionText = (
+				u'<font color=lightgrey>{project[name]}<br>'
+				u'{taskgroup[label]} - {user[shortname]}'
+				.format(**self.selectedEntities()[0])
+			)
+		self.toolBar.setSummaryLabels(summaryText, selectionText)

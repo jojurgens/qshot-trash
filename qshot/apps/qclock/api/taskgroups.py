@@ -96,7 +96,8 @@ def get_taskgroup_categories():
 	querystr = (
 	    'SELECT id, category_number, category_label, version'
 	    ' FROM TaskGroupDefault'
-		' WHERE version > 0'
+		' WHERE version IN (0, 2)'
+		'   AND retired=0'
 	    ' GROUP BY category_number'
 	    ' ORDER BY category_number /*@03hdo*/'
 	)
@@ -110,9 +111,10 @@ def get_taskgroupdefaults(number):
 	tm = time.time()
 	querystr = (
 		'SELECT * FROM TaskGroupDefault'
-		' WHERE category_number=%i AND version > 0'
+		' WHERE category_number=%i'
+		  ' AND version IN (0, 2)'
+		  ' AND retired=0'
 		' ORDER BY number  /*@83hd*/' % number
-
 	)
 	records = execute_query(querystr)
 	LOG.debug('Found {} taskgroup defaults in {:.2f} sec'.format(len(records), time.time()-tm))
@@ -190,27 +192,6 @@ def _stupid_ammefri_hack(user, taskgroups):
 			tg['ended'] = True
 	return taskgroups
 
-
-"""
-def _stupid_ammefri_hack(user, taskgroups):
-	LOG.debug(u'Doing silly ferie/fravær hack')
-
-	if user['payment_type'].lower()=='invoice':
-		taskgroups = [tg for tg in freelancers]
-		ids = [x[0] for x in freelancers]
-	else:
-		ids = [x[0] for x in employees]
-
-
-	for id, tg in taskgroups:
-		# Trying to do human sort, buts its reset somewhere upstairs.
-		# Never mind, will just fix in gui...
-		if tg['id'] not in ids:
-			tg['ended'] = True
-
-	taskgroups = sorted(taskgroups, key=lambda tg: tg['_sort_weight'])
-	return taskgroups
-"""
 def get_taskgroups_with_filters(filters):
 	"""
 	Get list of taskgroups for display in Qshot gui. This is a duplicate of

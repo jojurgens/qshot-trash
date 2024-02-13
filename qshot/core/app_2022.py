@@ -67,6 +67,7 @@ class CoreApp(object):
 		# shutdown. Really haven't decidced
 		self._parent_app = parent_app # type: QClock # type: ignore
 
+		self.reporter = None
 		if self._parent_app and attach_errorlogger:
 			self.reporter = self._parent_app.reporter # type: ignore
 

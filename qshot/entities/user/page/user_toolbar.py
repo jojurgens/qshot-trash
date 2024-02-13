@@ -34,18 +34,5 @@ class ToolBar(tb3.ToolBar):
 		self.flt_assign_tasks.setText('Task Users')
 		self.mainLayout.addWidget(self.flt_assign_tasks)
 
-		butt = QtGui.QPushButton(' Import from Qore ')
-		butt.clicked.connect(self._syncUsers)
-		self.mainLayout.addWidget(butt)
-
-		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding,
-
-										QtGui.QSizePolicy.Minimum)
-		qth.createSpacer(self.mainLayout, 1, 1, True)
-
 	def _updateLongGoneCheckBox(self, state):
 		self.flt_long_gone.setEnabled(not state)
-
-	def _syncUsers(self):
-		import qshot.actions.run_script as acrun
-		acrun.sync_fm_users()

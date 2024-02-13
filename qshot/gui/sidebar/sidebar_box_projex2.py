@@ -29,21 +29,22 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 
-	def __init__(self,
-				 parent,
-				 what = '',
-				 values = None,
-				 dataGetter = None,
-				 height = None,
-				 boxObjectName = '',
-				 setHeightFromItemCount = True,
-				 setHeightFromItemCount_heightFactorDamnit = 16,
-				 maximumHeight = None, # type: int
-				 appPrefsPassToBox = None, # type: dict
-				 config_page = None, # type: PageConfig
-				 showFilterBar = True,
-				 **kwargs
-				 ):
+	def __init__(
+		    self,
+		    parent, # type: QtGui.QWidget | qshot.gui.sidebar.sidebar.SideBarGui
+		    what = '', # usually column that is used when returning condition, I think
+		    values = None, # type: list | None # deprecated?
+		    dataGetter = None, # type: callable
+		    height = None, # type: int | None
+		    boxObjectName = '',
+		    setHeightFromItemCount = True,
+		    setHeightFromItemCount_heightFactorDamnit = 16,
+		    maximumHeight = None, # type: int | None
+		    appPrefsPassToBox = None, # type: dict | None
+		    config_page = None, # type: PageConfig | None
+		    showFilterBar = True,
+		    **kwargs
+		):
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 
@@ -58,7 +59,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 			else:
 				raise qshot.exc.ArgumentError('what')
 
-		self.values = values
+		self.values = values # type: list[dict] | list[dict] | None
 		self.what = what
 		self.dataGetter = dataGetter
 		self.showFilterBar = showFilterBar
@@ -66,10 +67,10 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 
 		sidebar_box2.Box2.__init__(
 		    self,
-		    parent=parent,  # super
-		    config_page=config_page,
-		    boxObjectName=boxObjectName,
-		    appPrefsPassToBox=appPrefsPassToBox,
+		    parent = parent,
+		    config_page = config_page,
+		    boxObjectName = boxObjectName,
+		    appPrefsPassToBox = appPrefsPassToBox,
 		)
 
 		self._log = loggers.getLogger('qshot.gui.SIDEBAR.XTreeFilterBox.%s' % self.__class__.__name__)
@@ -94,24 +95,41 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		text = super(XTreeFilterBox2, self).__repr__().split(' object ')
 		return "%s '%s' %s" % (text[0], self.what, text[-1])
 
-	def populate(self, values=None, dataGetter=None, groupBy='', **kwargs):
+	def populate(
+		    self,
+		    values = None, # type: list[dict] | None
+		    dataGetter = None, # type: callable | None
+		    groupBy = '',
+		    **dataGetterKwargs
+		):
+		"""
+		Populates the widget with data - usually by taking a list of dicts or
+		strings and loading them in the listWidget.
+
+		If no values are provided, the method uses the `dataGetter` function (if
+		available) to fetch the data. If the widget is being populated for the
+		first time, it applies any saved settings.
+		"""
 		values = values or []
 		if not values:
 			if dataGetter:
-				values = dataGetter(**kwargs)
+				values = dataGetter(**dataGetterKwargs)
 			elif self.dataGetter:
-				values = self.dataGetter(**kwargs)
+				values = self.dataGetter(**dataGetterKwargs)
+			else:
+				self.listWidget.clear()
 		self.listWidget._populateXListFilterWidget2(values, groupBy=groupBy)
 
 		if not self._populated and self._appPrefsPassToBox:
-			# _appPrefsPassToBox will apply saved settings, BUT its only called
-			# by SideBar BEFORE this widget is poulated. So we need to do it now
+			# _appPrefsPassToBox will apply saved settings, BUT it's only called
+			# by SideBar BEFORE this widget is populated. So we need to do it now
 			self.appPrefs_boxApplyState()
 			self._populated = True
 
 	_populateXListFilterBox = lambda slf, *x, **xx: slf.populate(*x, **xx)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+		# type: (str, str, bool) -> dict | None
 		# FixMe: Filter key, for example user_id in qshot.entities.taskwork.page.taskwork_sidebar.UserBox
 		selectedData = self.getGuiValues()
 		ids = [x['id'] for x in selectedData]
@@ -135,10 +153,12 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 			self.dirty = state
 
 	def hasFilters(self):
+		# type: () -> bool
 		self._log.debug('')
 		return len(self.listWidget.selectedItems()) > 0
 
 	def selectedText(self):
+		# type: () -> list[str]
 		qshot.RAISE_HELL('Okay, so I guess this IS used')
 		return [x.text(MAIN_COLUMN) for x in self.listWidget.selectedItems()]
 
@@ -175,6 +195,8 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		self.set_box_dirty(False)
 
 	def _getSettingsData(self):
+		"""Get data that will be saved to preferences, in order to restore widget state next time"""
+		# type: () -> dict
 		#qshot.RAISE_HELL('Okay, so I guess this IS used')
 		_PREFSLOG.debug('Get prefs on %s' % self)
 		selected = [
@@ -248,9 +270,9 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 		if values:
 			qshot.RAISE_HELL('call populate separarately')
 
-##		self._populateXListFilterWidget(values)
 
 	def populate(self, values, groupBy=''):
+		qshot.RAISE_HELL('Well, HELLOOO there!')
 		self.clear()
 		if not values:
 			return
@@ -304,6 +326,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 				continue
 
 			if groupBy:
+				# Group items by a column in data. For example, `project_type` in a list of projects
 				# if groupBy not in self._rootItems:
 				groupValue = entry[groupBy]
 				if groupValue not in self._rootItems:
@@ -315,6 +338,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 					self._rootItems[groupValue] = item
 				parent = self._rootItems[groupValue]
 			else:
+				# All items at top level
 				parent = self
 
 			item = xtree.XTreeWidgetItem(parent)
@@ -328,6 +352,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 		self.loadListFilterWidget(values)
 
 	def selectedData(self, stripIcons=True):
+		# type: (bool) -> list[dict] | list[str]
 		data = [x.data(self._dataColumn, Qt.UserRole) for x in self.selectedItems()]
 		if stripIcons:
 			data2 = []
@@ -358,7 +383,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 		if modifiers == QtCore.Qt.ShiftModifier:
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
-			qshot._PY3_ERRORS['projexBox sorting'] = 1 # if value is None
+			qshot._PY3_ERRORS.append('projexBox sorting') # if value is None
 			selectedData = sorted(
 				[x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
 			)
