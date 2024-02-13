@@ -4,7 +4,7 @@ from qshot.qsix import reload
 
 import calendar
 import datetime as dt
-import pprint
+from fnmatch import fnmatch
 
 import qshot
 from qshot.api import Keywords as kw
@@ -30,91 +30,145 @@ _TEST_STATE = {
 from datetime import date, timedelta
 import calendar
 
+_LOCALE = Qtc.QLocale(Qtc.QLocale.English, Qtc.QLocale.UnitedStates)
 
+PISSPUNK= True
 class BoxState(qshot.sdict):
-	_dateRanges = [
-		'',
-		'Today', 'Yesterday', 'This Week', 'Last Week', 'This Month', 'Last Month', 'This Year',
-		'',
-	]
-	# Add month names up til current month to dateRanges:
-	_months = [
-		calendar.month_name[x] for x in range(1, 13)
-	] #+ [
-	#	"%s %d" % (calendar.month_name[x], dt.date.today().year - 1)
-	#	for x in range(1, 13).reverse()
-	#]
 
-	_dateRanges.extend(_months)
+	dateRanges = (
+		 "Today",
+		 "Yesterday",
+		 "Last 2 Days",
+		 "Last 3 Days",
+		 "This Week",
+		 "Last Week",
+		 "Last 2 Weeks",
+		 "Last 3 Weeks",
+		 "This Month",
+		 "Last Month",
+		 "Last 2 Months",
+		 "Last 3 Months",
+		 "This Year"
+	)
+	#defaults = {
+	#	'day': None, 'week': None, 'what': 'this_week', 'month': None,
+	#	'enabled': True, 'end_date': None, 'start_date': None, 'filter_column': 'date',
+	#	'date_range_text': '', 'end_date_enable': False
+	#}
 
 	def __init__(
 		    self,
-		    before_after = 'On/After',
-		    date_range_text = '',
+			what = '',
+		    #before_after = 'On/After',
+		    #date_range_text = '',
 		    enabled = False,
-		    filter_column = 'Date',
+		    filter_column = 'date',
 		    start_date = None, # type: dt.date | None
 		    end_date = None, # type: dt.date | None
-		    end_date_enable = False,
+		    end_date_enable = True,
+			today = None, # type: dt.date | None
+			num_days = 0,
 		    **swallow
 		):
-		self.before_after    = before_after
-		self.date_range_text = date_range_text
-		self.enabled         = enabled
-		self.filter_column   = filter_column
-		self.start_date      = start_date
-		self.end_date        = end_date
-		self.end_date_enable = end_date_enable
-		self.month           = ''
-		self.week            = ''
-		self.day             = ''
+		self.what = what
 
-		if not start_date:
-			self.start_date = dt.date.today()
-		if not end_date:
-			self.end_date = dt.date.today()
+		# gui specific:
+		self.what = ''
+		self.num_days = num_days
+		self.enabled = enabled
+		self.filter_column = 'date'
+		self.end_date_enable = end_date_enable
+
+		reload(sbh)
+		self.daterange = sbh.DateRange(start_date, end_date, today)
+
+		if what in (
+			'today', 'yesterday', 'tomorrow',
+			'this_year', 'this_week', 'last_week',
+			'this_month', 'last_month'
+			) or any([
+				fnmatch(what, x) for x in ('last_*_days', 'last_*_weeks', 'last_*_months')
+			]):
+			self.set_daterange(what)
 
 	def __repr__(self):
 		return (
-			'\n\t'.join(
-				[
-					'<BoxState ',
-					'  date_range_text: {date_range_text}',
-					'       start_date: {start_date}',
-					'         end_date: {end_date}',
-					'            month: {month}',
-					'             week: {week}',
-					'              day: {day}',
-					'  end_date_enable: {end_date_enable}',
-					'          enabled: {enabled}',
-					'             what: {what}',
-				]
-			)
-			+ '\n    at {address}>'
+			'\n   '.join([
+		        '<BoxState ',
+		        '           what: {what}',
+		        'date_range_text: {daterange[date_range_text]}',
+		        '     start_date: {daterange[start_date]}',
+		        '       end_date: {daterange[end_date]}',
+		        '          month: {daterange[month]}',
+		        '           week: {daterange[week]}',
+		        '            day: {daterange[day]}',
+		        '       num_days: {num_days}',
+		        'end_date_enable: {end_date_enable}',
+		        '        enabled: {enabled}',
+		    ]) + '\n    at {address}>'
 		).format(address=hex(id(self)), **self.__dict__)
 
+	def set_num_days(self, value):
+		# type: (int) -> None
+		self.num_days = value
+		if value:
+			self.set_daterange('last_%i_days' % value)
 
-	def setDateRange(self, what, today=None):
-		reload(sbh)
-		return sbh.stepRange2(self, what.lower().replace(' ', '_'))
+	def set_daterange(self, what, today=None):
+		what = what.lower().replace(' ', '_')
+		self.what = what
+		return self.daterange.get(what.lower().replace(' ', '_'))
 
-	def stepRange2(self, what):
-		reload(sbh)
-		return sbh.stepRange2(self, what)
+	def get_daterange(self, what):
+		self.what = what
+		return self.daterange.get(what)
 
+	def get_conditions(self):
+		#if 'filter_column' not in args:
+		#	args['filter_column'] = self._filterColumn
+		dateRange = self.daterange
 
-	@classmethod
-	def _test(cls):
-		values = {
-			'before_after': u'On/After',
-			'start_date': dt.date(1940, 4, 9),
-			'end_date': dt.date(1945, 5, 8),
-			'date_range_text': u'',
-			'enabled': True,
-			'end_date_enable': True,
-			'filter_column': 'date',
+		if not self.end_date_enable:
+			return {
+			    'conditions': [
+					[self.filter_column, 'larger_or_equal', dateRange.start_date]
+				],
+				'hello': 'di30i30i',
+			    'operator': 'all'
+			}
+		else:
+			if dateRange.start_date == dateRange.end_date:
+				clauses = [[self.filter_column, 'is', dateRange.start_date]]
+			else:
+				clauses = [
+				    [self.filter_column, 'larger_or_equal', dateRange.start_date],
+					[self.filter_column, 'smaller_or_equal', dateRange.end_date]
+				]
+			return {
+			    'conditions': clauses,
+				'hello': 'di30i30iqw23',
+			    'operator': 'all'
+			}
+
+	def values(self):
+		daterange = self.daterange
+		return  {
+			'day':                         daterange.day,
+			'week':                       daterange.week,
+			'what':                            self.what,
+			'month':                     daterange.month,
+			'enabled':                      self.enabled,
+			'end_date':               daterange.end_date,
+			'start_date':           daterange.start_date,
+			'filter_column':          self.filter_column,
+			'date_range_text': daterange.date_range_text,
+			'end_date_enable':      self.end_date_enable,
 		}
-		return cls(**values) # type: BoxState
+
+	##@classmethod
+	##def _test(cls):
+	##	values = {...}
+	##	return cls(**values) # type: BoxState
 
 
 
@@ -148,43 +202,33 @@ class DateBox2(sidebar_box2.Box2):
 		self.mainLayout = Qtw.QHBoxLayout(self)
 		self.setLayout(self.mainLayout)
 		self._populateDateCombos()
+
 		if not self._appPrefsPassToBox:
 			self.setDateRange('This Month')
 
 		self._connectSignals()
 		self.toggleDebugWidgets(False)
 
-		self.ui.separator1.setPalette(separatorPalette(20))
-		self.ui.separator2.setPalette(separatorPalette(30))
-##		self.ui.w_before_after.hide()
+		##self.ui.separator2.setPalette(separatorPalette(30))
+
+		self.ui.w_month._enableWheelEvent = True
+		self.ui.w_week._enableWheelEvent = True
+		self.ui.w_day._enableWheelEvent = True
+
+		_fixCalendar(self.gui.calendarStart)
+		_fixCalendar(self.gui.calendarEnd)
+		self.ui.w_start_date.setLocale(_LOCALE)
+		self.ui.w_end_date.setLocale(_LOCALE)
+		if hasattr(self.ui, 'w_before_after'):
+			self.ui.w_before_after.hide()
+		self.ui.w_end_date_enable.hide()
 
 	def _connectSignals(self):
-		ui = self.gui
+		ui = self.ui
+
+		# gui specific (not part of DateRange class)
 		ui.enableFilters.clicked.connect(lambda x: self._enableFiltersClicked(x))
 
-		func = self._widgetChanged
-		ui.w_before_after.currentIndexChanged.connect(
-			lambda *x: func('before_after', ui.w_before_after.currentText())
-		)
-		#ui.w_dateRange.currentIndexChanged.connect(
-		#	lambda *x: func('date_range_text', ui.w_dateRange.currentText())
-		#)
-		ui.w_end_date_enable.clicked.connect(
-			lambda *x: func('end_date_enable', ui.w_end_date_enable.isChecked()))
-
-		ui.w_filter_column.currentIndexChanged.connect(
-			lambda *x: func('filter_column', ui.w_filter_column.currentText()))
-
-		ui.w_start_date.dateChanged.connect(
-			lambda *x: func('start_date', ui.w_start_date.date()))
-
-		ui.w_end_date.dateChanged.connect(
-			lambda *x: func('end_date', ui.w_end_date.date()))
-
-		ui.enableFilters.clicked.connect(
-			lambda *x: func('enabled', ui.enableFilters.isChecked()))
-
-		ui.w_before_after.currentIndexChanged.connect(self._changedBeforeAfter)
 		ui.w_dateRange.currentIndexChanged.connect(self.setDateRange)
 		ui.w_dateRange.view().setMinimumHeight(200)
 
@@ -206,36 +250,59 @@ class DateBox2(sidebar_box2.Box2):
 		):
 			widget = getattr(ui, timeRange)
 			widget.clicked[bool].connect(lambda x, rng=timeRange: self.stepRange(rng))
-##		ui.stepDayForward.clicked.connect(  lambda: self.stepRange('next_day'))
-##		ui.stepMonthBack.clicked.connect(   lambda: self.stepRange('last_month'))
-##		ui.stepMonthForward.clicked.connect(lambda: self.stepRange('next_month'))
-##		ui.stepWeekBack.clicked.connect(    lambda: self.stepRange('last_week'))
-##		ui.stepWeekForward.clicked.connect( lambda: self.stepRange('next_week'))
-##		ui.setCurrentMonth.clicked.connect( lambda: self.stepRange('this_month'))
-##		ui.setCurrentWeek.clicked.connect(  lambda: self.stepRange('this_week'))
-##		ui.setCurrentDay.clicked.connect(   lambda: self.stepRange('today'))
 
-	def _widgetChanged(self, key, value):
-		#print('_widgetChanged - %s = %s' % (key, value))
-		assert key in self.guiState.keys()
+		ui.w_month.currentIndexChanged.connect(
+			lambda x: self.stepRange('month:' + ui.w_month.currentText())
+		)
+		ui.w_week.currentIndexChanged.connect(
+			lambda x: self.stepRange('week:' + ui.w_week.currentText())
+		)
+		ui.w_day.currentIndexChanged.connect(
+			lambda x: self.stepRange('day:' + ui.w_day.currentText())
+		)
 
-		if isinstance(value, Qtc.QDate):
-			value = value.toPyDate()
-		if isinstance(value, Qtc.QDateTime):
-			value = value.toPyDateTime()
+		# ..............................................................................
 
-		self.guiState[key] = value
-		if key in ('start_date', 'end_date'):
-			qth.setValue2(self.gui.w_dateRange, '')
-			self.guiState['date_range_text'] = ''
+		# Date widgets that emit specific dates:
+		ui.w_start_date.dateChanged.connect(
+			lambda *x: self.setDateRange(
+				'start_date:%s' % ui.w_start_date.date().toPyDate().strftime('%Y-%m-%d')
+			))
+		ui.w_end_date.dateChanged.connect(
+			lambda *x: self.setDateRange(
+				'end_date:%s' % ui.w_end_date.date().toPyDate().strftime('%Y-%m-%d')
+			))
 
-		self._emitSignal('_widgetChanged %s' % key)
-		self._debugStuff()
+		# Add signals to QCalendarWidgets
+		ui.calendarStart.clicked.connect(
+			lambda *x: self.setDateRange(
+				'start_date:%s' % ui.calendarStart.selectedDate().toPyDate().strftime('%Y-%m-%d')
+			))
+		ui.calendarEnd.clicked.connect(
+			lambda *x: self.setDateRange(
+				'end_date:%s' % ui.calendarEnd.selectedDate().toPyDate().strftime('%Y-%m-%d')
+			))
+
+		ui.calendarStart.currentPageChanged.connect(
+			lambda year, month: self.setDateRange(
+				'start_date:%s' % dt.datetime(year, month, 1).strftime('%Y-%m-%d')
+			)
+		)
+		ui.calendarEnd.currentPageChanged.connect(
+			lambda year, month: self.setDateRange(
+				'end_date:%s' % dt.datetime(
+					year, month, calendar.monthrange(year, month)[1]
+				).strftime('%Y-%m-%d')
+			)
+		)
+
+		ui.w_num_days.valueChanged.connect(self.setNumDays)
+##		ui.showCalendars.clicked.connect(self._resizeHack)
 
 	def _populateDateCombos(self):
-		self.gui.w_dateRange.clear()
-		for item in BoxState._dateRanges:
-			self.gui.w_dateRange.addItem(item)
+		#self.gui.w_dateRange.clear()
+		#for item in BoxState._dateRanges:
+		#	self.gui.w_dateRange.addItem(item)
 
 		self.gui.w_week.clear()
 		self.gui.w_week.addItem('')
@@ -247,100 +314,52 @@ class DateBox2(sidebar_box2.Box2):
 		for i in range(1, 32):
 			self.gui.w_day.addItem(str(i))
 
+	def setNumDays(self, value, setValue=False, refreshGui=True):
+		if setValue:
+			qth.setValue(self.ui.w_num_days, value, blockSignals=True)
+
+		self.guiState.set_num_days(value)
+
+		self.ui.l_num_days.setEnabled(value>0)
+		if refreshGui:
+			self.appPrefs_boxApplyState(blockSignals=False, prefs=self.guiState)
+			self._enableFiltersClicked(True)
+
+
 	def setDateRange(self, what):
+		self.setNumDays(0, True, False)
+
 		if isinstance(what, int):
 			what = self.gui.w_dateRange.itemText(what)
 
 		if what=='':
 			return
-		self.guiState.setDateRange(what)
+
+		self.guiState.set_daterange(what)
 		self.appPrefs_boxApplyState(blockSignals=False, prefs=self.guiState)
 		self._enableFiltersClicked(True)
 
 	def stepRange(self, what):
-		self.guiState.stepRange2(what)
+		self.setNumDays(0, True, False)
+		self.guiState.get_daterange(what)
 		self.appPrefs_boxApplyState(blockSignals=False, prefs=self.guiState)
 		self._enableFiltersClicked(True)
 
 	def getGuiValues(self):
-		"""Returns dict of gui state. For example: ::
-
-		   {
-		      'before_after': 'On/After',
-		      'start_date': datetime.date(2023, 5, 8),
-		      'end_date': datetime.date(2023, 5, 14),
-		      'end_date_enable': True,
-		      'enabled': True,
-		      'date_range_text': 'Last Week',
-		      'filter_column': 'date'
-		   }
-
+		"""This method is called when saving preferences. In most of sidebar boxes
+		implementations, this method will collect values directly from the gui, but
+		in this case we'll return a dict of the main settings in BoxState instead.
 		"""
-		data = {}
-		for k in self._filterWidgets:
-			widget = getattr(self.gui, 'w_'+k, None)
-			if widget:
-				data[k] = qth.getValue(widget)
-		data['enabled'] = self.isActive()
-		if 'step' in self._filterWidgets:
-			data['step'] = [x.code for x in self.gui.w_step.getCheckedData()] # type: ignore
-		return data
+		return self.guiState.values()
 
 	def getCondition(self, caller='?'):
 		self._log.nag('dateBox_get_filters - caller:%s' % caller)
 		if not self.isActive():
 			return {}
-
-		args = self.getGuiValues()
-		if not args['end_date_enable']:
-			# Do not filter by end date if 'Until' checkbox is off
-			args['end_date'] = None
-
-		# If start and end have same values, we'll just do a basic `equals` query
-		args['before_after'] = (
-			'On' if args['start_date']==args['end_date']
-			else args['before_after']
-			)
-		if 'filter_column' not in args:
-			args['filter_column'] = self._filterColumn
-
-		clauses = self._fromDateClause(**args)
-
-		if isinstance(clauses, dict):
-			conditions = clauses
-		else:
-			conditions = {
-			    'conditions': clauses,
-				'hello': 'di30i30i',
-			    'operator': 'all'
-			}
-		return conditions
-
-	def _fromDateClause(self, start_date, end_date, before_after,
-						filter_column, **swallow):
-		clause_operators = {
-			'On/Before': kw.smaller_or_equal,
-			'On':        kw.is_,
-			'On/After':  kw.larger_or_equal
-		}
-		clauses = date_clause(
-			column = filter_column.lower().replace(' ', '_'),
-			operator = clause_operators[before_after],
-			date = start_date,
-			end_date = end_date
-			)
-		return clauses
+		return self.guiState.get_conditions()
 
 	def hasFilters(self):
 		return self.gui.enableFilters.isChecked()
-
-	def clearSelection(self, blockSignals=True):
-		self.gui.enableFilters.blockSignals(blockSignals)
-		self.gui.enableFilters.setChecked(False)
-		self.gui.enableFilters.blockSignals(False)
-		if not blockSignals:
-			self._emitSignal(force=True)
-		self.setInactive(True)
 
 	def setActive(self, state):
 		# Originally we disabled all widgets here, but then one can't edit
@@ -358,9 +377,22 @@ class DateBox2(sidebar_box2.Box2):
 				else:
 					w.setStyleSheet('color: rgb(150,150,150)')
 
-	def setInactive(self, state):
-		assert isinstance(state, bool)
-		self.setActive(not state)
+	def setInactive(self, state, force=False):
+		"""
+		Called from SideBar when user clicks Clear Filters, but disabling this
+		automatically may initiate loading of tens of thousands of items, so we'll
+		just ignore it
+		"""
+		# FixMe: Should check upstairs if other filters are active
+		pass
+
+	def clearSelection(self, blockSignals=True):
+		self.gui.enableFilters.blockSignals(blockSignals)
+		self.gui.enableFilters.setChecked(False)
+		self.gui.enableFilters.blockSignals(False)
+		if not blockSignals:
+			self._emitSignal(force=True)
+		self.setInactive(True)
 
 	def isActive(self):
 		return self.gui.enableFilters.isChecked()
@@ -370,11 +402,6 @@ class DateBox2(sidebar_box2.Box2):
 		self.setActive(onOff)
 		self._emitSignal(caller='enableFiltersClicked', force=True)
 		self._debugStuff()
-
-	def _changedBeforeAfter(self, index):
-		if index==1:
-			self.gui.w_end_date_enable.setChecked(False)
-			self.gui.w_end_date.setEnabled(False)
 
 	def _emitSignal(self, caller='?', force=False):
 		if hasattr(self, '_blockingSignal') \
@@ -406,7 +433,7 @@ class DateBox2(sidebar_box2.Box2):
 			state = prefs
 		else:
 			state = self.guiState
-		if str(state) != self._previousState:
+		if str(state.daterange) != self._previousState:
 			print(state)
 			self._previousState = str(state)
 
@@ -417,11 +444,11 @@ class DateBox2(sidebar_box2.Box2):
 		self.setActive(state.enabled)
 
 		# Set `End Date enabled` checkbox, and enable end date widget if true
-		qth.setValue(ui.w_end_date_enable, state.end_date_enable, block)
-		ui.w_end_date.setEnabled(state.end_date_enable)
+		##qth.setValue(ui.w_end_date_enable, state.daterange.end_date_enable, block)
+		##ui.w_end_date.setEnabled(state.daterange.end_date_enable)
 
 		# Set text in `Date Range` combo if matching range found (Today, Last Week, etc), or clear it
-		qth.setComboValue(ui.w_dateRange, state.date_range_text, block, True)
+		qth.setComboValue(ui.w_dateRange, state.daterange.date_range_text, block, True)
 
 		if hasattr(ui, 'w_filter_column'):
 			# The `Filter Column` combo decides what database column to filter on. NOt used in all edntity types
@@ -430,38 +457,68 @@ class DateBox2(sidebar_box2.Box2):
 			)
 
 		# Set start and end dates in QDateTimeEdit widgets
-		qth.setValue(ui.w_start_date, state.start_date, block) # set start and date
-		qth.setValue(ui.w_end_date,   state.end_date,   block)
+		qth.setValue(ui.w_start_date, state.daterange.start_date, block) # set start and date
+		qth.setValue(ui.w_end_date,   state.daterange.end_date,   block)
 
 		# Set or clear month/week/day combos
-		qth.setValue(ui.w_month, state.month, block)
-		qth.setValue(ui.w_week,  state.week,  block)
-		qth.setValue(ui.w_day,   state.day,   block)
+		qth.setValue(ui.w_month, state.daterange.month, block)
+		qth.setValue(ui.w_week,  state.daterange.week,  block)
+		qth.setValue(ui.w_day,   state.daterange.day,   block)
 
 		self._debugStuff(state)
-		qth.setValue(ui.w_before_after, state.before_after, block) # deprecated
 
 		# Set dates on the big calendar widgets if they're around
 		if hasattr(self.ui, 'calendarStart'):
 			calendarStart = self.ui.calendarStart # type: QtGui.QCalendarWidget
 			calendarEnd   = self.ui.calendarEnd # type: QtGui.QCalendarWidget
-			calendarStart.setSelectedDate(getQDate(state.start_date))
-			calendarEnd.setSelectedDate(getQDate(state.end_date))
+			calendarStart.blockSignals(True)
+			calendarStart.setSelectedDate(getQDate(state.daterange.start_date))
+			calendarStart.blockSignals(False)
+
+			calendarEnd.blockSignals(True)
+			calendarEnd.setSelectedDate(getQDate(state.daterange.end_date))
+			calendarEnd.blockSignals(False)
 
 	def _debugStuff(self, state=None):
 		if hasattr(self.gui, 'debugBoooBoo'):
 			state = self._previousState.replace('\t', '').split('\n')
 			self.gui.debugBoooBoo.setPlainText('\n'.join(state[1:-1]))
 
-	def	toggleDebugWidgets(self, state):
+	def	toggleDebugWidgets(self, visible):
 		for w in self.ui.__dict__.values():
 			if hasattr(w, 'whatsThis') and w.whatsThis()=='debug':
-				w.setVisible(state)
+				w.setVisible(visible)
+##		if visible:
+##			self.setMaximumHeight(self.height()+150)
+##		else:
+##			self.setMaximumHeight(self.height()+150)
 
+##	def _resizeHack(self):
+##		self.resize(1, 1)
 
 
 def getQDate(date):
 	return Qtc.QDate(date.year, date.month, date.day)
+
+def _fixCalendar(widget):
+	widget.setFirstDayOfWeek(Qtc.Qt.Monday)  # Set Monday as the first day of the week if needed
+	widget.setVerticalHeaderFormat(Qtg.QCalendarWidget.NoVerticalHeader)
+	widget.setLocale(_LOCALE)
+	widget.hide()
+
+	calendarView = None
+	for i in widget.children():
+		if isinstance(i, Qtg.QTableView):
+			calendarView = i
+			hh = calendarView.horizontalHeader()
+			#vh = calendarView.verticalHeader()
+			font = calendarView.font()
+			font.setPointSize(6)
+			calendarView.setFont(font)
+
+			hh.setMinimumSectionSize(0)
+			#vh.setMinimumSectionSize(0)
+
 
 def date_clause(column, operator, date, end_date=None):
 	if operator=='is':
@@ -475,11 +532,14 @@ def date_clause(column, operator, date, end_date=None):
 	return clauses
 
 if __name__=='__main__':
+	from qshot.qt import set_windows_app_id
+	from qshot.lib.qdebug.widgets import make_debug_hotkeys
 	from qshot.qt.style import applyStyle
 	qapp = Qtg.QApplication([])
 	applyStyle()
 	w = DateBox2(None, 'MaBox', {})
-	w.resize(300, 258)
-	w.toggleDebugWidgets(True)
+	w.resize(300, 283)
+	make_debug_hotkeys(w)
+	set_windows_app_id('sklkjdksjdkjskdj')
 	w.show()
 	qapp.exec_()

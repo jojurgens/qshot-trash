@@ -1,16 +1,9 @@
 from __future__ import print_function, absolute_import
-import calendar
 import datetime as dt
-import pprint
+from fnmatch import fnmatch
 
-import qshot
-from qshot.lib.helpers import days_in_week
 from qshot.api import Keywords as kw
 from qshot.qt import QtGui as Qtg, QtWidgets as Qtw, QtCore as Qtc
-import qshot.qt.qthelpers as qth
-from qshot import loggers
-from qshot.gui.sidebar  import sidebar_box2
-from qshot.gui.sidebar.datefilterbox.ui import sidebar_date3_ui
 
 _TEST_STATE = {
 	'before_after': u'On',
@@ -23,143 +16,129 @@ _TEST_STATE = {
 }
 
 '''
+ChatGPT - the world's most annoying intern
 DONT explain, only show code. Python 2. Only show NEW code, not entire class. Dont try to be friendly. Don't say 'certainly'
-
-
-
-
-
-
-Update the stepRange() method according to the instrcutions in comments inside method
 '''
 from datetime import date, timedelta
-import calendar
-
-def setDateRange(self, what, today=None):
-	self.date_range_text = what
-	self.enabled = True
-	today = today or dt.date.today()
-
-	if what in ('Today', 'Yesterday'):
-		self.before_after = 'On'
-		self.end_date_enable = False
-	else:
-		self.before_after = 'On/After'
-	self.end_date_enable = what in ['Last Week', 'Last Month'] + self._months
-
-	self.what = what
-
-	if what=='Today':
-		self.before_after = 'On'
-		self.start_date = self.end_date = getQDate(today)
-	elif what=='Yesterday':
-		self.before_after = 'On'
-		self.start_date = self.end_date = getQDate(today-dt.timedelta(days=1))
-	elif what=='This Week':
-		days = days_in_week()
-		self.start_date = days[0]
-		self.end_date = today
-	elif what=='Last Week':
-		days = days_in_week(offset=-1)
-		self.start_date = days[0]
-		self.end_date = days[1]
-		self.end_date_enable = True
-	elif what=='This Month':
-		self.start_date = dt.date(today.year, today.month, 1)
-		self.end_date = today
-	elif what=='Last Month':
-		if today.month==1:
-			self.start_date = dt.date(today.year - 1, 12, 1)
-			last_in_month = calendar.monthrange(self.start_date.year, 12)[-1] # 28/29, 30, 31
-			self.end_date = dt.date(self.start_date.year, 12, last_in_month)
-		else:
-			last_month = today.month-1 or 12
-			self.start_date = dt.date(today.year, last_month, 1)
-			last_in_month = calendar.monthrange(today.year, last_month)[-1]
-			self.end_date = dt.date(today.year, last_month, last_in_month)
-	elif what=='This Year':
-		self.start_date = dt.date(today.year, 1, 1)
-		self.end_date = today
-	else:
-		items = (
-			'January', 'February', 'March', 'April', 'May', 'June', 'July',
-			'August', 'September', 'October', 'November', 'December'
-		)
-		month = items.index(what)+1
-		self.start_date = dt.date(today.year, month, 1)
-		last_in_month = calendar.monthrange(today.year, month)[-1]
-		self.end_date = dt.date(today.year, month, last_in_month)
-
 from dateutil.relativedelta import relativedelta
-def stepRange2(self, what):
-	self.date_range_text = ''
-	today = date.today()
-	one_day = timedelta(days=1)
-	start_this_week = today - timedelta(days=today.weekday())
-	start_this_month = date(today.year, today.month, 1)
-	self.end_date_enable = True
+from dateutil.rrule import MO
+
+if 0:
+	from qshot.gui.sidebar.datefilterbox.gui import BoxState
+
+
+class DateRange(object):
+	def __init__(
+		    self,
+		    start_date = None, # type: dt.date | None
+		    end_date = None, # type: dt.date | None
+			today = None, # type: dt.date | None
+		    **swallow
+		):
+		self.what            = ''
+		self.date_range_text = ''
+		self.start_date      = start_date
+		self.end_date        = end_date
+		self.month           = ''
+		self.week            = None
+		self.day             = None
+		self._override_today = today
+
+		if not start_date:
+			self.start_date = self._override_today or dt.date.today()
+		if not end_date:
+			self.end_date = self._override_today or dt.date.today()
+
+		if not start_date:
+			self.start_date = dt.date.today()
+		if not end_date:
+			self.end_date = dt.date.today()
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def get(self, what):
+		return get_daterange(self, what)
+
+def get_daterange(self, what):
+	# type: (BoxState, str) -> tuple[dt.date, dt.date]
+
 	self.what = what
-	self.month = ''
-	self.week = ''
-	self.day
+	today = self._override_today or dt.date.today()
+
 	current_start, current_end = self.start_date, self.end_date
 	new_start, new_end = None, None
 
 	if what in ('today', 'yesterday', 'tomorrow', 'prev_day', 'next_day'):
+		one_day = timedelta(days=1)
+		dates = {
+			'today': today,
+			'yesterday': today - one_day,
+			'tomorrow': today + one_day,
+			'prev_day': current_start - one_day,
+			'next_day': current_start + one_day
+		}
+		new_start2 = new_end = dates[what]
 		if what == 'today':
-			self.start_date = today
+			new_start = today
 		elif what == 'yesterday':
-			self.start_date = today - one_day
+			new_start = today - one_day
 		elif what == 'tomorrow':
-			self.start_date = today + one_day
+			new_start = today + one_day
 		elif what == 'prev_day':
-			self.start_date = self.start_date - one_day
+			new_start = current_start - one_day
 		elif what == 'next_day':
-			self.start_date = self.start_date + one_day
-		self.end_date = self.start_date
+			new_start = current_start + one_day
+		assert new_start == new_start2
+		new_end = new_start
 	else:
-		if what == 'this_week':
-			self.start_date = start_this_week
-			self.end_date = start_this_week + timedelta(days=6)
-		elif what == 'last_week':
-			self.start_date = start_this_week - timedelta(days=7)
-			self.end_date   = start_this_week - timedelta(days=1)
-		elif what == 'this_month':
-			self.start_date = start_this_month
-			self.end_date   = self.start_date + timedelta(
-				days = calendar.monthrange(today.year, today.month)[1] - 1
-			)
-		elif what == 'last_month':
-			self.start_date = start_this_month - relativedelta(months=1)
-			self.end_date = self.start_date + relativedelta(day=31)
+		if any([
+			fnmatch(what, x) for x in ('last_*_days', 'last_*_weeks', 'last_*_months')
+			]):
+			number = int(what.split('_')[1])
+			new_end = today
+			if 'days' in what:
+				new_start = today - relativedelta(days=number-1)
+			elif 'weeks' in what:
+				new_start = today - relativedelta(weeks=number-1)
+			elif 'months' in what:
+				new_start = today - relativedelta(months=number-1)
+				new_end = today
+
+		elif what == 'this_year':
+			new_start = date(today.year, 1, 1)
+			new_end = date(today.year, 12, 31)
+
+		elif what in ('this_week', 'last_week'):
+			start_this_week = today - timedelta(days=today.weekday())
+			if what=='this_week':
+				new_start = start_this_week
+				new_end   = start_this_week + timedelta(days=6)
+			else:
+				new_start = start_this_week - timedelta(days=7)
+				new_end   = start_this_week - timedelta(days=1)
+
+		elif what in ('this_month', 'next_mont'):
+			start_this_month = date(today.year, today.month, 1)
+			if what=='this_month':
+				new_start = start_this_month
+				new_end   = start_this_month + relativedelta(months=1) - relativedelta(days=1)
+			else:
+				new_start = start_this_month - relativedelta(months=1)
+				new_end = new_start + relativedelta(day=31)
 
 		elif what in ('prev_month', 'next_month'):
-			month_delta = -1 if what == 'prev_month' else 1
-			year, month = self.start_date.year, self.start_date.month + month_delta
-			if month < 1:
-				year -= 1
-				month = 12
-			elif month > 12:
-				year += 1
-				month = 1
-			self.start_date = date(year, month, 1)
-			self.end_date = self.start_date + timedelta(
-				days=calendar.monthrange(year, month)[1] - 1
-			)
-		elif what == 'prev_week': #what in ('prev_week', 'next_week'):
-			# Fixme: If currently showing a month, maybe start at first week of monbth
-			#start, end = self.start_date, self.end_date
-			#reference_date = (
-			#	self.start_date - timedelta(days=7)
-			#	if what == 'prev_week'
-			#	else self.end_date + timedelta(days=1)
-			#)
-			#self.start_date = reference_date - timedelta(days=reference_date.weekday())
-			#self.end_date = self.start_date + timedelta(days=6)
-			##self
-			##current_date = date.today()
-			self.start_date = self.start_date - relativedelta(weeks=1, weekday=0)
-			self.end_date = self.start_date + relativedelta(days=6)
+			if what == 'prev_month':
+				new_start = current_start - relativedelta(months=1)
+				new_start = date(new_start.year, new_start.month, 1)
+			else:
+				new_start  = current_start + relativedelta(months=1)
+				new_start  = date(new_start.year, new_start.month, 1)
+			new_end = new_start + relativedelta(months=1) - relativedelta(days=1)
+
+		elif what == 'prev_week':
+			new_start = current_start - relativedelta(weeks=1, weekday=0)
+			new_end = new_start + relativedelta(days=6)
 
 		elif what == 'next_week':
 			current_range_is_one_month = (
@@ -168,128 +147,126 @@ def stepRange2(self, what):
 			)
 			if current_range_is_one_month:
 				# Adjust to the start of the last week if the month changes in the middle of the last week
-				last_week_start = self.end_date - relativedelta(days=self.end_date.weekday())  # Monday of the last week
-				self.start_date = last_week_start
+				last_week_start = (
+					current_end - relativedelta(days=current_end.weekday())
+					)  # Monday of the last week
+				new_start = last_week_start
 			else:
 				# Move to the next week directly
-				self.start_date = self.end_date + relativedelta(days=1)
+				new_start = current_end + relativedelta(days=1)
+			new_end = new_start + relativedelta(days=6)
 
-			self.start_date = self.start_date - relativedelta(weekday=0)  # Ensure it's Monday of the week
-			self.end_date = self.start_date + relativedelta(days=6)
+		elif what in ('month:', 'week:', 'day:'):
+			# User probably set combo to first empty selection. Just shift it one
+			# day to avoid hassle witgh date range string (see below). Deal with
+			# this later...)
+			new_start, new_end = current_start, current_end + relativedelta(days=1)
 
+		elif what.startswith('month:'):
+			month_name = what.split(':')[1]
+			new_start = dt.datetime.strptime(
+				"1 %s %s" % (month_name, current_start.year), "%d %B %Y"
+			).date()
+			new_end = new_start + relativedelta(months=1, days=-1)
 
+		elif what.startswith('week:'):
+			week_number = what.split(':')[1]
+			new_start = dt.datetime.strptime(
+				"%s-W%s" % (current_start.year, week_number) + '-1',
+				"%Y-W%W-%w"
+			).date()
+			new_end = new_start + timedelta(days=6)
 
-##		elif what == 'next_week':
-##			# First check if current date range represents an entire month, AND the
-##			# month changes in the middle of the last week. If so, set week to last week.
-##			# Otherwise, just step ahead to next month
-##			if what == 'next_week':
-##				current_range_is_one_month = (
-##					current_start.day == 1
-##					and (current_end + relativedelta(days=1)).month != current_end.month
-##					)
-##				if current_range_is_one_month:
-##					# If the month changes in the last week, start selection on monday in last week of current month
-##					new_start = current_end - relativedelta(weeks=self.end_date.day % 7)
-##				else:
-##					new_start = current_end + relativedelta(days=1)
-##				new_end = self.start_date + relativedelta(days=1)
-##				self.start_date, self.end_date = new_start, new_end
-##
+		elif what.startswith('day:'):
+			value = what.split(':')[1]
+			new_start = dt.date(current_start.year, current_start.month, int(value))
+			new_end = new_start
 
+		elif what.startswith('start_date:'):
+			new_start = dt.datetime.strptime(what.split(':')[1], '%Y-%m-%d').date()
+			if current_end < new_start:
+				new_end = new_start
+			else:
+				new_end = current_end
 
+		elif what.startswith('end_date:'):
+			new_end = dt.datetime.strptime(what.split(':')[1], '%Y-%m-%d').date()
+			if current_start > new_end:
+				new_start = new_end
+			else:
+				new_start = current_start
+		else:
+			raise Exception('Unknown argument: %s' % what)
 
-##			"""
-##			reference_date = (
-##			   self.start_date - relativedelta(weeks=1)
-##			   if what == 'prev_week'
-##			   else self.end_date + relativedelta(days=1)
-##			)
-##			self.start_date = reference_date - relativedelta(weekday=0)
-##			self.end_date = self.start_date + relativedelta(days=6)
-####		"""
-##		else:
-##			self
+	if not new_start or not new_end:
+		raise Exception('Date not set')
 
-	self.before_after = 'On/After'
+	self.start_date = new_start
+	self.end_date = new_end
+	self.end_date_enable = True
+	# new_start.strftime('%a %d %b'), new_end.strftime('%a %d %b')
 
-	self.date_range_text, self.month, self.week, self.day = decide_daterange_strings(self)
+	strings = get_daterange_strings(self)
+	self.date_range_text, self.month, self.week, self.day = strings
 
-def decide_daterange_strings(self):
+	if what in what in (
+		'last_2_days', 'last_3_days', 'last_2_weeks', 'last_3_weeks',
+		'last_2_months', 'last_3_months'
+		):
+		self.date_range_text = ' '.join([x.capitalize() for x in what.split('_')])
+
+	return self.start_date, self.end_date
+
+def get_daterange_strings(self):
 	today = date.today()
-	this_week_start    = today - timedelta(days=today.weekday())
-	this_week_end      = this_week_start + timedelta(days=6)
-	start_of_last_week = this_week_start - timedelta(days=7)
-	end_of_last_week   = start_of_last_week + timedelta(days=6)
+	this_week_start    = today              - relativedelta(weekday=MO(-1))
+	this_week_end      = this_week_start    + relativedelta(days=6)
+	start_of_last_week = this_week_start    - relativedelta(weeks=1)
+	end_of_last_week   = start_of_last_week + relativedelta(days=6)
 
-	start_of_month = date(today.year, today.month, 1)
-	last_day_of_month = calendar.monthrange(today.year, today.month)[1]
-	end_of_month = date(today.year, today.month, last_day_of_month)
+	start_of_month = today.replace(day=1)
+	end_of_month = today.replace(day=1) + relativedelta(months=1, days=-1)
 
 	day = week = month = range_name = ''
 	start, end = self.start_date, self.end_date
 
 	if start == end:
-		# start and end represents one specific day
 		day = str(start.day)
 
-	if start.year == today.year or end.year:
-		if start.weekday() == 0 and end.weekday() == 6 and (end - start).days == 6:
-			week = str(start.isocalendar()[1])
+	if start.weekday() == 0 and end.weekday() == 6 and (end - start).days == 6:
+		week = str(start.isocalendar()[1])
 
-	if start.year == today.year or end.year == today.year:
-		if (
-			start.day == 1
-			and end.day == calendar.monthrange(end.year, end.month)[1]
-			and start.month == end.month
-		):
-			month = start.strftime("%B")
-	else:
-		month = ''
+	if start.day == 1 and end == start + relativedelta(months=1, days=-1):
+		month = start.strftime("%B")
 
 	if start == end == today:
 		range_name = 'Today'
-	elif start == end == today - timedelta(days=1):
+	elif start == end == today - relativedelta(days=1):
 		range_name = 'Yesterday'
+	elif start == end == today + relativedelta(days=1):
+		range_name = 'Tomorrow'
 	elif (start, end) == (this_week_start, this_week_end):
 		range_name = 'This Week'
 	elif (start, end) == (start_of_last_week, end_of_last_week):
 		range_name = 'Last Week'
 	elif start == start_of_month and end in (today, end_of_month):
 		range_name = 'This Month'
-	elif start.month == (today.month - 1) or (today.month == 1 and start.month == 12):
-		prev_month = today.month - 1 if today.month > 1 else 12
-		year = today.year if today.month > 1 else today.year - 1
-		if start == date(year, prev_month, 1) and end == date(year, prev_month, calendar.monthrange(year, prev_month)[1]):
-			range_name = 'Last Month'
+	elif (
+		start == start_of_month - relativedelta(months=1)
+		and end == start + relativedelta(months=1, days=-1)
+		):
+		range_name = 'Last Month'
+	elif start == today - relativedelta(days=1) and end == today:
+		range_name = 'Last 2 Days'
+	elif start == today - relativedelta(days=2) and end == today:
+		range_name = 'Last 3 Days'
+	elif start == start_of_last_week and end == this_week_start - relativedelta(days=1):
+		range_name = 'Last 2 Weeks'
+	elif start == start_of_last_week - relativedelta(weeks=1) and end == start_of_last_week - relativedelta(days=1):
+		range_name = 'Last 3 Weeks'
+	elif start == start_of_month - relativedelta(months=1) and end == start_of_month - relativedelta(days=1):
+		range_name = 'Last 2 Months'
+	elif start == start_of_month - relativedelta(months=2) and end == start_of_month - relativedelta(months=1, days=-1):
+		range_name = 'Last 3 Months'
+
 	return range_name, month, week, day
-
-
-@classmethod
-def _test(cls):
-	values = {
-		'before_after': u'On/After',
-		'start_date': dt.date(1940, 4, 9),
-		'end_date': dt.date(1945, 5, 8),
-		'date_range_text': u'',
-		'enabled': True,
-		'end_date_enable': True,
-		'filter_column': 'date',
-	}
-	return cls(**values) # type: BoxState
-
-def getQDate(date):
-	# fixme: Just return datetime.date if no QApplicatiom running
-	from qshot.qt.QtCore import QDate
-	return QDate(date.year, date.month, date.day)
-
-def date_clause(column, operator, date, end_date=None):
-	if operator=='is':
-		clauses = [[column, kw.on_date,  date]]
-	elif operator==kw.larger_or_equal:
-		clauses = [[column, kw.larger_or_equal,  str(date)+' 00:00:00']]
-		if end_date:
-			clauses.append([column, kw.smaller_or_equal,  str(end_date)+' 23:59:59'])
-	else:
-		clauses = [[column, kw.smaller_or_equal, str(date)+' 23:59:59']]
-	return clauses

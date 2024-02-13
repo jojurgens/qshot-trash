@@ -17,7 +17,7 @@ class TaskWorkDateBoxBeta(datefilterboxBeta.DateBox2):
 	_filterColumn = 'date'
 	def buildBox(self):
 		super(TaskWorkDateBoxBeta, self).buildBox()
-		self.gui.w_before_after.setMaximumWidth(70)
+		#self.gui.w_before_after.setMaximumWidth(70)
 		#self.gui.enableFilters.setChecked(False)
 
 
