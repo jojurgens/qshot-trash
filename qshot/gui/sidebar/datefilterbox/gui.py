@@ -17,7 +17,8 @@ from fnmatch import fnmatch
 
 import qshot
 from qshot.api import Keywords as kw
-from qshot.qt import QtGui as Qtg, QtWidgets as Qtw, QtCore as Qtc
+import qshot.qt.all as qt
+from qshot.qt import Qt
 from qshot.qt import qthelpers as qth
 from qshot.qt import qtwidgets2 as qtw
 from qshot import icons2 as qicons
@@ -41,7 +42,7 @@ _TEST_STATE = {
 from datetime import date, timedelta
 import calendar
 
-_LOCALE = Qtc.QLocale(Qtc.QLocale.English, Qtc.QLocale.UnitedStates)
+_LOCALE = qt.QLocale(qt.QLocale.English, qt.QLocale.UnitedStates)
 
 PISSPUNK= True
 class BoxState(qshot.sdict):
@@ -183,11 +184,11 @@ class BoxState(qshot.sdict):
 
 
 
-class DateBox2(sidebar_box2.Box2):
+class DateFilterBox(sidebar_box2.Box2):
 	_ui_file = ui
 
-	signal_box_is_dirty = Qtc.Signal(bool)
-	signal_box_changed_2015 = Qtc.Signal()
+	signal_box_is_dirty = qt.Signal(bool)
+	signal_box_changed_2015 = qt.Signal()
 	_filterWidgets = [
 		'enableFilters',
 		'before_after',
@@ -196,22 +197,22 @@ class DateBox2(sidebar_box2.Box2):
 		'end_date',
 		'end_date_enable',
 	]
-	_filterColumn = None
+	_filterColumn = ''
 
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.DateBox')
 
 	def __init__(self, *args, **kwargs):
 		self.guiState = BoxState(**kwargs.get('appPrefsPassToBox', {}))
 		self._previousState = ''
-		self.calendarsDialog = None # type: Qtg.QWidget | None
-		super(DateBox2, self).__init__(*args, **kwargs)
+		self.calendarsDialog = None # type: qt.QWidget | None
+		super(DateFilterBox, self).__init__(*args, **kwargs)
 
 	def buildBox(self):
 		self._log.debug('')
 		self.gui = self.ui = self._ui_file.Ui_Form()
 		self.ui.setupUi(self)
 
-		self.mainLayout = Qtw.QHBoxLayout(self)
+		self.mainLayout = qt.QHBoxLayout(self)
 		self.setLayout(self.mainLayout)
 		self._populateDateCombos()
 
@@ -385,7 +386,7 @@ class DateBox2(sidebar_box2.Box2):
 		for k, w in self.gui.__dict__.items():
 			if k=='enableFilters':
 				continue
-			if isinstance(w, Qtw.QWidget) and w.isEnabled():
+			if isinstance(w, qt.QWidget) and w.isEnabled():
 				if state:
 					w.setStyleSheet('')
 				else:
@@ -534,17 +535,17 @@ class DateBox2(sidebar_box2.Box2):
 
 
 def getQDate(date):
-	return Qtc.QDate(date.year, date.month, date.day)
+	return qt.QDate(date.year, date.month, date.day)
 
 def _fixCalendar(widget):
-	widget.setFirstDayOfWeek(Qtc.Qt.Monday)  # Set Monday as the first day of the week if needed
-	widget.setVerticalHeaderFormat(Qtg.QCalendarWidget.NoVerticalHeader)
+	widget.setFirstDayOfWeek(Qt.Monday)  # Set Monday as the first day of the week if needed
+	widget.setVerticalHeaderFormat(qt.QCalendarWidget.NoVerticalHeader)
 	widget.setLocale(_LOCALE)
 	widget.hide()
 
 	calendarView = None
 	for i in widget.children():
-		if isinstance(i, Qtg.QTableView):
+		if isinstance(i, qt.QTableView):
 			calendarView = i
 			hh = calendarView.horizontalHeader()
 			#vh = calendarView.verticalHeader()
@@ -555,7 +556,7 @@ def _fixCalendar(widget):
 			hh.setMinimumSectionSize(0)
 			#vh.setMinimumSectionSize(0)
 
-class CalendarDialog(Qtg.QDialog):
+class CalendarDialog(qt.QDialog):
 	def __init__(self, parent):
 		super(CalendarDialog, self).__init__(parent)
 		self.setWindowTitle('Happy Calendar Box')
@@ -567,8 +568,8 @@ class CalendarDialog(Qtg.QDialog):
 					'Start Date', self,
 					styleSheet='font-weight: bold; font-size: 11px'
 				)
-				self.calendarStart = Qtg.QCalendarWidget(self)
-				self.calendarStart.setFirstDayOfWeek(Qtc.Qt.Monday)
+				self.calendarStart = qt.QCalendarWidget(self)
+				self.calendarStart.setFirstDayOfWeek(Qt.Monday)
 				self.calendarStart.setLocale(_LOCALE)
 				self.calendarStart.setGridVisible(True)
 				self.calendarStart.clicked.connect(lambda *x: self._clicked('start'))
@@ -579,8 +580,8 @@ class CalendarDialog(Qtg.QDialog):
 					'End Date', self,
 					styleSheet='font-weight: bold; font-size: 12px'
 				)
-				self.calendarEnd = Qtg.QCalendarWidget(self)
-				self.calendarEnd.setFirstDayOfWeek(Qtc.Qt.Monday)
+				self.calendarEnd = qt.QCalendarWidget(self)
+				self.calendarEnd.setFirstDayOfWeek(Qt.Monday)
 				self.calendarEnd.setLocale(_LOCALE)
 				self.calendarEnd.setGridVisible(True)
 				self.calendarEnd.clicked.connect(lambda *x: self._clicked('start'))
@@ -588,13 +589,13 @@ class CalendarDialog(Qtg.QDialog):
 				self.vbox.addWidget(self.calendarEnd)
 
 		for calendar in (self.calendarStart, self.calendarEnd):
-			calendar.setFirstDayOfWeek(Qtc.Qt.Monday)
+			calendar.setFirstDayOfWeek(Qt.Monday)
 			calendar.setLocale(_LOCALE)
 			calendar.setGridVisible(True)
 
 			calendarView = None
 			for i in calendar.children():
-				if isinstance(i, Qtg.QTableView):
+				if isinstance(i, qt.QTableView):
 					calendarView = i
 					hh = calendarView.horizontalHeader()
 					#vh = calendarView.verticalHeader()
@@ -628,9 +629,9 @@ if __name__=='__main__':
 	from qshot.qt import set_windows_app_id
 	from qshot.lib.qdebug.widgets import make_debug_hotkeys
 	from qshot.qt.style import applyStyle
-	qapp = Qtg.QApplication([])
+	qapp = qt.QApplication([])
 	applyStyle()
-	w = DateBox2(None, 'MaBox', {})
+	w = DateFilterBox(None, 'MaBox', {})
 	w.resize(300, 283)
 	make_debug_hotkeys(w)
 	set_windows_app_id('sklkjdksjdkjskdj')

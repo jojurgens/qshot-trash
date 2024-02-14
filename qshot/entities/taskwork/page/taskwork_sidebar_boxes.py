@@ -1,24 +1,13 @@
 import datetime as dt
 import qshot.qt.qtwidgets2 as qtw
-import qshot.gui.sidebar.datefilterbox.taskworks_datebox as sidebar_datebox2
-import qshot.gui.sidebar.datefilterbox.gui as datefilterboxBeta
+##import qshot.gui.sidebar.datefilterbox.taskworks_datebox as sidebar_DateFilterBox
+import qshot.gui.sidebar.datefilterbox.gui as datefilterbox
 import qshot.gui.sidebar.sidebar_box_projex2 as sidebar_box_projex2
 import qshot.entities.taskwork.page.taskwork_sidebar_queries as queries
 
 
-
-class TaskWorkDateBox(sidebar_datebox2.DateBox2):
+class TaskWorkDateBox(datefilterbox.DateFilterBox):
 	_filterColumn = 'date'
-	def buildBox(self):
-		super(TaskWorkDateBox, self).buildBox()
-		self.gui.w_before_after.setMaximumWidth(70)
-
-class TaskWorkDateBoxBeta(datefilterboxBeta.DateBox2):
-	_filterColumn = 'date'
-	def buildBox(self):
-		super(TaskWorkDateBoxBeta, self).buildBox()
-		#self.gui.w_before_after.setMaximumWidth(70)
-		#self.gui.enableFilters.setChecked(False)
 
 
 class BoxWithFilters(sidebar_box_projex2.XTreeFilterBox2):

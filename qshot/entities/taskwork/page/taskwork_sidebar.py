@@ -10,7 +10,6 @@ import qshot.gui.sidebar.sidebar as sidebar
 from qshot.gui.sidebar.sidebar_box_projex import XTreeFilterBox
 import qshot.entities.taskwork.page.taskwork_sidebar_boxes as boxes
 import qshot.gui.widgets.statusWidgets as status_widgets
-import qshot.apps.qclock.config as clockconfig
 
 MEGANICE_REFACTOR = False
 DATEBOX_BETA = qshot.USERNAME in [
@@ -36,21 +35,13 @@ class SideBar(sidebar.SideBar):
 	def _boxConfig2018(self):
 		bx18 = odict()
 
-		if DATEBOX_BETA:
-			bx18['date'] = {
-				'boxClass': boxes.TaskWorkDateBoxBeta,
-				'boxTitle': 'Date (beta)',
-				'what': 'dateBeta',
-				'boxCollapse': True,
-				'hello': '1322ww3'
-			}
-		else:
-			bx18['date'] = {
-				'boxClass': boxes.TaskWorkDateBox,
-				'boxTitle': 'Date',
-				'what': 'date',
-				'hello': 'ergt32g'
-			}
+		bx18['date'] = {
+			'boxClass': boxes.TaskWorkDateBox,
+			'boxTitle': 'Date (beta)',
+			'what': 'dateBeta',
+			'boxCollapse': True,
+			'hello': '1322ww3'
+		}
 
 		bx18[qshot.constants.sbv_status] = {
 			'boxClass': status_widgets.StatusFilterBox,
