@@ -1,19 +1,31 @@
+import qshot
 from qshot import NULL
+from qshot import api
+
+if qshot.TYPE_CHECKING:
+	from .datatypes import AssetVariant, AssetMissingVariant
+	from qshot.api import entitylist as ents
 
 class Context(object):
-	def __init__(self,
-				 entities          = None,
-				 current_entities  = None,
-				 project           = None,
-				 tasks             = None,
-				 current_tasks     = None,
-				 variations        = None,
-				 current_variations= None,
-				 versions          = None,
-				 current_version   = None,
-				 steps             = None,
-				 paths             = None,
-				 **swallow):
+	def __init__(
+		    self,
+		    entities          = None, # type: List[ents.AssetEntity | dict] | ents.AssetList
+		    current_entities  = None, # type: List[ents.AssetEntity | dict] | ents.AssetList
+		    project           = None, # type: api.ProjectCache | api.ProjectCache2 | api.entitylist.ProjectEntity| dict
+		    tasks             = None, # type: List[ents.TaskEntity | dict] | ents.TaskList
+		    current_tasks     = None, # type: ents.TaskEntity | dict
+		    variations        = None,
+		    current_variations= None,
+		    versions          = None,
+		    current_version   = None,
+		    steps             = None,
+		    paths             = None,
+		**swallow):
+		if any([
+			tasks, current_tasks, variations, current_variations,
+			versions, current_version, steps, paths
+			]):
+			qshot._BREAKPOINT
 		self.entities          = entities
 		self.current_entities  = current_entities
 		self.project           = project
@@ -34,25 +46,31 @@ class Context(object):
 	def __setattr__(self, key, value):
 		self.__dict__[key] = value
 
-	def update(self,
-			   entities          = NULL,
-			   current_entities  = NULL,
-			   project           = NULL,
-			   tasks             = NULL,
-			   current_tasks     = NULL,
-			   variations        = NULL,
-			   current_variations= NULL,
-			   versions          = NULL,
-			   current_version   = NULL,
-			   steps             = NULL,
-			   paths             = NULL,):
+	def update(
+		    self,
+		    entities           = NULL, # type: List[ents.AssetEntity | dict] | ents.AssetList | NULL | None
+		    current_entities   = NULL, # type: List[ents.AssetEntity | dict] | ents.AssetList | NULL | None
+		    project            = NULL, # type: api.ProjectCache | api.ProjectCache2 | api.entitylist.ProjectEntity| dict | NULL | None
+		    tasks              = NULL, # type: List[ents.TaskEntity | dict] | ents.TaskList | NULL | None
+		    current_tasks      = NULL, # type: ents.TaskEntity | dict | NULL | None
+		    variations         = NULL,
+		    current_variations = NULL, # type: list[AssetVariant | AssetMissingVariant] | NULL | None
+		    versions           = NULL,
+		    current_version    = NULL,
+		    steps              = NULL,
+		    paths              = NULL,
+		):
+		if any([
+			tasks, current_tasks, variations,
+			versions, current_version, steps, paths
+			]):
+			qshot._BREAKPOINT
 		loc = locals().copy()
 		data = {}
 		for k, v in loc.items():
 			if k!='self' and v is not NULL:
 				data[k] = v
 		self.__dict__.update(data)
-		##print('update context: %s' % data.keys())
 
 		self._compatibility_hackballz()
 

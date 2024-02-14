@@ -1,8 +1,6 @@
 from __future__ import print_function
 import os, sys, time
 
-
-
 _tm = time.time()
 try:
 	import sqlalchemy  # type: ignore
@@ -35,7 +33,7 @@ else:
 
 
 try:
-	import qsnap
+	import qsnap # type: ignore
 except:
 	sys.path.append(r'S:\pipeline\qscripts\qsnap\qsnap-dev')
 
@@ -54,8 +52,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 
 	init_qt(
 	    # Don't apply style when window has another parent, like MayaWindow or Qshot
-	    applyStyle=parent is None
-	    and qshot.EXECUTABLE == 'python'
+	    applyStyle = parent is None and qshot.EXECUTABLE == 'python'
 	)
 	qshot.qt._patch_qsettings()
 
@@ -91,9 +88,9 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	# update correctly
 	app.set_project(app.project, force=True)
 
-	if not parent:
-		# Apply dark mode, unless window is parented to another gui, like Qshot or Maya
-		qshot.qt.style.applyQshotStyle(gui)
+##	if not parent:
+##		# Apply dark mode, unless window is parented to another gui, like Qshot or Maya
+##		qshot.qt.style.applyQshotStyle(gui)
 
 	if qshot.HOSTNAME != 'stasjon109':
 		exe = qshot.EXECUTABLE
@@ -126,7 +123,7 @@ def _main():
 if __name__ == '__main__':
 	from _qshot_bootstrap import global_argparse
 	parser = global_argparse()
-	args, unknown_args = parser.parse_known_args()
+	args, _ = parser.parse_known_args()
 
 	if args.coverage:
 		import qshot.lib.qdebug

@@ -162,7 +162,8 @@ def _update_entities(entity_type,
 		         declarative=declarative, events=events, result=result)
 	return result
 
-_api2_batch_update = lambda *x, **xx: batch_update(*x, **xx)
+if 'api2' in __file__:
+	_api2_batch_update = lambda *x, **xx: batch_update(*x, **xx)
 def batch_update(changes,
                  activity = None,
                  precommit = qc.precommit,
@@ -361,7 +362,8 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	"""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
-
+	if config.USE_API2 and 'api2' not in __file__:
+		qshot.RAISE_HELL('Shouldnt have made it here')
 
 	# Todo: Maybe merge this with set_value()
 	LOG.info(u'Update %s: ' % changes)
@@ -397,6 +399,9 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	elif entity_type=='Taskgroup':
 		# Kill me
 		entity_type = 'TaskGroup'
+	elif entity_type=='Softwareassignment':
+		# What IS this shit?
+		entity_type = 'SoftwareAssignment'
 
 	table = m.TABLES[entity_type]
 
@@ -501,7 +506,9 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	return result
 
 
-_api2_set_column_value = lambda *x, **xx: set_column_value(*x, **xx)
+
+if 'api2' in __file__:
+	_api2_set_column_value = lambda *x, **xx: set_column_value(*x, **xx)
 
 def set_column_value(entity_type, # type: str
 					 ids, # type: int | list[int]
@@ -547,7 +554,10 @@ def set_column_value(entity_type, # type: str
 	for id in ids:
 		changes.append({'entity_type': entity_type, 'id': id, column: value})
 
-	result = _api2_batch_update(changes, precommit=False)
+	if 'api2' in __file__:
+		result = _api2_batch_update(changes, precommit=False)
+	else:
+		result = batch_update(changes, precommit=False)
 
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':

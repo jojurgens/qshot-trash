@@ -161,7 +161,7 @@ def _handle_error(exception_type, message, error_callback, raise_exception):
 
 def assert_unique_entity_code(entity_type, code, project=None,
 							  error_callback=None, raise_exception=True):
-	tables_with_project = [t.__tablename__ for t in m._PROJECT_REQUIRED]
+	tables_with_project = [t.__tablename__ for t in m._PROJECTABLE]
 	# project is optional on some types
 	#
 	if entity_type in tables_with_project:

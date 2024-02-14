@@ -164,8 +164,8 @@ def text_search(self, entity_type, text, hacky_args=None):
 	elif entity_type=='Computer':
 		text = text.replace('*', '%')
 		#text = expand_shotname(text)
-		text = '%{0}%'.format(text)
-		text = text.replace('%%','%')
+		text = u'%{0}%'.format(text)
+		text = text.replace(u'%%','%')
 		q = q.filter(
 			m.or_(
 				m.Computer.code.like(text),

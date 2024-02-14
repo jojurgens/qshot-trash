@@ -19,17 +19,21 @@ if qshot.TYPE_CHECKING: # pragma: no cover
 	from datetime import date, datetime
 	from qshot.sql.model import *
 	from qshot.api.entity import *
+	from .typehint_helpers import *
 
 LOG = loggers.getLogger(__name__)
+
+class TaskWorkError(Exception):
+	pass
 
 entyhash = lambda x: x if isinstance(x, (int, long, str)) else qshot._entity_hash(x)
 
 def find_or_create(
-	    user,  # type: str | int | dict | User | UserEntity # type: ignore
-		task = None,  # type: dict | Task | TaskEntity # type: ignore
-		taskgroup = None,  # type: dict | int | TaskGroup | TaskGroupEntity # type: ignore
+	    user,  # type: ResolvableUser
+		task = None,  # type: ResolvableTask | None
+		taskgroup = None,  # type: ResolvableEntity | None
 		date = None, # type: str | date | datetime | None
-		entity = None, # type: Asset | AssetEntity | Sequence | SequenceEntity | Task | TaskEntity | None
+		entity = None, # type: ResolvableAsset | ResolvableSequence | None
 		step = '',
 		return_type = 'gui',
 		debug = None, # type: dict | None
@@ -60,7 +64,7 @@ def find_or_create(
 	task_is_new = True
 
 	# Resolve the given task or entity to their corresponding sqa records
-	task, entity, task_is_new = _resolve_rask(task, entity) # type: (task, Asset | Sequence, bool)
+	task, entity, task_is_new = _resolve_rask(task, entity) # type: (task, Asset|Sequence, bool)
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
@@ -81,25 +85,20 @@ def find_or_create(
 
 	if task.taskgroup and (task.project != task.taskgroup.project):
 		# Send report on project mismatch
-		raise ArithmeticError('task.project != task.taskgroup.project')
+		raise TaskWorkError(
+			'task.project DIFFERENT from task.taskgroup.project '
+			'({task[project][id]}/{task[project][code]} !='
+			' {task[taskgroup][project][id]}/{task[taskgroup][project][code]})'
+			.format(**locals())
+		)
 
 	if not task.project.tb:
 		# Die when Tidsbanken id missing on project
-		raise Exception('tb not set on project %s' % task.project)
+		raise TaskWorkError('Tidsbanken/24-7 id (tb) not set on project %s' % task.project)
 
-	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
-	# Potential source of great shame?
-	if taskgroup:
-		if not task.taskgroup_id:
-			qshot.RAISE_HELL('Set taskgroup on task')
-			LOG.info(u'[tw save] Set taskgroup on task: %s/%s > %s/%s' % (
-				task.code, task.id, taskgroup.code, taskgroup.id
-			))
-			task.taskgroup = taskgroup
-		elif task.taskgroup_id != taskgroup.id:
-			raise ArithmeticError('Task/TaskGroup mismatch')
-	else:
-		raise ArithmeticError('No taskgroup')
+	# Trying to avoid THAT bug
+	_validate_taskgroup(taskgroup, task, entity)
+	task.taskgroup = taskgroup
 
 	if not date:
 		date = datetime.now().date()
@@ -125,20 +124,20 @@ def find_or_create(
 		elif task.step is None:
 			# step should NOT be None, but have had it happen a few times, so...
 			# No, WAIT, that's just Qshot tasks, isn't it?
-			LOG.debug('Task.step is None')#, extra_data=qshot._entity_hash(task))
+			LOG.debug('Task.step is None')
 
 		save_data = {
-			'code':         code,
-			'name':         name,
-			'task':         task,
-			'user_id':      user.id, # Must set user_id, not just user, for this to work
-			'username':     user['shortname'], # lazy ass helper column - not to be used in production
-			'project':      task.project,
-			'date':         date,
-			'step':         task.step,
-			'groupname':    groupname,
-			'taskgroup':    taskgroup,
-			'_thumbnail':   task._thumbnail,
+			'code': code,
+			'name': name,
+			'task': task,
+			'user_id':  user.id, # Must set user_id, not just user, for this to work
+			'username': user.shortname, # lazy ass helper column - not to be used in production
+			'project': task.project,
+			'date': date,
+			'step': task.step,
+			'groupname': groupname,
+			'taskgroup': taskgroup,
+			'_thumbnail': task._thumbnail,
 		}
 		print(
 			'[tw save] Creating new TaskWork record with args: {\n    %s\n}'
@@ -159,8 +158,9 @@ def find_or_create(
 			u"[tw save] Created taskwork: '{code}' on '{projectname} for {user}/{date}"
 			.format(**{k: work.get(k) for k in ('code', 'projectname', 'user', 'date')})
        )
-	# ..................................................................................
 
+	#result = _base._return_entitity(work, return_type)
+	#return result
 	if return_type=='declarative' or commit is False:
 		return work
 	else:
@@ -169,7 +169,90 @@ def find_or_create(
 		else:
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
-#@qshot.catch_errors
+
+def _validate_taskgroup(taskgroup, task, entity):
+	"""Do some extensive checking for an error that has kept appearing -
+	probably due to a gui bug with the Add Activity panel"""
+	# type: (TaskGroup, Task, Asset | Sequence) -> None
+
+	def _handle_error(msg, deathmurderkill=True):
+		if qshot.DEBUGMODE and deathmurderkill:
+			raise TaskWorkError(msg)
+		else:
+			try:
+				raise TaskWorkError(msg)
+			except:
+				qshot.report_exception()
+
+	_debug = {
+		'taskgroup': qshot._entity_hash(taskgroup),
+		'task':  qshot._entity_hash(task),
+		'entity':  qshot._entity_hash(entity)
+		} # type: ignore
+	if not taskgroup:
+		raise TaskWorkError('TaskGroup is None')
+
+	for tw in taskgroup.taskwork:
+		if not tw.task:
+			qshot.RAISE_HELL('No task on %s' % tw)
+		elif tw.task.retired:
+			# tw,tw.task
+			#(TaskWork('sabeltann2 / parrotSabeltann_model - Svein.Otto (2023-02-28) False', hours=0.5, id=22786),
+			# Task(id=304558))
+			_handle_error('taskgroup has retired tasks', deathmurderkill=False)
+
+		if task.taskgroup_id != taskgroup.id:
+			_handle_error('Task/TaskGroup mismatch')
+
+		if taskgroup.project_id != task.project_id:
+			_handle_error('TaskGroup/Task project mismatch (%s/%s)' % (taskgroup.project_id, task.project_id))
+
+		if (taskgroup.step or '') != (task.step or ''):
+			_handle_error('TaskGroup/Task step mismatch (%s/%s)' % (taskgroup.step, task.step))
+
+		# Some extra assertions to safeguard us from evil bugs
+		if entity:
+			if entity.entity_type=='Asset':
+				# Slightly inefficient way of writing this - casting ids to a list
+				#  first and then checking them, but we want to ensure
+				# that we have enough debug data later on if an exception is raised
+				"""
+				[Task(id=304558),
+				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
+				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
+				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935)]
+				"""
+				no_task_asset_id = [
+					tw.task.id
+					for tw in taskgroup.taskwork
+					if not tw.task.asset_id and not tw.task.retired and not tw.retired
+				]
+
+				if no_task_asset_id:
+					_handle_error('asset not set on all tasks in taskgroup', deathmurderkill=False)
+
+			elif entity.entity_type=='Sequence':
+				seq_ids = [tw.task.sequence_id for tw in taskgroup.taskwork]
+				if not all(seq_ids):
+					_handle_error('sequence not set on all tasks in taskgroup')
+			else:
+				errors = []
+				for tw in taskgroup.taskwork:
+					if tw.task.asset_id or tw.task.sequence_id:
+						errors.append(qshot._entity_hash(tw.task))
+				if errors:
+					_handle_error('asset or sequence set on task that shouldnt have any')
+
+		##LOG.info(u'[tw save] Set taskgroup on task: %s/%s > %s/%s' % (
+		##	task.code, task.id, taskgroup.code, taskgroup.id
+		##))
+
+@qshot.catch_errors
 def _log_find_or_create(wat, loc):
 	#LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
 	if wat == 1:
@@ -278,66 +361,8 @@ def _get_taskwork_name(task, entity, user, date):
 			)
 	return groupname, tw_name
 
-"""
-def copy_previous_day(user, target_date=None, max_previous_days=30):
-	target_date = target_date or date.today()
-	messages = {'created': [], 'exists': [], 'ended': []}
-
-	# Fetch all activities from Qore, so we can be sure we don't copy
-	# any activities that have ended
-	##if qshot._DEPRECATE_QORE:
-	##	from qshot.apps.qclock.api.old import qore_readers
-	##else:
-	##	from qshot.apps.qproject.qore_sync.qcock import qore_readers
-	ended = []
-	for ac in qore_readers.get_ended_activities():
-		ended.append((ac['project_id'], ac['qs_step']))
-
-	# step backwards in database to find last day with entries
-	prev_day = target_date
-	i = 0
-	while 1:
-		i += 1
-		if i > max_previous_days:
-			return [None, {'nothing_found': 'Found no entries in the past %i days' % max_previous_days}]
-		prev_day = prev_day - timedelta(days=1)
-		# NotImplementedError: Don't know how to literal-quote value datetime.date(2021, 6, 8)
-		rows = find('TaskWork',
-					date=prev_day.strftime('%Y-%m-%d'),
-					user_id=user['id']) # type: list[TaskWork]
-		if rows:
-			break
-	assert prev_day != target_date
-
-	new_entries = []
-	for row in rows:
-		if not row['task_id']:
-			continue
-		# FixMe: Copying asset tasks where som asset types have ended
-		# Since we have different activities for asset char, set and model one
-		# activity may have ended, while others are open. For example, if we're
-		# trying to copy a prop-model task, and the char-model activity has
-		# ended, QShot will think all model tasks have ended
-		activity_key = (row['project']['fm'], row['step'])
-		if activity_key in ended:
-			messages['ended'].append((row['projectname'], row['step']))
-		else:
-			entry = {
-				'user': user,
-				'task': {'id': row['task_id']},
-				'step': row['step'],
-				'date': target_date
-			}
-			record, is_new = find_or_create(debug = {'return_new': True}, **entry)
-			if is_new:
-				messages['created'].append((row['projectname'], row['step']))
-				new_entries.append(record)
-			else:
-				messages['exists'].append((row['projectname'], row['step']))
-	return new_entries, messages
-"""
-
 def copy_previous_week(user, week=None, year=None):
+	# Also used to have copy_previous_day - last seen in 5513a07ee617047c9e397fee5e2ec0003bad2cef
 	from qshot.apps.qclock.api.taskworks import get_taskworks
 	if week:
 		last_week = week - 1

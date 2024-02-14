@@ -3,13 +3,16 @@ import six
 from qshot.qsix import basestring, long, map2
 
 __all__ = [
-	'DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS', 'schema',
-	'Keywords', 'Operators', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
-	'resolve', 'resolve_columns', 'resolve_entities', 'ReturnTypes', 'Result',
-	'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type'
+    'DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS',
+    'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
+    'resolve', 'resolve_columns', 'resolve_entities',
+    'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type',
+    '_return_entitity', 'verbose_name',
+    'schema', 'Operators', 'ReturnTypes', 'Result',
 ]
 
 import sys
+import re
 import six
 import sqlalchemy
 from sqlalchemy.orm.base import instance_state
@@ -209,7 +212,7 @@ def resolve_table(table):
 		if table in m.TABLES:
 			return m.TABLES[table]
 		else:
-			raise KeyError("No database table named '%s' exists")
+			raise KeyError("No database table named '%s' exists" % table)
 	else:
 		raise TypeError('could not resolve %s' % table)
 
@@ -577,9 +580,18 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 	return resolved
 
 
-def _find_one(table, key, value, project_id=None,
-              errors=None, joinedload=None, precommit=c.precommit,
-			  declarative=_RESOLVE_DECLARATIVE, connection=None):
+def _find_one(
+        table, # type: m.EntityBase
+        key, # type: str
+        value,
+        project_id = None, # type: int | None
+        errors = '', # type: str # strict, warn
+        joinedload = None,  # type: list[str] | None
+        precommit = c.precommit, # type: bool
+        declarative = _RESOLVE_DECLARATIVE, # type: bool
+        connection = None, # type: sqlalchemy.engine.base.Connection | None
+        include_retired = False
+    ):
 	if qshot.sql.SQA_1_4:
 		if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.Mapped:
 			# not sure about this
@@ -590,9 +602,12 @@ def _find_one(table, key, value, project_id=None,
 	_typecheck(**locals())
 
 	if declarative:
-		query = table.query(joinedload=joinedload).filter(key==value)
+		query = table.query(
+		    joinedload=joinedload,
+		    include_retired=include_retired
+		).filter(key==value)
 		if project_id:
-			query = query.filter(table.project_id==project_id)
+			query = query.filter(table.project_id==project_id) # type: ignore
 		result = query.all() # sqh.print_query(query)
 	else:
 		qshot.RAISE_HELL('None-declarative find_one')
@@ -756,6 +771,40 @@ def _return_entitity(entity, return_type='record'):
 			raise NotImplemented('return type: %s' % return_type)
 	else:
 		raise NotImplemented('return type: %s' % return_type)
+
+def verbose_name(entity_type, plural=False, default='row', spaces=False):
+	from qshot.lib.helpers import str_plural
+	try:
+		table = resolve_table(entity_type)
+
+		if hasattr(table, 'Meta'):
+			if plural:
+				if hasattr(table.Meta, 'verbose_name_plural'):
+					return table.Meta.verbose_name_plural
+				elif hasattr(table.Meta, 'verbose_name'):
+					return str_plural(table.Meta.verbose_name)
+			elif hasattr(table.Meta, 'verbose_name'):
+				return table.Meta.verbose_name
+
+		if plural:
+			text = str_plural(entity_type)
+		else:
+			text = entity_type
+	except:
+		text = str_plural(default) if plural else default
+
+	if spaces:
+		try:
+			def camel_case_split(identifier):
+				matches = re.finditer('.+?(?:(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|$)', identifier)
+				return ' ' .join([m.group(0) for m in matches])
+			text = camel_case_split(text)
+		except:
+			pass
+	return text
+
+
+
 
 
 from qshot.sql.model import TABLES as _TABLES

@@ -1,7 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import division, print_function
-from qshot.qsix import basestring, long, reload
-
+from qshot.qsix import basestring, long
 import os, sys, time
 import datetime as dt
 import six
@@ -11,7 +9,6 @@ _TM = time.time()
 
 
 import qshot
-from qshot import api
 import qshot.core.preferences
 from qshot import loggers
 from qshot import Path
@@ -19,18 +16,25 @@ import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 from qshot.core import app_2022
 
+import  qshot.config
+if qshot.config.USE_API2:
+	from qshot import api2 as api
+else:
+	from qshot import api
+
 from . import __version__
 from . import constants as c
 from .context import Context
 from . import settings
 from . import load as load_2023
 from . import commands
+from . import datatypes
+from .datatypes import AssetVariant, AssetMissingVariant
 
 if qshot.TYPE_CHECKING:
 	from .gui.window import PublishedWindow
-	from .gui import sidebar
 	from .gui.window import PublishedWindow
-	from .datatypes import AssetVariant, AssetMissingVariant
+	from . import overrides
 
 from qshot.gui.readers import task as readtasks
 
@@ -39,27 +43,24 @@ class QloadApp(app_2022.CoreApp):
 	id_2018 = __id__ # compatibility hack
 
 	_log = loggers.getLogger(__name__+'.QloadApp')
-	#__restarts__= 0
-	#__name__ = 'QLoad'
 
-	_preference_defaults = qshot.core.Application._preference_defaults.copy()
+	_preference_defaults = qshot.core.Application._preference_defaults.copy() # type: dict # type: ignore
 	_preference_defaults.update({'pref_from_QloadApp': 'barf'})
 
 	_gui_settings = {
-	    'multi_select': True,
-	    'show_snapshot_action': False,
-	    'show_publish_action': True,
-	    'show_new_asset_action': False,
-	    'sidebar_show_debug_buttons': False,
-	    'sidebar_show_workspace_combo': False,
-	    'show_quicklinks': False,
-	    'grouping': 'Asset'
+		'multi_select':                 True,
+		'show_snapshot_action':         False,
+		'show_publish_action':          True,
+		'show_new_asset_action':        False,
+		'sidebar_show_debug_buttons':   False,
+		'sidebar_show_workspace_combo': False,
+		'show_quicklinks':              False,
+		'grouping':                     'Asset'
 	}
 	def __init__(self,
 	             project = '', # type: api.ProjectEntity | api.cache.ProjectCache | dict | str | int
-	             overrides = None, # type: dict # was used with old App, reimplement?
+	             overrides = None, # type: overrides.OVERRIDES | dict # was used with old App, reimplement?
 	             save_prefs_to_db = False,
-	             running_gui = False
 	             ):
 		super(QloadApp, self).__init__()
 
@@ -104,7 +105,7 @@ class QloadApp(app_2022.CoreApp):
 		self.context = None
 
 	def get_context(self,
-	                entities           = None,
+	                entities           = None, # type: list[dict]
 	                current_entities   = None,
 	                project            = None,
 	                tasks              = None,
@@ -115,7 +116,8 @@ class QloadApp(app_2022.CoreApp):
 	                current_version    = None,
 	                steps              = None,
 	                paths              = None,
-	                **swallow):
+	                **swallow
+	                ):
 
 		if entities and not current_entities:
 			current_entities = [entities[0]]
@@ -411,9 +413,12 @@ class QloadApp(app_2022.CoreApp):
 
 
 class QloadGuiApp(QloadApp):
-	def set_project(self,
-	                project=None, # type: api.ProjectEntity | api.cache.ProjectCache | dict | str | int
-	                force=False):
+
+	def set_project(
+		self,
+		project = None,  # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int
+		force = False,
+		):
 		self._log.debug('')
 		if project and project is getattr(self, 'project', None) and not force:
 			# bug: projectButton.changed is emitted twice
@@ -449,7 +454,7 @@ class QloadGuiApp(QloadApp):
 	def _asset_selection_changed(self, entities):
 		if not entities or entities[0] in ('Favorites', 'Recent', 'References'):
 			self.megaRefactor['entities'] = entities
-			files = self.api.get_files(**self.megaRefactor)
+			#files = self.api.get_files(**self.megaRefactor)
 			self.WINDOW.mainTab.loadShit_DoLoadHoHey([])
 		else:
 			if entities != self.megaRefactor['entities']:

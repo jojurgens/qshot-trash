@@ -23,7 +23,7 @@ qshot
   - Starting mega refactor of central tabs
   - Moved TaskWork and TaskWorkPivot tabs to new CentralTabWidget
   - Added `subTabBuilt and `pageBuilt` signals to page
-* QGrid
+* QGrid[README.md](..%2Fqshot-dev%2FREADME.md)
   - Set columnVersion on ColumnConfig classes, in order to force restoring to defaults.
     Not enabled yet. 
   - Pass full ColumnConfig to Controller and on to ColumnList
@@ -240,7 +240,7 @@ Completely redesigned GUI for creating and editing projects, including:
   - Computer page text search
   - Page gui debug menu, type hints, cleaning
   - QMessageBox parenting (avoids PySide2 crashes)
-  - ÆØÅ ���
+  - ÆØÅ ���
   - retire: Avoid error from EventRecord when detaching tasks from parents
   - SideBar search filter input pretty
   - Show seq bid calculations

@@ -258,7 +258,6 @@ class TagCacheOld(object):
 
 	@classmethod
 	def get_tags(class_, entity_type, project_id):
-		tm = time.time()
 		projectId = ''
 		if project_id:
 			projectId = 'project_id=%s AND ' % project_id
@@ -270,9 +269,6 @@ class TagCacheOld(object):
 			if t['tagstr']:
 				tags.extend(t['tagstr'].split(qshot.constants.TAG_SEPARATOR))
 		return sorted(set(tags), key=lambda x: x.lower())
-		#class_._tags.setdefault(entity_type, {})
-		#class_._tags[project_id][entity_type] = sorted(set(tags), key=lambda x: x.lower())
-		#return class_._tags[project_id][entity_type]
 
 	@classmethod
 	def add_tag(class_, entity_type, project_id, tags):

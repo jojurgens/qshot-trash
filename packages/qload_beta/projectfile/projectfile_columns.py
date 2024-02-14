@@ -59,69 +59,54 @@ class ColumnConfig(baseClass):
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 
 	def getColumnsData(self):
-		NOTHIDE = False
-		columnConfig = [
-			(' ',               '.',        'str',  False,  {'width':15, 'hidden':False, 'private':True,
-		                                                     'setters': _SETTERS}),
-			('id',              '',         'id',   False,  {'width':15, 'hidden': not 'qshot-2dev' in __file__}),
-		    ('thumbnail',       '',     'thumbnail',False,  {'setters':_SETTERS,
-		                                                     'width':128}),
-		    PublishFileSummaryColumn(width = 350,
-		                             html = True,
-		                             wordwrap = True,
-		                             editable = False,
-		                             copyText = False),
-			##('summary',        '',       'str',   False,  {'width':350,
-		    ##                                               'html': True,
-		    ##                                               'wordwrap': True,
-		    ##                                               'cellClass': PublishFileSummaryCell}),
-			('full_path',       'Path',    'str',   False,  {'width':350,
-		                                                     'html': True,
-		                                                     'hidden': True,
-		                                                     'wordwrap': True}),
-			('code',            '',         'str',   False, {'hidden': True,
-		                                                      'private': not qshot.DEBUGMODE}),
-
-			('published',       '',         'bool',  False,  {'hidden': True}),
-			('name',            '',         'str',   False,  {'hidden': True}),
-			('version',         '',         'int',   False,  {'hidden': True}),
-			('file_name',       'File\nName',         'str',   False,  {'hidden': True}),
-			('category',        '',         'str',   False,  {'hidden': True}),
-			('link_type',       'Link\nType',         'str',   False,  {'hidden': True}),
-			('link_code',       'Link',     'str',   False,  {'hidden': True}),
-			('step',            '',         'str',   False,  {'hidden': True}),
-		    ('tagstr',          '',         'str',   False,  {'hidden': True}),
-
-		    ('asset_id',        'Asset\nId',         'int',   False,  {'hidden': True, 'columnGroup':'Asset'}),
-		    ('asset_name',      'Asset\nName',         'str',   False,  {'hidden': True, 'columnGroup':'Asset'}),
-		    ('asset_type',      'Asset\nType',         'str',   False,  {'hidden': True, 'columnGroup':'Asset'}),
-		    ('asset_path_root', 'AssetPath\nRoot',         'str',   False,  {'hidden': True, 'columnGroup':'Asset'}),
-		    ('asset_path_ref',  'AssetPath\nRef',         'str',   False,  {'hidden': True, 'columnGroup':'Asset'}),
-
-		    ('file_created',    'File\nCreated',         'date',  False,  {'hidden': True, 'columnGroup':'File Data'}),
-		    ('file_modified',   'File\nModified',         'date',  False,  {'hidden': True, 'columnGroup':'File Data'}),
-		    ('file_exists',     'File\nExists',         'bool',  False,  {'hidden': True, 'columnGroup':'File Data'}),
-		    ('file_last_seen',  'File\nLast Seen',         'date',  False,  {'hidden': True, 'columnGroup':'File Data'}),
-		    ('file_size_mb',    'File\nSize Mb',     'float', False,  {'hidden': True, 'columnGroup':'File Data'}),
-		    ('file_ext',        'File\nExt',         'str',   False,  {'hidden': True, 'columnGroup':'File Data'}),
-
-		    ('dev_created',     'Dev\nCreated',         'date',  False,  {'hidden': NOTHIDE, 'columnGroup':'Dev File'}),
-		    ('dev_modified',    'Dev\nModified',         'date',  False,  {'hidden': NOTHIDE, 'columnGroup':'Dev File'}),
-		    ('dev_exists',      'Dev\nExists',         'bool',  False,  {'hidden': True, 'columnGroup':'Dev File'}),
-		    ('dev_last_seen',   'Dev\nLast Seen',         'date',  False,  {'hidden': True, 'columnGroup':'Dev File'}),
-		    ('dev_size_mb',     'Dev\nSize Mb',    'float',   False,  {'hidden': True, 'columnGroup':'Dev File'}),
-		    ('dev_ext',         'Dev\nExt',         'str',   False,  {'hidden': True, 'columnGroup':'Dev File'}),
-
-		    ('pub_created',     'Pub\nCreated',         'date',  False,  {'hidden': True, 'columnGroup':'Pub File'}),
-		    ('pub_modified',    'Pub\nModified',         'date',  False,  {'hidden': NOTHIDE, 'columnGroup':'Pub File'}),
-		    ('pub_exists',      'Pub\nExists',         'bool',  False,  {'hidden': True, 'columnGroup':'Pub File'}),
-		    ('pub_last_seen',   'Pub\nLast Seen',         'date',  False,  {'hidden': True, 'columnGroup':'Pub File'}),
-		    ('pub_size_mb',     'Pub\nSize Mb',
-		                                   'str',   False,  {'hidden': True,  'columnGroup':'Pub File'}),
-		    ('pub_ext',         'Pub\nExists',        'str',   False,  {'hidden': True,  'columnGroup':'Pub File'}),
-		    ('comments',        '',        'str',   False,  {'hidden': True}),
+		assetGroup    = {'columnGroup': 'Asset'}
+		fileDataGroup = {'columnGroup': 'File Data'}
+		devFileGroup  = {'columnGroup': 'Dev File'}
+		pubFileGroup  = {'columnGroup': 'Pub File'}
+		return [
+			# code               name             datatype    editable  hidden  config
+			(' ',                '.',             'str',      False,    False,  {'width': 15, 'private': True, 'setters': _SETTERS}),
+			('id',               '',              'id',       False,    'dev' not in __file__, {'width': 15}),
+			('thumbnail',        '',              'thumbnail',False,    False,  {'setters': _SETTERS, 'width': 128}),
+			PublishFileSummaryColumn(
+				width=350, html=True, wordwrap=True, editable=False, copyText=False
+				),
+			('full_path',        'Path',          'str',      False,    True,   {'width': 350, 'html': True, 'wordwrap': True}),
+			('code',             '',              'str',      False,    True,   {'private': not qshot.DEBUGMODE}),
+			('published',        '',              'bool',     False,    True,   {}),
+			('name',             '',              'str',      False,    True,   {}),
+			('version',          '',              'int',      False,    True,   {}),
+			('file_name',        'File\nName',    'str',      False,    True,   {}),
+			('category',         '',              'str',      False,    True,   {}),
+			('link_type',        'Link\nType',    'str',      False,    True,   {}),
+			('link_code',        'Link',          'str',      False,    True,   {}),
+			('step',             '',              'str',      False,    True,   {}),
+			('tagstr',           '',              'str',      False,    True,   {}),
+			('asset_id',         'Asset\nId',     'int',      False,    True,   assetGroup),
+			('asset_name',       'Asset\nName',   'str',      False,    True,   assetGroup),
+			('asset_type',       'Asset\nType',   'str',      False,    True,   assetGroup),
+			('asset_path_root',  'AssetPath\nRoot','str',     False,    True,   assetGroup),
+			('asset_path_ref',   'AssetPath\nRef','str',      False,    True,   assetGroup),
+			('file_created',     'File\nCreated', 'date',     False,    True,   fileDataGroup),
+			('file_modified',    'File\nModified','date',     False,    True,   fileDataGroup),
+			('file_exists',      'File\nExists',  'bool',     False,    True,   fileDataGroup),
+			('file_last_seen',   'File\nLast Seen','date',    False,    True,   fileDataGroup),
+			('file_size_mb',     'File\nSize Mb', 'float',    False,    True,   fileDataGroup),
+			('file_ext',         'File\nExt',     'str',      False,    True,   fileDataGroup),
+			('dev_created',      'Dev\nCreated',  'date',     False,    False,  devFileGroup),
+			('dev_modified',     'Dev\nModified', 'date',     False,    False,  devFileGroup),
+			('dev_exists',       'Dev\nExists',   'bool',     False,    True,   devFileGroup),
+			('dev_last_seen',    'Dev\nLast Seen','date',     False,    True,   devFileGroup),
+			('dev_size_mb',      'Dev\nSize Mb',  'float',    False,    True,   devFileGroup),
+			('dev_ext',          'Dev\nExt',      'str',      False,    True,   devFileGroup),
+			('pub_created',      'Pub\nCreated',  'date',     False,    True,   pubFileGroup),
+			('pub_modified',     'Pub\nModified', 'date',     False,    False,  pubFileGroup),
+			('pub_exists',       'Pub\nExists',   'bool',     False,    True,   pubFileGroup),
+			('pub_last_seen',    'Pub\nLast Seen','date',     False,    True,   pubFileGroup),
+			('pub_size_mb',      'Pub\nSize Mb',  'float',    False,    True,   pubFileGroup),
+			('pub_ext',          'Pub\nExists',   'bool',     False,    True,   pubFileGroup),
+			('comments',         '',              'str',      False,    True,   {}),
 		]
-		return columnConfig
 
 
 	def getSettingsData(self):
@@ -145,6 +130,6 @@ class ColumnConfig(baseClass):
 				'thumbnail': 128,
 				'updated_at': 91
 				},
-			'gridConfig': {},
+			#'gridConfig': {},
 			'no_grouping': ['code']
 		}

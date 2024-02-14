@@ -8,7 +8,6 @@ from random import randint
 from qshot.lib import qtemplates
 
 import qshot
-from qshot import api
 from qshot import filesys
 import qshot.sql.model as m
 from qshot import constants as qc
@@ -16,6 +15,11 @@ from qshot import icons2 as qicons
 from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
+
+if qshot.config.USE_API2:
+	from qshot import api2 as api
+else:
+	from qshot import api
 
 from . import constants as c
 from . import lib
@@ -134,8 +138,8 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 		for k, v in f['pub'].items():
 			f['pub_' + k] = v
 		for k in ('type', 'path_root', 'path_ref'):
-			if k in f['entity']:
-				f['asset_' + k] = f['entity'][k]
+			#if k in f['entity']:
+			f['asset_' + k] = f['entity'][k]
 
 		if lib.is_loaded_in_hostapp(f, caller='gui_display'):
 			f.file_loaded_state = 'loaded_in_hostapp'
@@ -214,7 +218,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 					pub = filesys.path_from_entity(entity, step, default_pubfile=True)
 					dev = filesys.path_from_entity(entity, step, default_devfile=True)
 				else:
-					pub = qtemplates._get_value('asset_pubfile', **tpl_args)
+					pub = qtemplates._get_value('asset_pubfile', version='latest', **tpl_args)
 					dev = qtemplates._get_value('asset_workfile', **tpl_args)
 
 				for f in (dev, pub):

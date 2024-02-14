@@ -99,11 +99,11 @@ def assign_user_software(entries, rest=False):
 	sqh.replace_sessions()
 
 	changes = {
-			'changed':   [],
-			'new':       [],
-			'no_change': [],
-			'ignored':   []
-		}
+		'changed':   [],
+		'new':       [],
+		'no_change': [],
+		'ignored':   []
+	}
 	all_assignments = []
 
 	for entry in entries:
