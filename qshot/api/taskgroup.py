@@ -25,18 +25,23 @@ if __name__=='__main__':
 	taskgroups
 	sys.exit(0)
 
+import datetime as dt
+import pprint
 import qshot
-import qshot.constants as c
+from qshot import loggers
+from qshot.lib import qdebug
+from qshot.sql.helpers import replace_sessions
 from qshot.sql.model import Task, TaskGroup, User
 from . import _base
-from .find import _gui_find_one
 
+from .find import _gui_find_one
+from . import taskgroup_debug
+from ._base import resolve
 
 if qshot.TYPE_CHECKING:
 	from qshot.sql.model import *
 
 
-from qshot import loggers
 
 LOG = loggers.getLogger(__name__)
 
@@ -172,53 +177,53 @@ def merge_default_taskgroups(merge_from, merge_to, commit=True):
 	merge_to.taskgroup_count = len(merge_to.taskgroups)
 	merge_to.commit()
 
-import datetime as dt
-import pprint
-from qshot.lib import qdebug
-from qshot.sql.helpers import replace_sessions
-from . import taskgroup_debug
-from ._base import resolve
 
 def create_studio_task(
-	    user_id, # type: int
-	    taskgroup_id, # type: int
-	    project_id, # type: int
-	    project_code, # type: str
-	    category, # type: str
-	    label, # type: str
-	    error_callback = None # type: callable
+	    user, # type: ResolvableUser
+	    taskgroup, # type: ResolvableEntity
+	    project, # type: ResolvableProject # rendundant!
+	    error_callback = None, # type: callable
+		return_type = 'simpledict'
 	):
 	"""
-	Actually creates either studio or project tasks - meaning tasks that
-	aren't linked to any production entities (Asset, Sequence, Shot). This
-	is equivalent to what we used to call Activities in Qore.
+	Creates either studio or project tasks - meaning tasks that
+	aren't linked to any production entities (Asset, Sequence, Shot).
 
+	Does an insane amount of error checking due to ONE ugly gui bug that has
+	been resolved. Most of the error checkiong will be simplified or removed.
 	"""
-	_INITIAL_ARGS = qdebug.locals_to_dict(locals(), 'error_callback')
-	_COMMAND = (
+	project = resolve('Project', project, precommit=False) # type: Project
+	user = resolve('User', user, precommit=False) # type: User
+	taskgroup = resolve('TaskGroup', taskgroup, precommit=False) # type: TaskGroup
+
+	# ..................................................................................
+	# Logging
+	_initial_args = qdebug.locals_to_dict(locals(), 'error_callback')
+	_function_call_text = (
 	    '# %s - qshot.api.taskgroup.create_studio_task(**{\n %s\n})'
-	    % (dt.datetime.now(), pprint.pformat(_INITIAL_ARGS, indent=4)[1:-1])
+	    % (dt.datetime.now(), pprint.pformat(_initial_args, indent=4)[1:-1])
 	)
-	print(_COMMAND)
+	print(_function_call_text)
 	LOG.debug('/START create studio tasks')
 	try:
 		LOG.info(
-		    u'create_studio_task(user_id={user_id}, taskgroup_id={taskgroup_id},'
-		    u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
+		    u'create_studio_task(user={user}, taskgroup={taskgroup}, project={project},'
 		    .format(**locals())
 		)
 	except UnicodeDecodeError: # øl bæsj ål
 		qshot.report_exception()
 
+	_debug_data = {
+	    'initial_args': _initial_args,
+	    'command':     _function_call_text,
+	    'user':        qshot._entity_hash(user),
+	    'taskgroup':   qshot._entity_hash(taskgroup),
+	}
+	del _initial_args, _function_call_text
+	# ..................................................................................
+
 	replace_sessions('create_studio_task')
 
-	_debug_data = {
-	    'initial_args': _INITIAL_ARGS,
-	    'command':     _COMMAND,
-	    'user':        qshot._entity_hash(resolve('User', user_id, precommit=False)),
-	    'taskgroup':   qshot._entity_hash(resolve('TaskGroup', taskgroup_id, precommit=False)),
-	}
-	del _INITIAL_ARGS, _COMMAND
 
 	# Find task for current user that are linked to given TaskGroup.
 	# There should only be ONE task for each user/taskgroup combination
@@ -234,12 +239,12 @@ def create_studio_task(
 
 	task_query = (
 	    Task.query(
-	        Task.id, Task.code, Task.projectname
+	        Task.id
 	        ).join(
 	            Task.users, Task.taskgroup, TaskGroup.taskgroupdefault
 	            ).filter(
-	                User.id==user_id,
-	                TaskGroup.id==taskgroup_id
+	                User.id==user.id,
+	                TaskGroup.id==taskgroup.id
 	            )
 	)
 	tasks = task_query.all()
@@ -248,6 +253,7 @@ def create_studio_task(
 
 	if tasks:
 		if len(tasks) > 1:
+			# Deal with evil bugs
 			main_task = taskgroup_debug._handle_dupe_task_errors(
 			    tasks, error_callback, _debug_data
 			)
@@ -272,20 +278,21 @@ def create_studio_task(
 			LOG.debug('Found existing task  %s' % taskdata['id'])
 
 	else:
-		users = User.find(User.id==user_id)
 		args = {
-		    'code'        : '%s - %s' % (category, label),
-		    'taskgroup_id': taskgroup_id,
-		    'users'       : users,
-		    'usernames'   : users[0].shortname,
-		    'project_id'  : project_id,
-		    'projectname' : project_code,
-		    'link_type'   : 'Qore',
-		    #'status'      : 'fin' if taskgroup_ended else 'ip'
+			'code': '{category} - {label}'.format(
+				category = taskgroup.category or taskgroup.taskgroupdefault.category,
+				label = taskgroup.label or taskgroup.taskgroupdefault.label
+			),
+			'taskgroup': taskgroup,
+			'users': [user],
+			'usernames': user.shortname,
+			'project': project,
+			'link_type': 'Qore',
+			#'status' : 'fin' if taskgroup_ended else 'ip'
 		}
 		try:
 			LOG.info(
-			    u"Creating new task: '{code}' for {usernames} on project '{projectname}'"
+			    u"Creating new task: '{code}' for {usernames} on project '{project[code]}'"
 			    .format(**args)
 			)
 		except UnicodeDecodeError: # æøå
@@ -295,8 +302,14 @@ def create_studio_task(
 		task.add_to_session()
 		task.commit()
 		LOG.info('Created task %i' % task.id)
-		taskdata = qshot._entity_hash(task)
-		taskdata['new'] = True
+
+		if return_type=='simpledict':
+			taskdata = qshot._entity_hash(task)
+		else:
+			taskdata = task
+
+		if not qshot.DEBUGMODE:
+			taskdata['new'] = True # do we need this?
 
 	LOG.debug('/END create studio tasks')
 	return taskdata
