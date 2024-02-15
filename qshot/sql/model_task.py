@@ -549,7 +549,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		    code = (
 				u'{pname}/{code}/{uname}/{date}/hours'.format(
 				pname = self.projectname or  '<unknown project>',
-		                    uname = self.username or  '<unknown user>',
+				uname = self.username or  '<unknown user>',
 				**self.__dict__
 			)),
 		    column = 'hours',
@@ -560,8 +560,17 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		)
 		return tb
 
+	def _validate_taskwork(self, **kwargs):
+		if hasattr(self, '_validation_passed'):
+			return
+		from qshot.api.taskwork import validate_taskwork, TaskWorkError
+		validated, messages = validate_taskwork(self, **kwargs)
+		if not validated:
+			raise TaskWorkError(messages)
+
 	@sq.orm.validates('hours')
 	def _validate_hours(self, key, value): # type: (str, float) -> float
+		self._validate_taskwork(hours=value)
 		if value != self.hours:
 			self._add_sync_records('hours', value)
 		if self.status=='apr':
@@ -588,19 +597,36 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('comment')
 	def _validate_comment(self, key, value): # type: (str, str) -> str
+		# Actually DONT validate taskwork here. User may want to add a comment
+		# even if project has ended, etc
+		##self._validate_taskwork(comment=value)
 		if value != self.comment:
 			self._add_sync_records('comment', value)
 		return value
 
+	@sq.orm.validates('project')
+	def _validate_project(self, key, value):
+		if value is None:
+			return None # probably in the middle of retiring this record
+		# Should we validate here? We may get errors we don't really want -
+		# for example when moving hours between inactive projects.
+		# We'll see if anyone complains
+		self._validate_taskwork(project=value)
+		return value
+
 	@sq.orm.validates('taskgroup')
 	def _validate_taskgroup(self, key, taskgroup): # type: (str, TaskGroup) -> TaskGroup
+		if taskgroup is None:
+			return None # probably in the middle of retiring this record
+
+		self._validate_taskwork(taskgroup=taskgroup)
+
 		if taskgroup:
 			name = '%s / %s' % (taskgroup.category, taskgroup.label)
-		else:
-			name = ''
+
 		self.taskgroup_name = name
 		if ((not taskgroup and self.taskgroup_id)
-		    or (taskgroup and self.taskgroup_id != taskgroup.id)):
+			or (taskgroup and self.taskgroup_id != taskgroup.id)):
 			# add tiffbiff here
 			pass
 		return taskgroup

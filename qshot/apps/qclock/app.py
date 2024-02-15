@@ -971,8 +971,11 @@ class CallbackHell(object):
 			# Send a request to save using REST API
 			work = qshot.request('qclock/save_taskworks', params)
 		else:
+			try:
 			# Save directly to database
 			work = write.save_taskworks(**params)
+			except Exception as err:
+				self.window.showTraceback(err, raise_exception=True, height=200)
 
 		if work:
 			# HAPPY

@@ -1,4 +1,4 @@
-__all__ = ['find_or_create', 'copy_previous_week']
+__all__ = ['find_or_create', 'copy_previous_week', 'update_taskwork', 'validate_taskwork']
 import time
 import pprint
 import datetime as dt
@@ -24,6 +24,11 @@ if qshot.TYPE_CHECKING:
 	import qshot.sql.model as m
 	import qshot.sql.model_task as mt
 
+"""
+We've had some nasty errors for a while because of a few gui bus.
+Keeping track from now on, to see when it's safe to remove all the extra debug code
+Juliette 2024-04-12
+"""
 
 LOG = loggers.getLogger(__name__)
 
@@ -194,15 +199,69 @@ def find_or_create(
 		else:
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
-_BE_EXTRA_PARANOID = False
-# TaskWork('sabeltann2 / uniFemaleA_model - Jo (2024-01-15)', hours=0.0, id=159566)
-# Task('sabeltann2/bella_model/Julian/wish', id=308965)
-#   TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
-#   TaskGroup('sabeltann2/46: Animasjon / Char model (462033))', number=462033, id=1957)
+
+
+def validate_taskwork(
+	    taskwork=None, # type: TaskWork | None
+		project=None,  # type: ResolvableProject | None
+		taskgroup=None, # type: ResolvableTaskGroup | None
+		hours=None, # type: float | None
+		comment=''
+	):
+	# type: (...) -> Tuple[bool, str]
+	"""
+	Called by the relevant validator methods on `qshot.sql.model.TaskWoerk`,
+	and by `qshot.api.taskwork.find_or_create()`.
+
+	Validates the following:
+	- project is active
+	- project has a tb id
+	- taskgroup is active
+	- taskgroup is not ended
+	- hours are not more than 24
+	"""
+	# When validating a TaskWork that hasn't been created yet, we only check if project or activity are valid
+	errors = []
+	if taskgroup:
+		taskgroup = _base.resolve_one_strict('TaskGroup', taskgroup, precommit=False) # type: TaskGroup | Any
+	if project:
+		project = _base.resolve_one_strict('Project', project, precommit=False) # type: Project | Any
+	if taskwork:
+		taskwork = _base.resolve_one_strict('TaskWork', taskwork, precommit=False) # type: TaskWork| Any
+		if not project and taskwork.project:
+			project = taskwork.project
+		if not taskgroup and taskwork.taskgroup:
+			taskgroup = taskwork.taskgroup
+	project = cast(Project, project)
+	taskwork = cast(TaskWork, taskwork)
+	taskgroup = cast(TaskGroup, taskgroup)
+
+	if project:
+		if project.status.lower() != 'active':
+			errors.append('Cannot add time to an inactive project')
+		if not project.tb:
+			errors.append('Tidsbanken/24-7 id not set on project')
+	else:
+		# Only check this if taskwork does have id. If not, we're probably
+		# in the middle of creating the TaskWork
+		if taskwork.id:
+			errors.append('Project not set')
+
+	if taskgroup and taskgroup.ended:
+		errors.append('Cannot add or change time on an ended activity')
+	elif not taskgroup and taskwork.id: # same as above - if no id, TaskWork is still being created
+		errors.append('Activity not set')
+
+	if hours and hours > 24:
+		# Limit is actually lower than this, cause of some Tidsbanken limitation
+		# but can't remember what it is. Ask Raymond
+		errors.append('Hours are more than 24')
+
+	return not errors, '\n'.join(errors)
+
 def _validate_taskgroup(taskgroup, task, entity):
 	"""Do some extensive checking for an error that has kept appearing -
 	probably due to a gui bug with the Add Activity panel"""
-	# type: (TaskGroup, Task, Asset | Sequence) -> None
 	def _handle_error(msg, deathmurderkill=True):
 		if qshot.DEBUGMODE and deathmurderkill:
 			raise TaskWorkError(msg)
@@ -214,9 +273,10 @@ def _validate_taskgroup(taskgroup, task, entity):
 
 	_debug = {
 		'taskgroup': qshot._entity_hash(taskgroup),
-		'task':  qshot._entity_hash(task),
-		'entity':  qshot._entity_hash(entity)
+		'task':      qshot._entity_hash(task),
+		'entity':    qshot._entity_hash(entity)
 		} # type: ignore
+
 	if not taskgroup:
 		raise TaskWorkError('TaskGroup is None')
 
