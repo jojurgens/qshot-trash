@@ -10,10 +10,9 @@ from qshot.api import taskwork as api_taskwork
 from qshot.lib import qdebug
 from qshot.api.rest import util as rest_util
 from qshot.sql.helpers import replace_sessions
-from qshot.apps.qclock.api import write_debug
 
 LOG = loggers.getLogger(__name__)
-
+'''
 def create_missing_studio_tasks(
 	    user_id, # type: int
 	    taskgroup_id, # type: int
@@ -135,7 +134,7 @@ def create_missing_studio_tasks(
 
 	LOG.debug('/END create studio tasks')
 	return taskdata
-
+'''
 def find_or_create_taskwork(
 	user, # type: int
 	task, # type: dict | int

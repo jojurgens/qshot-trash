@@ -1,14 +1,13 @@
 # -*- coding: utf-8-*-
-import os
-import datetime as dt
-import pprint
+##import os
+##import datetime as dt
+##import pprint
 import qshot
-from qshot.api import resolve
 from qshot import loggers
-from qshot.sql.model import Task, TaskGroup, User
-from qshot.api import taskwork as api_taskwork
-from qshot.api.rest import util as rest_util
-from qshot.sql.helpers import replace_sessions
+from qshot.sql.model import Task, TaskGroup#, User
+##from qshot.sql.helpers import replace_sessions
+##from . import taskwork as api_taskwork
+##from .rest import util as rest_util
 
 LOG = loggers.getLogger(__name__)
 
@@ -151,8 +150,8 @@ if __name__=='__main__':
 	# duplicates:
 	#     Animasjon - Cg supervisor (127110) - 2023-05-30, 2.0 h - tg: 46: Animasjon / Cg supervisor (464310)) (1954) - task tg: 46: Animasjon / Cg supervisor (464310)) (1954)
 	#     Animasjon - Cg supervisor (127806) - 2023-05-30, 0 h - tg: 46: Animasjon / Cg supervisor (464310)) (1954) - task tg: 46: Animasjon / Cg supervisor (464310)) (1954)
-	from qshot.apps.qclock.api.write import create_missing_studio_tasks
-	create_missing_studio_tasks(**{
+	from qshot.api.taskgroup import create_studio_task
+	create_studio_task(**{
 		'category': 'Animasjon',
 		'label': 'Cg supervisor',
 		'project_code': 'sabeltann2',
