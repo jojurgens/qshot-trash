@@ -617,8 +617,8 @@ class QClock(app_2022.CoreApp):
 			# corresponding studio task if it doesn't exist.
 			# For production activities, QClock only supports adding timelogs to tasks
 			# that already exist, though this may change in the future
-			self._log.nag('No tasks passed - calling _create_missing_studio_tasks')
-			tasks = [self._create_missing_studio_tasks(taskgroup, tasks)]
+			self._log.nag('No tasks passed - calling create_studio_tasks()')
+			tasks = [self.create_studio_tasks(taskgroup, tasks)]
 		else:
 			# ugly hacking neccesitated by ugly column naming - fix later
 			self._log.nag('Tasks passed from caller resolve the suckers')
@@ -698,7 +698,7 @@ class QClock(app_2022.CoreApp):
 			return True
 		return False
 
-	def _create_missing_studio_tasks(self, taskgroup, tasks):
+	def create_studio_tasks(self, taskgroup, tasks):
 		"""Actually creates either studio or project tasks - meaning tasks that
 		aren't linked to any production entities (Asset, Sequence, Shot). This
 		is equivalent to what we used to call Activities in Qore. Still haven't
@@ -721,10 +721,10 @@ class QClock(app_2022.CoreApp):
 			).exec_()
 
 		if qshot.REST:
-			result = qshot._api_request('qclock/create_missing_studio_tasks', **params)
+			result = qshot._api_request('qclock/create_studio_task', **params)
 		else:
-			from .api import write
-			result = write.create_missing_studio_tasks(
+			from qshot.api.taskgroup import create_studio_task
+			result = create_studio_task(
 				error_callback=miserableFailure, **params
 			)
 		return result

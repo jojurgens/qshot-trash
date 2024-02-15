@@ -89,7 +89,7 @@ def find_or_create(
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
-		# Note that this is only for Qshot tasks. Studio/project tasks are created by create_missing_studio_tasks()
+		# Note that this is only for Qshot tasks. Studio/project tasks are created by create_studio_task()
 		assert step
 		LOG.info(u'[tw save] Created new task on %s / %s' % (entity, step))
 		task = api_task.find_or_create(entity, step, debug=debug_args)
