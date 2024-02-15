@@ -500,7 +500,10 @@ def create_empty_project(code, name='', commit=True, **kwargs):
 	return project
 
 
-def create_demo_project(name='demo_project'):
+def create_demo_project(
+	name='demo_project',
+	taskworks = True
+	):
 	import qshot
 	if os.getenv('QSHOT_SQLITE'):
 		# When creating an SqLite session, the model must be imported BEFORE the
@@ -536,7 +539,9 @@ def create_demo_project(name='demo_project'):
 		_setup_testdata.takes_with_versions(data, commit=True)
 		_setup_testdata.assign_assets_to_shots(data)
 		_setup_testdata.assign_assets_to_shots(data)
-		_setup_testdata.taskgroups(data)
+
+		if taskworks:
+			_setup_testdata.taskgroups(data)
 
 		return data['project']
 

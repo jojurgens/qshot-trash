@@ -37,11 +37,22 @@ class Ui_Form(object):
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem)
 
-		self.l_num_days = QtGui.QLabel(Form)
-		self.l_num_days.setMinimumSize(QtCore.QSize(0, 0))
-		self.l_num_days.setMaximumSize(QtCore.QSize(24, 16777215))
-		self.l_num_days.setObjectName(_fromUtf8("l_num_days"))
-		self.horizontalLayout_2.addWidget(self.l_num_days)
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setSpacing(4)
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		self.lastDaysCheckBox = QtGui.QCheckBox(Form)
+		self.lastDaysCheckBox.setText(_fromUtf8(""))
+		self.lastDaysCheckBox.setChecked(True)
+		self.lastDaysCheckBox.setObjectName(_fromUtf8("lastDaysCheckBox"))
+		self.horizontalLayout_3.addWidget(self.lastDaysCheckBox)
+
+		self.l_num_days1 = QtGui.QLabel(Form)
+		self.l_num_days1.setMinimumSize(QtCore.QSize(0, 0))
+		self.l_num_days1.setMaximumSize(QtCore.QSize(24, 16777215))
+		self.l_num_days1.setObjectName(_fromUtf8("l_num_days1"))
+		self.horizontalLayout_3.addWidget(self.l_num_days1)
+		self.horizontalLayout_2.addLayout(self.horizontalLayout_3)
 
 		self.w_num_days = QtGui.QSpinBox(Form)
 
@@ -63,9 +74,9 @@ class Ui_Form(object):
 		self.w_num_days.setObjectName(_fromUtf8("w_num_days"))
 		self.horizontalLayout_2.addWidget(self.w_num_days)
 
-		self.label = QtGui.QLabel(Form)
-		self.label.setObjectName(_fromUtf8("label"))
-		self.horizontalLayout_2.addWidget(self.label)
+		self.l_num_days2 = QtGui.QLabel(Form)
+		self.l_num_days2.setObjectName(_fromUtf8("l_num_days2"))
+		self.horizontalLayout_2.addWidget(self.l_num_days2)
 		self.verticalLayout_7.addLayout(self.horizontalLayout_2)
 
 		self.w_dateRange = QtGui.QComboBox(Form)
@@ -87,11 +98,11 @@ class Ui_Form(object):
 		self.w_dateRange.addItem(_fromUtf8(""))
 		self.verticalLayout_7.addWidget(self.w_dateRange)
 
-		self.line_2 = QtGui.QFrame(Form)
-		self.line_2.setFrameShape(QtGui.QFrame.HLine)
-		self.line_2.setFrameShadow(QtGui.QFrame.Sunken)
-		self.line_2.setObjectName(_fromUtf8("line_2"))
-		self.verticalLayout_7.addWidget(self.line_2)
+		self.separator1 = QtGui.QFrame(Form)
+		self.separator1.setFrameShape(QtGui.QFrame.HLine)
+		self.separator1.setFrameShadow(QtGui.QFrame.Sunken)
+		self.separator1.setObjectName(_fromUtf8("separator1"))
+		self.verticalLayout_7.addWidget(self.separator1)
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout()
 		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
@@ -288,11 +299,11 @@ class Ui_Form(object):
 		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.verticalLayout_7.addWidget(self.widget)
 
-		self.line = QtGui.QFrame(Form)
-		self.line.setFrameShape(QtGui.QFrame.HLine)
-		self.line.setFrameShadow(QtGui.QFrame.Sunken)
-		self.line.setObjectName(_fromUtf8("line"))
-		self.verticalLayout_7.addWidget(self.line)
+		self.separator3 = QtGui.QFrame(Form)
+		self.separator3.setFrameShape(QtGui.QFrame.HLine)
+		self.separator3.setFrameShadow(QtGui.QFrame.Sunken)
+		self.separator3.setObjectName(_fromUtf8("separator3"))
+		self.verticalLayout_7.addWidget(self.separator3)
 
 		self.showCalendarsButton = QtGui.QPushButton(Form)
 
@@ -310,6 +321,7 @@ class Ui_Form(object):
 		self.horizontalLayout_10.addWidget(self.showCalendars)
 
 		self.showDebugWidgets = QtGui.QCheckBox(Form)
+		self.showDebugWidgets.setStyleSheet(_fromUtf8("color:grey"))
 		self.showDebugWidgets.setObjectName(_fromUtf8("showDebugWidgets"))
 		self.horizontalLayout_10.addWidget(self.showDebugWidgets)
 		self.verticalLayout_7.addLayout(self.horizontalLayout_10)
@@ -424,8 +436,8 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.enableFilters.setText(_translate("Form", "Search by Date", None))
-		self.l_num_days.setText(_translate("Form", "Last", None))
-		self.label.setText(_translate("Form", "days", None))
+		self.l_num_days1.setText(_translate("Form", "Last", None))
+		self.l_num_days2.setText(_translate("Form", "days", None))
 		self.w_dateRange.setItemText(1, _translate("Form", "Today", None))
 		self.w_dateRange.setItemText(2, _translate("Form", "Yesterday", None))
 		self.w_dateRange.setItemText(3, _translate("Form", "Last 2 Days", None))

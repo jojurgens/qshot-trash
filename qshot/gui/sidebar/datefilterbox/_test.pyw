@@ -8,13 +8,13 @@ if __name__ == '__main__':
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
 
-
-	from qshot.gui.sidebar.datefilterbox.gui import DateFilterBox, Qtg
+	from qshot.qt import all as qt
+	from qshot.gui.sidebar.datefilterbox.gui import DateFilterBox
 
 	from qshot.qt import set_windows_app_id
 	from qshot.lib.qdebug.widgets import make_debug_hotkeys
 	from qshot.qt.style import applyStyle
-	qapp = Qtg.QApplication([])
+	qapp = qt.QApplication([])
 	applyStyle()
 	w = DateFilterBox(None, 'MaBox', {})
 	w.resize(300, 283)

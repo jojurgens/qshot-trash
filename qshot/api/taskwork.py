@@ -56,6 +56,20 @@ def find_or_create(
         `return_type`: Type of return, either 'gui' or 'declarative'.
         `add_to_session` (bool): Whether to add new TaskWork to session.
 	"""
+	if 0:
+		# How did we get here...
+
+		# Saving from taskWorkPivot (month view) page:
+		from qshot.entities.taskworkpivot.page.taskworkpivot_grid import PageGrid
+		PageGrid._onDataChanged
+
+		# Saving from QClock
+		from qshot.apps.qclock.app import QClock, CallbackHell
+		from qshot.apps.qclock.api import write
+		CallbackHell._weekview_edited
+		write.save_taskworks
+
+
 	_log_find_or_create(1, locals().copy())
 	# ..................................................................................
 

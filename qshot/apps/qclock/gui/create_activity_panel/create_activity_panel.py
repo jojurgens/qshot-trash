@@ -248,7 +248,7 @@ class CreateActivityApp(app_2022.CoreApp):
 
 		from qshot.api.taskgroup import _create_taskgroup
 
-		shitfuck = _create_taskgroup(
+		taskgroup = _create_taskgroup(
 			taskgroupdefault_id = self.context.active_taskgroup_default.id,
 			project_id = self.context.active_project['id'],
 			category = category,
@@ -262,9 +262,11 @@ class CreateActivityApp(app_2022.CoreApp):
 			billable = billable,
 		)
 		if self._parent_app:
-			# HAckBalzzz. Need to figure out a way of passing this up to a parent
-			self._parent_app.something_happened('created_taskgroup', {'taskgroup': shitfuck})
-		return shitfuck
+			# Hack: Need to figure out a way of passing this up to a parent
+			self._parent_app.something_happened(
+				'created_taskgroup', {'taskgroup': taskgroup}
+			)
+		return taskgroup
 
 
 class Context(qshot.sdict):
@@ -310,7 +312,6 @@ class Context(qshot.sdict):
 	def __equals__(self, other):
 		# just leaving this as a reminder
 		raise NotImplemented('Context.__equals__')
-
 
 
 def get_app(widget, require_app=True):

@@ -177,11 +177,6 @@ class BoxState(qshot.sdict):
 			'end_date_enable':      self.end_date_enable,
 		}
 
-	##@classmethod
-	##def _test(cls):
-	##	values = {...}
-	##	return cls(**values) # type: BoxState
-
 
 
 class DateFilterBox(sidebar_box2.Box2):
@@ -222,7 +217,9 @@ class DateFilterBox(sidebar_box2.Box2):
 		self._connectSignals()
 		self.toggleDebugWidgets(False)
 
-		##self.ui.separator2.setPalette(separatorPalette(30))
+		for name, widget in self.ui.__dict__.items():
+			if 'separator' in name.lower():
+				widget.setPalette(separatorPalette(30))
 
 		self.ui.w_month._enableWheelEvent = True
 		self.ui.w_week._enableWheelEvent = True
@@ -235,6 +232,12 @@ class DateFilterBox(sidebar_box2.Box2):
 		if hasattr(self.ui, 'w_before_after'):
 			self.ui.w_before_after.hide()
 		self.ui.w_end_date_enable.hide()
+
+		for w in (
+			self.ui.w_num_days, self.ui.w_dateRange,
+			self.ui.w_month, self.ui.w_week, self.ui.w_day
+			):
+			w.ENABLE_SCROLLWHEEL_VALUECHANGE = True
 
 	def _connectSignals(self):
 		ui = self.ui
@@ -291,6 +294,9 @@ class DateFilterBox(sidebar_box2.Box2):
 			))
 
 		self._connectCalendarSignals(ui.calendarStart, ui.calendarEnd)
+		self.ui.lastDaysCheckBox.clicked.connect(
+			lambda: self.setNumDays(0, True, False)
+		)
 
 	def _connectCalendarSignals(self, startCal, endCal):
 		# Add signals to QCalendarWidgets
@@ -334,9 +340,16 @@ class DateFilterBox(sidebar_box2.Box2):
 		if setValue:
 			qth.setValue(self.ui.w_num_days, value, blockSignals=True)
 
+		self.ui.lastDaysCheckBox.setChecked(value>0)
+		# self.ui.lastDaysCheckBox.setVisible(value>0) maybe not need this
+		self.ui.l_num_days1.setEnabled(value>0)
+		self.ui.l_num_days2.setEnabled(value>0)
+		self.ui.w_num_days.setStyleSheet(
+			'' if value else 'background-color: yellow'
+		)
+
 		self.guiState.set_num_days(value)
 
-		self.ui.l_num_days.setEnabled(value>0)
 		if refreshGui:
 			self.appPrefs_boxApplyState(blockSignals=False, prefs=self.guiState)
 			self._enableFiltersClicked(True)

@@ -60,8 +60,67 @@ class DateRange(object):
 	def get(self, what):
 		return get_daterange(self, what)
 
+	def last_days(self, num):
+		return self.get('last_%i_days')
+
+	def last_weeks(self, num):
+		return self.get('last_%i_days')
+
+	def last_months(self, num):
+		return self.get('last_%i_days')
+
+	def month(self, name):
+		return self.get('month:%s' % name)
+
+	def week(self, num):
+		return self.get('week:%i' % num)
+
+	def day(self, num):
+		return self.get('day:%i' % num)
+
+
+	@property
+	def today(self):
+		return self.get('today')
+	@property
+	def yesterday(self):
+		return self.get('yesterday')
+	@property
+	def today(self):
+		return self.get('prev_day')
+	@property
+	def today(self):
+		return self.get('next_day')
+	@property
+	def this_year(self):
+		return self.get('this_year')
+	@property
+	def this_week(self):
+		return self.get('this_week')
+	@property
+	def last_week(self):
+		return self.get('last_week')
+	@property
+	def next_week(self):
+		return self.get('next_week')
+	@property
+	def prev_week(self):
+		return self.get('prev_week')
+	@property
+	def this_month(self):
+		return self.get('this_month')
+	@property
+	def last_month(self):
+		return self.get('last_month')
+	@property
+	def next_month(self):
+		return self.get('next_month')
+	@property
+	def prev_month(self):
+		return self.get('prev_month')
+
 def get_daterange(self, what):
-	# type: (BoxState, str) -> tuple[dt.date, dt.date]
+	# type: (DateRange, str) -> tuple[dt.date, dt.date]
 
 	self.what = what
 	today = self._override_today or dt.date.today()

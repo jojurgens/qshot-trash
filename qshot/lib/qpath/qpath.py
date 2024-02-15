@@ -431,7 +431,7 @@ class PathStr(_base):
 		pth = self.__class__(os_path.dirname(unicode(self)), self._backslash)
 		isinstance(pth, Path) # WingIde completion helper
 		if pth.endswith('/') or pth.endswith('\\'):
-			pth = pth[:-1]
+			pth = self.__class__(pth[:-1]) # fixme: slice or whatever must return Path object
 		return pth
 
 	def _parent(self):
