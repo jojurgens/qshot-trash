@@ -184,10 +184,9 @@ class QClock(app_2022.CoreApp):
 		self.user = qshot._entity_hash(
 			user2, extra_columns=['payment_type', 'tb']
 		)
-		self.syncer = CallbackHell(self, self.window)
 		self.tidsbanken = TidsBanken(self, self.window)
 		update_flex = self.tidsbanken.fetch_flex_1()
-
+		update_flex = self.tidsbanken.fetch_flex_1()
 		data = {
 			'date': self.date,
 			'user': self.user,
@@ -344,7 +343,7 @@ class QClock(app_2022.CoreApp):
 			const.EDIT_WEEKVIEW,
 			const.FORM_SAVED,
 			):
-			self.syncer._weekview_edited(
+			self.save_taskwork(
 				what = args[0].get('what', 'hours'),
 				value = args[0]['value'],
 				daystr = args[0]['column'],
@@ -374,7 +373,7 @@ class QClock(app_2022.CoreApp):
 			self.window.showAddActivitiesDialog()
 
 		elif action==const.ADD_WEEKVIEW_ACTIVITY:
-			self.add_weekview_activity(**kwargs)
+			self.add_taskgroup(**kwargs)
 
 		#elif action in (const.ADD_RECENT_TASK, const.ADD_USER_TASK):
 		#	self.add_weekview_activity(activity=None, tasks=kwargs['tasks'])
@@ -395,7 +394,6 @@ class QClock(app_2022.CoreApp):
 			self.tidsbanken._refresh_user_flex_hours(
 				self.context.user, self.context.week
 			)
-
 		elif action=='failRequest':
 			print('failRequest', kwargs)
 
@@ -421,7 +419,7 @@ class QClock(app_2022.CoreApp):
 	something_happened = message_from_child
 	execute_command = message_from_child
 
-	def add_weekview_activity(
+	def add_taskgroup(
 		    self,
 			taskgroup,  # type: datatypes.ActivityPanelTaskGroup | int
 			tasks=None, # type: list[datatypes.ActivityPanelTask] | None
@@ -433,10 +431,13 @@ class QClock(app_2022.CoreApp):
 		If `create_missing_tasks` is True, missing studio tasks are created if the
 		given task group is a studio activity. Default is False. Not sure why...
 		"""
+		# FixMe: This probably should be on ActivityApp, but keeping it here for now
+		# to preserve blame and to not make any too drastic changes.
+
 		assert const.ADD_WEEKVIEW_ACTIVITY
 
 		# Abort if the taskgroup has ended
-		if self._check_activity_ended(taskgroup):
+		if self._check_taskgroup_ended(taskgroup):
 			self._log.debug('Abort creating taskgroup; activity has ended')
 			self.window.showWarning('Activity has ended')
 			return
@@ -456,7 +457,7 @@ class QClock(app_2022.CoreApp):
 			self.show_warning('No tasks selected')
 			return
 
-		self._log.debug('/START app.add_weekview_activity')
+		self._log.debug('/START app.add_taskgroup')
 
 		# Determine the date to add the TaskWork to.
 		today = dt.date.today()
@@ -470,6 +471,7 @@ class QClock(app_2022.CoreApp):
 			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
 			self._log.nag('Using context week/date: %s/%s' % (self.context.week, date))
 
+		#	'Begin adding/updating %i TaskWork entr%s on %s'
 		if not tasks:
 			# If given TaskGroup is a studio activity (meaning it's not connected
 			# to any production entities asset, sequence etc), we will create the
@@ -479,7 +481,7 @@ class QClock(app_2022.CoreApp):
 			self._log.nag('No tasks passed - calling create_studio_tasks')
 			tasks = [self.create_studio_tasks(taskgroup, tasks)]
 		else:
-			# ugly hacking neccesitated by ugly column naming - fix later
+			# ugly hacking necessitated by ugly column naming - fix later
 			self._log.nag('Tasks passed from caller resolve the suckers')
 			from qshot.sql.model import Task
 
@@ -535,7 +537,7 @@ class QClock(app_2022.CoreApp):
 		self._log.debug(
 			'Finished creating %i TaskWork entr%s' % (count, 'y' if count==1 else 'ies')
 		)
-		self._log.debug('/END app.add_weekview_activity')
+		self._log.debug('/END app.add_taskgroup')
 		print(pprint.pformat(taskworks))
 
 		params['taskwork'] = qshot._entity_hash(taskworks)
@@ -545,7 +547,8 @@ class QClock(app_2022.CoreApp):
 			why=const.ADD_WEEKVIEW_ACTIVITY, qclock_entries=True
 		)
 		return taskworks
-	def _check_activity_ended(self, activity):
+
+	def _check_taskgroup_ended(self, activity): # type: (datatypes.TaskGroupDataData) -> bool
 		# type: (datatypes.TaskGroupDataData) -> bool
 		if activity and activity.tgrp_ended:
 			self.window.showError(
@@ -557,13 +560,17 @@ class QClock(app_2022.CoreApp):
 		return False
 
 	def create_studio_tasks(self, taskgroup, tasks):
-		"""Actually creates either studio or project tasks - meaning tasks that
-		aren't linked to any production entities (Asset, Sequence, Shot). This
-		is equivalent to what we used to call Activities in Qore. Still haven't
-		decided on the naming conventions here."""
 		# type: (datatypes.TaskGroupDataData, list[datatypes.ActivityPanelTask]) -> dict
+		"""
+		Actually creates either studio or project tasks - meaning tasks that
+		aren't linked to any production entities (Asset, Sequence, Shot).
+		Project tasks are linked to normal QShot projects, whereas studio tasks are
+		linked to various back orifice projects.
+		"""
 		params = {
-			'user':        self.context.user,
+			'user':      self.context.user,
+			#'taskgroup': taskgroup.tgrp_id,
+			#'project':   taskgroup.tgrp_project_id
 			'taskgroup':   {'entity_type': 'TaskGroup', 'code': taskgroup.tgrp_code, 'id': taskgroup.tgrp_id},
 			'project':     {'entity_type': 'Project', 'code': taskgroup.tgrp_project_code, 'id': taskgroup.tgrp_project_id},
 		}
@@ -680,7 +687,7 @@ class QClock(app_2022.CoreApp):
 		for row in rows:
 			for daystr, daydata in row.qr_days.items():
 				if not daydata.get('placeholder'):
-					self.syncer._weekview_edited(
+					self.save_taskwork(
 						what='hours', daystr=daystr, value=0, rows=[row]
 					)
 					self.window.newGui.grid.VIEW.repaint()
@@ -752,18 +759,14 @@ class QClock(app_2022.CoreApp):
 				self._log.warn(text)
 				print('WARNING: ' + text)
 
+	# ..................................................................................
 
-class CallbackHell(object):
-	"""
-	Bucketfull of evil hacks. This will be competely refactored!"""
-	_log = loggers.getLogger(__name__ + '.CallbackHell')
+	if 0:
+		def ____SAVE_____________________________________________________________(self): # noqa
+			pass
 
-	def __init__(self, app, window):
-		# type: (QClock, qclock_window.QClockWindow) -> None
-		self.app = app
-		self.window = window
 
-	def _weekview_edited(self, what, value, daystr, rows):
+	def save_taskwork(self, what, value, daystr, rows):
 		# type: (str, float|str, str, list[QClockRow]) -> None
 		"""
 		Various checks, validations, and actions to perform the edit
@@ -772,7 +775,7 @@ class CallbackHell(object):
 		is a disgusting load of shit screaming fora refactor.
 		"""
 		# eg ('hours', 2.0, 'mon', [<QClockRow 'kutoppen3 / Tester / TESTER/DELIVERIES - Jo (2023-08-28)'>])
-		self.context = self.app.context  # hack
+##		self.context = self.context  # hack
 		user = self.context.user
 		if not user or user['code'] == 'unknown_user':
 			raise Exception('Unknown user')
@@ -787,16 +790,20 @@ class CallbackHell(object):
 		if not dayEntry['activity']:
 			# Error if missing TaskGroup
 			msg = 'This timelog entry has no connected activity. Please tell pipe!'
-			self.app.show_error(msg)
+			self.show_error(msg)
 			LOG.error('[tw save]' + msg)
 			return
 
 		if not dayEntry['tw_project']['tb']:
 			msg = 'Project has not been added to TidsBanken. Please tell your supervisor!'
 			LOG.warn('[tw save]' + msg)
-			self.app.show_error('Annoying Error', msg)
+			self.show_error('Annoying Error', msg)
 			return
 
+		params, work = self._do_save_taskwork(what, user, value, rows, daystr, row)
+		self._after_save_taskwork(rows, what, daystr, value, params, work)
+
+	def _do_save_taskwork(self, what, user, value, rows, daystr, row):
 		# Args that will be passed to QClock api for saving the TaskWork
 		params = {
 			'what':      what,
@@ -813,12 +820,18 @@ class CallbackHell(object):
 		else:
 			# Save directly to database
 			work = write.save_taskworks(**params)
+		return params, work
 
+	def _after_save_taskwork(self, rows, what, daystr, value, params, work):
 		if work:
 			# HAPPY
 			LOG.debug('[tw save] Saved %i' % work['id'])
+
+			self.window.somethingHappened.emit(
+				events.saved_taskworks, {'params': params, 'taskwork': work}
+			)
 			# Tell QApi to run TidsBanken sync
-			self.app.tidsbanken._trigger_tidsbanken_sync(params)
+			self.tidsbanken._trigger_tidsbanken_sync(params)
 		else:
 			# DISAPPOINTED
 			LOG.critical('[tw save] Not happy... NOT happy at ALL!')
@@ -830,17 +843,13 @@ class CallbackHell(object):
 			# reload data to make sure it's in sync with db
 			self.app.refresh_context(why='Shit got sick', tasks=True)
 
-		# Tell QApi to run TidsBanken sync
-		self.app.tidsbanken._trigger_tidsbanken_sync(params)
-
+		# Show a popup message telling how things went
 		if rows[0].qr_data_type in ('Asset Tasks', 'Sequence Tasks'):
 			message = u"Saved '{qr_projectname} / {qr_task[code]}'".format(**rows[0])
 		else:
 			message = (
 				u"Saved '{qr_projectname} / {qr_taskgroup_label}'".format(**rows[0])
 			)
-
-		# Show a popup message telling how things went
 		self.window.showPopup(message, timeout=3000, parent=self.window.header)
 
 		# Refresh the grid after saving the task work
@@ -850,39 +859,31 @@ class CallbackHell(object):
 		# if another edit widget is currently active in the grid
 		## self.tidsbanken._refresh_user_flex_hours(self.context.user, self.context.week)
 
-
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
-		self.context = self.app.context # hack
-		#if config.RELOAD_AFTER_SAVE:
-		#	##datatype_changed = rows[0]['source']
-		#	self.refresh_context(why='RELOAD_AFTER_SAVE', tasks=True)
-		#else:
-		if 1:
-			# We used to do a full refresh (see above) but it's much too slow,
-			# so we need to inject changed values directly into the context data
-			# self.update_context(what, user, day, value, rows)
-			changed_row_ids = [x['id'] for x in rows]
-			for i, row in enumerate(self.context.qclock_entries):
-				if row['id'] in changed_row_ids:
-					taskweekrow = self.context.qclock_entries[i] # type: QClockRow
-					day_entry = taskweekrow.qr_days[daystr] # type: TaskWorkEntry
+		# Inject changed values directly into the context data
+		changed_row_ids = [x['id'] for x in rows]
+		for i, row in enumerate(self.context.qclock_entries):
+			if row['id'] in changed_row_ids:
+				taskweekrow = self.context.qclock_entries[i] # type: QClockRow
+				day_entry = taskweekrow.qr_days[daystr] # type: TaskWorkEntry
 
-					if day_entry.get('placeholder'):
-						# Hack - this is the first time current entry is edited boom boom
-						self._log.info('New entry - force context reload')
-						self.refresh_context(
-							why='refresh_grid_after_save', qclock_entries=True
-						)
-						return
-					self._log.debug(
-						'[tw save] Set %s on %s for %s'
-						% (what, daystr.capitalize(), taskweekrow)
+				if day_entry.get('placeholder'):
+					# Hack - this is the first time current entry is edited boom boom
+					self._log.info('New entry - force context reload')
+					self.refresh_context(
+						why='refresh_grid_after_save', qclock_entries=True
 					)
-					if what=='hours':
-						day_entry.tw_hours = value
-					if what=='comment':
-						day_entry.tw_comment = value
-			self.app.push_context()
+					return
+				self._log.debug(
+					'[tw save] Set %s on %s for %s'
+					% (what, daystr.capitalize(), taskweekrow)
+				)
+				if what=='hours':
+					day_entry.tw_hours = value
+				if what=='comment':
+					day_entry.tw_comment = value
+		self.push_context()
+
 
 class TidsBanken(object):
 	"""

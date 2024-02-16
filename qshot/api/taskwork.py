@@ -344,8 +344,13 @@ def _validate_taskgroup(taskgroup, task, entity):
 					_handle_error('asset not set on all tasks in taskgroup', deathmurderkill=False)
 
 			elif entity.entity_type=='Sequence':
-				seq_ids = [tw.task.sequence_id for tw in taskgroup.taskwork]
+				seq_ids = [tw.task.sequence_id for tw in taskgroup.taskwork if not tw.retired]
 				if not all(seq_ids):
+					# TaskWork('spermageddon / Shot TD /  - Martin Fatnes (2023-04-11)', hours=7.5, id=122213) etc
+					da_fok_wat = [
+						tw for tw in taskgroup.taskwork
+						if not tw.retired and not tw.task.sequence_id
+					]
 					_handle_error('sequence not set on all tasks in taskgroup')
 			else:
 				errors = []
