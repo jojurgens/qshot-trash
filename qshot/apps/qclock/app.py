@@ -39,13 +39,11 @@ LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
 	from qshot._typing import *
-
-FLEXHOURS = 'inject_context'  # refresh_context
-FLEXHOURS_DEBUG = qshot.DEBUGMODE
-_REFRESH_FLEXHOURS_AFTER_EDIT = False
-
+_LOGGING = True
 
 class QClock(app_2022.CoreApp):
+	# Note: The order of methods is a bit stupid, but we're keeping it for
+	# now in order to preserve Git blame
 	_name = 'QClock'
 	_version = __version__
 	_minor_version = __minor_version__
@@ -186,27 +184,9 @@ class QClock(app_2022.CoreApp):
 		self.user = qshot._entity_hash(
 			user2, extra_columns=['payment_type', 'tb']
 		)
-
 		self.syncer = CallbackHell(self, self.window)
-
-		if FLEXHOURS: # fetch flex if new user
-			def flex1():
-				update_flex = False
-				previous_user = (
-					self._previous_context.user if self._previous_context else None
-				)
-				if self.user and (not previous_user or self.user != previous_user):
-					update_flex = True
-				elif self._previous_context and self.week != self._previous_context.week:
-					update_flex = True
-
-				if self.user and (not previous_user or self.user != previous_user):
-					update_flex = True
-				if update_flex:
-					self.syncer._refresh_user_flex_hours(self.user, self.date)
-				return update_flex
-
-			update_flex = flex1()
+		self.tidsbanken = TidsBanken(self, self.window)
+		update_flex = self.tidsbanken.fetch_flex_1()
 
 		data = {
 			'date': self.date,
@@ -215,17 +195,6 @@ class QClock(app_2022.CoreApp):
 			'qclock_entries': qclock_entries,
 			'tasks': tasks
 		}
-		if self._previous_context and FLEXHOURS_DEBUG:
-			if self._previous_context.qclock_entries:
-				if self._previous_context and self._previous_context.qclock_entries:
-					print('OLD CONTEXT', [
-						self._previous_context.qclock_entries[0].qr_days[d]['tw_hours']
-						for d in ('mon', 'tue')
-					])
-				if qclock_entries:
-					print('NEW CONTEXT', [
-						qclock_entries[0].qr_days[d]['tw_hours'] for d in ('mon', 'tue')
-					])
 
 		# Fetch data from QCore and/or Qshot database if the relevant context
 		# values have changed. These are expensive operations, so we can't do
@@ -237,23 +206,8 @@ class QClock(app_2022.CoreApp):
 		):
 			force = True
 
-		if FLEXHOURS: # Set flex hours value
-			def flex2(updating):
-				if updating:
-					data['flex_hours'] = None
-				#elif FLEXHOURS=='refresh_context': # add flex_hours to context data
-				#	if force or flex_hours is not None:
-				#		data['flex_hours'] = flex_hours
-				#	elif self._previous_context:
-				#		data['flex_hours'] = self._previous_context.flex_hours
-				elif FLEXHOURS=='inject_context' and self._previous_context:
-					# Flex hours are fetched by a separate thread, and are carried over between each new context
-					# fixme, clear on user change
-					data['flex_hours'] = self._previous_context.flex_hours
-				else:
-					data['flex_hours'] = None
 
-			flex2(update_flex)
+		self.tidsbanken.fetch_flex_2(update_flex, data)
 
 		if force or qclock_entries is None:
 			data['qclock_entries'] = api.taskworks.get_taskworks(
@@ -281,18 +235,6 @@ class QClock(app_2022.CoreApp):
 			recent_tasks   = data['recent_tasks'],
 			flex_hours     = data['flex_hours']
 		)
-		if FLEXHOURS_DEBUG:
-			basj = dict(
-				week           = data.pop('week'),
-				date           = data.pop('date'),
-				user           = data.pop('user'),
-				qclock_entries = data.pop('qclock_entries'), # type: ignore
-				tasks          = data.pop('tasks'),
-				user_tasks     = data.pop('user_tasks'),
-				recent_tasks   = data.pop('recent_tasks'),
-				flex_hours     = data.pop('flex_hours')
-			)
-			assert not data
 
 		self.ctx = self.context
 		msg = u'[context] Set Context `{}` in {:.1f} seconds'.format(
@@ -342,8 +284,6 @@ class QClock(app_2022.CoreApp):
 			'tasks': None if tasks else self.context.tasks,
 			'qclock_entries': None if qclock_entries else self.context.qclock_entries
 		}
-		if FLEXHOURS=='refresh_context':
-			data['flex_hours'] = flex_hours
 
 		self._set_qclock_context(**data)
 		self._log.debug(
@@ -351,22 +291,17 @@ class QClock(app_2022.CoreApp):
 		)
 		self.window.somethingHappened.emit(events.context_refreshed, self.context)
 
-	if FLEXHOURS=='inject_context':
-		def update_context(self, what, value):
-			if self.context:
-				self.context[what] = value
-				if what=='flex_hours':
-					self._push_flexhours_ONLY(value)
-				else:
-					self.push_context()
-
-		def _push_flexhours_ONLY(self, value):
-			"""Somehow the whole grid gets refreshed, which may cause crashing if
-			user is currently editing it. Deal with in 2024"""
-			widgets = [c for c in self._children if 'SummaryWidget' in str(c)]
-			if widgets:
-				widgets[0].contextChanged(self.context)
-
+	def update_context(self, what, value):
+		if self.context:
+			self.context[what] = value
+			if what=='flex_hours':
+				# Somehow the whole grid gets refreshed, which may cause crashing if
+				# user is currently editing it. Deal with in 2024
+				widgets = [c for c in self._children if 'SummaryWidget' in str(c)]
+				if widgets:
+					widgets[0].contextChanged(self.context)
+			else:
+				self.push_context()
 
 	def register_widget(self, objectName, widget, *x, **xx):
 		"""
@@ -457,7 +392,7 @@ class QClock(app_2022.CoreApp):
 				self._show_flex_hours(kwargs)
 
 		elif action=='refresh_user_flexi_hours':
-			self.syncer._refresh_user_flex_hours(
+			self.tidsbanken._refresh_user_flex_hours(
 				self.context.user, self.context.week
 			)
 
@@ -610,7 +545,6 @@ class QClock(app_2022.CoreApp):
 			why=const.ADD_WEEKVIEW_ACTIVITY, qclock_entries=True
 		)
 		return taskworks
-
 	def _check_activity_ended(self, activity):
 		# type: (datatypes.TaskGroupDataData) -> bool
 		if activity and activity.tgrp_ended:
@@ -782,17 +716,11 @@ class QClock(app_2022.CoreApp):
 		# FixMe: Warning when updating locked activities
 		if operation=='divide':
 			value = value / len(rows)
-		self.syncer._weekview_edited(what='hours', daystr='mon', value=value, rows=rows)
+		self.save_taskwork(what='hours', daystr='mon', value=value, rows=rows)
 		self.window.newGui.grid.VIEW.repaint()
 
 	def _show_flex_hours(self, kwargs):
-		if FLEXHOURS=='refresh_context':
-			self.refresh_context(
-				why='refresh_user_flexi_hours',
-				flex_hours=kwargs['response']['balance'],
-			)
-		elif FLEXHOURS=='inject_context':
-			self.update_context('flex_hours', kwargs['response']['balance'])
+		self.update_context('flex_hours', kwargs['response']['balance'])
 
 	if qshot._NAVIGATION_HELPER:
 		def ____GUI_MESSAGES_____________________________________________(self):
@@ -889,11 +817,10 @@ class CallbackHell(object):
 		if work:
 			# HAPPY
 			LOG.debug('[tw save] Saved %i' % work['id'])
-			self.window.somethingHappened.emit(
-				events.saved_taskworks, {'params': params, 'taskwork': work}
-			)
+			# Tell QApi to run TidsBanken sync
+			self.app.tidsbanken._trigger_tidsbanken_sync(params)
 		else:
-			# DISSAPPOINTED
+			# DISAPPOINTED
 			LOG.critical('[tw save] Not happy... NOT happy at ALL!')
 			# Show a popup message indicating that something went wrong
 			self.window.showPopup(
@@ -901,10 +828,10 @@ class CallbackHell(object):
 			)
 			# Refresh the context - in this case we will actually
 			# reload data to make sure it's in sync with db
-			self.refresh_context(why='Shit got sick', tasks=True)
+			self.app.refresh_context(why='Shit got sick', tasks=True)
 
 		# Tell QApi to run TidsBanken sync
-		self._trigger_tidsbanken_sync(params)
+		self.app.tidsbanken._trigger_tidsbanken_sync(params)
 
 		if rows[0].qr_data_type in ('Asset Tasks', 'Sequence Tasks'):
 			message = u"Saved '{qr_projectname} / {qr_task[code]}'".format(**rows[0])
@@ -919,44 +846,18 @@ class CallbackHell(object):
 		# Refresh the grid after saving the task work
 		self._refresh_grid_after_save(what, daystr, value, rows)
 
-		# And the flexhours
-		if _REFRESH_FLEXHOURS_AFTER_EDIT:
-			self._refresh_user_flex_hours(self.context.user, self.context.week)
+		# Used to refresh flexhours here after each edit, but it may cause Qt crashes
+		# if another edit widget is currently active in the grid
+		## self.tidsbanken._refresh_user_flex_hours(self.context.user, self.context.week)
 
-	def _trigger_tidsbanken_sync(self, params):
-		# type: (dict) -> None
-		if self.app._request_thread:
-			self.app._request_thread.add_request(
-				'trigger-tidsbanken-sync', params.copy()
-			)
-
-	def _refresh_user_flex_hours(self, user, date_or_week):
-		# type: (dict, dt.date | int) -> None
-		assert FLEXHOURS
-		if isinstance(date_or_week, int):
-			week = date_or_week
-			year = dt.date.today().year
-		else:
-			week = date_or_week.isocalendar()[1]
-			year = date_or_week.year
-
-		last_day_in_week = h.days_in_week(year, week)[1]
-		if self.app._request_thread:
-			if not user['tb']:
-				print('No tb set on user', user)
-				self.app.update_context('flex_hours', -1)
-			else:
-				self.app._request_thread.add_request(
-					'refresh_user_flexi_hours',
-					{'user_tb': user['tb'], 'date': last_day_in_week}
-				)
 
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
 		self.context = self.app.context # hack
-		if config.RELOAD_AFTER_SAVE:
-			##datatype_changed = rows[0]['source']
-			self.refresh_context(why='RELOAD_AFTER_SAVE', tasks=True)
-		else:
+		#if config.RELOAD_AFTER_SAVE:
+		#	##datatype_changed = rows[0]['source']
+		#	self.refresh_context(why='RELOAD_AFTER_SAVE', tasks=True)
+		#else:
+		if 1:
 			# We used to do a full refresh (see above) but it's much too slow,
 			# so we need to inject changed values directly into the context data
 			# self.update_context(what, user, day, value, rows)
@@ -981,32 +882,90 @@ class CallbackHell(object):
 						day_entry.tw_hours = value
 					if what=='comment':
 						day_entry.tw_comment = value
-			self.push_context()
+			self.app.push_context()
 
-	def push_context(self):
-		self.app.push_context()
+class TidsBanken(object):
+	"""
+	Bucketfull of evil hacks. I fuckin hate this
+	"""
+	_log = loggers.getLogger(__name__ + '.TidsBanken')
 
-	def report_message(self, *args, **kwargs):
-		self.app.report_message(*args, **kwargs)
+	def __init__(self, app, window): # type: (QClock, win.QClockWindow) -> None
+		self.app = app # type: QClock
+		self.window = window # type: win.QClockWindow
 
-	def refresh_context(self, *args, **kwargs):
-		self.app.refresh_context(*args, **kwargs)
+	def _trigger_tidsbanken_sync(self, params):
+		# type: (dict) -> None
+		if self.app._request_thread:
+			self.app._request_thread.add_request(
+				'trigger-tidsbanken-sync', params.copy()
+			)
+
+	def fetch_flex_1(self):
+		# I can no longer remember how this works (but it does) and don't really
+		#want to know. Just moved it here from app.set_context() to avoid making
+		# that method way too long and confusing
+		app = self.app
+		update_flex = False
+		previous_user = (
+			app._previous_context.user if app._previous_context else None
+		)
+		if app.user and (not previous_user or app.user != previous_user):
+			update_flex = True
+		elif app._previous_context and app.week != app._previous_context.week:
+			update_flex = True
+
+		if app.user and (not previous_user or app.user != previous_user):
+			update_flex = True
+		if update_flex:
+			self._refresh_user_flex_hours(app.user, app.date)
+		return update_flex
+
+	def fetch_flex_2(self, updating, data):
+		if updating:
+			data['flex_hours'] = None
+		if self.app._previous_context:
+			# Flex hours are fetched by a separate thread, and are carried over between each new context
+			# fixme, clear on user change
+			data['flex_hours'] = self.app._previous_context.flex_hours
+		else:
+			data['flex_hours'] = None
+
+	def _refresh_user_flex_hours(self, user, date_or_week):
+		# type: (dict, dt.date | int) -> None
+		if isinstance(date_or_week, int):
+			week = date_or_week
+			year = dt.date.today().year
+		else:
+			week = date_or_week.isocalendar()[1]
+			year = date_or_week.year
+
+		last_day_in_week = h.days_in_week(year, week)[1]
+		if self.app._request_thread:
+			if not user['tb']:
+				print('No tb set on user', user)
+				self.app.update_context('flex_hours', -1)
+			else:
+				self.app._request_thread.add_request(
+					'refresh_user_flexi_hours',
+					{'user_tb': user['tb'], 'date': last_day_in_week}
+				)
 
 
 class Context(object):
 	_count = 0
 
 	def __init__(
-		self,
-		week,                  # type: int
-		date,                  # type: dt.datetime
-		user,                  # type: dict | qshot.api.UserEntity
-		qclock_entries = None, # type: list[QClockRow] | None
-		tasks = None,          # type: list[datatypes.ActivityPanelTask] | None
-		user_tasks = None,     # type: list[dict] | None
-		recent_tasks = None,   # type: list[dict] | None
-		flex_hours = None
-	):
+		    self,
+		    week,                  # type: int
+		    date,                  # type: dt.datetime
+		    user,                  # type: dict | qshot.api.UserEntity
+		    qclock_entries = None, # type: list[QClockRow] | None
+		    tasks = None,          # type: list[datatypes.ActivityPanelTask] | None
+		    user_tasks = None,     # type: list[dict] | None
+		    recent_tasks = None,   # type: list[dict] | None
+		    flex_hours = None
+		):
 		"""
 		Holds contextual information for the QClock app, such as current week, date, user,
 		taskworks, tasks, and other relevant information.
