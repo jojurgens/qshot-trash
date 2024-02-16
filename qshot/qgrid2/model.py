@@ -12,11 +12,11 @@ import qshot.config as qsconfig
 import qshot.core.support
 #import qshot.qt.tank.debug as qtdb
 from qshot import loggers
+from qshot.apps.qclock.config import columnkeys as _
 from . import config as qgrid_config
 from . import data as qgrid_data
 from . config import CRASHY
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
-
 
 # Some shitty old debug hacks - mostly for PyQt5 and Python2
 _UGLY_OLD_GETITEM_METHOD = False
@@ -412,7 +412,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				if not newValue:
 					newValue = 0
 
-				currentValue = rowDataX.qr_days[colConfigX.code].tw_hours
+				currentValue = rowDataX.qr_days[colConfigX.code][_.tw_hours]
 
 				if currentValue != float(newValue):
 					self.modelDataEdited.emit(

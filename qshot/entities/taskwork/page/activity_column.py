@@ -104,28 +104,28 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			formatting_args = dict(
 			    tw = tw,
 			    taskgroup = correct_taskgroup,
-			    tw_tg_correct = (
+			    tw__tg_correct = (
 			        'CHANGE TASKGROUP ON TW: '
 			        if correct_taskgroup != tw.taskgroup else
 			        'Correct TaskGroup on tw:'
 			    ),
-			    tw_task_tg_correct = (
+			    tw__task_tg_correct = (
 			        'CHANGE TASKGROUP ON TASK:\n'
 			        if correct_taskgroup != tw.task.taskgroup else ''
 			    ),
-			    tw_task_taskgroup = tw.task.taskgroup,
-			    tw_taskgroup = tw.taskgroup,
-			    tw_task = tw.task,
-			    tw_task_entity = tw.task.asset or tw.task.sequence,
+			    tw__task_taskgroup = tw.task.taskgroup,
+			    tw__taskgroup = tw.taskgroup,
+			    tw__task = tw.task,
+			    tw__task_entity = tw.task.asset or tw.task.sequence,
 			)
 
 			msg = (
-		        '{tw_tg_correct} {taskgroup}\n'
-		        '{tw_task_tg_correct}tw.taskgroup      = {tw_taskgroup}\n'
-		        'tw.task.taskgroup = {tw_task_taskgroup}\n'
+		        '{tw__tg_correct} {taskgroup}\n'
+		        '{tw__task_tg_correct}tw.taskgroup      = {tw__taskgroup}\n'
+		        'tw.task.taskgroup = {tw__task_taskgroup}\n'
 		        'tw                = {tw}\n'
-		        'tw.task           = {tw_task}\n'
-		        'tw.task.entity    = {tw_task_entity}\n'
+		        'tw.task           = {tw__task}\n'
+		        'tw.task.entity    = {tw__task_entity}\n'
 		        'changed: tw.taskgroup, tw.task.taskgroup\n'
 		        .format(**formatting_args)
 		    )

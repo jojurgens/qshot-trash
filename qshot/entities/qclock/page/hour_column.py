@@ -17,6 +17,7 @@ from qshot.qt.color import Color2
 from qshot import TYPE_CHECKING
 from qshot.apps.qclock.config import approval, columnkeys as _
 import qshot.gui.columns.status
+from qshot.apps.qclock.config import columnkeys as _
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate
 
 LOG = loggers.getLogger(__name__)
@@ -107,6 +108,7 @@ class DayColumn(qgrid.columns.Column):
 		ended = rowData.qr_taskgroup['ended']
 
 		#if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
+		#	if 'ERROR' in day[_.tw_tasktype_whatev]:# getattr(day, 'tw_data_type', ''):
 		#	foregroundColor = Color2('black')
 		#	bgColor = Color2((255, 1, 1))
 		#else:
@@ -190,6 +192,7 @@ class DayColumn(qgrid.columns.Column):
 	def toolTipSetter2019(self, item, columnConfig, rowData, cellDataX):
 		day = self._dayData(columnConfig, rowData)
 		date = _to_date(day[_.tw_date])
+		day = rowData[ck.qr_days].get(columnConfig.code)  # type: TaskWorkEntry
 		daystr = date.strftime('%a')
 
 		#try:

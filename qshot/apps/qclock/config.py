@@ -62,7 +62,8 @@ class events:
 class columnkeys:
     is_qshot = 'tgrp_is_qshot'
     project_is_qshot = 'pp_is_qshot'
-    task_linktype = 'tw_data_type'
+
+    task_linktype = 'tw_data_type' # use tw_prefix here!
 
     qr_days = 'qr_days'
 
@@ -86,11 +87,15 @@ class columnkeys:
     tw_step       = _prefix + 'step'
     tw_comment    = _prefix + 'comment'
     tw_status     = _prefix + 'status'
+    tw_workstatus  = _prefix + 'status'
     tw_id         = _prefix + 'id'
     tw_week       = _prefix + 'week'
     tw_thumbnail  = _prefix + 'thumbnail'
     tw_entity_type= _prefix + 'entity_type'
     tw_worktype = 'worktype'
+
+    tw_tasktype_whatev = 'tw_tasktype_whatev'
+    tw_raw_datatype = 'data_type'
 
     # QClockRow
     _prefix = 'qr_'

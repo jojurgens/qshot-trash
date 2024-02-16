@@ -32,6 +32,7 @@ from .config import columnkeys as _, constants as const, events
 from . import api as api
 from .api import write
 from .api.query_thread import RequestThread
+from .config import columnkeys as ck
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -399,18 +400,18 @@ class QClock(app_2022.CoreApp):
 			print('failRequest', kwargs)
 
 		elif action=='force_tidsbanken_sync':
-			day = kwargs['day']
+			day = kwargs['day'] # type: datatypes.TaskWorkEntry
 			from qshot.sql.model import TidsBiffen
 			tb = TidsBiffen(
 					code = u'{pname}/{code}/{uname}/{date}/FORCE'.format(
-					pname = day.tw_project_code or '<unknown project>',
-					code = day.tw_code,
+					pname = day[_.tw_project]['code'] or '<unknown project>',
+					code  = day[_.tw_code],
 					uname = self.context.user['shortname'] or '<unknown user>',
-					date=kwargs['day'].tw_date,
+					date  = kwargs['day'].tw_date,
 				),
 				column = 'FORCE SYNC',
 				value = "FORCE SYNC",
-				taskwork_id = day.tw_id,
+				taskwork_id = day[_.tw_id],
 				user_id = self.context.user['id'],
 			)
 			tb.add_to_session(commit=True)
@@ -657,8 +658,8 @@ class QClock(app_2022.CoreApp):
 			for daystr in row.qr_days.keys():
 				day = row.qr_days[daystr] # type: TaskWorkEntry | dict
 				if not day.get('placeholder'):
-					ids.append(day.tw_id)
-					if day.tw_hours:
+					ids.append(day[_.tw_id])
+					if day[_.tw_hours]:
 						none_zero.append(row.qr_taskgroup['id'])
 		if none_zero:
 			count = len(set(none_zero))
@@ -804,7 +805,7 @@ class QClock(app_2022.CoreApp):
 			LOG.error('[tw save]' + msg)
 			return
 
-		if not dayEntry['tw_project']['tb']:
+		if not dayEntry[_.tw_project]['tb']:
 			msg = 'Project has not been added to TidsBanken. Please tell your supervisor!'
 			LOG.warn('[tw save]' + msg)
 			self.show_error('Annoying Error', msg)
@@ -820,7 +821,7 @@ class QClock(app_2022.CoreApp):
 			'user':      qshot._entity_hash(user or self.context.user['id']),
 			'value':     value,
 			'task':      qshot._entity_hash(rows[0].qr_task),
-			'date':      rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
+			'date':      rows[0].qr_days[daystr][_.tw_date].strftime('%Y-%m-%d'),
 			'taskgroup': row.qr_taskgroup['id']
 		}
 

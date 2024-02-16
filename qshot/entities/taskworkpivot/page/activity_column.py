@@ -157,7 +157,6 @@ class ActivityColumn(qgrid.columns.Column):
 		}
 		super(ActivityColumn, self).__init__(**args)
 
-
 	def dataSetter(self, x, xx, colConfig, rowData): # dataGetter
 		statuses = [d['status'] for d in rowData[_.tpiv_dates].values() if d['hours']]
 		if not statuses:

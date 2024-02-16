@@ -117,10 +117,11 @@ class FormWidget(entity_form.FormWidget):
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
 			day = values.qr_days[d] # type: TaskWorkEntry | DayPlaceHolder
 			try:
-				date    = day.tw_date
-				hours   = day.tw_hours
-				comment = day.tw_comment
+				date    = day[_.tw_date]
+				hours   = day[_.tw_hours]
+				comment = day[_.tw_comment]
 			except:
+				qshot.RAISE_HELL('shoulda been tw_ here')
 				date  = day['date']
 				hours = day.get('hours')
 				comment = day.get('comment')

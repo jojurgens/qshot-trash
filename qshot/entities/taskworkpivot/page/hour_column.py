@@ -15,7 +15,7 @@ from qshot import qgrid
 from qshot import loggers
 from qshot.qt.color import Color2
 from qshot import TYPE_CHECKING
-from qshot.apps.qclock.config import approval, columnkeys as _
+from qshot.apps.qclock.config import columnkeys as _
 import qshot.gui.columns.status
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate
 from qshot.entities.qclock.page.hour_column import RowColors, _formatFloat, _to_date

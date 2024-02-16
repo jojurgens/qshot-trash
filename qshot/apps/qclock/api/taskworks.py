@@ -156,30 +156,30 @@ def get_taskworks(
        'worktype': 'Studio Activities',
        'year': 2024}
 	"""
-	qs_rows = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
-	qs_rows = sorted(qs_rows, key= lambda x: x.tw_date or dt.date(1900, 1, 1))
+	taskwork_entries = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
+	taskwork_entries = sorted(taskwork_entries, key= lambda x: x[_.tw_date] or dt.date(1900, 1, 1))
 
 	# Create a default dictionary with the seven week_dates as keys and
 	# DayPlaceHolder objects as values. We will replace the day placeholders with
 	# TaskWork entries on the days where they exist
 	merged_rows = {} # type: dict[int, QClockRow]
 
-	for qs_row in qs_rows:
+	for tw_entry in taskwork_entries:
 		try:
-			daystr = qs_row.tw_date.strftime('%a').lower()
+			daystr = tw_entry[_.tw_date].strftime('%a').lower()
 		except:
 			daystr = 'ERROR'
 			qshot.report_exception()
 
-		task_id = qs_row.tw_task_id
+		task_id = tw_entry[_.tw_task]['id']#.tw_task_id
 		# If the task ID is not already in merged_rows, create a new QClockRow object
 		# and add it to merged_rows, setting qr_days to default_days_dict
 		if task_id not in merged_rows:
-			entry = QClockRow(qs_row)
+			entry = QClockRow(tw_entry)
 			merged_rows[task_id] = entry
 			entry['id'] = task_id
-			entry['qr_days'] = _default_days_dict(week_dates, qs_row.tw_project)
-			entry['qr_icon'] = get_project_icon(qs_row.tw_project, None)
+			entry['qr_days'] = _default_days_dict(week_dates, tw_entry[_.tw_project])
+			entry['qr_icon'] = get_project_icon(tw_entry[_.tw_project], None)
 			entry['qr_is_qshot'] = entry['qr_data_type'] in qclock_config.TASK_TYPES['qshot']
 
 		else:
@@ -187,7 +187,7 @@ def get_taskworks(
 			entry = merged_rows[task_id]
 
 		# Add the TaskWorkEntry object to the days dict for the corresponding day of the week
-		entry['qr_days'][daystr] = qs_row
+		entry['qr_days'][daystr] = tw_entry
 	# -------------------------------------------------------------------------
 
 	# Add some extra attributes to each QClockRow object and each TaskWork.
@@ -205,9 +205,9 @@ def get_taskworks(
 
 		# Cheap status hack - just set the most applicable status if any entry in list has a status
 		statuses = list(set([
-			tw['tw_status'] for tw in entry.qr_days.values()
-			if tw['tw_hours'] and tw['tw_status'
-		]]))
+			tw[_.tw_status] for tw in entry.qr_days.values()
+			if tw[_.tw_hours] and tw[_.tw_status]
+		]))
 		submit = qclock_config.approval.submit [2]
 		review = qclock_config.approval.review [2]
 		reject = qclock_config.approval.reject [2]
@@ -244,18 +244,18 @@ def _default_days_dict(week_dates, project):
 	days = {}
 	for d in week_dates:
 		key = d.strftime('%a').lower()
-		days[key] = DayPlaceHolder(
-			date=d,
-			tw_date=d,
-			tw_hours=0,
-			placeholder=True,
-			tw_status='',
-			tw_code='',
-			tw_id=None,
-			tw_project=project,
-			tw_comment='',
-			hello='320292j',
-		)
+		days[key] = DayPlaceHolder(**{
+			'date': d,
+			_.tw_date: d,
+			_.tw_hours: 0,
+			'placeholder': True,
+			_.tw_status: '',
+			_.tw_code: '',
+			_.tw_id: None,
+			_.tw_project: project,
+			_.tw_comment: '',
+			'hello': '320292j',
+		})
 	return days
 
 
@@ -306,16 +306,19 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
+			#assert _.task_linktype # nav helper
+			assert _.tw_tasktype_whatev # nav helper
 			if not data['taskgroup.category']:
-				data['data_type'] = 'ERROR NO CATEGORY 15744'
-			elif (data['taskgroup.category'].lower()
-			      in ('administrasjon', 'administrasjon', 'it')):
-				data['data_type'] = 'Studio Activities'
+				qshot.RAISE_HELL(_.tw_tasktype_whatev)
+				data[_.tw_raw_datatype] = 'ERROR NO CATEGORY 15744'
+			elif (data['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
+				data[_.tw_raw_datatype]= 'Studio Activities'
 			else:
-				data['data_type'] = 'Project Activities'
+				data[_.tw_raw_datatype] = 'Project Activities'
 		else:
-			data['data_type'] = '%s Tasks' %  data['task.link_type'].capitalize()
+			data[_.tw_raw_datatype] = '%s Tasks' %  data['task.link_type'].capitalize()
 
+		##data['feTCHed']  = fetched
 		if isinstance(entry['date'], basestring):
 			try:
 				entry['date'] = dt.datetime.strptime(entry['date'], '%Y-%m-%d').date()
