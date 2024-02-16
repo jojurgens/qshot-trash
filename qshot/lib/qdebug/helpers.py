@@ -449,18 +449,21 @@ def black_print(data, print_=True, single_quotes=True):
 		print(text)
 	else:
 		return text
-def locals_to_dict(values, exclude=None):
+
+def locals_to_dict(values, exclude=None, merge_kwargs=True):
 	if isinstance(exclude, str):
 		exclude = [exclude]
 	elif exclude is None:
 		exclude = []
 	exclude.extend(['self', '__class__'])
-	return {
+	dct = {
 		k: v for
 		k, v in values.copy().items()
 		if k not in exclude
 	}
-
+	if 'kwargs' in dct and merge_kwargs:
+		dct.update(dct.pop('kwargs'))
+	return dct
 
 #"""
 #list_callable() can be quite useful for populating ``__all``, so that we
