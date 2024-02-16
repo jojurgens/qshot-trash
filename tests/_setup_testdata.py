@@ -339,12 +339,9 @@ def taskgroups(data):
 	import qshot.apps.qclock.api.write as qclock_write
 
 	task = api_taskgroup.create_studio_task(
-	    user_id = data['users']['frank'].id,
-	    taskgroup_id = taskgroups[0],
-	    project_id = data['project'].id,
-	    project_code = data['project'].code,
-	    category = taskgroups[0].category,
-	    label = taskgroups[0].label,
+	    user = data['users']['frank'],
+	    taskgroup = taskgroups[0],
+	    project = data['project'],
 	    error_callback = None
 	)
 

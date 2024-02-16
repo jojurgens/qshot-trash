@@ -20,6 +20,7 @@ elif _init_qt._PYSIDE2:
 	from PySide2.QtWidgets import *
 	from PySide2 import QtCore
 
+
 ##elif _init_qt._PYQT6 \
 ##     or _init_qt._PYSIDE6:
 ##	from qtpy.QtGui import *
@@ -87,31 +88,34 @@ if _init_qt._QT5:
 QCheckBox.cbClicked = QCheckBox.clicked
 QRadioButton.rbClicked = QRadioButton.clicked
 
-##if DISABLE_SCROLLWHEEL_VALUECHANGE:
-##	class QSpinBox(QSpinBox):
-##		def wheelEvent(self, event):
-##			if DISABLE_SCROLLWHEEL_VALUECHANGE:
-##				return
-##
-##	class QDoubleSpinBox(QDoubleSpinBox):
-##		def wheelEvent(self, event):
-##			if DISABLE_SCROLLWHEEL_VALUECHANGE:
-##				return
-##
-##	class QComboBox(QComboBox):
-##		def wheelEvent(self, event):
-##			if DISABLE_SCROLLWHEEL_VALUECHANGE:
-##				return
-"""
-if DISABLE_SCROLLWHEEL_VALUECHANGE:
-	def _cancelWheelEvent(slf, event):
-		if DISABLE_SCROLLWHEEL_VALUECHANGE and not getattr(slf, '_enableWheelEvent', False):
+
+# Qt's default behavior whereby it's possible to change values with the scroll wheel
+# leads to way too many accidental edits, so we're disabling it by default
+if 0:
+	# Hack to avoid problems with auto completion in Wing IDE:
+	from PySide2.QtWidgets import QComboBox, QSpinBox, QDoubleSpinBox
+_OrigQSpinBox = QSpinBox
+_OrigQDoubleSpinBox = QDoubleSpinBox
+_OrigQComboBox = QComboBox
+
+class QSpinBox(_OrigQSpinBox):
+	def wheelEvent(self, event):
+		if DISABLE_SCROLLWHEEL_VALUECHANGE and not hasattr(self, 'ENABLE_SCROLLWHEEL_VALUECHANGE'):
 			return
-		event.accept()
-	QSpinBox.wheelEvent       = _cancelWheelEvent
-	QDoubleSpinBox.wheelEvent = _cancelWheelEvent
-	QComboBox.wheelEvent      = _cancelWheelEvent
-"""
+		_OrigQSpinBox.wheelEvent(self, event)
+
+class QDoubleSpinBox(_OrigQDoubleSpinBox):
+	def wheelEvent(self, event):
+		if DISABLE_SCROLLWHEEL_VALUECHANGE and not hasattr(self, 'ENABLE_SCROLLWHEEL_VALUECHANGE'):
+			return
+		_OrigQDoubleSpinBox.wheelEvent(self, event)
+
+class QComboBox(_OrigQComboBox):
+	def wheelEvent(self, event):
+		if DISABLE_SCROLLWHEEL_VALUECHANGE and not hasattr(self, 'ENABLE_SCROLLWHEEL_VALUECHANGE'):
+			return
+		_OrigQComboBox.wheelEvent(self, event)
+
 # ......................................................................................
 
 # QMessageBOxes can be parented to all sorts of silly things in PyQt4, like menus,
