@@ -1,7 +1,10 @@
 import qshot
-from qshot.qsix import reload
-from qshot.gui.widgets import value_widgets
+import qshot.qt.qthelpers as qth
+from qshot.qt import QtGui
+from qshot import qgrid
 import qshot.qgrid2.formatters
+from qshot.gui.widgets import value_widgets
+from qshot.apps.qclock.config import columnkeys as _
 
 def getFuckadoodle(x):
     x
@@ -27,8 +30,6 @@ SELECT IF (LENGTH(TaskGroup.category) > 0,
 """
 
 
-import qshot.qt.qthelpers as qth
-from qshot.qt import QtGui
 class ActivityMenu(value_widgets.SimpleCellValueMenu):
 	def __init__(self, parent, column, entities, values, **swallow):
 		QtGui.QMenu.__init__(self, parent)
@@ -136,9 +137,6 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			})
 		return entries
 
-from qshot import qgrid
-from qshot.apps.qclock.config import columnkeys as ck
-
 class ActivityColumn(qgrid.columns.Column):
 	def __init__(self, **kwargs):
 		args = {
@@ -160,8 +158,8 @@ class ActivityColumn(qgrid.columns.Column):
 		super(ActivityColumn, self).__init__(**args)
 
 
-	def dataSetter(self, _, __, colConfig, rowData): # dataGetter
-		statuses = [d['status'] for d in rowData[ck.tpiv_dates].values() if d['hours']]
+	def dataSetter(self, x, xx, colConfig, rowData): # dataGetter
+		statuses = [d['status'] for d in rowData[_.tpiv_dates].values() if d['hours']]
 		if not statuses:
 			color = 'lightgrey'
 		elif list(set(statuses)) == ['apr']:

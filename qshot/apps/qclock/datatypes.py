@@ -4,8 +4,8 @@ from qshot.qsix import unicode
 from qshot import sdict, TYPE_CHECKING
 from qshot.config.tasks.step import STEPS3
 from .config import TASK_TYPES
-from .config import columnkeys as ck
 from qshot.sql.base import _encode_str
+from .config import columnkeys as _
 
 
 if TYPE_CHECKING:
@@ -26,7 +26,7 @@ class TaskWorkEntry(sdict): # tw
 
 	"""
 	def __init__(self, data):
-		# type: (sqlalchemy.engine.row.Row) -> None
+		# type: (dict) -> None # or actually sqlalchemy.engine.row.Row
 		self._db_row = data.copy()
 
 		# Using butt ugly column names here, to make it easier to locate usages
@@ -75,8 +75,8 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_status             = data['task.status'] # type: str
 		self.tw_task_retired       = data['task.retired'] # type: bool
 
-		self[ck.task_linktype]     = data.pop('data_type') # type: str
-		self.tw_data_type          = self[ck.task_linktype]
+		self[_.task_linktype]     = data.pop('data_type') # type: str
+		self.tw_data_type          = self[_.task_linktype]
 
 		#self.tw_day_name           = data.pop('day_name') # type: str
 		self.tw_week               = data.pop('week') # type: int
@@ -169,10 +169,6 @@ class QClockRow(sdict): # qr
 	def __repr__(self):
 		return _encode_str(u"<QClockRow '%s'>" % self.qr_name)
 
-class TaskGroupDefault(sdict):
-	def __init__(self, data):
-		self.__dict__ = data
-
 class ActivityPanelProject(sdict):
 	"""Dict-like class that holds data for project entities fetched from
 	database. All keys are prefixed with `pp_` for debug purposes. The prefix will
@@ -185,12 +181,12 @@ class ActivityPanelProject(sdict):
 		self.pp_name         = data['name']   # type: str
 		self.pp_status       = data['status'] # type: str
 		self.pp_icon         = data['icon']   # type: qicons.Icon
-		self.pp_is_qshot     = data[ck.project_is_qshot]  # type: bool
+		self.pp_is_qshot     = data[_.project_is_qshot]  # type: bool
 		self.pp_project_type = data['project_type'] # type: str
 
 		# This does nothing - it's only to help us locate usages of certain columns here
 		self.__dict__.update({
-		    ck.project_is_qshot: self.pp_is_qshot
+		    _.project_is_qshot: self.pp_is_qshot
 		})
 
 	def __getattr__(self, key):
@@ -238,7 +234,7 @@ class ActivityPanelTaskGroup(sdict):
 		else:
 			self.tgrp_category_number = data['category_number'] # type: int
 
-		assert ck.is_qshot # find usages helper
+		assert _.is_qshot # find usages helper
 		self.tgrp_is_qshot  = self.tgrp_qshot_type in TASK_TYPES['qshot']
 		self.tgrp_is_active = not self.tgrp_ended # fixme: also use starting_date?
 		self.tgrp_is_added  = False # ac['id'] in existing_activities_on_qa_hours

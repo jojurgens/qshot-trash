@@ -13,7 +13,7 @@ import qshot
 from qshot import api, Path
 from qshot.qsix import map2
 from qshot import loggers
-from qshot.apps.qclock.config import columnkeys as ck
+from qshot.apps.qclock.config import columnkeys as _
 from ...api import _sqlite_check
 
 if qshot.TYPE_CHECKING:
@@ -148,8 +148,8 @@ def fetch_taskworks_pivot(
         # Add extra data required by gui
         row.update({
             "entity_type": "TaskWorkPivot",
-            ck.tpiv_year: year,
-            ck.tpiv_month: month,
+            _.tpiv_year: year,
+            _.tpiv_month: month,
             #"taskgroup_id": row["id"],
             "_hello": "we323hd",
         })
@@ -167,7 +167,7 @@ def fetch_taskworks_pivot(
             row['total'] = row['total'].split('.')[0]
         row['total'] += ' h'
 
-        row[ck.tpiv_dates] = {}
+        row[_.tpiv_dates] = {}
         for day in map(str, range(1, 32)):
             if row[day]:
                 row[day] = round(float(row[day]), 2)
@@ -177,7 +177,7 @@ def fetch_taskworks_pivot(
                 date = dt.date(year, month, int(day))
                 datestr = date.strftime("%y-%m-%d")
 
-                row[ck.tpiv_dates][datestr] = {
+                row[_.tpiv_dates][datestr] = {
                     'id':      row.pop('%s_id' % day),
                     'date':    date,
                     'hours':   row[day],
@@ -189,7 +189,7 @@ def fetch_taskworks_pivot(
                 pass
 
         statuses = [
-            day['status'] for day in row[ck.tpiv_dates].values() if day['id']
+            day['status'] for day in row[_.tpiv_dates].values() if day['id']
         ]
         if statuses and len(set(statuses))==1:
             row['status'] = statuses[0]

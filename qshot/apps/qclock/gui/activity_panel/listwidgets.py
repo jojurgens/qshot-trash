@@ -1,6 +1,7 @@
 # pyright: reportGeneralTypeIssues=false
 from  __future__ import absolute_import
 import pprint
+import logging
 
 import qshot
 import qshot.config
@@ -10,24 +11,22 @@ import qshot.qt.qthelpers as qth
 from qshot.qt.projexui.widgets import xtreewidget
 from qshot.qt.widgets import lineEdit
 from qshot import icons2 as qicons
-from qshot import loggers
 
 try:
 	from ...config import constants as const
-	from ...config import columnkeys as ck
+	from ...config import columnkeys as _
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
-	from qshot.apps.qclock.config import columnkeys as ck # type: ignore
+	from qshot.apps.qclock.config import columnkeys as _ # type: ignore
 
 if qshot.TYPE_CHECKING:
-	from typing import Union
 	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
 	from . import ActivityApp
 	from qshot import sdict
 	import qshot.icons2 as qicon
 
-LOG = loggers.getLogger(__name__)
+LOG = logging.getLogger(__name__)
 
 SHOW_DEBUG_LABEL = False
 SHOW_DEBUG_TOOLTIP = qshot.DEBUGMODE
@@ -381,9 +380,9 @@ class ActivityList(ProjectList):
 		# type: (list[ActivityPanelTaskGroup], callable) -> list[ActivityPanelTaskGroup]
 		rows2 = []
 		for row in rows:
-			if self.guiState['qshotOnly'] and not row[ck.is_qshot]:
+			if self.guiState['qshotOnly'] and not row[_.is_qshot]:
 				continue
-			if self.guiState['qshotNada'] and row[ck.is_qshot]:
+			if self.guiState['qshotNada'] and row[_.is_qshot]:
 				continue
 			if self.guiState['activeOnly'] and row.tgrp_ended:
 				continue

@@ -240,7 +240,6 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
-			assert _.task_linktype # nav helper
 			if not data['taskgroup.category']:
 				data['data_type'] = 'ERROR NO CATEGORY 15744'
 			elif (data['taskgroup.category'].lower()

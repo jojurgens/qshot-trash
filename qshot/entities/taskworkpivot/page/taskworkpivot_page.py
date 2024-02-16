@@ -1,9 +1,8 @@
 import qshot
-from qshot import api
 from qshot import loggers, constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.taskwork.page.taskwork_menu as menu
-from qshot.apps.qclock.config import columnkeys as ck
+from qshot.apps.qclock.config import columnkeys as _
 if qshot.TYPE_CHECKING:
 	import qshot.entities.taskworkpivot.page.taskworkpivot_toolbar as twptb
 
@@ -94,7 +93,7 @@ class Page(entity_page.EntityPage):
 		ids = []
 		days = []
 		for row in rows:
-			for day in row[ck.tpiv_dates].values():
+			for day in row[_.tpiv_dates].values():
 				if day['id']:
 					ids.append(day['id'])
 					#days.append((row['task']['code'], day))
@@ -111,7 +110,7 @@ class Page(entity_page.EntityPage):
 		self.reloadGridFromPage()
 
 ##		for row in rows:
-##			for day in row[ck.tpiv_dates].values():
+##			for day in row[_.tpiv_dates].values():
 ##				if day['id']:
 ##					taskwork = api.taskwork.find_or_create(
 ##						date = day['date'],

@@ -9,9 +9,8 @@ from qshot import TYPE_CHECKING
 from qshot import qgrid
 
 import qshot
-import qshot.icons2 as qicons
 import qshot.gui.columns.status
-from qshot.apps.qclock.config import columnkeys as ck
+from qshot.apps.qclock.config import columnkeys as _
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate
 
 from qshot.qt.color import Color2
@@ -125,7 +124,7 @@ class DayColumn(qgrid.columns.Column):
 			rowData = rowDataX # type: ignore
 
 		today = dt.date.today()
-		day = rowDataX[ck.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
+		day = rowDataX[_.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
 		commentstr = id = daystr = 'na'
 		if day:
 			daystr = day.tw_date.strftime('%A, %B %d')

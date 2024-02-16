@@ -1,7 +1,8 @@
 import qshot
-from qshot.qt import all as qt
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
 import qshot.config.debug2
+from qshot.apps.qclock.config import columnkeys as _
+
 assert qshot._CENTER_TABWIDGET
 _IDE_NAVIGATION = False
 
@@ -107,11 +108,10 @@ class CentralTabWidget(StatefulTabWidget):
 			if otherPage is not currentPage:
 				# Gotta deal with difference between TaskWork and TaskWorkPivot pages
 				if otherPage.page_type=='TaskWork' and currentPage.page_type=='TaskWorkPivot':
-					from qshot.apps.qclock.config import columnkeys as ck
 					selectedTaskWoerkIds = []
 					for row in currentPage.selectedEntities():
 						selectedTaskWoerkIds.extend([
-							day['id'] for day in row[ck.tpiv_dates].values() if day['id']
+							day['id'] for day in row[_.tpiv_dates].values() if day['id']
 						])
 					otherPage.pageGrid._slectRowsById(
 						selectedTaskWoerkIds,

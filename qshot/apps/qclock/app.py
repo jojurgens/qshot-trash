@@ -36,7 +36,7 @@ from . import api as api
 from .api import write
 from .config import constants as const
 from .api.query_thread import RequestThread
-from .config import columnkeys as ck
+from .config import columnkeys as _
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -561,7 +561,7 @@ class QClock(app_2022.CoreApp):
 		# For Qshot TaskGroups, abort if no task specified
 		# FixMe: Maybe auto create those tasks as well - but we'll need to modify
 		#        Activity gui to show missing tasks first
-		if taskgroup[ck.is_qshot] and not tasks:
+		if taskgroup[_.is_qshot] and not tasks:
 			self._log.debug('Abort creating taskgrouop; no Qshot task selected')
 			self.show_warning('No tasks selected')
 			return
