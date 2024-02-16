@@ -8,6 +8,7 @@ from qshot.entities.qclock.page.qclock_delegates import DayDelegate, IconDelegat
 from qshot.entities.task.page.task_columns import TaskStepColumn
 import qshot.config.tasks as config_tasks
 import qshot.apps.qclock.config as clockconfig
+from qshot.apps.qclock.config import columnkeys as _
 import qshot.gui.columns.status
 from qshot.entities.qclock.page.hour_column import DayColumn
 from qshot.entities.qclock.page.activity_column import ProjectActivityColumn
@@ -71,7 +72,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('qr_taskgroup_label',          'Task\nGroup',        'str',      False,   debug),
 		    ('qr_name',                     'Name',               'str',      False,   debug),
 		    ('qr_week',                     'Week',               'int',      False,   debug),
-		    ('qr_fetched',                  'Fetched',            'datetime', False,   debug),
+		    #('qr_fetched',                  'Fetched',            'datetime', False,   debug),
 		    ('qr_asset_type',               'Asset Type',         'str',      False,   {'hidden': True}),
 
 
@@ -117,7 +118,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		for col in self._columns_config:
 			if (isinstance(col, tuple)
 			    and col[0] not in (
-					'title', 'total', 'thumbnail', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'
+					'title', 'total', 'thumbnail',
+					'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'
 					)):
 				col[-1]['hidden'] = True
 
@@ -142,7 +144,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		return {'value': '', 'display': ''}
 
 	def _sumRow(self, x, xx, colConfigX, rowDataX):
-		total = sum([day.tw_hours for day in rowDataX.qr_days.values()])
+		total = sum([day[_.tw_hours] for day in rowDataX.qr_days.values()])
 		return {
 		    'value': total,
 		    'display': _formatFloat(total, '0')

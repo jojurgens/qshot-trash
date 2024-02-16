@@ -86,53 +86,53 @@ def get_taskworks(
 
 	"""
 	 Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated)
-	  {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimefoering 2.0/It/Banke opp duer i parken\rTimefoering 2.0',
-	   'tw_comment': 'Did a lot of work',
-	   'tw_date': datetime.date(2023, 3, 27),
-	   'tw_day_name': ('Mon',),
-	   'tw_hours': 8.0,
-	   'tw_id': 121849L,
-	   'tw_name': u'pipe\\It\\Banke opp duer i parken\rTimefoering 2.0\\Jo\\2023-03-27',
-	   'tw_project': {u'code': u'pipe', 'entity_type': u'Project', u'id': 1546L},
-	   'tw_sequence': {u'code': None, 'entity_type': u'Sequence', u'id': None},
-	   'tw_task': {u'code': u'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': u'Task', u'id': 311030Le},
-	   'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimefoering 2.0'},
-	   'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
-	   'tw_week': (13,)}
+	  {'tw code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimefoering 2.0/It/Banke opp duer i parken\rTimefoering 2.0',
+	   'tw comment': 'Did a lot of work',
+	   'tw date': datetime.date(2023, 3, 27),
+	   'tw day_name': ('Mon',),
+	   'tw hours': 8.0,
+	   'tw id': 121849L,
+	   'tw name': u'pipe\\It\\Banke opp duer i parken\rTimefoering 2.0\\Jo\\2023-03-27',
+	   'tw project': {u'code': u'pipe', 'entity_type': u'Project', u'id': 1546L},
+	   'tw sequence': {u'code': None, 'entity_type': u'Sequence', u'id': None},
+	   'tw task': {u'code': u'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': u'Task', u'id': 311030Le},
+	   'tw taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimefoering 2.0'},
+	   'tw user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
+	   'tw week': (13,)}
 	"""
-	qs_rows = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
-	qs_rows = sorted(qs_rows, key= lambda x: x.tw_date or dt.date(1900, 1, 1))
+	taskwork_entries = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
+	taskwork_entries = sorted(taskwork_entries, key= lambda x: x[_.tw_date] or dt.date(1900, 1, 1))
 
 	# Create a default dictionary with the seven week_dates as keys and
 	# DayPlaceHolder objects as values. We will replace the day placeholders with
 	# TaskWork entries on the days where they exist
 	merged_rows = {}    # type: dict[int, QClockRow]
 
-	for qs_row in qs_rows:
+	for tw_entry in taskwork_entries:
 		try:
-			daystr = qs_row.tw_date.strftime('%a').lower()
+			daystr = tw_entry[_.tw_date].strftime('%a').lower()
 		except:
 			qshot.report_exception()
 			# WHAT?
 			# SELECT * FROM taskwork WHERE id=1686  -- 2021-10-00
 			continue
 
-		task_id = qs_row.tw_task_id
+		task_id = tw_entry[_.tw_task]['id']#.tw_task_id
 		# If the task ID is not already in merged_rows, create a new QClockRow object
 		# and add it to merged_rows, setting qr_days to default_days_dict
 		if task_id not in merged_rows:
-			entry = QClockRow(qs_row)
+			entry = QClockRow(tw_entry)
 			merged_rows[task_id] = entry
 			entry['id'] = task_id
-			entry['qr_days'] = _default_days_dict(week_dates, qs_row.tw_project)
-			entry['qr_icon'] = get_project_icon(qs_row.tw_project, None)
+			entry['qr_days'] = _default_days_dict(week_dates, tw_entry[_.tw_project])
+			entry['qr_icon'] = get_project_icon(tw_entry[_.tw_project], None)
 			entry['qr_is_qshot'] = entry['qr_data_type'] in qclock_config.TASK_TYPES['qshot']
 		else:
 			# The corresponding QClockRow has already been added to  merged_rows
 			entry = merged_rows[task_id]
 
 		# Add the TaskWorkEntry object to the qr_days dict for the corresponding day of the week
-		entry['qr_days'][daystr] = qs_row
+		entry['qr_days'][daystr] = tw_entry
 
 	# Add some extra attributes to each QClockRow object and each TaskWork
 	# -------------------------------------------------------------------------
@@ -161,15 +161,16 @@ def _default_days_dict(week_dates, project):
 	days = {}
 	for d in week_dates:
 		key = d.strftime('%a').lower()
-		days[key] = DayPlaceHolder(
-			date=d,
-			tw_date=d,
-			tw_hours=0,
-			placeholder=True,
-			tw_status='',
-			tw_project=project,
-			hello='320292j',
-		)
+		days[key] = DayPlaceHolder(**{
+			'date': d,
+			_.tw_date: d,
+			_.tw_hours: 0,
+			'placeholder': True,
+			_.tw_status: '',
+			_.tw_project: project,
+			_.tw_tasktype_whatev: '',
+			'hello': '320292j',
+		})
 	return days
 
 
@@ -186,13 +187,13 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 		'_db_row': {'_metadata': None, '_thumbnail': None,...},
 		'_name': 'pipe - It / Timeføring 2.0 / It - Timeføring 2.0 (Jo, 2023-12-04, 0.0 hrs)',
 		'projectname': 'pipe',
-		'tw_asset': {'code': None, 'entity_type': 'Asset', 'id': None, 'type': None},
+		'tw-asset': {'code': None, 'entity_type': 'Asset', 'id': None, 'type': None},
 		...
-		'tw_project': {'brand': '', 'code': 'pipe', 'department': 1, 'id': 1546, 'tb': 101 ...}
-		'tw_task': {'code': 'It - Timeføring 2.0', 'id': 311090, 'taskgroup_id': 1768, taskgroupdefault_id': 1236, ...
-		'tw_taskgroup': { ...},
-		'tw_user': {'entity_type': 'User', 'id': 15, 'shortname': 'Jo', 'tb': 53},
-		'tw_week': 49}
+		'tw-project': {'brand': '', 'code': 'pipe', 'department': 1, 'id': 1546, 'tb': 101 ...}
+		'tw-task': {'code': 'It - Timeføring 2.0', 'id': 311090, 'taskgroup_id': 1768, taskgroupdefault_id': 1236, ...
+		'tw-taskgroup': { ...},
+		'tw-user': {'entity_type': 'User', 'id': 15, 'shortname': 'Jo', 'tb': 53},
+		'tw-week': 49}
 
 	NOte that we are using ugly prefixes on everything - tw_code instead of just code. This will be removed/rep;aced with contants
 	"""
@@ -240,18 +241,19 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
-			assert _.task_linktype # nav helper
+			#assert _.task_linktype # nav helper
+			assert _.tw_tasktype_whatev # nav helper
 			if not data['taskgroup.category']:
-				data['data_type'] = 'ERROR NO CATEGORY 15744'
-			elif (data['taskgroup.category'].lower()
-			      in ('administrasjon', 'administrasjon', 'it')):
-				data['data_type'] = 'Studio Activities'
+				qshot.RAISE_HELL(_.tw_tasktype_whatev)
+				data[_.tw_raw_datatype] = 'ERROR NO CATEGORY 15744'
+			elif (data['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
+				data[_.tw_raw_datatype]= 'Studio Activities'
 			else:
-				data['data_type'] = 'Project Activities'
+				data[_.tw_raw_datatype] = 'Project Activities'
 		else:
-			data['data_type'] = '%s Tasks' %  data['task.link_type'].capitalize()
+			data[_.tw_raw_datatype] = '%s Tasks' %  data['task.link_type'].capitalize()
 
-		data['fetched']  = fetched
+		data['feTCHed']  = fetched
 		if isinstance(entry['date'], basestring):
 			try:
 				entry['date'] = dt.datetime.strptime(entry['date'], '%Y-%m-%d').date()

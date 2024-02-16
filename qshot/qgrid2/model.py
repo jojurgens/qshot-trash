@@ -412,7 +412,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				if not newValue:
 					newValue = 0
 
-				currentValue = rowDataX.qr_days[colConfigX.code].tw_hours
+				currentValue = rowDataX.qr_days[colConfigX.code][_.tw_hours]
 
 				if currentValue != float(newValue):
 					self.modelDataEdited.emit(

@@ -14,13 +14,13 @@ try:
 	from ... import config
 	from ...config import constants as const
 	from ... import api
-	from ...config import columnkeys as ck
+	from ...config import columnkeys as _
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock import config
 	from qshot.apps.qclock.config import constants as const
 	from qshot.apps.qclock import api
-	from qshot.apps.qclock.config import columnkeys as ck
+	from qshot.apps.qclock.config import columnkeys as _
 
 
 if qshot.TYPE_CHECKING:
@@ -232,8 +232,8 @@ class ActivityApp(app_2022.CoreApp):
 				else:
 					self.refresh_context(
 						active_activity = activity,
-						refresh_tasks = activity[ck.is_qshot],
-						clear_tasks = not activity[ck.is_qshot]
+						refresh_tasks = activity[_.is_qshot],
+						clear_tasks = not activity[_.is_qshot]
 					)
 			elif args['what'] == 'tasks':
 				self.refresh_context(active_tasks=args['value'])

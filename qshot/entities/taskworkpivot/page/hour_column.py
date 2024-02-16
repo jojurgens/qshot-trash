@@ -11,7 +11,7 @@ import datetime as dt
 import qshot
 from qshot.qt.color import Color2
 from qshot import TYPE_CHECKING
-from qshot.apps.qclock.config import columnkeys as ck
+from qshot.apps.qclock.config import columnkeys as _
 from qshot import qgrid
 import qshot.gui.columns.status
 
@@ -129,7 +129,7 @@ class DayColumn(qgrid.columns.Column):
 	def toolTipSetter2019(self, item, columnConfig, rowData, cellDataX):
 		try:
 			daystr = dt.date(
-				rowData[ck.tpiv_year], rowData[ck.tpiv_month], int(columnConfig.code)
+				rowData[_.tpiv_year], rowData[_.tpiv_month], int(columnConfig.code)
 				).strftime('%A, %B %d')
 		except ValueError:
 			return 'Sorry, but this day does not exist'
@@ -178,7 +178,7 @@ class DayColumn(qgrid.columns.Column):
 	def _dayData(self, columnConfig, rowData):
 		try:
 			datestr = dt.date(
-				rowData[ck.tpiv_year], rowData[ck.tpiv_month], int(columnConfig.code)
+				rowData[_.tpiv_year], rowData[_.tpiv_month], int(columnConfig.code)
 			).strftime('%y-%m-%d')
 		except ValueError: # ValueError: day is out of range for month
 			return {
@@ -187,4 +187,4 @@ class DayColumn(qgrid.columns.Column):
 				'hours': None,
 				'status': ''
 			}
-		return rowData[ck.tpiv_dates][datestr]
+		return rowData[_.tpiv_dates][datestr]

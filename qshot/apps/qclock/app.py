@@ -36,7 +36,7 @@ from . import api as api
 from .api import write
 from .config import constants as const
 from .api.query_thread import RequestThread
-from .config import columnkeys as ck
+from .config import columnkeys as _
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -220,17 +220,6 @@ class QClock(app_2022.CoreApp):
 			'qclock_entries': qclock_entries,
 			'tasks': tasks
 		}
-		if self._previous_context and FLEXHOURS_DEBUG:
-			if self._previous_context.qclock_entries:
-				if self._previous_context and self._previous_context.qclock_entries:
-					print('OLD CONTEXT', [
-						self._previous_context.qclock_entries[0].qr_days[d]['tw_hours']
-						for d in ('mon', 'tue')
-					])
-				if qclock_entries:
-					print('NEW CONTEXT', [
-						qclock_entries[0].qr_days[d]['tw_hours'] for d in ('mon', 'tue')
-					])
 
 		# Fetch data from QCore and/or Qshot database if the relevant context
 		# values have changed. These are expensive operations, so we can't do
@@ -491,18 +480,18 @@ class QClock(app_2022.CoreApp):
 			'value': 22.0,
 			'what': 'hours'}
 			"""
-			day = kwargs['day']
+			day = kwargs['day'] # type: datatypes.TaskWorkEntry
 			from qshot.sql.model import TidsBiffen
 			tb = TidsBiffen(
 				code = u'{pname}/{code}/{uname}/{date}/FORCE'.format(
-					pname = day.tw_project_code or '<unknown project>',
-					code = day.tw_code,
+					pname = day[_.tw_project]['code'] or '<unknown project>',
+					code  = day[_.tw_code],
 					uname = self.context.user['shortname'] or '<unknown user>',
-					date=kwargs['day'].tw_date,
+					date  = kwargs['day'].tw_date,
 				),
 				column = 'FORCE SYNC',
 				value = "FORCE SYNC",
-				taskwork_id = day.tw_id,
+				taskwork_id = day[_.tw_id],
 				user_id = self.context.user['id'],
 			)
 			tb.add_to_session(commit=True)
@@ -511,18 +500,18 @@ class QClock(app_2022.CoreApp):
 ####			day = kwargs['day']
 ##			self.syncer._weekview_edited(
 ##				what = 'hours',
-##				value = kwargs['day'].tw_hours,
-##				daystr = kwargs['day'].tw_date.strftime('%a').lower(),
+##				value = kwargs['day'][_.tw_hours],
+##				daystr = kwargs['day'].tw-date.strftime('%a').lower(),
 ##				rows = [kwargs['row']]
 ##			)
 ##
 ##
 ####			params = {
 ####				'date': day.tw_date,
-####				'task': qshot._entity_hash(day.tw_task),
-####				'taskgroup': day.tw_taskgroup['id'],
+####				'task': qshot._entity_hash(day.tw_ task),
+####				'taskgroup': day.tw-taskgroup['id'],
 ####				'user': qshot._entity_hash(self.context.user),
-####				'value': day.tw_hours,
+####				'value': day[_.tw_hours],
 ####				'what': 'hours'
 ####			}
 ####			self.syncer._trigger_tidsbanken_sync(params)
@@ -561,7 +550,7 @@ class QClock(app_2022.CoreApp):
 		# For Qshot TaskGroups, abort if no task specified
 		# FixMe: Maybe auto create those tasks as well - but we'll need to modify
 		#        Activity gui to show missing tasks first
-		if taskgroup[ck.is_qshot] and not tasks:
+		if taskgroup[_.is_qshot] and not tasks:
 			self._log.debug('Abort creating taskgrouop; no Qshot task selected')
 			self.show_warning('No tasks selected')
 			return
@@ -760,8 +749,8 @@ class QClock(app_2022.CoreApp):
 			for daystr in row.qr_days.keys():
 				day = row.qr_days[daystr] # type: TaskWorkEntry | dict
 				if not day.get('placeholder'):
-					ids.append(day.tw_id)
-					if day.tw_hours:
+					ids.append(day[_.tw_id])
+					if day[_.tw_hours]:
 						none_zero.append(row.qr_taskgroup['id'])
 		if none_zero:
 			count = len(set(none_zero))
@@ -892,13 +881,13 @@ class CallbackHell(object):
 			LOG.error('[tw save]' + msg)
 			return
 
-		if not dayEntry['tw_project']['tb']:
+		if not dayEntry[_.tw_project]['tb']:
 			msg = 'Project has not been added to TidsBanken. Please tell your supervisor!'
 			LOG.warn('[tw save]' + msg)
 			self.app.show_error('Annoying Error', msg)
 			return
 
-		##if dayEntry.tw_status == 'locked':
+		##if dayEntry.tw-status == 'locked':
 		##	# Show warning message if the timelog entry is locked. NOt actually
 		##	# implemented yet, I think... FixMe: Check for ended activity
 		##	msg = (
@@ -915,7 +904,7 @@ class CallbackHell(object):
 			'user':      qshot._entity_hash(user or self.context.user['id']),
 			'value':     value,
 			'task':      qshot._entity_hash(rows[0].qr_task),
-			'date':      rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
+			'date':      rows[0].qr_days[daystr][_.tw_date].strftime('%Y-%m-%d'),
 			'taskgroup': row.qr_taskgroup['id']
 		}
 
@@ -1015,9 +1004,9 @@ class CallbackHell(object):
 						% (what, daystr.capitalize(), taskweekrow)
 					)
 					if what=='hours':
-						day_entry.tw_hours = value
+						day_entry[_.tw_hours] = value
 					if what=='comment':
-						day_entry.tw_comment = value
+						day_entry[_.tw_comment] = value
 			self.push_context()
 
 	def push_context(self, *args, **kwargs):

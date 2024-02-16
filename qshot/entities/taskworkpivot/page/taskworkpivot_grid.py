@@ -3,7 +3,7 @@ import datetime as dt
 import qshot
 from qshot import api
 import qshot.gui.pages.entity_grid
-from qshot.apps.qclock.config import columnkeys as ck
+from qshot.apps.qclock.config import columnkeys as _
 
 from qshot import loggers
 LOAD_LOGGING = False
@@ -64,7 +64,7 @@ class PageGrid(qshot.gui.pages.entity_grid.PageGrid):
 		taskwork.hours = data['value']
 		taskwork.commit()
 
-		day_entry = row[ck.tpiv_dates][datestr]
+		day_entry = row[_.tpiv_dates][datestr]
 		day_entry['hours'] = data['value']
 
 		update_data = {

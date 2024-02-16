@@ -7,7 +7,7 @@ import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.qclock.form.qclock_form as form
 import qshot.entities.qclock.page.qclock_menu as menu
 import qshot.apps.qclock.config as qclock_config
-
+from qshot.apps.qclock.config import columnkeys as _
 
 from qshot.qt import QtGui
 class DebigWidget(QtGui.QWidget):
@@ -28,7 +28,7 @@ class DebigWidget(QtGui.QWidget):
 		days = {}#data.pop('days')
 		for d, daydata in data.pop('qr_days').items():
 			dayentry = {}
-			for k in ('activity', 'qr_date', 'tw_id', 'tw_hours', 'tw_comment'):
+			for k in ('activity', 'qr_date', _.tw_id, _.tw_hours, _.tw_hours):
 				if daydata.get(k):
 					dayentry[k] = daydata[k]
 			days[d] = dayentry

@@ -2,7 +2,6 @@ from __future__ import division
 
 import datetime as dt
 import pprint
-import datetime as dt
 
 import qshot
 from qshot import TYPE_CHECKING
@@ -11,7 +10,7 @@ from qshot import qgrid
 import qshot
 import qshot.icons2 as qicons
 import qshot.gui.columns.status
-from qshot.apps.qclock.config import columnkeys as ck
+from qshot.apps.qclock.config import columnkeys as _
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate
 
 from qshot.qt.color import Color2
@@ -56,11 +55,12 @@ class DayColumn(qgrid.columns.Column):
 		if columnConfig.code in rowDataX.qr_days:
 
 			day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
-			date = _to_date(day.tw_date)
+			date = _to_date(day[_.tw_date])
 			daystr = date.strftime('%a')
 			ended = rowDataX.qr_taskgroup['ended']
 
-			if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
+			#if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
+			if 'ERROR' in day[_.tw_tasktype_whatev]:# getattr(day, 'tw_data_type', ''):
 				foregroundColor = Color2('black')
 				bgColor = Color2((255, 1, 1))
 			else:
@@ -109,8 +109,8 @@ class DayColumn(qgrid.columns.Column):
 			}
 		else:
 			cellConfig = {
-				'value': day.tw_hours,
-				'display': _formatFloat(day.tw_hours) + suffix
+				'value': day[_.tw_hours],
+				'display': _formatFloat(day[_.tw_hours]) + suffix
 			}
 		cellConfig['backgroundColor'] = bgColor
 		cellConfig['foregroundColor'] = foregroundColor
@@ -125,14 +125,14 @@ class DayColumn(qgrid.columns.Column):
 			rowData = rowDataX # type: ignore
 
 		today = dt.date.today()
-		day = rowDataX[ck.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
+		day = rowDataX[_.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
 		commentstr = id = daystr = 'na'
 		if day:
-			daystr = day.tw_date.strftime('%A, %B %d')
+			daystr = day[_.tw_date].strftime('%A, %B %d')
 			if day.get('placeholder'):
 				commentstr = ''
-			elif day.tw_comment:
-				commentstr = '<br><i>%s</i><br>' % day.tw_comment
+			elif day[_.tw_comment]:
+				commentstr = '<br><i>%s</i><br>' % day[_.tw_comment]
 			else:
 				commentstr = ''
 
@@ -156,11 +156,17 @@ class DayColumn(qgrid.columns.Column):
 				html += '<pre>%s</pre>' % pprint.pformat(day)
 			else:
 				html += (
-					u'<br><b>TaskWork:</b> {tw_name} ({tw_id})'
-					u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
-					u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
+					u'<br><b>TaskWork:</b> {name} ({id})'
+					u'<br><b>Task:</b> {task[code]} ({task[id]})'
+					u'<br><b>TaskGroup:</b> {taskgroup[label]} ({taskgroup[id]})'
 					u'<font color=grey> #k237s</font>'
-				).format(**day)
+				).format(
+					name = day[_.tw_name],
+					id = day[_.tw_id],
+					task=day[_.tw_task],
+					taskgroup=day[_.tw_taskgroup],
+					**day
+				)
 		return html
 
 def _to_date(date):

@@ -14,11 +14,11 @@ from qshot import loggers
 
 try:
 	from ...config import constants as const
-	from ...config import columnkeys as ck
+	from ...config import columnkeys as _
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
-	from qshot.apps.qclock.config import columnkeys as ck # type: ignore
+	from qshot.apps.qclock.config import columnkeys as _ # type: ignore
 
 if qshot.TYPE_CHECKING:
 	from typing import Union
@@ -381,9 +381,9 @@ class ActivityList(ProjectList):
 		# type: (list[ActivityPanelTaskGroup], callable) -> list[ActivityPanelTaskGroup]
 		rows2 = []
 		for row in rows:
-			if self.guiState['qshotOnly'] and not row[ck.is_qshot]:
+			if self.guiState['qshotOnly'] and not row[_.is_qshot]:
 				continue
-			if self.guiState['qshotNada'] and row[ck.is_qshot]:
+			if self.guiState['qshotNada'] and row[_.is_qshot]:
 				continue
 			if self.guiState['activeOnly'] and row.tgrp_ended:
 				continue

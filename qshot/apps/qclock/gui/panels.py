@@ -9,7 +9,7 @@ import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw, qthelpers as qth
 from qshot.gui.pages import entity_grid as gr
 from .. import app as qclock_app
-from ..config import constants as const, SHOW_COMMENT_POPUP
+from ..config import constants as const, SHOW_COMMENT_POPUP, columnkeys as _
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -323,7 +323,7 @@ class SummaryWidget(qtw.Widget):
 		total = 0
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
 			hours = sum([
-				(x.qr_days[day]['tw_hours'] or 0)
+				(x.qr_days[day][_.tw_hours] or 0)
 				for x in activity_rows
 			])
 			days[day] = hours # type: float

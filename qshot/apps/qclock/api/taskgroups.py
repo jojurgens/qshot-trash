@@ -10,7 +10,7 @@ from qshot import icons2 as qicons
 from qshot.sql.helpers import execute_query
 from . import queries
 from .. import config
-from ..config import columnkeys as ck
+from ..config import columnkeys as _
 
 try:
 	from ..datatypes import (
@@ -76,9 +76,9 @@ def get_projects(state='active'):##, only_with_taskgroups=False):
 		#prj['_is_qshot'] = prj['qshot']
 
 		if qshot.database_config().sqlite:
-			prj[ck.project_is_qshot] = True
+			prj[_.project_is_qshot] = True
 		else:
-			prj[ck.project_is_qshot] = prj['project_type'].lower() not in ('qore', 'qvisten')
+			prj[_.project_is_qshot] = prj['project_type'].lower() not in ('qore', 'qvisten')
 
 		prj['_is_active'] = prj['status'] == 'Active'
 		prj['icon'] = _get_project_icon(prj)
@@ -256,7 +256,7 @@ def _get_project_icon(project):
 	if qshot.REST:
 		# fix later...
 		return
-	if project[ck.project_is_qshot]:
+	if project[_.project_is_qshot]:
 		return qshot.api.project.guess_project_icon(project)
 	else:
 		return qshot.api.project.guess_project_icon(project)

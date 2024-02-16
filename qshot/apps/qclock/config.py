@@ -52,10 +52,33 @@ TASK_TYPES['all'] = [x for x in TASK_TYPES['qshot']] + [x for x in TASK_TYPES['o
 class columnkeys:
     is_qshot = 'tgrp_is_qshot'
     project_is_qshot = 'pp_is_qshot'
-    task_linktype = 'tw_data_type'
+
+    task_linktype = 'tw_data_type' # use tw_prefix here!
 
     qr_days = 'qr_days'
 
     tpiv_dates = 'dates'
     tpiv_year = 'year'
     tpiv_month = 'month'
+
+
+    # QClock taskwork entries
+    tw_asset      = 'tw_asset'
+    tw_project    = 'tw_project'
+    tw_sequence   = 'tw_sequence'
+    tw_task       = 'tw_task'
+    tw_taskgroup  = 'tw_taskgroup'
+    tw_user       = 'tw_user'
+    tw_code       = 'tw_code'
+    tw_name       = 'tw_name'
+    tw_date       = 'tw_date'
+    tw_hours      = 'tw_hours'
+    tw_step       = 'tw_step'
+    tw_comment    = 'tw_comment'
+    tw_status     = 'tw_status'
+    tw_id         = 'tw_id'
+    tw_week       = 'tw_week'
+    tw_thumbnail  = 'tw_thumbnail'
+
+    tw_tasktype_whatev = 'tw_tasktype_whatev'
+    tw_raw_datatype = 'data_type'
