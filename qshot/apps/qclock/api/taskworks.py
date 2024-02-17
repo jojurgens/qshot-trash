@@ -217,15 +217,15 @@ def get_taskworks(
 			#first_chck_for = ['rej', 'mod', 'review']
 			#for x
 			if any([x==submit for x in statuses]):
-				entry[_.qr_workstatus] = submit
+				entry[_.qr_workstAtus] = submit
 			elif any([x=='mod' for x in statuses]):
-				entry[_.qr_workstatus] = 'mod'
+				entry[_.qr_workstAtus] = 'mod'
 			elif any([x==review for x in statuses]):
-				entry[_.qr_workstatus] = review
+				entry[_.qr_workstAtus] = review
 			elif any([x==reject for x in statuses]):
-				entry[_.qr_workstatus] = reject
+				entry[_.qr_workstAtus] = reject
 			else:
-				entry[_.qr_workstatus] = statuses[0]
+				entry[_.qr_workstAtus] = 'PISS:'+statuses[0]
 		statuses
 
 	if hide_empty:

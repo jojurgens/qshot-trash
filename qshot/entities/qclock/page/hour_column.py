@@ -208,8 +208,8 @@ class DayColumn(qgrid.columns.Column):
 			u'<br>{datestr}:',
 			#u'<br>Total this month: {total} / {total_days}',
 		]).format(
-			project = day[_.tw_project],
-			taskgroup = day[_.tw_taskgroup],
+			#project = day[_.tw_project],
+			#taskgroup = day[_.tw_taskgroup],
 			datestr=date.strftime('%A<br>%b %d, %Y'),
 			**day
 		).replace(', etc, Ferie, syk, etc', '')

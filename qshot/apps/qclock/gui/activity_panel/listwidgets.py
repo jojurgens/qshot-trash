@@ -15,10 +15,12 @@ from qshot import icons2 as qicons
 try:
 	from ...config import constants as const
 	from ...config import columnkeys as _
+	from ... import datatypes as dtyp
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
 	from qshot.apps.qclock.config import columnkeys as _ # type: ignore
+	from qshot.apps.qclock.config import datatypes as dtyp # type: ignore
 
 if qshot.TYPE_CHECKING:
 	from typing import Callable
@@ -550,6 +552,8 @@ class TaskList(ItemList):
 
 	def contextChanged(self, context):
 		if context.active_project:
+			if not isinstance(context.active_project, dtyp.ActivityPanelProject):
+				qshot.RAISE_HELL('ActivityPanelProject')
 			self.setVisible(context.active_project['code']!='ferie_fravaer')
 		else:
 			self.show()

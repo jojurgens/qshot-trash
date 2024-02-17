@@ -29,7 +29,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ProjectActivityColumn(),
 		    #StepColumn('shittBallZ', nicename='Task\nStep', gridConfig=gridConfig),
 		    StepColumn(_.qr_step, nicename='Task\nStep', gridConfig=gridConfig),
-		    StatusColumn('qr_status', nicename='Task\nStatus', gridConfig=gridConfig),
+		    StatusColumn(_.qr_taskstAtus, nicename='Task\nStatus', gridConfig=gridConfig),
 
 		    DayColumn('mon'),
 		    DayColumn('tue'),
@@ -68,12 +68,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    (_.qr_task+'.link_type',           'Task\nLinkType',     'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
 		    (_.qr_task+'.project',             'Task\nProject',      'str',      False,   {}), #{'columnGroup': 'Activity', 'hidden': False}),
 		    (_.qr_task+'.project_id',          'Task\nProject Id',   'id',       False,   {'columnGroup': 'Activity', 'hidden': True}),
-			StatusColumn(_.qr_workstatus, width=20, nicename='Hours\nApproval', gridConfig=gridConfig),
+			StatusColumn(_.qr_workstAtus, width=20, nicename='Hours\nApproval', gridConfig=gridConfig),
 		]
 
 		for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'user'):
 			self._columns_config.append({
-			    'code': 'qr_'+boogie,
+			    'code': boogie,
 			    'nicename': boogie.capitalize() + '\nData',
 			    'datatype': 'str',
 			    'editable': False,

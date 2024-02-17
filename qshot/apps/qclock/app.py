@@ -655,8 +655,8 @@ class QClock(app_2022.CoreApp):
 		none_zero, ids = [], []
 
 		for row in rows:
-			for daystr in data[_.qr_days].keys():
-				day = data[_.qr_days][daystr] # type: TaskWorkEntry | dict
+			for daystr in row[_.qr_days].keys():
+				day = row[_.qr_days][daystr] # type: TaskWorkEntry | dict
 				if not day.get('placeholder'):
 					ids.append(day[_.tw_id])
 					if day[_.tw_hours]:

@@ -13,49 +13,57 @@ from .config import TASK_TYPES
 from .config import columnkeys as _
 from qshot.sql.base import _encode_str
 
-
 if qshot.TYPE_CHECKING:
 	from qshot._typing import *
 	import datetime as dt
 	import qshot.icons2 as qicons
 	import sqlalchemy.engine.row
 
-_DEPRECATE_POOPERS = True
+
+# We're in the middle of a major refactor here, so please ignore butt ugly
+# code and hope that Jo doesn't disappear in the river before he's done
+
 class TaskWorkEntry(sdict): # tw
 	def __init__(self, data):
 		# type: (dict) -> None # or actually sqlalchemy.engine.row.Row
-		self._db_row = data.copy()
-		self._refactored_keys = [
-			_.tw_asset    ,  # REFACTOR PARTY - not used
-			_.tw_project  ,  # REFACTOR PARTY - used
-			_.tw_sequence ,  # REFACTOR PARTY - not used
-			_.tw_task     ,  # REFACTOR PARTY - used
-			_.tw_taskgroup,  # REFACTOR PARTY - used
-			_.tw_user     ,  # REFACTOR PARTY - not used
-			_.tw_date     ,  # REFACTOR PARTY - used
-			_.tw_hours    ,  # REFACTOR PARTY - not used
-			_.tw_comment  ,  # REFACTOR PARTY - used
-			_.tw_status   ,  # REFACTOR PARTY - used a little
-			_.task_linktype, # REFACTOR PARTY
+		IDE_NAV_HELPERS = [
+			_.tw_asset    ,
+			_.tw_project  ,
+			_.tw_sequence ,
+			_.tw_task     ,
+			_.tw_taskgroup,
+			_.tw_user     ,
+			_.tw_date     ,
+			_.tw_hours    ,
+			_.tw_comment  ,
+			_.tw_status   ,
 			_.tw_id,
 			_.tw_week,
 			_.tw_thumbnail,
 			_.tw_code,
 			_.tw_name,
 			_.tw_step,
-			_.tw_tasktype_whatev
-		]
+			_.tw_tasktype_whatev,
+			'_tw_pretty_name'
+		] # type: ignore
+
+		self._db_row = data.copy()
 
 		# Using butt ugly column names here, to make it easier to locate usages
-		self.tw_asset     = {}
-		self.tw_project   = {}
-		self.tw_sequence  = {}
-		self.tw_task      = {}
-		self.tw_taskgroup = {}
-		self.tw_user      = {}
+		self.asset     = AsssetEntry()
+		self.project   = ProjectEntry()
+		self.sequence  = SequenceEntry()
+		self.taskgroup = TaskGroupEntry()
+		self.user      = UserEntry()
+		self.task      = TaskEntry()
+		self.task.taskgroup = TaskGroupEntry()
 
+		#self.status             = data['task.status'] # type: str
 		for k, v in data.copy().items():
 			if '.' in k:
+				if k.startswith('task_taskgroup'):
+					self.task.taskgroup[k.split('.')[-1]] = v
+					data.pop(k)
 				if k in (
 				    'task.category_number',
 				    'taskgroup.category_number',
@@ -63,65 +71,54 @@ class TaskWorkEntry(sdict): # tw
 				):
 					continue
 				try:
-					k1, k2 = k.split('.')
-					self['tw_' + k1][k2] = v
-					self['tw_' + k1]['entity_type'] = k1.capitalize()
+					k1, k2 = str(k).split('.')
+					self[k1][k2] = v
+					self[k1]['entity_type'] = k1.capitalize()
+					data.pop(k)
 				except:
 					pass
 
-		self.tw_thumbnail          = data['_thumbnail'] # type: str
-		if not _DEPRECATE_POOPERS:
-			self.tw_taskgroup_category = data['taskgroup.category'] or '' # type: str
-			self.tw_taskgroup_label    = data['taskgroup.label'] or '' # type: str
-			self.tw_created_by_str     = data.pop('created_by_str') # type: str
-		self.tw_id                 = data.pop('id') # type: int
-		self.tw_code               = data.pop('code') # type: int
-		self.tw_name               = data.pop('name') or '' # type: str
-
 		if qshot.database_config().sqlite and isinstance(data['date'], str):
-			self.tw_date = dt.datetime.strptime(data['date'], '%Y-%m-%d')
+			self.date = dt.datetime.strptime(data['date'], '%Y-%m-%d')
 		else:
-			self.tw_date           = data.pop('date') # type: dt.datetime
+			self.date           = data.pop('date') # type: dt.datetime
 
-		self.tw_step               = data.pop('step') or '' # type: str
-		self.tw_hours              = data.pop('hours') or 0.0 # type.float
-		self.tw_comment            = data.pop('comment') or '' # type: str
+		self.thumbnail          = data.pop('_thumbnail') # type: str
+		self.id                 = data.pop('id') # type: int
+		self.code               = data.pop('code') # type: int
+		self.name               = data.pop('name') or '' # type: str
 
-		if not _DEPRECATE_POOPERS:
-			self.projectname           = data['project.code'] # type: str # DEPRECATE
-			self.tw_project_code       = data['project.code'] # type: str # DEPRECATE
-			self.tw_project_name       = data['project.name'] # type: str # DEPRECATE
-			self.tw_task_id            = data['task.id'] # type: int # DEPRECATE
-			self.tw_task_retired       = data['task.retired'] # type: bool # DEPRECATE
-			self.tw_asset_type         = data['asset.type']
+		self.step               = data.pop('step') or '' # type: str
+		self.hours              = data.pop('hours') or 0.0 # type.float
+		self.comment            = data.pop('comment') or '' # type: str
 
-		self.tw_status             = data['status'] # type: str
-		self.tw_task_status        = data['task.status'] # type: str
-
-		#self[_.task_linktype]     = data.pop('data_type') # type: str
-		#self.tw_data_type          = self[_.task_linktype]
+##		self.tw_status             = data['status'] # type: str
+##		self.tw_task_status        = self.task['status'] # type: str
 		self[_.tw_tasktype_whatev] = data.pop('data_type')
+		self.week               = data.pop('week') # type: int
 
-		#self.tw_day_name           = data.pop('day_name') # type: str
-		self.tw_week               = data.pop('week') # type: int
-		##self._feTCHed            = data.pop('feTCHed')
 
-		if not _DEPRECATE_POOPERS:
-			if qshot._MAC or qshot._FAKE_MAC:
-				self.tw_number = -1
-			else:
-				self.tw_number             = data['taskgroup.number']
+		# Ugly hacking while cleaning this mess.
+		# Columns that are used by TimeLog page but not QClock
+		self.created_at      = data.pop('created_at')
+		self.created_by_str  = data.pop('created_by_str')
+		self.day_name        = data.pop('day_name')
+		self.month           = data.pop('month')
+		self.status          = data.pop('status')
+		self.updated_at      = data.pop('updated_at')
+		self.updated_by_str  = data.pop('updated_by_str')
+		self.year            = data.pop('year')
+		self._unused_data = data
 
 		self._tw_pretty_name = (
-			u'{tw_project[code]} - {tw_taskgroup[category]}'
-			u' / {tw_taskgroup[label]} / {task_or_no_task}'
-			u' ({tw_user[shortname]}, {tw_date}, {tw_hours} hrs)' .format(
+			u'{project[code]} - {taskgroup[category]}'
+			u' / {taskgroup[label]} / {task_or_no_task}'
+			u' ({user[shortname]}, {date}, {hours} hrs)' .format(
 				task_or_no_task = self[_.tw_task]['code'] or 'NO TASK', **self.__dict__
 			))
 		for k in self.__dict__.keys():
-			if k.startswith('tw_') and k not in self._refactored_keys:
+			if k.startswith('tw_') and k not in IDE_NAV_HELPERS:
 				print(k)
-
 
 	def copy(self):
 		return self.__class__(self._db_row)
@@ -136,9 +133,27 @@ class TaskWorkEntry(sdict): # tw
 	def getattr(self):
 		raise ArithmeticError('No way, Jose!')
 
+class _LinkedEntity(qshot.sdict):
+	def __repr__(self):
+		return u'<%s %s/%s at %s>' % (
+			self.__class__.__name__, self.code, self.id, hex(id(self))
+		)
+class ProjectEntry(_LinkedEntity):
+	pass
+class AsssetEntry(_LinkedEntity):
+	pass
+class SequenceEntry(_LinkedEntity):
+	pass
+class TaskEntry(_LinkedEntity):
+	pass
+class TaskGroupEntry(_LinkedEntity):
+	pass
+class UserEntry(_LinkedEntity):
+	pass
+
 class QClockRow(sdict): # qr
 	def __init__(self, data):
-		self._db_row = data.copy()
+		# type: (TaskWorkEntry) -> None
 		IDE_NAV_HELPERS = [
 			_.qr_data_type  ,
 			_.qr_name       ,
@@ -146,79 +161,75 @@ class QClockRow(sdict): # qr
 			_.qr_week       ,
 			_.qr_task       ,
 			_.qr_step       ,
-			_.qr_status     ,
+			_.qr_workstAtus     ,
 			_.qr_user       ,
 			_.qr_asset      ,
 			_.qr_project    ,
 			_.qr_sequence   ,
 			_.qr_taskgroup  ,
 			_.qr_days
-		]
+		] # type: ignore
 
+		self._db_row = data._db_row.copy()
+		data = {
+			k: v for k, v in data.__dict__.items() if k not in (
+				'_db_row', '_tw_pretty_name', '_unused_data'
+		)}
 
-		task = data[_.tw_task]
-		taskgroup = data[_.tw_taskgroup]
+		self.days = {} # type: dict[str, TaskWorkEntry | DayPlaceHolder]
 
-		self._thumbnail            = data[_.tw_thumbnail] # type: str
-		self.qr_data_type          = data[_.tw_tasktype_whatev] # type: str
-		self.qr_name               = data[_.tw_name] # type: str
-		#self.code                  = data[_.tw_code] # type: str # can't be qr_code because QGrid is stupid
-		self.qr_code               = data[_.tw_code] # type: str # Jo is stoopid
-		self.id                    = data[_.tw_id] # type: int
-		self._QUERY                = data['_QUERY'] # type: str
-		self.qr_week               = data[_.tw_week] # type: int
-		self.qr_task               = task # type: dict
-		self.qr_step               = data[_.tw_step] # type: str
-		self.shittBallZ            = data[_.tw_step] # type: str
+		self._thumbnail   = data.pop(_.tw_thumbnail) # type: str
+		self.data_type = data.pop(_.tw_tasktype_whatev) # type: str
+		self.name      = data.pop(_.tw_name)       # type: str
+		self.code      = data.pop(_.tw_code)       # type: str # Qgrid is stoopid
+		self.step      = data.pop(_.tw_step)       # type: str
+		self.shittBallZ = self.step # type: str
 
 		# DEPRECATE:
-		self.qr_status             = data[_.tw_status] # type: str
+		self.taskstAtus    = data[_.tw_task]['status'] # type: str
 
-		self.qr_workstatus         = data['tw_status'] # type: str
-		self.qr_taskstatus         = data['tw_task_status']
-		self.qr_user                = data[_.tw_user] # type: dict
-		self.qr_asset               = data[_.tw_asset] # type: dict
-		self.qr_project             = data[_.tw_project] # type: dt.datetime
-		self.qr_sequence            = data[_.tw_sequence] # type: dt.datetime
-		self.qr_taskgroup           = taskgroup # type: dict
-
+##		self.qr_workstAtus         = data[_.tw_status] # type: str
+		self.workstAtus         = 'foo'
+##		self.qr_taskstatus         = data[_.tw_task]['status']
+		self.task      = data.pop(_.tw_task)       # type: TaskEntry
+		self.user      = data.pop(_.tw_user)       # type: UserEntry
+		self.project   = data.pop(_.tw_project)    # type: ProjectEntry
+		self.sequence  = data.pop(_.tw_sequence)   # type: SequenceEntry
+		self.taskgroup = data.pop(_.tw_taskgroup)  # type: TaskGroupEntry
+		self.asset     = data.pop(_.tw_asset)      # type: AsssetEntry
+		self._QUERY    = data.pop('_QUERY')        # type: str
 		self[_.qr_days] = {} # type: dict[str, TaskWorkEntry]
+
+		self._unused_data = data
 
 	def __repr__(self):
 		return _encode_str(u"<QClockRow '%s'>" % self[_.qr_code])
 
-	def __getitem__(self, key):
-		if key not in self.__dict__:
-			return self.__dict__['qr_' + key]
-		return self.__dict__[key]
+##	def __getitem__(self, key):
+##		if key.startswith('qr_'):
+##			return self.__dict__[key[3:]]
+##		return self.__dict__[key]
 
 class ActivityPanelProject(sdict):
 	"""Dict-like class that holds data for project entities fetched from
 	database. All keys are prefixed with `pp_` for debug purposes. The prefix will
 	eventually be removed`"""
 	def __init__(self, data):
-		self.pisseskunk = data
+		self._db_row = data.copy()
 
-		self.pp_id           = data['id']     # type: int
-		self.pp_code         = data['code']   # type: str
-		self.pp_name         = data['name']   # type: str
-		self.pp_status       = data['status'] # type: str
-		self.pp_icon         = data['icon']   # type: qicons.Icon
-		self.pp_is_qshot     = data[_.project_is_qshot]  # type: bool
-		self.pp_project_type = data['project_type'] # type: str
-
-		# This does nothing - it's only to help us locate usages of certain columns here
-		self.__dict__.update({
-		    _.project_is_qshot: self.pp_is_qshot
-		})
+		self.pp_id           = data.pop('id')     # type: int
+		self.pp_code         = data.pop('code')   # type: str
+		self.pp_name         = data.pop('name')   # type: str
+		self.pp_status       = data.pop('status') # type: str
+		self.pp_icon         = data.pop('icon')   # type: qicons.Icon
+		self.pp_is_qshot     = data.pop(_.project_is_qshot)  # type: bool
+		self.pp_project_type = data.pop('project_type') # type: str
+		self._unused_data = data
 
 	def __getattr__(self, key):
-		if key=='pisseskunk':
-			return self.pisseskunk
-		elif key.startswith('pp_'):
-			return self.__dict__[key]
-		return self.pisseskunk[key]
-
+		if not key.startswith('pp_'):
+			return self.__dict__['pp_'+key]
+		return self.__dict__[key]
 	__getitem__ = __getattr__
 
 class ActivityPanelTaskGroup(sdict):
@@ -228,34 +239,24 @@ class ActivityPanelTaskGroup(sdict):
 	"""
 	def __init__(self, data):
 		self._data = data
-		self.tgrp_version     = data['version'] # type: str
-		self.tgrp_category    = data['category'] # type hinting gets confused if this is set to str!
+		self.tgrp_version     = data.pop('version') # type: str
+		self.tgrp_category    = data.pop('category') # type hinting gets confused if this is set to str!
 		self.tgrp_code        = (
-			data['tdef_code'] if data['tg_code'] in (None, '', '-') else data['tg_code']
-		)  # type: str # temp hack
-		self.tgrp_label       = data['label'] # type hinting gets confused if this is set to str!
-		self.tgrp_number      = data['number']
-		self.tgrp_id          = data['id']
-		self.tgrp_project_id  = data['project_id']
-
-		if not qshot.REST:
-			# FUCK, I forgot
-			pass
-		# what the heck was I thinking when I wrote the above?
-		# Must have been some other code there that since got removed...
-
-		self.tgrp_project_tb  = data.get('project_tb', None)
-		self.tgrp_project_code= data['project_code']
-		self.tgrp_qshot_type  = data['qshot_type'] # type: str
-		self.tgrp_asset_type  = data['asset_type'] # type: str
-		self.tgrp_step        = data['step'] # type: str
-		self.tgrp_ended       = data['ended'] # type: bool
-		self.tgrp_icon        = data['icon'] # type: bool
-
-		if qshot._MAC or qshot._FAKE_MAC:
-			self.tgrp_category_number = -1
-		else:
-			self.tgrp_category_number = data['category_number'] # type: int
+			data.pop('tdef_code') if data['tg_code'] in (None, '', '-')
+			else data.pop('tg_code')
+		)  # type: str
+		self.tgrp_label       = data.pop('label')               # type: str # type hinting gets confused if this is set to str!
+		self.tgrp_number      = data.pop('number')              # type: int
+		self.tgrp_id          = data.pop('id')                  # type: int
+		self.tgrp_project_id  = data.pop('project_id')          # type: int
+		self.tgrp_project_tb  = data.pop('project_tb', None)    # type: int | None
+		self.tgrp_project_code= data.pop('project_code')        # type: str
+		self.tgrp_qshot_type  = data.pop('qshot_type')          # type: str
+		self.tgrp_asset_type  = data.pop('asset_type')          # type: str
+		self.tgrp_step        = data.pop('step')                # type: str
+		self.tgrp_ended       = data.pop('ended')               # type: bool
+		self.tgrp_icon        = data.pop('icon')                # type: bool
+		self.tgrp_category_number = data.pop('category_number') # type: int
 
 		assert _.is_qshot # find usages helper
 		self.tgrp_is_qshot  = self.tgrp_qshot_type in TASK_TYPES['qshot']
