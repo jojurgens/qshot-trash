@@ -1,5 +1,5 @@
 # pyright: reportGeneralTypeIssues=false
-__all__ = ['find_or_create', 'copy_previous_week']
+__all__ = ['find_or_create', 'copy_previous_week', 'update_taskwork', 'validate_taskwork']
 
 import pprint
 import datetime as dt
@@ -82,7 +82,7 @@ def find_or_create(
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
-		# Note that this is only for Qshot tasks. Studio/project tasks are created by create_missing_studio_tasks()
+		# Note that this is only for Qshot tasks. Studio/project tasks are created by create_studio_task()
 		assert step
 		LOG.info(u'[tw save] Created new task on %s / %s' % (entity, step))
 		task = api_task.find_or_create(entity, step, debug=debug_args)
@@ -184,6 +184,98 @@ def find_or_create(
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
 
+def update_taskwork(
+		taskwork,  # type: TaskWork
+		hours = None, # type: float | None
+		comment = '',  # type: str
+		commit = True,  # type: bool
+		callback = None,  # type: Callable[str] | None
+		force = False
+	):
+	# type: (...) -> TaskWork
+	taskwork = _base.resolve('TaskWork', taskwork)
+	if force:
+		validate, message = True, ''
+	else:
+		validate, message = validate_taskwork(taskwork)
+
+	if not validate:
+		if callback:
+			callback(message)
+		else:
+			raise Exception(message)
+
+	taskwork._validation_passed = True
+	if hours is not None:
+		taskwork.hours = hours
+	if comment is not None:
+		taskwork.comment = comment
+	del taskwork._validation_passed
+
+	if commit:
+		taskwork.commit()
+	return taskwork
+
+def validate_taskwork(
+	    taskwork=None, # type: TaskWork | None
+		project=None,  # type: ResolvableProject
+		taskgroup=None, # type: ResolvableTaskGroup
+		hours=None, # type: float | None
+		comment=''
+	):
+	"""
+	Called by the relevant validator methods on `qshot.sql.model.TaskWoerk`,
+	and by `qshot.api.taskwork.find_or_create()`.
+
+	Validates the following:
+	- project is active
+	- project has a tb id
+	- taskgroup is active
+	- taskgroup is not ended
+	- hours are not more than 24
+	"""
+	# type: (...) -> Tuple[bool, str]
+	# When validating a TaskWork that hasn't been created yet, we only check if project or activity are valid
+	errors = []
+	if taskgroup:
+		taskgroup = _base.resolve('TaskGroup', taskgroup, precommit=False)
+	if project:
+		project = _base.resolve('Project', project, precommit=False)
+	if taskwork:
+		taskwork = _base.resolve('TaskWork', taskwork, precommit=False)
+		if not project and taskwork.project:
+			project = taskwork.project
+		if not taskgroup and taskwork.taskgroup:
+			taskgroup = taskwork.taskgroup
+
+	if project:
+		if project.status.lower() != 'active':
+			errors.append('Cannot add time to an inactive project')
+		if not project.tb:
+			errors.append('Tidsbanken/24-7 id not set on project')
+	else:
+		if not taskwork.id:
+			# We are probably in the middle of creating the TaskWork, in which case
+			# project or taskgroup may not have been set yet, hasn't been set yet,
+			# so it's a bit too early to check
+			pass
+		else:
+			errors.append('Project not set')
+
+	if taskgroup and taskgroup.ended:
+		errors.append('Cannot add or change time on an ended activity')
+	elif not taskgroup and taskwork.id: # same as above - if no id, TaskWork still being created
+		errors.append('Activity not set')
+
+	if hours and hours < 24:
+		# Limit is actually lower than this, cause of some Tidsbanken limitation
+		# but cant remember what it is
+		errors.append('Hours are more than 24')
+
+	# Can't think of anything to validate on comments here...
+
+	return not errors, '\n'.join(errors)
+
 def _validate_taskgroup(taskgroup, task, entity):
 	"""Do some extensive checking for an error that has kept appearing -
 	probably due to a gui bug with the Add Activity panel"""
@@ -200,9 +292,10 @@ def _validate_taskgroup(taskgroup, task, entity):
 
 	_debug = {
 		'taskgroup': qshot._entity_hash(taskgroup),
-		'task':  qshot._entity_hash(task),
-		'entity':  qshot._entity_hash(entity)
+		'task':      qshot._entity_hash(task),
+		'entity':    qshot._entity_hash(entity)
 		} # type: ignore
+
 	if not taskgroup:
 		raise TaskWorkError('TaskGroup is None')
 

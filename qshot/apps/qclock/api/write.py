@@ -10,144 +10,30 @@ from qshot.api import taskwork as api_taskwork
 from qshot.lib import qdebug
 from qshot.api.rest import util as rest_util
 from qshot.sql.helpers import replace_sessions
-from qshot.apps.qclock.api import write_debug
+
+if qshot.TYPE_CHECKING:
+	from qshot.sql.model import Project, User, TaskGroup
+	from qshot.api.typehint_helpers import ResolvableProject, ResolvableUser, ResolvableEntity
 
 LOG = loggers.getLogger(__name__)
 
-def create_missing_studio_tasks(
-	    user_id, # type: int
-	    taskgroup_id, # type: int
-	    project_id, # type: int
-	    project_code, # type: str
-	    category, # type: str
-	    label, # type: str
-	    error_callback = None # type: callable
-	):
-	"""
-	Actually creates either studio or project tasks - meaning tasks that
-	aren't linked to any production entities (Asset, Sequence, Shot). This
-	is equivalent to what we used to call Activities in Qore.
-
-	"""
-	_INITIAL_ARGS = qdebug.locals_to_dict(locals(), 'error_callback')
-	_COMMAND = (
-	    '# %s - qshot.apps.qclock.api.write\ncreate_missing_studio_tasks(**{\n %s\n})'
-	    % (dt.datetime.now(), pprint.pformat(_INITIAL_ARGS, indent=4)[1:-1])
-	)
-	print(_COMMAND)
-	LOG.debug('/START create studio tasks')
-	try:
-		LOG.info(
-		    u'create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
-		    u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
-		    .format(**locals())
-		)
-	except UnicodeDecodeError: # øl bæsj ål
-		qshot.report_exception()
-
-	replace_sessions('create_missing_studio_tasks')
-
-	_debug_data = {
-	    'initial_args': _INITIAL_ARGS,
-	    'command':     _COMMAND,
-	    'user':        qshot._entity_hash(resolve('User', user_id, precommit=False)),
-	    'taskgroup':   qshot._entity_hash(resolve('TaskGroup', taskgroup_id, precommit=False)),
-	}
-	del _INITIAL_ARGS, _COMMAND
-
-	# Find task for current user that are linked to given TaskGroup.
-	# There should only be ONE task for each user/taskgroup combination
-	#
-	#    SELECT Task.id, Task.code, Task.projectname FROM Task
-	#        INNER JOIN x_Task_User AS x_Task_User_1 ON Task.id = x_Task_User_1.Task_id
-	#        INNER JOIN User ON User.id = x_Task_User_1.User_id
-	#        INNER JOIN TaskGroup ON Task.taskgroup_id = TaskGroup.id
-	#        INNER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
-	#    WHERE Task.retired = false
-	#        AND User.id = 43
-	#        AND TaskGroup.id = 1253
-
-	task_query = (
-	    Task.query(
-	        Task.id, Task.code, Task.projectname
-	        ).join(
-	            Task.users, Task.taskgroup, TaskGroup.taskgroupdefault
-	            ).filter(
-	                User.id==user_id,
-	                TaskGroup.id==taskgroup_id
-	            )
-	)
-	tasks = task_query.all()
-	_taskrecords = Task.find(Task.id.in_([t.id for t in tasks]))
-	_debug_data['tasks'] = qshot._entity_hash(_taskrecords, update_entity=False)
-
-	if tasks:
-		if len(tasks) > 1:
-			main_task = write_debug._handle_dupe_task_errors(
-			    tasks, error_callback, _debug_data
-			)
-			taskdata = {
-			    'entity_type': 'Task',
-			    'id': main_task.id,
-			    'code': main_task.code,
-			    'projectname': main_task.project.code,
-			    'new': False
-			}
-		else:
-			taskdata = {
-			    'entity_type': 'Task',
-			    'id': tasks[0][0],
-			    'code': tasks[0][1],
-			    'projectname': tasks[0][2],
-			    'new': False
-			}
-		try:
-			LOG.debug('Found existing task: %s ' % taskdata)
-		except UnicodeDecodeError: # æøå
-			LOG.debug('Found existing task  %s' % taskdata['id'])
-
-	else:
-		users = User.find(User.id==user_id)
-		args = {
-		    'code'        : '%s - %s' % (category, label),
-		    'taskgroup_id': taskgroup_id,
-		    'users'       : users,
-		    'usernames'   : users[0].shortname,
-		    'project_id'  : project_id,
-		    'projectname' : project_code,
-		    'link_type'   : 'Qore',
-		    #'status'      : 'fin' if taskgroup_ended else 'ip'
-		}
-		try:
-			LOG.info(
-			    u"Creating new task: '{code}' for {usernames} on project '{projectname}'"
-			    .format(**args)
-			)
-		except UnicodeDecodeError: # æøå
-			LOG.info('Creating new task')
-
-		task = Task(**args)
-		task.add_to_session()
-		task.commit()
-		LOG.info('Created task %i' % task.id)
-		taskdata = qshot._entity_hash(task)
-		taskdata['new'] = True
-
-	LOG.debug('/END create studio tasks')
-	return taskdata
 
 def find_or_create_taskwork(
-	user, # type: int
-	task, # type: dict | int
-	date, # type: dt.date
-	taskgroup, # type: dict | int
-	return_type = 'dict',
-	**swallow
+	    user,  # type: ResolvableUser
+	    task = None,  # type: ResolvableTask | None
+	    taskgroup = None,  # type: ResolvableEntity | None
+	    date = None, # type: dt.date
+	    return_type = 'dict',
+	    **kwargs
 	):
-	LOG.nag(u'Creating taskwork, ho hey %s' % taskgroup)
-	result = api_taskwork.find_or_create(
-	    user=user, task=task,  date=date, taskgroup=taskgroup, **swallow
+	args = qdebug.locals_to_dict(locals())
+	LOG.nag(
+		u'Creating taskwork, ho hey, for {user} on {taskgroup}/{task}'.format(**locals())
 	)
+	if any([x is None for x in (user, task, taskgroup, date)]):
+		raise TypeError('Required argument is None')
+
+	result = api_taskwork.find_or_create(**args)
 	return rest_util.cleanup_entities([result])[0]
 
 def _log_save_taskworks(what, user, value, task, date, taskgroup):
@@ -183,14 +69,15 @@ def _log_save_taskworks(what, user, value, task, date, taskgroup):
 ##		print(pprint.pformat(locals()))
 
 def save_taskworks(
-	what, # type: str
-	user, # type: dict
-	value, # type: float | str
-	task, # type: dict
-	date, # type: dt.date
-	taskgroup, # type: dict | int
-	callback=None
+	    what, # type: str
+	    user, # type: dict
+	    value, # type: float | str
+	    task, # type: dict
+	    date, # type: dt.date
+	    taskgroup, # type: dict | int
+	    callback=None
 	):
+	# FixMe: Maybe move this back into app, but we're also calling this function from QApi
 	_log_save_taskworks(what, user, value, task, date, taskgroup)
 	replace_sessions('save_taskworks')
 
@@ -210,10 +97,10 @@ def save_taskworks(
 
 	if what=='hours':
 		LOG.notice('[tw save] Set hours=%s on %s' % (value, work))
-		work.hours = value  # type: ignore
+		api_taskwork.update_taskwork(work, hours=value, callback=callback)
 	else:
 		LOG.notice('[tw save] Set comment on %s' % work)
-		work.comment = value # type: ignore
+		api_taskwork.update_taskwork(work, hours=value, callback=callback)
 	work.commit()
 
 	has_id = work.id is not None
