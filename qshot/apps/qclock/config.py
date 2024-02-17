@@ -55,7 +55,6 @@ class columnkeys:
 
     task_linktype = 'tw_data_type' # use tw_prefix here!
 
-    qr_days = 'qr_days'
 
     tpiv_dates = 'dates'
     tpiv_year = 'year'
@@ -63,22 +62,44 @@ class columnkeys:
 
 
     # QClock taskwork entries
-    tw_asset      = 'tw_asset'
-    tw_project    = 'tw_project'
-    tw_sequence   = 'tw_sequence'
-    tw_task       = 'tw_task'
-    tw_taskgroup  = 'tw_taskgroup'
-    tw_user       = 'tw_user'
-    tw_code       = 'tw_code'
-    tw_name       = 'tw_name'
-    tw_date       = 'tw_date'
-    tw_hours      = 'tw_hours'
-    tw_step       = 'tw_step'
-    tw_comment    = 'tw_comment'
-    tw_status     = 'tw_status'
-    tw_id         = 'tw_id'
-    tw_week       = 'tw_week'
-    tw_thumbnail  = 'tw_thumbnail'
+    _prefix = 'tw_'
+    tw_asset      = _prefix + 'asset'
+    tw_project    = _prefix + 'project'
+    tw_sequence   = _prefix + 'sequence'
+    tw_task       = _prefix + 'task'
+    tw_taskgroup  = _prefix + 'taskgroup'
+    tw_user       = _prefix + 'user'
+    tw_code       = _prefix + 'code'
+    tw_name       = _prefix + 'name'
+    tw_date       = _prefix + 'date'
+    tw_hours      = _prefix + 'hours'
+    tw_step       = _prefix + 'step'
+    tw_comment    = _prefix + 'comment'
+    tw_status     = _prefix + 'status'
+    tw_id         = _prefix + 'id'
+    tw_week       = _prefix + 'week'
+    tw_thumbnail  = _prefix + 'thumbnail'
 
     tw_tasktype_whatev = 'tw_tasktype_whatev'
     tw_raw_datatype = 'data_type'
+
+
+    # QClockRow
+    _prefix = ''
+    qr_data_type = _prefix + 'data_type'
+    qr_name      = _prefix + 'name'
+    qr_code      = _prefix + 'code'
+    qr_week      = _prefix + 'week'
+    qr_task      = _prefix + 'task'
+    qr_step      = _prefix + 'step'
+    qr_status    = _prefix + 'status'
+    qr_user      = _prefix + 'user'
+    qr_asset     = _prefix + 'asset'
+    qr_project   = _prefix + 'project'
+    qr_sequence  = _prefix + 'sequence'
+    qr_taskgroup = _prefix + 'taskgroup'
+    qr_days      = _prefix + 'days'
+    qr_dates     = _prefix + 'dates'
+    qr_id        = 'id'
+    qr_icon      = _prefix + 'icon'
+##    qr_is_qshot

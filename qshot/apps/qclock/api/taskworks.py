@@ -51,22 +51,22 @@ def get_taskworks(
            'code': 'Lystig Gjøk/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
            'entity_type': 'QClock',
 
-           'qr_project': {'code': 'pipe', 'entity_type': 'Project', 'id': 1546L},
-           'qr_sequence': {'code': None, 'entity_type': 'Sequence', 'id': None},
-           'qr_task': {'code': 'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': 'Task', 'id': 311030Le},
-           'qr_taskgroup': {'category': 'It', 'ended': 0, 'entity_type': 'Taskgroup', 'id': 1596L, 'label': 'Banke opp duer i parken\rTimefoering 2.0'},
-           'qr_user': {'entity_type': 'User', 'id': 15L, 'shortname': 'Jo'},
+           'project': {'code': 'pipe', 'entity_type': 'Project', 'id': 1546L},
+           'sequence': {'code': None, 'entity_type': 'Sequence', 'id': None},
+           'task': {'code': 'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': 'Task', 'id': 311030Le},
+           'taskgroup': {'category': 'It', 'ended': 0, 'entity_type': 'Taskgroup', 'id': 1596L, 'label': 'Banke opp duer i parken\rTimefoering 2.0'},
+           'user': {'entity_type': 'User', 'id': 15L, 'shortname': 'Jo'},
 
-           'qr_code': 'Lystig Gj\xf8k/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
-           'qr_data_type': 'Project Activities',
-           'qr_days': {'fri': <DayPlaceHolder at 0xEA02048L>,
-                       'mon': <DayPlaceHolder  <DayPlaceHolder at 0xEA02048L>,
-                       'sat': <TaskWorkEntry 'lindgren_lystiggjok - Animasjon / Cgi supervisor / Animasjon - Cgi supervisor (Jo, 2023-04-01, 0.0 hrs)' at 0xea0f608L>,
-                       ...}
-           'qr_icon': Icon('C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/icons/projects/lindgren.png'),
-           'qr_is_qshot': False,
-           'qr_name': 'lindgren_lystiggjok / Cgi supervisor /  - Jo (2023-04-01)',
-           'qr_week': (13,)
+           'code': 'Lystig Gj\xf8k/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
+           'data_type': 'Project Activities',
+           'days': {'fri': <DayPlaceHolder at 0xEA02048L>,
+                    'mon': <DayPlaceHolder  <DayPlaceHolder at 0xEA02048L>,
+                    'sat': <TaskWorkEntry 'lindgren_lystiggjok - Animasjon / Cgi supervisor / Animasjon - Cgi supervisor (Jo, 2023-04-01, 0.0 hrs)' at 0xea0f608L>,
+                    ...}
+           #'icon': Icon('C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/icons/projects/lindgren.png'),
+           #'is_qshot': False,
+           #'name': 'lindgren_lystiggjok / Cgi supervisor /  - Jo (2023-04-01)',
+           'week': (13,)
         }
 	"""
 	# type:
@@ -123,16 +123,16 @@ def get_taskworks(
 		if task_id not in merged_rows:
 			entry = QClockRow(tw_entry)
 			merged_rows[task_id] = entry
-			entry['id'] = task_id
-			entry['qr_days'] = _default_days_dict(week_dates, tw_entry[_.tw_project])
-			entry['qr_icon'] = get_project_icon(tw_entry[_.tw_project], None)
-			entry['qr_is_qshot'] = entry['qr_data_type'] in qclock_config.TASK_TYPES['qshot']
+			entry[_.qr_id] = task_id
+			entry[_.qr_days] = _default_days_dict(week_dates, tw_entry[_.tw_project])
+			#entry['qr_icon'] = get_project_icon(tw_entry[_.tw_project], None)
+			#entry['qr_is_qshot'] = entry[_.qr_data_type] in qclock_config.TASK_TYPES['qshot']
 		else:
 			# The corresponding QClockRow has already been added to  merged_rows
 			entry = merged_rows[task_id]
 
 		# Add the TaskWorkEntry object to the qr_days dict for the corresponding day of the week
-		entry['qr_days'][daystr] = tw_entry
+		entry[_.qr_days][daystr] = tw_entry # THIS is where qr_days is set!
 
 	# Add some extra attributes to each QClockRow object and each TaskWork
 	# -------------------------------------------------------------------------
@@ -140,18 +140,18 @@ def get_taskworks(
 	for row in merged_rows.values():
 		row['hello'] = 'kw2o02b2'
 		row['entity_type'] = c.QCLOCK_DATA
-		for day in row['qr_days'].values():
+		for day in row[_.qr_days].values():
 			day['user'] = qshot._entity_hash(user)
 			day['activity'] = {
-				'label': row.qr_taskgroup_label,
-				'category': row.qr_taskgroup_category
-				}
+				'label': row[_.qr_taskgroup]['label'],
+				'category': row[_.qr_taskgroup]['category']
+			}
 
 	if hide_empty:
 		# not working, fix later
 		merged_rows2 = []
 		for row in merged_rows.values():
-			if any([d.get('tw_hours') for d in row.qr_days.values()]): # type: ignore
+			if any([d.get(_.tw_hours) for d in row[_.qr_days].values()]): # type: ignore
 				merged_rows2.append(row)
 		return merged_rows2
 	return list(merged_rows.values())

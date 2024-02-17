@@ -50,14 +50,14 @@ class DayColumn(qgrid.columns.Column):
 		suffix = ''
 		today = dt.date.today()
 
-		day = rowDataX.qr_days.get(columnConfig.code) # type: TaskWorkEntry
+		day = rowDataX[_.qr_days].get(columnConfig.code) # type: TaskWorkEntry
 		foregroundColor = None
-		if columnConfig.code in rowDataX.qr_days:
+		if columnConfig.code in rowDataX[_.qr_days]:
 
-			day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
+			day = rowDataX[_.qr_days][columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
 			date = _to_date(day[_.tw_date])
 			daystr = date.strftime('%a')
-			ended = rowDataX.qr_taskgroup['ended']
+			ended = rowDataX[_.qr_taskgroup]['ended']
 
 			#if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
 			if 'ERROR' in day[_.tw_tasktype_whatev]:# getattr(day, 'tw_data_type', ''):
@@ -137,16 +137,22 @@ class DayColumn(qgrid.columns.Column):
 				commentstr = ''
 
 		html = (
-			u'<b>{qr_taskgroup_category} - {qr_taskgroup_label}</b><br>'
-			u'{qr_project_name}<br>'
+			u'<b>{taskgroup_category} - {taskgroup_label}</b><br>'
+			u'{project[name]}<br>'
 			u'{day}'
 			u'{commentstr}'
-		).format(day=daystr, commentstr=commentstr, **rowDataX)
+		).format(
+			day=daystr,
+			commentstr=commentstr,
+			project = rowData[_.qr_project],
+			taskgroup_category = rowData[_.qr_taskgroup]['category'],
+			taskgroup_label = rowData[_.qr_taskgroup]['label'],
+			**rowDataX)
 
-		start_date = rowDataX.qr_taskgroup.get('start_date')
-		ended = rowDataX.qr_taskgroup['ended']
+		start_date = rowDataX[_.qr_taskgroup].get('start_date')
+		ended = rowDataX[_.qr_taskgroup]['ended']
 
-		if ended or rowDataX.qr_taskgroup['id'] == 1172:
+		if ended or rowDataX[_.qr_taskgroup]['id'] == 1172:
 			html += '<br><b>Activity ended</b>'
 		elif qshot.DEBUGMODE and start_date and _to_date(start_date) > today:
 			html += '<br><b>Activity not started</b>'

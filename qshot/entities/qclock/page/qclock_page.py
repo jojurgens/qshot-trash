@@ -26,16 +26,15 @@ class DebigWidget(QtGui.QWidget):
 		sql_query = data.pop('_QUERY')
 		[data.pop(k, None) for k in ('_db_row', 'entity_type', 'icon', 'hello', )]
 		days = {}#data.pop('days')
-		for d, daydata in data.pop('qr_days').items():
+		for d, daydata in data.pop(_.qr_days).items():
 			dayentry = {}
 			for k in ('activity', 'qr_date', _.tw_id, _.tw_hours, _.tw_hours):
 				if daydata.get(k):
 					dayentry[k] = daydata[k]
 			days[d] = dayentry
 		data['DAYS'] = days
-		data['qr_task']['entity_type'] = 'Task'
-		data['qr_task'] = qshot._entity_hash(data['qr_task'])
-		data['TASKGROUP'] = data.pop('qr_taskgroup')
+		data[_.qr_task]['entity_type'] = 'Task'
+		data[_.qr_task] = qshot._entity_hash(data[_.qr_task])
 
 		# and then some
 		data2 = {}
@@ -61,7 +60,7 @@ class Page(entity_page.EntityPage):
 
 	_config_overrides = {
 	    'gridConfig2017': {
-	        'defaultGrouping': 'qr_data_type',
+	        'defaultGrouping': _.qr_data_type,
 			'overrideSavedGrouping': True,
 			'preserveSourceDataType': True
 	    },

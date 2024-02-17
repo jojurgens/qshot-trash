@@ -5,8 +5,9 @@ import qshot.qt.qtawesome as qtaw
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.projexui.xpopupwidget as xpopup
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt.QtGui import QColor, QBrush, QPalette
+from qshot.qt.QtGui import QColor, QBrush, QPalette.
 from .. import config
+from ..config import columnkeys as _
 
 from qshot import loggers
 from qshot.qsix import unicode
@@ -42,7 +43,7 @@ def showPopup(self, parent, option, index, editor):
 
 	column = item.columnConfig(index.column())
 	colname = column.code
-	daydata = item.sourceData.qr_days[colname]
+	daydata = item.sourceData[_.qr_days][colname]
 
 	rect = view.visualRect(index)
 	popup = view.editorPopup
@@ -59,7 +60,7 @@ def showPopup(self, parent, option, index, editor):
 	context = {
 		'day': colname,
 		'rows': [rowdata],
-		'text': rowdata.qr_days[colname].get('comment') or ''
+		'text': rowdata[_.qr_days][colname].get('comment') or ''
 	}
 	popup.setContext(context)
 

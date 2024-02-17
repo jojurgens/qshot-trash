@@ -8,6 +8,7 @@ from  qshot.qt.color import Color2
 from qshot.entities.taskworkpivot.page import hour_column, activity_column
 import qshot.gui.columns.status as status_columns
 import qshot.apps.qclock.config as clockconfig
+from qshot.apps.qclock.config import columnkeys as _
 import qshot.config.tasks as config_tasks
 from qshot.gui.widgets import value_widgets
 from qshot.qgrid2.delegates.delegates import FunkyFloatDelegate
@@ -22,9 +23,9 @@ import qshot.api.project.icons as picons
 
 class ProjectColumn(qgrid.columns.Column):
 	def dataSetter(self, x, xx, xxx, data):
-		icon = picons.get_project_logo(data.qr_project['code'])
+		icon = picons.get_project_logo(data.qr _project['code'])
 		if not icon:
-			icon = picons.get_project_icon(data.qr_project)
+			icon = picons.get_project_icon(data.qr _project)
 		if icon:
 			icon = icon.resource()
 		else:
@@ -34,8 +35,8 @@ class ProjectColumn(qgrid.columns.Column):
 			icon = icon,
 			transparent = qicons.gui.transparent.resource(),
 			iconSize = 16,
-		    prname = data.qr_project_name,
-		    taskgroup_label = data.qr_taskgroup_label,
+		    prname = data[_.qr_project]['name'],
+		    taskgroup_label = data[_.qr_taskgroup_label],
 		    messages = messages,
 		    headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
 		    textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
@@ -43,10 +44,10 @@ class ProjectColumn(qgrid.columns.Column):
 		)
 
 		return {
-		    'value': data.qr_taskgroup_label,
+		    'value': data[_.qr _taskgroup_label],
 		    'display': html,
 		    'sort': data.code, # qr_code
-		    'group': data.qr_project_name
+		    'group': data[_.qr _project]['name']
 		}
 """
 
@@ -195,7 +196,7 @@ class StatusColumn(status_columns.StatusColumn):
 			return self._empty
 
 	def statusStepThings(self, clockrow):
-		key = (clockrow.entity_type, clockrow.qr_project_name)
+		key = (clockrow[_.qr_entity_type], clockrow[_.qr_project]['name'])
 		if key not in self._statuses:
 			self._statuses[key] = config_tasks.get_statuses(*key)
 		return self._statuses[key]
