@@ -106,8 +106,6 @@ class ProjectActivityColumn(qgrid.columns.Column):
 		    messages = messages,
 		    headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
 		    textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
-			task = data[_.qr_task],
-			taskgroup = data[_.qr_taskgroup],
 		    **data
 		)
 

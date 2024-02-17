@@ -71,7 +71,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'user'):
 			self._columns_config.append({
-			    'code': 'qr_'+boogie,
+			    'code': boogie,
 			    'nicename': boogie.capitalize() + '\nData',
 			    'datatype': 'str',
 			    'editable': False,

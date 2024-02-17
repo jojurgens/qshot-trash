@@ -53,8 +53,6 @@ class columnkeys:
     is_qshot = 'tgrp_is_qshot'
     project_is_qshot = 'pp_is_qshot'
 
-    task_linktype = 'tw_data_type' # use tw_prefix here!
-
 
     tpiv_dates = 'dates'
     tpiv_year = 'year'
@@ -62,7 +60,7 @@ class columnkeys:
 
 
     # QClock taskwork entries
-    _prefix = 'tw_'
+    _prefix = ''
     tw_asset      = _prefix + 'asset'
     tw_project    = _prefix + 'project'
     tw_sequence   = _prefix + 'sequence'
