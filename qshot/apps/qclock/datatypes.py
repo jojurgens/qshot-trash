@@ -93,8 +93,8 @@ class TaskWorkEntry(sdict): # tw
 			self.tw_project_name       = data['project.name'] # type: str # DEPRECATE
 			self.tw_task_id            = data['task.id'] # type: int # DEPRECATE
 			self.tw_task_retired       = data['task.retired'] # type: bool # DEPRECATE
-			self.tw_asset_type         = data['asset.type']	
-	
+			self.tw_asset_type         = data['asset.type']
+
 		self.tw_status             = data['status'] # type: str
 		self.tw_task_status        = data['task.status'] # type: str
 
@@ -138,16 +138,31 @@ class TaskWorkEntry(sdict): # tw
 
 class QClockRow(sdict): # qr
 	def __init__(self, data):
+		self._db_row = data.copy()
+		IDE_NAV_HELPERS = [
+			_.qr_data_type  ,
+			_.qr_name       ,
+			_.qr_code       ,
+			_.qr_week       ,
+			_.qr_task       ,
+			_.qr_step       ,
+			_.qr_status     ,
+			_.qr_user       ,
+			_.qr_asset      ,
+			_.qr_project    ,
+			_.qr_sequence   ,
+			_.qr_taskgroup  ,
+			_.qr_days
+		]
+
+
 		task = data[_.tw_task]
 		taskgroup = data[_.tw_taskgroup]
 
 		self._thumbnail            = data[_.tw_thumbnail] # type: str
-		self.qr_taskgroup_category = data[_.tw_taskgroup]['category'] # == data['tw_taskgroup_category'] # type: str
-		self.qr_taskgroup_label    = data[_.tw_taskgroup]['label']    # == data['tw_taskgroup_label']   # type: str
-		self.qr_project_name       = data[_.tw_project]['name']       # == data['tw_project_name'] # type: str
 		self.qr_data_type          = data[_.tw_tasktype_whatev] # type: str
 		self.qr_name               = data[_.tw_name] # type: str
-		self.code                  = data[_.tw_code] # type: str # can't be qr_code because QGrid is stupid
+		#self.code                  = data[_.tw_code] # type: str # can't be qr_code because QGrid is stupid
 		self.qr_code               = data[_.tw_code] # type: str # Jo is stoopid
 		self.id                    = data[_.tw_id] # type: int
 		self._QUERY                = data['_QUERY'] # type: str
@@ -155,57 +170,27 @@ class QClockRow(sdict): # qr
 		self.qr_task               = task # type: dict
 		self.qr_step               = data[_.tw_step] # type: str
 		self.shittBallZ            = data[_.tw_step] # type: str
-		#self.qr_status             = data[_.tw_status] # type: str
+
+		# DEPRECATE:
+		self.qr_status             = data[_.tw_status] # type: str
+
 		self.qr_workstatus         = data['tw_status'] # type: str
 		self.qr_taskstatus         = data['tw_task_status']
-		#self.qr_fetched            = data._feTCHed # type: dt.datetime
-		self.qr_projectname        = data[_.tw_project]['name'] #projectname'] # type: dict
-
 		self.qr_user                = data[_.tw_user] # type: dict
 		self.qr_asset               = data[_.tw_asset] # type: dict
 		self.qr_project             = data[_.tw_project] # type: dt.datetime
 		self.qr_sequence            = data[_.tw_sequence] # type: dt.datetime
 		self.qr_taskgroup           = taskgroup # type: dict
-		self.qr_asset_type          = data[_.tw_asset]['type'] # type: dict
-		if qshot._MAC or qshot._FAKE_MAC:
-			self.qr_number = -1
-		else:
-			self.qr_number           = data[_.tw_taskgroup]['number'] # type: dict
-		self.qr_days = {} # type: dict[str, TaskWorkEntry]
 
-		self.qr_task_status                 = task['status']
-		if not qshot.REST:
-			# FixMe: SQL query needs to be updated in stable branch
-			self.qr_task_usernames          = task['usernames']
-			self.qr_task_project            = task['project']
-			self.qr_task_project_id         = task['project_id']
-			self.qr_taskgroup_project       = taskgroup['project']
-			self.qr_taskgroup_project_id    = taskgroup['project_id']
-
-		self.qr_task_code                   = task['code']
-		self.qr_task_retired                = task['retired']
-		try:
-			self.qr_task_thumbnail          = task['thumbnail']
-		except:
-			self.qr_task_thumbnail          = {}
-		self.qr_task_step                   = task['step']
-		self.qr_task_id                     = task['id']
-		self.qr_task_link_type              = task['link_type']
-
-		self.qr_taskgroup_category          = taskgroup['category']
-
-		try:
-			self.qr_taskgroup_category_number    = taskgroup['category_number']
-		except :
-			self.qr_taskgroup_category_number = -666
-
-		self.qr_taskgroup_ended              = taskgroup['ended']
-		self.qr_taskgroup_id                 = taskgroup['id']
-		self.qr_taskgroup_label2             = taskgroup['label']
-		self.qr_taskgroup_number             = taskgroup['number']
+		self[_.qr_days] = {} # type: dict[str, TaskWorkEntry]
 
 	def __repr__(self):
-		return _encode_str(u"<QClockRow '%s'>" % self.qr_name)
+		return _encode_str(u"<QClockRow '%s'>" % self[_.qr_code])
+
+	def __getitem__(self, key):
+		if key not in self.__dict__:
+			return self.__dict__['qr_' + key]
+		return self.__dict__[key]
 
 class ActivityPanelProject(sdict):
 	"""Dict-like class that holds data for project entities fetched from

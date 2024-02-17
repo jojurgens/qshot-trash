@@ -2,9 +2,10 @@ import datetime as dt
 import qshot.qt.all as qt
 import qshot.icons2 as qicons
 from qshot.qt import qtawesome
+import qshot.gui.menus
 import qshot.apps.qclock.app as qclock_app
 import qshot.apps.qclock.config as qclock_config
-import qshot.gui.menus
+from qshot.apps.qclock.config import columnkeys as _
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	setStatusSignal = qt.Signal(str)
@@ -22,7 +23,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			colConfig = cellData['column']
 			daySelected = colConfig.code in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 			if daySelected:
-				dayData = cellData['rowData'].qr_days[colConfig.code]
+				dayData = cellData['rowData'][_.qr_days][colConfig.code]
 			else:
 				dayData = {}
 		except:
@@ -67,7 +68,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.addSeparator()
 
 			if dayData:
-				label += ' (%s)' % dayData.tw_date.strftime('%A, %b %d')
+				label += ' (%s)' % dayData[_.tw_date].strftime('%A, %b %d')
 				#row = cellData['rowData']
 			else:
 				label += ' (Whole Week)'

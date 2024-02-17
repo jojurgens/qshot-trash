@@ -10,6 +10,7 @@ from qshot.qsix import long
 from qshot import loggers
 import qshot.constants as c
 import qshot.lib.helpers as h
+from qshot.apps.qclock.config import columnkeys as _
 from qshot.sql.model import TaskWork
 from . import _base
 from . import task as api_task
@@ -524,14 +525,14 @@ def copy_previous_week(user, week=None, year=None):
 	result = {'ended': [], 'new': [], 'exist': []}
 
 	for entry in last_week_work:
-		if entry.qr_taskgroup['ended']:
+		if entry[_.qr_taskgroup]['ended']:
 			result['ended'].append(entry)
 		else:
 			record = find_or_create(
 				user=user,
-				task=entry.qr_task,
+				task=entry[_.qr_task],
 				date=date,
-				taskgroup=(entry.qr_taskgroup or {}).get('id'),
+				taskgroup=(entry[_.qr_taskgroup] or {}).get('id'),
 				commit=False
 			)
 			if hasattr(record, '__NEW'):
@@ -551,33 +552,32 @@ def convert_stupid_schema(rows, specific_day=None, timerange=None):
 
 	def _shitballz(row):
 		return {
-			'taskgroup': {'code': row.qr_taskgroup['code'],'id': row.qr_taskgroup['id']},
-			'project': {'code': row.qr_project['code'],'id': row.qr_project['id']},
-			'user': {'shortname': row.qr_user['shortname'],'id': row.qr_user['id']},
-			'task': {'code': row.qr_task['code'],'id': row.qr_task['id']}
+			'taskgroup': {'code':      row[_.qr_taskgroup]['code'], 'id': row[_.qr_taskgroup]['id']},
+			'project':   {'code':      row[_.qr_project]['code'],   'id': row[_.qr_project]['id']},
+			'user':      {'shortname': row[_.qr_user]['shortname'], 'id': row[_.qr_user]['id']},
+			'task':      {'code':      row[_.qr_task]['code'],      'id': row[_.qr_task]['id']}
 		}
 
 
 	def dayDingDong(day):
 		return {
-			'date': day.tw_date,
-			'hours': day.tw_hours,
-			'id': day.tw_id,
-			'code': day.tw_code,
-			#'comment': day.tw_comment,
-			'status': day.tw_status,
-			'day': day.tw_date.strftime('%A')
+			'date':   day[_.tw_date],
+			'hours':  day[_.tw_hours],
+			'id':     day[_.tw_id],
+			'code':   day[_.tw_code],
+			'status': day[_.tw_status],
+			'day':    day[_.tw_date].strftime('%A')
 		}
 
 	print('[APR] Submit from qclock - get rows')
 	data = []
 	for row in rows:
 		day_default = _shitballz(row)
-		for day in row.qr_days.values():
-			if not (day.tw_date > dt.date(2024, 1, 31) and day.tw_date < dt.date(2024, 3, 1)):
+		for day in row[_.qr_days].values():
+			if not (day[_.tw_date] > dt.date(2024, 1, 31) and day[_.tw_date] < dt.date(2024, 3, 1)):
 				# Let's try to remember to fix this during March!
 				continue
-			if specific_day and specific_day.tw_date != day.tw_date:
+			if specific_day and specific_day[_.tw_date] != day[_.tw_date]:
 				continue
 			day_data = dayDingDong(day)
 			day_data.update(day_default)

@@ -407,7 +407,7 @@ class QClock(app_2022.CoreApp):
 					pname = day[_.tw_project]['code'] or '<unknown project>',
 					code  = day[_.tw_code],
 					uname = self.context.user['shortname'] or '<unknown user>',
-					date  = kwargs['day'].tw_date,
+					date  = kwargs['day'][_.tw_date],
 				),
 				column = 'FORCE SYNC',
 				value = "FORCE SYNC",
@@ -593,10 +593,10 @@ class QClock(app_2022.CoreApp):
 			)
 		return result
 
-	def set_task_status(self, taskworks, status): # type: (list[QClockRow], str) -> None
+	def set_task_status(self, clockrows, status):
 		"""Set status on the task that is linked to given TaskWorks"""
-
-		task_ids = [tw.qr_task['id'] for tw in taskworks]
+		# type: (list[QClockRow], str) -> None
+		task_ids = [qr[_.qr_task]['id'] for qr in clockrows]
 		tasks = qshot.api.find('Task', id=task_ids, map_entity=True)
 		for t in tasks:
 			t.setattr('status', status)
@@ -623,13 +623,13 @@ class QClock(app_2022.CoreApp):
 			message_text = ''
 			if result['ended']:
 				ended = [
-					'{category}/{label}'.format(**qclockrow.qr_taskgroup)
+					'{category}/{label}'.format(**qclockrow[_.qr_taskgroup])
 					for qclockrow in result['ended']
 				]
 				message_text = (
 					'Could not copy some tasks. The corresponding\n'
 					'Activit{ies} {has} been locked:\n   {activities}'.format(
-						ies='y' if len(ended)==1 else 'ies',
+						ies='y'   if len(ended)==1 else 'ies',
 						has='has' if len(ended)==1 else 'have',
 						activities='\n   '.join(ended),
 					)
@@ -655,12 +655,12 @@ class QClock(app_2022.CoreApp):
 		none_zero, ids = [], []
 
 		for row in rows:
-			for daystr in row.qr_days.keys():
-				day = row.qr_days[daystr] # type: TaskWorkEntry | dict
+			for daystr in data[_.qr_days].keys():
+				day = data[_.qr_days][daystr] # type: TaskWorkEntry | dict
 				if not day.get('placeholder'):
 					ids.append(day[_.tw_id])
 					if day[_.tw_hours]:
-						none_zero.append(row.qr_taskgroup['id'])
+						none_zero.append(row[_.qr_taskgroup]['id'])
 		if none_zero:
 			count = len(set(none_zero))
 			self.window.showWarning(
@@ -686,7 +686,7 @@ class QClock(app_2022.CoreApp):
 	def zero_rows(self, rows): # type: (list[QClockRow]) -> None
 		_assert_running_gui(self)
 		for row in rows:
-			for daystr, daydata in row.qr_days.items():
+			for daystr, daydata in data[_.qr_days].items():
 				if not daydata.get('placeholder'):
 					self.save_taskwork(
 						what='hours', daystr=daystr, value=0, rows=[row]
@@ -764,17 +764,19 @@ class QClock(app_2022.CoreApp):
 
 	if 0:
 		def ____SAVE_____________________________________________________________(self): # noqa
+		# type: (QClock, win.QClockWindow) -> None
 			pass
 
 
 	def save_taskwork(self, what, value, daystr, rows):
-		# type: (str, float|str, str, list[QClockRow]) -> None
 		"""
 		Various checks, validations, and actions to perform the edit
 		operation, including communicating with the database or REST API,
 		handling errors, triggering sync operations, and refreshing the UI. This
 		is a disgusting load of shit screaming fora refactor.
 		"""
+		# type: (str, float|str, str, list[QClockRow]) -> None
+
 		# eg ('hours', 2.0, 'mon', [<QClockRow 'kutoppen3 / Tester / TESTER/DELIVERIES - Jo (2023-08-28)'>])
 ##		self.context = self.context  # hack
 		user = self.context.user
@@ -785,7 +787,7 @@ class QClock(app_2022.CoreApp):
 		#self._log.debug(u'[tw save] %s changed to %s on %s' % (what, value, daystr))
 
 		# The activity/day we're actually syncing
-		dayEntry = row.qr_days[daystr]  # type: TaskWorkEntry
+		dayEntry = row[_.qr_days][daystr]  # type: TaskWorkEntry
 		_debug_day = dayEntry.__dict__  # type: ignore
 
 		if not dayEntry['activity']:
@@ -820,9 +822,9 @@ class QClock(app_2022.CoreApp):
 			'what':      what,
 			'user':      qshot._entity_hash(user or self.context.user['id']),
 			'value':     value,
-			'task':      qshot._entity_hash(rows[0].qr_task),
-			'date':      rows[0].qr_days[daystr][_.tw_date].strftime('%Y-%m-%d'),
-			'taskgroup': row.qr_taskgroup['id']
+			'task':      qshot._entity_hash(rows[0][_.qr_task]),
+			'date':      rows[0][_.qr_days][daystr][_.tw_date].strftime('%Y-%m-%d'),
+			'taskgroup': row[_.qr_taskgroup]['id']
 		}
 
 		if qshot.REST:
@@ -855,11 +857,13 @@ class QClock(app_2022.CoreApp):
 			self.app.refresh_context(why='Shit got sick', tasks=True)
 
 		# Show a popup message telling how things went
-		if rows[0].qr_data_type in ('Asset Tasks', 'Sequence Tasks'):
-			message = u"Saved '{qr_projectname} / {qr_task[code]}'".format(**rows[0])
+		if rows[0][_.qr_data_type] in ('Asset Tasks', 'Sequence Tasks'):
+			message = u"Saved '{project[name]} / {task[code]}'".format(
+				project=rows[0][_.qr_project], task=rows[0][_.qr_task],
+			)
 		else:
-			message = (
-				u"Saved '{qr_projectname} / {qr_taskgroup_label}'".format(**rows[0])
+			message = u"Saved '{project[name]} / {taskgroup[label]}'".format(
+				project=rows[0][_.qr_project], taskgroup=rows[0][_.qr_taskgroup],
 			)
 		self.window.showPopup(message, timeout=3000, parent=self.window.header)
 
@@ -876,7 +880,7 @@ class QClock(app_2022.CoreApp):
 		for i, row in enumerate(self.context.qclock_entries):
 			if row['id'] in changed_row_ids:
 				taskweekrow = self.context.qclock_entries[i] # type: QClockRow
-				day_entry = taskweekrow.qr_days[daystr] # type: TaskWorkEntry
+				day_entry = taskweekrow[_.qr_days][daystr] # type: TaskWorkEntry
 
 				if day_entry.get('placeholder'):
 					# Hack - this is the first time current entry is edited boom boom
@@ -890,9 +894,9 @@ class QClock(app_2022.CoreApp):
 					% (what, daystr.capitalize(), taskweekrow)
 				)
 				if what=='hours':
-					day_entry.tw_hours = value
+					day_entry[_.tw_hours] = value
 				if what=='comment':
-					day_entry.tw_comment = value
+					day_entry[_.tw_comment] = value
 		self.push_context()
 
 

@@ -15,9 +15,8 @@ from qshot import loggers
 import qshot.lib.helpers as h
 from qshot.qt.color import Color2
 from qshot import TYPE_CHECKING
-from qshot.apps.qclock.config import approval, columnkeys as _
 import qshot.gui.columns.status
-from qshot.apps.qclock.config import columnkeys as _
+from qshot.apps.qclock.config import columnkeys as _, approval
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate
 
 LOG = loggers.getLogger(__name__)
@@ -88,12 +87,12 @@ class DayColumn(qgrid.columns.Column):
 		suffix = ''
 		today = dt.date.today()
 
-		#day = rowData.qr_days.get(columnConfig.code) # type: TaskWorkEntry
+		#day = rowData[_.qr_days].get(columnConfig.code) # type: TaskWorkEntry
 		#foregroundColor, bgColor = None
 		bgColor = Color2('#3d5e70')
 		foregroundColor = None
 
-		if columnConfig.code not in rowData.qr_days:
+		if columnConfig.code not in rowData[_.qr_days]:
 			#Color2('#3d5e70') if NEW_COLORS else Color2('#214365')
 			return {
 				'value': None,
@@ -101,11 +100,11 @@ class DayColumn(qgrid.columns.Column):
 				'backgroundColor': Color2('#2b2b2b')
 			}
 ##		else:
-		day = rowData.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
+		day = rowData[_.qr_days][columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
 		day = self._dayData(columnConfig, rowData)
 		date = _to_date(day[_.tw_date])
 		daystr = date.strftime('%a')
-		ended = rowData.qr_taskgroup['ended']
+		ended = rowData[_.qr_taskgroup]['ended']
 
 		#if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
 		#	if 'ERROR' in day[_.tw_tasktype_whatev]:# getattr(day, 'tw_data_type', ''):
@@ -192,7 +191,7 @@ class DayColumn(qgrid.columns.Column):
 	def toolTipSetter2019(self, item, columnConfig, rowData, cellDataX):
 		day = self._dayData(columnConfig, rowData)
 		date = _to_date(day[_.tw_date])
-		day = rowData[ck.qr_days].get(columnConfig.code)  # type: TaskWorkEntry
+		day = rowData[_.qr_days].get(columnConfig.code)  # type: TaskWorkEntry
 		daystr = date.strftime('%a')
 
 		#try:
@@ -209,10 +208,12 @@ class DayColumn(qgrid.columns.Column):
 			u'<br>{datestr}:',
 			#u'<br>Total this month: {total} / {total_days}',
 		]).format(
+			project = day[_.tw_project],
+			taskgroup = day[_.tw_taskgroup],
 			datestr=date.strftime('%A<br>%b %d, %Y'),
 			**day
 		).replace(', etc, Ferie, syk, etc', '')
-		# , {taskgroup[category]}
+
 		day = self._dayData(columnConfig, rowData)
 
 		if day[_.tw_comment]:
@@ -234,7 +235,7 @@ class DayColumn(qgrid.columns.Column):
 			thumb_path = rowData['thumbnail']['thumbnail_path']
 			if '%' in thumb_path:
 				thumb_path = thumb_path % 320
-			thumbWidth = 180 if rowData.qr_data_type=='Sequence Tasks' else 96
+			thumbWidth = 180 if rowData[_.qr_data_type]=='Sequence Tasks' else 96
 			tip = '\n'.join([
 				u'<table><tr>',
 				u'   <td>{tip}</td>',

@@ -160,7 +160,7 @@ class ShinyNewGui(TaskWorkFrame):
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
 	def buildPage(self, app): # type: (QClock) -> None
 		super(ShinyNewGui, self).buildPage(app)
-		self.grid.setGroupingNEW('qr_data_type')
+		self.grid.setGroupingNEW(_.qr_data_type)
 		self.mainLayout.addWidget(SummaryWidget(self))
 
 	def _addPageToLayout(self):
@@ -319,7 +319,7 @@ class SummaryWidget(qtw.Widget):
 		total = 0
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
 			hours = sum([
-				(x.qr_days[day][_.tw_hours] or 0)
+				(x[_.qr_days][day][_.tw_hours] or 0)
 				for x in activity_rows
 			])
 			days[day] = hours

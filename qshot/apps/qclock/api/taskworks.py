@@ -177,17 +177,17 @@ def get_taskworks(
 		if task_id not in merged_rows:
 			entry = QClockRow(tw_entry)
 			merged_rows[task_id] = entry
-			entry['id'] = task_id
-			entry['qr_days'] = _default_days_dict(week_dates, tw_entry[_.tw_project])
-			entry['qr_icon'] = get_project_icon(tw_entry[_.tw_project], None)
-			entry['qr_is_qshot'] = entry['qr_data_type'] in qclock_config.TASK_TYPES['qshot']
+			entry[_.qr_id] = task_id
+			entry[_.qr_days] = _default_days_dict(week_dates, tw_entry[_.tw_project])
+			#entry['qr_icon'] = get_project_icon(tw_entry[_.tw_project], None)
+			#entry['qr_is_qshot'] = entry[_.qr_data_type] in qclock_config.TASK_TYPES['qshot']
 
 		else:
 			# The corresponding QClockRow has already been added to  merged_rows
 			entry = merged_rows[task_id]
 
 		# Add the TaskWorkEntry object to the days dict for the corresponding day of the week
-		entry['qr_days'][daystr] = tw_entry
+		entry[_.qr_days][daystr] = tw_entry # THIS is where qr_days is set!
 	# -------------------------------------------------------------------------
 
 	# Add some extra attributes to each QClockRow object and each TaskWork.
@@ -196,16 +196,16 @@ def get_taskworks(
 	for row in merged_rows.values():
 		row['hello'] = 'kw2o02b2'
 		row['entity_type'] = c.QCLOCK_DATA
-		for day in row['qr_days'].values():
+		for day in row[_.qr_days].values():
 			day['user'] = qshot._entity_hash(user)
 			day['activity'] = {
-				'label': row.qr_taskgroup_label,
-				'category': row.qr_taskgroup_category
-				}
+				'label': row[_.qr_taskgroup]['label'],
+				'category': row[_.qr_taskgroup]['category']
+			}
 
 		# Cheap status hack - just set the most applicable status if any entry in list has a status
 		statuses = list(set([
-			tw[_.tw_status] for tw in entry.qr_days.values()
+			tw[_.tw_status] for tw in entry[_.qr_days].values()
 			if tw[_.tw_hours] and tw[_.tw_status]
 		]))
 		submit = qclock_config.approval.submit [2]
@@ -217,24 +217,22 @@ def get_taskworks(
 			#first_chck_for = ['rej', 'mod', 'review']
 			#for x
 			if any([x==submit for x in statuses]):
-				entry.qr_workstatus = submit
+				entry[_.qr_workstatus] = submit
 			elif any([x=='mod' for x in statuses]):
-				entry.qr_workstatus = 'mod'
+				entry[_.qr_workstatus] = 'mod'
 			elif any([x==review for x in statuses]):
-				entry.qr_workstatus = review
+				entry[_.qr_workstatus] = review
 			elif any([x==reject for x in statuses]):
-				entry.qr_workstatus = reject
+				entry[_.qr_workstatus] = reject
 			else:
-				#statuses = [st for st in statuses if st]
-				#if statuses:
-				entry.qr_workstatus = statuses[0]
+				entry[_.qr_workstatus] = statuses[0]
 		statuses
 
 	if hide_empty:
 		# not working, fix later
 		merged_rows2 = [] # type: list[QClockRow]
 		for row in merged_rows.values():
-			if any([d.get('tw_hours') for d in row.qr_days.values()]): # type: ignore
+			if any([d.get(_.tw_hours) for d in row[_.qr_days].values()]): # type: ignore
 				merged_rows2.append(row)
 		return merged_rows2
 	return list(merged_rows.values())

@@ -65,7 +65,6 @@ class columnkeys:
 
     task_linktype = 'tw_data_type' # use tw_prefix here!
 
-    qr_days = 'qr_days'
 
     tpiv_dates = 'dates'
     tpiv_year = 'year'
@@ -97,9 +96,11 @@ class columnkeys:
     tw_tasktype_whatev = 'tw_tasktype_whatev'
     tw_raw_datatype = 'data_type'
 
+
     # QClockRow
-    _prefix = 'qr_'
+    _prefix = ''
     qr_worktype = _prefix + 'worktype'
+    qr_data_type = _prefix + 'data_type'
     qr_name      = _prefix + 'name'
     qr_code      = _prefix + 'code'
     qr_week      = _prefix + 'week'
@@ -107,6 +108,7 @@ class columnkeys:
     qr_task_status=_prefix + 'task_status'
     qr_step      = _prefix + 'step'
     qr_status    = _prefix + 'status'
+    qr_workstatus= _prefix + 'status'
     qr_user      = _prefix + 'user'
     qr_asset     = _prefix + 'asset'
     qr_project   = _prefix + 'project'
