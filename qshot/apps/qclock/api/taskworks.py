@@ -21,13 +21,13 @@ LOG = logging.getLogger(__name__)
 if qshot.TYPE_CHECKING:
 	from qshot.sql import model as m
 	from qshot import api
-	from ..datatypes import TaskWorkEntry
+	from ..datatypes import *
 
 def get_taskworks(
 	    user, # type: dict | m.User | api.UserEntity
 	    week = None, # type: int
 	    year = None, # type: int
-	    hide_empty=False
+	    hide_empty = False
 	):
 	u"""
     The task rows in the main QClock gui
@@ -69,7 +69,7 @@ def get_taskworks(
            'week': (13,)
         }
 	"""
-	# type:
+	# type: (...) -> list[QClockRow]
 	assert isinstance(week, int) and week > 0 < 666
 	assert isinstance(year, int) and year > 2020 < 2030
 
@@ -100,24 +100,21 @@ def get_taskworks(
 	   'tw user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
 	   'tw week': (13,)}
 	"""
-	taskwork_entries = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
+	taskwork_entries = _fetch_qs_hours(user['id'], week_dates)  # type: list[TaskWorkEntry]
 	taskwork_entries = sorted(taskwork_entries, key= lambda x: x[_.tw_date] or dt.date(1900, 1, 1))
 
 	# Create a default dictionary with the seven week_dates as keys and
 	# DayPlaceHolder objects as values. We will replace the day placeholders with
 	# TaskWork entries on the days where they exist
-	merged_rows = {}    # type: dict[int, QClockRow]
+	merged_rows = {} # type: dict[int, QClockRow]
 
 	for tw_entry in taskwork_entries:
 		try:
 			daystr = tw_entry[_.tw_date].strftime('%a').lower()
 		except:
 			qshot.report_exception()
-			# WHAT?
-			# SELECT * FROM taskwork WHERE id=1686  -- 2021-10-00
-			continue
 
-		task_id = tw_entry[_.tw_task]['id']#.tw_task_id
+		task_id = tw_entry[_.tw_task]['id']
 		# If the task ID is not already in merged_rows, create a new QClockRow object
 		# and add it to merged_rows, setting qr_days to default_days_dict
 		if task_id not in merged_rows:
@@ -132,10 +129,11 @@ def get_taskworks(
 			entry = merged_rows[task_id]
 
 		# Add the TaskWorkEntry object to the qr_days dict for the corresponding day of the week
-		entry[_.qr_days][daystr] = tw_entry # THIS is where qr_days is set!
-
-	# Add some extra attributes to each QClockRow object and each TaskWork
+		entry[_.qr_days][daystr] = tw_entry # ***** THIS IS WHERE QR_DAYS IS SET ****
 	# -------------------------------------------------------------------------
+
+	# Add some extra attributes to each QClockRow object and each TaskWork.
+	# Maybe move this to QclockRow?
 
 	for row in merged_rows.values():
 		row['hello'] = 'kw2o02b2'
@@ -149,15 +147,15 @@ def get_taskworks(
 
 	if hide_empty:
 		# not working, fix later
-		merged_rows2 = []
+		merged_rows2 = [] # type: list[QClockRow]
 		for row in merged_rows.values():
 			if any([d.get(_.tw_hours) for d in row[_.qr_days].values()]): # type: ignore
 				merged_rows2.append(row)
 		return merged_rows2
 	return list(merged_rows.values())
 
-
 def _default_days_dict(week_dates, project):
+	# type: (list[dt.datetime], ProjectEntry) -> dict[str, DayPlaceHolder]
 	days = {}
 	for d in week_dates:
 		key = d.strftime('%a').lower()
@@ -198,6 +196,7 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 	NOte that we are using ugly prefixes on everything - tw_code instead of just code. This will be removed/rep;aced with contants
 	"""
 	# type: (int|long, list[dt.datetime], dict, bool) -> list[TaskWorkEntry]
+
 	# fixme:
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!
@@ -228,7 +227,7 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 	fetched = dt.datetime.now()
 
 	rows = []
-	for entry in taskworks: # record = taskworks[0]
+	for entry in taskworks:
 		data = entry
 
 		# Generate a code based on project, task, task group information
@@ -241,7 +240,6 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
-			#assert _.task_linktype # nav helper
 			assert _.tw_tasktype_whatev # nav helper
 			if not data['taskgroup.category']:
 				qshot.RAISE_HELL(_.tw_tasktype_whatev)
@@ -281,7 +279,7 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 				row['projectname']  = row['project.code']
 		response = rows
 	else:
-		response = list(map(datatypes.TaskWorkEntry, rows)) # type: list[TaskWorkEntry]
+		response = list(map(datatypes.TaskWorkEntry, rows))
 
 		# Add the query information to each object in the response
 		if response and qshot_filters is not None:
@@ -291,7 +289,6 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 				queries.TASKWORK_QUERY.replace(':start_date', "'%s'" % dates[0])\
 					                  .replace(':end_date', "'%s'" % dates[-1])\
 					                  .replace(':user_id', "'%s'" % user_id)
-
 		for row in response:
 			row._QUERY = datatypes.SqlQueryString(printable_query) # type: ignore
 

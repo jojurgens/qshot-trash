@@ -13,6 +13,7 @@ from qshot.qt import qthelpers as qth
 from qshot.qt import qtwidgets2 as qwd
 from qshot.qt.window import FunkyDialog
 from qshot.gui.misc import ApiVersionMenu
+from qshot.apps.qclock.config import columnkeys as _
 
 if 0:
 	# I always forget where this widget is...

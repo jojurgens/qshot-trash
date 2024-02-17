@@ -48,7 +48,7 @@ if TYPE_CHECKING:
 	from typing import Optional, Callable, List, Dict, Any, Union, Tuple
 	import qshot.apps.qclock.gui.window
 	from . import datatypes
-	from .datatypes import QClockRow, TaskWorkEntry
+	from .datatypes import QClockRow, TaskWorkEntry, DayPlaceHolder
 	from .gui import window as win
 	from qshot.sql.model import User
 	from qshot.api import UserEntity
@@ -190,7 +190,6 @@ class QClock(app_2022.CoreApp):
 		self.user = qshot._entity_hash(
 			user2, extra_columns=['payment_type', 'tb']
 		)
-
 
 		self.syncer = CallbackHell(self, self.window)
 
@@ -483,7 +482,7 @@ class QClock(app_2022.CoreApp):
 			day = kwargs['day'] # type: datatypes.TaskWorkEntry
 			from qshot.sql.model import TidsBiffen
 			tb = TidsBiffen(
-				code = u'{pname}/{code}/{uname}/{date}/FORCE'.format(
+					code = u'{pname}/{code}/{uname}/{date}/FORCE'.format(
 					pname = day[_.tw_project]['code'] or '<unknown project>',
 					code  = day[_.tw_code],
 					uname = self.context.user['shortname'] or '<unknown user>',
@@ -645,7 +644,8 @@ class QClock(app_2022.CoreApp):
 			why=const.ADD_WEEKVIEW_ACTIVITY, qclock_entries=True
 		)
 
-	def _check_activity_ended(self, activity): # type: (datatypes.TaskGroupDataData) -> bool
+	def _check_activity_ended(self, activity):
+		# type: (datatypes.TaskGroupDataData) -> bool
 		if activity and activity.tgrp_ended:
 			self.window.showError(
 				"TaskGroup (prosjektlinje) '%s' has ended. \nPlease talk"
@@ -743,12 +743,13 @@ class QClock(app_2022.CoreApp):
 
 		return result['new'] + result['exist']
 
-	def delete_qclock_rows(self, rows): # type: (list[QClockRow]) -> None
+	def delete_qclock_rows(self, rows):
+		# type: (list[QClockRow]) -> None
 		none_zero, ids = [], []
 
 		for row in rows:
-			for daystr in data[_.qr_days].keys():
-				day = data[_.qr_days][daystr] # type: TaskWorkEntry | dict
+			for daystr in row[_.qr_days].keys():
+				day = row[_.qr_days][daystr] # type: TaskWorkEntry | DayPlaceHolder
 				if not day.get('placeholder'):
 					ids.append(day[_.tw_id])
 					if day[_.tw_hours]:
@@ -774,18 +775,25 @@ class QClock(app_2022.CoreApp):
 				retire('TaskWork', ids)
 		self.refresh_context(qclock_entries=True)
 
-	def zero_rows(self, rows): # type: (list[QClockRow]) -> None
+	def zero_rows(self, rows):
+		# type: (list[QClockRow]) -> None
 		_assert_running_gui(self)
 		for row in rows:
-			for daystr, daydata in data[_.qr_days].items():
+			for daystr, daydata in row[_.qr_days].items():
 				if not daydata.get('placeholder'):
 					self.syncer._weekview_edited(
 						what='hours', daystr=daystr, value=0, rows=[row]
 					)
 					self.window.newGui.grid.VIEW.repaint()
 
-	def batch_set_value(self, rows, day, gui=False):
+	def batch_set_value(
+		    self,
+		    rows, # type: list[QClockRow]
+		    day, # type: TaskWorkEntry | DayPlaceHolder
+		    gui=False
+		):
 		"""Display the Batch Edit dialog"""
+		# type: (...) -> None
 		_assert_running_gui(self)
 		from .gui.widgets import BatchSetValue
 
@@ -797,8 +805,15 @@ class QClock(app_2022.CoreApp):
 		)
 		self._batchDialog.exec_()
 
-	def _do__batch_set_value(self, rows, day, operation, value):
+	def _do__batch_set_value(
+		    self,
+		    rows, # type: list[QClockRow]
+		    day, # type: TaskWorkEntry | DayPlaceHolder
+		    operation, # type: str
+		    value # type: float
+		):
 		"""Batch apply value to multiple rows. Usually called when user saves in the Batch Edit dialog"""
+		# type: (...) -> None
 		# FixMe: Warning when updating locked activities
 		if operation=='divide':
 			value = value / len(rows)
@@ -889,17 +904,6 @@ class CallbackHell(object):
 			LOG.warn('[tw save]' + msg)
 			self.app.show_error('Annoying Error', msg)
 			return
-
-		##if dayEntry.tw-status == 'locked':
-		##	# Show warning message if the timelog entry is locked. NOt actually
-		##	# implemented yet, I think... FixMe: Check for ended activity
-		##	msg = (
-		##		'This timelog entry has been locked.'
-		##		' Please talk to your line producer if you need to edit it.'
-		##	)
-		##	LOG.warn('[tw save]' + msg)
-		##	self.app.show_warning(msg)
-		##	return
 
 		# Args that will be passed to QClock api for saving the TaskWork
 		params = {

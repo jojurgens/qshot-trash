@@ -85,7 +85,7 @@ class CoreApp(object):
 		self.logged_in_user = qshot.startup.LoggedInUser.user
 		## self.report_message('Started {} {}'.format(*self._id))
 
-		self.context = None # type: Context # type: ignore
+		self.context = None # type: Context | None
 		self.window = None # type: FunkyWindow | None
 		self._children = []
 		self._subscribers = []

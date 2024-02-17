@@ -123,7 +123,8 @@ class AssetResolveResult(ResolveResult):
 			ResolvePathError: Token mismatch or  in strict mode
 		'''
 
-		def ensure_identical_values(a, b, type_desc='value'): # type: (str, str, str) -> None
+		def ensure_identical_values(a, b, type_desc='value'):
+			# type: (str, str, str) -> None
 			if a.lower() != b.lower():
 				raise ResolvePathError('{} mismatch in strict mode: `{}` != `{}`'.format(
 					type_desc.capitalize(),

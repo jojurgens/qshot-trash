@@ -12,6 +12,7 @@ import qshot.icons2 as qicons
 import qshot.gui.columns.status
 from qshot.apps.qclock.config import columnkeys as _
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate
+import qshot.apps.qclock.datatypes as dtyp
 
 from qshot.qt.color import Color2
 
@@ -47,6 +48,7 @@ class DayColumn(qgrid.columns.Column):
 
 
 	def dataSetter(self, x, xx, columnConfig, rowDataX):
+		# type: (TreeItem, dtyp.QClockRow, DayColumn, dtyp.QClockRow) -> dict
 		suffix = ''
 		today = dt.date.today()
 
@@ -54,7 +56,9 @@ class DayColumn(qgrid.columns.Column):
 		foregroundColor = None
 		if columnConfig.code in rowDataX[_.qr_days]:
 
-			day = rowDataX[_.qr_days][columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
+			day = rowDataX[_.qr_days][columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder
+			if not isinstance(day, (dtyp.TaskWorkEntry, dtyp.DayPlaceHolder)):
+				qshot.RAISE_HELL('day should be TaskWorkEntry, DayPlaceHolder')
 			date = _to_date(day[_.tw_date])
 			daystr = date.strftime('%a')
 			ended = rowDataX[_.qr_taskgroup]['ended']
@@ -118,7 +122,7 @@ class DayColumn(qgrid.columns.Column):
 
 		return cellConfig
 
-	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+	def toolTipSetter2019(self, x, colConfigX, rowDataX, cellDataX):
 		try:
 			rowData = rowDataX.__dict__ # type: ignore
 		except:
