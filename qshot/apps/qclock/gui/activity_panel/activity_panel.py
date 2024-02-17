@@ -314,7 +314,7 @@ class ActivityApp(app_2022.CoreApp):
 			# FixMe: Maybe doing this through parent app is clunky
 			if self._parent_app:
 				if 0:
-					self._parent_app.add_weekview_activity # navigation helper
+					self._parent_app.add_taskgroup # navigation helper
 				self._parent_app.message_from_child(const.ADD_WEEKVIEW_ACTIVITY, args)
 			else:
 				raise NotImplementedError('add_activity')
