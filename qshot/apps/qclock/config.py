@@ -69,3 +69,4 @@ class columnkeys:
     tpiv_dates = 'dates'
     tpiv_year = 'year'
     tpiv_month = 'month'
+    tw_worktype = 'worktype'

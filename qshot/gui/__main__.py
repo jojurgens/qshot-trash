@@ -59,7 +59,7 @@ Logging:
   -mac                  Pretend that Qshot is running on Mac, even when it's not
   -linux                Pretend that Qshot is running on Linux, even when it's not
 """
-# pyright: reportGeneralTypeIssues=false
+# pyright: reportGeneralTypeIssues=true
 
 from __future__ import absolute_import
 import os, sys
