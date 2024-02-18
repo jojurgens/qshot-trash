@@ -173,27 +173,8 @@ def _default_days_dict(week_dates, project):
 
 
 def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False):
-	"""Returns data like this...
-
-	[<TaskWorkEntry 'pipe - It / Timef?ing 2.0 / It - Timef?ring 2.0 (Jo, 2023-12-04, 0.0 hrs)'' at 0x26709894188>,
-	 <TaskWorkEntry 'pipe - It / SnekkerArbeid / It - SnekkerArbeid (Jo, 2023-12-04, 0.0 hrs)'' at 0x26708115248>,
-	]
-
-	TaskWorkEntry example (abbreviated)
-
-	    {'_QUERY': < ... retired = FALSE AND date >= '2023-12-04' AND date <= '2023-12-10' AND User.id = '15' >,
-		'_db_row': {'_metadata': None, '_thumbnail': None,...},
-		'_name': 'pipe - It / Timeføring 2.0 / It - Timeføring 2.0 (Jo, 2023-12-04, 0.0 hrs)',
-		'projectname': 'pipe',
-		'tw-asset': {'code': None, 'entity_type': 'Asset', 'id': None, 'type': None},
-		...
-		'tw-project': {'brand': '', 'code': 'pipe', 'department': 1, 'id': 1546, 'tb': 101 ...}
-		'tw-task': {'code': 'It - Timeføring 2.0', 'id': 311090, 'taskgroup_id': 1768, taskgroupdefault_id': 1236, ...
-		'tw-taskgroup': { ...},
-		'tw-user': {'entity_type': 'User', 'id': 15, 'shortname': 'Jo', 'tb': 53},
-		'tw-week': 49}
-
-	NOte that we are using ugly prefixes on everything - tw_code instead of just code. This will be removed/rep;aced with contants
+	"""
+	Does database query, cleans up data a bit and returns list of dicts or TaskWorkEntry objects
 	"""
 	# type: (int|long, list[dt.datetime], dict, bool) -> list[TaskWorkEntry]
 
@@ -227,46 +208,44 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 	fetched = dt.datetime.now()
 
 	rows = []
-	for entry in taskworks:
-		data = entry
+	for row in taskworks:
 
 		# Generate a code based on project, task, task group information
-		data['code'] = '%s/%s/%s/%s' % (
-			data['project.name'] or data['project.code'] or 'zzzZZZzzz',
-			data['task.code'] or 'zzzZZZzzz',
-			data['taskgroup.category'] or 'zzzZZZzzz',
-			data['taskgroup.label'] or 'zzzZZZzzz'
+		row[_.tw_code] = '%s/%s/%s/%s' % (
+			row['project.name'] or row['project.code'] or 'zzzZZZzzz',
+			row['task.code'] or 'zzzZZZzzz',
+			row['taskgroup.category'] or 'zzzZZZzzz',
+			row['taskgroup.label'] or 'zzzZZZzzz'
 		) # fixme: whats this good for? Guess the default code isnt good enough
 
-		# Determine the data type based on task and task group information
-		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
+		# Determine the row type based on task and task group information
+		if not row['task.link_type'] or row['task.link_type'].lower()=='qore':
 			assert _.tw_tasktype_whatev # nav helper
-			if not data['taskgroup.category']:
+			if not row['taskgroup.category']:
 				qshot.RAISE_HELL(_.tw_tasktype_whatev)
-				data[_.tw_raw_datatype] = 'ERROR NO CATEGORY 15744'
-			elif (data['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
-				data[_.tw_raw_datatype]= 'Studio Activities'
+				row[_.tw_raw_datatype] = 'ERROR NO CATEGORY 15744'
+			elif (row['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
+				row[_.tw_raw_datatype]= 'Studio Activities'
 			else:
-				data[_.tw_raw_datatype] = 'Project Activities'
+				row[_.tw_raw_datatype] = 'Project Activities'
 		else:
-			data[_.tw_raw_datatype] = '%s Tasks' %  data['task.link_type'].capitalize()
+			row[_.tw_raw_datatype] = '%s Tasks' %  row['task.link_type'].capitalize()
 
-		data['feTCHed']  = fetched
-		if isinstance(entry['date'], basestring):
+		if isinstance(row['date'], basestring):
 			try:
-				entry['date'] = dt.datetime.strptime(entry['date'], '%Y-%m-%d').date()
+				row[_.tw_date] = dt.datetime.strptime(row['date'], '%Y-%m-%d').date()
 			except:
 				qshot.report_exception()
-				entry['date'] = dt.date(1975, 1, 3)
+				row[_.tw_date] = dt.date(1975, 1, 3)
 
-		if entry['date']:
-			data['day_name'] = entry['date'].strftime('%a')
-			data['week']     = entry['date'].isocalendar()[1]
+		if row[_.tw_date]:
+			row['day_name'] = row[_.tw_date].strftime('%a')
+			row['week']     = row[_.tw_date].isocalendar()[1]
 		else:
 			# error on tw id: 1686 - kardemommeby / q068.0_anim - Sondre.j (2021-10-06)
-			data['day_name'] = 'ERROR'
-			data['week']     = 0
-		rows.append(entry)
+			row['day_name'] = 'ERROR'
+			row['week']     = 0
+		rows.append(row)
 
 	# Return the result in raw format if requested, otherwise convert each row to a
 	# TaskWorkEntry instance and add additional information

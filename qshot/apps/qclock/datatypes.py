@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 # We're in the middle of a major refactor here, so please ignore butt ugly
 # code and hope that Jo doesn't disappear in the river before he's done
 
-class TaskWorkEntry(sdict): # tw
+class TaskWorkEntry(sdict):
 	def __init__(self, data):
 		# type: (dict) -> None # or actually sqlalchemy.engine.row.Row
 		IDE_NAV_HELPERS = [
@@ -52,7 +52,7 @@ class TaskWorkEntry(sdict): # tw
 		self.task.taskgroup = TaskGroupEntry()
 
 		#self.status             = data['task.status'] # type: str
-		for k, v in data.items():
+		for k, v in data.copy().items():
 			if '.' in k:
 				if k.startswith('task_taskgroup'):
 					self.task.taskgroup[k.split('.')[-1]] = v

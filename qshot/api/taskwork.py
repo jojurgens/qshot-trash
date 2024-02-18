@@ -267,7 +267,7 @@ def validate_taskwork(
 	elif not taskgroup and taskwork.id: # same as above - if no id, TaskWork still being created
 		errors.append('Activity not set')
 
-	if hours and hours < 24:
+	if hours and hours > 24:
 		# Limit is actually lower than this, cause of some Tidsbanken limitation
 		# but cant remember what it is
 		errors.append('Hours are more than 24')

@@ -760,7 +760,6 @@ class QClock(app_2022.CoreApp):
 
 
 	def save_taskwork(self, what, value, daystr, rows):
-		# type: (str, float|str, str, list[QClockRow]) -> None
 		"""
 		Various checks, validations, and actions to perform the edit
 		operation, including communicating with the database or REST API,
@@ -768,7 +767,6 @@ class QClock(app_2022.CoreApp):
 		is a disgusting load of shit screaming fora refactor.
 		"""
 		# type: (str, float|str, str, list[QClockRow]) -> None
-
 		# eg ('hours', 2.0, 'mon', [<QClockRow 'kutoppen3 / Tester / TESTER/DELIVERIES - Jo (2023-08-28)'>])
 ##		self.context = self.context  # hack
 		user = self.context.user
@@ -858,7 +856,7 @@ class QClock(app_2022.CoreApp):
 		for i, row in enumerate(self.context.qclock_entries):
 			if row['id'] in changed_row_ids:
 				taskweekrow = self.context.qclock_entries[i] # type: QClockRow
-				day_entry = taskweekrow.qr_days[daystr] # type: TaskWorkEntry
+				day_entry = taskweekrow[_.qr_days][daystr] # type: TaskWorkEntry
 
 				if day_entry.get('placeholder'):
 					# Hack - this is the first time current entry is edited boom boom
@@ -872,9 +870,9 @@ class QClock(app_2022.CoreApp):
 					% (what, daystr.capitalize(), taskweekrow)
 				)
 				if what=='hours':
-					day_entry.tw_hours = value
+					day_entry[_.tw_hours] = value
 				if what=='comment':
-					day_entry.tw_comment = value
+					day_entry[_.tw_hours] = value
 		self.push_context()
 
 
