@@ -60,7 +60,7 @@ class Page(entity_page.EntityPage):
 
 	_config_overrides = {
 	    'gridConfig2017': {
-	        'defaultGrouping': _.qr_data_type,
+	        'defaultGrouping': _.qr_worktype,
 			'overrideSavedGrouping': True,
 			'preserveSourceDataType': True
 	    },

@@ -48,7 +48,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    (_.qr_asset+'.type',               'Asset Type',         'str',      False,   {'hidden': True}),
 
 
-		    (_.qr_data_type,                'Type',               'str',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+		    (_.qr_worktype,                 'Type',               'str',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
 		    ('code',                        'SortColumn',         'str',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'dataSetter': self._sortColumnSetter}),
 
 		    (_.qr_taskgroup+'.category',       'Activity\nCategory', 'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
@@ -207,7 +207,7 @@ class StatusColumn(status_columns.StatusColumn):
 		return defaults
 
 	def dataSetter(self, x, xx, col, clockrow):
-		dataType = clockrow[_.qr_data_type].split(' ')[0]
+		dataType = clockrow[_.qr_worktype].split(' ')[0]
 		if dataType in clockconfig.TASK_TYPES['qshot']:
 			return super(StatusColumn, self).dataSetter(x, xx, col, clockrow)
 		else:
@@ -228,7 +228,7 @@ class StatusColumn(status_columns.StatusColumn):
 
 class StatusContextMenu(status_columns.StatusContextMenu):
 	def statusStepThings(self):
-		dataType = self.firstEntity[_.qr_data_type].split(' ')[0]
+		dataType = self.firstEntity[_.qr_worktype].split(' ')[0]
 		if dataType in clockconfig.TASK_TYPES['qshot']:
 			return config_tasks.get_statuses(
 			    'Task',

@@ -166,7 +166,7 @@ def _default_days_dict(week_dates, project):
 			'placeholder': True,
 			_.tw_status: '',
 			_.tw_project: project,
-			_.tw_tasktype_whatev: '',
+			_.tw_worktype: '',
 			'hello': '320292j',
 		})
 	return days
@@ -246,10 +246,16 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 				data[_.tw_raw_datatype] = 'ERROR NO CATEGORY 15744'
 			elif (data['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
 				data[_.tw_raw_datatype]= 'Studio Activities'
+		# Determine the row type based on task and task group information
+		if not row['task.link_type'] or row['task.link_type'].lower()=='qore':
+			if not row['taskgroup.category']:
+					row[_.tw_worktype] = 'ERROR NO CATEGORY 15744'
+			elif (row['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
+					row[_.tw_worktype] = 'Studio Activities'
 			else:
-				data[_.tw_raw_datatype] = 'Project Activities'
+					row[_.tw_worktype] = 'Project Activities'
 		else:
-			data[_.tw_raw_datatype] = '%s Tasks' %  data['task.link_type'].capitalize()
+				row[_.tw_worktype] = '%s Tasks' %  row['task.link_type'].capitalize()
 
 		data['feTCHed']  = fetched
 		if isinstance(entry['date'], basestring):

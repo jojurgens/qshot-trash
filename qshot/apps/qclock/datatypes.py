@@ -36,11 +36,12 @@ class TaskWorkEntry(sdict): # tw
 			_.tw_code,
 			_.tw_name,
 			_.tw_step,
-			_.tw_tasktype_whatev,
+			_.tw_worktype,
 			'_tw_pretty_name'
 		] # type: ignore
 
 		self._db_row = data.copy()
+		self.worktype = data.pop(_.tw_worktype)
 
 		# Using butt ugly column names here, to make it easier to locate usages
 		self.asset     = AsssetEntry()
@@ -84,7 +85,6 @@ class TaskWorkEntry(sdict): # tw
 		self.step               = data.pop('step') or '' # type: str
 		self.hours              = data.pop('hours') or 0.0 # type.float
 		self.comment            = data.pop('comment') or '' # type: str
-		self[_.tw_tasktype_whatev] = data.pop('data_type')
 		self.week               = data.pop('week') # type: int
 
 
@@ -145,7 +145,7 @@ class QClockRow(sdict): # qr
 	def __init__(self, data):
 		# type: (TaskWorkEntry) -> None
 		IDE_NAV_HELPERS = [
-			_.qr_data_type  ,
+			_.qr_worktype   ,
 			_.qr_name       ,
 			_.qr_code       ,
 			_.qr_week       ,
@@ -169,7 +169,7 @@ class QClockRow(sdict): # qr
 		self.days = {} # type: dict[str, TaskWorkEntry | DayPlaceHolder]
 
 		self._thumbnail   = data.pop(_.tw_thumbnail) # type: str
-		self.data_type = data.pop(_.tw_tasktype_whatev) # type: str
+		self.worktype  = data.pop(_.tw_worktype) # type: str
 		self.name      = data.pop(_.tw_name)       # type: str
 		self.code      = data.pop(_.tw_code)       # type: str # Qgrid is stoopid
 		self.step      = data.pop(_.tw_step)       # type: str

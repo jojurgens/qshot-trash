@@ -63,8 +63,7 @@ class DayColumn(qgrid.columns.Column):
 			daystr = date.strftime('%a')
 			ended = rowDataX[_.qr_taskgroup]['ended']
 
-			#if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
-			if 'ERROR' in day[_.tw_tasktype_whatev]:# getattr(day, 'tw_data_type', ''):
+			if 'ERROR' in day[_.tw_worktype]:
 				foregroundColor = Color2('black')
 				bgColor = Color2((255, 1, 1))
 			else:
