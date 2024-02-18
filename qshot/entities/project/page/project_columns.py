@@ -145,10 +145,11 @@ class ProjectStatusColumn(qgrid.columns.Column):
 		return self._icons[key]
 
 	def dataSetter(self, item, rowObject, colConfig, rowData):
-		if not rowData[self.code]:
+		value = dot_dict(self.code, rowData)
+		if not value:
 			return self._empty._shared_state
 
-		gegg = self.listValues.get(rowData[self.code])
+		gegg = self.listValues.get(value)
 		if gegg:
 			data = {
 			    'value': gegg,
@@ -209,8 +210,9 @@ def departmentMenuFactory(view):
 	return menu
 
 
+
 def departmentDataSetter(_, __, colConfig, rowData):
-	value = rowData[colConfig.code]
+	value = dot_dict(colConfig.code, rowData)
 	return {
 	    'value':   value,
 		'display': _DEPARTMENTS_DICT.get(value, ''),

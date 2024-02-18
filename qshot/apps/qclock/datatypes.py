@@ -42,13 +42,61 @@ class TaskWorkEntry(sdict):
 		] # type: ignore
 
 		self._db_row = data.copy()
-		self.entity_type = 'TaskWork'
-		self.worktype = data.pop(_.tw_worktype)
-		self.date     = data.pop('date')
+		if qshot._MEGA_TW_REFACTOR:
+			# Generate a code based on project, task, task group information
+			# FixMe: This should be set in db
+			code_elements = [
+				data['project.name'] or data['project.code'] or 'UNKNOWN_PROJECT'
+			]
+			if data['task.code'] == data['taskgroup.category'] + ' - ' + data['taskgroup.label']:
+				code_elements.append(data['task.code'])
+			else:
+				code_elements.extend([
+					data['taskgroup.category'] + ' - ' + data['taskgroup.label']
+				])
+			# ..............................................................................
+
+			# Decide worktype based on what kind of activity/task this is
+			# FixMe: This should be set in db
+			if not data['task.link_type']:
+				qshot.RAISE_HELL('')
+			if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
+				#assert _.tw_worktype # nav helper
+				if not data['taskgroup.category']:
+					qshot.RAISE_HELL(_.tw_worktype)
+					data[_.tw_worktype] = 'ERROR NO CATEGORY 15744'
+				elif (data['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
+					data[_.tw_worktype] = 'Studio Activities'
+				else:
+					data[_.tw_worktype] = 'Project Activities'
+			else:
+				data[_.tw_worktype] = '%s Tasks' %  data['task.link_type'].capitalize()
+			# ..............................................................................
+			date = data.pop('date')
+			if isinstance(date, basestring):
+				try:
+					date = dt.datetime.strptime(date, '%Y-%m-%d').date()
+				except:
+					qshot.report_exception()
+					date = dt.date(1975, 1, 3)
+			# ..............................................................................
+
+			self.code     = '/'.join(code_elements)
+			self.date     = date
+		else:
+
+			if qshot.database_config().sqlite and isinstance(data['date'], str):
+				self.date = dt.datetime.strptime(data['date'], '%Y-%m-%d')
+			else:
+				self.date = data.pop('date') # type: dt.datetime
+
 		self.day_name = self.date.strftime('%a')
 		self.week     = self.date.isocalendar()[1]
 		self.month    = self.date.month
 		self.year     = self.date.year
+
+		self.entity_type = 'TaskWork'
+		self.worktype = data.pop(_.tw_worktype)
 
 		self.asset     = AsssetEntry()
 		self.project   = ProjectEntry()
@@ -65,8 +113,8 @@ class TaskWorkEntry(sdict):
 					self.task.taskgroup[k.split('.')[-1]] = v
 					data.pop(k)
 				if k in (
-				    'task.category_number',
-				    'taskgroup.category_number',
+				    #'task.category_number',
+				    #'taskgroup.category_number',
 				    'taskgroup_id=Task.taskgroup_id'
 				):
 					continue
@@ -86,6 +134,10 @@ class TaskWorkEntry(sdict):
 		self.step               = data.pop('step') or '' # type: str
 		self.hours              = data.pop('hours') or 0.0 # type.float
 		self.comment            = data.pop('comment') or '' # type: str
+
+		if not qshot._MEGA_TW_REFACTOR:
+			self.week = data.pop('week') # type: int
+
 		self.status          = data.pop('status')
 
 		# Since these are merged afterwards by task id, we will discard a lot of
@@ -124,8 +176,8 @@ class _LinkedEntity(qshot.sdict):
 	def __repr__(self):
 		return _encode_str(
 			u'<%s %s/%s at %s>' % (
-			self.__class__.__name__, self.code, self.id, hex(id(self))
-		)
+				self.__class__.__name__, self.code, self.id, hex(id(self))
+			)
 		)
 class ProjectEntry(_LinkedEntity):
 	pass
@@ -142,8 +194,8 @@ class UserEntry(_LinkedEntity):
 	def __repr__(self):
 		return _encode_str(
 			u'<%s %s/%s at %s>' % (
-			self.__class__.__name__, self.shortname, self.id, hex(id(self))
-		)
+				self.__class__.__name__, self.shortname, self.id, hex(id(self))
+			)
 		)
 
 class DayPlaceHolder(sdict):
@@ -192,7 +244,7 @@ class QClockRow(sdict): # qr
 		self.code      = data.pop(_.tw_code)       # type: str
 		self.name      = data.pop(_.tw_name)       # type: str
 		self.step      = data.pop(_.tw_step)       # type: str
-		self.status    = data['status'] # type: str
+		self.status    = data['status']            # type: str
 		self.task_status=data[_.tw_task]['status']
 		self.task      = data.pop(_.tw_task)       # type: TaskEntry
 		self.user      = data.pop(_.tw_user)       # type: UserEntry

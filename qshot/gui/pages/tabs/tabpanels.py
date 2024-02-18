@@ -660,13 +660,24 @@ class TaskWorkLinks(PagePanel):
 	def loadPanel(self, parentPageData):
 		parentSelection = self.parentSelectedEntities()
 		filters = []
+		ids = {
+		    'user':     parentSelection[0]['user']    ['id'] if qshot._MEGA_TW_REFACTOR else parentSelection[0]['user.id'],
+		    'asset':    parentSelection[0]['asset']   ['id'] if qshot._MEGA_TW_REFACTOR else parentSelection[0]['asset.id'],
+		    'task':     parentSelection[0]['task']    ['id'] if qshot._MEGA_TW_REFACTOR else parentSelection[0]['task.id'],
+		    'sequence': parentSelection[0]['sequence']['id'] if qshot._MEGA_TW_REFACTOR else parentSelection[0]['sequence.id'],
+		    #'sequence': parentSelection[0]['shot']    ['id'] if qshot._MEGA_TW_REFACTOR else parentSelection[0]['shot.id'],
+		}
 		if parentSelection:
 			parentSelection = parentSelection[0]
 
 			if self._trf_pageType=='Shot':
 				if self.trf_parentPageConfig.page_type=='TaskWork':
+					"""
 					if parentSelection['sequence.id']:
 						filters = [['sequence_id', 'is', parentSelection['sequence.id'] or -1]]
+					"""
+					if ids['sequence']:
+						filters = [['sequence_id', 'is', ids['sequence'] or -1]]
 				else:
 					filters = [['id', 'is', parentSelection['shot_id'] or -1]]
 
@@ -677,16 +688,25 @@ class TaskWorkLinks(PagePanel):
 				filters = [['id', 'is', id or -1]]
 
 			elif self._trf_pageType=='Task':
+				"""
+				
 				if parentSelection['task.id']:
 					filters.append(['id', 'is', parentSelection['task.id']])
 				if parentSelection['sequence.id']:
 					filters.append(['sequence_id', 'is', parentSelection['sequence.id']])
 				if parentSelection['asset.id']:
 					filters.append(['asset_id', 'is', parentSelection['asset.id']])
+				"""
+				if ids['task']:
+					filters.append(['id', 'is', ids['task']])
+				if ids['sequence']:
+					filters.append(['sequence_id', 'is', ids['sequence']])
+				if ids['asset']:
+					filters.append(['asset_id', 'is', ids['asset']])
 
 			elif self._trf_tabConfig.get('foo'):
 				filters.extend([
-					['user_id', 'is', parentSelection['user.id']],
+					['user_id', 'is', ids['user']], # user.id
 					['date', 'is', parentSelection['date']],
 				])
 
@@ -695,8 +715,8 @@ class TaskWorkLinks(PagePanel):
 				import calendar, datetime as dt
 				year, month = parentSelection['year'], parentSelection['month']
 				filters = [
-					['task_id', 'is', parentSelection['task']['id']],
-					['user_id', 'is', parentSelection['user']['id']],
+					['task_id', 'is', ids['task']],
+					['user_id', 'is', ids['user']],
 					['date', 'larger_or_equal',  dt.date(year, month, 1)],
 					['date', 'smaller_or_equal', dt.date(year, month, calendar.monthrange(year, month)[1])]
 				]

@@ -77,7 +77,7 @@ def get_taskworks(
             'mon': <TaskWorkEntry 'b'pipe - It / SnekkerArbeid / It - SnekkerArbeid (Jo, 2024-02-12, 2.0 hrs)'' at 0x139f6e09c08>,
             ...
         },
-           'entity_type': 'QClock',
+        'entity_type': 'QClock',
         'id': 311087,
         'name': 'pipe / Datatekniker / SnekkerArbeid - Jo (2024-02-12)',
         'project': <ProjectEntry pipe/1546 at 0x1ca0abea908>,
@@ -89,7 +89,7 @@ def get_taskworks(
         'taskgroup': <TaskGroupEntry DATATEKNIKER*/1772 at 0x1ca0abea988>,
         'user': <UserEntry Jo/15 at 0x1ca0abea9c8>,
         'worktype': 'Studio Activities'
-        }
+	   }
 	"""
 	# type: (...) -> list[QClockRow]
 	assert isinstance(week, int) and week > 0 < 666
@@ -197,7 +197,8 @@ def get_taskworks(
 		row['hello'] = 'kw2o02b2'
 		row['entity_type'] = c.QCLOCK_DATA
 		for day in row[_.qr_days].values():
-			day['user'] = qshot._entity_hash(user)
+			if not qshot._MEGA_TW_REFACTOR:
+				day['user'] = qshot._entity_hash(user)
 			day['activity'] = {
 				'label': row[_.qr_taskgroup]['label'],
 				'category': row[_.qr_taskgroup]['category']
@@ -266,45 +267,47 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 	rows = []
 	for row in taskworks:
+		if not qshot._MEGA_TW_REFACTOR:
+			# Generate a code based on project, task, task group information
+			row[_.tw_code] = '%s/%s/%s/%s' % (
+				row['project.name'] or row['project.code'] or 'zzzZZZzzz',
+				row['task.code'] or 'zzzZZZzzz',
+				row['taskgroup.category'] or 'zzzZZZzzz',
+				row['taskgroup.label'] or 'zzzZZZzzz'
+			) # fixme: whats this good for? Guess the default code isnt good enough
 
-		# Generate a code based on project, task, task group information
-		row[_.tw_code] = '%s/%s/%s/%s' % (
-			row['project.name'] or row['project.code'] or 'zzzZZZzzz',
-			row['task.code'] or 'zzzZZZzzz',
-			row['taskgroup.category'] or 'zzzZZZzzz',
-			row['taskgroup.label'] or 'zzzZZZzzz'
-		) # fixme: whats this good for? Guess the default code isnt good enough
-
-		# Determine the row type based on task and task group information
-		if not row['task.link_type'] or row['task.link_type'].lower()=='qore':
-			if not row['taskgroup.category']:
+			# Determine the row type based on task and task group information
+			if not row['task.link_type'] or row['task.link_type'].lower()=='qore':
+				if not row['taskgroup.category']:
 					row[_.tw_worktype] = 'ERROR NO CATEGORY 15744'
-			elif (row['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
+				elif (row['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
 					row[_.tw_worktype] = 'Studio Activities'
-			else:
+				else:
 					row[_.tw_worktype] = 'Project Activities'
-		else:
+			else:
 				row[_.tw_worktype] = '%s Tasks' %  row['task.link_type'].capitalize()
 
 			#row['feTCHed']  = fetched
-		if isinstance(row['date'], basestring):
-			try:
-				row[_.tw_date] = dt.datetime.strptime(row['date'], '%Y-%m-%d').date()
-			except:
-				qshot.report_exception()
-				row[_.tw_date] = dt.date(1975, 1, 3)
+			if isinstance(row['date'], basestring):
+				try:
+					row[_.tw_date] = dt.datetime.strptime(row['date'], '%Y-%m-%d').date()
+				except:
+					qshot.report_exception()
+					row[_.tw_date] = dt.date(1975, 1, 3)
 
-		if row[_.tw_date]:
-			row['day_name'] = row[_.tw_date].strftime('%a')
-			row['week']     = row[_.tw_date].isocalendar()[1]
-		else:
-			# error on tw id: 1686 - kardemommeby / q068.0_anim - Sondre.j (2021-10-06)
-			row['day_name'] = 'ERROR'
-			row['week']     = 0
+			if row[_.tw_date]:
+				row['day_name'] = row[_.tw_date].strftime('%a')
+				row['week']     = row[_.tw_date].isocalendar()[1]
+			else:
+				# error on tw id: 1686 - kardemommeby / q068.0_anim - Sondre.j (2021-10-06)
+				row['day_name'] = 'ERROR'
+				row['week']     = 0
+
 		rows.append(row)
 
-	# Return the result in raw format if requested, otherwise convert each row to a
-	# TaskWorkEntry instance and add additional information
+	if raw_data and not qshot._MEGA_TW_REFACTOR:
+		# Return the result in raw format if requested, otherwise convert each row to a
+		# TaskWorkEntry instance and add additional information
 		if qshot_filters is not None:
 			for row in rows:
 				row['user_id']      = row['user.id']
@@ -321,13 +324,16 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 			queries.TASKWORK_QUERY
 			.replace(':start_date', "'%s'" % dates[0])
 			.replace(':end_date', "'%s'" % dates[-1])
-					                  .replace(':user_id', "'%s'" % user_id)
+			.replace(':user_id', "'%s'" % user_id)
 		)
 	except:
 		printable_query = querystr
 
-		for row in response:
+	for row in response:
+		if qshot._MEGA_TW_REFACTOR:
 			row._QUERY = datatypes.SqlQueryString(printable_query) # type: ignore
+		else:
+			row['_QUERY'] = datatypes.SqlQueryString(printable_query) # type: ignore
 
 	return response
 

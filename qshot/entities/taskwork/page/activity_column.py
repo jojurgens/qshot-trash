@@ -207,13 +207,13 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 
 
 def taskCellData(_x, __x, colConfig, rowData): # dataGetter
-	if rowData['asset.id']:
+	if rowData[_.tw_asset].id:
 		html = (
 		    ''
 			'<b>{assetname}</b>'
 		    ' <font color=grey>({assettype}) </font>'
 		)
-	elif rowData['sequence.id']:
+	elif rowData[_.tw_sequence].id:
 		html = (
 			'<b><font color=lightblue>{seqname}</b></font>'
 		)
@@ -221,14 +221,14 @@ def taskCellData(_x, __x, colConfig, rowData): # dataGetter
 		html = ''
 
 	html = html.format(
-	    seqname = rowData['sequence.code'] or rowData['asset.code'],
-	    assetname = rowData['asset.code'] or rowData['asset.code'],
-	    assettype = rowData['asset.type'],
-	    username = rowData['username'],
+	    seqname   = rowData[_.tw_sequence].code,
+	    assetname = rowData[_.tw_asset]   .code,
+	    assettype = rowData[_.tw_asset]   .type,
+	    username  = rowData[_.tw_user]    .shortname,
 	)
 	# <><font color=grey>({nfi_number})</font>'
 	return {
-	    'value': rowData['sequence.code'] or rowData['asset.code'] or '',
+	    'value': rowData[_.tw_sequence].code or rowData[_.tw_asset].code or '',
 	    'display': html
     }
 
@@ -249,14 +249,14 @@ def activityCellData(_x, __x, colConfig, rowData, hoursPage=False): # dataGetter
 	#if qshot.DEBUGMODE:
 	#	html += '<font color=grey> #9sa</font>'
 	html = html.format(
-        number   = "rowData['taskgroup.number']",
-        category = "rowData['taskgroup.category']",
-        label    = "rowData['taskgroup.label']",
+        number   = rowData[_.tw_taskgroup].number,
+        category = rowData[_.tw_taskgroup].category,
+        label    = rowData[_.tw_taskgroup].label,
     )
 	return {
 	    'value': u'{number} - {actv}'.format(
-	        number = "rowData['taskgroup.number']",
-	        actv   = "rowData['taskgroup.label']",
+	        number = rowData[_.tw_taskgroup].number,
+	        actv = rowData[_.tw_taskgroup].label
 	    ),
 	    'display': html
     }

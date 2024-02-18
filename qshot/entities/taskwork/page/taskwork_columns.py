@@ -77,7 +77,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 columns = [
                     'taskgroup.taskgroupdefault_id',
                     'task.taskgroupdefault_id'
-			]),
+            ]),
 
             CompareColumn(
                 code = 'match_taskgroup_code',
@@ -85,8 +85,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 hidden = True,
                 columns = [
                     'taskgroup.code2',
-                    'task_taskgroup.code2'
-			]),
+                    'task.taskgroup.code2'
+					] if qshot._MEGA_TW_REFACTOR else [
+						'entity_type', # fuckit
+						'task_taskgroup.code2'
+					]
+			),
             (
 				'project.department', 'Project\nDepartment', 'int', False,  {
 				'hidden': True,
@@ -275,15 +279,23 @@ class CompareColumn(qgrid.columns.Column):
 		super(CompareColumn, self).__init__(*args, **kwargs)
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		try:
-			values = [rowDataX[col] for col in self._columns]
-		except:
-			values = ['oh never mind']
+		if qshot._MEGA_TW_REFACTOR:
+			values = [qdebug.dot_dict(col, rowDataX) for col in self._columns]
+		else:
+			try:
+				values = [rowDataX[col] for col in self._columns]
+			except:
+				values = ['foo', 'barf']
 
 		if all([v==values[0] for v in values[1:]]):
 			return {
-                'display':     unicode(values[0]) if values else '',
-                'value':      ', '.join('%s: %s' % (col, rowDataX[col]) for col in self._columns),
+                'display': unicode(values[0]) if values else '',
+                'value': ', '.join(
+					'%s: %s' % (
+						col, qdebug.dot_dict(col, rowDataX)
+						)
+					for col in self._columns
+				),
                 'tooltip': u'<br>'.join(self._columns),
                 'groupValue': 'Ok',
             }
@@ -292,9 +304,13 @@ class CompareColumn(qgrid.columns.Column):
 				values = map(int, values)
 			return {
                 'value': tuple(values),
-                'tooltip': u'<br>'.join(u'%s: <b>%s</b>' % (col, rowDataX[col]) for col in self._columns),
+                'tooltip': u'<br>'.join(
+					u'%s: <b>%s</b>' % (
+						col, qdebug.dot_dict(col, rowDataX)
+					) for col in self._columns
+				) if qshot._MEGA_TW_REFACTOR else 'Whatevva, brutha',
                 'groupValue': 'Fail',
-                'display':   u'<font color=%s>%s</font>' % (
+                'display': u'<font color=%s>%s</font>' % (
                     self._color, self._separator.join(map(unicode, values))
                 )
             }

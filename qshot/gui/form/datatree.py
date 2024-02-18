@@ -139,7 +139,7 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 					'task.taskgroup_id',
 
 					'taskgroup.code2',
-					'task_taskgroup.code2',
+					'task.taskgroup.code2',
 
 					#'task.taskgroup_id',
 					#'task.taskgroup.project',
@@ -184,16 +184,21 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 							_VALUE_COLUMN, data.get('project.name', data.get('projectname')) or ''
 						)
 					elif columnGroup == 'Activity':
+						qshot._MEGA_TW_REFACTOR
 						parentItem.setText(
 							_VALUE_COLUMN, '%s %s: %s (%s)' % (
-								data['taskgroup.category_number'],
-								data['taskgroup.category'],
-								data['taskgroup.label'],
-								data['taskgroup.number']
+								data['taskgroup'].category_number,
+								data['taskgroup'].category,
+								data['taskgroup'].label,
+								data['taskgroup'].number,
 							)
 						)
 					elif columnGroup in ('Asset', 'Sequence', 'Task'):
-						parentItem.setText(_VALUE_COLUMN, data[columnGroup.lower()+'.code'] or '')
+						try:
+							parentItem.setText(_VALUE_COLUMN, data[columnGroup.lower()+'.code'] or '')
+						except:
+							parentItem.setText(_VALUE_COLUMN, "data[columnGroup.lower()+'.code']")
+
 					elif columnGroup == 'Auditing':
 						parentItem.setText(
 							_VALUE_COLUMN, 'Last update: {updated_by_str}, {updated_at}'.format(**data)
@@ -221,28 +226,32 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 			else:
 				valueColumn = 1
 
-			if code in data:
-				value = data[code]
-				if value is None:
-					value = ''
-				item.setText(_VALUE_COLUMN, unicode(value))
-			else:
-				item.setText(_VALUE_COLUMN, '???')
+			value = qdebug.dot_dict(code, data, '?')
+			item.setText(_VALUE_COLUMN, unicode(value))
 
 			if data['entity_type'] == 'TaskWork':
 				pairs = (
-					('task.taskgroup_id', 'taskgroup.id', 'yellow'),
+					('task.taskgroup_id',         'taskgroup.id',         'yellow'),
 					('taskgroup.category_number', 'task.category_number', 'pink'),
-					('project.id', 'taskgroup.project_id', 'orange'),
-					('taskgroup.code2', 'task_taskgroup.code2', 'lightgreen')
+					('project.id',                'taskgroup.project_id', 'orange'),
+					('taskgroup.code2',           'task.taskgroup.code2', 'lightgreen')
 				)
-				for pair in pairs:
-					if code in pair and data[pair[0]] != data[pair[1]]:
-						item.setForeground(1, QtGui.QColor(pair[2]))
-						item.setForeground(2, QtGui.QColor(pair[2]))
-##
-##
-##
+				if not qshot._MEGA_TW_REFACTOR:
+					for first, second, color in pairs:
+						try:
+							if code in first and data[first] != data[second]:
+								item.setForeground(1, QtGui.QColor(color))
+								item.setForeground(2, QtGui.QColor(color))
+						except:
+							pass
+				else:
+					for first, second, color in pairs:
+						first_value = qdebug.dot_dict(first, data)
+						second_value = qdebug.dot_dict(second, data)
+						if code in first and first_value != second_value:
+							item.setForeground(1, QtGui.QColor(color))
+							item.setForeground(2, QtGui.QColor(color))
+
 ##		#for i, (label, values) in enumerate(data):
 ##		for label in sorted(data[0].keys()):
 ##			values = data[0][label]

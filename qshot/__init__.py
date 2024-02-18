@@ -11,6 +11,7 @@ from qshot.qsix import reload
 REST         = _os.getenv('QSHOT_REST')=='1'
 REST_URL     = ''
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
+_MEGA_TW_REFACTOR = True
 
 from _qshot_bootstrap import (
     __version__, __doc_version__, __major_version__,
