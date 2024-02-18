@@ -63,7 +63,7 @@ class DayColumn(qgrid.columns.Column):
 			ended = rowDataX[_.qr_taskgroup]['ended']
 
 			#if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
-			if 'ERROR' in day[_.tw_tasktype_whatev]:# getattr(day, 'tw_data_type', ''):
+			if 'ERROR' in day[_.tw_worktype]:
 				foregroundColor = Color2('black')
 				bgColor = Color2((255, 1, 1))
 			else:
@@ -150,7 +150,7 @@ class DayColumn(qgrid.columns.Column):
 			project = rowData[_.qr_project],
 			taskgroup_category = rowData[_.qr_taskgroup]['category'],
 			taskgroup_label = rowData[_.qr_taskgroup]['label'],
-			**rowDataX)
+		)
 
 		start_date = rowDataX[_.qr_taskgroup].get('start_date')
 		ended = rowDataX[_.qr_taskgroup]['ended']

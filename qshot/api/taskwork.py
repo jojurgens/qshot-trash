@@ -1,4 +1,4 @@
-# pyright: reportGeneralTypeIssues=false
+# pyright: reportGeneralTypeIssues=true
 __all__ = ['find_or_create', 'copy_previous_week', 'update_taskwork', 'validate_taskwork']
 
 import pprint
@@ -16,9 +16,10 @@ from . import task as api_task
 from .find import _gui_find_one
 
 if qshot.TYPE_CHECKING:
+	from typing import *
 	from datetime import date, datetime
 	from qshot.sql.model import *
-	from qshot.api.entity import *
+	from qshot.api.entitylist import *
 	from .typehint_helpers import *
 
 LOG = loggers.getLogger(__name__)
@@ -78,7 +79,7 @@ def find_or_create(
 	task_is_new = True
 
 	# Resolve the given task or entity to their corresponding sqa records
-	task, entity, task_is_new = _resolve_rask(task, entity) # type: (task, Asset|Sequence, bool)
+	task, entity, task_is_new = _resolve_rask(task, entity) # type: Tuple[Task, Asset|Sequence, bool]
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
@@ -186,10 +187,10 @@ def find_or_create(
 
 def update_taskwork(
 		taskwork,  # type: TaskWork
-		hours = None, # type: float | None
-		comment = '',  # type: str
+		hours = None, # type: Optional[float]
+		comment = '',
 		commit = True,  # type: bool
-		callback = None,  # type: Callable[str] | None
+		callback = None,  # type: Optional[Callable[[str], None]]
 		force = False
 	):
 	# type: (...) -> TaskWork

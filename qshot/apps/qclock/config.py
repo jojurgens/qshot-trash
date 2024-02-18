@@ -76,18 +76,18 @@ class columnkeys:
     tw_id         = _prefix + 'id'
     tw_week       = _prefix + 'week'
     tw_thumbnail  = _prefix + 'thumbnail'
-
-    tw_tasktype_whatev = 'tw_tasktype_whatev'
-    tw_raw_datatype = 'data_type'
-
+    tw_entity_type= _prefix + 'entity_type'
+    tw_worktype = 'worktype'
 
     # QClockRow
     _prefix = ''
-    qr_data_type = _prefix + 'data_type'
+    qr_worktype = _prefix + 'worktype'
+    qr_data_type = qr_worktype
     qr_name      = _prefix + 'name'
     qr_code      = _prefix + 'code'
     qr_week      = _prefix + 'week'
     qr_task      = _prefix + 'task'
+    qr_task_status=_prefix + 'task_status'
     qr_step      = _prefix + 'step'
     qr_status    = _prefix + 'status'
     qr_user      = _prefix + 'user'

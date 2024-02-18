@@ -28,7 +28,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		    ProjectActivityColumn(),
 		    StepColumn(_.qr_step, nicename='Task\nStep', gridConfig=gridConfig),
-		    StatusColumn(_.qr_status, nicename='Task\nStatus', gridConfig=gridConfig),
+		    StatusColumn(_.qr_task_status, nicename='Task\nStatus', gridConfig=gridConfig),
 
 		    DayColumn('mon'),
 		    DayColumn('tue'),
@@ -48,7 +48,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    (_.qr_asset+'.type',               'Asset Type',         'str',      False,   {'hidden': True}),
 
 
-		    (_.qr_data_type,                'Type',               'str',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+		    (_.qr_worktype,                 'Type',               'str',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
 		    ('code',                        'SortColumn',         'str',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'dataSetter': self._sortColumnSetter}),
 
 		    (_.qr_taskgroup+'.category',       'Activity\nCategory', 'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
@@ -130,8 +130,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	def _relationColumn(self, x, xx, colConfig, data):
 		data = data[colConfig.code]
 		return {
-		    'value': pprint.pformat(data),
-			'display': unicode(data),
+		    'value': pprint.pformat(data.__dict__),
+			'display': unicode(data.__dict__),
 			'hello':'4jr03h'
 		}
 
@@ -207,7 +207,7 @@ class StatusColumn(status_columns.StatusColumn):
 		return defaults
 
 	def dataSetter(self, x, xx, col, clockrow):
-		dataType = clockrow[_.qr_data_type].split(' ')[0]
+		dataType = clockrow[_.qr_worktype].split(' ')[0]
 		if dataType in clockconfig.TASK_TYPES['qshot']:
 			return super(StatusColumn, self).dataSetter(x, xx, col, clockrow)
 		else:
@@ -228,7 +228,7 @@ class StatusColumn(status_columns.StatusColumn):
 
 class StatusContextMenu(status_columns.StatusContextMenu):
 	def statusStepThings(self):
-		dataType = self.firstEntity[_.qr_data_type].split(' ')[0]
+		dataType = self.firstEntity[_.qr_worktype].split(' ')[0]
 		if dataType in clockconfig.TASK_TYPES['qshot']:
 			return config_tasks.get_statuses(
 			    'Task',
@@ -248,7 +248,7 @@ class StatusContextMenu(status_columns.StatusContextMenu):
 		app.message_from_child(clockconfig.constants.SET_TASK_STATUS, args)
 
 class StepColumn(TaskStepColumn):
-	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
+	def toolTipSetter2019(self, _x, colConfigX, rowDataX, cellDataX):
 		if qshot.DEBUGMODE:
 			data = rowDataX.__dict__.copy()
 			for col in (_.qr_project, _.qr_asset, _.qr_sequence, _.qr_user, _.qr_task):

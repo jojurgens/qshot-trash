@@ -1,4 +1,4 @@
-# pyright: reportGeneralTypeIssues=false
+# -*- coding: utf-8-*-
 
 from datetime import date
 
@@ -39,9 +39,9 @@ from . import taskgroup_debug
 from ._base import resolve
 
 if qshot.TYPE_CHECKING:
+	from typing import Callable
 	from qshot.sql.model import *
-
-
+	from qshot.api.typehint_helpers import *
 
 LOG = loggers.getLogger(__name__)
 
@@ -187,7 +187,7 @@ def create_studio_task(
 	    user, # type: ResolvableUser
 	    taskgroup, # type: ResolvableEntity
 	    project, # type: ResolvableProject # rendundant!
-	    error_callback = None, # type: callable
+	    error_callback = None, # type: Callable
 		return_type = 'simpledict'
 	):
 	"""

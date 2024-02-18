@@ -136,9 +136,9 @@ def fetch_raw_taskworks(
 		row['match_taskgroup_id'] = row['taskgroup_id'] == row['task.taskgroup_id']
 		row['match_taskgroupdefault_id'] = row['taskgroup_id'] == row['task.taskgroup_id']
 
-		if row['date']:
-			row['year']  = row['date'].year
-			row['month'] = row['date'].month
+##		if row['date']:
+##			row['year']  = row['date'].year
+##			row['month'] = row['date'].month
 
 	if return_query:
 		return querystr, result
