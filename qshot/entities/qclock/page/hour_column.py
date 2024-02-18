@@ -150,7 +150,7 @@ class DayColumn(qgrid.columns.Column):
 			project = rowData[_.qr_project],
 			taskgroup_category = rowData[_.qr_taskgroup]['category'],
 			taskgroup_label = rowData[_.qr_taskgroup]['label'],
-			**rowDataX)
+		)
 
 		start_date = rowDataX[_.qr_taskgroup].get('start_date')
 		ended = rowDataX[_.qr_taskgroup]['ended']
@@ -174,7 +174,6 @@ class DayColumn(qgrid.columns.Column):
 					id = day[_.tw_id],
 					task=day[_.tw_task],
 					taskgroup=day[_.tw_taskgroup],
-					**day
 				)
 		return html
 

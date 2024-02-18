@@ -1,9 +1,9 @@
 import json, pprint
 import qshot
 from qshot.qsix import unicode
+from qshot.lib import qdebug
 from qshot import qgrid
 from qshot.entities.task.page import task_columns
-from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
 from qshot.entities.taskwork.page import activity_column
 import qshot.entities.project.page.project_columns as projcol
 from qshot.qt.color import Color2
@@ -254,8 +254,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 			return qgrid.columns.EMPTY_CELL
 
 
-from qshot import qgrid
-
 class CompareColumn(qgrid.columns.Column):
 	_defaults = {
         'datatype':   'str',
@@ -276,7 +274,11 @@ class CompareColumn(qgrid.columns.Column):
 		super(CompareColumn, self).__init__(*args, **kwargs)
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		values = [rowDataX[col] for col in self._columns]
+		try:
+			values = [rowDataX[col] for col in self._columns]
+		except:
+			values = ['oh never mind']
+
 		if all([v==values[0] for v in values[1:]]):
 			return {
                 'display':     unicode(values[0]) if values else '',

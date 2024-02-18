@@ -28,7 +28,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		    ProjectActivityColumn(),
 		    StepColumn(_.qr_step, nicename='Task\nStep', gridConfig=gridConfig),
-		    StatusColumn(_.qr_status, nicename='Task\nStatus', gridConfig=gridConfig),
+		    StatusColumn(_.qr_task_status, nicename='Task\nStatus', gridConfig=gridConfig),
 
 		    DayColumn('mon'),
 		    DayColumn('tue'),
@@ -130,8 +130,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	def _relationColumn(self, x, xx, colConfig, data):
 		data = data[colConfig.code]
 		return {
-		    'value': pprint.pformat(data),
-			'display': unicode(data),
+		    'value': pprint.pformat(data.__dict__),
+			'display': unicode(data.__dict__),
 			'hello':'4jr03h'
 		}
 
@@ -248,7 +248,7 @@ class StatusContextMenu(status_columns.StatusContextMenu):
 		app.message_from_child(clockconfig.constants.SET_TASK_STATUS, args)
 
 class StepColumn(TaskStepColumn):
-	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
+	def toolTipSetter2019(self, _x, colConfigX, rowDataX, cellDataX):
 		if qshot.DEBUGMODE:
 			data = rowDataX.__dict__.copy()
 			for col in (_.qr_project, _.qr_asset, _.qr_sequence, _.qr_user, _.qr_task):

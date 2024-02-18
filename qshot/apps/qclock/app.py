@@ -939,7 +939,7 @@ class CallbackHell(object):
 		# Tell QApi to run TidsBanken sync
 		self._trigger_tidsbanken_sync(params)
 
-		if rows[0][_.qr_data_type] in ('Asset Tasks', 'Sequence Tasks'):
+		if rows[0][_.qr_worktype] in ('Asset Tasks', 'Sequence Tasks'):
 			message = u"Saved '{project[name]} / {task[code]}'".format(
 				project=rows[0][_.qr_project], task=rows[0][_.qr_task],
 			)

@@ -99,4 +99,3 @@ class columnkeys:
     qr_dates     = _prefix + 'dates'
     qr_id        = 'id'
     qr_icon      = _prefix + 'icon'
-##    qr_is_qshot
