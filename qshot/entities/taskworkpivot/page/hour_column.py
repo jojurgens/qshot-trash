@@ -10,7 +10,11 @@ import logging
 
 import qshot
 from qshot.qt.color import Color2
+from qshot import TYPE_CHECKING
+from qshot.apps.qclock.config import columnkeys as _
 from qshot import qgrid
+import qshot.gui.columns.status
+
 import qshot.lib.helpers as h
 from qshot.qt.color import Color2
 from qshot.apps.qclock.config import columnkeys as _

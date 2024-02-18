@@ -4,6 +4,7 @@ import qshot.qt.qthelpers as qth
 
 import qshot.apps.qclock.config as qclock_config
 from qshot.gui.form import entity_form as entity_form
+from qshot.apps.qclock.config import columnkeys as _
 from . import qclock_form_ui as ui
 
 if qshot.TYPE_CHECKING:
@@ -110,17 +111,18 @@ class FormWidget(entity_form.FormWidget):
 
 		if qshot.DEBUGMODE:
 			self.gui.titleLabel.setText('%s (%s)' % (
-			    values.qr_taskgroup_label, self._loadCounter))
+			    values[_.qr_taskgroup]['label'], self._loadCounter))
 		else:
-			self.gui.titleLabel.setText(values.qr_taskgroup_label)
+			self.gui.titleLabel.setText(values[_.qr_taskgroup]['label'])
 
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
-			day = values.qr_days[d] # type: TaskWorkEntry | DayPlaceHolder
+			day = values[_.qr_days][d] # type: TaskWorkEntry | DayPlaceHolder
 			try:
-				date    = day.tw_date
-				hours   = day.tw_hours
-				comment = day.tw_comment
+				date    = day[_.tw_date]
+				hours   = day[_.tw_hours]
+				comment = day[_.tw_comment]
 			except:
+				qshot.RAISE_HELL('shoulda been tw_ here')
 				date  = day['date']
 				hours = day.get('hours')
 				comment = day.get('comment')

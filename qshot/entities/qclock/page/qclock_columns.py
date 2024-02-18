@@ -8,6 +8,7 @@ from qshot.entities.qclock.page.qclock_delegates import DayDelegate, IconDelegat
 from qshot.entities.task.page.task_columns import TaskStepColumn
 import qshot.config.tasks as config_tasks
 import qshot.apps.qclock.config as clockconfig
+from qshot.apps.qclock.config import columnkeys as _
 import qshot.gui.columns.status
 from qshot.entities.qclock.page.hour_column import DayColumn
 from qshot.entities.qclock.page.activity_column import ProjectActivityColumn
@@ -15,30 +16,6 @@ qshot.entities.qclock.page.activity_column
 
 if qshot.TYPE_CHECKING:
 	from qshot.apps.qclock.datatypes import TaskWorkEntry
-
-
-_QCLOCK_3_QSHOT_TASK_TITLE = u"""
-<b>
-    <font color={headingColor}>
-    {qr_task[code]}
-    </font>
-</b><br>{messages}
-<font color={textColor}>
-    {prname}
-</font><br>
-"""
-
-
-_QCLOCK_3_QORE_TITLE = u"""
-<b>
-    <font color={headingColor}>
-    {qr_taskgroup_label}
-    </font>
-</b><br>{messages}
-<font color={textColor}>
-    {prname}
-</font><br>
-"""
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
@@ -50,8 +27,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    #IconColumn('qr_icon', nicename='Icon'),
 
 		    ProjectActivityColumn(),
-		    StepColumn('shittBallZ', nicename='Task\nStep', gridConfig=gridConfig),
-		    StatusColumn('qr_status', nicename='Task\nStatus', gridConfig=gridConfig),
+		    StepColumn(_.qr_step, nicename='Task\nStep', gridConfig=gridConfig),
+		    StatusColumn(_.qr_status, nicename='Task\nStatus', gridConfig=gridConfig),
 
 		    DayColumn('mon'),
 		    DayColumn('tue'),
@@ -65,61 +42,55 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		                                                                               'cellDelegateClass': DayDelegate}),
 		    ('id',                          '',                   'id',       False,    audit),
 		    ('source',                      ' ',                  'str',      False,   {'hidden': True}),
-		    ('qr_project_name',             'FM Project',         'str',      False,   debug),
-		    ##('qr_projectname',            'QS Project',         'str',      False,   debug),
-			##('qr_taskgroup_category',     'Task\nCategory',     'str',      False,   {'hidden': True}),
-			('qr_taskgroup_label',          'Task\nGroup',        'str',      False,   debug),
-		    ('qr_name',                     'Name',               'str',      False,   debug),
-		    ('qr_week',                     'Week',               'int',      False,   debug),
-		    ('qr_fetched',                  'Fetched',            'datetime', False,   debug),
-		    ('qr_asset_type',               'Asset Type',         'str',      False,   {'hidden': True}),
+		    (_.qr_project+'.name',          'Project',            'str',      False,   {'hidden': True}),
+			(_.qr_taskgroup+'.code2',       'Task\nGroup',        'str',      False,   {'hidden': True}),
+		    (_.qr_week,                     'Week',               'int',      False,   {'hidden': True}),
+		    (_.qr_asset+'.type',               'Asset Type',         'str',      False,   {'hidden': True}),
 
 
-		    ('qr_number',                   'Nfi Number',         'int',      False,   {'hidden': True}),
-		    ('qr_data_type',                'Type',               'str',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+		    (_.qr_data_type,                'Type',               'str',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
 		    ('code',                        'SortColumn',         'str',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'dataSetter': self._sortColumnSetter}),
 
-		    ('qr_taskgroup_category',       'Activity\nCategory', 'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
-		    ('qr_taskgroup_category_number','Activity\nCat Num',  'str',      False,   {'columnGroup': 'Activity', 'hidden': True}),
-		    ('qr_taskgroup_ended',          'Activity\nEnded',    'bool',     False,   {'columnGroup': 'Activity', 'hidden': True}),
-		    ('qr_taskgroup_id',             'Activity\nId',       'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
-		    ('qr_taskgroup_label2',         'Activity\nLabel',    'str',      False,   {'columnGroup': 'Activity', 'hidden': True}),
-		    ('qr_taskgroup_number',         'Activity\nNumber',   'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
-		    ('qr_taskgroup_project',        'Activity (taskgroup)\nProject',  'str',      False,   {}), #{'columnGroup': 'Activity', 'hidden': False}),
-		    ('qr_taskgroup_project_id',     'Activity\nProject Id','id',      False,   {'columnGroup': 'Activity', 'hidden': True}),
+		    (_.qr_taskgroup+'.category',       'Activity\nCategory', 'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
+		    (_.qr_taskgroup+'.ended',          'Activity\nEnded',    'bool',     False,   {'columnGroup': 'Activity', 'hidden': True}),
+		    (_.qr_taskgroup+'.id',             'Activity\nId',       'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
+		    (_.qr_taskgroup+'.number',         'Activity\nNumber',   'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
+		    (_.qr_taskgroup+'_project',        'Activity\nProject',  'str',      False,   {}), #{'columnGroup': 'Activity', 'hidden': False}),
+		    (_.qr_taskgroup+'.project_id',     'Activity\nProject Id','int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
 
-		    ('qr_task_status',              'Task\nStatus',       'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
-		    ('qr_task_usernames',           'Task\nUser',         'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
-		    ('qr_task_code',                'Task\nCode',         'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
-		    ('qr_task_retired',             'Task\nRetired',      'bool',     False,   {'columnGroup': 'Task', 'hidden': True}),
-		    ('qr_task_step',                'Task\nStep',         'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
-		    ('qr_task_id',                  'Task\nId',           'int',      False,   {'columnGroup': 'Task', 'hidden': True}),
-		    ('qr_task_link_type',           'Task\nLinkType',     'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
-		    ('qr_task_project',             'Task\nProject',      'str',      False,   {}), #{'columnGroup': 'Activity', 'hidden': False}),
-		    ('qr_task_project_id',          'Task\nProject Id',   'id',       False,   {'columnGroup': 'Activity', 'hidden': True}),
-		    ('qr_projectname',              'TimeLog (taskwork)\nProject', 'str', False,   {}),
-
-
+		    (_.qr_task+'.status',              'Task\nStatus',       'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    (_.qr_task+'.usernames',           'Task\nUser',         'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    (_.qr_task+'.code',                'Task\nCode',         'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    (_.qr_task+'.retired',             'Task\nRetired',      'bool',     False,   {'columnGroup': 'Task', 'hidden': True}),
+		    (_.qr_task+'.step',                'Task\nStep',         'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    (_.qr_task+'.id',                  'Task\nId',           'int',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    (_.qr_task+'.link_type',           'Task\nLinkType',     'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    (_.qr_task+'.project',             'Task\nProject',      'str',      False,   {}), #{'columnGroup': 'Activity', 'hidden': False}),
+		    (_.qr_task+'.project_id',          'Task\nProject Id',   'id',       False,   {'columnGroup': 'Activity', 'hidden': True}),
 		]
 
 		for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'user'):
 			self._columns_config.append({
-			    'code': 'qr_'+boogie,
+			    'code': boogie,
 			    'nicename': boogie.capitalize() + '\nData',
 			    'datatype': 'str',
 			    'editable': False,
 			    'columnGroup': 'Debug',
 			    'hidden': True,
-			     'html': True,
-			     'dataSetter': self._relationColumn,
-			     'showCellTooltip': True
+				'html': True,
+				'dataSetter': self._relationColumn,
+				'showCellTooltip': True
 			})
 		for col in self._columns_config:
 			if (isinstance(col, tuple)
 			    and col[0] not in (
-					'title', 'total', 'thumbnail', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'
+					'title', 'total', 'thumbnail',
+					'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'
 					)):
 				col[-1]['hidden'] = True
+
+			if isinstance(col, tuple) and '.' in col[0]:
+				col[-1]['dataSetter'] = dotNotationColumnTempHack
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
@@ -142,7 +113,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		return {'value': '', 'display': ''}
 
 	def _sumRow(self, x, xx, colConfigX, rowDataX):
-		total = sum([day.tw_hours for day in rowDataX.qr_days.values()])
+		total = sum([day[_.tw_hours] for day in rowDataX[_.qr_days].values()])
 		return {
 		    'value': total,
 		    'display': _formatFloat(total, '0')
@@ -150,10 +121,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	def _sortColumnSetter(self, x, xx, xxx, data):
 		return {
-		    'value': data.code,
-		    'display': data.code,
-		    'sort': data.code, # qr_code
-		    'group': data.code
+		    'value':   data[_.qr_code],
+		    'display': data[_.qr_code],
+		    'sort':    data[_.qr_code],
+		    'group':   data[_.qr_code],
 		}
 
 	def _relationColumn(self, x, xx, colConfig, data):
@@ -163,6 +134,15 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'display': unicode(data),
 			'hello':'4jr03h'
 		}
+
+def dotNotationColumnTempHack(x, xx, colConfig, data):
+	tokens = colConfig.code.split('.')
+	value = data[tokens[0]][tokens[1]]
+	return {
+		'value': value,
+		'display': unicode(value),
+		'hello':'3ed02j'
+	}
 
 class IconColumn(qgrid.columns.Column):
 	_pixmaps = {}
@@ -191,7 +171,7 @@ class IconColumn(qgrid.columns.Column):
 		entry = {
 		    'value':   '',
 		    'display':  '',
-		    'sort': rowDataX.code, # qr_code
+		    'sort': rowDataX[_.qr_code], # qr_code
 		    'pixmap':  pixmap,
 		    'hello':   '1s2qs2eed'
 		}
@@ -227,14 +207,14 @@ class StatusColumn(status_columns.StatusColumn):
 		return defaults
 
 	def dataSetter(self, x, xx, col, clockrow):
-		dataType = clockrow.qr_data_type.split(' ')[0]
+		dataType = clockrow[_.qr_data_type].split(' ')[0]
 		if dataType in clockconfig.TASK_TYPES['qshot']:
 			return super(StatusColumn, self).dataSetter(x, xx, col, clockrow)
 		else:
 			return self._empty
 
 	def statusStepThings(self, clockrow):
-		key = (clockrow.entity_type, clockrow.qr_project_name)
+		key = (clockrow.entity_type, clockrow[_.qr_project]['name'])
 		if key not in self._statuses:
 			self._statuses[key] = config_tasks.get_statuses(*key)
 		return self._statuses[key]
@@ -248,11 +228,11 @@ class StatusColumn(status_columns.StatusColumn):
 
 class StatusContextMenu(status_columns.StatusContextMenu):
 	def statusStepThings(self):
-		dataType = self.firstEntity.qr_data_type.split(' ')[0]
+		dataType = self.firstEntity[_.qr_data_type].split(' ')[0]
 		if dataType in clockconfig.TASK_TYPES['qshot']:
 			return config_tasks.get_statuses(
 			    'Task',
-			    self.firstEntity.qr_project_name
+			    self.firstEntity[_.qr_project]['name']
 			)
 		else:
 			#config_tasks.get_statuses('Qore', '')
@@ -271,7 +251,7 @@ class StepColumn(TaskStepColumn):
 	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
 		if qshot.DEBUGMODE:
 			data = rowDataX.__dict__.copy()
-			for col in ('qr_project', 'qr_asset', 'qr_sequence', 'qr_user', 'qr_task'):
+			for col in (_.qr_project, _.qr_asset, _.qr_sequence, _.qr_user, _.qr_task):
 				try:
 					data[col][col] = '{code}/{id}'.format(**data[col])
 				except:

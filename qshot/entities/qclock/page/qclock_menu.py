@@ -1,7 +1,8 @@
 import qshot.icons2 as qicons
 from qshot.qt import qtawesome
-import qshot.apps.qclock.app as qclock_app
 import qshot.gui.menus
+import qshot.apps.qclock.app as qclock_app
+from qshot.apps.qclock.config import columnkeys as _
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
@@ -19,7 +20,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			colConfig = cellData['column']
 			daySelected = colConfig.code in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 			if daySelected:
-				dayData = cellData['rowData'].qr_days[colConfig.code]
+				dayData = cellData['rowData'][_.qr_days][colConfig.code]
 			else:
 				dayData = {}
 		except:

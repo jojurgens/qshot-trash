@@ -13,6 +13,7 @@ from qshot.qt import qthelpers as qth
 from qshot.qt import qtwidgets2 as qwd
 from qshot.qt.window import FunkyDialog
 from qshot.gui.misc import ApiVersionMenu
+from qshot.apps.qclock.config import columnkeys as _
 
 if 0:
 	# I always forget where this widget is...
@@ -116,7 +117,7 @@ class BatchSetValue(FunkyDialog):
 		super(BatchSetValue, self).__init__(parent)
 		with qwd.VBoxLayout(self) as lay:
 			self.setLayout(lay)
-			date = day.tw_date
+			date = day[_.tw_date]
 			qwd.Label(self,
 			          'Edit %s on %s tasks' % (date.strftime('%A, %B %d'), len(rows)))
 			qwd.Label(self, '')

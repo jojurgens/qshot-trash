@@ -1,10 +1,8 @@
 from __future__ import print_function, division, absolute_import
 
-import warnings
 import qshot
-from qshot.qt import QtCore, QtGui, Qt
-import qshot.config as CONFIG
 import qshot.lib.helpers as h
+from qshot.apps.qclock.config import columnkeys as _
 
 # FixMe: Move elsewhere. Maybe as part of ColumnConfig - though this probably
 # ought to be a row level thing
@@ -85,9 +83,9 @@ def doGroupColSummary(columnNames, ROWDATA):
 
 	elif entity_type==qshot.constants.QCLOCK_DATA:
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
-			key = 'qr_days' if 'qr_days' in ROWDATA[0] else 'days'
+			key = _.qr_days if _.qr_days in ROWDATA[0] else 'days'
 			result[day] = sum([
-				x[key][day].get('tw_hours') or 0 for x in ROWDATA
+				x[key][day].get(_.tw_hours) or 0 for x in ROWDATA
 			])
 
 	elif entity_type=='Skattefunn':

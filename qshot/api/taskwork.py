@@ -482,14 +482,14 @@ def copy_previous_week(user, week=None, year=None):
 	result = {'ended': [], 'new': [], 'exist': []}
 
 	for entry in last_week_work:
-		if entry.qr_taskgroup['ended']:
+		if entry[_.qr_taskgroup]['ended']:
 			result['ended'].append(entry)
 		else:
 			record = find_or_create(
 				user=user,
-				task=entry.qr_task,
+				task=entry[_.qr_task],
 				date=date,
-				taskgroup=(entry.qr_taskgroup or {}).get('id'),
+				taskgroup=(entry[_.qr_taskgroup] or {}).get('id'),
 				commit=False
 			)
 			if hasattr(record, '__NEW'):

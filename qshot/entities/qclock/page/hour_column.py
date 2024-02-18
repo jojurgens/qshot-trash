@@ -2,7 +2,6 @@ from __future__ import division
 
 import datetime as dt
 import pprint
-import datetime as dt
 
 import qshot
 from qshot import TYPE_CHECKING
@@ -12,6 +11,7 @@ import qshot
 import qshot.gui.columns.status
 from qshot.apps.qclock.config import columnkeys as _
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate
+import qshot.apps.qclock.datatypes as dtyp
 
 from qshot.qt.color import Color2
 
@@ -47,19 +47,23 @@ class DayColumn(qgrid.columns.Column):
 
 
 	def dataSetter(self, x, xx, columnConfig, rowDataX):
+		# type: (TreeItem, dtyp.QClockRow, DayColumn, dtyp.QClockRow) -> dict
 		suffix = ''
 		today = dt.date.today()
 
-		day = rowDataX.qr_days.get(columnConfig.code) # type: TaskWorkEntry
+		day = rowDataX[_.qr_days].get(columnConfig.code) # type: TaskWorkEntry
 		foregroundColor = None
-		if columnConfig.code in rowDataX.qr_days:
+		if columnConfig.code in rowDataX[_.qr_days]:
 
-			day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
-			date = _to_date(day.tw_date)
+			day = rowDataX[_.qr_days][columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder
+			if not isinstance(day, (dtyp.TaskWorkEntry, dtyp.DayPlaceHolder)):
+				qshot.RAISE_HELL('day should be TaskWorkEntry, DayPlaceHolder')
+			date = _to_date(day[_.tw_date])
 			daystr = date.strftime('%a')
-			ended = rowDataX.qr_taskgroup['ended']
+			ended = rowDataX[_.qr_taskgroup]['ended']
 
-			if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
+			#if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
+			if 'ERROR' in day[_.tw_tasktype_whatev]:# getattr(day, 'tw_data_type', ''):
 				foregroundColor = Color2('black')
 				bgColor = Color2((255, 1, 1))
 			else:
@@ -108,8 +112,8 @@ class DayColumn(qgrid.columns.Column):
 			}
 		else:
 			cellConfig = {
-				'value': day.tw_hours,
-				'display': _formatFloat(day.tw_hours) + suffix
+				'value': day[_.tw_hours],
+				'display': _formatFloat(day[_.tw_hours]) + suffix
 			}
 		cellConfig['backgroundColor'] = bgColor
 		cellConfig['foregroundColor'] = foregroundColor
@@ -117,7 +121,7 @@ class DayColumn(qgrid.columns.Column):
 
 		return cellConfig
 
-	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+	def toolTipSetter2019(self, x, colConfigX, rowDataX, cellDataX):
 		try:
 			rowData = rowDataX.__dict__ # type: ignore
 		except:
@@ -127,25 +131,31 @@ class DayColumn(qgrid.columns.Column):
 		day = rowDataX[_.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
 		commentstr = id = daystr = 'na'
 		if day:
-			daystr = day.tw_date.strftime('%A, %B %d')
+			daystr = day[_.tw_date].strftime('%A, %B %d')
 			if day.get('placeholder'):
 				commentstr = ''
-			elif day.tw_comment:
-				commentstr = '<br><i>%s</i><br>' % day.tw_comment
+			elif day[_.tw_comment]:
+				commentstr = '<br><i>%s</i><br>' % day[_.tw_comment]
 			else:
 				commentstr = ''
 
 		html = (
-			u'<b>{qr_taskgroup_category} - {qr_taskgroup_label}</b><br>'
-			u'{qr_project_name}<br>'
+			u'<b>{taskgroup_category} - {taskgroup_label}</b><br>'
+			u'{project[name]}<br>'
 			u'{day}'
 			u'{commentstr}'
-		).format(day=daystr, commentstr=commentstr, **rowDataX)
+		).format(
+			day=daystr,
+			commentstr=commentstr,
+			project = rowData[_.qr_project],
+			taskgroup_category = rowData[_.qr_taskgroup]['category'],
+			taskgroup_label = rowData[_.qr_taskgroup]['label'],
+			**rowDataX)
 
-		start_date = rowDataX.qr_taskgroup.get('start_date')
-		ended = rowDataX.qr_taskgroup['ended']
+		start_date = rowDataX[_.qr_taskgroup].get('start_date')
+		ended = rowDataX[_.qr_taskgroup]['ended']
 
-		if ended or rowDataX.qr_taskgroup['id'] == 1172:
+		if ended or rowDataX[_.qr_taskgroup]['id'] == 1172:
 			html += '<br><b>Activity ended</b>'
 		elif qshot.DEBUGMODE and start_date and _to_date(start_date) > today:
 			html += '<br><b>Activity not started</b>'
@@ -155,11 +165,17 @@ class DayColumn(qgrid.columns.Column):
 				html += '<pre>%s</pre>' % pprint.pformat(day)
 			else:
 				html += (
-					u'<br><b>TaskWork:</b> {tw_name} ({tw_id})'
-					u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
-					u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
+					u'<br><b>TaskWork:</b> {name} ({id})'
+					u'<br><b>Task:</b> {task[code]} ({task[id]})'
+					u'<br><b>TaskGroup:</b> {taskgroup[label]} ({taskgroup[id]})'
 					u'<font color=grey> #k237s</font>'
-				).format(**day)
+				).format(
+					name = day[_.tw_name],
+					id = day[_.tw_id],
+					task=day[_.tw_task],
+					taskgroup=day[_.tw_taskgroup],
+					**day
+				)
 		return html
 
 def _to_date(date):

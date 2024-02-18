@@ -148,7 +148,7 @@ class QClockWindow(window.FunkyWindow):
 		qshot.RAISE_HELL('Yeah okay, this IS used')
 		#self.app.message_from_child(what, args)
 		pop = self.newGui.editorPopup
-		day = args['entry']['qr_days'][args['day']]
+		day = args['entry'][_.qr_days][args['day']]
 		pop.setText(day.get('comment') or '')
 		pop.setDebugText(u'{date}: {activity_label}'.format(**day))
 		pop.popup()

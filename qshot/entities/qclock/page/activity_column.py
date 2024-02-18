@@ -38,7 +38,7 @@ _TABLE_TEMPLATE = u"""
 """
 _QSHOT_TASK_HTML = _TABLE_TEMPLATE % (u"""
          <b> <font color={headingColor}>
-		  {qr_task[code]}
+		  {task[code]}
 		 </font> </b>
          <br>{messages}
          <font color={textColor}>
@@ -48,7 +48,7 @@ _QSHOT_TASK_HTML = _TABLE_TEMPLATE % (u"""
 
 _NOT_QSHOT_TASK_HTML = _TABLE_TEMPLATE % (u"""
          <b> <font color={headingColor}>
-           {qr_taskgroup_label}
+           {taskgroup[label]}
          </font> </b>
            <br>{messages}
          <font color={textColor}>
@@ -73,7 +73,7 @@ class ProjectActivityColumn(qgrid.columns.Column):
 
 	def dataSetter(self, x, xx, xxx, data):
 		# type (ColumnConfig, TreeItem, QClockRow, Column('title'), QClockRow) -> dict
-		if data.qr_task['link_type'] == 'Qore':
+		if data[_.qr_task]['link_type'] == 'Qore':
 			html_tpl = _NOT_QSHOT_TASK_HTML
 		else:
 			html_tpl = _QSHOT_TASK_HTML
@@ -81,17 +81,17 @@ class ProjectActivityColumn(qgrid.columns.Column):
 		if (
 		    not qshot.REST
 		    and not (
-		        data.qr_task_project_id
-		        == data.qr_taskgroup_project_id
-		        == data.qr_project['id']
+		        data[_.qr_task]['project_id']
+		        == data[_.qr_taskgroup]['project_id']
+		        == data[_.qr_project]['id']
 		        )):
 			messages = '<font color=yellow>ERROR - please tell pipe!</font>'
 		else:
 			messages = ''
 
-		icon = picons.get_project_logo(data.qr_project['code'])
+		icon = picons.get_project_logo(data[_.qr_project]['code'])
 		if not icon:
-			icon = picons.get_project_icon(data.qr_project)
+			icon = picons.get_project_icon(data[_.qr_project])
 		if icon:
 			icon = icon.resource()
 		else:
@@ -101,8 +101,7 @@ class ProjectActivityColumn(qgrid.columns.Column):
 			icon = icon,
 			transparent = qicons.gui.transparent.resource(),
 			iconSize = 16,
-		    prname = data.qr_project_name,
-		    taskgroup_label = data.qr_taskgroup_label,
+		    prname = data[_.qr_project]['name'],
 		    messages = messages,
 		    headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
 		    textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
@@ -110,9 +109,9 @@ class ProjectActivityColumn(qgrid.columns.Column):
 		)
 
 		return {
-		    'value': data.qr_taskgroup_label,
+		    'value': data[_.qr_taskgroup]['label'],
 		    'display': html,
-		    'sort': data.code, # qr_code
-		    'group': data.qr_project_name
+		    'sort': data[_.qr_code],
+		    'group': data[_.qr_project]['name']
 		}
 

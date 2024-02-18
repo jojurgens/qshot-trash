@@ -4,7 +4,6 @@ from qshot.qsix import range2
 
 __all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
 
-import logging
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -15,6 +14,7 @@ from qshot import loggers
 from . import config as qgrid_config
 from . import data as qgrid_data
 from . config import CRASHY
+from qshot.apps.qclock.config import columnkeys as _
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
 
@@ -407,12 +407,12 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		colConfigX = self.COLUMNS.get(index.column())
 
 		if qshot._RUNNING_QCLOCK:
-			if 'qr_days' in rowDataX:
+			if _.qr_days in rowDataX:
 				self._log.debug('Hours edited')
 				if not newValue:
 					newValue = 0
 
-				currentValue = rowDataX.qr_days[colConfigX.code].tw_hours
+				currentValue = rowDataX[_.qr_days][colConfigX.code][_.tw_hours]
 
 				if currentValue != float(newValue):
 					self.modelDataEdited.emit(

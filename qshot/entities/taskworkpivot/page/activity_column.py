@@ -137,6 +137,9 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			})
 		return entries
 
+from qshot import qgrid
+from qshot.apps.qclock.config import columnkeys as _
+
 class ActivityColumn(qgrid.columns.Column):
 	def __init__(self, **kwargs):
 		args = {
@@ -157,8 +160,7 @@ class ActivityColumn(qgrid.columns.Column):
 		}
 		super(ActivityColumn, self).__init__(**args)
 
-
-	def dataSetter(self, x, xx, colConfig, rowData): # dataGetter
+	def dataSetter(self, _x, __x, colConfig, rowData): # dataGetter
 		statuses = [d['status'] for d in rowData[_.tpiv_dates].values() if d['hours']]
 		if not statuses:
 			color = 'lightgrey'
