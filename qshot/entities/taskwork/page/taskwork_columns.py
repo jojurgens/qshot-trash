@@ -275,7 +275,11 @@ class CompareColumn(qgrid.columns.Column):
 		super(CompareColumn, self).__init__(*args, **kwargs)
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		values = [rowDataX[col] for col in self._columns]
+		try:
+			values = [rowDataX[col] for col in self._columns]
+		except:
+			values = ['oh never mind']
+
 		if all([v==values[0] for v in values[1:]]):
 			return {
                 'display':     unicode(values[0]) if values else '',

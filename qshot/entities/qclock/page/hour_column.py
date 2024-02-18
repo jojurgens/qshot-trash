@@ -174,7 +174,6 @@ class DayColumn(qgrid.columns.Column):
 					id = day[_.tw_id],
 					task=day[_.tw_task],
 					taskgroup=day[_.tw_taskgroup],
-					**day
 				)
 		return html
 

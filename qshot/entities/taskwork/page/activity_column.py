@@ -205,8 +205,9 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			})
 		return entries
 
-	if rowData['asset.id']:
+
 def taskCellData(_x, __x, colConfig, rowData): # dataGetter
+	if rowData['asset.id']:
 		html = (
 		    ''
 			'<b>{assetname}</b>'
@@ -248,14 +249,14 @@ def activityCellData(_x, __x, colConfig, rowData, hoursPage=False): # dataGetter
 	#if qshot.DEBUGMODE:
 	#	html += '<font color=grey> #9sa</font>'
 	html = html.format(
-        number = rowData['taskgroup.number'],
-        category = rowData['taskgroup.category'],
-        label = rowData['taskgroup.label']
+        number   = "rowData['taskgroup.number']",
+        category = "rowData['taskgroup.category']",
+        label    = "rowData['taskgroup.label']",
     )
 	return {
 	    'value': u'{number} - {actv}'.format(
-	        number = rowData['taskgroup.number'],
-	        actv = rowData['taskgroup.label']
+	        number = "rowData['taskgroup.number']",
+	        actv   = "rowData['taskgroup.label']",
 	    ),
 	    'display': html
     }

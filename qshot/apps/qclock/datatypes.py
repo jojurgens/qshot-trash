@@ -44,6 +44,7 @@ class TaskWorkEntry(sdict):
 		self._db_row = data.copy()
 		self.entity_type = 'TaskWork'
 		self.worktype = data.pop(_.tw_worktype)
+		self.date     = data.pop('date')
 		self.day_name = self.date.strftime('%a')
 		self.week     = self.date.isocalendar()[1]
 		self.month    = self.date.month
@@ -85,10 +86,6 @@ class TaskWorkEntry(sdict):
 		self.step               = data.pop('step') or '' # type: str
 		self.hours              = data.pop('hours') or 0.0 # type.float
 		self.comment            = data.pop('comment') or '' # type: str
-
-		if not qshot._MEGA_TW_REFACTOR:
-		self.week               = data.pop('week') # type: int
-
 		self.status          = data.pop('status')
 
 		# Since these are merged afterwards by task id, we will discard a lot of
@@ -102,7 +99,7 @@ class TaskWorkEntry(sdict):
 		]:
 			data.pop(k, None)
 		if data:
-		self._unused_data = data
+			self._unused_data = data
 
 		self._tw_pretty_name = (
 			u'{project[code]} - {taskgroup[category]}'
@@ -190,11 +187,8 @@ class QClockRow(sdict): # qr
 			self._thumbnail   = data.pop(_.tw_thumbnail)
 		else:
 			self._thumbnail   = data.pop('_thumbnail') # type: str
-		if not qshot._MEGA_TW_REFACTOR:
-		self.data_type = data.pop(_.tw_tasktype_whatev) # type: str
-		else:
-			self.worktype  = data.pop(_.tw_worktype, data.pop('worktype')) # type: str
-		
+
+		self.worktype  = data.pop(_.tw_worktype) # type: str
 		self.code      = data.pop(_.tw_code)       # type: str
 		self.name      = data.pop(_.tw_name)       # type: str
 		self.step      = data.pop(_.tw_step)       # type: str
@@ -206,7 +200,7 @@ class QClockRow(sdict): # qr
 		self.sequence  = data.pop(_.tw_sequence)   # type: SequenceEntry
 		self.taskgroup = data.pop(_.tw_taskgroup)  # type: TaskGroupEntry
 		self.asset     = data.pop(_.tw_asset)      # type: AsssetEntry
-		self._QUERY    = data.pop('_QUERY')        # type: str
+		self._QUERY    = data.pop('_QUERY', 'BOOGERS')        # type: str
 
 		self._unused_data = data
 
