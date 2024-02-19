@@ -79,7 +79,7 @@ if 1:
 		thumbnail_data = thm.create_from_drop(**args)
 		self.pageGrid.gridUpdater.updateThumbnail(receivingRow['id'],  thumbnail_data)
 
-
+	'''
 	def __EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor
 		"""Handle dropped thumbnail"""
 		isinstance(self, entity_page.EntityPage)
@@ -90,7 +90,7 @@ if 1:
 			                                      dropped):
 				self.pageGrid.reload('Version receivedDrop')
 			return
-
+	'''
 READNODE = """
 Read {{
  inputs 0

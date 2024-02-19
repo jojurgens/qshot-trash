@@ -3,8 +3,9 @@ from qshot import loggers, constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.taskwork.page.taskwork_menu as menu
 from qshot.apps.qclock.config import columnkeys as _
+
 if qshot.TYPE_CHECKING:
-	import qshot.entities.taskworkpivot.page.taskworkpivot_toolbar as twptb
+	import qshot.entities._all as enttypes
 
 class Page(entity_page.EntityPage):
 	page_type = 'TaskWorkPivot'
@@ -25,19 +26,16 @@ class Page(entity_page.EntityPage):
 		if (kwargs.get('config_page') or {}).get('foo-barf-ding-dang-dong'):
 			self._config_overrides['gridConfig2017']['defaultGrouping'] = ''
 			self._config_overrides['gridConfig2017'].pop('overrideSavedGrouping')
+
 		super(Page, self).__init__(*args, **kwargs)
+
+		if qshot.TYPE_CHECKING:
+			self.toolBar  = self.toolBar   # type: enttypes.taskworkpivot_toolbar.ToolBar
+			self.sidebar  = self.sidebar   # type: enttypes.taskworkpivot_sidebar.SideBar
+			self.pageGrid = self.pageGrid  # type: enttypes.taskworkpivot_page.PageGrid
 
 	def _isQAdminPage(self):
 		return self.config_page.get('foo-barf-ding-dang-dong')
-
-	def buildPage(self, *args, **kwargs):
-		super(Page, self).buildPage(*args, **kwargs)
-
-
-		if 0: # typehint helpers
-			self.toolBar = self.toolBar   # type: taskworkpivot_toolbar.ToolBar
-			self.sidebar = self.sidebar   # type: taskworkpivot_sidebar.SideBar
-			self.pageGrid = self.pageGrid # type: taskworkpivot_grid.PageGrid
 
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()

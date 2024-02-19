@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-# pyright: reportGeneralTypeIssues=false
 
 # TODO:
 # Retire TaskWork when retiring task
@@ -23,37 +22,30 @@ qshot._RUNNING_QCLOCK = True
 from qshot.qsix import basestring, range2
 import qshot.api
 import qshot.api.taskwork
-from qshot.qt import QtGui # type: ignore
-from qshot.qt import QtCore # type: ignore
-from qshot.qt import Qt # type: ignore
+from qshot.qt import QtGui, QtCore, Qt # type: ignore
 import qshot.lib.helpers as h
 from qshot.core import app_2022
-##from . import app_core
 
 from . import config
 from . import __version__, __minor_version__
 from . import api as api
 from .api import write
-from .config import constants as const
+from .config import events, constants as const, columnkeys as _
 from .api.query_thread import RequestThread
-from .config import columnkeys as _
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-
-from qshot import TYPE_CHECKING
-
-if TYPE_CHECKING:
-	from typing import Optional, Callable, List, Dict, Any, Union, Tuple
-	import qshot.apps.qclock.gui.window
-	from . import datatypes
-	from .datatypes import QClockRow, TaskWorkEntry
-	from .gui import window as win
-	from qshot.sql.model import User
-	from qshot.api import UserEntity
-	from qshot.api.typehint_helpers import ResolvableEntity, ResolvableUser
-
+if qshot.TYPE_CHECKING:
+	from typing import Optional, Callable, List, Dict, Any, Union, Tuple               # type: ignore # noqa
+	import qshot.apps.qclock.gui.window                                                # type: ignore # noqa
+	from . import datatypes                                                            # type: ignore # noqa
+	from .datatypes import QClockRow, TaskWorkEntry, DayPlaceHolder                    # type: ignore # noqa
+	from .gui import window as qclock_window                                           # type: ignore # noqa
+	from qshot.sql.model import User                                                   # type: ignore # noqa
+	from qshot.api import UserEntity                                                   # type: ignore # noqa
+	from qshot.api.typehint_helpers import ResolvableEntity, ResolvableUser            # type: ignore # noqa
+                                                                                       # type: ignore # noqa
 
 FLEXHOURS = 'inject_context'  # refresh_context
 FLEXHOURS_DEBUG = qshot.DEBUGMODE
@@ -134,6 +126,11 @@ class QClock(app_2022.CoreApp):
 		})
 		self._log.info(msg)
 
+		# Help type hinter figure things out
+		self.window = None # type: qclock_window.QClockWindow | None
+
+	_set_qclock_context = lambda slf, *x, **xx: slf.set_context(secret='foo', *x, **xx)
+
 	def set_context(
 		self,
 		why = '',
@@ -143,6 +140,7 @@ class QClock(app_2022.CoreApp):
 		qclock_entries = None, # type: Optional[ list[QClockRow] ]
 		tasks = None, # type: list # type: ignore
 		force = False,
+			secret = ''
 	):
 		"""
 		Sets the current context for the QClock app, including the current date,
@@ -154,6 +152,11 @@ class QClock(app_2022.CoreApp):
 		``user_tasks`` parameters are provided, these will be used. Any of these
 		parameters that are NOT provided will be fetched from the database.
 		"""
+		if not why:
+			qshot.RAISE_HELL('Tell me, tell me!')
+		if not secret:
+			qshot.RAISE_HELL('Debug hollaballoo!')
+
 		LOG.debug('refresh context %s' % why)
 		assert isinstance(why, basestring)
 		assert isinstance(week, int) or week is None
@@ -190,7 +193,6 @@ class QClock(app_2022.CoreApp):
 		self.user = qshot._entity_hash(
 			user2, extra_columns=['payment_type', 'tb']
 		)
-
 
 		self.syncer = CallbackHell(self, self.window)
 
@@ -246,11 +248,11 @@ class QClock(app_2022.CoreApp):
 			def flex2(updating):
 				if updating:
 					data['flex_hours'] = None
-				elif FLEXHOURS=='refresh_context': # add flex_hours to context data
-					if force or flex_hours is not None:
-						data['flex_hours'] = flex_hours
-					elif self._previous_context:
-						data['flex_hours'] = self._previous_context.flex_hours
+				#elif FLEXHOURS=='refresh_context': # add flex_hours to context data
+				#	if force or flex_hours is not None:
+				#		data['flex_hours'] = flex_hours
+				#	elif self._previous_context:
+				#		data['flex_hours'] = self._previous_context.flex_hours
 				elif FLEXHOURS=='inject_context' and self._previous_context:
 					# Flex hours are fetched by a separate thread, and are carried over between each new context
 					# fixme, clear on user change
@@ -346,7 +348,8 @@ class QClock(app_2022.CoreApp):
 		}
 		if FLEXHOURS=='refresh_context':
 			data['flex_hours'] = flex_hours
-		self.set_context(**data)
+
+		self._set_qclock_context(**data)
 		self._log.debug(
 			'[context] Refreshed context in {:.1f} seconds'.format(time.time() - tm)
 		)
@@ -379,8 +382,8 @@ class QClock(app_2022.CoreApp):
 			keys = [keys]
 		self._subscribers.append((widget, keys))
 
-	if 0:
-		def ____COMMANDS__________________________________________________(self): # noqa
+	if qshot._NAVIGATION_HELPER:
+		def ____COMMANDS__________________________________________________(self):
 			pass
 
 	def message_from_child(self, action, *args, **kwargs):
@@ -418,11 +421,11 @@ class QClock(app_2022.CoreApp):
 
 		elif action==const.WEEK_CHANGED:
 			if kwargs['week'] != self.week:
-				self.set_context(why=action, week=kwargs['week'], force=True)
+				self._set_qclock_context(why=action, week=kwargs['week'], force=True)
 
 		elif action==const.DATES_CHANGED:
 			if kwargs['start'] != self.date:
-				self.set_context(why=action, date=kwargs['start'], force=True)
+				self._set_qclock_context(why=action, date=kwargs['start'], force=True)
 
 		elif action==const.HIDE_EMPTY_CHANGED:
 			self.hide_empty = kwargs['hide_empty']
@@ -441,11 +444,9 @@ class QClock(app_2022.CoreApp):
 		elif action==const.ADD_WEEKVIEW_ACTIVITY:
 			self.add_weekview_activity(**kwargs)
 
-		elif action in (const.ADD_RECENT_TASK, const.ADD_USER_TASK):
-			self.add_weekview_activity(
-				fm_project=None, activity=None, tasks=kwargs['tasks']
-			)
-			self.refresh_context(why=action, tasks=True)
+		#elif action in (const.ADD_RECENT_TASK, const.ADD_USER_TASK):
+		#	self.add_weekview_activity(activity=None, tasks=kwargs['tasks'])
+		#	self.refresh_context(why=action, tasks=True)
 
 		elif action=='subTabs_lazyWidgetBuilt':
 			_assert_running_gui(self)
@@ -467,30 +468,6 @@ class QClock(app_2022.CoreApp):
 			print('failRequest', kwargs)
 
 		elif action=='force_tidsbanken_sync':
-			"""
-			{'date': '2023-08-28',
-			'task': {'_HASH': {'code': 'Post - TESTER/DELIVERIES',
-							   'entity_type': 'Task',
-							   'id': 326763},
-					 'code': 'Post - TESTER/DELIVERIES',
-					 'entity_type': 'Task',
-					 'id': 326763},
-			'taskgroup': 1378,
-			'user': {'_HASH': {'code': 'Jo_Jurgens',
-							   'entity_type': 'User',
-							   'id': 15,
-							   'login': 'jo.jurgens',
-							   'name': 'Jo Jurgens',
-							   'shortname': 'Jo'},
-					 'code': 'Jo_Jurgens',
-					 'entity_type': 'User',
-					 'id': 15,
-					 'login': 'jo.jurgens',
-					 'name': 'Jo Jurgens',
-					 'shortname': 'Jo'},
-			'value': 22.0,
-			'what': 'hours'}
-			"""
 			day = kwargs['day']
 			from qshot.sql.model import TidsBiffen
 			tb = TidsBiffen(
@@ -506,26 +483,6 @@ class QClock(app_2022.CoreApp):
 				user_id = self.context.user['id'],
 			)
 			tb.add_to_session(commit=True)
-## ssh qshotdeploy@stasjon106.qvisten.no -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -i C:\Users\qshotdeploy\.ssh\id_ed25519
-##
-####			day = kwargs['day']
-##			self.syncer._weekview_edited(
-##				what = 'hours',
-##				value = kwargs['day'].tw_hours,
-##				daystr = kwargs['day'].tw_date.strftime('%a').lower(),
-##				rows = [kwargs['row']]
-##			)
-##
-##
-####			params = {
-####				'date': day.tw_date,
-####				'task': qshot._entity_hash(day.tw_task),
-####				'taskgroup': day.tw_taskgroup['id'],
-####				'user': qshot._entity_hash(self.context.user),
-####				'value': day.tw_hours,
-####				'what': 'hours'
-####			}
-####			self.syncer._trigger_tidsbanken_sync(params)
 		else:
 			raise Exception('Unknown operation: %s' % action)
 
@@ -552,6 +509,7 @@ class QClock(app_2022.CoreApp):
 			self.window.showWarning('Activity has ended')
 			return
 
+		# Abort if the tb not set on project
 		if not taskgroup.tgrp_project_tb:
 			self.show_warning(
 				'Project has not been added to Tidsbanken yet. Please tell your boss.'
@@ -571,7 +529,7 @@ class QClock(app_2022.CoreApp):
 		# Determine the date to add the TaskWork to.
 		today = dt.date.today()
 		if (self.context.date.year, self.context.week) == (today.year, today.isocalendar()[1]):
-			# Context.week is current week, so add a TaskWork entry for today
+			# Context.week is same as current week, so add a TaskWork entry for today
 			date = dt.date.today()
 			self._log.nag('Using current week/date: %s' % date)
 		else:
@@ -579,12 +537,6 @@ class QClock(app_2022.CoreApp):
 			datestr = '%i-%i-1' % (self.context.date.year, self.context.week)
 			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
 			self._log.nag('Using context week/date: %s/%s' % (self.context.week, date))
-
-		#count = len(tasks)
-		#self._log.debug(
-		#	'Begin adding/updating %i TaskWork entr%s on %s'
-		#	% (count, 'y' if count==1 else 'ies', date)
-		#)
 
 		if not tasks:
 			# If given TaskGroup is a studio activity (meaning it's not connected
@@ -611,6 +563,7 @@ class QClock(app_2022.CoreApp):
 				tasks = Task.find(Task.id.in_(_task_ids))
 			LOG.debug('Using tasks %s' % tasks)
 
+		taskworks, params = [], {}
 		for task in tasks:
 			params = {
 				'user': qshot._entity_hash(self.context.user),
@@ -645,7 +598,6 @@ class QClock(app_2022.CoreApp):
 				from .api import write
 				result = write.find_or_create_taskwork(**params)
 
-		print(pprint.pformat(result))
 		count = len(tasks)
 		self._log.debug(
 			'Finished creating %i TaskWork entr%s' % (count, 'y' if count==1 else 'ies')
@@ -656,7 +608,8 @@ class QClock(app_2022.CoreApp):
 			why=const.ADD_WEEKVIEW_ACTIVITY, qclock_entries=True
 		)
 
-	def _check_activity_ended(self, activity): # type: (datatypes.TaskGroupDataData) -> bool
+	def _check_activity_ended(self, activity):
+		# type: (datatypes.TaskGroupDataData) -> bool
 		if activity and activity.tgrp_ended:
 			self.window.showError(
 				"TaskGroup (prosjektlinje) '%s' has ended. \nPlease talk"
@@ -667,11 +620,11 @@ class QClock(app_2022.CoreApp):
 		return False
 
 	def _create_missing_studio_tasks(self, taskgroup, tasks):
-		# type: (datatypes.TaskGroupDataData, list[datatypes.ActivityPanelTask]) -> dict
 		"""Actually creates either studio or project tasks - meaning tasks that
 		aren't linked to any production entities (Asset, Sequence, Shot). This
 		is equivalent to what we used to call Activities in Qore. Still haven't
 		decided on the naming conventions here."""
+		# type: (datatypes.TaskGroupDataData, list[datatypes.ActivityPanelTask]) -> dict
 		params = {
 			'user_id':      self.context.user['id'],
 			'taskgroup_id': taskgroup.tgrp_id,
@@ -699,6 +652,7 @@ class QClock(app_2022.CoreApp):
 
 	def set_task_status(self, taskworks, status): # type: (list[QClockRow], str) -> None
 		"""Set status on the task that is linked to given TaskWorks"""
+
 		task_ids = [tw.qr_task['id'] for tw in taskworks]
 		tasks = qshot.api.find('Task', id=task_ids, map_entity=True)
 		for t in tasks:
@@ -753,7 +707,8 @@ class QClock(app_2022.CoreApp):
 
 		return result['new'] + result['exist']
 
-	def delete_qclock_rows(self, rows): # type: (list[QClockRow]) -> None
+	def delete_qclock_rows(self, rows):
+		# type: (list[QClockRow]) -> None
 		none_zero, ids = [], []
 
 		for row in rows:
@@ -784,7 +739,8 @@ class QClock(app_2022.CoreApp):
 				retire('TaskWork', ids)
 		self.refresh_context(qclock_entries=True)
 
-	def zero_rows(self, rows): # type: (list[QClockRow]) -> None
+	def zero_rows(self, rows):
+		# type: (list[QClockRow]) -> None
 		_assert_running_gui(self)
 		for row in rows:
 			for daystr, daydata in row.qr_days.items():
@@ -794,8 +750,14 @@ class QClock(app_2022.CoreApp):
 					)
 					self.window.newGui.grid.VIEW.repaint()
 
-	def batch_set_value(self, rows, day, gui=False):
+	def batch_set_value(
+		    self,
+		    rows, # type: list[QClockRow]
+		    day, # type: TaskWorkEntry | DayPlaceHolder
+		    gui=False
+		):
 		"""Display the Batch Edit dialog"""
+		# type: (...) -> None
 		_assert_running_gui(self)
 		from .gui.widgets import BatchSetValue
 
@@ -807,8 +769,15 @@ class QClock(app_2022.CoreApp):
 		)
 		self._batchDialog.exec_()
 
-	def _do__batch_set_value(self, rows, day, operation, value):
+	def _do__batch_set_value(
+		    self,
+		    rows, # type: list[QClockRow]
+		    day, # type: TaskWorkEntry | DayPlaceHolder
+		    operation, # type: str
+		    value # type: float
+		):
 		"""Batch apply value to multiple rows. Usually called when user saves in the Batch Edit dialog"""
+		# type: (...) -> None
 		# FixMe: Warning when updating locked activities
 		if operation=='divide':
 			value = value / len(rows)
@@ -824,8 +793,8 @@ class QClock(app_2022.CoreApp):
 		elif FLEXHOURS=='inject_context':
 			self.update_context('flex_hours', kwargs['response']['balance'])
 
-	if 0:
-		def ____GUI_MESSAGES_____________________________________________(self): # noqa
+	if qshot._NAVIGATION_HELPER:
+		def ____GUI_MESSAGES_____________________________________________(self):
 			pass
 
 	def show_message(self, text='', timeout=2000):
@@ -860,9 +829,10 @@ class CallbackHell(object):
 	Bucketfull of evil hacks. This will be competely refactored!"""
 	_log = loggers.getLogger(__name__ + '.CallbackHell')
 
-	def __init__(self, app, window): # type: (QClock, win.QClockWindow) -> None
-		self.app = app # type: QClock
-		self.window = window # type: win.QClockWindow
+	def __init__(self, app, window):
+		# type: (QClock, qclock_window.QClockWindow) -> None
+		self.app = app
+		self.window = window
 
 	def _weekview_edited(self, what, value, daystr, rows):
 		# type: (str, float|str, str, list[QClockRow]) -> None
@@ -897,17 +867,6 @@ class CallbackHell(object):
 			LOG.warn('[tw save]' + msg)
 			self.app.show_error('Annoying Error', msg)
 			return
-
-		##if dayEntry.tw_status == 'locked':
-		##	# Show warning message if the timelog entry is locked. NOt actually
-		##	# implemented yet, I think... FixMe: Check for ended activity
-		##	msg = (
-		##		'This timelog entry has been locked.'
-		##		' Please talk to your line producer if you need to edit it.'
-		##	)
-		##	LOG.warn('[tw save]' + msg)
-		##	self.app.show_warning(msg)
-		##	return
 
 		# Args that will be passed to QClock api for saving the TaskWork
 		params = {
@@ -1020,8 +979,8 @@ class CallbackHell(object):
 						day_entry.tw_comment = value
 			self.push_context()
 
-	def push_context(self, *args, **kwargs):
-		self.app.push_context(*args, **kwargs)
+	def push_context(self):
+		self.app.push_context()
 
 	def report_message(self, *args, **kwargs):
 		self.app.report_message(*args, **kwargs)
@@ -1143,6 +1102,7 @@ def show_qclock_window(
 	date = None,    # type: dt.datetime | None
 	week = None,    # type: int | None
 	filters = None, # type: list | dict | None
+	    parent_app = None, # type: app_2022.CoreApp
 	attach_errorlogger = True,
 	report_exceptions = _qshot_bootstrap.ERRORLOGGER,
 	exec_ = True,
@@ -1165,11 +1125,12 @@ def show_qclock_window(
 
 	Returns the QClock application and Qt window.
 	"""
-	print('Imported stuff in {:.1f} seconds'.format(time.time() - _total_time))
+	# type: (...) -> Tuple[QClock, qclock_window.QClockWindow]
+	##print('Imported stuff in {:.1f} seconds'.format(time.time() - _total_time))
 	tm = time.time()
 	from qshot.qt import QtGui
 	from qshot.qt import style
-	from .gui import window as win
+	from .gui import window as qclock_window
 
 	if not parent:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
@@ -1198,10 +1159,10 @@ def show_qclock_window(
 	window.app = qclock_app
 	qclock_app.window = window
 	window.dateChangedSignal.connect(
-		lambda x: qclock_app.set_context(why='window.dateChangedSignal', date=x)
+		lambda x: qclock_app._set_qclock_context(why='window.dateChangedSignal', date=x)
 	)
 	window.userChangedSignal.connect(
-		lambda x: qclock_app.set_context(why='window.userChangedSignal', user=x)
+		lambda x: qclock_app._set_qclock_context(why='window.userChangedSignal', user=x)
 	)
 	window.resize(900, 700)
 
@@ -1229,7 +1190,7 @@ def show_qclock_window(
 	if show:
 		window.show()
 
-	qclock_app.set_context(why='Initial load') # force loading gui with current date/user
+	qclock_app._set_qclock_context(why='Initial load') # force loading gui with current date/user
 
 	if 'dev' not in __file__.lower():
 		qshot.report_message(

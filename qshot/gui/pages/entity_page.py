@@ -1,38 +1,31 @@
-# pyright: reportGeneralTypeIssues=false
-
-from __future__ import print_function, absolute_import
-from qshot.qsix import map2
-
-__all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
+__all__ = ['EntityPage', 'LoadManager']
 
 import sys, time
 import datetime as dt
 import warnings
-import types # type: ignore
 import sys, time
 import warnings
 ttm = time.time
 
-
 import qshot
+from qshot import loggers
+from qshot.qsix import map2
 from qshot import constants as c, icons2 as qicons
-from qshot.qt import QtCore, QtGui, _import_qtest, qthelpers as qth
+from qshot.qt import QtCore, QtGui, Qt, _import_qtest, qthelpers as qth
 import qshot.application
-Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.gui.menus
 from qshot.qgrid import constants as qgconst
-
-if qshot.TYPE_CHECKING:
-	import qshot.qt
-	import qshot.gui.main_config
-	import qshot.gui.pages.entity_page_gui
 
 from . import _stuff
 from . import page_config
 from . import entity_grid
 from . import entity_grid_save_refactor
 
-from qshot import loggers
+if qshot.TYPE_CHECKING:
+	import qshot.qt
+	import qshot.gui.main_config
+	import qshot.gui.pages.entity_page_gui
+	from qshot.api.typehint_helpers import ProjectObject
 
 # todo:
 # REMOVE signal_set_task_value, set_task_multiple_values, etc
@@ -42,7 +35,7 @@ class LoadManager(object):
 	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.LoadManager')
 
 	def __init__(self, page):
-		# type: (EntityPage)
+		# type: (EntityPage) -> None
 		self.page = page
 		self.PAGEDADDY = page
 
@@ -51,9 +44,17 @@ class LoadManager(object):
 		if hasattr(self, 'load'):
 			qshot.RAISE_HELL('class has load method')
 
-	def gigaLoad(self, filters=None, # type: dict
-	             clear=True, force=False, inject=None,
-	             caller='', injectRows2018=False, **swallow):
+	def gigaLoad(
+		    self,
+		    filters = None, # type: dict
+		    clear = True,
+		    force = False,
+		    inject = None,
+		    select_rows = None, # type: list[int]
+		    caller = '',
+		    injectRows2018 = False,
+		    **swallow
+		):
 		"""
 		filters: QShot condition dict
 		clear: Clear the grid before initiating next load
@@ -62,7 +63,7 @@ class LoadManager(object):
 		"""
 		for arg in ('force', 'inject', 'injectRows2018'): # 'clear',
 			if locals()[arg]:
-				print('arg IS used: ' + arg)
+				qshot.RAISE_HELL('arg IS used: ' + arg)
 
 		loggers.shortenedLog(
 		    self._logload, loggers.DEBUG, "gigaLoad %s - caller: %s" % (filters, caller)
@@ -84,16 +85,19 @@ class LoadManager(object):
 			self.page.pageGrid.LOADER.fillGrid(result, caller='note_page_scratch.load')
 		else:
 			if hasattr(self.page, 'step'):
-				self.page.pageGrid.STEPSTEPSTEP = getattr(self.page, 'step') # type: str
+				self.page.pageGrid.STEPSTEPSTEP = getattr(self.page, 'step')
 
 			if not filters:
 				filters = self.page.getPageFilters('load')
 
-			self.page.pageGrid.LOADER.load17(filters,
+			self.page.pageGrid.LOADER.load17(
+				filters,
 		                                     clear = clear,
 		                                     force = force,
 		                                     inject = inject,
-		                                     injectRows2018 = injectRows2018)
+				select_rows = select_rows,
+				injectRows2018 = injectRows2018
+			)
 
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		h.setStyleSheet('')
@@ -101,14 +105,16 @@ class LoadManager(object):
 			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
 		self._logload.nag(self.__class__.__name__+".load() done")
 
-	def managerReload(self, caller='',
+	def managerReload(
+		    self, caller='',
 	                  clear = False,
-	                  filters = None,
-	                  force_load = None, # decrepating
-	                  include_ids = None,
-	                  select_rows = None,
+	                  filters = None,     # type: dict | list | None
+	                  force_load = None,  # type: bool | None # decrepating
+	                  include_ids = None, # type: list | None
+	                  select_rows = None, # type: list | None
 	                  busyCursor = True,
-	                  emit_selection_changed = False):
+		    emit_selection_changed = False
+		):
 		args = locals().copy(); del args['self']
 
 		self.page.widget.setCursor(Qt.BusyCursor)
@@ -181,15 +187,15 @@ class EntityPage(object):
 	}
 
 	def __init__(self,
-	             parent,                     #
-	             APPX,                       #
-	             project,                    #
-	             app_id = None,              #
-	             config_page = None,         #
-	             gridConfig = None,          #
-	             subTab = None,              #
-	             initialView = None,         #
-	             parentPage = None,          #
+	             parent,                     # type: QtGui.QWidget
+	             APPX,                       # type: qshot.application.QshotApp
+	             project,                    # type: ProjectObject
+	             app_id = None,              # type: tuple[str, str] | None
+	             config_page = None,         # type: page_config.PageConfig | None
+	             gridConfig = None,          # type: dict | None
+	             subTab = None,
+	             initialView = '',
+	             parentPage = None,          # type: EntityPage | None
 	             objectName2018 = '',        #
 
 	             # Additional arguments that may also be passed through config_page
@@ -277,11 +283,9 @@ class EntityPage(object):
 
 		if qshot.TYPE_CHECKING:
 			self.projectname = ''
-			self.config_page = None   # type: page_config.PageConfig | None
 			self.widget = None        # type: QtGui.QWidget | None
 			self.sidebar_right = None
 			self.page_type = ''
-			#self.PARENT_DETAILS_PAGE = None
 			self.project = None
 
 	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
@@ -380,7 +384,6 @@ class EntityPage(object):
 					view.showingTaskMenu.connect(
 						lambda *x: self._on_show_taskmenu(*x)) # type: ignore
 
-
 			grid.signal_dataLoaded.connect(
 				lambda *x: self.widget.signal_data_loaded.emit(*x)
 			)
@@ -431,35 +434,37 @@ class EntityPage(object):
 	def gridSaved(self, grid, args):
 		pass
 
-	def reloadGridFromPage(self, caller='',
-	                       clear = False,
-	                       filters = None,
-	                       force_load = None, # decrepating
-	                       include_ids = None,
-	                       select_rows = None,
-	                       busyCursor = True,
-	                       emit_selection_changed = False):
+	def reloadGridFromPage(
+		    self, caller='',
+		    clear = False,
+		    filters = None,
+		    force_load = None, # decrepating
+		    include_ids = None,
+		    select_rows = None,
+		    busyCursor = True,
+		    emit_selection_changed = False
+		):
 		"""
 		Unless filters passed, this will do a straight reload with the current filters
 		in order to get filters over again, call self.sidebar.getSidebarFilters()
 		"""
 		args = locals().copy(); del args['self']
 
-		# This will call the following:
-		from . import entity_grid_load
-		__helper = [
-		    self.loadManager.managerReload,
-		    LoadManager.managerReload,
-		    # LoadManager.managerReload calls:
-		    self.pageGrid.LOADER.reload17,
-		    entity_grid_load.GridLoader.reload17
-		]
+		if qshot._NAVIGATION_HELPER:
+			# This will call the following:
+			from . import entity_grid_load       # noqa
+			self.loadManager.managerReload       # noqa
+			LoadManager.managerReload            # noqa
+			# which then calls...
+			self.pageGrid.LOADER.reload17        # noqa
+			entity_grid_load.GridLoader.reload17 # noqa
+
 		self.loadManager.managerReload(**args)
 
 		# Once load is done, finishedLoadingGrid will be called. This reselects
 		# any still visible rows, which then causes grid.viewManager.currentView._emitSelectionChange
 		# to be emitted. When that happens, self.loadSubtabs gets called, which
-		# ensures all visible subpanels are reloaded as well
+		# ensures all visible subpanels are reloaded as well.
 
 	def finishedLoadingGrid(self):
 		# FIXME: Combine afterGridSelectionChangedSlot and finishedLoadingGrid

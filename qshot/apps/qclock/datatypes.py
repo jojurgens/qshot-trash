@@ -50,7 +50,7 @@ class TaskWorkEntry(sdict): # tw
 					self['tw_' + k1][k2] = v
 					self['tw_' + k1]['entity_type'] = k1.capitalize()
 				except:
-					self
+					pass
 
 		self.tw_thumbnail = data['_thumbnail'] # type: str
 		self.tw_taskgroup_category = data['taskgroup.category'] or '' # type: str
@@ -118,8 +118,8 @@ class QClockRow(sdict): # qr
 		self.code                  = data['tw_code'] # type: str # can't be qr_code because QGrid is stupid
 		self.qr_code                  = data['tw_code'] # type: str # Jo is stoopid
 		#self.qr_icon                = data['icon']
-		self.id                     = data['tw_id'] # type: int
-		self._QUERY                 = data['_QUERY'] # type: str
+		self.id                    = data['tw_id'] # type: int
+		self._QUERY                = data['_QUERY'] # type: str
 		self.qr_week               = data['tw_week'] # type: int
 		self.qr_task               = data['tw_task'] # type: dict
 		self.qr_step               = data['tw_step'] # type: str

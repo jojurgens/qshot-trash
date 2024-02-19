@@ -14,8 +14,6 @@ set QSHOT_QT_VERSION environment variable, or call any QShot script with
 Note that PyQt6/PySide6 are not supported yet, but this script will still
 set QT_VERSION to either of them if they are requested. This is to allow for future support.
 """
-# pyright: reportGeneralTypeIssues=false
-# pyright: reportMissingImports=false
 
 from __future__ import print_function
 import os, sys, time
@@ -438,18 +436,6 @@ def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
 
 		QtGui.QApplication.processEvents()
 		return qapp, SPLASH
-
-def splashScreenPixmap():
-	from  qshot.qt import QtGui
-	if ':' in _SPLASHSCREEN_PATH:
-		pix = QtGui.QPixmap(_SPLASHSCREEN_PATH)
-	else:
-		splashdir = ROOTDIR + '/splashscreens/'
-		if os.path.exists(splashdir+_SPLASHSCREEN_PATH):
-			pix = QtGui.QPixmap(splashdir+_SPLASHSCREEN_PATH)
-		else:
-			pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\rails_unicorn.png")
-	return pix
 
 if __name__=='__main__':
 	qapp, SPLASH = show_qshot_splashscreen()

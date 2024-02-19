@@ -4,13 +4,13 @@ to save the grid - in both Qshot 2 and 3. We're collecting all the different
 functionality in this one script, to try to make sense of them and reduce
 everything down to ONE method.
 """
-from __future__ import print_function
-from qshot.qsix import basestring, long
+__all__ = ['emitSaveTaskSignal', 'GRID_onDataChanged', 'PAGE_command_delegator']
 
 import time
 import datetime as dt
 
 import qshot
+from qshot.qsix import basestring, long
 from qshot import api
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
@@ -84,7 +84,7 @@ if 0:
 def GRID_onDataChanged(self,     # type: entity_grid.EntityGrid
                        column,   # type: str
                        entities, # type: list[dict]
-                       value,    # type: str | int | long | float | bool | dt.date | dt.datetime
+                       value,    # type: str | int | float | bool | dt.date | dt.datetime
                        caller = '',
                        highlight = False,
                        hello = ''

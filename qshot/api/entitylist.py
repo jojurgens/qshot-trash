@@ -691,7 +691,7 @@ def fetch_linked(entities, *args, **kwargs):
 	other_side = _find.find(link_type, filters, **kwargs)
 	return other_side
 
-
+'''
 def fetch_shots(entities, *args, **kwargs):
 	"""
 
@@ -702,6 +702,7 @@ def fetch_shots(entities, *args, **kwargs):
 	simply use `VersionList.shots` or `VersionEntity.shots` - this method is
 	only necessary if filters and columns and shit.
 	"""
+	qshot.RAISE_HELL('Hey, I thought this want in use')
 	link_type = entities[0]['entity_type'].capitalize() # assert all same
 	import qshot.sql.model as m
 	table = m.TABLES.get('link_type')
@@ -727,7 +728,7 @@ def fetch_shots(entities, *args, **kwargs):
 	_base.merge_parents_children(other_side, None,
                                  self, 'shot', 'shot_id')
 	return other_side
-
+'''
 
 class TakeEntity(Entity):
 	entity_type = 'Take'

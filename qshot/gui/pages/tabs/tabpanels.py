@@ -1,6 +1,15 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import map2
 
+__all__ = [
+    'BasicPanel', 'DeadJobTab', 'DeadTaskTab', 'GalleryPanel', 'GitLogTab',
+    'LinkedAssetsTab', 'LinkedShotsTab', 'LinkedTakesTab', 'LinkedTasksTab',
+    'LinkedVersionsTab', 'NoteTab', 'QloadTab', 'RenderNoteTab', 'SeqList_on_AssPage',
+    'SeqTab_Linked_Assets', 'ShotAssetPropertyPanel', 'ShotList_on_AssPage',
+    'ShotList_on_SlatePage', 'TaskWorkLinks', 'TaskWorkPivotLinks', 'TaskWorkTab'
+]
+# import qshot.lib.qdebug; print(sorted([x[0] for x in qshot.lib.qdebug.list_callable(__file__)]))
+
 import time
 import warnings
 
@@ -441,7 +450,7 @@ class TaskWorkTab(PagePanel):
 	def loadPanel(self, parentPageData):
 
 		if self._trf_tabConfig.get('TaskWorkPivot'):
-			taskgroup_ids = list(set([x['id'] for x in parentPageData]))
+			taskgroup_ids = list(set([x['taskgroup.id'] for x in parentPageData]))
 			user_ids = list(set([x['user.id'] for x in parentPageData]))
 			filters = [
 			        ['taskgroup_id', 'is', taskgroup_ids],
@@ -508,6 +517,7 @@ class GalleryPanel(PagePanel):
 		   'what': 'gridSelectionChanged',
 		   'caller': caller,
 		   'view': self}
+
 		Emits signal_subTabSelectionChanged, wich is passed on to Page.signal_subTabSelectionChanged
 		def _onSubTabSelectionChanged(self, subtab, subpage, view, rows)
 		"""
@@ -530,13 +540,8 @@ class GalleryPanel(PagePanel):
 
 class LinkedAssetsTab(PagePanel):
 	_widget_namex = 'LinkedAssetsTab'
-	def __init__(self, *args, **kwargs):
-		#self._linked_entity_type = kwargs['linked_entity_type']
-		#self._asset_tracking_level = kwargs['asset_tracking_level']
-		super(LinkedAssetsTab, self).__init__(*args, **kwargs)
 
 	def loadPanel(self, parentPageData):
-		#self._parentSourceData = data
 		linktype = self._trf_tabConfig['linked_entity_type']
 		if linktype=='Sequence':
 			if parentPageData[0]['entity_type'] == 'Shot':
@@ -553,9 +558,9 @@ class LinkedAssetsTab(PagePanel):
 
 class ShotAssetPropertyPanel(PagePanel):
 	_widget_namex = 'ShotAssetPropertyPanel'
+
 	def __init__(self, *args, **kwargs):
 		#self._linked_entity_type = kwargs['linked_entity_type']
-		#self._asset_tracking_level = kwargs['asset_tracking_level']
 		kwargs['trf_gridConfig'] = {'ShotAssetPropertyPanel': True,
 		                            'doubleTallHeader': True}
 		super(ShotAssetPropertyPanel, self).__init__(*args, **kwargs)
@@ -656,7 +661,6 @@ class TaskWorkLinks(PagePanel):
 		args['config_page'] = {'project': qshot.config.projects.default_projects['NO_PROJECT']} # fick
 		return args
 
-
 	def loadPanel(self, parentPageData):
 		parentSelection = self.parentSelectedEntities()
 		filters = []
@@ -729,6 +733,7 @@ class TaskWorkLinks(PagePanel):
 
 
 class TaskWorkPivotLinks(PagePanel):
+	"""Sequence and Asset tabs in TaskWorkPivot page"""
 	_log = loggers.getLogger(__name__+'.TaskWorkPivotLinks')
 
 	def _pageArgs(self):

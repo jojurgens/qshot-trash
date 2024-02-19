@@ -42,9 +42,9 @@ import qshot.api
 
 qshot._QGRID_ENTITY = False
 
-from qshot import TYPE_CHECKING
 import _qshot_bootstrap
-from qshot.qsix import basestring, map2
+from qshot.lib import qdebug
+from qshot.qsix import basestring, map2, unicode
 from qshot import constants as c
 from qshot import loggers
 import qshot._timing as _timing
@@ -76,8 +76,10 @@ loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_t
 _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
-if TYPE_CHECKING:
-	import qshot.gui.pages.entity_page
+if qshot.TYPE_CHECKING:
+	import qshot.entities._all as entpages
+	import qshot.api.typehint_helpers as apitypes
+	from qshot.gui.pages import entity_page # type: ignore # noqa
 	_SPLASHSCREEN = None # type: QtGui.QSplashScreen | None # set by manage.py
 
 # ==============================================================================
@@ -88,10 +90,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 	_log = loggers.getLogger(__name__+'.QshotWindow')
 
 	def __init__(self, parent=None, app=None, projectname='', page='', instance=None):
-		if qshot.DEBUGMODE: self.DICT = self.__dict__
-		isinstance(app, qshot.application.QshotApp)
-		# bizarre error here with PyQt5 - requires arg `app`
+		# type: (QtGui.QWidget|None, qshot.application.QshotApp, str, str, int) -> None
+
 		super(QshotWindow, self).__init__(parent)
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
+
 		self.app = app
 		self._admin = False
 		if instance:
@@ -195,7 +199,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		    lambda *x: self.dialogManager.showPanel(*x))
 
 	# ==========================================================================
-
+	if qshot._NAVIGATION_HELPER:
+		def _show________________(self): pass
 	# Calling _afterShow() will initiate loading of pages. This may fail, but
 	# we still want to actually show the window, so raise afterwards
 	@qshot.catch_errors
@@ -288,7 +293,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def setWindowTitle(self, title=''):
-		import re
 		from qshot.api._base import verbose_name
 		if title in (None, '', 'Qshot'):
 			pageType = (
@@ -358,8 +362,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self.app.restart(self)
 
 	# ==========================================================================
-
-	def __misc(self): pass
+	if qshot._NAVIGATION_HELPER:
+		def _misc________________(self): pass
 
 	def _hideThings(self, what):
 		# Bug: self.parts_of_gui_hidden is an app wide setting; should be page specific
@@ -368,13 +372,13 @@ class QshotWindow(qtwindow.FunkyWindow):
 		page_layout = self.pageManager.currentPage().GUI.page_layout
 		if what == 'all':
 			self.gui.widget.setVisible(not self.gui.widget.isVisible())
-			self.page().gui.toggleAllPanes()
+			self.currentPage().gui.toggleAllPanes()
 			return
 
 		if what=='header':
 			self.gui.widget.setVisible(not self.gui.widget.isVisible())
 		elif what=='sidebar':
-			self.page().GUI.togglePane(sideBar=True)
+			self.currentPage().GUI.togglePane(sideBar=True)
 		elif what=='panels':
 			hidden = getattr(self, 'parts_of_gui_hidden', False)
 
@@ -429,16 +433,26 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	# ==========================================================================
 
-	def __pages(self): pass
+	if qshot._NAVIGATION_HELPER:
+		def _pages________________(self): pass
 
 	def setProject(self, project=None, # type: api.ProjectEntity | api.cache.ProjectCache | dict
 				   setPage=True, figureItOut=False):
 		self.pageLoader._setProject(project, setPage, figureItOut)
 
-	def setPage(self, pageType, project=None, setProject=True,
-	            after_switch_args=None, clear=False,
-	            caller='MainWindow', newStyleCustomPage2017=False):
-		kwargs = locals().copy(); del(kwargs['self'])
+	def setPage(
+		    self,
+		    pageType, # type: str
+		    project=None, # type: apitypes.ProjectObject|None
+		    setProject=True,
+		    after_switch_args=None, # type: dict|None
+		    clear=False,
+		    caller='MainWindow',
+		    newStyleCustomPage2017=False
+		):
+		# type (...) -> entity_page.EntityPage
+
+		kwargs = qdebug.locals_to_dict(locals())
 		project = project or self.project
 		# Hacks for library projects that should only have a single page
 		if project:
@@ -456,14 +470,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 		return self.pageLoader._setPage(**kwargs)
 
 	def page(self):
-		page = self.pageManager.currentPage()
-		return page # type: qshot.gui.pages.entity_page.EntityPage
+		# type: (None) -> entity_page.EntityPage
+		return self.pageManager.currentPage()
 
-	def currentPage(self): # duplicate, hoho
-		page = self.pageManager.currentPage()
-		import qshot.gui.pages.entity_page as mod
-		isinstance(page, mod.EntityPage)
-		return page
+	def currentPage(self):
+		# type: (None) -> entity_page.EntityPage
+		return self.pageManager.currentPage()
 
 	def reloadPage(self, reloadScripts=False):
 		self.pageLoader._reloadPage()
@@ -475,7 +487,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	# ==========================================================================
 
-	def __save_restore_setting(self): pass
+	if qshot._NAVIGATION_HELPER:
+		def _events________________(self): pass
 
 	def showEvent(self, event):
 		self._log.debug('')
@@ -485,7 +498,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 			# correctly. Probably not needed any more
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
-			if 1:#not qshot.startup.check_drive_mapping(self, _SPLASHSCREEN):
 				self._splashsScreenDeleted = True
 
 	def closeEvent(self, event):
@@ -521,6 +533,15 @@ class QshotWindow(qtwindow.FunkyWindow):
 			])
 		"""
 
+	def gridSelectionChangedSlot(self, gridSelectionData):
+		self.statusbar_contents.setStatusbarInfo(
+			gridSelectionData[qgconst.SL_PAGE],
+			gridSelectionData[qgconst.SL_ROWDATA]
+		)
+
+	if qshot._NAVIGATION_HELPER:
+		def _save_restore_setting________________(self): pass
+
 	@qshot.catch_errors
 	def saveWindowSettings(self, echo=False, writeJson=False):
 		_PREFSLOG.debug('')
@@ -545,11 +566,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self.resize(1300, 1000)
 		self.setFontSize(processEvents=False)
 
-	def gridSelectionChangedSlot(self, gridSelectionData):
-		self.statusbar_contents.setStatusbarInfo(gridSelectionData[qgconst.SL_PAGE],
-		                                         gridSelectionData[qgconst.SL_ROWDATA])
-
 	# ==========================================================================
+	if qshot._NAVIGATION_HELPER:
 	def __commands(self): pass
 
 	def cmd_play(self, slected_only=False, **kwargs):
@@ -697,9 +715,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 		else:
 			self.app.execute_command(what, args)
 
-	def _debug_info(self):
-		return self.pageManager.currentPage()._debug_info()
-
 	def _showPlayerPopup(self, entities, selected=None):
 		selected = selected or entities
 		if QtGui.QApplication.mouseButtons():
@@ -788,7 +803,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 			elif 'page' in what:
 				qshot.qt._RUNNING_QTEST = 'singlePage'
-				_qt_tests.doPageTest(self.page())
+				_qt_tests.doPageTest(self.currentPage())
 
 			elif 'edit' in what: # old and broken
 				qshot.qt._RUNNING_QTEST = 'edit'
@@ -810,6 +825,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self.runTest('', False)
 		else:
 			qshot.qt._RUNNING_QTEST = False
+
+	def _debug_info(self):
+		return self.pageManager.currentPage()._debug_info()
 
 
 class PageLoader(object):

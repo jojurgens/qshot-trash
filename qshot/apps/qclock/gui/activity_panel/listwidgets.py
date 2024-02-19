@@ -1,4 +1,4 @@
-# pyright: reportGeneralTypeIssues=false
+# pyright: reportGeneralTypeIssues=true
 from  __future__ import absolute_import
 import pprint
 import logging
@@ -21,6 +21,7 @@ except ValueError:
 	from qshot.apps.qclock.config import columnkeys as _ # type: ignore
 
 if qshot.TYPE_CHECKING:
+	from typing import Callable
 	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
 	from . import ActivityApp
 	from qshot import sdict
@@ -155,7 +156,7 @@ class ItemList(QtGui.QWidget):
 			self.setToolTip(pprint.pformat(self.guiState) + ' # 98eb38')
 
 	def _applyFilters(self, rows, callback=None):
-		# type: (list[sdict], callable) -> list[sdict]
+		# type: (list[sdict], Callable|None) -> list[sdict]
 		if callback:
 			callback(rows)
 		return rows
@@ -316,7 +317,7 @@ class ProjectList(ItemList):
 		super(ProjectList, self).refreshList(rows)
 
 	def _applyFilters(self, rows, callback):
-		# type: (list[ActivityPanelProject]) -> list[ActivityPanelProject]
+		# type: (list[ActivityPanelProject], Callable) -> list[ActivityPanelProject]
 		rows = super(ProjectList, self)._applyFilters(rows, callback)
 		rows_active_only = [row for row in rows if row.pp_status.lower()=='active']
 		rows2 = []
@@ -377,7 +378,7 @@ class ActivityList(ProjectList):
 		self._rootItems = {}
 
 	def _applyFilters(self, rows, callback=None):
-		# type: (list[ActivityPanelTaskGroup], callable) -> list[ActivityPanelTaskGroup]
+		# type: (list[ActivityPanelTaskGroup], Callable|None) -> list[ActivityPanelTaskGroup]
 		rows2 = []
 		for row in rows:
 			if self.guiState['qshotOnly'] and not row[_.is_qshot]:
@@ -507,7 +508,7 @@ class TaskList(ItemList):
 			   or self._iconCache['default']
 
 	def _applyFilters(self, rows, callback=None):
-		# type: (list[ActivityPanelTask]) -> list[ActivityPanelTask]
+		# type: (list[ActivityPanelTask], Callable|None) -> list[ActivityPanelTask]
 		rows = super(TaskList, self)._applyFilters(rows)
 		if self.guiState.get('hideFinal'):
 			rows2 = []

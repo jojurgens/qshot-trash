@@ -5,6 +5,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.projexui.widgets import xtreewidget
 
 if qshot.TYPE_CHECKING:
+	from typing import Callable
 	from qshot.qt import QtGui
 	from .create_activity_panel import CreateActivityApp
 	from qshot.qt.projexui.widgets.xtreewidget.xtreewidgetitem import XTreeWidgetItem
@@ -64,7 +65,7 @@ class TaskGroupDefaultList(CategoryList):
 		self._rootItems = {}
 
 	def _applyFilters(self, rows, callback=None):
-		# type: (list[TaskGroupDefault], callable) -> list[TaskGroupDefault]
+		# type: (list[TaskGroupDefault], Callable|None) -> list[TaskGroupDefault]
 		rows2 = []
 		for row in rows:
 			if not self.guiState['hidden'] and row.hidden:

@@ -228,12 +228,6 @@ class DictMixin_python_orig(object):
 		if kwargs:
 			self.update(kwargs)
 
-##	def get(self, key, default=None):
-##		try:
-##			return self[key]
-##		except KeyError:
-##			return default
-
 	def __repr__(self):
 		return repr(dict(self.iteritems()))
 

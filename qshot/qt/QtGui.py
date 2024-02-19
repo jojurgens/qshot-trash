@@ -1,7 +1,7 @@
 # pyright: reportGeneralTypeIssues=false, reportMissingImports=false
 
 import _init_qt
-from qshot import RAISE_HELL as _RAISE_HELL
+import qshot as _qshot
 from qshot.config import DISABLE_SCROLLWHEEL_VALUECHANGE
 
 # Deleted various debugging functionality, mainly borrowed from Tank.
@@ -91,7 +91,7 @@ QRadioButton.rbClicked = QRadioButton.clicked
 
 # Qt's default behavior whereby it's possible to change values with the scroll wheel
 # leads to way too many accidental edits, so we're disabling it by default
-if 0:
+if _qshot.TYPE_CHECKING:
 	# Hack to avoid problems with auto completion in Wing IDE:
 	from PySide2.QtWidgets import QComboBox, QSpinBox, QDoubleSpinBox
 _OrigQSpinBox = QSpinBox
@@ -131,7 +131,7 @@ class QMessageBox(QMessageBox):
 	@classmethod
 	def _doDingDong(self, parent, func, *args, **kwargs):
 		if isinstance(parent, QMenu):
-			_RAISE_HELL('parent is QMenu')
+			_qshot.RAISE_HELL('parent is QMenu')
 		return func(parent, *args, **kwargs)
 
 	@classmethod

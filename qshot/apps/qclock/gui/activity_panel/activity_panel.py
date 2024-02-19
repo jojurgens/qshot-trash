@@ -1,5 +1,4 @@
 # Mostly duplicate of qclock.app, but trying out a few things here. Will merge when done
-# pyright: reportGeneralTypeIssues=true
 
 from  __future__ import absolute_import
 import time
@@ -313,8 +312,8 @@ class ActivityApp(app_2022.CoreApp):
 		else:
 			# FixMe: Maybe doing this through parent app is clunky
 			if self._parent_app:
-				if 0:
-					self._parent_app.add_weekview_activity # navigation helper
+				if qshot._NAVIGATION_HELPER:
+					self._parent_app.add_weekview_activity # noqa
 				self._parent_app.message_from_child(const.ADD_WEEKVIEW_ACTIVITY, args)
 			else:
 				raise NotImplementedError('add_activity')

@@ -134,10 +134,14 @@ class LoggedInUser(object):
 	_get_username = classmethod(_get_username)
 
 	def _get_user_shortname(cls):
+		if cls.data and _qshot_bootstrap.DEBUGMODE:
+			return cls.data['shortname']
 		return cls._get_user()['shortname']
 	_get_user_shortname = classmethod(_get_user_shortname)
 
 	def _get_user_id(cls):
+		if cls.data and _qshot_bootstrap.DEBUGMODE:
+			return cls.data['id']
 		return cls._get_user()['id']
 	_get_user_id = classmethod(_get_user_id)
 

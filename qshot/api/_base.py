@@ -128,7 +128,6 @@ import qshot
 import qshot.sql
 import qshot.sql.base as _base
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
 _RESOLVE_DECLARATIVE = True
 
 

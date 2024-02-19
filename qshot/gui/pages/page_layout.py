@@ -127,7 +127,7 @@ class PageLayout(_Widget):
 	             has_text_search = False,
 	             sidebar_width = None,               # type: int | None
 	             hasMainTabs = False,
-	              mainTabs2023 = None                # type: list[tuple(str, dict)] | None
+	              mainTabs2023 = None                # type: list[tuple[str, dict]] | None
 	             ):
 		assert isinstance(hasMainTabs, bool), TypeError('hasMainTabs')
 		super(PageLayout, self).__init__(parent, 'PageLayout')
@@ -265,12 +265,6 @@ class PageLayout(_Widget):
 
 			if WITH(self.mainSplitter):
 				self._addSplitter_mainVertical_leftSplitter()
-				if getattr(qshot, 'RV_REVIEW', None):
-					from qshot.apps.review import review_ui
-					widget = self.reviewWidget = QtGui.QWidget()
-					widget.ui = review_ui.Ui_Form()
-					widget.ui.setupUi(widget)
-					self.mainSplitter.addWidget(widget)
 				self._addSplitter_mainVertical_rightSplitter()
 
 				if WITH(self.mainSplitter_contentLeft):

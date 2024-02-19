@@ -1,4 +1,3 @@
-# pyright: reportGeneralTypeIssues=false
 __all__ = ['find_or_create', 'copy_previous_week']
 
 import pprint
@@ -16,9 +15,10 @@ from . import task as api_task
 from .find import _gui_find_one
 
 if qshot.TYPE_CHECKING:
+	from typing import *
 	from datetime import date, datetime
 	from qshot.sql.model import *
-	from qshot.api.entity import *
+	from qshot.api.entitylist import *
 	from .typehint_helpers import *
 
 LOG = loggers.getLogger(__name__)
@@ -56,18 +56,18 @@ def find_or_create(
         `return_type`: Type of return, either 'gui' or 'declarative'.
         `add_to_session` (bool): Whether to add new TaskWork to session.
 	"""
-	if 0:
+	if qshot._NAVIGATION_HELPER:
 		# How did we get here...
 
 		# Saving from taskWorkPivot (month view) page:
-		from qshot.entities.taskworkpivot.page.taskworkpivot_grid import PageGrid
-		PageGrid._onDataChanged
+		from qshot.entities.taskworkpivot.page.taskworkpivot_grid import PageGrid  # noqa
+		PageGrid._onDataChanged                                                    # noqa
 
-		# Saving from QClock
-		from qshot.apps.qclock.app import QClock, CallbackHell
-		from qshot.apps.qclock.api import write
-		CallbackHell._weekview_edited
-		write.save_taskworks
+		# Saving from QClock                                                       # noqa
+		from qshot.apps.qclock.app import QClock, CallbackHell                     # noqa
+		from qshot.apps.qclock.api import write                                    # noqa
+		CallbackHell._weekview_edited                                              # noqa
+		write.save_taskworks                                                       # noqa
 
 
 	_log_find_or_create(1, locals().copy())
@@ -78,7 +78,7 @@ def find_or_create(
 	task_is_new = True
 
 	# Resolve the given task or entity to their corresponding sqa records
-	task, entity, task_is_new = _resolve_rask(task, entity) # type: (task, Asset|Sequence, bool)
+	task, entity, task_is_new = _resolve_rask(task, entity) # type: Tuple[Task, Asset|Sequence, bool] # type: ignore
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
@@ -87,7 +87,7 @@ def find_or_create(
 		LOG.info(u'[tw save] Created new task on %s / %s' % (entity, step))
 		task = api_task.find_or_create(entity, step, debug=debug_args)
 		if debug_args.get('return_new'):
-			task, task_is_new = task
+			task, task_is_new = task # type: ignore
 			LOG.debug(u'[tw save] Created new task %s' % task)
 	else:
 		LOG.debug('[tw save] Use existing task: <%s/%s>' % (task.code, task.id))

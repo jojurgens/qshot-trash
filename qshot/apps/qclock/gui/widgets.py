@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-# pyright: reportGeneralTypeIssues=false
-
 import datetime as dt
 import qshot.config
 import qshot
@@ -13,13 +10,15 @@ from qshot.qt import qthelpers as qth
 from qshot.qt import qtwidgets2 as qwd
 from qshot.qt.window import FunkyDialog
 from qshot.gui.misc import ApiVersionMenu
+from qshot.apps.qclock.config import columnkeys as _
 
-if 0:
+if qshot._NAVIGATION_HELPER:
 	# I always forget where this widget is...
-	from qshot.entities.qclock.page.qclock_toolbar import ToolBar, WeekCombo, WeekSelector # type: ignore
+	from qshot.entities.qclock.page.qclock_toolbar import ToolBar, WeekCombo, WeekSelector # type: ignore # noqa
 from . import header_ui
+
 if qshot.TYPE_CHECKING:
-	from .. import app
+	from .. import app # noqa # type: ignore
 
 class DebugMenu(ApiVersionMenu):
 	def _addActions(self, qclock):

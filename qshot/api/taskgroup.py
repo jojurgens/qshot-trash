@@ -1,4 +1,4 @@
-# pyright: reportGeneralTypeIssues=false
+# -*- coding: utf-8-*-
 
 from datetime import date
 
@@ -33,9 +33,9 @@ from .find import _gui_find_one
 
 
 if qshot.TYPE_CHECKING:
+	from typing import Callable
 	from qshot.sql.model import *
-
-
+	from qshot.api.typehint_helpers import *
 from qshot import loggers
 
 LOG = loggers.getLogger(__name__)

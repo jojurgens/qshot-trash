@@ -1,12 +1,13 @@
 import qshot
 import qshot.constants as c
 from qshot.qsix import unicode
-from qshot import loggers, Path as QPath
+from qshot.lib import qdebug
+from qshot import loggers#, Path as QPath
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qthelpers as qth
 from qshot.qt.widgets import lineEdit
 from qshot.qt.projexui.widgets.xtreewidget import xtreewidget
-from qshot.entities.taskwork.page import taskwork_columns as columns
+##from qshot.entities.taskwork.page import taskwork_columns as columns
 
 if qshot.TYPE_CHECKING:
 	from qshot import qgrid

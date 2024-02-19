@@ -114,7 +114,7 @@ if 1:
 
 def runAllPageTests(window, callback=None, noJusthisPage=None):
 	currentProject = window.project
-	currentPage = window.page().page_type
+	currentPageType = window.currentPage().page_type
 
 	isinstance(window, main.QshotWindow)
 	qshot.qt._RUNNING_QTEST = 'pages'
@@ -124,7 +124,7 @@ def runAllPageTests(window, callback=None, noJusthisPage=None):
 			callback(text)
 
 	def restore():
-		window.setPage(currentPage, currentProject)
+		window.setPage(currentPageType, currentProject)
 
 	if qshot.database_config().sqlite:
 		project = qshot.api.find('Project')[0]
@@ -229,7 +229,7 @@ def runGalleryTest(window):
 
 	window.setProject('kardemommeby')
 	window.setPage('Asset')
-	page = window.page()
+	page = window.currentPage()
 	pageGui = page.gui
 
 	# Select Gallery subtab

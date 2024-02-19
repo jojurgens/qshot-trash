@@ -11,6 +11,10 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qgrid.toolbar as qgrid_toolbar
 from qshot.qsix import range2
 
+if qshot.TYPE_CHECKING:
+	from qshot.gui.pages._all import *
+	from qshot.application import QshotApp
+
 class ToolBar(QtGui.QToolBar):
 	reloadFromToolbarSignal = QtCore.Signal(dict)
 	signal_reload_grid = QtCore.Signal() # deprecating
@@ -22,14 +26,17 @@ class ToolBar(QtGui.QToolBar):
 	signal_showDialog = QtCore.Signal(str)
 	runCommandSignal = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, APPX, page,
-	             page_type = '',
-	             project = '',
-	             config_global = None,
-	             config_page = None,
-	             view_controller = None,
-	             toolbarParentPage = None, # 2016-01-23 # e38378973
-	             ):#, projectname_deprecate=''):
+	def __init__(self,
+		parent, # type: EntityPage_mainWidget
+		APPX, # type: QshotApp
+		page, # type: EntityPage
+		page_type = '',
+		project = '',
+		config_global = None, # type: main_config.GuiConfig
+		config_page = None, # type: page_config.PageConfig
+		view_controller = None, # type: entity_grid.PageGrid
+		toolbarParentPage = None, # type: entity_page_gui.EntityPage_Gui
+		):
 		super(ToolBar, self).__init__(parent)
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'ToolBar')
 

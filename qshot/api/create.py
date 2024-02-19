@@ -224,9 +224,3 @@ def _do_create_entity(entity_type, project, code, **kwargs):
 			record[col] = linked_entities
 
 	return record # type: m.EntityBase
-
-if 0:
-	from qshot.api.project import create
-	create(
-		des
-	)

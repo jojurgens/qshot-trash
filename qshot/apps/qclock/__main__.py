@@ -1,6 +1,3 @@
-# pyright: reportGeneralTypeIssues=false
-
-from __future__ import absolute_import
 import sys
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)

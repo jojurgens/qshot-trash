@@ -1,15 +1,15 @@
+__all__ = ['CentralTabWidget']
+
 import qshot
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
 import qshot.config.debug2
 from qshot.apps.qclock.config import columnkeys as _
 
-assert qshot._CENTER_TABWIDGET
-_IDE_NAVIGATION = False
 
-if _IDE_NAVIGATION:
-	from .page_layout import PageLayout
-	from .entity_page import EntityPage
-
+if qshot._NAVIGATION_HELPER:
+	from .page_layout import PageLayout  # noqa
+	from .entity_page import EntityPage  # noqa
+	assert qshot._CENTER_TABWIDGET       # noqa
 
 class CentralTabWidget(StatefulTabWidget):
 	_centralTabRefactor2024 = True
@@ -26,8 +26,8 @@ class CentralTabWidget(StatefulTabWidget):
 		super(CentralTabWidget, self).addTab(widget, label)
 
 	def _addPrimaryTab(self, widget):
-		if _IDE_NAVIGATION:
-			PageLayout.insertGrid
+		if qshot._NAVIGATION_HELPER:
+			PageLayout.insertGrid # noqa
 		page = widget.parent().parent().page
 
 		self.addTab(widget, self.config[0]['label'], 'hey!')
@@ -43,8 +43,8 @@ class CentralTabWidget(StatefulTabWidget):
 		# the secondary tab, but that makes everything hellishly complicated,
 		# so we'll skip that part until the rest of this crap works.
 		# See ya here in 2027!
-		if _IDE_NAVIGATION:
-			PageLayout.insertDetailsTab
+		if qshot._NAVIGATION_HELPER:
+			PageLayout.insertDetailsTab # noqa
 		self.addTab(widget, self.config[1]['label'], 'hey!')
 		try:
 			self.setTabIcon(0, self.config[1]['icon'].QIcon)

@@ -7,7 +7,7 @@ import pprint
 
 import qshot
 import qshot.config
-from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.projexui.widgets import xtreewidget
@@ -17,14 +17,14 @@ from qshot.qt.widgets.separator import Separator
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
 try:
-	from ...config import constants as const, QCLOCK_DEV
+	from ...config import constants as const
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
-	from qshot.apps.qclock.config import constants as const, QCLOCK_DEV
+	from qshot.apps.qclock.config import constants as const
 
 from . import listwidgets
 
-if 0:# type checking helper hack
+if qshot.TYPE_CHECKING:
 	from . import ActivityApp
 
 SHOW_DEBUGPANEL = qshot.DEBUGMODE
@@ -40,7 +40,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 
 	def __init__(self, parent, app, dont_close=False, build=True):
 		super(ActivityDialog, self).__init__(parent, windowId='ActivityDialog')
-		# Aboslutely not: self.setAttribute(Qt.WA_DeleteOnClose)
+		# Absolutely not: self.setAttribute(Qt.WA_DeleteOnClose)
 		self._dont_close = dont_close
 
 		self.app = app

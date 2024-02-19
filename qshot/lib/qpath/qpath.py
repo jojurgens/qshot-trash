@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-# pyright: reportGeneralTypeIssues=false
+# pyright: reportGeneralTypeIssues=true
 
 from __future__ import print_function,  division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
@@ -26,6 +26,7 @@ from warnings import warn
 from . import pathstr as _pathstr
 
 _PY3 = sys.version_info.major==3
+_NAV = False
 
 if os.name=='nt':
 	from . import windows as _windows
@@ -985,7 +986,7 @@ class Path(PathStr):
 
 	### chown  # linux only?
 
-	if 0:
+	if _NAV:
 		def _RENAME_________________________(self): pass
 
 	# TODO: combine move, rename, mkdir, mkfile error handling
@@ -1117,7 +1118,7 @@ class Path(PathStr):
 			raise OSError(self.bslash+' not found')
 		return self
 
-	if 0:
+	if _NAV:
 		def _CREATE_DELETE__________________(self): pass
 
 	def mkdir(self, newdir=None):
@@ -1261,7 +1262,7 @@ class Path(PathStr):
 
 	###########################################################################
 
-	if 0:
+	if _NAV:
 		def _COPY___________________________(self): pass
 
 	def copy_to(self, destination_dir, **kwargs):
@@ -1487,11 +1488,10 @@ class Path(PathStr):
 				return 'destination same'
 			else:
 				raise NotImplementedError
-		return False
 
 	###########################################################################
 
-	if 0:
+	if _NAV:
 		def _STAT_DATE____________________(self): pass
 
 	def older(self, other):
@@ -1546,11 +1546,6 @@ class Path(PathStr):
 
 		older = self.older(other)
 
-		if prnt:
-			self.name, self.modified().datetime
-			other, Path(other).modified().datetime
-			[False, True][older]
-
 		if older is True:
 			return False
 		if older is False:
@@ -1603,7 +1598,7 @@ class Path(PathStr):
 
 	###########################################################################
 
-	if 0:
+	if _NAV:
 		def _STAT_SIZE____________________(self): pass
 
 	def size_bytes(self):
@@ -1651,7 +1646,7 @@ class Path(PathStr):
 
 	###########################################################################
 
-	if 0:
+	if _NAV:
 		def _READ_WRITE________________(self): pass
 
 	def write(self, data='', encoding=None, errors='strict', linesep=os.linesep,
@@ -1971,7 +1966,7 @@ class Path(PathStr):
 
 
 	###########################################################################
-	if 0:
+	if _NAV:
 		def _WALK_LIST_DIRS___________(self): pass
 
 	def dirs(self, pattern=None, realpath=False):
@@ -2316,7 +2311,7 @@ class Path(PathStr):
 						yield child
 
 	###########################################################################
-	if 0:
+	if _NAV:
 		def _GENERAL_CRAP_____________(self): pass
 
 	ISDIR = None
@@ -2378,7 +2373,7 @@ class Path(PathStr):
 		return self
 
 	###########################################################################
-	if 0:
+	if _NAV:
 		def _TEMPFILES______________________(self): pass
 
 	#@classmethod # cannot use w contextmanager
@@ -2496,7 +2491,7 @@ class Path(PathStr):
 		return cls(tempfile.gettempdir())
 
 	###########################################################################
-	if 0:
+	if _NAV:
 		def _LINKS__________________________(self): pass
 
 	# The Linux versions of these have not been tested yet

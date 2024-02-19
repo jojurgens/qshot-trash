@@ -1,4 +1,4 @@
-from __future__ import print_function, absolute_import
+__all__ = ['GridLoader']
 from qshot.qsix import basestring, unicode, long, map2
 
 import os, time
