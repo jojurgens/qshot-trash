@@ -4,7 +4,7 @@ import os, sys
 sys.argv.extend([
 	'-log_to_stdout',
 	'-log_format_template',
-	'%(funcName)25s %(message)-120s - %(name)-45s - %(pathname)s:%(lineno)s'
+	'%(levelname)-6s%(funcName)25s %(message)-120s - %(name)-45s - %(pathname)s:%(lineno)s'
 ])
 if '-loglevel' not in sys.argv:
 	sys.argv.extend(['-loglevel', 'DEBUG'])
