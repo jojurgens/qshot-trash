@@ -7,8 +7,8 @@ import qshot
 from qshot import Path
 from qshot.sql.model import Version
 import qshot.thumbnail
-from .helpers import CODE, _timing, _make_path_relative_HACK, ExtractAovError
 from qshot.lib.qdebug import typecheck
+from .helpers import CODE, _timing, _make_path_relative_HACK, get_version_names_2023
 from qshot import loggers
 from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
@@ -164,15 +164,21 @@ def save_version(
 			# The database version exists, save its state in BEFORE
 			BEFORE = db_version.DATA.copy()
 
+			code = name = layer = ''
+			if (args['project'].path_template or 0) > 2020:
+				code, name, layer = get_version_names_2023(fv.path_full)
+			elif step == "crowdsim" and "_v" not in db_version.code:
 			# 2023 hack: Check if the step is 'crowdsim' and the version code doesn't
 			# contain '_v'. If so, update the version code, name, and layer
-			if step == 'crowdsim' and '_v' not in db_version.code:
-				name, code, layer = CODE(
+				code, name, layer = CODE(
 					args['project'].code, step, shot.code, fv.path_base
 				)
-				db_version.code = code
-				db_version.name = name
-				db_version.layer = layer
+			if code:
+				version_args.update({
+				    'code': code,
+					'name': name,
+					'layer': layer
+				})
 
 			LOG._important('UPDATE VERSION %s' % db_version)
 			db_version.__NEW__ = False
