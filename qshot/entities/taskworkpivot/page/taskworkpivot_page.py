@@ -44,10 +44,14 @@ class Page(entity_page.EntityPage):
 
 			# too tightly coupled: refactor later
 			toolbar.monthSelector.monthSelectorChanged.connect(
-				lambda y, m: self.loadManager.gigaLoad(caller='toolBar.flt_search_text')
+				lambda year, month: self.loadManager.gigaLoad(caller='toolBar.flt_search_text')
+			)
+			self.toolBar.hideZeroClicked.connect(
+				lambda *x: self.loadManager.gigaLoad(caller='toolBar.hideZeroClicked')
 			)
 		self.pageGrid.signal_gridSelectionChanged.connect(self.gridSelectionChanged)
 		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
+
 		self.toolBar.approveButtonCLicked.connect(self.setApproved)
 		self.toolBar.clearButtonClicked.connect(self.clearApproval)
 
@@ -58,19 +62,20 @@ class Page(entity_page.EntityPage):
 		from dateutil.relativedelta import relativedelta
 		toolbar = self.toolBar # type: twptb.ToolBar
 		date = toolbar.monthSelector.currentMonth()
-		return {
-            "conditions": [{
-                    "conditions": [
-	                    ["date", "larger_or_equal", date],
-                           ["date","smaller_or_equal", date + relativedelta(day=31),
-                        ]
-                    ],
-                    "operator": "all",
-                },
-                ["user_id", "is", qshot.LoggedInUser.id],
-            ],
-            "operator": "all",
-        }
+		if not date:
+			return [['id', 'is', -1]]
+		else:
+			filters = [
+				["date", "larger_or_equal", date],
+				["date","smaller_or_equal", date + relativedelta(day=31)],
+				["user_id", "is", qshot.LoggedInUser.id],
+			]
+			if self.toolBar.hideZero.isChecked():
+				filters.append(['hours', 'larger', 0])
+			return {
+				"conditions": filters,
+				"operator": "all",
+			}
 
 	def setApproved(self):
 		self._setStatus('apr')
@@ -94,7 +99,6 @@ class Page(entity_page.EntityPage):
 			for day in row[_.tpiv_dates].values():
 				if day['id']:
 					ids.append(day['id'])
-					#days.append((row['task']['code'], day))
 					days.append(day)
 
 		from qshot.sql.model import TaskWork
@@ -123,7 +127,7 @@ class Page(entity_page.EntityPage):
 ##		self.pageGrid.BATCH_APPROVE_BASJ(self.selectedEntities())
 
 	def gridSelectionChanged(self, *x):
-		# FixMe: This isnt called whn changing rows with the arrow keys
+		# FixMe: This isnt called when changing rows with the arrow keys
 		selected = self.selectedEntities()
 		summaryText = qshot.gui.info.taskWorkSums(
 		    self.entities(), selected

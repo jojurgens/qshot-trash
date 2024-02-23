@@ -182,16 +182,16 @@ class SideBar(sidebar.SideBar):
 		if not cond:
 			cond = {'conditions': [], 'operator': 'all'}
 
-		if self.hideZero.isChecked():
+		if self.config_page.get('hoursPage'):
+			cond['conditions'].append(
+				['user_id', 'is', qshot.LoggedInUser.id]
+			)
+		elif self.hideZero.isChecked():
 			cond['conditions'].extend([
 				['hours', 'larger', 0],
 				['hours', 'is_not', None],
 			])
 
-		if self.config_page.get('hoursPage'):
-			cond['conditions'].append(
-				['user_id', 'is', qshot.LoggedInUser.id]
-			)
 
 		boxFilters = {
 			'department': None,

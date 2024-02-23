@@ -60,16 +60,16 @@ class QClock(app_2022.CoreApp):
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(
-		self,
-		user = None, # type: User | UserEntity | dict | int | str | None
-		date = None, # type: dt.datetime | None
-		week = None, # type: int | None
-		attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
-		report_exceptions = _qshot_bootstrap.ERRORLOGGER,
-		parent_app = None, # type: app_2022.CoreApp | None
-		running_gui = False,
-		**swallow
-	):
+		    self,
+		    user = None, # type: User | UserEntity | dict | int | str | None
+		    date = None, # type: dt.datetime | None
+		    week = None, # type: int | None
+		    attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+		    report_exceptions = _qshot_bootstrap.ERRORLOGGER,
+		    parent_app = None, # type: app_2022.CoreApp | None
+		    running_gui = False,
+		    **swallow
+		):
 		"""
 		* `user` - Not fully implemented. The user to show hours for. Usually the same
 		   as the logged in user, though not necessarily.
@@ -132,16 +132,16 @@ class QClock(app_2022.CoreApp):
 	_set_qclock_context = lambda slf, *x, **xx: slf.set_context(secret='foo', *x, **xx)
 
 	def set_context(
-		self,
-		why = '',
-		week = None, # type: Optional[int]
-		date = None, # type: Optional[dt.datetime]
-		user = None, # type: Optional[ResolvableUser]
-		qclock_entries = None, # type: Optional[ list[QClockRow] ]
-		tasks = None, # type: list # type: ignore
-		force = False,
+		    self,
+		    why = '',
+		    week = None, # type: Optional[int]
+		    date = None, # type: Optional[dt.datetime]
+		    user = None, # type: Optional[ResolvableUser]
+		    qclock_entries = None, # type: Optional[ list[QClockRow] ]
+		    tasks = None, # type: list # type: ignore
+		    force = False,
 			secret = ''
-	):
+		):
 		"""
 		Sets the current context for the QClock app, including the current date,
 		user, week and tasks. The ``force`` parameter specifies
@@ -319,14 +319,14 @@ class QClock(app_2022.CoreApp):
 		)
 
 	def refresh_context(
-		self,
-		tasks = False,
-		qclock_entries = False,
-		user_tasks = False,
-		recent_tasks = False,
-		flex_hours = 0.0,
-		why = ''
-	):
+		    self,
+		    tasks = False,
+		    qclock_entries = False,
+		    user_tasks = False,
+		    recent_tasks = False,
+		    flex_hours = 0.0,
+		    why = ''
+		):
 		"""
 		Refreshes the context for the QClock app with new or updated values.
 
@@ -475,7 +475,7 @@ class QClock(app_2022.CoreApp):
 			day = kwargs['day']
 			from qshot.sql.model import TidsBiffen
 			tb = TidsBiffen(
-				code = u'{pname}/{code}/{uname}/{date}/FORCE'.format(
+					code = u'{pname}/{code}/{uname}/{date}/FORCE'.format(
 					pname = day.tw_project_code or '<unknown project>',
 					code = day.tw_code,
 					uname = self.context.user['shortname'] or '<unknown user>',
@@ -498,7 +498,7 @@ class QClock(app_2022.CoreApp):
 			taskgroup,  # type: datatypes.ActivityPanelTaskGroup | int
 			tasks=None, # type: list[datatypes.ActivityPanelTask] | None
 			create_missing_tasks=False
-			):
+		):
 		"""
 		Assign current user to given taskgroup (activity).
 
@@ -1111,17 +1111,17 @@ def _assert_running_gui(app):
 
 
 def show_qclock_window(
-	parent = None,
-	user = '',      # type: User | UserEntity | dict | int | str | None
-	date = None,    # type: dt.datetime | None
-	week = None,    # type: int | None
-	filters = None, # type: list | dict | None
+	    parent = None,
+	    user = '',      # type: User | UserEntity | dict | int | str | None
+	    date = None,    # type: dt.datetime | None
+	    week = None,    # type: int | None
+	    filters = None, # type: list | dict | None
 	    parent_app = None, # type: app_2022.CoreApp
-	attach_errorlogger = True,
-	report_exceptions = _qshot_bootstrap.ERRORLOGGER,
-	exec_ = True,
-	show = True
-):
+	    attach_errorlogger = True,
+	    report_exceptions = _qshot_bootstrap.ERRORLOGGER,
+	    exec_ = True,
+	    show = True
+	):
 	"""
 	Initializes and displays the QClock window. Handles the complete setup
 	of the QClock app and window, including the creation of the window, the
@@ -1163,13 +1163,14 @@ def show_qclock_window(
 		report_exceptions = report_exceptions,
 		attach_errorlogger = attach_errorlogger,
 		running_gui = True,
+		parent_app = parent_app,
 		**args
 	)
 
 	if not parent:
 		style.applyQshotStyle()
 
-	window = win.QClockWindow(parent, qclock_app)
+	window = qclock_window.QClockWindow(parent, qclock_app)
 	window.app = qclock_app
 	qclock_app.window = window
 	window.dateChangedSignal.connect(
