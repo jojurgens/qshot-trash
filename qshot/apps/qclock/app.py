@@ -314,6 +314,9 @@ class QClock(app_2022.CoreApp):
 
 		self._log.info(msg)
 		self.push_context()
+		self.window.somethingHappened.emit(
+			events.context_replaced, {'why': why, 'context': self.context}
+		)
 
 	def refresh_context(
 		self,
@@ -353,6 +356,7 @@ class QClock(app_2022.CoreApp):
 		self._log.debug(
 			'[context] Refreshed context in {:.1f} seconds'.format(time.time() - tm)
 		)
+		self.window.somethingHappened.emit(events.context_refreshed, self.context)
 
 	if FLEXHOURS=='inject_context':
 		def update_context(self, what, value):
@@ -597,16 +601,22 @@ class QClock(app_2022.CoreApp):
 				self._log.debug('Create TaskGroup directly')
 				from .api import write
 				result = write.find_or_create_taskwork(**params)
+			taskworks.append(result)
 
 		count = len(tasks)
 		self._log.debug(
 			'Finished creating %i TaskWork entr%s' % (count, 'y' if count==1 else 'ies')
 		)
 		self._log.debug('/END app.add_weekview_activity')
+		print(pprint.pformat(taskworks))
+
+		params['taskwork'] = qshot._entity_hash(taskworks)
+		self.window.somethingHappened.emit(events.added_taskgroup,  params)
 
 		self.refresh_context(
 			why=const.ADD_WEEKVIEW_ACTIVITY, qclock_entries=True
 		)
+		return taskworks
 
 	def _check_activity_ended(self, activity):
 		# type: (datatypes.TaskGroupDataData) -> bool
@@ -704,7 +714,7 @@ class QClock(app_2022.CoreApp):
 					'Added %i activit%s'
 					% (len(result['new']), 'y' if len(result['new'])==1 else 'ies')
 				)
-
+		self.window.somethingHappened.emit(events.copied_previous_week, result)
 		return result['new'] + result['exist']
 
 	def delete_qclock_rows(self, rows):
@@ -737,7 +747,8 @@ class QClock(app_2022.CoreApp):
 			else:
 				from qshot.api.retire import retire
 				retire('TaskWork', ids)
-		self.refresh_context(qclock_entries=True)
+		self.window.somethingHappened.emit(events.retired_taskworks, ids)
+		self.refresh_context(why=events.retired_taskworks, qclock_entries=True)
 
 	def zero_rows(self, rows):
 		# type: (list[QClockRow]) -> None
@@ -888,6 +899,9 @@ class CallbackHell(object):
 		if work:
 			# HAPPY
 			LOG.debug('[tw save] Saved %i' % work['id'])
+			self.window.somethingHappened.emit(
+				events.saved_taskworks, {'params': params, 'taskwork': work}
+			)
 		else:
 			# DISSAPPOINTED
 			LOG.critical('[tw save] Not happy... NOT happy at ALL!')

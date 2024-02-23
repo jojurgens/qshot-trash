@@ -786,6 +786,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 		else:
 			window.show()
 
+		def somethingHappened(what, args):
+		window.somethingHappened.connect(somethingHappened)
+
 	def runTest(self, what, state=None):
 		from qshot.gui import _qt_tests
 		#reload(_qt_tests)
