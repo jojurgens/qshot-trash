@@ -35,7 +35,7 @@ LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
 if qshot.TYPE_CHECKING:
-	from qshot.lib.qpath.file_sequence import FileSequence
+	from qshot._typing import *
 
 # -----------------------------------------------------------------------------
 def get_render_rootdir(projectname, seqname, shotname, projectdir, step,

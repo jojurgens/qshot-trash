@@ -1,0 +1,25 @@
+import qshot
+if __name__=='__main__' or qshot.TYPE_CHECKING:
+	if __name__=='__main__':
+		import time
+		tm = time.time()
+		from qshot.qt.QtGui import QApplication
+		qapp = QApplication([])
+	from typing import *
+	from qshot import TYPE_CHECKING
+	import qshot.api
+	from qshot import api
+	from qshot.api._all import *
+	from qshot.api.typehint_helpers import * # imports * from qshot.sql.model, qshot.api
+	from qshot.entities._all import *
+	from qshot.qt.QtGui import *
+	from qshot.qt.QtCore import *
+	from qshot.qt import QtGui, QtWidgets, QtCore
+
+	from qshot.lib.qpath import Qpath, Path
+	from qshot.lib.qpath.file_sequence import FileSequence
+
+	if __name__=='__main__':
+		print('Imported all in %s seconds' % (time.time()-tm))
+		qapp.quit()
+		qapp.exec_()

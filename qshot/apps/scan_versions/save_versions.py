@@ -1,23 +1,19 @@
-# -*- coding: utf-8-*-
-
-from __future__ import print_function, absolute_import, division
-from qshot.qsix import basestring
+from __future__ import division
 
 import qshot
 from qshot import Path
 from qshot.sql.model import Version
 import qshot.thumbnail
-from qshot.lib.qdebug import typecheck
 from .helpers import CODE, _timing, _make_path_relative_HACK, get_version_names_2023
+##from qshot.lib.qdebug import typecheck
 from qshot import loggers
-from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
-if 0:
-	from qshot.apps.scan_versions.filesystem_version import FileSystemVersion
-	from qshot.sql.model import Project, Sequence, Shot, Take
+if qshot.TYPE_CHECKING:
+	from qshot._typing import *
+	from .filesystem_version import FileSystemVersion
 
 @_timing
 def save_versions(
@@ -421,6 +417,7 @@ def create_new_version(
 	layer,  # type: str
 	step  # type: str
 	):
+	# type: (...) -> Version
 	# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
 	if (name,code,layer) == (None, None, None):
 		name, code, layer = CODE(project.code, step, shot.code,

@@ -39,6 +39,11 @@ import qshot
 from qshot.qsix import unicode, map2
 from qshot import loggers
 
+if qshot.TYPE_CHECKING:
+	from typing import Callable, Literal
+	from qshot.sql.model import Project, Shot
+	from qshot.api.typehint_helpers import ProjectEntity, ShotEntity
+
 LOG = loggers.getLogger(__name__)
 
 ##import rich.logging
