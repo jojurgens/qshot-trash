@@ -15,13 +15,6 @@ class Page(entity_page.EntityPage):
 
 	def __init__(self, *args, **kwargs):
 		self._config_overrides = {
-
-			'pageConfig2017': {
-				'has_sidebar': True,
-				'sidebar_width': 300,
-				'auto_load': True,
-				'side_tabs': qshot.entities.qclock.page.qclock_page._qclockSidePanels(),
-			},
 		    c.PAGE_CLASSES: {
 		        c.QGRID_MENU: menu.ViewContextMenu
 		    },

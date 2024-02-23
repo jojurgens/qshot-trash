@@ -3,6 +3,7 @@ try:
 except:
 	Union = list # py27
 
+import datetime as dt
 from qshot import sdict
 from qshot.sql.model import *
 from qshot.sql.model_task import *
@@ -23,6 +24,9 @@ ResolvableTaskGroup= Union[TaskGroup, Entity , sdict, dict, int]
 
 EntityObject = Union[Base, EntityBase, Entity, sdict, dict] # NOT int!
 ProjectObject = Union[Project, ProjectEntity, sdict, dict] # NOT int!
+
+# All data types in Sql columns that we may use in filters:
+filterable_type = Union[str, int, float, bool, dt.datetime]
 
 if 0:
 	# Some code for testing in IDE

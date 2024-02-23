@@ -22,30 +22,23 @@ qshot._RUNNING_QCLOCK = True
 from qshot.qsix import basestring, range2
 import qshot.api
 import qshot.api.taskwork
-from qshot.qt import QtGui, QtCore, Qt # type: ignore
+#from qshot.qt import QtGui, QtCore, Qt # type: ignore
 import qshot.lib.helpers as h
 from qshot.core import app_2022
 
+from .gui import window as qclock_window
 from . import config
 from . import __version__, __minor_version__
 from . import api as api
 from .api import write
-from .config import events, constants as const, columnkeys as _
+from .config import constants as const, columnkeys as _
 from .api.query_thread import RequestThread
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
-	from typing import Optional, Callable, List, Dict, Any, Union, Tuple               # type: ignore # noqa
-	import qshot.apps.qclock.gui.window                                                # type: ignore # noqa
-	from . import datatypes                                                            # type: ignore # noqa
-	from .datatypes import QClockRow, TaskWorkEntry, DayPlaceHolder                    # type: ignore # noqa
-	from .gui import window as qclock_window                                           # type: ignore # noqa
-	from qshot.sql.model import User                                                   # type: ignore # noqa
-	from qshot.api import UserEntity                                                   # type: ignore # noqa
-	from qshot.api.typehint_helpers import ResolvableEntity, ResolvableUser            # type: ignore # noqa
-                                                                                       # type: ignore # noqa
+	from qshot._typing import *
 
 FLEXHOURS = 'inject_context'  # refresh_context
 FLEXHOURS_DEBUG = qshot.DEBUGMODE
@@ -675,7 +668,7 @@ class QClock(app_2022.CoreApp):
 			result = tw.copy_previous_week(**params)
 
 		if result['new']:
-			self.refresh_context(qclock_entries=True)
+			self.refresh_context(why='copied previous week', qclock_entries=True)
 		if self._running_gui:
 			message_text = ''
 			if result['ended']:
@@ -737,7 +730,7 @@ class QClock(app_2022.CoreApp):
 			else:
 				from qshot.api.retire import retire
 				retire('TaskWork', ids)
-		self.refresh_context(qclock_entries=True)
+		self.refresh_context(why='deleted_qclock_rows', qclock_entries=True)
 
 	def zero_rows(self, rows):
 		# type: (list[QClockRow]) -> None
@@ -1155,7 +1148,7 @@ def show_qclock_window(
 	if not parent:
 		style.applyQshotStyle()
 
-	window = win.QClockWindow(parent, qclock_app)
+	window = qclock_window.QClockWindow(parent, qclock_app)
 	window.app = qclock_app
 	qclock_app.window = window
 	window.dateChangedSignal.connect(

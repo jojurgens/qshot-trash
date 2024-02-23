@@ -1,4 +1,5 @@
 import qshot
+
 if __name__=='__main__' or qshot.TYPE_CHECKING:
 	if __name__=='__main__':
 		import time
@@ -18,6 +19,14 @@ if __name__=='__main__' or qshot.TYPE_CHECKING:
 
 	from qshot.lib.qpath import Qpath, Path
 	from qshot.lib.qpath.file_sequence import FileSequence
+
+	from qshot.apps.qclock import datatypes
+	from qshot.apps.qclock.datatypes import *
+
+	import datetime as dt
+	import qshot.icons2 as qicons
+
+	import sqlalchemy.engine.row
 
 	if __name__=='__main__':
 		print('Imported all in %s seconds' % (time.time()-tm))

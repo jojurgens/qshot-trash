@@ -1,30 +1,23 @@
+__all__ = [
+	'ActivityPanelProject', 'ActivityPanelTask', 'ActivityPanelTaskGroup',
+	'DayPlaceHolder', 'QClockRow', 'SqlQueryString',
+	'TaskGroupDefault', 'TaskGroupDefaultCategory', 'TaskWorkEntry'
+]
 import datetime as dt
 import qshot.thumbnail
+import qshot
 from qshot.qsix import unicode
-from qshot import sdict, TYPE_CHECKING
+from qshot import sdict
 from qshot.config.tasks.step import STEPS3
 from .config import TASK_TYPES
 from qshot.sql.base import _encode_str
 from .config import columnkeys as _
 
-
-if TYPE_CHECKING:
-	import datetime as dt
-	import qshot.icons2 as qicons
-	import sqlalchemy.engine.row
+if qshot.TYPE_CHECKING:
+	from qshot._typing import *
 
 
-class TaskWorkEntry(sdict): # tw
-	"""::
-
-	   _db_row, _name, projectname, tw_asset, tw_asset_type, tw_code,
-	    tw_comment, tw_created_by_str, tw_data_type, tw_date, tw_day_name,
-	    tw_fetched, tw_hours, tw_id, tw_name, tw_number, tw_project,
-	    tw_project_code, tw_project_name, tw_sequence, tw_status, tw_step,
-	    tw_task, tw_task_id, tw_task_retired, tw_taskgroup, tw_taskgroup_category,
-	    tw_taskgroup_label, tw_user, tw_week
-
-	"""
+class TaskWorkEntry(sdict):
 	def __init__(self, data):
 		# type: (dict) -> None # or actually sqlalchemy.engine.row.Row
 		self._db_row = data.copy()
