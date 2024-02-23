@@ -551,7 +551,7 @@ class EntityPage_Gui(object):
 		return panel
 
 	def _buildSubTabs(self):
-		self._buildRightPane()
+		#self._buildRightPane()
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
 			self._log.nag('Dont build subtabs - this is already a subtab')

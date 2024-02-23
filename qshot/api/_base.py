@@ -536,6 +536,7 @@ def _find_one(
         connection = None, # type: sqlalchemy.engine.base.Connection | None
         include_retired = False
     ):
+	# type: (...) -> EntityBase
 	if qshot.sql.SQA_1_4:
 		if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.Mapped:
 			# not sure about this
