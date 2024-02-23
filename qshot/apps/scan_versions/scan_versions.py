@@ -363,16 +363,20 @@ def I_HATE_THUMBNAILS(create_thumbnails,  # type: bool | None
 			else:
 				thumb = qshot.thumbnail.extract_thumbnail(v)
 				if not thumb:
+					# Not sure, but something's awfully swewy awound here
+					thumb = qshot.thumbnail.extract_thumbnail(v) # da fok what
+				if not thumb:
 					create_refresh_thumbnails(v, 'No thumbnail data')
-				elif 'filmstrip_path' not in thumb:
+				elif 'filmstrip_path' not in thumb and v.length > 1:
 					create_refresh_thumbnails(v, 'filmstrip_path missing')
 				elif 'thumbnail_path' not in thumb:
 					create_refresh_thumbnails(v, 'thumbnail_path missing')
 				else:
-					filmstrip = Path(thumb['filmstrip_path'] % 320)
-					if not filmstrip.exists():
-						create_refresh_thumbnails(v, 'filmstrip does not exist')
-						continue
+					if v.length > 1:
+						filmstrip = Path(thumb['filmstrip_path'] % 320)
+						if not filmstrip.exists():
+							create_refresh_thumbnails(v, 'filmstrip does not exist')
+							continue
 					thumb128 = Path(thumb['thumbnail_path'] % 128)
 					if not thumb128.exists():
 						create_refresh_thumbnails(v, 'thumbnail does not exist')

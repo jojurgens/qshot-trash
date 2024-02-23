@@ -24,21 +24,11 @@ if __name__=='__main__':
 	assert re.search(REGEX_VERSION_NUMBER, 'foo/v001/').group(0)      == 'v001' # type: ignore
 	assert re.search(REGEX_VERSION_NUMBER, 'foo/barf-v001/').group(0) == 'v001' # type: ignore
 
-
 def is_versionnumber(text): # i hate regex
 	return re.search(REGEX_VERSION_NUMBER, text) is not None
 
 
 def get_versiondata(path):
-	r"""
-	TODO: purged versions
-	\\qfile01\storage\purgatory\heltsuper\feature\output\preview\q103.0\shots\q103.0_s004.0\bg-v001
-
-	TODO: Resolve movs
-
-	TODO: rendertemp - currently just an ugly hack
-	'storage01/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s004.0/v001/cache'
-	"""
 	# ERRORS:
 	# 'N:/kardemommeby/feature/output/plate/q002-0_s001-0/q002-0_s001-0_Elements_FG'
 	if isinstance(path, (list, tuple)):
@@ -72,8 +62,7 @@ def get_versiondata(path):
 	# some strange bug when running in qapi:
 	#if tokens[0]=='groomdata':
 	#	tok
-	_tokens5 = tokens[5]
-	_len_tokens = len(tokens)
+
 	if '-v' in tokens[5]:
 		data['version_number'] = tokens[5].split('-')[-1] # need a regex here
 		data['layer'] = tokens[5].split('-')[0]

@@ -132,6 +132,8 @@ def get_subdirs(step, renderdir, dirname_match=''):
 
 def _is_versiondir(pth):
 	name = pth.name
+	if '-' in name: # 'char-v001', 'fg-v0012', etc
+		name = name.split('-')[-1]
 	return len(name)==4 and name[0]=='v' and all([x.isdigit() for x in name[1:]])
 
 def _get_subdirs_old(step, renderdir, dirname_match=''):
@@ -259,7 +261,7 @@ def	find_filesystem_versions(step, # type: str
 			print('SKIP wrong version name: ' + subdir.name)
 			continue
 
-		LOG.debug('Scanning %i of %i subdirs: "%s"' 
+		LOG.debug('Scanning %i of %i subdirs: "%s"'
 				  % (i+1, len(render_subdirs), os.path.normpath(subdir)))
 
 		if not subdir.exists():
@@ -357,6 +359,7 @@ def extract_filesystem_version(imseqs, # type: list[FileSequence]
 			# Qvisten specific - extract render passes based on file name
 			render_passes, beauty = extract_render_passes(imseqs)
 			if render_passes == 'ExtractAovError':
+				# N:/spermageddon/feature/output/render/q093.0/shots/q093.0_s011.0/set-v002/
 				##extract_render_passes(imseqs) # once more, with feeling (for debugging)
 				return []
 		else:
@@ -480,7 +483,9 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 		if sorted([x.filetype for x in beauty]) != ['exr', 'jpg']:
 			return handle_error('Total Fail 3469', locals())
 	return aovs, beauty
-
+# Sperm AOV fail
+# N:/spermageddon/feature/output/render/q049.5/shots/q049.5_s004.0/Crowd-v003/q049.5_s004.0-Crowd-v003-crypto_asset.%05d.exr
+# N:/spermageddon/feature/output/render/q070.0/shots/q070.0_s001.0/main_bg-v001/q070.0_s001.0-main_bg-v001.%05d.exr 1001-1001
 """
 def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 	assert len(EXR.files) == len(JPG.files)

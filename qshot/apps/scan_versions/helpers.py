@@ -86,10 +86,10 @@ def _timing(func):
 class ExtractAovError(Exception):
 	pass
 
-
+EXTRACT_AOV_ERRORS = []
 def handle_error(message, args):
 	message = '%s: %s' % (message, args['imseqs'][0]['path'])
-	if 'dev' in __file__ or 'qscripts' in __file__:
+	if 'qscripts' in __file__:
 		raise ExtractAovError('[SCAN_VERSIONS] ' + message)
 	else:
 		try:

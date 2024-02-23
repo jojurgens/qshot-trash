@@ -332,4 +332,6 @@ if __name__=='__main__':
 		code='q027.0_s003.0-render-qudini_renderlayer1-v011'
 	) # stupid layer name
 
-
+# from qshot.sql.model import Version
+# paths = sorted([v.path_base for v in Version.find(Version.projectname=='sabeltann2')])
+# print('\n'.join(paths))
