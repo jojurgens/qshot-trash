@@ -79,6 +79,12 @@ def save_versions(
 		else:
 			db_versions_updated2.append(db_version)
 
+		if commit:
+			# 2024: Commit right away, so that if the process dies, at least the
+			# versions we've found so far have been registered.
+			# Maybe recycle sessions if this is a huge scan where we may get disconnected
+			Version.session.commit()
+
 	if db_versions_new != db_versions_new2: # refactor party!
 		qshot.RAISE_HELL('db_versions_new != db_versions_new2')
 	if db_versions_updated != db_versions_updated2: # refactor party!
