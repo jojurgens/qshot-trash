@@ -52,7 +52,8 @@ class Page(entity_page.EntityPage):
 		self.pageGrid.signal_gridSelectionChanged.connect(self.gridSelectionChanged)
 		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
 
-		self.toolBar.approveButtonCLicked.connect(self.setApproved)
+		self.toolBar.approveButtonClicked.connect(self.setApproved)
+		self.toolBar.submitButtonClicked.connect(self.submitToApproval)
 		self.toolBar.clearButtonClicked.connect(self.clearApproval)
 
 	def getPageFilters(self, *x, **xx):
@@ -80,10 +81,20 @@ class Page(entity_page.EntityPage):
 	def setApproved(self):
 		self._setStatus('apr')
 
-	def clearApproval(self):
+	def submitToApproval(self):
 		self._setStatus('rev')
 
+	def clearApproval(self):
+		self._setStatus('tfix')
+
 	def _setStatus(self, status):
+		if not self.app18.window.showQuestion(
+			text='Are you sure you want to bla bla bla and so on?',
+			title='Just Chekin',
+			exec_=True
+		):
+			return
+
 		rows = self.selectedEntities()
 		if not rows:
 			rows = self.entities()
