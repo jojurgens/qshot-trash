@@ -15,6 +15,7 @@ class Form(entity_form.Form):
 	uiClass = ui.Ui_Form
 
 	def saveForm(self, values=None):
+		# type: (dict) -> None
 		if not self.current_entity:
 			return
 		initialValues = self.widget._initialValues
@@ -101,9 +102,8 @@ class FormWidget(entity_form.FormWidget):
 		#			changedValues[k] = v
 		#return values
 
-	def populate(self,
-	             values # type: QClockRow
-	             ):
+	def populate(self, values):
+		# type: (QClockRow) -> None
 		self._loadCounter += 1
 		self._currentRow = values
 		self._initialValues = {}
@@ -125,8 +125,11 @@ class FormWidget(entity_form.FormWidget):
 				hours = day.get('hours')
 				comment = day.get('comment')
 
-			qth.setValue2(self.widgets[d+'Label2'],
-			              date.strftime('%B %d').replace(' 0', ' '))
+			# Set day/date on label above each input widget
+			qth.setValue2(
+			    self.widgets[d+'Label2'],
+			    date.strftime('%a, %B %d').replace(' 0', ' ')
+			)
 
 			qth.setValue2(self.widgets[d+'Hours'], hours or 0)
 
