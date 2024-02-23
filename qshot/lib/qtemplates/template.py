@@ -184,7 +184,7 @@ class TemplateEntry(object):
 		formatting placeholders."""
 
 		self.template_raw = _NONE
-		"""The original text of the `template` value in each tempolate entry in
+		"""The original text of the `template` value in each template entry in
 		the Yaml file. This still has internal links marked by @ - whereas
 		`self.template_string` represents the final template used for formatting
 		the path"""
@@ -235,7 +235,16 @@ class TemplateEntry(object):
 			# FixMe: Should we add all formatting keys to each TemplateEntry,
 			# or just those that actually exist in the template definition?
 			self.__dict__[k] = v
-
+		
+		# At this point in the TemplateEntry's creation process, `template_string`
+		# is still the original raw yaml entry, which may contain links that
+		# need to be resolved once we have loaded the entire template. 
+		
+		# This will be done by `template_load.TemplateLoader._resolve_links()`
+		# after all initial TemplateEntry objects have been created. 
+		# Once the template links have been resolved, we'll be able to set
+		# `self._formatting_keys` as well.
+		self._formatting_keys = []		
 		self.template_raw = self.template_string
 		self.path_raw = None
 

@@ -110,7 +110,7 @@ class TemplateLoader(object):
 		# This method needs to be on TemplateLoader, not on the individual
 		# TemplateEntry instance, as we need access to all values in template in
 		# order to resolve the links
-
+		
 		for i in range(1, 100): # while any('@' in str(pair[1]) for )
 			# Iter through data until all links have been resolved
 			# FixMe: Make this recursive?
@@ -143,6 +143,7 @@ class TemplateLoader(object):
 						parsed_template_string = self._resolve_template_str(entry['template_string'], data)
 						if parsed_template_string:
 							entry['template_string'] = parsed_template_string
+							entry._formatting_keys = entry._get_format_keys(parsed_template_string)
 					else:
 						# See if this contains a list of different path template
 						# strings, like with `default_assetdirs` and `default_assetfiles`

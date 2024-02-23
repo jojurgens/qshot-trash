@@ -28,7 +28,18 @@ def is_versionnumber(text): # i hate regex
 	return re.search(REGEX_VERSION_NUMBER, text) is not None
 
 
-def get_versiondata(path):
+def get_versiondata(path, check_compatibility=True):
+	r"""
+	TODO: purged versions
+	\\qfile01\storage\purgatory\heltsuper\feature\output\preview\q103.0\shots\q103.0_s004.0\bg-v001
+
+	TODO: Resolve movs
+
+	TODO: rendertemp - currently just an ugly hack
+	'storage01/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s004.0/v001/cache'
+	"""
+	if 'sabeltann2' in path or 'fullgass' and check_compatibility:
+		raise NotImplementedError('Use qtemplates.resolve.version_2023 for new projects')
 	# ERRORS:
 	# 'N:/kardemommeby/feature/output/plate/q002-0_s001-0/q002-0_s001-0_Elements_FG'
 	if isinstance(path, (list, tuple)):

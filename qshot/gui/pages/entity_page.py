@@ -92,9 +92,9 @@ class LoadManager(object):
 
 			self.page.pageGrid.LOADER.load17(
 				filters,
-		                                     clear = clear,
-		                                     force = force,
-		                                     inject = inject,
+				clear = clear,
+				force = force,
+				inject = inject,
 				select_rows = select_rows,
 				injectRows2018 = injectRows2018
 			)
@@ -107,12 +107,12 @@ class LoadManager(object):
 
 	def managerReload(
 		    self, caller='',
-	                  clear = False,
-	                  filters = None,     # type: dict | list | None
-	                  force_load = None,  # type: bool | None # decrepating
-	                  include_ids = None, # type: list | None
-	                  select_rows = None, # type: list | None
-	                  busyCursor = True,
+		    clear = False,
+		    filters = None,     # type: dict | list | None
+		    force_load = None,  # type: bool | None # decrepating
+		    include_ids = None, # type: list | None
+		    select_rows = None, # type: list | None
+		    busyCursor = True,
 		    emit_selection_changed = False
 		):
 		args = locals().copy(); del args['self']
