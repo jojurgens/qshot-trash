@@ -38,7 +38,8 @@ _SPACER_WIDTH = 50
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'TaskWork'
 	_log = loggers.getLogger(__name__+'.ToolBar')
-	approveButtonCLicked = qt.Signal()
+	approveButtonClicked = qt.Signal()
+	submitButtonClicked = qt.Signal()
 	clearButtonClicked = qt.Signal()
 	hideZeroClicked = qt.Signal()
 
@@ -53,7 +54,7 @@ class ToolBar(toolbar3.ToolBar):
 				self, ' Approve',
 				icon = qicons.icons.very_happy.QIcon,
 				styleSheet = BLUE_BUTTON,
-				clicked = self.approveButtonCLicked.emit,
+				clicked = self.approveButtonClicked.emit,
 				parentLayout = self.mainLayout
 			)
 			self.rejectButton = qtw.PushButton(
@@ -67,7 +68,7 @@ class ToolBar(toolbar3.ToolBar):
 				self, ' Submit Hours',
 				icon = qicons.icons.very_happy.QIcon,
 				styleSheet = BLUE_BUTTON,
-				clicked = self.approveButtonCLicked.emit,
+				clicked = self.approveButtonClicked.emit,
 				parentLayout = self.mainLayout
 			)
 
