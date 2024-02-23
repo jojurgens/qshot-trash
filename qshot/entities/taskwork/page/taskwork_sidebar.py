@@ -149,7 +149,11 @@ class SideBar(sidebar.SideBar):
 		if not cond:
 			cond = {'conditions': [], 'operator': 'all'}
 
-		if self.hideZero.isChecked():
+		if self.config_page.get('hoursPage'):
+			cond['conditions'].append(
+				['user_id', 'is', qshot.LoggedInUser.id]
+			)
+		elif self.hideZero.isChecked():
 			cond['conditions'].extend([
 				['hours', 'larger', 0],
 				['hours', 'is_not', None],
@@ -160,10 +164,6 @@ class SideBar(sidebar.SideBar):
 				{'conditions': [['taskgroup_id', 'is', None]], 'operator': 'all'}
 			)
 
-		if self.config_page.get('hoursPage'):
-			cond['conditions'].append(
-				['user_id', 'is', qshot.LoggedInUser.id]
-			)
 		return cond
 
 	def applySidebarSettings(self, *args, **kwargs):
