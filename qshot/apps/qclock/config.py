@@ -49,6 +49,14 @@ TASK_TYPES = {
 }
 TASK_TYPES['all'] = [x for x in TASK_TYPES['qshot']] + [x for x in TASK_TYPES['other']]
 
+class events:
+    context_replaced  = 'context_replaced'
+    context_refreshed = 'context_refreshed'
+    saved_taskworks   = 'saved_taskworks'
+    added_taskgroup   = 'added_taskgroup'
+    copied_previous_week = 'copied_previous_week'
+    retired_taskworks = 'retired_taskworks'
+
 class columnkeys:
     is_qshot = 'tgrp_is_qshot'
     project_is_qshot = 'pp_is_qshot'
