@@ -22,6 +22,10 @@ LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
+if qshot.TYPE_CHECKING:
+	from qshot._typing import *
+
+
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	"""Scans a sequence for new versions of the given step (anim, render, comp) etc
 
@@ -95,8 +99,8 @@ def _failwhale(msg, instafail):
 	##	raise RuntimeError(msg)
 	return msg
 
-def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
-              shot, # type: list[int | str | dict | ShotEntity | Shot]
+def scan_shot(project, # type: ResolvableProject
+              shot, # type: list[ ResolvableEntity ]
               step, # str
               callback = None,# callable
               metadata = None, # type: dict | None
@@ -163,7 +167,7 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
 		project = api.resolve('Project', project)
 	shot = api.resolve(
 		'Shot', shot, project=project, joinedload=['versions']
-	)
+	) # type: ResolvableEntity
 	if not project:
 		project = shot.project
 
@@ -279,7 +283,7 @@ def _extract_data_from_manifest(versions, manifest):
 	for v in versions:
 		if v._metadata: # version._metadata
 			try:
-				metadata = v._version_get_metadata() # version._metadata
+				metadata = v._version_get_metadata() # type: dict #version._metadata
 			except:
 				metadata = {'metadata_decode_error': True}
 			metadata.setdefault('rendersubmit', [])
@@ -342,7 +346,7 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 def I_HATE_THUMBNAILS(create_thumbnails,  # type: bool | None
 					  refresh_thumbnail,  # type: bool | None
 					  db_versions_new,	# type: list[Version]
-					  db_versions_updated # type: list[Version
+					  db_versions_updated # type: list[Version]
 					  ):
 	if create_thumbnails is not False and db_versions_new:
 		for v in db_versions_new:
@@ -359,16 +363,20 @@ def I_HATE_THUMBNAILS(create_thumbnails,  # type: bool | None
 			else:
 				thumb = qshot.thumbnail.extract_thumbnail(v)
 				if not thumb:
+					# Not sure, but something's awfully swewy awound here
+					thumb = qshot.thumbnail.extract_thumbnail(v) # da fok what
+				if not thumb:
 					create_refresh_thumbnails(v, 'No thumbnail data')
-				elif 'filmstrip_path' not in thumb:
+				elif 'filmstrip_path' not in thumb and v.length > 1:
 					create_refresh_thumbnails(v, 'filmstrip_path missing')
 				elif 'thumbnail_path' not in thumb:
 					create_refresh_thumbnails(v, 'thumbnail_path missing')
 				else:
-					filmstrip = Path(thumb['filmstrip_path'] % 320)
-					if not filmstrip.exists():
-						create_refresh_thumbnails(v, 'filmstrip does not exist')
-						continue
+					if v.length > 1:
+						filmstrip = Path(thumb['filmstrip_path'] % 320)
+						if not filmstrip.exists():
+							create_refresh_thumbnails(v, 'filmstrip does not exist')
+							continue
 					thumb128 = Path(thumb['thumbnail_path'] % 128)
 					if not thumb128.exists():
 						create_refresh_thumbnails(v, 'thumbnail does not exist')

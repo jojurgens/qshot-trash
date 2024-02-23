@@ -21,6 +21,9 @@ QCLOCK_DEV = _qshot.USERNAME in (
     'jo.jurgens',
 )
 
+class events:
+    poop = 'piss'
+
 class constants:
     ITEM_CLICKED          = 'item_clicked'
     REFRESH_PROJECTLIST   = 'refresh_projectlist'

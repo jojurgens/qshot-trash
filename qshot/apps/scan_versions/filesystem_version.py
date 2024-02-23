@@ -4,14 +4,16 @@ from qshot.qsix import range2, basestring
 import os
 import re
 import datetime as dt
+import qshot
 import qshot.lib.helpers as h
 from qshot.lib.qpath import Path
 from qshot.entities.version.version_helpers import extract_version_number
 from qshot.lib.qdebug import typecheck_many
-
-
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
+
+if qshot.TYPE_CHECKING:
+	from qshot._typing import *
 
 JPG_ALWAYS_PROXY = True
 
@@ -47,7 +49,7 @@ class FileSystemVersion(object):
 	             code, # type: str
 	             name = '',
 	             imseqs = None, # type: list[FileSequence]
-	             render_passes = None, # type: dict[str: list[FileSequence]] | None
+	             render_passes = None, # type: dict[str, list[FileSequence]] | None
 	             placeholder = False,
 	             metadata = None, # type: dict | None
 	             requires_fullres = True,
@@ -270,6 +272,7 @@ class FileSystemVersion(object):
 		return self.files2()
 
 	def imseq(self, prefer='fullres'):
+		# is this used?
 		if prefer=='fullres' and self._fullres:
 			return self._fullres[0]
 		elif self._proxy:

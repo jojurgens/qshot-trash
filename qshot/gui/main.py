@@ -498,7 +498,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			# correctly. Probably not needed any more
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
-				self._splashsScreenDeleted = True
+			self._splashsScreenDeleted = True
 
 	def closeEvent(self, event):
 		self._log.debug('')
@@ -568,7 +568,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	# ==========================================================================
 	if qshot._NAVIGATION_HELPER:
-	def __commands(self): pass
+		def __commands(self): pass
 
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')

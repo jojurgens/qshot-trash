@@ -244,8 +244,9 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 			thumbnail_callback('error', hello='oeido930892',
 							   stdout=stdout, stderr=stderr, command=cmd)
 	else:
-		LOG.info('Created thumbnail {} in {:.2f} seconds'
-				 .format(dest.name, time.time()-tm))
+		LOG.debug(
+			'Created thumbnail {} in {:.2f} seconds' .format(dest.name, time.time()-tm)
+		)
 		thumbnail_callback('success', hello='320292',
 						   stdout=stdout, stderr=stderr, command=cmd)
 
