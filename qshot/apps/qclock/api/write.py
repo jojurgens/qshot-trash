@@ -131,6 +131,7 @@ def create_missing_studio_tasks(
 		task = Task(**args)
 		task.add_to_session()
 		task.commit()
+
 		LOG.info('Created task %i' % task.id)
 		taskdata = qshot._entity_hash(task)
 		taskdata['new'] = True

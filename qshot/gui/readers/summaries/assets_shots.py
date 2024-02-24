@@ -60,7 +60,7 @@ def assets_shots(asset_ids, fps=constants.FPS_DEFAULT, callback=None):
 	]
 	# just trying to figure things out here:
 	# actually pointless to do with api.find() but hey
-	if 0:
+	"""
 		find([['id', 'is', asset_ids],
 			  ['shots.status', 'is_not', 'omt'],
 			  ['sequence.status', 'is_not', 'omt']],
@@ -76,7 +76,7 @@ def assets_shots(asset_ids, fps=constants.FPS_DEFAULT, callback=None):
 						('shots.cut_duration', 'cut_duration'),
 						('project.fps', 'fps')
 						],
-			 group_by = ['id', 'shots.id'])
+			 group_by = ['id', 'shots.id'])"""
 
 	query = (
 		Shot.query()

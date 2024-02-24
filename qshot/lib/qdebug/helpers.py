@@ -8,7 +8,7 @@ __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
 	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback', 'coverage_end',
 	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing',
-	'Coverage', 'black_print', 'locals_to_dict'
+	'Coverage', 'black_print', 'locals_to_dict', 'dot_dict'
 ]
 
 
@@ -477,17 +477,57 @@ def black_print(data, print_=True, single_quotes=True):
 	else:
 		return text
 
-def locals_to_dict(values, exclude=None):
+def locals_to_dict(values, exclude=None, merge_kwargs=True):
 	if isinstance(exclude, str):
 		exclude = [exclude]
 	elif exclude is None:
 		exclude = []
 	exclude.extend(['self', '__class__'])
-	return {
+	dct = {
 		k: v for
 		k, v in values.copy().items()
 		if k not in exclude
 	}
+	if 'kwargs' in dct and merge_kwargs:
+		dct.update(dct.pop('kwargs'))
+	return dct
+
+_memo = object()
+def dot_dict(key, data, default=_memo):
+	value = novalue = object()
+	if '.' in key:
+		splat = key.split('.')
+		value = data[splat.pop(0)]
+		while splat:
+			value = value[splat.pop(0)]
+
+	elif key in data:
+		value = data[key]
+	if value is novalue:
+		if default is not _memo:
+			return default
+		else:
+			raise KeyError(key)
+	return value
+
+
+_memo = object()
+def dot_dict(key, data, default=_memo):
+	value = novalue = object()
+	if '.' in key:
+		splat = key.split('.')
+		value = data[splat.pop(0)]
+		while splat:
+			value = value[splat.pop(0)]
+
+	elif key in data:
+		value = data[key]
+	if value is novalue:
+		if default is not _memo:
+			return default
+		else:
+			raise KeyError(key)
+	return value
 
 
 #"""

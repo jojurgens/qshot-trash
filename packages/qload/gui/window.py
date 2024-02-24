@@ -257,7 +257,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	##			self.mainTab.contextLabel.setToolTip('')
 
 
-	if 0:
+	if qshot._NAVIGATION_HELPER:
 		def _MISC_GUI______________________________________________(self): pass
 
 	def closeEvent(self, event):

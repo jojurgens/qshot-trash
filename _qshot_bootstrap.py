@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.15.0-beta2'
+__version__ = '3.15.0-(14.2)'
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
@@ -210,6 +210,7 @@ def global_argparse(groups='all', name='', experimental=True):
 	      -log_prints
 	      -logwindow
 	      -loglevel {NAG,DEBUG,INFO,WARN}
+	      -log_format_template
 	      -coverage             Run with Coverage. Output is saved to main Qshot
 	                            folder unless -coverage_path is given. Note that this
 	                            must be implemented manually in each script that wants
@@ -297,6 +298,7 @@ def global_argparse(groups='all', name='', experimental=True):
 			help = 'Redirect prints to logging'
 		)
 		gr.add_argument('-logwindow', action='store_true')
+		gr.add_argument('-log_format_template', type=str, default='')
 		gr.add_argument('-loglevel',
 			            default = 'WARN',
 			            choices=['NAG2', 'NAG', 'DEBUG', 'INFO', 'WARN'])
@@ -644,11 +646,12 @@ def setup_logging(
 	):
 
 	sysargv = simple_argparse()
-	loglevel      = sysargv.get('loglevel', loglevel)
-	log_broadcast = sysargv.get('log_broadcast', log_broadcast)
-	log_prints    = sysargv.get('log_prints', log_prints)
-	log_to_stdout = sysargv.get('log_to_stdout', log_to_stdout)
-	logwindow     = sysargv.get('logwindow', logwindow)
+	loglevel        = sysargv.get('loglevel', loglevel)
+	log_broadcast   = sysargv.get('log_broadcast', log_broadcast)
+	log_prints      = sysargv.get('log_prints', log_prints)
+	log_to_stdout   = sysargv.get('log_to_stdout', log_to_stdout)
+	logwindow       = sysargv.get('logwindow', logwindow)
+	format_template = sysargv.get('log_format_template', '')
 
 	from qshot.core.setup_logging import setup_logging
 	setup_logging(**locals())

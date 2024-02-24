@@ -615,15 +615,24 @@ def taskWorkSums(entities, selected, html=True):
 	total_hours    = round_values(total_hours, 37.5)
 	total_days     = round_values(total_days, 15)
 
+	total_1 = total_2 = ''
+	no_selection_1 = no_selection_2 = ''
+	if not total_hours:
+		total_1 = '<font color=grey>'
+		total_2 = '</font>'
+	if not selected_hours:
+		no_selection_1 = '<font color=grey>'
+		no_selection_2 = '</font>'
+
 	if html:
 		sum_text = """
 			<table>
 				<tr>
-					<td> <b>Selected: </b></td>
-					<td> {selected_hours} hours, {selected_days} days</td>
+					<td>{no_selection_1}<b>Selected: </b>{no_selection_2}</td>
+					<td>{no_selection_1} {selected_hours} hours, {selected_days} days {no_selection_2}</td>
 				<tr>
-					<td> <b>Total:</b></td>
-					<td>{total_hours} hours, {total_days} days</td>
+					<td>{total_1} <b>Total:</b> {total_2} </td>
+					<td>{total_1} {total_hours} hours, {total_days} days {total_2}</td>
 				</tr>
 			</table>
 		"""

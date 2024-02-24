@@ -1,18 +1,16 @@
-from __future__ import absolute_import
-from qshot.qsix import basestring
-
-from qshot import TYPE_CHECKING
+__all__ = ['PageGrid', 'GridUpdater']
 
 import qshot
+from qshot.qsix import basestring
 import qshot.constants as c
 from qshot.qt import QtGui, QtCore
 import qshot.core
 from qshot import loggers
 from qshot import qgrid
-
 from . import get_page_module
 from . import entity_grid_load
-if TYPE_CHECKING:
+
+if qshot.TYPE_CHECKING:
 	import qshot.application
 	import qshot.api
 	import qshot.thumbnail

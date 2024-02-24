@@ -2,7 +2,10 @@ import time
 import qshot
 from qshot import Path
 from qshot.qsix import unicode
+if qshot.TYPE_CHECKING:
+	from typing import Callable, Literal
 
+PRINT = False
 EMPTY_DIRS = []
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'arw', 'tif', 'tiff') #  todo: move to config
@@ -36,6 +39,7 @@ def CODE(projectname, step, shotname, path):
 		code = '%s_%s_%s' % (shotname, step, versiondir)
 	return versiondir, code, layer
 
+
 def extract_layer_name(projectname, step, shotname, path, versiondir):
 	if step not in ('render','color2d') and versiondir.startswith('v') and len(versiondir)==4:
 		# comp only has v00x as folder name
@@ -64,6 +68,7 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 	return layer
 
+
 TIMING = {}
 def _timing(func):
 	def wrapper(*args, **kwargs):
@@ -81,10 +86,10 @@ def _timing(func):
 class ExtractAovError(Exception):
 	pass
 
-
+EXTRACT_AOV_ERRORS = []
 def handle_error(message, args):
 	message = '%s: %s' % (message, args['imseqs'][0]['path'])
-	if 'dev' in __file__ or 'pipeline' in __file__:
+	if 'qscripts' in __file__:
 		raise ExtractAovError('[SCAN_VERSIONS] ' + message)
 	else:
 		try:
@@ -92,7 +97,16 @@ def handle_error(message, args):
 		except Exception as err:
 			qshot.report_exception()
 		print(message)
+		EXTRACT_AOV_ERRORS.append(args)
 		return 'ExtractAovError', message
+
+from qshot.lib.qtemplates.resolve import version_2023
+def get_version_names_2023(path):
+	# type: (str) -> tuple[str, str, str]
+	versiondata = version_2023.resolve_versiondata(path)
+	name = '{shot}-{step}-{layer}'.format(**versiondata.__dict__)
+	return versiondata.code, name, versiondata.layer
+
 
 """
 def _make_path_relative(projectdir, path_full):

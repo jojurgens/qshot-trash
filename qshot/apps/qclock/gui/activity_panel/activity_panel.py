@@ -1,5 +1,4 @@
 # Mostly duplicate of qclock.app, but trying out a few things here. Will merge when done
-# pyright: reportGeneralTypeIssues=true
 
 from  __future__ import absolute_import
 import time
@@ -8,19 +7,18 @@ import datetime as dt
 import qshot
 from qshot import loggers
 from qshot.core import app_2022
-##from . import app_core
 
 try:
 	from ... import config
 	from ...config import constants as const
 	from ... import api
-	from ...config import columnkeys as ck
+	from ...config import columnkeys as _
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock import config
 	from qshot.apps.qclock.config import constants as const
 	from qshot.apps.qclock import api
-	from qshot.apps.qclock.config import columnkeys as ck
+	from qshot.apps.qclock.config import columnkeys as _
 
 
 if qshot.TYPE_CHECKING:
@@ -232,8 +230,8 @@ class ActivityApp(app_2022.CoreApp):
 				else:
 					self.refresh_context(
 						active_activity = activity,
-						refresh_tasks = activity[ck.is_qshot],
-						clear_tasks = not activity[ck.is_qshot]
+						refresh_tasks = activity[_.is_qshot],
+						clear_tasks = not activity[_.is_qshot]
 					)
 			elif args['what'] == 'tasks':
 				self.refresh_context(active_tasks=args['value'])
@@ -314,8 +312,8 @@ class ActivityApp(app_2022.CoreApp):
 		else:
 			# FixMe: Maybe doing this through parent app is clunky
 			if self._parent_app:
-				if 0:
-					self._parent_app.add_weekview_activity # navigation helper
+				if qshot._NAVIGATION_HELPER:
+					self._parent_app.add_weekview_activity # noqa
 				self._parent_app.message_from_child(const.ADD_WEEKVIEW_ACTIVITY, args)
 			else:
 				raise NotImplementedError('add_activity')

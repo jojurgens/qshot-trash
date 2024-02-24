@@ -134,10 +134,14 @@ class LoggedInUser(object):
 	_get_username = classmethod(_get_username)
 
 	def _get_user_shortname(cls):
+		if cls.data and _qshot_bootstrap.DEBUGMODE:
+			return cls.data['shortname']
 		return cls._get_user()['shortname']
 	_get_user_shortname = classmethod(_get_user_shortname)
 
 	def _get_user_id(cls):
+		if cls.data and _qshot_bootstrap.DEBUGMODE:
+			return cls.data['id']
 		return cls._get_user()['id']
 	_get_user_id = classmethod(_get_user_id)
 
@@ -500,7 +504,10 @@ def create_empty_project(code, name='', commit=True, **kwargs):
 	return project
 
 
-def create_demo_project(name='demo_project'):
+def create_demo_project(
+	name='demo_project',
+	taskworks = True
+	):
 	import qshot
 	if os.getenv('QSHOT_SQLITE'):
 		# When creating an SqLite session, the model must be imported BEFORE the
@@ -536,7 +543,9 @@ def create_demo_project(name='demo_project'):
 		_setup_testdata.takes_with_versions(data, commit=True)
 		_setup_testdata.assign_assets_to_shots(data)
 		_setup_testdata.assign_assets_to_shots(data)
-		_setup_testdata.taskgroups(data)
+
+		if taskworks:
+			_setup_testdata.taskgroups(data)
 
 		return data['project']
 

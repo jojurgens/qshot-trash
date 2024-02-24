@@ -1,6 +1,3 @@
-# pyright: reportGeneralTypeIssues=false
-# pyright: reportOptionalMemberAccess=false
-
 import datetime as dt
 import qshot
 from qshot import application
@@ -16,7 +13,7 @@ LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
 	from ..app import Context, QClock
-	from ..api.reader import QClockRow
+	from ..datatypes import QClockRow
 	from qshot import qgrid
 
 class TaskWorkFrame(QtGui.QFrame):
@@ -202,7 +199,6 @@ class Grid(gr.PageGrid):
 	if SHOW_COMMENT_POPUP:
 		def __init__(self, *args, **kwargs):
 			super(Grid, self).__init__(*args, **kwargs)
-			self.VIEW # type: qshot.qgrid2.view.TreeView
 			self.VIEW.editorPopup = None # type: ignore
 			self.VIEW.bubblePopup = None # type: ignore
 			self.createPopups()
@@ -319,14 +315,14 @@ class SummaryWidget(qtw.Widget):
 
 	def contextChanged(self, context): # type: (Context) -> None
 		activity_rows = context.qclock_entries # type: list[QClockRow]
-		days = {}
+		days = {} # type: dict[str, float]
 		total = 0
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
 			hours = sum([
 				(x.qr_days[day]['tw_hours'] or 0)
 				for x in activity_rows
 			])
-			days[day] = hours # type: float
+			days[day] = hours
 			total += hours
 			self.dayLabels[day].setText(str(hours))
 
@@ -374,3 +370,4 @@ class SummaryWidget(qtw.Widget):
 	def _requestRefresh(self):
 		app = qshot.get_app(self)
 		app.message_from_child('refresh_user_flexi_hours')
+

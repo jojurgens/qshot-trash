@@ -13,7 +13,7 @@ import qshot
 from qshot import api, Path
 from qshot.qsix import map2
 from qshot import loggers
-from qshot.apps.qclock.config import columnkeys as ck
+from qshot.apps.qclock.config import columnkeys as _
 from ...api import _sqlite_check
 
 if qshot.TYPE_CHECKING:
@@ -36,17 +36,17 @@ from sqlalchemy.sql import text
 
 def fetch_taskworks_pivot(
         qshot_filters, # type: dict
-		year=None, # type: int
-		month=None,  # type: int
-		connection=None,  # type: sqlalchemy.engine.base.Connection | None
-	    engine=None, # type: sqlalchemy.engine.Engine | None
-	    close=True
+		year = None, # type: int | None
+		month = None,  # type: int | None
+		connection = None,  # type: sqlalchemy.engine.base.Connection | None
+	    engine = None, # type: sqlalchemy.engine.Engine | None
+	    close = True
 	):
     """
     Fetches task works pivot data based on the provided filters.
 
     Args:
-            `qshot_filters` (dict):
+    `qshot_filters` (dict):
             Filters to be applied to the query.
     `year` (int):
             Year for the query. This is extracted from the filters if not provided.
@@ -68,15 +68,15 @@ def fetch_taskworks_pivot(
     if not qshot_filters:
         qshot_filters = {
             "conditions": [{
-                    "conditions": [[
-                            "date", "larger_or_equal",
-                            dt.date.today() - relativedelta(day=1),
-                        ],[
-                            "date","smaller_or_equal",
-                            dt.date.today() + relativedelta(day=31),
-                        ]
-                    ],
-                    "operator": "all",
+                "conditions": [[
+                        "date", "larger_or_equal",
+                        dt.date.today() - relativedelta(day=1),
+                    ],[
+                        "date","smaller_or_equal",
+                        dt.date.today() + relativedelta(day=31),
+                    ]
+                ],
+                "operator": "all",
                 },
                 ["hours", "larger", 0],
                 ["hours", "is_not", None],
@@ -150,8 +150,8 @@ def fetch_taskworks_pivot(
         # Add extra data required by gui
         row.update({
             "entity_type": "TaskWorkPivot",
-            ck.tpiv_year: year,
-            ck.tpiv_month: month,
+            _.tpiv_year: year,
+            _.tpiv_month: month,
             #"taskgroup_id": row["id"],
             "_hello": "we323hd",
         })
@@ -169,7 +169,7 @@ def fetch_taskworks_pivot(
             row['total'] = row['total'].split('.')[0]
         row['total'] += ' h'
 
-        row[ck.tpiv_dates] = {}
+        row[_.tpiv_dates] = {}
         for day in map(str, range(1, 32)):
             if row[day]:
                 row[day] = round(float(row[day]), 2)
@@ -179,7 +179,7 @@ def fetch_taskworks_pivot(
                 date = dt.date(year, month, int(day))
                 datestr = date.strftime("%y-%m-%d")
 
-                row[ck.tpiv_dates][datestr] = {
+                row[_.tpiv_dates][datestr] = {
                     'id':      row.pop('%s_id' % day),
                     'date':    date,
                     'hours':   row[day],
@@ -191,7 +191,7 @@ def fetch_taskworks_pivot(
                 pass
 
         statuses = [
-            day['status'] for day in row[ck.tpiv_dates].values() if day['id']
+            day['status'] for day in row[_.tpiv_dates].values() if day['id']
         ]
         if statuses and len(set(statuses))==1:
             row['status'] = statuses[0]

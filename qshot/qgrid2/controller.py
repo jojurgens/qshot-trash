@@ -14,6 +14,7 @@ import qshot
 import qshot.config as _qsconfig
 import qshot.core._timing
 from qshot import constants as c
+from qshot import _NAVIGATION_HELPER as _NAV
 from . import config as _qgrid_config
 from . import config as _qgcnf
 from . import view as _qgrid_view
@@ -295,7 +296,7 @@ class Controller(QtCore.QObject):
 	def afterSort(self, numcol, order, initialSort):
 		self.viewManager.selectRowsById(self._rowSelectionBeforeSort)
 
-	if 0:
+	if _NAV:
 		def _SELECTION_______________________________(x): pass
 
 	def _selectNextPrevRow(self, which):
@@ -339,7 +340,7 @@ class Controller(QtCore.QObject):
 		        for x in self.viewManager.currentView.getSelectedItems()
 		        if not x.isGroupingRow]
 
-	if 0:
+	if _NAV:
 		def __VIEWS___________________________________(x): pass
 
 	def _setupViews(self, parent):
@@ -409,7 +410,7 @@ class Controller(QtCore.QObject):
 		qshot.RAISE_HELL('Controller.views')
 		return self.viewManager
 
-	if 0:
+	if _NAV:
 		def _LOAD____________________________________(x): pass
 
 	def load(self, data=None, emit_layout_changed=True,
@@ -571,7 +572,7 @@ class Controller(QtCore.QObject):
 		if emitSelectionChanged != 'deprecated':
 			qshot.RAISE_HELL('okay this is used')
 
-		if 0:
+		if _NAV:
 			# navigation helpers...
 			from .data import RowDataX, DisplayData # nav helper
 			Controller.updateRows, Controller._gridUpdateRows # nav helper
@@ -632,7 +633,7 @@ class Controller(QtCore.QObject):
 			self.viewManager.boxView.clearSelection()
 	_qg_clearSelection = lambda slf, *x, **xx: slf.clearSelection(secret='d1dd', *x, **xx)
 
-	if 0:
+	if _NAV:
 		def _LAYOUT__________________________________(x): pass
 
 	def setViewLayout(self, x):
@@ -657,7 +658,7 @@ class Controller(QtCore.QObject):
 			    [(ix.row(),ix.column()) for ix in view.visibleIndexes()]
 		viewButtonsController.signal_viewSliderPressed.connect(_storeVisibleRows)
 
-	if 0:
+	if _NAV:
 		def _GROUPING_SORTING________________________(x): pass
 
 	def getSort(self):
@@ -776,7 +777,7 @@ class Controller(QtCore.QObject):
 				self.grouping2018.clearGrouping()
 				self.gridView.setGroupingOff()
 
-	if 0:
+	if _NAV:
 		def _SETTINGS________________________________(x): pass
 
 	def getPreferences_grid(self):
@@ -828,7 +829,7 @@ class Controller(QtCore.QObject):
 			self.savedSettings.columnsWidth or self.COLUMNS.getColumnWidths()
 		)
 
-	if 0:
+	if _NAV:
 		def _STUFF___________________________________(x): pass
 
 

@@ -9,10 +9,10 @@ from qshot import TYPE_CHECKING
 from qshot import qgrid
 
 import qshot
-import qshot.icons2 as qicons
 import qshot.gui.columns.status
-from qshot.apps.qclock.config import columnkeys as ck
+from qshot.apps.qclock.config import columnkeys as _
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate
+import qshot.apps.qclock.datatypes as dtyp
 
 from qshot.qt.color import Color2
 
@@ -48,6 +48,7 @@ class DayColumn(qgrid.columns.Column):
 
 
 	def dataSetter(self, x, xx, columnConfig, rowDataX):
+		# type: (TreeItem, dtyp.QClockRow, DayColumn, dtyp.QClockRow) -> dict
 		suffix = ''
 		today = dt.date.today()
 
@@ -56,6 +57,8 @@ class DayColumn(qgrid.columns.Column):
 		if columnConfig.code in rowDataX.qr_days:
 
 			day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
+			if not isinstance(day, (dtyp.TaskWorkEntry, dtyp.DayPlaceHolder)):
+				qshot.RAISE_HELL('day should be TaskWorkEntry, DayPlaceHolder')
 			date = _to_date(day.tw_date)
 			daystr = date.strftime('%a')
 			ended = rowDataX.qr_taskgroup['ended']
@@ -118,14 +121,14 @@ class DayColumn(qgrid.columns.Column):
 
 		return cellConfig
 
-	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+	def toolTipSetter2019(self, x, colConfigX, rowDataX, cellDataX):
 		try:
 			rowData = rowDataX.__dict__ # type: ignore
 		except:
 			rowData = rowDataX # type: ignore
 
 		today = dt.date.today()
-		day = rowDataX[ck.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
+		day = rowDataX[_.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
 		commentstr = id = daystr = 'na'
 		if day:
 			daystr = day.tw_date.strftime('%A, %B %d')

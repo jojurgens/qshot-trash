@@ -46,12 +46,13 @@ STEP_STATUS_CONFIG = _(
 
 	step_gui_names = {
 		# gui display names used in asset/shot/seq columns and task filters box
-		'cache_anim': 'Cache',
+		'cache_anim': 'CacheAnim',
 		'animcache':  'Cache',
 		'assembly':   'Assmbl',
 		'lightprep':  'LPrep',
 		'crowdsim':   'Crowd',
 		'assetsim':   'AssetSim',
+		'cfxsim':     'CfxSim',
 		'slaprender': 'Slap',
 	},
 	shotlist_steps_hidden={

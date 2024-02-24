@@ -1,3 +1,5 @@
+"""Shows an animated splashscreen in a saeparate process"""
+
 # https://stackoverflow.com/questions/22423781/using-a-gif-in-splash-screen-in-pyqt
 
 import sys, time

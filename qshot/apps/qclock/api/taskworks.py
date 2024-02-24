@@ -21,15 +21,21 @@ LOG = logging.getLogger(__name__)
 if qshot.TYPE_CHECKING:
 	from qshot.sql import model as m
 	from qshot import api
-	from ..datatypes import TaskWorkEntry
+	from ..datatypes import *
 
 def get_taskworks(
 	    user, # type: dict | m.User | api.UserEntity
 	    week = None, # type: int
 	    year = None, # type: int
-	    hide_empty=False
+	    hide_empty = False
 	):
 	u"""
+    This function retrieves taskwork rows for a given week, with each row
+    representing the hours worked on a single day on a specific task. It
+    returns a list of `QClockRow` entries with a `days` dict containing
+    `TaskWorkEntry` entries that are displayed in the main QClock GUI.
+    The id of each returned row is the same as that of the associated task.
+
     The task rows in the main QClock gui
 
     .-----------------------------------------------------------------------.
@@ -41,9 +47,9 @@ def get_taskworks(
     Each QClockRow entry has a ``days`` dict containing ``TaskWorkEntry``
     entries that make up the day data that is shown in each day cell in the gui.
 
-    This function retrieves taskwork rows for a given week, with each row representing the hours
-    worked on a single day on a specific task.
-    consisting of QClockRow entries with a days dict containing TaskWorkEntry entries that are displayed in the main QClock GUI.
+    Similary, the TaskWorkPivot has a `dates` list with equivalent TaskWOrk per day.
+    However, this is feteced byu a separate functionj/SQL query but we intend to merge
+    these two data readers into one.
 
     The returned data looks something like this: ::
 
@@ -69,7 +75,7 @@ def get_taskworks(
            'qr_week': (13,)
         }
 	"""
-	# type:
+	# type: (...) -> list[QClockRow]
 	assert isinstance(week, int) and week > 0 < 666
 	assert isinstance(year, int) and year > 2020 < 2030
 
@@ -85,7 +91,7 @@ def get_taskworks(
 		user = qshot.api.find_one('User', [['id', 'is', user]])
 
 	"""
-	 Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated)
+	Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated) ::
 	  {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimefoering 2.0/It/Banke opp duer i parken\rTimefoering 2.0',
 	   'tw_comment': 'Did a lot of work',
 	   'tw_date': datetime.date(2023, 3, 27),
@@ -106,16 +112,14 @@ def get_taskworks(
 	# Create a default dictionary with the seven week_dates as keys and
 	# DayPlaceHolder objects as values. We will replace the day placeholders with
 	# TaskWork entries on the days where they exist
-	merged_rows = {}    # type: dict[int, QClockRow]
+	merged_rows = {} # type: dict[int, QClockRow]
 
 	for qs_row in qs_rows:
 		try:
 			daystr = qs_row.tw_date.strftime('%a').lower()
 		except:
+			daystr = 'ERROR'
 			qshot.report_exception()
-			# WHAT?
-			# SELECT * FROM taskwork WHERE id=1686  -- 2021-10-00
-			continue
 
 		task_id = qs_row.tw_task_id
 		# If the task ID is not already in merged_rows, create a new QClockRow object
@@ -133,9 +137,10 @@ def get_taskworks(
 
 		# Add the TaskWorkEntry object to the qr_days dict for the corresponding day of the week
 		entry['qr_days'][daystr] = qs_row
-
-	# Add some extra attributes to each QClockRow object and each TaskWork
 	# -------------------------------------------------------------------------
+
+	# Add some extra attributes to each QClockRow object and each TaskWork.
+	# Maybe move this to QclockRow?
 
 	for row in merged_rows.values():
 		row['hello'] = 'kw2o02b2'
@@ -149,15 +154,15 @@ def get_taskworks(
 
 	if hide_empty:
 		# not working, fix later
-		merged_rows2 = []
+		merged_rows2 = [] # type: list[QClockRow]
 		for row in merged_rows.values():
 			if any([d.get('tw_hours') for d in row.qr_days.values()]): # type: ignore
 				merged_rows2.append(row)
 		return merged_rows2
 	return list(merged_rows.values())
 
-
 def _default_days_dict(week_dates, project):
+	# type: (list[dt.datetime], ProjectEntry) -> dict[str, DayPlaceHolder]
 	days = {}
 	for d in week_dates:
 		key = d.strftime('%a').lower()
@@ -194,9 +199,10 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 		'tw_user': {'entity_type': 'User', 'id': 15, 'shortname': 'Jo', 'tb': 53},
 		'tw_week': 49}
 
-	NOte that we are using ugly prefixes on everything - tw_code instead of just code. This will be removed/rep;aced with contants
+	Does database query, cleans up data a bit and returns list of dicts or TaskWorkEntry objects
 	"""
-	# type: (int|long, list[dt.datetime], dict, bool) -> list[TaskWorkEntry]
+	# type: (int|long, list[dt.datetime]|None, dict, bool) -> list[TaskWorkEntry]
+
 	# fixme:
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!
@@ -227,7 +233,7 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 	fetched = dt.datetime.now()
 
 	rows = []
-	for entry in taskworks: # record = taskworks[0]
+	for entry in taskworks:
 		data = entry
 
 		# Generate a code based on project, task, task group information
@@ -240,7 +246,6 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
-			assert _.task_linktype # nav helper
 			if not data['taskgroup.category']:
 				data['data_type'] = 'ERROR NO CATEGORY 15744'
 			elif (data['taskgroup.category'].lower()
@@ -279,19 +284,21 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 				row['projectname']  = row['project.code']
 		response = rows
 	else:
-		response = list(map(datatypes.TaskWorkEntry, rows)) # type: list[TaskWorkEntry]
+		response = list(map(datatypes.TaskWorkEntry, rows))
 
-		# Add the query information to each object in the response
-		if response and qshot_filters is not None:
-			printable_query = querystr
-		else:
-			printable_query = \
-				queries.TASKWORK_QUERY.replace(':start_date', "'%s'" % dates[0])\
-					                  .replace(':end_date', "'%s'" % dates[-1])\
-					                  .replace(':user_id', "'%s'" % user_id)
+	# Add the query string to each object in the response (shown in debug panel in gui)
+	try:
+		printable_query = (
+			queries.TASKWORK_QUERY
+			.replace(':start_date', "'%s'" % dates[0])
+			.replace(':end_date', "'%s'" % dates[-1])
+			.replace(':user_id', "'%s'" % user_id)
+		)
+	except:
+		printable_query = querystr
 
-		for row in response:
-			row._QUERY = datatypes.SqlQueryString(printable_query) # type: ignore
+	for row in response:
+		row['_QUERY'] = datatypes.SqlQueryString(printable_query) # type: ignore
 
 	return response
 

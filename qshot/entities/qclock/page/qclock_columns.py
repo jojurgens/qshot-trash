@@ -268,7 +268,7 @@ class StatusContextMenu(status_columns.StatusContextMenu):
 		app.message_from_child(clockconfig.constants.SET_TASK_STATUS, args)
 
 class StepColumn(TaskStepColumn):
-	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
+	def toolTipSetter2019(self, _x, colConfigX, rowDataX, cellDataX):
 		if qshot.DEBUGMODE:
 			data = rowDataX.__dict__.copy()
 			for col in ('qr_project', 'qr_asset', 'qr_sequence', 'qr_user', 'qr_task'):

@@ -103,7 +103,7 @@ if not project:
 	print(seqs)
 	print(taskworks)
 
-from qshot.apps.qclock.app import window_factory
-kuk = window_factory(user=user, report_exceptions=False)
+from qshot.apps.qclock.app import show_qclock_window
+kuk = show_qclock_window(user=user, report_exceptions=False)
 ##from  qshot.qt.QtGui import QApplication
 #QApplication.installEventFilter

@@ -8,6 +8,7 @@ import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.widgets.tagEditor as tagEditor
 from qshot.gui.widgets import value_widgets
 import qshot.config.projects as projconfig
+from qshot.lib.qdebug import dot_dict
 
 
 class ColumnConfig(qgrid.columns.ColumnConfig2):

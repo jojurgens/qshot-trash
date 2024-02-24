@@ -116,7 +116,7 @@ class App(object):
 		for child in self._children:
 			func = getattr(
 				child, 'contextChanged', getattr(child, 'context_changed', None)
-			) # type: Optional[Callable[[Context], None]]
+			) # type: Callable # type: ignore
 			if func:
 				blocked = None
 				if hasattr(child, 'blockSignals'):

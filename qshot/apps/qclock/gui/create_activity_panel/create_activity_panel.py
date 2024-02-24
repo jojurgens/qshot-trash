@@ -1,5 +1,5 @@
 # Mostly duplicate of qclock.app, but trying out a few things here. Will merge when done
-# pyright: reportGeneralTypeIssues=true
+# pyright: reportGeneralTypeIssues=false
 
 from  __future__ import absolute_import
 import os, time
@@ -22,7 +22,8 @@ except:
 if qshot.TYPE_CHECKING:
 	import datetime
 	import qshot.api
-	from ...datatypes import ActivityPanelTaskGroup, ActivityPanelProject, ActivityPanelTask
+	from qshot.api.typehint_helpers import *
+	from ...datatypes import *
 
 _ACTIVITY_PAGE = False
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
@@ -177,7 +178,7 @@ class CreateActivityApp(app_2022.CoreApp):
 		return api.taskgroups.get_projects()
 
 	def _fetch_taskgroup_defaults(self, category_number):
-		# type: () -> list[TaskGroupDefault]
+		# type: (int) -> list[TaskGroupDefault]
 		return api.taskgroups.get_taskgroupdefaults(category_number)
 
 	if _ACTIVITY_PAGE:
@@ -249,7 +250,7 @@ class CreateActivityApp(app_2022.CoreApp):
 		from qshot.api import taskgroup as api_taskgroup
 
 
-		shitfuck = api_taskgroup._create_taskgroup(
+		taskgroup = _create_taskgroup(
 			taskgroupdefault_id = self.context.active_taskgroup_default.id,
 			project_id = self.context.active_project['id'],
 			category = category,
@@ -263,9 +264,11 @@ class CreateActivityApp(app_2022.CoreApp):
 			billable = billable,
 		)
 		if self._parent_app:
-			# HAckBalzzz. Need to figure out a way of passing this up to a parent
-			self._parent_app.something_happened('created_taskgroup', {'taskgroup': shitfuck})
-		return shitfuck
+			# Hack: Need to figure out a way of passing this up to a parent
+			self._parent_app.something_happened(
+				'created_taskgroup', {'taskgroup': taskgroup}
+			)
+		return taskgroup
 
 
 class Context(qshot.sdict):
@@ -311,7 +314,6 @@ class Context(qshot.sdict):
 	def __equals__(self, other):
 		# just leaving this as a reminder
 		raise NotImplemented('Context.__equals__')
-
 
 
 def get_app(widget, require_app=True):

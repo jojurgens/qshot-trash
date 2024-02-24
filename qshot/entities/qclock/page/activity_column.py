@@ -1,7 +1,6 @@
 from __future__ import division
 
 import datetime as dt
-import pprint
 
 import qshot
 from qshot import TYPE_CHECKING
@@ -11,7 +10,7 @@ import qshot
 import qshot.icons2 as qicons
 from qshot import qgrid
 import qshot.gui.columns.status
-from qshot.apps.qclock.config import columnkeys as ck
+from qshot.apps.qclock.config import columnkeys as _
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

@@ -5,9 +5,9 @@ from .. import template, template_load, config, util
 from ..models import ResolveKeys, AssetResolveResult
 from ..exceptions import ResolveAssetError, ResolveKeyError
 
-if 0: 
+if 0: # noqa
 	# only needed for type hinting
-	from qshot.api.entitylist import ProjectEntity
+	from qshot.api.entitylist import ProjectEntity # type: ignore # noqa
 
 def compare_path_to_template(path, template_key, template_version=None, proj=None, strict=True, sanitize=True): # type: (str, str, str|float|int|None, ProjectEntity|None, bool, bool) -> AssetResolveResult
 	'''Compare a path to a given `template key` and attempt to extract the match

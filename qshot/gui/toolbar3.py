@@ -12,15 +12,9 @@ import qshot.qgrid.toolbar as qgrid_toolbar
 from qshot.qsix import range2
 
 if qshot.TYPE_CHECKING:
-	import qshot.gui.main
+	from qshot.gui.pages._all import *
 	import qshot.qgrid
-	import qshot.application
-	import qshot.gui.pages.page_config
-	import qshot.gui.pages.entity_page
-	import qshot.gui.main_config
-	import qshot.gui.pages.entity_page_gui
-	from typing import Any
-
+	from qshot.application import QshotApp
 
 class ToolBar(QtGui.QToolBar):
 	reloadFromToolbarSignal = QtCore.Signal(dict)
@@ -33,18 +27,19 @@ class ToolBar(QtGui.QToolBar):
 	signal_showDialog = QtCore.Signal(str)
 	runCommandSignal = QtCore.Signal(str, dict)
 
-	def __init__(self, parent,
-	             APPX,                    # type: qshot.application.QshotApp
-	             page,                    # type: qshot.gui.pages.entity_page.EntityPage
-	             page_type = '',
-	             project = '',
-	             config_global = None,     # type: qshot.gui.main_config.GuiConfig | None
-	             config_page = None,       # type: qshot.gui.pages.page_config.PageConfig | None
-	             view_controller = None,   # type: qshot.qgrid.Controller | None
-	             toolbarParentPage = None, # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui | None
-	             ):
+	def __init__(self,
+		    parent, # type: EntityPage_mainWidget
+		    APPX, # type: QshotApp
+		    page, # type: EntityPage
+		    page_type = '',
+		    project = '',
+		    config_global = None, # type: main_config.GuiConfig
+		    config_page = None, # type: page_config.PageConfig
+		    view_controller = None, # type: entity_grid.PageGrid
+		    toolbarParentPage = None, # type: entity_page_gui.EntityPage_Gui
+		):
 		super(ToolBar, self).__init__(parent)
-		self.app18 = qshot.core.connect_app2018(self, APPX, 'ToolBar') # type: qshot.application.QshotApp # type: ignore
+		self.app18 = qshot.core.connect_app2018(self, APPX, 'ToolBar')
 
 		self.DICT = self.__dict__
 		self.view_controller = view_controller
@@ -155,9 +150,9 @@ class ToolBar(QtGui.QToolBar):
 		if not self._pageIsSubtab():
 			#window = qshot.get_app(self).window
 			if force or self.config_page['has_add_entity']:
-				if 0:
+				if qshot._NAVIGATION_HELPER:
 					# qs3 nav helper: When emitting signal_create, we'll end up here
-					qshot.gui.main.CreateEntityDialogs.showDialog
+					qshot.gui.main.CreateEntityDialogs
 					self.mainWindow().create.showDialog
 
 				self.createButton = qtw.PushButton(

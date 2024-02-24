@@ -1,7 +1,7 @@
 # pyright: reportGeneralTypeIssues=false, reportMissingImports=false
 
 import _init_qt
-from qshot import RAISE_HELL as _RAISE_HELL
+import qshot as _qshot
 from qshot.config import DISABLE_SCROLLWHEEL_VALUECHANGE
 
 # Deleted various debugging functionality, mainly borrowed from Tank.
@@ -19,6 +19,7 @@ elif _init_qt._PYSIDE2:
 	from PySide2.QtGui import *
 	from PySide2.QtWidgets import *
 	from PySide2 import QtCore
+
 
 ##elif _init_qt._PYQT6 \
 ##     or _init_qt._PYSIDE6:
@@ -87,31 +88,34 @@ if _init_qt._QT5:
 QCheckBox.cbClicked = QCheckBox.clicked
 QRadioButton.rbClicked = QRadioButton.clicked
 
-##if DISABLE_SCROLLWHEEL_VALUECHANGE:
-##	class QSpinBox(QSpinBox):
-##		def wheelEvent(self, event):
-##			if DISABLE_SCROLLWHEEL_VALUECHANGE:
-##				return
-##
-##	class QDoubleSpinBox(QDoubleSpinBox):
-##		def wheelEvent(self, event):
-##			if DISABLE_SCROLLWHEEL_VALUECHANGE:
-##				return
-##
-##	class QComboBox(QComboBox):
-##		def wheelEvent(self, event):
-##			if DISABLE_SCROLLWHEEL_VALUECHANGE:
-##				return
-"""
-if DISABLE_SCROLLWHEEL_VALUECHANGE:
-	def _cancelWheelEvent(slf, event):
-		if DISABLE_SCROLLWHEEL_VALUECHANGE and not getattr(slf, '_enableWheelEvent', False):
+
+# Qt's default behavior whereby it's possible to change values with the scroll wheel
+# leads to way too many accidental edits, so we're disabling it by default
+if _qshot.TYPE_CHECKING:
+	# Hack to avoid problems with auto completion in Wing IDE:
+	from PySide2.QtWidgets import QComboBox, QSpinBox, QDoubleSpinBox
+_OrigQSpinBox = QSpinBox
+_OrigQDoubleSpinBox = QDoubleSpinBox
+_OrigQComboBox = QComboBox
+
+class QSpinBox(_OrigQSpinBox):
+	def wheelEvent(self, event):
+		if DISABLE_SCROLLWHEEL_VALUECHANGE and not hasattr(self, 'ENABLE_SCROLLWHEEL_VALUECHANGE'):
 			return
-		event.accept()
-	QSpinBox.wheelEvent       = _cancelWheelEvent
-	QDoubleSpinBox.wheelEvent = _cancelWheelEvent
-	QComboBox.wheelEvent      = _cancelWheelEvent
-"""
+		_OrigQSpinBox.wheelEvent(self, event)
+
+class QDoubleSpinBox(_OrigQDoubleSpinBox):
+	def wheelEvent(self, event):
+		if DISABLE_SCROLLWHEEL_VALUECHANGE and not hasattr(self, 'ENABLE_SCROLLWHEEL_VALUECHANGE'):
+			return
+		_OrigQDoubleSpinBox.wheelEvent(self, event)
+
+class QComboBox(_OrigQComboBox):
+	def wheelEvent(self, event):
+		if DISABLE_SCROLLWHEEL_VALUECHANGE and not hasattr(self, 'ENABLE_SCROLLWHEEL_VALUECHANGE'):
+			return
+		_OrigQComboBox.wheelEvent(self, event)
+
 # ......................................................................................
 
 # QMessageBOxes can be parented to all sorts of silly things in PyQt4, like menus,
@@ -127,7 +131,7 @@ class QMessageBox(QMessageBox):
 	@classmethod
 	def _doDingDong(self, parent, func, *args, **kwargs):
 		if isinstance(parent, QMenu):
-			_RAISE_HELL('parent is QMenu')
+			_qshot.RAISE_HELL('parent is QMenu')
 		return func(parent, *args, **kwargs)
 
 	@classmethod

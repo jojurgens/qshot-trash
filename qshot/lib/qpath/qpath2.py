@@ -69,6 +69,7 @@ FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'
 FILETYPES_PROGRAMMING = ('py pyc pyw js mel xml json yml yaml').split(' ')
 FILETYPES_COMMON = (FILETYPES_IMAGE + FILETYPES_MOVIE + FILETYPES_DOCUMENT
 					+ FILETYPES_3D +  FILETYPES_PROGRAMMING)
+_NAV = False
 
 NAME = 'Qpath'
 class OPTIONS:
@@ -525,7 +526,7 @@ class PathStr2(_base):
 		# bug: must cast to str first in case path contains ip number
 		pth = self.__class__(os.path.dirname(unicode(self)), backslash=self._backslash)
 		if pth.endswith('/') or pth.endswith('\\'):
-			pth = pth[:-1]
+			pth = self.__class__(pth[:-1]) # fixme: slice or whatever must return Path object
 		return pth
 
 	def _parent(self):
@@ -1085,7 +1086,7 @@ class Qpath(PathStr2):
 
 	### chown  # linux only?
 
-	if 0:
+	if _NAV:
 		def _RENAME_________________________(self): pass
 
 	# TODO: combine move, rename, mkdir, mkfile error handling
@@ -1220,7 +1221,7 @@ class Qpath(PathStr2):
 			raise OSError(self.bslash+' not found')
 		return self
 
-	if 0:
+	if _NAV:
 		def _CREATE_DELETE__________________(self): pass
 
 	def mkdir(self, newdir=None):
@@ -1364,7 +1365,7 @@ class Qpath(PathStr2):
 
 	###########################################################################
 
-	if 0:
+	if _NAV:
 		def _COPY___________________________(self): pass
 
 	def copy_to(self, destination_dir, **kwargs):
@@ -1602,7 +1603,7 @@ class Qpath(PathStr2):
 
 	###########################################################################
 
-	if 0:
+	if _NAV:
 		def _STAT_DATE____________________(self): pass
 
 	def older(self, other):
@@ -1714,7 +1715,7 @@ class Qpath(PathStr2):
 
 	###########################################################################
 
-	if 0:
+	if _NAV:
 		def _STAT_SIZE____________________(self): pass
 
 	def size_bytes(self):
@@ -1764,7 +1765,7 @@ class Qpath(PathStr2):
 
 	###########################################################################
 
-	if 0:
+	if _NAV:
 		def _READ_WRITE________________(self): pass
 
 	def write(
@@ -2094,7 +2095,7 @@ class Qpath(PathStr2):
 
 
 	###########################################################################
-	if 0:
+	if _NAV:
 		def _WALK_LIST_DIRS___________(self): pass
 
 	def dirs(self, pattern=None):
@@ -2438,7 +2439,7 @@ class Qpath(PathStr2):
 						yield child
 
 	###########################################################################
-	if 0:
+	if _NAV:
 		def _GENERAL_CRAP_____________(self): pass
 
 	def format(self, *args, **kwargs):
@@ -2499,7 +2500,7 @@ class Qpath(PathStr2):
 		return self
 
 	###########################################################################
-	if 0:
+	if _NAV:
 		def _TEMPFILES______________________(self): pass
 
 	#@classmethod # cannot use w contextmanager
@@ -2618,7 +2619,7 @@ class Qpath(PathStr2):
 		return cls(tempfile.gettempdir())
 
 	###########################################################################
-	if 0:
+	if _NAV:
 		def _LINKS__________________________(self): pass
 
 	# The Linux versions of these have not been tested yet

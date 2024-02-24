@@ -29,7 +29,7 @@ from . import load_2020
 from . import load as load_2023
 from . import datatypes
 
-if 0:
+if qshot.TYPE_CHECKING:
 	from . import paths
 	from .gui import sidebar
 	from .gui.window import PublishedWindow

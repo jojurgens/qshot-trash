@@ -1,3 +1,5 @@
+__all__ = ['PageConfig', 'DefaultPageConfig']
+
 import types
 import qshot
 from qshot.qsix import basestring

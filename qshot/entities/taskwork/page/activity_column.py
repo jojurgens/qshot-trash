@@ -1,9 +1,11 @@
 import qshot
+from qshot.lib import qdebug
 import qshot.qgrid.formatters as frm
 from qshot.gui.widgets import value_widgets
 import qshot.qgrid2.formatters
 from qshot.sql.model import TidsBiffen
 from qshot.sql.model import TaskWork, TaskGroup
+from qshot.apps.qclock.config import columnkeys as _
 
 
 def getFuckadoodle(x):
@@ -154,226 +156,6 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			raise Exception('TaskGroup FUCKERY')
 		except:
 			qshot.report_exception(force=True)
-	# january
-	"""
-JULIAN correct taskgroup byt wrong on task
-
-Correct TaskGroup on tw: TaskGroup('fullgass/46: Animasjon / Char look (462034))', number=462034, id=2196)
-CHANGE TASKGROUP ON TASK:
-tw.taskgroup      = TaskGroup('fullgass/46: Animasjon / Char look (462034))', number=462034, id=2196)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
-tw                = TaskWork('fullgass / reodor_look - Julian (2024-01-26)', hours=7.5, id=158750)
-tw.task           = Task('fullgass/reodor_look/Julian/', id=339450)
-tw.task.entity    = Asset('fullgass/reodor', id=13748, type='Char')
-changed: tw.taskgroup, tw.task.taskgroup
-
-----------------------------------------------------------------------------------------------------
-Correct TaskGroup on tw: TaskGroup('fullgass/46: Animasjon / Char look (462034))', number=462034, id=2196)
-CHANGE TASKGROUP ON TASK:
-tw.taskgroup      = TaskGroup('fullgass/46: Animasjon / Char look (462034))', number=462034, id=2196)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
-tw                = TaskWork('fullgass / reodor_look - Julian (2024-01-25)', hours=3.0, id=158751)
-tw.task           = Task('fullgass/reodor_look/Julian/', id=339450)
-tw.task.entity    = Asset('fullgass/reodor', id=13748, type='Char')
-changed: tw.taskgroup, tw.task.taskgroup
-
-
-JULIJA sabe/sperm comp misssaaaisgs
-
-CHANGE TASKGROUP ON TW:  TaskGroup('sabeltann2/46: Animasjon / Comp (467020))', number=467020, id=2325)
-CHANGE TASKGROUP ON TASK:
-tw.taskgroup      = TaskGroup('spermageddon/COMP*', number=434228, id=1818)
-tw.task.taskgroup = TaskGroup('spermageddon/COMP*', number=434228, id=1818)
-tw                = TaskWork('sabeltann2 / q505.0_comp - Julija (2024-01-23)', hours=3.0, id=158248)
-tw.task           = Task('sabeltann2/q505.0_comp//wtg', id=345531)
-tw.task.entity    = Sequence('sabeltann2/q505.0', id=5146)
-changed: tw.taskgroup, tw.task.taskgroup
-
-----------------------------------------------------------------------------------------------------
-CHANGE TASKGROUP ON TW:  TaskGroup('sabeltann2/46: Animasjon / Comp (467020))', number=467020, id=2325)
-CHANGE TASKGROUP ON TASK:
-tw.taskgroup      = TaskGroup('spermageddon/COMP*', number=434228, id=1818)
-tw.task.taskgroup = TaskGroup('spermageddon/COMP*', number=434228, id=1818)
-tw                = TaskWork('sabeltann2 / q505.0_comp - Julija (2024-01-24)', hours=3.5, id=158509)
-tw.task           = Task('sabeltann2/q505.0_comp//wtg', id=345531)
-tw.task.entity    = Sequence('sabeltann2/q505.0', id=5146)
-changed: tw.taskgroup, tw.task.taskgroup
-
-
-
-
-----------------------------------------------------------------------------------------------------
-CHANGE TASKGROUP ON TW:  TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
-tw.task.taskgroup = TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw                = TaskWork('spermageddon / q091.0_light - Borja (2024-01-19)', hours=3.5, id=158037)
-tw.task           = Task('spermageddon/q091.0_light/Borja/apr', id=332541)
-tw.task.entity    = Sequence('spermageddon/q091.0', id=4994)
-changed: tw.taskgroup, tw.task.taskgroup
-
-[evaluate selection on lines 100-137 from activity_column.py]
-----------------------------------------------------------------------------------------------------
-CHANGE TASKGROUP ON TW:  TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
-tw.task.taskgroup = TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw                = TaskWork('spermageddon / q091.0_light - Borja (2024-01-16)', hours=5.0, id=158029)
-tw.task           = Task('spermageddon/q091.0_light/Borja/apr', id=332541)
-tw.task.entity    = Sequence('spermageddon/q091.0', id=4994)
-changed: tw.taskgroup, tw.task.taskgroup
-
-----------------------------------------------------------------------------------------------------
-CHANGE TASKGROUP ON TW:  TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
-tw.task.taskgroup = TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw                = TaskWork('spermageddon / q091.0_light - Borja (2024-01-17)', hours=7.5, id=158030)
-tw.task           = Task('spermageddon/q091.0_light/Borja/apr', id=332541)
-tw.task.entity    = Sequence('spermageddon/q091.0', id=4994)
-changed: tw.taskgroup, tw.task.taskgroup
-
-----------------------------------------------------------------------------------------------------
-CHANGE TASKGROUP ON TW:  TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
-tw.task.taskgroup = TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw                = TaskWork('spermageddon / q091.0_light - Borja (2024-01-18)', hours=7.5, id=158034)
-tw.task           = Task('spermageddon/q091.0_light/Borja/apr', id=332541)
-tw.task.entity    = Sequence('spermageddon/q091.0', id=4994)
-changed: tw.taskgroup, tw.task.taskgroup
-
-----------------------------------------------------------------------------------------------------
-CHANGE TASKGROUP ON TW:  TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
-tw.task.taskgroup = TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw                = TaskWork('spermageddon / q091.0_light - Borja (2024-01-19)', hours=3.5, id=158037)
-tw.task           = Task('spermageddon/q091.0_light/Borja/apr', id=332541)
-tw.task.entity    = Sequence('spermageddon/q091.0', id=4994)
-changed: tw.taskgroup, tw.task.taskgroup
-
-----------------------------------------------------------------------------------------------------
-CHANGE TASKGROUP ON TW:  TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
-tw.task.taskgroup = TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw                = TaskWork('spermageddon / q091.0_light - Borja (2024-01-23)', hours=7.5, id=158809)
-tw.task           = Task('spermageddon/q091.0_light/Borja/apr', id=332541)
-tw.task.entity    = Sequence('spermageddon/q091.0', id=4994)
-changed: tw.taskgroup, tw.task.taskgroup
-
-----------------------------------------------------------------------------------------------------
-CHANGE TASKGROUP ON TW:  TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
-tw.task.taskgroup = TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-tw                = TaskWork('spermageddon / q091.0_light - Borja (2024-01-15)', hours=2.5, id=157301)
-tw.task           = Task('spermageddon/q091.0_light/Borja/apr', id=332541)
-tw.task.entity    = Sequence('spermageddon/q091.0', id=4994)
-changed: tw.taskgroup, tw.task.taskgroup
-	"""
-
-	# older
-	"""
-CHANGE TASKGROUP ON TW:  TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
-CHANGE TASKGROUP ON TASK:
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
-tw                = TaskWork('spermageddon / q091.0_light - Borja (2024-01-12)', hours=5.5, id=157269)
-tw.task           = Task('spermageddon/q091.0_light/Borja/rev', id=332541)
-tw.task.entity    = Sequence('spermageddon/q091.0', id=4994)
-changed: tw.taskgroup, tw.task.taskgroup
-
-
-CHANGE TASKGROUP ON TW:  TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Asset supervisor (462010))', number=462010, id=1953)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
-tw                = TaskWork('sabeltann2 / uniFemaleA_look - Randi (2024-01-05)', hours=0.5, id=157408)
-tw.task           = Task('sabeltann2/uniFemaleA_look/Martina/rev', id=336906)
-tw.task.entity    = Asset('sabeltann2/uniFemaleA', id=13707, type='Char')
-changed: tw.taskgroup, tw.task.taskgroup
-
-
-Bjarmi latest:
-CHANGE TASKGROUP ON TASK:
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Prop groom (462077))', number=462077, id=2115)
-tw.task.taskgroup = TaskGroup('fullgass/46: Animasjon / Prop groom (462077))', number=462077, id=2212)
-tw                = TaskWork('sabeltann2 / wigRichWoman_q005_groom - Bjarmi (2023-11-27)', hours=1.0, id=151427)
-tw.task           = Task('sabeltann2/wigRichWoman_q005_groom/Bjarmi/fin', id=341896)
-tw.task.entity    = Asset('sabeltann2/wigRichWoman_q005', id=13820, type='Prop')
-changed: tw.taskgroup, tw.task.taskgroup
-
-
-KRISTINA 7/8 nov tech/q15 layout
-
-Correct TaskGroup on tw: TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)
-CHANGE TASKGROUP ON TASK:
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Tech fix (463094))', number=463094, id=1988)
-tw                = TaskWork('sabeltann2 / abraHavnTownSquareExt_look - Randi (2023-10-23)', hours=1.5, id=146203)
-tw.task           = Task('sabeltann2/abraHavnTownSquareExt_look/Julian/ip', id=312605)
-tw.task.entity    = Asset('sabeltann2/abraHavnTownSquareExt', id=13459, type='Set')
-changed: tw.taskgroup, tw.task.taskgroup
-
-
-
-
-Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
-tw.taskgroup      = TaskGroup('bukkene/CHAR RIG*', number=434224, id=1078)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
-tw                = TaskWork('sabeltann2 / uniMaleA_rig - Juliette B. (2023-11-07)', hours=1.0, id=148603)
-tw.task           = Task('sabeltann2/uniMaleA_rig/Juliette B./ip', id=336922)
-tw.task.entity    = Asset('sabeltann2/uniMaleA', id=13706, type='Char')
-changed: tw.taskgroup, tw.task.taskgroup
-
-----------------------------------------------------------------------------------------------------
-Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
-tw.taskgroup      = TaskGroup('bukkene/CHAR RIG*', number=434224, id=1078)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
-tw                = TaskWork('sabeltann2 / uniChildB_rig - Juliette B. (2023-10-30)', hours=None, id=148338)
-tw.task           = Task('sabeltann2/uniChildB_rig/Juliette B./wtg', id=336920)
-tw.task.entity    = Asset('sabeltann2/uniChildB', id=13705, type='Char')
-changed: tw.taskgroup, tw.task.taskgroup
-
-----------------------------------------------------------------------------------------------------
-Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
-tw.taskgroup      = TaskGroup('bukkene/CHAR RIG*', number=434224, id=1078)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
-tw                = TaskWork('sabeltann2 / uniFemaleA_rig - Juliette B. (2023-10-30)', hours=None, id=148339)
-tw.task           = Task('sabeltann2/uniFemaleA_rig/Juliette B./wtg', id=336921)
-tw.task.entity    = Asset('sabeltann2/uniFemaleA', id=13707, type='Char')
-changed: tw.taskgroup, tw.task.taskgroup
-
-----------------------------------------------------------------------------------------------------
-Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
-tw.taskgroup      = TaskGroup('bukkene/CHAR RIG*', number=434224, id=1078)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
-tw                = TaskWork('sabeltann2 / uniMaleA_rig - Juliette B. (2023-10-30)', hours=None, id=148340)
-tw.task           = Task('sabeltann2/uniMaleA_rig/Juliette B./ip', id=336922)
-tw.task.entity    = Asset('sabeltann2/uniMaleA', id=13706, type='Char')
-changed: tw.taskgroup, tw.task.taskgroup
-
-
-
-
-BJARMI
-Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Prop groom (462077))', number=462077, id=2115)
-tw.taskgroup      = TaskGroup('fullgass/46: Animasjon / Char groom (462037))', number=462037, id=2199)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char groom (462037))', number=462037, id=1955)
-tw                = TaskWork('sabeltann2 / uniFemaleA_groom - Bjarmi (2023-11-07)', hours=None, id=148587)
-tw.task           = Task('sabeltann2/uniFemaleA_groom/Bjarmi/apr', id=336912)
-tw.task.entity    = Asset('sabeltann2/uniFemaleA', id=13707, type='Char')
-changed: tw.taskgroup, tw.task.taskgroup
-....................................................................................................
-
-
-
-RANDI
-
-Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Tech fix (463094))', number=463094, id=1988)
-tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Tech fix (463094))', number=463094, id=1988)
-tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)
-tw                = TaskWork('sabeltann2 / abraHavnTownSquareExt_look - Randi (2023-10-26)', hours=None, id=146935)
-tw.task           = Task('sabeltann2/abraHavnTownSquareExt_look/Julian/ip', id=312605)
-tw.task.entity    = Asset('sabeltann2/abraHavnTownSquareExt', id=13459, type='Set')
-changed: tw.taskgroup, tw.task.taskgroup
-
-
-	"""
 
 	@classmethod
 	def getTaskGroups(cls, taskworks):
@@ -424,8 +206,7 @@ changed: tw.taskgroup, tw.task.taskgroup
 		return entries
 
 
-
-def taskCellData(_, __, colConfig, rowData): # dataGetter
+def taskCellData(_x, __x, colConfig, rowData): # dataGetter
 	if rowData['asset.id']:
 		html = (
 		    ''
@@ -452,7 +233,7 @@ def taskCellData(_, __, colConfig, rowData): # dataGetter
     }
 
 
-def activityCellData(_, __, colConfig, rowData, hoursPage=False): # dataGetter
+def activityCellData(_x, __x, colConfig, rowData, hoursPage=False): # dataGetter
 	if rowData['step']:
 		html = u'<img src=":/step/%s"> ' % rowData['step']
 	else:

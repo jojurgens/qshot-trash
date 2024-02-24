@@ -152,7 +152,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 						'class': panels.TaskWorkPivotLinks,
 						'trf_pageType': 'Asset',
 						'code': 'TaskWork>Asset',
-						'title': 'Asses',
+						'title': 'Assets',
 						'icon': qicons.shotgun.Asset.QIcon,
 						'trf_hello': '54a2age'
 					 }

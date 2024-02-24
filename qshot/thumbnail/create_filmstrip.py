@@ -18,25 +18,22 @@ import qshot
 from qshot.qsix import map2, range2
 from qshot import Path
 from qshot.lib import qpath
-import qshot.config.environment as qenv
 
 from qshot import PRINT
 import qshot.api as api# import resolve_entity, resolve
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
 from qshot.filesys import version_path as vpaths
 
 import qshot.thumbnail
 from qshot.thumbnail import convert
 from qshot.thumbnail import paths as tpaths
-from qshot.thumbnail import paths
 from qshot.thumbnail import config_thumbnail as tconfig
 from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-if 0:
+if qshot.TYPE_CHECKING:
 	import qshot.sql.base
 
 
@@ -274,9 +271,8 @@ class CreateThumbnailFilmstrip(object):
 
 		self._update_db_record(self.entity)
 
-	def _update_db_record(self,
-						  entity # type: qshot.sql.base.EntityBase # qshot.sql.base.Thumbnail_mixin |
-						  ):
+	def _update_db_record(self, entity):
+		# type: (qshot.sql.base.EntityBase | qshot.sql.base.Thumbnail_mixin) -> None
 		entry = self.entry.copy()
 		entry.pop('thumbnail', None)
 		entry.pop('filmstrip', None)

@@ -1,6 +1,13 @@
 from __future__ import print_function
 
 import os, sys
+sys.argv.extend([
+	'-log_to_stdout',
+	'-log_format_template',
+	'%(levelname)-6s%(funcName)25s %(message)-120s - %(name)-45s - %(pathname)s:%(lineno)s'
+])
+if '-loglevel' not in sys.argv:
+	sys.argv.extend(['-loglevel', 'DEBUG'])
 
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
@@ -15,15 +22,18 @@ if os.getenv('USERNAME')=='jo.jurgens':
 	wing()
 	sys.path.pop(0)
 
+
+# -project sabeltann2 -steps render -shots q027.0_s001.0 -loglevel DEBUG
 # -project sabeltann2 -steps cfxsim slaprender -shots q027.0_s002.0 -loglevel DEBUG
-# -project spermageddon -steps cache_anim -shots q020.0_s001.0 -loglevel DEBUG
+# -project spermageddon -steps render -shots q093.0_s011.0 -loglevel DEBUG
 #  -project spermageddon -steps assetsim render comp anim2d crowdsim vfx cache_anim preview -shots q020.0_s001.0 -loglevel DEBUG
 # -project sabeltann2 -steps render -shots q401.0_s001.0 -loglevel DEBUG
 # -project sabeltann2 -steps cache_anim -shots q015.0_s001.0 -loglevel DEBUG -log_broadcast -log_to_stdout -
 # -project sabeltann2 -steps slaprender -shots q018.0_s003.0 -loglevel DEBUG
 
+# -project spermageddon -steps render -shots q093.0_s011.0 -loglevel DEBUG -skip_thumbnails -manifest "//storage.qvisten.no/film/spermageddon/feature/output/render/q093.0/shots/q093.0_s011.0/set-v002/_submitdata_2024-02-13_10.10.34.json" -render_dirs "//storage.qvisten.no/film/spermageddon/feature/output/render/q093.0/shots/q093.0_s011.0/set-v002"
 
-INSTAFAIL = 'dev' in __file__.lower() or 'qscripts' in __file__
+INSTAFAIL = 'qscripts' in __file__
 if INSTAFAIL:
 	import _qshot_bootstrap
 	_qshot_bootstrap.ERRORLOGGER = False
@@ -31,6 +41,11 @@ if INSTAFAIL:
 import qshot
 from qshot.qsix import unicode, map2
 from qshot import loggers
+
+if qshot.TYPE_CHECKING:
+	from typing import Callable, Literal
+	from qshot.sql.model import Project, Shot
+	from qshot.api.typehint_helpers import ProjectEntity, ShotEntity
 
 LOG = loggers.getLogger(__name__)
 
@@ -143,6 +158,8 @@ def run(
 
 	# -------------------------------------------------------------------------
 	# If specific shots are provided, resolve them to SqlAlchemy records
+	if len(args.shots)==1 and '\n' in args.shots[0]:
+		args.shots = args.shots[0].split('\n')
 	if args.shots:
 		shots = api.resolve_entities(
 			'Shot', args.shots, project=project,
@@ -227,12 +244,14 @@ if __name__ == '__main__':
 	from qshot import loggers
 
 	_SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
+	"""
 	_qshot_bootstrap.setup_logging(
         loglevel = _SIMPLE_ARGS.get('loglevel', loggers.DEBUG),
         log_broadcast = True,
         log_prints = True,
         format_template = '%(levelname)6s: %(message)s # %(filename)s, %(funcName)s(), line %(lineno)s',
     )
+	"""
 	LOG.debug('Imported Qshot: %s' % qshot)
 
 	from qshot import api

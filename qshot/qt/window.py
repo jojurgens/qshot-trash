@@ -267,7 +267,7 @@ class FunkyCore(qtw.Base):
 		y = point.y() + offsetY
 		self.move(x, y)
 
-	if 0:
+	if qshot._NAVIGATION_HELPER:
 		def _SETTINGS______________________________________________(self): self
 
 	def qsettings(self):
@@ -318,7 +318,7 @@ class FunkyCore(qtw.Base):
 
 	# -------------------------------------------------------------------------
 	# methods moved from core.gui
-	if 0:
+	if qshot._NAVIGATION_HELPER:
 		def _DIALOGS_______________________________________________(self): self
 
 	_showWindowQuestion = lambda slf, *x, **xx: slf.showQuestion(*x, **xx)
@@ -482,7 +482,7 @@ class FunkyCore(qtw.Base):
 		return popup
 	showPopupThing =  showPopup
 
-	if 0:
+	if qshot._NAVIGATION_HELPER:
 		def _MISC__________________________________________________(self): self
 
 	def setBusyCursor(self, restore=1000, widget=None):
@@ -526,7 +526,7 @@ class FunkyCore(qtw.Base):
 		import qshot.qt.style
 		qshot.qt.style.applyStyle()
 
-	if 0:
+	if qshot._NAVIGATION_HELPER:
 		def _DEBUG_________________________________________________(self): self
 
 	def showShell(self):

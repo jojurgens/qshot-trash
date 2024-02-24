@@ -1,38 +1,30 @@
-# pyright: reportGeneralTypeIssues=false
-
 """
 The `entity_page_gui.py` and `page_layout.py` scripts build the whole page
 layout, with sidebars and panels below and to the right. They are an
 absolute horror, with stupid hacks piled on top of each other over a
-period of 8 years or more. Rewrititing it woud be a nightmare, so we
+period of 12 years or more. Rewrititing it would be a nightmare, so we
 probably never will. Sorry.
+
+2024-02: Starting to THINK about a rewrite, in order to support AdvancedDockingSystem
 """
-from __future__ import print_function
-from qshot.qsix import range2
+__all__ = ['EntityPage_Gui', 'HappyPanels', 'PanelManager', 'PageDebugMenu'] # LazyWidget
 
 import sys, time
 import qshot
-ttm = time.time
+from qshot.qsix import range2
 
 
 if qshot.TYPE_CHECKING:
+	from qshot.gui.pages._all import *
 	import qshot.gui.main
-	import qshot.qt
 	import qshot.gui.main_config
-	import qshot.gui.pages.page_config
-	import qshot.gui.pages.tabs.tabwidget
 	import qshot.gui.sidebar.sidebar
 	import qshot.gui.toolbar3
-	import qshot.gui.pages.entity_grid
 	import qshot.gui.sidebar.sidebar
-	import qshot.gui.pages.tabs.tabwidget
 	import qshot.qt.widgets.stateful2
 	import qshot.entities.shot.form
 	import qshot.entities.project.form._deprecated.project_details
 	import qshot.entities.shot.form.shotform
-	import qshot.gui.pages.page_layout
-	import qshot.apps.qclock.gui.panels
-import qshot.apps.qclock.gui.panels
 
 
 from qshot.qt import QtCore, QtGui, BlockAppSignals
@@ -48,6 +40,9 @@ import qshot.gui.menus
 from qshot import loggers
 from qshot.core import _timing
 from qshot.lib import qdebug
+import qshot.apps.qclock.gui.panels
+from qshot.gui.pages.tabs import tabwidget
+from qshot.gui.pages import page_config
 
 from . import get_page_module
 from . import entity_grid as entity_grid
@@ -107,17 +102,18 @@ class PanelManager(object):
 		return tabs
 	tabs = _allPageTabs
 
+	def _assertType(self, obj, expect):
+		if obj and not isinstance(obj, expect):
+			qshot.RAISE_HELL('Object is %s - expected %s' % (obj.__class__, expect))
+
 	def _mainWindow(self):
 		qshot.RAISE_HELL('_manWindow')
 		widget = self._mainPage().app18.window
 		return widget
 	mainWindow = property(_mainWindow) # qshot.gui.main.QshotWindow
 
-	def _assertType(self, widget, expect):
-		if not isinstance(widget, expect):
-			qshot.RAISE_HELL('widget is unexpected type: %s' % widget)
-
-	def _mainPage(self): # type (PanelManager) -> entity_page.EntityPage
+	def _mainPage(self):
+		# type: () -> entity_page.EntityPage
 		# oh what the hell to call this - mainPage?
 		if hasattr(self.page, 'PARENT_DETAILS_PAGE'):
 			assert self.page.PARENT_DETAILS_PAGE.mainPage == self.gui._parentPage # type: ignore
@@ -126,13 +122,15 @@ class PanelManager(object):
 			return self.page
 	mainPage = property(_mainPage)
 
-	def _centerTabWidget(self): # type: (PanelManager) -> qshot.qt.widgets.stateful2.StatefulTabWidget | None
+	def _centerTabWidget(self):
 		"""
 		Returns the center tabWidget (where applicable) that holds the
 		ShotList and ShotDetails tabs. This will return the same widget whether
 		called from the ``EntityPage_Gui`` for the main panel or from the page
 		embedded in the DetailsPanel
 		"""
+		# type: () -> qshot.qt.widgets.stateful2.StatefulTabWidget | None
+
 		try:
 			pageLayout  = self._mainPage().GUI.panels['main'].page_layout
 			widget = getattr(pageLayout, 'centerTabWidget')
@@ -144,21 +142,24 @@ class PanelManager(object):
 
 	centerTabWidget = property(_centerTabWidget)
 
-	def _mainGrid(self):  # type (PanelManager) -> entity_grid.PageGrid | qshot.apps.qclock.gui.panels.Grid
+	def _mainGrid(self):
+		# type: () -> entity_grid.PageGrid | qshot.apps.qclock.gui.panels.Grid
 		# oh what the hell to call all this
 		widget = self._mainPage().pageGrid
 		self._assertType(widget, (entity_grid.PageGrid, qshot.apps.qclock.gui.panels.Grid))
 		return widget
 	mainGrid = property(_mainGrid)
 
-	def _detailsTab(self): # type (PanelManager) -> qshot.entities.shot.form.shotform.DetailsPanel | None
+	def _detailsTab(self):
+		# type: () -> qshot.entities.shot.form.shotform.DetailsPanel | None
 		widget = self._mainPage().GUI.panels.get('entityMainForm')
 		if widget:
 			self._assertType(widget, qshot.entities.shot.form.shotform.DetailsPanel)
 		return widget
 	detailsTab = property(_detailsTab)
 
-	def _detailsPage(self): # type (PanelManager) -> qshot.entities.shot.form.shotform.DetailsPanel
+	def _detailsPage(self):
+		# type: () -> qshot.entities.shot.form.shotform.DetailsPanel
 		widget = self._detailsTab()
 		if widget:
 			self._assertType(widget, qshot.entities.shot.form.shotform.DetailsPanel)
@@ -166,7 +167,8 @@ class PanelManager(object):
 			return widget.entity_page
 	detailsPage = property(_detailsPage)
 
-	def _detailsGrid(self): # type (PanelManager) -> entity_grid.PageGrid
+	def _detailsGrid(self):
+		# type: () -> entity_grid.PageGrid
 		detailsPage = self._detailsPage()
 		if detailsPage:
 			widget = detailsPage.pageGrid
@@ -181,31 +183,36 @@ class PanelManager(object):
 			return tab.form
 	detailsForm = property(_detailsForm)
 
-	def _sideBar(self): # type (PanelManager) -> qshot.gui.sidebar.sidebar.SideBar
+	def _sideBar(self):
+		# type: () -> qshot.gui.sidebar.sidebar.SideBar
 		widget = self._mainPage().sidebar
 		self._assertType(widget, qshot.gui.sidebar.sidebar.SideBar)
 		return widget
 	sideBar = property(_sideBar)
 
-	def _sideBarWidget(self): # type (PanelManager) -> qshot.gui.sidebar.sidebar.SideBarGui
+	def _sideBarWidget(self):
+		# type: () -> qshot.gui.sidebar.sidebar.SideBarGui
 		widget = self._sideBar().sideBarWidget
 		self._assertType(widget, qshot.gui.sidebar.sidebar.SideBarGui)
 		return widget
 	sideBarWidget = property(_sideBarWidget)
 
-	def _bottomPane(self): # type (PanelManager) -> qshot.gui.pages.tabs.tabwidget.EntityTabWidget
+	def _bottomPane(self):
+		# type: () -> tabwidget.EntityTabWidget
 		widget = self._mainPage().GUI.sub_tabs
-		self._assertType(widget, qshot.gui.pages.tabs.tabwidget.EntityTabWidget)
+		self._assertType(widget, tabwidget.EntityTabWidget)
 		return widget
 	bottomPane = property(_bottomPane)
 
-	def _rightPane(self): # type (PanelManager) -> qshot.gui.pages.tabs.tabwidget.EntityTabWidget
+	def _rightPane(self):
+		# type: () -> tabwidget.EntityTabWidget
 		widget = self._mainPage().GUI.rightPane
-		self._assertType(widget, qshot.gui.pages.tabs.tabwidget.EntityTabWidget)
+		self._assertType(widget, tabwidget.EntityTabWidget)
 		return widget
 	rightPane = property(_rightPane)
 
-	def _currentPage(self): # type (PanelManager) -> entity_page.EntityPage
+	def _currentPage(self):
+		# type: () -> entity_page.EntityPage
 		tabw = self._centerTabWidget()
 		widget = None
 		if tabw is None or tabw.currentIndex()==0:
@@ -306,16 +313,16 @@ class HappyPanels(object):
 
 		lay = self.gui.page_layout
 		if sideBar or backwCompatibility.get('sideBarX'):
-			return self.gui.page_layout.sidebarParent # type: qshot.gui.pages.page_layout.SidebarParentWidget
+			return self.gui.page_layout.sidebarParent # type: page_layout.SidebarParentWidget
 
 		if details or backwCompatibility.get('detailsX'):
 			return self.gui.panels.get('entityMainForm') # type: DetailsPanel
 
 		if editPane or backwCompatibility.get('editPaneX'):
-			return lay.mainSplitter_contentRight # type: qshot.gui.pages.page_layout._MainSplitterRight
+			return lay.mainSplitter_contentRight # type: page_layout._MainSplitterRight
 
 		if subTabs or backwCompatibility.get('subTabsX'):
-			return lay.centerSplitter_bottomContentWidget # type: qshot.gui.pages.page_layout._Widget
+			return lay.centerSplitter_bottomContentWidget # type: page_layout._Widget
 
 		return None # type: QtGui.QWidget
 
@@ -374,7 +381,7 @@ class EntityPage_Gui(object):
 		if qshot.TYPE_CHECKING:
 			self.projectname = ''
 			self.config_global = None # type: qshot.gui.main_config.GuiConfig | None
-			self.config_page = None   # type: qshot.gui.pages.page_config.PageConfig | None
+			self.config_page = None   # type: page_config.PageConfig | None
 			self.widget = None        # type: QtGui.QWidget | None
 			self.sidebar_right = None
 			self.page_type = ''
@@ -467,7 +474,7 @@ class EntityPage_Gui(object):
 
 	@qshot.catch_errors # window load will die if initial page fails
 	def buildGui(self, subtabNameHack=''):
-		tm = ttm()
+		tm = time.time()
 		self._log.info('/START buildGui (%s)' % (self.parentName2018))
 
 		self.mainLayout = qtw2.HBoxLayout(self.widget,
@@ -501,10 +508,10 @@ class EntityPage_Gui(object):
 
 		self._afterBuild() # this must be last
 
-		self._log.notice('/END Build %sPage - %s sec' % (self.page_type, ttm()-tm))
+		self._log.notice('/END Build %sPage - %s sec' % (self.page_type, time.time()-tm))
 		_timing.timing('Build', 'Built page %s' % self.page_type, tm)
 
-		#self._log.debug('Built %sPage in %s sec' % (self.page_type, ttm()-tm))
+		#self._log.debug('Built %sPage in %s sec' % (self.page_type, time.time()-tm))
 		#self._log.debug('/END Build %sPage' % self.page_type)
 
 	def _hideStuff(self):
@@ -515,10 +522,13 @@ class EntityPage_Gui(object):
 			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
 	def _buildRightPane(self):
+		"""Build the right side panel that will contain notes, project details, etc"""
+		# type: () -> qshot.gui.pages.tabs.EntityTabWidget
+
 		self._log.debug('/START _buildRightPane (%s)' % (self.parentName2018))
 		module = self._get_module(c.PAGE_SUBTABS)
-		cls = module.EntityTabWidget # type: qshot.gui.pages.tabs.EntityTabWidget # type: ignore
-		panel = cls(
+
+		panel = module.EntityTabWidget(
 			self.widget, self.app2018,
 			side = 'right',
 			SUBTAB_ARGS = {
@@ -530,7 +540,8 @@ class EntityPage_Gui(object):
 			},
 			parentSplitter = self.page_layout.mainSplitter,
 			HACK_SHIT_daddy_Page = self.page
-		) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget
+		) # type: tabwidget.EntityTabWidget
+
 		panel.setTabPosition(QtGui.QTabWidget.East)
 		self.page_layout.insertSidePanel(panel)
 
@@ -541,6 +552,7 @@ class EntityPage_Gui(object):
 		return panel
 
 	def _buildSubTabs(self):
+		#self._buildRightPane()
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
 			self._log.nag('Dont build subtabs - this is already a subtab')
@@ -562,10 +574,11 @@ class EntityPage_Gui(object):
 			self.page_layout.centerSplitter_bottomContentWidget.show()
 
 		if self.config_page.has_subtabs:
-			tm = ttm()
+			tm = time.time()
 			self._log.debug('/START _buildSubTabs (%s)' % (self.parentName2018))
 
 			module = self._get_module(c.PAGE_SUBTABS)
+
 			subTabs = module.EntityTabWidget(
 				parent = self.widget,
 				APPX = self.app2018,
@@ -581,7 +594,8 @@ class EntityPage_Gui(object):
 				restoreCallback = restoreCallback,
 				parentSplitter = self.page_layout.centerSplitter,
 				positionInLayout = 0
-			) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget
+			) # type: tabwidget.EntityTabWidget
+
 			self.page_layout.insertSubTabs(subTabs)
 
 			subTabs.signal_subTabs_lazyWidgetBuilt.connect(
@@ -608,7 +622,7 @@ class EntityPage_Gui(object):
 		module = self._get_module('sidebar')
 		if not module:
 			raise ImportError('Could not find module for %s sidebar' % self.page_type)
-		tm = ttm()
+		tm = time.time()
 		cls = module.SideBar # type: qshot.gui.sidebar.sidebar.SideBar # type: ignore
 		sidebar = cls(
 		    self.widget,
@@ -617,7 +631,7 @@ class EntityPage_Gui(object):
 		    SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
 		    secretArgument = 92232372309,
 		    APPX=self.app2018
-		) # type: qshot.gui.sidebar.sidebar.SideBar # type: ignore
+		) # type: qshot.gui.sidebar.sidebar.SideBar
 
 		saved_text = sidebar.sideBarPrefs.get('text_search')
 		if saved_text:
@@ -625,7 +639,7 @@ class EntityPage_Gui(object):
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
 
-		self._log.info('Built sidebar in %s sec # 83jhd' % round(ttm()-tm, 3))
+		self._log.info('Built sidebar in %s sec # 83jhd' % round(time.time()-tm, 3))
 		self._log.debug('/END _buildSubTabs (%s)' % (self.parentName2018))
 		return sidebar
 
@@ -634,14 +648,14 @@ class EntityPage_Gui(object):
 
 		def lazy_build():
 			self._log.info('/START _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
-			tm = ttm()
+			tm = time.time()
 			import qshot # stupid python
 			conf = self.config_page
 
 			# figure out which class to use
 			if conf.get('mainTabs2023'):
 				# Yet another way of doing this stupid shit. Only used by TaskWork page
-				DetailsPanel = conf.mainTabs2023[1]['class']
+				DetailsPanel = conf.mainTabs2023[1]['class'] # type: ignore
 			else:
 				# Big time hacking while we implement Project Details
 				if self.page.page_type=='Shot':
@@ -829,7 +843,7 @@ class EntityPage_Gui(object):
 		args['gridConfig']['subtabNameHack'] = subtabNameHack
 
 		cls = module if callable(module) else module.PageGrid
-		self.guiGrid = cls(**args) # type: qshot.gui.pages.entity_grid.PageGrid
+		self.guiGrid = cls(**args) # type: entity_grid.PageGrid
 		self.gridLoader = self.guiGrid.LOADER
 		self._log.debug('/END _pageGui_buildGrid (%s)' % (self.parentName2018))
 
@@ -1092,19 +1106,19 @@ class PageDebugMenu(QtGui.QMenu):
 
 	@property
 	def page(self): # type: (PageDebugMenu) -> entity_page.EntityPage
-		return self.window.page()
+		return self.window.currentPage()
 
 	@property
 	def panels(self): # type: (PageDebugMenu) -> PanelManager
-		return self.window.page().PANELS
+		return self.window.currentPage().PANELS
 
 	@property
 	def pageGui(self): # type: (PageDebugMenu) -> EntityPage_Gui
-		return self.window.page().GUI
+		return self.window.currentPage().GUI
 
 	@property
 	def pageLayout(self): # type: (PageDebugMenu) -> page_layout.PageLayout
-		return self.window.page().GUI.page_layout
+		return self.window.currentPage().GUI.page_layout
 
 	def showEvent(self, event):
 		if not self._built:

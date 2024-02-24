@@ -1,6 +1,6 @@
-from __future__ import print_function
-import time, datetime
+__all__ = ['PlaybackSettingsMenu', 'DemoMenu']
 
+import time, datetime
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import constants as c
 import qshot.qt.qthelpers as qth

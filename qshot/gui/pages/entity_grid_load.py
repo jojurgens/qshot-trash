@@ -1,4 +1,4 @@
-from __future__ import print_function, absolute_import
+__all__ = ['GridLoader']
 from qshot.qsix import basestring, unicode, long, map2
 
 import os, time
@@ -85,14 +85,14 @@ class GridLoader(object):
 			#'force',
 			#'maintain_selection',
 			#'clear_subtabs',
-			'select_rows',
+			#'select_rows',
 			#'emit_selection_changed',
 			#'limit', # nah
 			'injectRows2018',
 			'injectDataIntoRows',
 			):
 			if locals()[arg]:
-				print('arg IS used: ' + arg)
+				qshot.RAISE_HELL('arg IS used: ' + arg)
 		if 'inject' in kwargs:
 			kwargs # still passed to here, but not further
 		if 'gigaLoad' in kwargs:

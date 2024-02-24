@@ -1,4 +1,4 @@
-# pyright: reportGeneralTypeIssues=false
+# -*- coding: utf-8-*-
 
 from datetime import date
 
@@ -32,10 +32,10 @@ from . import _base
 from .find import _gui_find_one
 
 
-if qshot.TYPE_CHECKING: # pragma: no cover
+if qshot.TYPE_CHECKING:
+	from typing import Callable
 	from qshot.sql.model import *
-
-
+	from qshot.api.typehint_helpers import *
 from qshot import loggers
 
 LOG = loggers.getLogger(__name__)
@@ -55,7 +55,15 @@ def create(
         add_to_session = True,
         commit = True,
         return_type = 'entity',
+		secret = ''
     ):
+	if 0:
+		# Main functions that call this:
+		from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel import CreateActivityApp
+		CreateActivityApp.create_taskgroup
+		# Actually, I think that's pretty much it...
+	if not secret:
+		qshot.RAISE_HELL('Use _create_taskgroup')
 
 	tdef = _base.resolve('TaskGroupDefault', taskgroupdefault_id, precommit=False)
 	project = _base.resolve('Project', project_id, precommit=False)
@@ -63,14 +71,22 @@ def create(
 	if all([x in list('01234567890 ') for x in category[:3]]):
 		# hack: Category names MAY have the NFI number in front of them, which we don't need
 		category = category[3:]
+
+	# Some values are inherited by default from TaskGroupDefault and will
+	# remain empty if they're the same as the original.
+	# FixMe:
+	#   * Possibly do the same for qshot type, asset type, step, etc?
+	#   * Set these values BACK to empty if they're changed to something that
+	#     matches the original TaskGroupDefault value
 	if category.lower() == tdef.category_label.lower():
 		# Don't set category if it's the same as the NFI default
 		category = ''
-
 	if label.lower() == tdef.label.lower():
 		# Don't set label if it's the same as the NFI default
 		label = ''
 
+	# Set the taskGroup code. This formatting needs to be improved - it was
+	# just chosen randomly while porting everything from Qore
 	formatting_values = {
         'pname':  project.code,
         'catnum': tdef.category.split(' ')[0],
@@ -79,6 +95,7 @@ def create(
         'number': tdef.number,
     }
 	code = u'{catnum}: {cat} / {label} ({number}))'.format(**formatting_values)
+	"""
 	#code ='{catnum} {cat} / {label} ({number}))'.format(**formatting_values)
 	#taskgroup_name = (
 	#    '%s %s / %s (%s)'
@@ -87,11 +104,13 @@ def create(
 	#       (tw['taskgroup.label'] or '?'),
 	#       (tw['tdef.number'] or '?')))
 
+	# FIX THIS:
 	# Check if a taskgroup with this name already exists
 	# Find the taskgroup with the given code.
 	#taskgroup = _gui_find_one('TaskGroup',
 	#                          [['code', 'is', code],
 	#                           ['project_id', 'is', project.id]])
+	"""
 
 	taskgroup  =  TaskGroup(
         code = code,

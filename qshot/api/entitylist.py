@@ -478,6 +478,7 @@ class VersionEntity(Entity):
 
 	@property
 	def render_passes(self):
+		# type: (None) -> list
 		return (self._render_passes or '').split(',')
 
 	def set_metadata(self, data):
@@ -485,6 +486,7 @@ class VersionEntity(Entity):
 	_version_set_metadata = set_metadata
 
 	def get_metadata(self):
+		# type: (None) -> dict
 		data = json_decode(self._metadata) # version._metadata
 		#data.pop('JSON', None)
 		if data=={'JSON': True}:
@@ -494,9 +496,11 @@ class VersionEntity(Entity):
 
 	@property
 	def thumbnail(self):
+		# type: (None) -> dict
 		return qshot.thumbnail.extract_thumbnail(self, sql=True)
 
 	def set_thumbnail(self, data):
+		# type: (dict) -> dict
 		from qshot.sql.helpers import json_encode
 		data = json_encode(data)
 		self.setattr('_thumbnail', data)
@@ -691,7 +695,7 @@ def fetch_linked(entities, *args, **kwargs):
 	other_side = _find.find(link_type, filters, **kwargs)
 	return other_side
 
-
+'''
 def fetch_shots(entities, *args, **kwargs):
 	"""
 
@@ -702,6 +706,7 @@ def fetch_shots(entities, *args, **kwargs):
 	simply use `VersionList.shots` or `VersionEntity.shots` - this method is
 	only necessary if filters and columns and shit.
 	"""
+	qshot.RAISE_HELL('Hey, I thought this want in use')
 	link_type = entities[0]['entity_type'].capitalize() # assert all same
 	import qshot.sql.model as m
 	table = m.TABLES.get('link_type')
@@ -727,7 +732,7 @@ def fetch_shots(entities, *args, **kwargs):
 	_base.merge_parents_children(other_side, None,
                                  self, 'shot', 'shot_id')
 	return other_side
-
+'''
 
 class TakeEntity(Entity):
 	entity_type = 'Take'

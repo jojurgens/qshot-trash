@@ -2,21 +2,20 @@ import qshot
 from qshot.qsix import unicode, basestring, long
 from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qthelpers as qth
-import qshot.qt.spyder.icon_manager as ima
 from qshot.gui.form import form_widgets
 from qshot import loggers
 from qshot import icons2 as qicons
 LOG = loggers.getLogger(__name__)
-from . import value_widget_getters
 from . import value_widgets2
 from . import combo as combo1
 
 
-if 0:
+if qshot._NAVIGATION_HELPER:
 	# ide navigation helpers
-	from qshot.gui.form.form_widgets import FormLineEdit, DoubleSpinBox, FormComboBox, FormCompletionTextEdit # type: ignore
-	from qshot.gui.widgets.value_widgets2 import ValueWidgetBase, SmartLineEdit # type: ignore
+	from qshot.gui.form.form_widgets import(
+		FormLineEdit, DoubleSpinBox, FormComboBox, FormCompletionTextEdit # type: ignore # noqa
+	)
+	from qshot.gui.widgets.value_widgets2 import ValueWidgetBase, SmartLineEdit # type: ignore # noqa
 	ValueWidgetBase._settersAndGettersFactory
 	ValueWidgetBase._getVoodooProperties
 

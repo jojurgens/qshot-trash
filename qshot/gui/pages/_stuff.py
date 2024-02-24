@@ -1,5 +1,5 @@
-import sys
-import qshot.config as CONFIG
+__all__ = ['CentralTabWidget']
+
 from qshot.qt import QtCore, QtGui, setStrictObjectName
 Qt, QtCore.Signal = QtCore.Qt, QtCore.Signal
 

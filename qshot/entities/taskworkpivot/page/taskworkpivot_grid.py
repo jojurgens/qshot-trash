@@ -1,15 +1,14 @@
 import datetime as dt
+import logging
 
 import qshot
 from qshot import api
 import qshot.gui.pages.entity_grid
-from qshot.apps.qclock.config import columnkeys as ck
-
-from qshot import loggers
+from qshot.apps.qclock.config import columnkeys as _
 LOAD_LOGGING = False
 
 class PageGrid(qshot.gui.pages.entity_grid.PageGrid):
-	_log = loggers.getLogger(__name__+'.PageGrid')
+	_log = logging.getLogger(__name__+'.PageGrid')
 
 	def __init__(self, *args, **kwargs):
 		super(PageGrid, self).__init__(*args, **kwargs)
@@ -64,7 +63,7 @@ class PageGrid(qshot.gui.pages.entity_grid.PageGrid):
 		taskwork.hours = data['value']
 		taskwork.commit()
 
-		day_entry = row[ck.tpiv_dates][datestr]
+		day_entry = row[_.tpiv_dates][datestr]
 		day_entry['hours'] = data['value']
 
 		update_data = {

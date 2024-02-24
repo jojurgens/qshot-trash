@@ -29,6 +29,11 @@ def _make_column(key, coltype, conf, no_events=False, **kwargs):
 	"""
 	Create column on a table using various default configs.
 	Makes the actual column declarations cleaner, and is more efficient to maintain.
+
+	2024-0> This is now an aborted attempt at being fancy schmancy. There
+	will be a lot of changes when we go upgrade to SqlAlchemy2. Leaving this as is
+	for now.
+
 	"""
 	# Check if a column with the same name has already been created
 	conf.setdefault('created', [])
@@ -309,7 +314,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	    asset_type        = None,  # type: Optional[str]
 	    custom_task       = None,  # type: Optional[bool]
 	    master_task       = None,  # type: Optional[bool]
-	    comment           = None,  # type: Optional[str]
+	    #comment           = None,  # type: Optional[str]
 	    _note_count       = None,  # type: Optional[str]
 	    tb                = None,  # type: Optional[int]
 	    project           = None,  # type: Optional[Project]
@@ -496,9 +501,6 @@ class Task(_b.EntityBase, DeclarativeBase,
 sqh.setup_one_to_many(TaskGroup, Task)
 
 
-
-_DISABLE_TB_SYNK = False #'dev' in __file__.lower()
-
 class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.ProjectLink_mixin,
 			   _b.Thumbnail_mixin):
@@ -552,15 +554,14 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	def _validate_link_type(self, key, value):
 		return (value or '').capitalize()
 
-	_disable_tb_sync = True
 	def _add_sync_records(self, column, value):
-		if _DISABLE_TB_SYNK:
-			return
 		tb = TidsBiffen(
-		    code = (u'{pname}/{code}/{uname}/{date}/hours'
-		            .format(pname = self.projectname or  '<unknown project>',
+		    code = (
+				u'{pname}/{code}/{uname}/{date}/hours'.format(
+				pname = self.projectname or  '<unknown project>',
 		                    uname = self.username or  '<unknown user>',
-		                    **self.__dict__)),
+				**self.__dict__
+			)),
 		    column = 'hours',
 		    value = value,
 		    taskwork = self,

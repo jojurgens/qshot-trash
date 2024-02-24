@@ -1,23 +1,19 @@
-# -*- coding: utf-8-*-
-
-from __future__ import print_function, absolute_import, division
-from qshot.qsix import basestring
+from __future__ import division
 
 import qshot
 from qshot import Path
 from qshot.sql.model import Version
 import qshot.thumbnail
-from .helpers import CODE, _timing, _make_path_relative_HACK, ExtractAovError
-from qshot.lib.qdebug import typecheck
+from .helpers import CODE, _timing, _make_path_relative_HACK, get_version_names_2023
+##from qshot.lib.qdebug import typecheck
 from qshot import loggers
-from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
-if 0:
-	from qshot.apps.scan_versions.filesystem_version import FileSystemVersion
-	from qshot.sql.model import Project, Sequence, Shot, Take
+if qshot.TYPE_CHECKING:
+	from qshot._typing import *
+	from .filesystem_version import FileSystemVersion
 
 @_timing
 def save_versions(
@@ -79,6 +75,12 @@ def save_versions(
 		else:
 			db_versions_updated2.append(db_version)
 
+		if commit:
+			# 2024: Commit right away, so that if the process dies, at least the
+			# versions we've found so far have been registered.
+			# Maybe recycle sessions if this is a huge scan where we may get disconnected
+			Version.session.commit()
+
 	if db_versions_new != db_versions_new2: # refactor party!
 		qshot.RAISE_HELL('db_versions_new != db_versions_new2')
 	if db_versions_updated != db_versions_updated2: # refactor party!
@@ -106,11 +108,11 @@ def save_versions(
 
 _NEW_VERSIONS = [] # [v.code for v in _NEW_VERSIONS]
 def save_version(
-    filesystem_version, # type: FileSystemVersion
-    db_versions_new, # type: list[Version]
-    db_versions_updated, # type: list[Version]
-    data,  # type: dict
-    db_version_dict # type: dict
+        filesystem_version, # type: FileSystemVersion
+        db_versions_new, # type: list[Version]
+        db_versions_updated, # type: list[Version]
+        data,  # type: dict
+        db_version_dict # type: dict
     ):
 	"""
 	Save the given filesystem version to the database. Returns the saved
@@ -140,9 +142,14 @@ def save_version(
 	elif db_version:                                                              #
 		db_version = db_version[0]                                                #
                                                                                   #
-
 	if 1:                                                                         #
 		BEFORE = {}
+		# List to store updates to the version
+
+		# FixMe: This is a mess - some things are put into the UPDATES list, some into the version_args dict
+		UPDATES = [] # type: list[ tuple[ str, Any ]]
+		version_args = {}
+
 		if db_version is None:
 			# Create a new database version
 			fv.metadata.update({
@@ -164,15 +171,21 @@ def save_version(
 			# The database version exists, save its state in BEFORE
 			BEFORE = db_version.DATA.copy()
 
-			# 2023 hack: Check if the step is 'crowdsim' and the version code doesn't
-			# contain '_v'. If so, update the version code, name, and layer
-			if step == 'crowdsim' and '_v' not in db_version.code:
-				name, code, layer = CODE(
+			code = name = layer = ''
+			if (args['project'].path_template or 0) > 2020:
+				code, name, layer = get_version_names_2023(fv.path_full)
+			elif step == "crowdsim" and "_v" not in db_version.code:
+				# 2023 hack: Check if the step is 'crowdsim' and the version code doesn't
+				# contain '_v'. If so, update the version code, name, and layer
+				code, name, layer = CODE(
 					args['project'].code, step, shot.code, fv.path_base
 				)
-				db_version.code = code
-				db_version.name = name
-				db_version.layer = layer
+			if code:
+				version_args.update({
+				    'code': code,
+					'name': name,
+					'layer': layer
+				})
 
 			LOG._important('UPDATE VERSION %s' % db_version)
 			db_version.__NEW__ = False
@@ -180,7 +193,7 @@ def save_version(
 			db_versions_updated.append(db_version)
 
 		# Prepare arguments to update the version
-		version_args = dict(
+		version_args.update(dict(
 		    source_out   = fv.end,
 		    _errors      = ','.join(fv.errors),
 		    length       = fv.length,
@@ -189,7 +202,7 @@ def save_version(
 		    source_in    = fv.start,
 		    size         = fv.size,
 		    rotate       = args['rotate']
-		)
+		))
 
 		if isinstance(fv.filetypes, (list, tuple)):
 			version_args['_filetypes'] = ','.join(fv.filetypes)
@@ -203,8 +216,6 @@ def save_version(
 			else:
 				version_args['_filetypes'] = 'mov'
 
-		# List to store updates to the version
-		UPDATES = []
 		if not sequence and shot:
 			# If the database version's sequence ID is different from the shot's sequence ID,
 			# update the sequence ID
@@ -399,20 +410,26 @@ def set_master(versions, step, take=None, commit=False):
 
 
 def create_new_version(
-	project, # type: Project
-	sequence, # type: Sequence
-	shot, # type: Shot
-	take, # type: Take | None
-	filesystem_version, # type: FileSystemVersion
-	code,  # type: str
-	name,  # type: str
-	layer,  # type: str
-	step  # type: str
+	    project, # type: Project
+	    sequence, # type: Sequence
+	    shot, # type: Shot
+	    take, # type: Take | None
+	    filesystem_version, # type: FileSystemVersion
+	    code,  # type: str
+	    name,  # type: str
+	    layer,  # type: str
+	    step  # type: str
 	):
+	# type: (...) -> Version
 	# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
-	if (name,code,layer) == (None, None, None):
-		name, code, layer = CODE(project.code, step, shot.code,
-		                         filesystem_version.path_base)
+	if (name, code, layer) == (None, None, None):
+		if (project.path_template or 0) > 2020:
+			name, code, layer = get_version_names_2023(filesystem_version.path_full)
+		else:
+			name, code, layer = CODE(
+				project.code, step, shot.code,
+				filesystem_version.path_base,
+			)
 	db_version_args = dict(
 	    code = code,
 	    name = name,
