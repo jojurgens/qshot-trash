@@ -629,12 +629,9 @@ class QClock(app_2022.CoreApp):
 		decided on the naming conventions here."""
 		# type: (datatypes.TaskGroupDataData, list[datatypes.ActivityPanelTask]) -> dict
 		params = {
-			'user_id':      self.context.user['id'],
-			'taskgroup_id': taskgroup.tgrp_id,
-			'project_id':   taskgroup.tgrp_project_id,
-			'project_code': taskgroup.tgrp_project_code,
-			'category':     taskgroup.tgrp_category,
-			'label':        taskgroup.tgrp_label,
+			'user':        self.context.user,
+			'taskgroup':   {'entity_type': 'TaskGroup', 'code': taskgroup.tgrp_code, 'id': taskgroup.tgrp_id},
+			'project':     {'entity_type': 'Project', 'code': taskgroup.tgrp_project_code, 'id': taskgroup.tgrp_project_id},
 		}
 		def miserableFailure(text):
 			from qshot.qt.widgets.dialogs import TextDialog2

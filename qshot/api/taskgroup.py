@@ -196,8 +196,9 @@ def create_studio_task(
 	aren't linked to any production entities (Asset, Sequence, Shot).
 
 	Does an insane amount of error checking due to ONE ugly gui bug that has
-	been resolved. Most of the error checkiong will be simplified or removed.
+	been resolved. Most of the error checking will be simplified or removed.
 	"""
+
 	project = resolve('Project', project, precommit=False) # type: Project
 	user = resolve('User', user, precommit=False) # type: User
 	taskgroup = resolve('TaskGroup', taskgroup, precommit=False) # type: TaskGroup
@@ -227,8 +228,6 @@ def create_studio_task(
 	}
 	del _initial_args, _function_call_text
 	# ..................................................................................
-
-	replace_sessions('create_studio_task')
 
 
 	# Find task for current user that are linked to given TaskGroup.
