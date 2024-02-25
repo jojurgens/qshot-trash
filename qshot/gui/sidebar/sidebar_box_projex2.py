@@ -1,10 +1,6 @@
-from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, unicode
 
 from qshot.qt import QtGui, Qt, QtCore
-q = QtGui
-
-q = QtGui
 
 import qshot
 import qshot.icons2 as qicons
@@ -16,8 +12,11 @@ MAIN_COLUMN = 1
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
 
 if qshot.TYPE_CHECKING:
-	from qshot.gui.pages.page_config import PageConfig
-
+	from qshot._typing import *
+	import qshot.gui.sidebar.sidebar
+	import PySide2.QtCore
+	from PySide2.QtCore import Qt
+	Qt = Qt # type: PySide2.QtCore.Qt
 
 class XTreeFilterBox2(sidebar_box2.Box2):
 	"""
@@ -34,7 +33,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		    parent, # type: QtGui.QWidget | qshot.gui.sidebar.sidebar.SideBarGui
 		    what = '', # usually column that is used when returning condition, I think
 		    values = None, # type: list | None # deprecated?
-		    dataGetter = None, # type: callable
+		    dataGetter = None, # type: Callable | None
 		    height = None, # type: int | None
 		    boxObjectName = '',
 		    setHeightFromItemCount = True,
@@ -251,6 +250,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.XTreeFilterWidget2')
 
 	def __init__(self, parent, what, values):
+		# type: (QtGui.QWidget, str, list[dict]) -> None
 		super(XTreeFilterWidget2, self).__init__(parent)
 		self._log.debug('')
 		assert isinstance(what, basestring)
@@ -269,7 +269,6 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 		self.BLOCK_YOU_FUCKER = False
 		if values:
 			qshot.RAISE_HELL('call populate separarately')
-
 
 	def populate(self, values, groupBy=''):
 		qshot.RAISE_HELL('Well, HELLOOO there!')
@@ -380,7 +379,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 		"""
 		self._log.nag('')
 		modifiers = QtGui.QApplication.keyboardModifiers()
-		if modifiers == QtCore.Qt.ShiftModifier:
+		if modifiers == Qt.ShiftModifier:
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
 			qshot._PY3_ERRORS.append('projexBox sorting') # if value is None

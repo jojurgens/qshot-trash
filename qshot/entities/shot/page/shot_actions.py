@@ -433,7 +433,7 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 		# No point reloading unless the target we added addEntities to is actually selected
 		if not isinstance(tab, LazyWidget):
 			if any([s['id']==target.id for s in page._pageSelectedEntities()]):
-				tab.loadPanel(page._pageSelectedEntities(), secretArg='strutsetryne')
+				tab.loadPanel(page._pageSelectedEntities())
 	else:
 		page.reloadGridFromPage(emit_selection_changed=True)
 

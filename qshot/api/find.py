@@ -109,52 +109,48 @@ def _fnd(entity_type,
 	"""
     Search for and return records of the specified entity type.
 
-    entity_type (str):
-	    The type of entity to search for. Must be one of the values in the `m.TABLES` list.
-    magic (mixed):
-	    Deprecating - we qill have qa single first argument which may either be
-		a list of simple filters, or a dict of conditions.
-    fancyfilters (mixed):
-	    Deprecating - we qill have qa single first argument which may either be
-		a list of simple filters, or a dict of conditions.
-    conditions (mixed):
-	    Deprecating - we will have a single first argument which may either be
-		a list of simple filters, or a dict of conditions.
-    text_search (str):
-	    A string to search for within specific columns - usually `code`.
-    linked (dict):
-	    A dictionary representing linked search conditions.
-    expressions (list of SqlAlchemy expressions):
-	    A list of SqlAlchemy expressions to use as search conditions.
-    include_ids_2021 (list of ints):
-	    A list of IDs to include in the search results.
-    columns (list of str):
-	    A list of columns to include in the search results.
-    group_by (str):
-	    A column to group the search results by.
-    order_by (list of str):
-	    A list of columns to order the search results by.
-    project (str or Project):
-	    The project to which the entities being searched belong. This will
-		probably be deprecated.
-    extract_thumbnails (bool):
-	    If True, decode thumbnail data for each record in the search results.
-    caller (str):
-	    The name of the function calling this method. Used for debugging purposes.
-    query_name (str):
-	    The name of the search query. Used for debugging purposes.
-    secret (str):
-	    Used for debugging purposes.
-    map_entity (bool):
-	    Blablabla
-    include_retired (bool):
-	    If True, include retired records in the search results.
-    add_custom_columns (bool):
-	    If True, add custom columns to the search results.
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| Name                | Type           | Description                                                                            |
+	+=====================+================+========================================================================================+
+	| entity_type         | str            | The type of entity to search for - Shot, Asset, etc                                    |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| filters             | dict or list   | Either a list of simple filters, or a dict of conditions.                              |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| text_search         | str            | A string to search for within specific columns - usually `code`.                       |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| linked              | dict           | A dict representing relational search conditions. Deprecating...                       |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| expressions         | list           | A list of SqlAlchemy expressions to use as search conditions.                          |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| include_ids_2021    | list of ints   | A list of IDs to include in the search results.                                        |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| columns             | list of str    | A list of columns to include in the search results. Default is to return all columns.  |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| group_by            | str            | A column to group the search results by.                                               |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| order_by            | list of str    | A list of columns to order the search results by.                                      |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| project             | str or Project | The project to which the entities being searched belong. Probably deprecating.         |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| include_retired     | bool           | Include retired records in the search results. Default False.                          |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| add_custom_columns  | bool           | Add custom columns to the search results. Default False.                               |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| caller              | str            | The name of the function calling this method. Used for debugging purposes.             |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| query_name          | str            | The name of the search query. Used for debugging purposes.                             |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| secret              | str            | Used for debugging purposes.                                                           |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| map_entity          | bool           | Blablabla                                                                              |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
 
-    Returns:
-    A list of records matching the search criteria.
-    """ # ai doc
+    Returns a list-like `EntityList` object (`ShotList`,  `AssetList`, etc) containing records
+	matching the search criteria. If `map_entity` is True, these are `Entity` instances,
+	otherwise, they're dicts.
+	"""
+	# type: (...) -> EntityList
+
 	_loggers.shortenedLog(
 		_log, _loggers.DEBUG, 'FIND %s, %s, %s, %s',
 		(entity_type, magic, fancyfilters, conditions),

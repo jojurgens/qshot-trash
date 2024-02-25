@@ -16,10 +16,12 @@ from . import events as _events
 from . import helpers as sqh
 
 if qshot.TYPE_CHECKING:
-	import qshot.thumbnail
+	from datetime import datetime, date
+	from typing import Any, Optional
 	import sqlalchemy.orm
 	import sqlalchemy.exc
-	from typing import Any
+	import qshot.thumbnail
+	from . model import *
 
 _noevents = {'no_events': True}
 from .users_projects import User
@@ -279,15 +281,16 @@ class Task(_b.EntityBase, DeclarativeBase,
 	_metadata   = _column('_metadata', sq.VARCHAR(9000), info={'no_events': True})
 
 	# Auto completion hacks - these will be set after class has been declared:
-	asset_id = shot_id = sequence_id = slate_id = taskgroup_id = taskwork_id = None # type: int
-	asset     = _dummy # type: Asset | None
-	sequence  = _dummy # type: Sequence | None
-	shot      = _dummy # type: Shot | None
-	slate     = _dummy # type: Shot | None
-	notes     = _dummy # type: list[Note] | None
-	taskgroup = _dummy # type: TaskGroup | None
-	taskwork  = _dummy # type: TaskWork | None
-	users     = _dummy # type: User | None
+	asset_id = None # type: int
+	shot_id = sequence_id = slate_id = taskgroup_id = taskwork_id = asset_id
+	asset     = _dummy # type: Asset
+	sequence  = _dummy # type: Sequence
+	shot      = _dummy # type: Shot
+	slate     = _dummy # type: Shot
+	notes     = _dummy # type: list[Note]
+	taskgroup = _dummy # type: TaskGroup
+	taskwork  = _dummy # type: TaskWork
+	users     = _dummy # type: list[User]
 
 
 	def __init__(

@@ -6,13 +6,19 @@ if __name__=='__main__' or qshot.TYPE_CHECKING:
 		tm = time.time()
 		from qshot.qt.QtGui import QApplication
 		qapp = QApplication([])
-	from typing import *
+
+	from typing import (
+		Union, List, Dict, Tuple, Any, Callable, Optional, Type, TypeVar, Generic,
+		  Iterable, Iterator, Sequence, Mapping, Set, NoReturn, cast
+	)
 	from qshot import TYPE_CHECKING
 	import qshot.api
 	from qshot import api
 	from qshot.api._all import *
 	from qshot.api.typehint_helpers import * # imports * from qshot.sql.model, qshot.api
 	from qshot.entities._all import *
+	from qshot.gui.pages._all import *
+
 	from qshot.qt.QtGui import *
 	from qshot.qt.QtCore import *
 	from qshot.qt import QtGui, QtWidgets, QtCore

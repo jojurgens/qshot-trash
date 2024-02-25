@@ -49,7 +49,7 @@ Logging:
   -logwindow
   -loglevel {NAG2,NAG,DEBUG,INFO,WARN}
   -logfile LOGFILE      Path to logfile. Automatically generated when this
-                        isnt specified
+                        isn't specified
   -print_imports
   -coverage             Run with Coverage. Output is saved to main Qshot
                         folder unless -coverage_path is given. Note that this
@@ -71,8 +71,8 @@ if __name__=='__main__':
 	def _showSplashScreen():
 		import _qshot_bootstrap
 		from _init_qt import show_qshot_splashscreen
-		_qapp, _SPLASHSCREEN = show_qshot_splashscreen(applyStyle=_qshot_bootstrap.GUI_STYLE)
-		return _qapp, _SPLASHSCREEN
+		qapp, splashScreen = show_qshot_splashscreen(applyStyle=_qshot_bootstrap.GUI_STYLE)
+		return qapp, splashScreen
 
 	# Add this version of Qshot to top of sys.path when running this file directly
 	import os, sys
@@ -101,7 +101,7 @@ if __name__=='__main__':
 	# Init QApplication and show splashscreen
 	_QAPP, _SPLASHSCREEN = _showSplashScreen()
 else:
-	_SPLASHSCREEN = None
+	_QAPP, _SPLASHSCREEN = None, None
 
 import qshot
 from _qshot_bootstrap import MAC, FAKE_MAC

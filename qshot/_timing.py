@@ -11,19 +11,19 @@ QGRID_STORE = 'qgrid_store'
 QGRID_DATA = 'qgrid_data'
 
 OPTIONS = {
-    QGRID_DATA:                   True,
-    QGRID_STORE:                  True,
-    'tx_delegates':               True,
-	'tx_delegates-getColor':      True,
-    'tx-task_summary':            1,
-    'tx-tasksummary-getColor':    1,
+    QGRID_DATA:                   False,
+    QGRID_STORE:                  False,
+    'tx_delegates':               False,
+	'tx_delegates-getColor':      False,
+    'tx-task_summary':            False,
+    'tx-tasksummary-getColor':    False,
     'tx_qgrid.data-print_every':  10000,
 
     # Renamed timing options. The following haven't been implemented yet
-    'time_entity_grid_load':       True,
-    'print_entity_grid_load':      True, # has no effect if print_entity_grid_load is False
-    'time_task_sidebar':           True,
-    'FilmStripDelegate-newTiming': True,
+    'time_entity_grid_load':       False,
+    'print_entity_grid_load':      False, # has no effect if print_entity_grid_load is False
+    'time_task_sidebar':           False,
+    'FilmStripDelegate-newTiming': False,
     'FilmStripDelegate-newTiming-print_every': 1000,
 }
 

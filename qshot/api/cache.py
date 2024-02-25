@@ -438,6 +438,8 @@ class ProjectCache(object):
 		if arg.__class__.__name__ in ('ProjectEntity', 'Project'):
 			# return cached entity or the original object here?
 			# I guess user expects a cached project here, so...
+			if arg.id not in cls._by_id:
+				raise KeyError('Project with id %s not found in ProjectCache' % arg.id)
 			return cls._by_id[arg.id]
 
 		elif not isinstance(arg, (basestring, int, long)):

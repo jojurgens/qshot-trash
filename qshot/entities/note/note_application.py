@@ -355,7 +355,7 @@ class NoteApplication(qshot.core.Application):
 			# hacky. Suppose we're on the note page
 			notes = [linked_entity]
 		else:
-			print('show_shotnotes: ', show_shotnotes)
+			self._log.nag('show_shotnotes: %s' % show_shotnotes)
 			notes = api_note.find_notes_by_linked_entity(link_type, linked_entity,
 			                                             caller=caller, extract=True,
 			                                             force_include_notes = force_include_notes,
