@@ -30,7 +30,7 @@ class TaskWorkEntry(sdict):
 		self.tw_taskgroup = {}
 		self.tw_user = {}
 
-		for k, v in data.items():
+		for k, v in data.copy().items():
 			if '.' in k:
 				if k in (
 				    'task.category_number',
@@ -73,7 +73,7 @@ class TaskWorkEntry(sdict):
 
 		#self.tw_day_name           = data.pop('day_name') # type: str
 		self.tw_week               = data.pop('week') # type: int
-		self.tw_fetched            = data.pop('fetched')
+##		self.tw_fetched            = data.pop('fetched')
 		self.tw_asset_type         = data['asset.type']
 		if qshot._MAC or qshot._FAKE_MAC:
 			self.tw_number = -1
@@ -118,7 +118,7 @@ class QClockRow(sdict): # qr
 		self.qr_step               = data['tw_step'] # type: str
 		self.shittBallZ            = data['tw_step'] # type: str
 		self.qr_status             = data['tw_status'] # type: str
-		self.qr_fetched            = data['tw_fetched'] # type: dt.datetime
+##		self.qr_fetched            = data['tw_fetched'] # type: dt.datetime
 		self.qr_projectname        = data['projectname'] # type: dict
 
 		self.qr_user                = data['tw_user'] # type: dict

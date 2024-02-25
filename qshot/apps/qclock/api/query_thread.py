@@ -103,6 +103,9 @@ class RequestThread(QThread):
 							"end": params['date'].strftime('%Y-%m-%d')
 						}
 					)
+					if qshot.DEBUGMODE:
+						from random import randint
+						response['balance'] = randint(1,666)
 				self.sentRequest.emit(operation, response, params, time.time()-tm)
 				self._requests.pop(0)
 				LOG.nag("[rest thread] %i requests remaining in queue" % len(self._requests))

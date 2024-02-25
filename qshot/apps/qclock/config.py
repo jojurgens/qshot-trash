@@ -7,7 +7,6 @@ ADD_WIDGET_TOOLTIPS = False
 SHOW_BETA_DESIGN = False
 
 SHOW_COMMENT_POPUP = False
-RELOAD_AFTER_SAVE = False
 RUNNING_GUI = False
 
 ASSET_TYPES = ('char', 'prop', 'set')
@@ -52,6 +51,14 @@ TASK_TYPES = {
 }
 TASK_TYPES['all'] = [x for x in TASK_TYPES['qshot']] + [x for x in TASK_TYPES['other']]
 
+class events:
+    context_replaced  = 'context_replaced'
+    context_refreshed = 'context_refreshed'
+    saved_taskworks   = 'saved_taskworks'
+    added_taskgroup   = 'added_taskgroup'
+    copied_previous_week = 'copied_previous_week'
+    retired_taskworks = 'retired_taskworks'
+
 class columnkeys:
     is_qshot = 'tgrp_is_qshot'
     project_is_qshot = 'pp_is_qshot'
@@ -62,3 +69,4 @@ class columnkeys:
     tpiv_dates = 'dates'
     tpiv_year = 'year'
     tpiv_month = 'month'
+    tw_worktype = 'worktype'

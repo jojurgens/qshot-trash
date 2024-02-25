@@ -16,10 +16,12 @@ from . import events as _events
 from . import helpers as sqh
 
 if qshot.TYPE_CHECKING:
-	import qshot.thumbnail
+	from datetime import datetime, date
+	from typing import Any, Optional
 	import sqlalchemy.orm
 	import sqlalchemy.exc
-	from typing import Any
+	import qshot.thumbnail
+	from . model import *
 
 _noevents = {'no_events': True}
 from .users_projects import User
@@ -284,15 +286,16 @@ class Task(_b.EntityBase, DeclarativeBase,
 	_metadata   = _column('_metadata', sq.Text, info={'no_events': True})
 
 	# Auto completion hacks - these will be set after class has been declared:
-	asset_id = shot_id = sequence_id = slate_id = taskgroup_id = taskwork_id = None # type: int
-	asset     = _dummy # type: Asset | None
-	sequence  = _dummy # type: Sequence | None
-	shot      = _dummy # type: Shot | None
-	slate     = _dummy # type: Shot | None
-	notes     = _dummy # type: list[Note] | None
-	taskgroup = _dummy # type: TaskGroup | None
-	taskwork  = _dummy # type: TaskWork | None
-	users     = _dummy # type: User | None
+	asset_id = None # type: int
+	shot_id = sequence_id = slate_id = taskgroup_id = taskwork_id = asset_id
+	asset     = _dummy # type: Asset
+	sequence  = _dummy # type: Sequence
+	shot      = _dummy # type: Shot
+	slate     = _dummy # type: Shot
+	notes     = _dummy # type: list[Note]
+	taskgroup = _dummy # type: TaskGroup
+	taskwork  = _dummy # type: TaskWork
+	users     = _dummy # type: list[User]
 
 
 	def __init__(
@@ -559,7 +562,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		    code = (
 				u'{pname}/{code}/{uname}/{date}/hours'.format(
 				pname = self.projectname or  '<unknown project>',
-		                    uname = self.username or  '<unknown user>',
+				uname = self.username or  '<unknown user>',
 				**self.__dict__
 			)),
 		    column = 'hours',
@@ -570,27 +573,49 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		)
 		return tb
 
+	def _validate_taskwork(self, **kwargs):
+		if hasattr(self, '_validation_passed'):
+			return
+		from qshot.api.taskwork import validate_taskwork, TaskWorkError
+		validated, messages = validate_taskwork(self, **kwargs)
+		if not validated:
+			raise TaskWorkError(messages)
+
+
 	@sq.orm.validates('hours')
 	def _validate_hours(self, key, value):
+		self._validate_taskwork(hours=value)
 		if value != self.hours:
 			self._add_sync_records('hours', value)
 		return value
 
 	@sq.orm.validates('comment')
 	def _validate_comment(self, key, value):
+		self._validate_taskwork(comment=value)
 		if value != self.comment:
 			self._add_sync_records('comment', value)
 		return value
 
+	@sq.orm.validates('project')
+	def _validate_project(self, key, value):
+		if value is None:
+			return None # probably in the middle of retiring this record
+		self._validate_taskwork(project=value)
+		return value
+
 	@sq.orm.validates('taskgroup')
 	def _validate_taskgroup(self, key, taskgroup):
+		if taskgroup is None:
+			return None # probably in the middle of retiring this record
+
+		self._validate_taskwork(taskgroup=taskgroup)
+
 		if taskgroup:
 			name = '%s / %s' % (taskgroup.category, taskgroup.label)
-		else:
-			name = ''
+
 		self.taskgroup_name = name
 		if ((not taskgroup and self.taskgroup_id)
-		    or (taskgroup and self.taskgroup_id != taskgroup.id)):
+			or (taskgroup and self.taskgroup_id != taskgroup.id)):
 			# add tiffbiff here
 			pass
 		return taskgroup

@@ -2500,7 +2500,7 @@ class Path(PathStr):
 		def _TEMPFILES______________________(self): pass
 
 	#@classmethod # cannot use w contextmanager
-	def tempfile(class_, prefix='python_temp_', suffix='.temp', delete=False):
+	def tempfile(self, prefix='python_temp_', suffix='.temp', delete=False):
 		"""
 		Creates a temporary file using ``tempfile.NamedTemporaryFile``.
 

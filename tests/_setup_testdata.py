@@ -1,6 +1,8 @@
 import os
+from qshot import api
 import qshot.sql.model as m
 from qshot.qsix import range2
+import qshot.api.taskgroup as api_taskgroup
 
 def create_current_user(username='unittest-user'):
 	"""
@@ -336,13 +338,10 @@ def taskgroups(data):
 	#)
 	import qshot.apps.qclock.api.write as qclock_write
 
-	task = qclock_write.create_missing_studio_tasks(
-	    user_id = data['users']['frank'].id,
-	    taskgroup_id = taskgroups[0],
-	    project_id = data['project'].id,
-	    project_code = data['project'].code,
-	    category = taskgroups[0].category,
-	    label = taskgroups[0].label,
+	task = api_taskgroup.create_studio_task(
+	    user = data['users']['frank'],
+	    taskgroup = taskgroups[0],
+	    project = data['project'],
 	    error_callback = None
 	)
 

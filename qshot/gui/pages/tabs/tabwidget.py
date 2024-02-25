@@ -427,7 +427,7 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 			# Just route calls to various tab load methods through here so
 			# we can set breakpoints in one place
 			try:
-				func(secretArg='strutsetryne', **kwargs)
+				func(**kwargs)
 			except TypeError:
 				# figure out later (Asset/Note panel)
 				kwargs.pop('passPageWholeWay', None)

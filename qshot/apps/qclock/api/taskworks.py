@@ -53,26 +53,43 @@ def get_taskworks(
 
     The returned data looks something like this: ::
 
-        {
-           'code': 'Lystig Gjøk/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
+       {'_QUERY': < ... retired = FALSE AND date >= '2024-02-12' AND date <= '2024-02-18' AND User.id = '15' >,
+        '_db_row': {...},
+        '_unused_data': {
+           'comment': '',
+           'created_at': datetime.datetime(2024, 2, 15, 23, 58),
+           'created_by_str': 'Jo',
+           'date': datetime.date(2024, 2, 12),
+           'day_name': 'Mon',
+           'entity_type': 'TaskWork',
+           'hours': 2.0,
+           'id': 161135,
+           'month': 2,
+           'status': None,
+           'updated_at': datetime.datetime(2024, 2, 16, 0, 4, 7),
+           'updated_by_str': 'Jo',
+           'week': 7,
+           'year': 2024
+        },
+        'asset': <AsssetEntry None/None at 0x1ca0abea308>,
+        'code': 'It - SnekkerArbeid',
+        'days': {
+            'fri': <DayPlaceHolder pipe/DATATEKNIKER* 2024-02-16 at 0x139f6e372c8>,
+            'mon': <TaskWorkEntry 'b'pipe - It / SnekkerArbeid / It - SnekkerArbeid (Jo, 2024-02-12, 2.0 hrs)'' at 0x139f6e09c08>,
+            ...
+        },
            'entity_type': 'QClock',
-
-           'qr_project': {'code': 'pipe', 'entity_type': 'Project', 'id': 1546L},
-           'qr_sequence': {'code': None, 'entity_type': 'Sequence', 'id': None},
-           'qr_task': {'code': 'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': 'Task', 'id': 311030Le},
-           'qr_taskgroup': {'category': 'It', 'ended': 0, 'entity_type': 'Taskgroup', 'id': 1596L, 'label': 'Banke opp duer i parken\rTimefoering 2.0'},
-           'qr_user': {'entity_type': 'User', 'id': 15L, 'shortname': 'Jo'},
-
-           'qr_code': 'Lystig Gj\xf8k/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
-           'qr_data_type': 'Project Activities',
-           'qr_days': {'fri': <DayPlaceHolder at 0xEA02048L>,
-                       'mon': <DayPlaceHolder  <DayPlaceHolder at 0xEA02048L>,
-                       'sat': <TaskWorkEntry 'lindgren_lystiggjok - Animasjon / Cgi supervisor / Animasjon - Cgi supervisor (Jo, 2023-04-01, 0.0 hrs)' at 0xea0f608L>,
-                       ...}
-           'qr_icon': Icon('C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/icons/projects/lindgren.png'),
-           'qr_is_qshot': False,
-           'qr_name': 'lindgren_lystiggjok / Cgi supervisor /  - Jo (2023-04-01)',
-           'qr_week': (13,)
+        'id': 311087,
+        'name': 'pipe / Datatekniker / SnekkerArbeid - Jo (2024-02-12)',
+        'project': <ProjectEntry pipe/1546 at 0x1ca0abea908>,
+        'sequence': <SequenceEntry None/None at 0x1ca0abea948>,
+        'status': None,
+        'step': '',
+        'task': <TaskEntry It - SnekkerArbeid/311087 at 0x1ca0abeaa08>,
+        'task_status': 'ip',
+        'taskgroup': <TaskGroupEntry DATATEKNIKER*/1772 at 0x1ca0abea988>,
+        'user': <UserEntry Jo/15 at 0x1ca0abea9c8>,
+        'worktype': 'Studio Activities'
         }
 	"""
 	# type: (...) -> list[QClockRow]
@@ -92,19 +109,52 @@ def get_taskworks(
 
 	"""
 	Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated) ::
-	  {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimefoering 2.0/It/Banke opp duer i parken\rTimefoering 2.0',
-	   'tw_comment': 'Did a lot of work',
-	   'tw_date': datetime.date(2023, 3, 27),
-	   'tw_day_name': ('Mon',),
-	   'tw_hours': 8.0,
-	   'tw_id': 121849L,
-	   'tw_name': u'pipe\\It\\Banke opp duer i parken\rTimefoering 2.0\\Jo\\2023-03-27',
-	   'tw_project': {u'code': u'pipe', 'entity_type': u'Project', u'id': 1546L},
-	   'tw_sequence': {u'code': None, 'entity_type': u'Sequence', u'id': None},
-	   'tw_task': {u'code': u'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': u'Task', u'id': 311030Le},
-	   'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimefoering 2.0'},
-	   'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
-	   'tw_week': (13,)}
+
+       {'_QUERY': < ... retired = FALSE AND date >= '2024-02-12' AND date <= '2024-02-18' AND User.id = '15' >,
+       '_db_row': {...},
+       '_thumbnail': '{"thumbnail_date": "2024-01-26 10:14:24", "thumbnail_fit": '...
+       '_tw_pretty_name': 'pipe - It / SnekkerArbeid / It - SnekkerArbeid (Jo, '
+                          '2024-02-12, 2.0 hrs)',
+       '_unused_data': {'_metadata': None,
+                        'debug': None,
+                        'entity_name': '',
+                        'match_nfi_category': True,
+                        'match_number': True,
+                        'match_project_id': True,
+                        'match_taskgroup_id': True,
+                        'match_taskgroupdefault_id': True,
+                        'stupidError': '',
+                        'sync_errors': None,
+                        'sync_status': 'synced',
+                        'taskgroup_id': 1772,
+                        'tw_cached_tg_name': '49 It / SnekkerArbeid (492901)',
+                        'tw_project': 'pipe',
+                        'username': 'Jo'},
+       'activity': {'category': 'It', 'label': 'SnekkerArbeid'},
+       'asset': <AsssetEntry None/None at 0x1ca0abea308>,
+       'code': 'It - SnekkerArbeid',
+       'comment': '',
+       'created_at': datetime.datetime(2024, 2, 15, 23, 58),
+       'created_by_str': 'Jo',
+       'date': datetime.date(2024, 2, 12),
+       'day_name': 'Mon',
+       'entity_type': 'TaskWork',
+       'hours': 2.0,
+       'id': 161135,
+       'month': 2,
+       'name': 'pipe / Datatekniker / SnekkerArbeid - Jo (2024-02-12)',
+       'project': <ProjectEntry pipe/1546 at 0x1ca0abea908>,
+       'sequence': <SequenceEntry None/None at 0x1ca0abea948>,
+       'status': None,
+       'step': '',
+       'task': <TaskEntry It - SnekkerArbeid/311087 at 0x1ca0abeaa08>,
+       'taskgroup': <TaskGroupEntry DATATEKNIKER*/1772 at 0x1ca0abea988>,
+       'updated_at': datetime.datetime(2024, 2, 16, 0, 4, 7),
+       'updated_by_str': 'Jo',
+       'user': <UserEntry Jo/15 at 0x21b97e7f8c8>,
+       'week': 7,
+       'worktype': 'Studio Activities',
+       'year': 2024}
 	"""
 	qs_rows = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
 	qs_rows = sorted(qs_rows, key= lambda x: x.tw_date or dt.date(1900, 1, 1))
@@ -135,7 +185,7 @@ def get_taskworks(
 			# The corresponding QClockRow has already been added to  merged_rows
 			entry = merged_rows[task_id]
 
-		# Add the TaskWorkEntry object to the qr_days dict for the corresponding day of the week
+		# Add the TaskWorkEntry object to the days dict for the corresponding day of the week
 		entry['qr_days'][daystr] = qs_row
 	# -------------------------------------------------------------------------
 
@@ -179,27 +229,8 @@ def _default_days_dict(week_dates, project):
 
 
 def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False):
-	"""Returns data like this...
-
-	[<TaskWorkEntry 'pipe - It / Timef?ing 2.0 / It - Timef?ring 2.0 (Jo, 2023-12-04, 0.0 hrs)'' at 0x26709894188>,
-	 <TaskWorkEntry 'pipe - It / SnekkerArbeid / It - SnekkerArbeid (Jo, 2023-12-04, 0.0 hrs)'' at 0x26708115248>,
-	]
-
-	TaskWorkEntry example (abbreviated)
-
-	    {'_QUERY': < ... retired = FALSE AND date >= '2023-12-04' AND date <= '2023-12-10' AND User.id = '15' >,
-		'_db_row': {'_metadata': None, '_thumbnail': None,...},
-		'_name': 'pipe - It / Timeføring 2.0 / It - Timeføring 2.0 (Jo, 2023-12-04, 0.0 hrs)',
-		'projectname': 'pipe',
-		'tw_asset': {'code': None, 'entity_type': 'Asset', 'id': None, 'type': None},
-		...
-		'tw_project': {'brand': '', 'code': 'pipe', 'department': 1, 'id': 1546, 'tb': 101 ...}
-		'tw_task': {'code': 'It - Timeføring 2.0', 'id': 311090, 'taskgroup_id': 1768, taskgroupdefault_id': 1236, ...
-		'tw_taskgroup': { ...},
-		'tw_user': {'entity_type': 'User', 'id': 15, 'shortname': 'Jo', 'tb': 53},
-		'tw_week': 49}
-
-	Does database query, cleans up data a bit and returns list of dicts or TaskWorkEntry objects
+	"""
+	Does database or REST query, cleans up data a bit and returns list of `TaskWorkEntry` objects
 	"""
 	# type: (int|long, list[dt.datetime]|None, dict, bool) -> list[TaskWorkEntry]
 
@@ -230,12 +261,10 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 		else:
 			taskworks = queries.fetch_raw_taskworks(**params)
 
-	fetched = dt.datetime.now()
-
 	rows = []
 	for entry in taskworks:
 		data = entry
-
+		row = entry
 		# Generate a code based on project, task, task group information
 		data['code'] = '%s/%s/%s/%s' % (
 			data['project.name'] or data['project.code'] or 'zzzZZZzzz',
@@ -256,7 +285,6 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 		else:
 			data['data_type'] = '%s Tasks' %  data['task.link_type'].capitalize()
 
-		data['fetched']  = fetched
 		if isinstance(entry['date'], basestring):
 			try:
 				entry['date'] = dt.datetime.strptime(entry['date'], '%Y-%m-%d').date()
@@ -275,13 +303,12 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 	# Return the result in raw format if requested, otherwise convert each row to a
 	# TaskWorkEntry instance and add additional information
-	if raw_data:
-		if qshot_filters is not None:
-			for row in rows:
-				row['user_id']      = row['user.id']
-				row['taskgroup_id'] = row['taskgroup.id']
-				row['project_id']   = row['project.id']
-				row['projectname']  = row['project.code']
+	if qshot_filters is not None:
+		for row in rows:
+			row['user_id']      = row['user.id']
+			row['taskgroup_id'] = row['taskgroup.id']
+			row['project_id']   = row['project.id']
+			row['projectname']  = row['project.code']
 		response = rows
 	else:
 		response = list(map(datatypes.TaskWorkEntry, rows))

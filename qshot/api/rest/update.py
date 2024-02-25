@@ -12,7 +12,7 @@ from . import util
 if 0:
     from qshot.sql.model import EntityBase
 
-def update(changes): # type: list
+def update(changes):
     """
     Update the specified entities with the supplied data.
 
@@ -23,6 +23,7 @@ def update(changes): # type: list
              {'type': 'Task', 'id': 2, 'comment': 'hello', 'status': 'wtg'},
              {'entity_type': 'Shot', 'id': 221, 'cut_in': 22}]
     """
+    # type: (list) -> dict
     by_type = {}
     if isinstance(changes, dict):
         changes = [changes]

@@ -1,5 +1,6 @@
 import os
-from datetime import datetime# as real_datetime
+from datetime import datetime
+import warnings
 import unittest
 from unittest.mock import patch, Mock, call
 
@@ -179,6 +180,10 @@ class TestSubmitVersionMovs(unittest.TestCase):
         self.mock_vp = patch('qshot.apps.export_versions_to_mov.submit_version.vp', Mock()).start()
         self.mock_jobtypes = patch('qshot.apps.export_versions_to_mov.submit_version.jobtypes', Mock()).start()
         self.mock_os_path = patch('qshot.apps.export_versions_to_mov.submit_version.os.path', Mock()).start()
+        self.mock_os_path_splitext = patch(
+            'os.path.splitext',
+            Mock(return_value=(['foo', '.jpg']))
+            ).start()
         self.mock_api = patch('qshot.apps.export_versions_to_mov.submit_version.api', Mock()).start()
         self.mock_LOG = patch('qshot.apps.export_versions_to_mov.submit_version.LOG', Mock()).start()
         self.mock_Path = patch('qshot.apps.export_versions_to_mov.submit_version.Path', Mock()).start()
@@ -221,6 +226,7 @@ class TestSubmitVersionMovs(unittest.TestCase):
 
 
     def test_submit_version_movs_1(self):
+
         self.mock_vp.extract_path.return_value = Path('foo.jpg')
         self.mock_api.resolve.return_value = 'Resolved_Version'
 

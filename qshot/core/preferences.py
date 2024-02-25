@@ -157,7 +157,8 @@ class Preferences(object):
 				name = self._validate_widget(item)
 
 				if name in children:
-					print('Duplicate objectName: %s' % name)
+					if qshot.DEBUGMODE:
+						print('Duplicate objectName: %s' % name)
 					continue
 
 				# The save preference methods are named differently, to make

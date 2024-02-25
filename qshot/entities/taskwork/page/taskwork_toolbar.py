@@ -9,7 +9,7 @@ from qshot.entities.taskworkpivot.page.taskworkpivot_toolbar import BLUE_BUTTON,
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'TaskWork'
 	_log = loggers.getLogger(__name__+'.ToolBar')
-	approveButtonCLicked = QtCore.Signal()
+	approveButtonClicked = QtCore.Signal()
 
 	def addItemsFirst(self):
 		self.approveButton = qtw.PushButton(
@@ -19,7 +19,7 @@ class ToolBar(toolbar3.ToolBar):
 				GREY_BUTTON.replace('padding: 10px', 'padding: 5px')
 				if self.config_page.is_subtab
 				else BLUE_BUTTON),
-			clicked = self.approveButtonCLicked.emit,
+			clicked = self.approveButtonClicked.emit,
 			parentLayout = self.mainLayout
 		)
 		self.summaryLabel = qtw.Label(

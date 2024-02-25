@@ -1,6 +1,7 @@
 from qshot import constants as c
 from qshot import loggers
 from qshot import Path
+from qshot.qt import QtGui
 import qshot.gui.menus
 from qshot.qt import pyqode
 import qshot.gui.pages.entity_page as entity_page
@@ -9,7 +10,6 @@ import qshot.entities.qclock.page.qclock_menu as menu
 import qshot.apps.qclock.config as qclock_config
 
 
-from qshot.qt import QtGui
 class DebigWidget(QtGui.QWidget):
 	def __init__(self, parent, *args, **kwargs):
 		super(DebigWidget, self).__init__(parent)
@@ -54,7 +54,34 @@ class DebigWidget(QtGui.QWidget):
 		tempfile.write(text)
 		self.editor.openFile(tempfile)
 
-import qshot.constants as c
+
+def _qclockSidePanels():
+	panels = [(
+		'Form', {
+			'class': form.Form,
+			'trf_pageType': qshot.constants.QCLOCK_DATA,
+			'trf_hello': 'f3fqf',
+			'code': 'version',
+			'name': 'Details',
+			'icon': 'qicons.actions.edit_document'
+			}
+		)
+	]
+
+	if qclock_config.QCLOCK_DEV:
+		panels.append((
+			'Debug', {
+				'class': DebigWidget,
+				'trf_pageType': 'piss',
+				'trf_hello': 'f3fqf',
+				'code': 'version',
+				'name': 'Debug',
+				'icon': 'qicons.actions.edit_document'
+			}
+		))
+	return panels
+
+
 class Page(entity_page.EntityPage):
 	page_type = qshot.constants.QCLOCK_DATA
 	_log = loggers.getLogger(__name__+'.Page')
@@ -70,34 +97,12 @@ class Page(entity_page.EntityPage):
 	        'has_sidebar': True,
 	        'sidebar_width': 300,
 			'auto_load': True,
-	        'side_tabs': [(
-				'Form', {
-					'class': form.Form,
-					'trf_pageType': qshot.constants.QCLOCK_DATA,
-					'trf_hello': 'f3fqf',
-					'code': 'version',
-					'name': 'Details',
-					'icon': 'qicons.actions.edit_document'
-					}
-				)
-			]
-	    },
+	        'side_tabs': _qclockSidePanels(),
+		},
 	    c.PAGE_CLASSES: {
 	        c.QGRID_MENU: menu.ViewContextMenu
 	    },
 	}
-
-	if qclock_config.QCLOCK_DEV:
-		_config_overrides['pageConfig2017']['side_tabs'].append(
-			('Debug', {
-				'class': DebigWidget,
-				'trf_pageType': 'piss',
-				'trf_hello': 'f3fqf',
-				'code': 'version',
-				'name': 'Debug',
-				'icon': 'qicons.actions.edit_document'
-			}
-		))
 
 	def __init__(self, *x, **xx):
 		super(Page, self).__init__(*x, **xx)

@@ -492,24 +492,6 @@ def locals_to_dict(values, exclude=None, merge_kwargs=True):
 		dct.update(dct.pop('kwargs'))
 	return dct
 
-_memo = object()
-def dot_dict(key, data, default=_memo):
-	value = novalue = object()
-	if '.' in key:
-		splat = key.split('.')
-		value = data[splat.pop(0)]
-		while splat:
-			value = value[splat.pop(0)]
-
-	elif key in data:
-		value = data[key]
-	if value is novalue:
-		if default is not _memo:
-			return default
-		else:
-			raise KeyError(key)
-	return value
-
 
 _memo = object()
 def dot_dict(key, data, default=_memo):

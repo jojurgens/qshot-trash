@@ -1,14 +1,43 @@
+"""
+
+
+# qshot3
+
+find('User', [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	]
+)
+
+find('User', {
+	'conditions': [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	],
+	'operator': 'any'
+	}
+)
+# .....................................................
+
+# qshot4
+find('User', [
+	['or', [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	]]]
+)
+
+
+find('User', [
+	['or', [
+		'status is active',
+		'info is_not "Service User"'
+	]]]
+)
+"""
 import os, sys
 from copy import deepcopy
-
-if __name__=='__main__':
-    import time
-    tm = time.time()
-    import  qshot
-    print('Imported qshot in %s seconds' % (time.time()-tm))
-    sys.path.insert(0, '')
-    import _testdata as testdata # type: ignore
-    import helpers as qh # type: ignore
+import helpers as qh # type: ignore
 
 ECHO = False
 

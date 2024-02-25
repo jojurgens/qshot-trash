@@ -27,6 +27,10 @@ class LoggedInUser(object):
 	_USERNAME = _qshot_bootstrap.USERNAME
 	_USER = None
 
+	class _ClassProperty(property):
+		def __get__(self, cls, owner):
+			return self.fget.__get__(None, owner)()
+
 	@classmethod
 	def _rest_hack(cls, filters):
 		from qshot.api._base import DEFAULT_USER_COLUMNS
@@ -108,7 +112,9 @@ class LoggedInUser(object):
 				return cls._get_user()
 
 	_get_user = classmethod(_get_user)
+	user = _ClassProperty(_get_user, None)
 
+	# set properties.............................................
 	def _set_user_properties(cls, user):
 		from qshot.core.support import _entity_hash
 		cls._USER = user
@@ -123,9 +129,7 @@ class LoggedInUser(object):
 		return user
 	_set_user_properties = classmethod(_set_user_properties)
 
-	class _ClassProperty(property):
-		def __get__(self, cls, owner):
-			return self.fget.__get__(None, owner)()
+	# username...................................................
 
 	def _get_username(cls):
 		import qshot
@@ -133,28 +137,30 @@ class LoggedInUser(object):
 		return cls._get_user()['shortname']
 	_get_username = classmethod(_get_username)
 
+	# shortname...................................................
 	def _get_user_shortname(cls):
-		if cls.data and _qshot_bootstrap.DEBUGMODE:
+		if hasattr(cls, '_userdata') and cls.data and _qshot_bootstrap.DEBUGMODE:
 			return cls.data['shortname']
 		return cls._get_user()['shortname']
 	_get_user_shortname = classmethod(_get_user_shortname)
+	name = _ClassProperty(_get_user_shortname, None)
+	shortname  = _ClassProperty(_get_user_shortname, None)
 
+	# id..........................................................
 	def _get_user_id(cls):
-		if cls.data and _qshot_bootstrap.DEBUGMODE:
+		if hasattr(cls, '_userdata') and cls.data and _qshot_bootstrap.DEBUGMODE:
 			return cls.data['id']
 		return cls._get_user()['id']
 	_get_user_id = classmethod(_get_user_id)
+	id = _ClassProperty(_get_user_id, None)
 
+	# userdata.....................................................
 	def _get_userdata(cls):
 		cls._get_user()
 		return cls._userdata
 	_get_userdata = classmethod(_get_userdata)
+	data = _ClassProperty(_get_userdata, None)
 
-	name       = _ClassProperty(_get_user_shortname, None)
-	user       = _ClassProperty(_get_user, None)
-	id         = _ClassProperty(_get_user_id, None)
-	shortname  = _ClassProperty(_get_user_shortname, None)
-	data       = _ClassProperty(_get_userdata, None)
 
 	@classmethod
 	def set_user(cls, user):
@@ -173,7 +179,6 @@ class LoggedInUser(object):
 
 		cls._set_user_properties(user)
 		return user
-
 
 	@classmethod
 	def clear(cls, refetch=True):

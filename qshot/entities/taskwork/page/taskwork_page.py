@@ -78,8 +78,8 @@ class Page(entity_page.EntityPage):
 
 		self.pageGrid.signal_gridSelectionChanged.connect(self.gridSelectionChanged)
 		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
-		if hasattr(self.toolBar, 'approveButtonCLicked'):
-			self.toolBar.approveButtonCLicked.connect(self.approveSelected)
+		if hasattr(self.toolBar, 'approveButtonClicked'):
+			self.toolBar.approveButtonClicked.connect(self.approveSelected)
 
 	def approveSelected(self):
 		from qshot.gui.pages.entity_grid_save_refactor import GRID_onDataChanged

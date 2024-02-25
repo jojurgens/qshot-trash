@@ -62,6 +62,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		typecheck(trf_tabConfig, dict, False)
 		typecheck(trf_gridConfig, dict, False)
 		typecheck(trf_tabConfig, dict, False)
+		hello = swallow.pop('trf_hello', None) # type: ignore
 		if swallow:
 			self._log.warn(
 				'PagePanel %s received unknown arguments: %s'
@@ -259,7 +260,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 	def load(self, parentPageData):
-		return self.loadPanel(parentPageData, secretArg='strutsetryne')
+		return self.loadPanel(parentPageData)
 
 	@qshot.catch_errors
 	def setGrouping(self, colName, parentEntityIds):

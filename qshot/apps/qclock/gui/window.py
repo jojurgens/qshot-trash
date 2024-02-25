@@ -34,6 +34,7 @@ class QClockWindow(window.FunkyWindow):
 	dateChangedSignal = QtCore.Signal(object)
 	userChangedSignal = QtCore.Signal(object)
 	submitSignal = QtCore.Signal(dict)
+	somethingHappened = QtCore.Signal(str, object)
 
 	def __init__(self, parent, app):
 		super(QClockWindow, self).__init__(parent, windowId='qclock',

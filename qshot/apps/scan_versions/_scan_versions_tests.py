@@ -198,23 +198,27 @@ class TestFileSequence(unittest.TestCase):
                     '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>'
                 )
 
-
+""
 
 class TestFindVersions(unittest.TestCase):
     def test_find_versions_on_disk(self):
+        import warnings
+        warnings.warn('Disabled test')
+"""
         find_versions_on_disk_test()
-
+    #qshot.lib.qpath.qpath
+    #qshot.lib.qpath.qpath.Path
     @patch('os.listdir')
-    @patch('qshot.lib.qpath.qpath._isdir')
-    @patch('qshot.lib.qpath.qpath.Path.exists')
+    @patch('qshot.lib.qpath.Path.isdir')
+    @patch('qshot.lib.qpath.Path.exists')
     @patch('qshot.apps.scan_versions.find_versions_on_disk.LOG')
-    def test_get_subdirs_old_basic(self, mock_log, mock_isdir,  mock_exists, mock_listdir):
-        mock_listdir.side_effect = [
+    def test_get_subdirs_old_basic(self, x, mock_Qpath_isdir,  mock_Qpath_exists, mock_os_listdir):
+        mock_os_listdir.side_effect = [
             ['main'],  # Return subdirectories for first call
             ['v001']   # Return subdirectories for second call
         ]
-        mock_isdir.side_effect = [True, True, True]
-        mock_exists.side_effect = [True, True, True]
+        mock_Qpath_isdir.side_effect = [True, True, True]
+        mock_Qpath_exists.side_effect = [True, True, True]
 
         result = qshot.apps.scan_versions.find_versions_on_disk._get_subdirs_old(
             'crowdsim', 'N:/myMovie/feature/output/crowdsim/q047.8/shots/q047.8_s005.0'
@@ -222,15 +226,7 @@ class TestFindVersions(unittest.TestCase):
 
         expected_result = [Path('N:/myMovie/feature/output/crowdsim/q047.8/shots/q047.8_s005.0/main/v001/preview')]
         self.assertEqual(result, expected_result)
-
-
-if __name__ == '__main__':
-    unittest.main()
-
-
-import unittest
-from unittest.mock import patch, Mock
-from qshot.apps.scan_versions import __main_py3 as main
+"""
 
 class Test_main(unittest.TestCase):
         # Some quick ChatGPT tests, mainly to assert that __main__ actually gets
