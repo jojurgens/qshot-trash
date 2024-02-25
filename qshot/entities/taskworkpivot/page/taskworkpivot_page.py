@@ -15,6 +15,13 @@ class Page(entity_page.EntityPage):
 
 	def __init__(self, *args, **kwargs):
 		self._config_overrides = {
+
+			'pageConfig2017': {
+				'has_sidebar': True,
+				'sidebar_width': 300,
+				'auto_load': True,
+				'side_tabs': qshot.entities.qclock.page.qclock_page._qclockSidePanels(),
+			},
 		    c.PAGE_CLASSES: {
 		        c.QGRID_MENU: menu.ViewContextMenu
 		    },
@@ -45,11 +52,16 @@ class Page(entity_page.EntityPage):
 
 			# too tightly coupled: refactor later
 			toolbar.monthSelector.monthSelectorChanged.connect(
-				lambda y, m: self.loadManager.gigaLoad(caller='toolBar.flt_search_text')
+				lambda year, month: self.loadManager.gigaLoad(caller='toolBar.flt_search_text')
+			)
+			self.toolBar.hideZeroClicked.connect(
+				lambda *x: self.loadManager.gigaLoad(caller='toolBar.hideZeroClicked')
 			)
 		self.pageGrid.signal_gridSelectionChanged.connect(self.gridSelectionChanged)
 		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
-		self.toolBar.approveButtonCLicked.connect(self.setApproved)
+
+		self.toolBar.approveButtonClicked.connect(self.setApproved)
+		self.toolBar.submitButtonClicked.connect(self.submitToApproval)
 		self.toolBar.clearButtonClicked.connect(self.clearApproval)
 
 	def getPageFilters(self, *x, **xx):
@@ -59,27 +71,38 @@ class Page(entity_page.EntityPage):
 		from dateutil.relativedelta import relativedelta
 		toolbar = self.toolBar # type: twptb.ToolBar
 		date = toolbar.monthSelector.currentMonth()
-		return {
-            "conditions": [{
-                    "conditions": [
-	                    ["date", "larger_or_equal", date],
-                           ["date","smaller_or_equal", date + relativedelta(day=31),
-                        ]
-                    ],
-                    "operator": "all",
-                },
-                ["user_id", "is", qshot.LoggedInUser.id],
-            ],
-            "operator": "all",
-        }
+		if not date:
+			return [['id', 'is', -1]]
+		else:
+			filters = [
+				["date", "larger_or_equal", date],
+				["date","smaller_or_equal", date + relativedelta(day=31)],
+				["user_id", "is", qshot.LoggedInUser.id],
+			]
+			if self.toolBar.hideZero.isChecked():
+				filters.append(['hours', 'larger', 0])
+			return {
+				"conditions": filters,
+				"operator": "all",
+			}
 
 	def setApproved(self):
 		self._setStatus('apr')
 
-	def clearApproval(self):
+	def submitToApproval(self):
 		self._setStatus('rev')
 
+	def clearApproval(self):
+		self._setStatus('tfix')
+
 	def _setStatus(self, status):
+		if not self.app18.window.showQuestion(
+			text='Are you sure you want to bla bla bla and so on?',
+			title='Just Chekin',
+			exec_=True
+		):
+			return
+
 		rows = self.selectedEntities()
 		if not rows:
 			rows = self.entities()
@@ -95,7 +118,6 @@ class Page(entity_page.EntityPage):
 			for day in row[_.tpiv_dates].values():
 				if day['id']:
 					ids.append(day['id'])
-					#days.append((row['task']['code'], day))
 					days.append(day)
 
 		from qshot.sql.model import TaskWork
@@ -124,7 +146,7 @@ class Page(entity_page.EntityPage):
 ##		self.pageGrid.BATCH_APPROVE_BASJ(self.selectedEntities())
 
 	def gridSelectionChanged(self, *x):
-		# FixMe: This isnt called whn changing rows with the arrow keys
+		# FixMe: This isnt called when changing rows with the arrow keys
 		selected = self.selectedEntities()
 		summaryText = qshot.gui.info.taskWorkSums(
 		    self.entities(), selected

@@ -756,13 +756,23 @@ class QshotWindow(qtwindow.FunkyWindow):
 		player.setEntities(entities, selected, force=True)
 		player.show()
 
-	def showQClock(self, user=None, date=None, week=None, toggle=False):
+	def showQClock(
+		    self,
+		    user=None,  # type: dict
+		    date=None, # type: dt.date | dt.datetime | None
+		    week=None, # type: int | None
+		    toggle=False,
+		    show=True,
+		    showAddActivity=False,
+		):
+		from qshot.apps.qclock import app, config
+
 		if not hasattr(self, '_qclockDialog'):
-			from qshot.apps.qclock import app as qclockapp
-			qclock_app, window = qclockapp.show_qclock_window(
+			qclock_app, window = app.show_qclock_window(
 				parent = self,
 				attach_errorlogger = False,
 				report_exceptions = False,
+				parent_app = self.app,
 				exec_ = False,
 				show = False
 			)
@@ -779,12 +789,27 @@ class QshotWindow(qtwindow.FunkyWindow):
 			window.header.ui.userCombo.hide()
 			window.header.ui.reloadButton.setText(user['shortname'])
 			window.setWindowTitle('QCLock - %s' % user['shortname'])
-			qclock_app.set_context(user=user, week=week, date=date)
+			qclock_app._set_qclock_context(
+				'loading qclock inside qshot', user=user, week=week, date=date
+			)
 
 		if window.isVisible() and toggle:
 			window.hide()
-		else:
+		elif show:
 			window.show()
+		elif showAddActivity:
+			window.showAddActivitiesDialog()
+
+		def somethingHappened(what, args):
+			if qshot._NAVIGATION_HELPER:
+				from qshot.apps.qclock.api.queries.taskwork_pivot_query import fetch_taskworks_pivot # type: ignore # noqa
+			print('qclock things:', what, unicode(args)[:200])
+			if what == config.events.added_taskgroup:
+				toolbar = self.currentPage().toolBar # type: entpages.taskworkpivot_toolbar.ToolBar
+				if toolbar.hideZero.isChecked():
+					toolbar.hideZero.setChecked(False)
+				self.currentPage().loadManager.gigaLoad(select_rows=[args['task']['id']])
+		window.somethingHappened.connect(somethingHappened)
 
 	def runTest(self, what, state=None):
 		from qshot.gui import _qt_tests
