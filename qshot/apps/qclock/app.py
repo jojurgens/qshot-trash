@@ -31,7 +31,7 @@ from . import config
 from . import __version__, __minor_version__
 from . import api as api
 from .api import write
-from .config import constants as const, columnkeys as _
+from .config import constants as const, columnkeys as _, events
 from .api.query_thread import RequestThread
 
 from qshot import loggers
