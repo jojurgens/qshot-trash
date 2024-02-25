@@ -1,3 +1,29 @@
+"""
+All them QCLock branches:
+
+qclock-submit_approval
+   Submit button in QClock and Hours page
+qclock-save
+    * Cleaning qclock/taskwork save operations
+	  - moved qclock.write.create_missing_studio_tasks() to api.taskgroup.create_studio_task()
+    * update_taskwork(), validate_taskwork(); SqlA taskwork validators (taskgroup, project, hours)
+	* Pass entities - not just ids - to create_missing_studio_tasks()
+qclock-clean-app
+    * Rearranged QCLock app a bit:
+     - Renamed add_weekview_activity() > add_taskgroup(), _check_activity_ended() > _check_taskgroup_ended()
+     - Only use callback class for TidsBanken; renamed it
+     - Renamed and moved _weekview_edited() > App.save_taskwork()
+     - Split save_taskwork() into multiple methods
+     - Move Tidsbanken crap out of the way
+* qclock-columns
+  * Removed tw_/qr_ prefix from TaskWorkEntry, QClockRow; added classes for linked Project, TaskGroup et; some cleaning
+  * QClockRow (qr_), TaskWorkEntry (tw_)
+  * Cleanup TaskWork datatype/worktype
+* MegaBOLLE
+  * Use TaskWorkEntry on TimeLog/TaskWork page, so QClock and QShot use the same data
+
+"""
+
 import sys
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
