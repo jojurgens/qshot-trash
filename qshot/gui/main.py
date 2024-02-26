@@ -779,7 +779,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 			window.header.ui.userCombo.hide()
 			window.header.ui.reloadButton.setText(user['shortname'])
 			window.setWindowTitle('QCLock - %s' % user['shortname'])
-			qclock_app.set_context(user=user, week=week, date=date)
+			qclock_app._set_qclock_context(
+				why='showing_qclock_in_qshot', user=user, week=week, date=date
+			)
 
 		if window.isVisible() and toggle:
 			window.hide()
