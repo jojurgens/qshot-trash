@@ -1,9 +1,9 @@
 import os, sys
 import logging
 
-##if sys.version_info.major==3 and os.name=='nt':
-##	print('Py3 disabled!')
-##	sys.exit(1)
+if sys.version_info.major==3 and os.name=='nt':
+	print('Py3 disabled!')
+	sys.exit(1)
 
 # Hack: Logging is inited automatically when _qshot_bootstrap is imported, so
 # force some options by injecting args into sys.argv

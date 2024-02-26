@@ -26,7 +26,6 @@ import qshot.api.taskwork
 import qshot.lib.helpers as h
 from qshot.core import app_2022
 
-from .gui import window as qclock_window
 from . import config
 from . import __version__, __minor_version__
 from . import api as api
@@ -39,6 +38,7 @@ LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
 	from qshot._typing import *
+	from .gui import window as qclock_window
 
 FLEXHOURS = 'inject_context'  # refresh_context
 FLEXHOURS_DEBUG = qshot.DEBUGMODE
