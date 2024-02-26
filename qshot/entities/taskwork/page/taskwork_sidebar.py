@@ -160,7 +160,8 @@ class SideBar(sidebar.SideBar):
 		return sorted(set([x['status'] for x in poofers]))
 
 	def getSidebarFilters(self, caller=''):
-		cond = super(SideBar, self).getSidebarFilters(caller)
+		cond1 = super(SideBar, self).getSidebarFilters(caller)
+		text_search = cond1.pop('text_search', None)
 
 		def find_operator_level(cond):
 			# stiupid deeply nested conditions. needs to be cleaned up, bit now now
@@ -175,12 +176,14 @@ class SideBar(sidebar.SideBar):
 				return find_operator_level(cond['conditions'])
 			else:
 				return cond
-		cond = find_operator_level(cond)
+		cond = find_operator_level(cond1)
 
-		# Seting user restictions on this query should be done upstairs maybe,
+		# Setting user restictions on this query should be done upstairs maybe,
 		# but this will have to do...
 		if not cond:
 			cond = {'conditions': [], 'operator': 'all'}
+		if text_search:
+			cond['text_search'] = text_search
 
 		if self.hideZero.isChecked():
 			cond['conditions'].extend([

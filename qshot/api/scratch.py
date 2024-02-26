@@ -28,9 +28,9 @@ with match on either asset, so thats no good
 def text_search(self, entity_type, text, hacky_args=None):
 	text = text.strip()
 	#f '\n' in text:
+	if entity_type in ('TaskGroup', 'TaskWork'):
+		return _textsearch_tg_tw(entity_type, text, self.query)
 	if _searchstring_is_digits(text):
-		if entity_type in ('TaskGroup', 'TaskWork'):
-			return _textsearch_tg_tw(entity_type, text, self.query)
 		# this could be note/comment text, but nevermind
 		chunks = [x.strip() for x in text.split('\n')]
 		if all([x.isdigit() for x in ''.join(chunks)]):
@@ -240,7 +240,6 @@ def _searchstring_is_digits(text):
 	elif all([x.isdigit() for x in text]):
 		numbers = [text]
 	return map2(int, numbers)
-
 
 
 def _textsearch_tg_tw(entity_type, text, q):
