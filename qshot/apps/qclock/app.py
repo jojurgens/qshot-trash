@@ -1118,7 +1118,7 @@ def show_qclock_window(
 
 	Returns the QClock application and Qt window.
 	"""
-	# type: (...) -> Tuple[QClock, qclock_window.QClockWindow]
+	from  .gui import window as qclock_window
 	##print('Imported stuff in {:.1f} seconds'.format(time.time() - _total_time))
 	tm = time.time()
 	from qshot.qt import QtGui
