@@ -873,7 +873,7 @@ class HotKeys(object):
 			('Ctrl+F1',        self.showHelp, 'Show Help'),
 			('Ctrl+R',         window.reloadPage, 'Reload'),
 			('-','-','-'),
-			('Esc',            self.escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
+			('Esc',            self.escPressed, 'Disable custom filters when active - otherwise, deselect all rows'),
 			('Alt+Backspace',  lambda: self.hotkeyPressed('Backspace'), 'xxx'),
 			('Ctrl+Backspace', lambda: self.hotkeyPressed('Ctrl+Backspace'), 'xxxx'),
 			('Ctrl+S',         lambda: self.hotkeyPressed('Ctrl+S'), 'Save Note'),
@@ -886,6 +886,7 @@ class HotKeys(object):
 
 			('Ctrl+E',         lambda: self.hotkeyPressed('Ctrl+E'), 'Export Excel'),
 			('Ctrl+M',         lambda: self.hotkeyPressed('Ctrl+M'), 'Export Quicktime'),
+			('Ctrl+Shift+Q',   lambda: window.showQClock(), 'Show QClock'),
 
 			##('Ctrl++',         lambda: window.setFontSize('+'), 'Increase Font Size'),
 			##('Ctrl+-',         lambda: window.setFontSize('-'), 'Decrease Font Size'),

@@ -83,6 +83,7 @@ if _sys.version_info.major==3:
 else:
 	# typing module is missing from at least some Maya and Nuke versions
 	TYPE_CHECKING = False
+_NAVIGATION_HELPER = False
 
 _PPATHS_REFACTOR = True
 _QGRID = 2# if 'dev' in __file__.lower() else 2

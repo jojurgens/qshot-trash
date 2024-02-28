@@ -7,7 +7,7 @@ from qshot.gui.form import entity_form as entity_form
 from . import qclock_form_ui as ui
 
 if qshot.TYPE_CHECKING:
-	from qshot.apps.qclock.datatypes import QClockRow, DayPlaceHolder, TaskWorkEntry
+	from qshot.apps.qclock.datatypes import QClockRow, DayPlaceHolder, TaskWorkEntry # type: ignore # noqa
 
 class Form(entity_form.Form):
 	entity_type = 'QClock'
@@ -68,7 +68,7 @@ class FormWidget(entity_form.FormWidget):
 	def _connectWidgetsToSave(self):
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
 			self.widgets[d+'Hours'].looseFocus.connect(lambda *x: self.emitChanged())
-			self.widgets[d+'Comment'].formValueChanged.connect(lambda *x: self.emitChanged())
+##			self.widgets[d+'Comment'].formValueChanged.connect(lambda *x: self.emitChanged())
 
 	def values(self, *args, **kwargs):
 		values = {}

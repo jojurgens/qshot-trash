@@ -4,7 +4,7 @@
 # TODO:
 # Retire TaskWork when retiring task
 
-from __future__ import print_function, absolute_import, division
+from __future__ import division
 
 if __name__=='__main__':
 	import qshot.apps.qclock.__main__ as booboo
@@ -28,13 +28,12 @@ from qshot.qt import QtCore # type: ignore
 from qshot.qt import Qt # type: ignore
 import qshot.lib.helpers as h
 from qshot.core import app_2022
-##from . import app_core
 
 from . import config
 from . import __version__, __minor_version__
 from . import api as api
 from .api import write
-from .config import constants as const
+from .config import constants as const, events
 from .api.query_thread import RequestThread
 from .config import columnkeys as ck
 
@@ -469,6 +468,9 @@ class QClock(app_2022.CoreApp):
 
 		elif action=='failRequest':
 			print('failRequest', kwargs)
+
+		elif action.startswith('setTwStatus:'):
+			self
 
 		elif action=='force_tidsbanken_sync':
 			"""
@@ -1184,7 +1186,7 @@ def show_qclock_window(
 	tm = time.time()
 	from qshot.qt import QtGui
 	from qshot.qt import style
-	from .gui import window as win
+	from .gui import window as qclock_window
 
 	if not parent:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])

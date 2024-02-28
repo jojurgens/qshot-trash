@@ -34,8 +34,8 @@ if __name__=='__main__':
 		'-log_broadcast',
 		# '-testdb',
 		#'-log_prints',
-		'-log_to_stdout',
-		'-loglevel', 'DEBUG',
+		#'-log_to_stdout',
+		'-loglevel', 'INFO',
 		'-logwindow'
 	])
 	import _qshot_bootstrap

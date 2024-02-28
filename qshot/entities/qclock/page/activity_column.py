@@ -17,7 +17,7 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 if TYPE_CHECKING:
-	from qshot.apps.qclock.datatypes import TaskWorkEntry, DayPlaceHolder
+	from qshot._typing import TaskWorkEntry, DayPlaceHolder # type: ignore # noqa
 
 
 

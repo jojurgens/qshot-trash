@@ -43,7 +43,7 @@ qshot._QGRID_ENTITY = False
 
 from qshot import TYPE_CHECKING
 import _qshot_bootstrap
-from qshot.qsix import basestring, map2
+from qshot.qsix import basestring, map2, unicode
 from qshot import constants as c
 from qshot import loggers
 import qshot._timing as _timing
@@ -721,6 +721,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		    show=True,
 		    showAddActivity=False,
 		):
+		if qshot.DEBUGMODE:
+			qshot.refresh()
 		from qshot.apps.qclock import app, config
 
 		if not hasattr(self, '_qclockDialog'):
@@ -746,7 +748,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			window.header.ui.reloadButton.setText(user['shortname'])
 			window.setWindowTitle('QCLock - %s' % user['shortname'])
 			qclock_app._set_qclock_context(
-				'loading qclock inside qshot', user=user, week=week, date=date
+##				'loading qclock inside qshot', user=user, week=week, date=date
 			)
 
 		if window.isVisible() and toggle:

@@ -19,6 +19,10 @@ if __name__=='__main__' or qshot.TYPE_CHECKING:
 	from qshot.lib.qpath import Qpath, Path
 	from qshot.lib.qpath.file_sequence import FileSequence
 
+
+	from qshot.apps.qclock.app import QClock
+	from qshot.apps.qclock.datatypes import *
+
 	if __name__=='__main__':
 		print('Imported all in %s seconds' % (time.time()-tm))
 		qapp.quit()
