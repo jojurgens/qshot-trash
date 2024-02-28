@@ -6,22 +6,25 @@ qshot.entities.taskworkpivot.page.taskworkpivot_columns_scratch
 qshot.entities.qclock.page.qclock_columns_scratch
 """
 
+
 import datetime as dt
+import pprint
 
 import qshot
+from qshot import qgrid
+from qshot import loggers
 from qshot.qt.color import Color2
 from qshot import TYPE_CHECKING
-from qshot.apps.qclock.config import columnkeys as ck
-from qshot import qgrid
+from qshot.apps.qclock.config import approval, columnkeys as _
 import qshot.gui.columns.status
+from qshot.entities.qclock.page.qclock_delegates import DayDelegate
+from qshot.entities.qclock.page.hour_column import RowColors, _formatFloat, _to_date
 
-import qshot.lib.helpers as h
-from qshot.qt.color import Color2
-
-from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-
+if TYPE_CHECKING:
+	from qshot._typing import TaskWorkEntry, DayPlaceHolder # type: ignore # noqa
+"""
 def _formatFloat(value, zero=''):
 	if not value:
 		return zero
@@ -46,7 +49,7 @@ class RowColors:
 	#bgToday = Color2('darkorange')
 	bgFuture = Color2('#2e3e4e')
 	bgPast = Color2('#405866')
-
+"""
 
 class DayColumn(qgrid.columns.Column):
 
@@ -63,10 +66,34 @@ class DayColumn(qgrid.columns.Column):
 		    multiEdit = False
 		)
 
+
+	def _dayData(self, columnConfig, rowData):
+		try:
+			datestr = dt.date(
+				rowData[_.tpiv_year], rowData[_.tpiv_month], int(columnConfig.code)
+			).strftime('%y-%m-%d')
+		except ValueError: # ValueError: day is out of range for month
+			return {
+				_.tw_comment: '',
+				_.tw_date: None,
+				_.tw_hours: None,
+				_.tw_status: ''
+			}
+		return {
+			_.tw_comment: rowData[_.tpiv_dates][datestr]['comment'],
+			_.tw_date:    rowData[_.tpiv_dates][datestr]['date'   ],
+			_.tw_hours:   rowData[_.tpiv_dates][datestr]['hours'  ],
+			_.tw_status:  rowData[_.tpiv_dates][datestr]['status' ],
+		}
+
+
 	def dataSetter(self, x, xx, columnConfig, rowData):
+		NEW_COLORS = qshot.DEBUGMODE
+		suffix = ''
 		today = dt.date.today()
-		day = self._dayData(columnConfig, rowData)
-		date = day['date']
+
+		day = self._dayData(columnConfig, rowData) # {'comment': '', 'date': datetime.date(2024, 2, 1), 'hours': 0, 'id': None,  'status': ''}
+		date = day[_.tw_date]
 		if not date:
 			return {
 				'value': None,
@@ -107,21 +134,21 @@ class DayColumn(qgrid.columns.Column):
 		else:
 			bgColor =  Color2('#3d5e70')
 
-		if day['status'] == 'apr':
+		if day[_.tw_status]== 'apr':
 			foregroundColor = Color2('lightgreen')
-		elif day['status'] != '':
+		elif day[_.tw_status]!= '':
 			foregroundColor = Color2('pink')
 
-		if not day['hours']:
+		if not day[_.tw_hours]:
 			cellConfig = {'value': 0, 'display': ''}
 		else:
 			cellConfig = {
-				'value': day['hours'],
-				'display': _formatFloat(day['hours'])
+				'value': day[_.tw_hours],
+				'display': _formatFloat(day[_.tw_hours])
 			}
 		cellConfig['backgroundColor'] = bgColor
 		cellConfig['foregroundColor'] = foregroundColor
-		cellConfig['hello'] = 'tawopic-d0ehd0'
+		cellConfig['hello'] = 'tidbanken_er_en_taco_pikk'
 
 		return cellConfig
 
@@ -129,7 +156,7 @@ class DayColumn(qgrid.columns.Column):
 	def toolTipSetter2019(self, item, columnConfig, rowData, cellDataX):
 		try:
 			daystr = dt.date(
-				rowData[ck.tpiv_year], rowData[ck.tpiv_month], int(columnConfig.code)
+				rowData[_.tpiv_year], rowData[_.tpiv_month], int(columnConfig.code)
 				).strftime('%A, %B %d')
 		except ValueError:
 			return 'Sorry, but this day does not exist'
@@ -174,17 +201,3 @@ class DayColumn(qgrid.columns.Column):
 				tip = tip
 			)
 		return tip
-
-	def _dayData(self, columnConfig, rowData):
-		try:
-			datestr = dt.date(
-				rowData[ck.tpiv_year], rowData[ck.tpiv_month], int(columnConfig.code)
-			).strftime('%y-%m-%d')
-		except ValueError: # ValueError: day is out of range for month
-			return {
-				'comment': '',
-				'date': None,
-				'hours': None,
-				'status': ''
-			}
-		return rowData[ck.tpiv_dates][datestr]

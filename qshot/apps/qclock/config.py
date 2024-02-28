@@ -110,3 +110,15 @@ class columnkeys:
     qr_id        = 'id'
     qr_icon      = _prefix + 'icon'
 ##    qr_is_qshot
+
+class approval:
+	_can_approve = _qshot.LoggedInUser.shortname in _qshot.config.Permissions.approve_hours
+    #          label                 code   permission     color
+
+	submit  = ('Submit to Approval', 'rev', True        , 'blue'  )
+	revoke	= ('Revoke Submit',      '',    True        , ''      )
+	review  = ('Start Reviewing',   'chk',  _can_approve,'yellow' )
+	reject  = ('Reject',            'rej',  _can_approve, 'pink'  )
+	approve = ('Approve',           'apr',  _can_approve, 'green' )
+
+	all = [submit, revoke, review, reject, approve]
