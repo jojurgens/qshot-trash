@@ -77,7 +77,7 @@ class ToolBar(toolbar3.ToolBar):
 			self, sizePolicy=[QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum],
 			parentLayout=self.mainLayout
 		)
-
+		"""
 		buttColor = 'grey'
 		b = qtw.PushButton(self, '  Recent ',
 						   tip=("Add Qshot tasks you've logged hours on recently"),
@@ -95,10 +95,29 @@ class ToolBar(toolbar3.ToolBar):
 						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showUserTasksDialog(b))
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
-
+		"""
 		b = qtw.PushButton(self, 'Copy Previous',
-						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
-						   parentLayout=self.mainLayout)
+						   styleSheet =  """
+QPushButton {
+	padding: 5px;
+	margin-right: 10px;
+	padding-left: 10px;
+	padding-right: 10px;
+	font-weight: bold;
+	background: rgb(100,100,100);
+	color: #FFF;
+	border: solid 1px #20538D;
+	border-radius: 4px;
+}
+QPushButton::hover {
+	background: orange;
+	color: black;
+}
+QPushButton::checked {
+	background: #4479BA;
+	color: white;
+}""",
+		parentLayout=self.mainLayout)
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.copyPrevious(self))
 
@@ -136,10 +155,6 @@ QPushButton::checked {
 			#clicked = self.approveButtonClicked.emit,
 			parentLayout = self.mainLayout
 		)
-##		pixmap = QtGui.QPixmap(qicons.icons.angel2)
-##		icon = QtGui.QIcon()
-##		icon.addPixmap(pixmap.scaled(32, 32), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-##		butt.setIcon(icon)
 		butt.setIconSize(QtCore.QSize(24, 24))
 
 	def add_spacer(self, *x, **xx):

@@ -126,10 +126,12 @@ class Page(entity_page.EntityPage):
 		self._setStatus('rev')
 
 	def _setStatus(self, status):
-		rows = self._pageEntitiesDataOhComeOn()
+		rows = self._pageEntities()
 
 		reload(api_taskwork)
-		valid, message, rows = api_taskwork.validate_hours_before_submit(rows)
+		rows = api_taskwork.convert_stupid_schema(rows)
+		valid, message = api_taskwork.validate_hours_before_submit(rows)
+		rows = [row for row in rows if row['hours']]
 
 		if not valid:
 			if not self.app18.window.showInfo(
@@ -146,30 +148,10 @@ class Page(entity_page.EntityPage):
 			):
 				return
 
-		api_taskwork.dingel_dangel(self, rows)
-		from qshot.sql.model import TaskWork
-		taskworks = TaskWork.find(TaskWork.id.in_(ids))
-		for tw in taskworks:
-			tw.status = status
-		TaskWork.commit()
-		for day in days:
-			day['status'] = status
-
-		self.reloadGridFromPage()
-
-##		for row in rows:
-##			for day in row[ck.tpiv_dates].values():
-##				if day['id']:
-##					taskwork = api.taskwork.find_or_create(
-##						date = day['date'],
-##						user = row['user']['id'],
-##						project = row['project']['id'],
-##						taskgroup = row['taskgroup']['id'],
-##						task = row['task.id'],
-##						return_type = 'declarative',
-##						#commit = False
-##					)
-
-##		self.pageGrid.BATCH_APPROVE_BASJ(self.selectedEntities())
+		api_taskwork.submit_to_db(self, rows)
 
 
+	def setTaskWorkStatus2(self, row=None, day=None, value=''):
+		reload(api_taskwork)
+		rows = api_taskwork.convert_stupid_schema([row], day)
+		api_taskwork.submit_to_db(self, rows, value)

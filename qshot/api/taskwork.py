@@ -402,9 +402,44 @@ def copy_previous_week(user, week=None, year=None):
 	TaskWork.commit()
 	return result
 
-##class TykkeTerje(qshot.sdict):
-##	pass
-##class FeteGrethe(qshot.sdict)
+
+# most of the following is some revolting shit code that will be
+# completely removed once QClock row refactor is done, promise!
+
+def convert_stupid_schema(rows, specific_day=None):
+	# Turn list of hours into something nore readable and CoPilot'able
+
+	def _shitballz(row):
+		return {
+			'taskgroup': {'code': row.qr_taskgroup['code'],'id': row.qr_taskgroup['id']},
+			'project': {'code': row.qr_project['code'],'id': row.qr_project['id']},
+			'user': {'shortname': row.qr_user['shortname'],'id': row.qr_user['id']},
+			'task': {'code': row.qr_task['code'],'id': row.qr_task['id']}
+		}
+
+
+	def dayDingDong(day):
+		return {
+			'date': day.tw_date,
+			'hours': day.tw_hours,
+			'id': day.tw_id,
+			'code': day.tw_code,
+			#'comment': day.tw_comment,
+			'status': day.tw_status,
+			'day': day.tw_date.strftime('%A')
+		}
+
+	print('[APR] Submit from qclock - get rows')
+	data = []
+	for row in rows:
+		day_default = _shitballz(row)
+		for day in row.qr_days.values():
+			if specific_day and specific_day.tw_date != day.tw_date:
+				continue
+			day_data = dayDingDong(day)
+			day_data.update(day_default)
+			data.append(day_data)
+	return data
 
 def validate_hours_before_submit(rows):
 	# Still relies on silly QClock column names, but that will be fixed soon
@@ -412,157 +447,9 @@ def validate_hours_before_submit(rows):
 	from qshot.apps.qclock.config import columnkeys as _
 	sumHours = 0
 	message = []
-	"""
-	row.qr_days looks like this:
-	{'fri': <DayPlaceHolder  {'date': datetime.date(2024, 3, 1), 'tw_date': datetime.date(2024, 3, 1), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1439, 'entity_type': 'Project', 'code': 'spermageddon', 'name': 'Spermageddon', 'tb': 1012, 'type': 'Feature Film', 'brand': '', 'department': 2, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'Anim', 'category': 'Animasjon'}} at 0x176D005DE48>,
-	 'mon': <TaskWorkEntry 'b'spermageddon - Animasjon / Anim / q068.0_anim (Jo, 2024-02-26, 0.0 hrs)'' at 0x176d004f308>,
-	 'sat': <DayPlaceHolder  {'date': datetime.date(2024, 3, 2), 'tw_date': datetime.date(2024, 3, 2), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1439, 'entity_type': 'Project', 'code': 'spermageddon', 'name': 'Spermageddon', 'tb': 1012, 'type': 'Feature Film', 'brand': '', 'department': 2, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'Anim', 'category': 'Animasjon'}} at 0x176D005DEC8>,
-	 'sun': <DayPlaceHolder  {'date': datetime.date(2024, 3, 3), 'tw_date': datetime.date(2024, 3, 3), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1439, 'entity_type': 'Project', 'code': 'spermageddon', 'name': 'Spermageddon', 'tb': 1012, 'type': 'Feature Film', 'brand': '', 'department': 2, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'Anim', 'category': 'Animasjon'}} at 0x176D005DF48>,
-	 'thu': <DayPlaceHolder  {'date': datetime.date(2024, 2, 29), 'tw_date': datetime.date(2024, 2, 29), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1439, 'entity_type': 'Project', 'code': 'spermageddon', 'name': 'Spermageddon', 'tb': 1012, 'type': 'Feature Film', 'brand': '', 'department': 2, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'Anim', 'category': 'Animasjon'}} at 0x176D005DDC8>,
-	 'tue': <DayPlaceHolder  {'date': datetime.date(2024, 2, 27), 'tw_date': datetime.date(2024, 2, 27), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1439, 'entity_type': 'Project', 'code': 'spermageddon', 'name': 'Spermageddon', 'tb': 1012, 'type': 'Feature Film', 'brand': '', 'department': 2, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'Anim', 'category': 'Animasjon'}} at 0x176D005DCC8>,
-	 'wed': <DayPlaceHolder  {'date': datetime.date(2024, 2, 28), 'tw_date': datetime.date(2024, 2, 28), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1439, 'entity_type': 'Project', 'code': 'spermageddon', 'name': 'Spermageddon', 'tb': 1012, 'type': 'Feature Film', 'brand': '', 'department': 2, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'Anim', 'category': 'Animasjon'}} at 0x176D005DD48>}
-
-	 """
-	# Turn list of hours into something nore readable and CoPilot'able
-	data = []
-	for row in rows:
-		"""
-		row example
-
-		{'_QUERY': < ... retired = FALSE AND date >= '2024-02-26' AND date <= '2024-03-03' AND User.id = '15' >,
-		'code': 'Pipeline / IT-Drift/It - Path Templates/It/QTemplate',
-		'entity_type': 'QClock',
-		'hello': 'kw2o02b2',
-		'id': 325151,
-		'qr_asset': {'code': None, 'entity_type': 'Asset', 'id': None, 'type': None},
-		'qr_asset_type': None,
-		'qr_code': 'Pipeline / IT-Drift/It - Path Templates/It/QTemplate',
-		'qr_data_type': 'Studio Activities',
-		'qr_days': {'fri': <DayPlaceHolder  {'date': datetime.date(2024, 3, 1), 'tw_date': datetime.date(2024, 3, 1), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1546, 'entity_type': 'Project', 'code': 'pipe', 'name': 'Pipeline / IT-Drift', 'tb': 101, 'type': 'Qvisten', 'brand': '', 'department': 1, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'QTemplate', 'category': 'It'}} at 0x207F804E548>,
-					'mon': <TaskWorkEntry 'b'pipe - It / QTemplate / It - Path Templates (Jo, 2024-02-26, 0.0 hrs)'' at 0x207f8047f48>,
-					'sat': <DayPlaceHolder  {'date': datetime.date(2024, 3, 2), 'tw_date': datetime.date(2024, 3, 2), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1546, 'entity_type': 'Project', 'code': 'pipe', 'name': 'Pipeline / IT-Drift', 'tb': 101, 'type': 'Qvisten', 'brand': '', 'department': 1, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'QTemplate', 'category': 'It'}} at 0x207F804E5C8>,
-					'sun': <DayPlaceHolder  {'date': datetime.date(2024, 3, 3), 'tw_date': datetime.date(2024, 3, 3), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1546, 'entity_type': 'Project', 'code': 'pipe', 'name': 'Pipeline / IT-Drift', 'tb': 101, 'type': 'Qvisten', 'brand': '', 'department': 1, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'QTemplate', 'category': 'It'}} at 0x207F804E648>,
-					'thu': <DayPlaceHolder  {'date': datetime.date(2024, 2, 29), 'tw_date': datetime.date(2024, 2, 29), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1546, 'entity_type': 'Project', 'code': 'pipe', 'name': 'Pipeline / IT-Drift', 'tb': 101, 'type': 'Qvisten', 'brand': '', 'department': 1, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'QTemplate', 'category': 'It'}} at 0x207F804E4C8>,
-					'tue': <DayPlaceHolder  {'date': datetime.date(2024, 2, 27), 'tw_date': datetime.date(2024, 2, 27), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1546, 'entity_type': 'Project', 'code': 'pipe', 'name': 'Pipeline / IT-Drift', 'tb': 101, 'type': 'Qvisten', 'brand': '', 'department': 1, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'QTemplate', 'category': 'It'}} at 0x207F804E3C8>,
-					'wed': <DayPlaceHolder  {'date': datetime.date(2024, 2, 28), 'tw_date': datetime.date(2024, 2, 28), 'tw_hours': 0, 'placeholder': True, 'tw_status': '', 'tw_project': {'id': 1546, 'entity_type': 'Project', 'code': 'pipe', 'name': 'Pipeline / IT-Drift', 'tb': 101, 'type': 'Qvisten', 'brand': '', 'department': 1, 'status': 'Active'}, 'hello': '320292j', 'user': {'entity_type': 'User', 'code': 'Jo_Jurgens', 'id': 15, 'name': 'Jo Jurgens', 'login': 'jo.jurgens', 'shortname': 'Jo'}, 'activity': {'label': 'QTemplate', 'category': 'It'}} at 0x207F804E448>},
-		'qr_fetched': datetime.datetime(2024, 2, 26, 21, 42, 35, 668726),
-		'qr_icon': Icon('C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-beta/resources/icons/projects/pipe.png'),
-		'qr_is_qshot': False,
-		'qr_name': 'pipe / Pipelineutvikler / QTemplate - Jo (2024-02-26)',
-		'qr_number': 492902,
-		'qr_project': {'brand': '',
-					   'code': 'pipe',
-					   'department': 1,
-					   'entity_type': 'Project',
-					   'id': 1546,
-					   'name': 'Pipeline / IT-Drift',
-					   'status': 'Active',
-					   'tb': 101,
-					   'type': 'Qvisten'},
-		'qr_project_name': 'Pipeline / IT-Drift',
-		'qr_projectname': 'pipe',
-		'qr_sequence': {'code': None,
-						'entity_type': 'Sequence',
-						'id': None,
-						'title': None},
-		'qr_status': '',
-		'qr_step': '',
-		'qr_task': {'code': 'It - Path Templates',
-					'entity_type': 'Task',
-					'id': 325151,
-					'link_type': 'Qore',
-					'number': 492902,
-					'project': 'pipe',
-					'project_id': 1546,
-					'retired': 0,
-					'status': '',
-					'step': '',
-					'taskgroup_id': 2041,
-					'taskgroupdefault_id': 1135,
-					'usernames': 'Jo'},
-		'qr_task_code': 'It - Path Templates',
-		'qr_task_id': 325151,
-		'qr_task_link_type': 'Qore',
-		'qr_task_project': 'pipe',
-		'qr_task_project_id': 1546,
-		'qr_task_retired': 0,
-		'qr_task_status': '',
-		'qr_task_step': '',
-		'qr_task_thumbnail': {},
-		'qr_task_usernames': 'Jo',
-		'qr_taskgroup': {'category': 'It',
-						 'code': '49: It / Qtemplate (492902))',
-						 'code2': 'It: 492902 - Qtemplate - pipe',
-						 'ended': 0,
-						 'entity_type': 'Taskgroup',
-						 'id': 2041,
-						 'label': 'QTemplate',
-						 'number': 492902,
-						 'project': 'pipe',
-						 'project_id': 1546,
-						 'taskgroupdefault_id': 1135},
-		'qr_taskgroup_category': 'It',
-		'qr_taskgroup_category_number': -666,
-		'qr_taskgroup_ended': 0,
-		'qr_taskgroup_id': 2041,
-		'qr_taskgroup_label': 'QTemplate',
-		'qr_taskgroup_label2': 'QTemplate',
-		'qr_taskgroup_number': 492902,
-		'qr_taskgroup_project': 'pipe',
-		'qr_taskgroup_project_id': 1546,
-		'qr_user': {'entity_type': 'User', 'id': 15, 'shortname': 'Jo', 'tb': 53},
-		'qr_week': 9,
-		'shittBallZ': '',
-		'thumbnail': {...}
-		"""
-		day_default = {
-			'taskgroup': {'code': row.qr_taskgroup['code'],'id': row.qr_taskgroup['id']},
-			'project': {'code': row.qr_project['code'],'id': row.qr_project['id']},
-			'user': {'shortname': row.qr_user['shortname'],'id': row.qr_user['id']},
-			'task': {'code': row.qr_task['code'],'id': row.qr_task['id']}
-		}
-		for day in row.qr_days.values():
-			"""
-			day example:
-			{'activity': {'category': 'It', 'label': 'QTemplate'},
-			'date': datetime.date(2024, 3, 3),
-			'hello': '320292j',
-			'placeholder': True,
-			'tw_date': datetime.date(2024, 3, 3),
-			'tw_hours': 0,
-			'tw_project': {'brand': '',
-						   'code': 'pipe',
-						   'department': 1,
-						   'entity_type': 'Project',
-						   'id': 1546,
-						   'name': 'Pipeline / IT-Drift',
-						   'status': 'Active',
-						   'tb': 101,
-						   'type': 'Qvisten'},
-			'tw_status': '',
-			'user': {'code': 'Jo_Jurgens',
-					 'entity_type': 'User',
-					 'id': 15,
-					 'login': 'jo.jurgens',
-					 'name': 'Jo Jurgens',
-					 'shortname': 'Jo'}}
-					 """
-
-
-			#if day.tw_hours:
-			day_data = {
-				'date': day.tw_date,
-				'hours': day.tw_hours,
-				'id': day.tw_id,
-				#'comment': day.tw_comment,
-				'status': day.tw_status,
-				'day': day.tw_date.strftime('%A')
-			}
-			day_data.update(day_default)
-			data.append(day_data)
 
 	# Sum all hours
-	all_hours = sum([day['hours'] for day in data])
+	all_hours = sum([day['hours'] for day in rows])
 	#sum_by_day = (day['day'], day['hours']) for day in data}
 
 	if not all_hours:
@@ -571,9 +458,8 @@ def validate_hours_before_submit(rows):
 	workweek_days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 	weekend_days = ['Saturday', 'Sunday']
 	sum_by_day = {day: 0 for day in workweek_days + weekend_days}
-	for entry in data:
+	for entry in rows:
 		sum_by_day[entry['day']] += entry['hours']
-
 
 	workweek_hours   = sum([sum_by_day[day] for day in workweek_days])
 	weekend_hours    = sum([sum_by_day[day] for day in weekend_days])
@@ -601,16 +487,53 @@ def validate_hours_before_submit(rows):
 	elif all_hours > total_expected:
 		message.append('This is %s hours more than the required 37.5' % (all_hours - total_expected))
 
-	return True, '\n'.join(message), [row for row in data if row['hours']]
+	return True, '\n'.join(message)
 
-def dingel_dangel(self, rows):
+def submit_to_db(self, rows, status):
+	"""
+	for example:
+
+	rows = [{
+	    'date': datetime.date(2024, 3, 1),
+	    'day': 'Friday',
+	    'hours': 19.0,
+	    'id': 159896,
+		'code': 'fullgass/Animasjon - Char model/Julian/ip',
+	    'project': {'code': 'fullgass', 'id': 1692},
+	    'status': 'apr',
+	    'task': {'code': 'lPen_model', 'id': 345704},
+	    'taskgroup': {'code': '46: Animasjon / Prop model (462073))', 'id': 2209},
+	    'user': {'id': 15, 'shortname': 'Jo'}}]
+	status = rev
+
+	valod status names/values:
+	(
+		('Submit to Approval', 'rev'),
+		('Revoke Submit', ''),
+		('Start Reviewing', 'chk'),
+		('Reject', 'rej'),
+		('Approve', 'apr'),
+		)
+	"""
+	text = []
+	for row in rows:
+		text.append(
+			"[apr]    UPDATE {code}/{id}, {day}: '{status}' > '{new_status}'"
+			.format(new_status=status, **row)
+		)
+	print('\n'.join(text))
+
 	from qshot.sql.model import TaskWork
 
 	ids = [row['id'] for row in rows]
 	taskworks = TaskWork.find(TaskWork.id.in_(ids))
-
+	print("[APR] Set status '%s' on %i shitballs" % (status, len(taskworks)))
 	for tw in taskworks:
-		tw.status = 'rev'
+		tw.status = status
+
 	TaskWork.commit()
 
-	self.reloadGridFromPage()
+	print("[APR] Refresh gui")
+	self.app18.set_context(why='reloadClicked', force=True)
+
+##	self.reloadGridFromPage()

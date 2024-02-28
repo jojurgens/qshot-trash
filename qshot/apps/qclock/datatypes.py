@@ -1,3 +1,7 @@
+__all__ = [
+	'TaskGroupDefault', 'QClockRow', 'TaskGroupDefault', 'ActivityPanelProject', 'ActivityPanelTaskGroup',
+	'TaskGroupDefaultCategory', 'ActivityPanelTask', 'DayPlaceHolder', 'SqlQueryString'
+]
 import datetime as dt
 import qshot.thumbnail
 from qshot.qsix import unicode
@@ -14,17 +18,7 @@ if TYPE_CHECKING:
 	import sqlalchemy.engine.row
 
 
-class TaskWorkEntry(sdict): # tw
-	"""::
-
-	   _db_row, _name, projectname, tw_asset, tw_asset_type, tw_code,
-	    tw_comment, tw_created_by_str, tw_data_type, tw_date, tw_day_name,
-	    tw_fetched, tw_hours, tw_id, tw_name, tw_number, tw_project,
-	    tw_project_code, tw_project_name, tw_sequence, tw_status, tw_step,
-	    tw_task, tw_task_id, tw_task_retired, tw_taskgroup, tw_taskgroup_category,
-	    tw_taskgroup_label, tw_user, tw_week
-
-	"""
+class TaskWorkEntry(sdict):
 	def __init__(self, data):
 		# type: (sqlalchemy.engine.row.Row) -> None
 		self._db_row = data.copy()
@@ -72,7 +66,8 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_project_code       = data['project.code'] # type: str
 		self.tw_project_name       = data['project.name'] # type: str
 		self.tw_task_id            = data['task.id'] # type: int
-		self.tw_status             = data['task.status'] # type: str
+		self.tw_status             = data['status'] # type: str
+		self.tw_task_status        = data['task.status'] # type: str
 		self.tw_task_retired       = data['task.retired'] # type: bool
 
 		self[ck.task_linktype]     = data.pop('data_type') # type: str
@@ -124,7 +119,8 @@ class QClockRow(sdict): # qr
 		self.qr_task               = data['tw_task'] # type: dict
 		self.qr_step               = data['tw_step'] # type: str
 		self.shittBallZ            = data['tw_step'] # type: str
-		self.qr_status             = data['tw_status'] # type: str
+		self.qr_workstatus         = data['tw_status'] # type: str
+		self.qr_taskstatus         = data['tw_task_status']
 		self.qr_fetched            = data['tw_fetched'] # type: dt.datetime
 		self.qr_projectname        = data['projectname'] # type: dict
 
@@ -310,5 +306,6 @@ class SqlQueryString(unicode):
 
 
 class DayPlaceHolder(sdict):
-	def __init__(self, **data):
-		super(DayPlaceHolder, self).__init__(**data)
+	#def __init__(self, **data):
+	#	super(DayPlaceHolder, self).__init__(**data)
+	pass
