@@ -23,10 +23,6 @@ except:
 class CategoryList(actvpanel_listwidgets.ItemList):
 	_columns = ['Name']
 
-	def __init__(self, *args, **kwargs):
-		super(CategoryList, self).__init__(*args, **kwargs)
-		self._rootItems = {}
-
 	def addItem(self, entry):
 		# type: (TaskGroupDefaultCategory) -> xtreewidget.XTreeWidgetItem
 		projectType = '%s - %s' % (entry.category_number, entry.category_label)
@@ -59,10 +55,6 @@ class TaskGroupDefaultList(CategoryList):
 	_checkBoxConfigs = [
 		('hidden', 'Show Hidden')
 	]
-
-	def __init__(self, parent, what, columnName, guiState):
-		super(TaskGroupDefaultList, self).__init__(parent, what, columnName, guiState)
-		self._rootItems = {}
 
 	def _applyFilters(self, rows, callback=None):
 		# type: (list[TaskGroupDefault], Callable|None) -> list[TaskGroupDefault]
