@@ -26,6 +26,8 @@ if __name__=='__main__' or qshot.TYPE_CHECKING:
 	from qshot.lib.qpath import Qpath, Path
 	from qshot.lib.qpath.file_sequence import FileSequence
 
+
+	from qshot.apps.qclock.app import QClock
 	from qshot.apps.qclock import datatypes
 	from qshot.apps.qclock.datatypes import *
 

@@ -278,7 +278,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 				self.login_button.setMinimumWidth(50+textWidth)
 				loginWidget._setUserToolTip(self.login_button)
 
-		if qshot.USERNAME in qshot.config.SUPDADUPAMEGAUSERS:
+		if qshot.USERNAME in qshot.config.MEGAUSERS:
 			self.loginMenu = loginWidget.UserListMenu(
 				self.centralwidget, selectUser=qshot.LoggedInUser._userdata
 			)

@@ -51,7 +51,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		    ProjectActivityColumn(),
 		    StepColumn('shittBallZ', nicename='Task\nStep', gridConfig=gridConfig),
-		    StatusColumn('qr_status', nicename='Task\nStatus', gridConfig=gridConfig),
+		    StatusColumn('qr_taskstatus', nicename='Task\nStatus', gridConfig=gridConfig),
 
 		    DayColumn('mon'),
 		    DayColumn('tue'),
@@ -98,6 +98,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ('qr_task_project',             'Task\nProject',      'str',      False,   {}), #{'columnGroup': 'Activity', 'hidden': False}),
 		    ('qr_task_project_id',          'Task\nProject Id',   'id',       False,   {'columnGroup': 'Activity', 'hidden': True}),
 		    ('qr_projectname',              'TimeLog (taskwork)\nProject', 'str', False,   {}),
+		    StatusColumn('qr_workstatus', nicename='Hours\nApproval', gridConfig=gridConfig),
 
 
 		]

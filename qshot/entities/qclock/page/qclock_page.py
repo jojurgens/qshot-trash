@@ -1,15 +1,19 @@
+from qshot.qsix import reload
 from qshot import constants as c
 from qshot import loggers
 from qshot import Path
+from qshot.api import taskwork as api_taskwork
 import qshot.gui.menus
 from qshot.qt import pyqode
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.qclock.form.qclock_form as form
 import qshot.entities.qclock.page.qclock_menu as menu
 import qshot.apps.qclock.config as qclock_config
-
-
 from qshot.qt import QtGui
+
+if qshot.TYPE_CHECKING:
+	from qshot._typing import qclock_toolbar # type: ignore # noqa
+
 class DebigWidget(QtGui.QWidget):
 	def __init__(self, parent, *args, **kwargs):
 		super(DebigWidget, self).__init__(parent)
@@ -54,7 +58,6 @@ class DebigWidget(QtGui.QWidget):
 		tempfile.write(text)
 		self.editor.openFile(tempfile)
 
-import qshot.constants as c
 class Page(entity_page.EntityPage):
 	page_type = qshot.constants.QCLOCK_DATA
 	_log = loggers.getLogger(__name__+'.Page')
@@ -101,9 +104,59 @@ class Page(entity_page.EntityPage):
 
 	def __init__(self, *x, **xx):
 		super(Page, self).__init__(*x, **xx)
+		if qshot.TYPE_CHECKING:
+			self.toolBar = self.toolBar # type: qclock_toolbar.ToolBar
+
+	def buildPage(self, *args, **kwargs):
+		super(Page, self).buildPage(*args, **kwargs)
+		if qshot.TYPE_CHECKING:
+			self.toolBar = self.toolBar # type: qclock_toolbar.ToolBar
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey in ('Escape','Esc','esc') and qshot._RUNNING_QCLOCK:
 			self.pageGrid.hidePopups()
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
+
+	def _init_slots_after_build(self):
+		super(Page, self)._init_slots_after_build()
+		self.toolBar.submitButtonClicked.connect(self.submitToApproval)
+
+	def submitToApproval(self):
+		self._setStatus('rev')
+
+	def _setStatus(self, status):
+		rows = self._pageEntities()
+
+		reload(api_taskwork)
+		rows = api_taskwork.convert_stupid_schema(
+			rows, timerange=self._pageApp.context._dates
+		)
+
+		valid, message = api_taskwork.validate_hours_before_submit(
+			rows, self._pageApp.context._dates
+		)
+		rows = [row for row in rows if row['hours']]
+
+		if not valid:
+			if not self.app18.window.showInfo(
+				message='\n'.join(message),
+				title="Not much to do here'"
+			):
+				return
+		else:
+			if not self.app18.window.showQuestion(
+			    text=message + '\n\nAre you sure you want to bla bla bla and so on?',
+			    title='Submitarooni!',
+			    moveToCursor=False,
+			    exec_=True
+			):
+				return
+
+		api_taskwork.submit_to_db(self, rows, status)
+
+
+	def setTaskWorkStatus2(self, rows=None, day=None, value=''):
+		reload(api_taskwork)
+		rows = api_taskwork.convert_stupid_schema(rows, day)
+		api_taskwork.submit_to_db(self, rows, value)

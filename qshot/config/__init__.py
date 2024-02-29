@@ -5,31 +5,41 @@ from .projects import default_projects # type: ignore
 GOD = ['jo.jurgens']
 """Can delete projects and wreak havoc"""
 
-SUPDADUPAMEGAUSERS = GOD + ['raymond.kreppene']
+MEGAUSERS = GOD + ['raymond.kreppene']
 """
 Can switch user in Qshot gui
 """
 
-SUPERUSERS = SUPDADUPAMEGAUSERS + [
-	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare',
-	'marte.brekken', 'nikoline.bangen', 'ase.royset', 'erlend.sakshaug',
-	'hans.kristian.lund', 'agnete.thorsheim',
-
-	 # Not really superuser, but already sees everything
-	 # in his Graphana gui anyway:
-	 'karl.erlandsen'
+PRODUCERS = [
+	'stian.tveiten', 'cecilie.tidemann', 'arnt.scheele',
+	'emilie.hansen', 'rebecca.padoin', 'ove.heiborg'
 ]
+LINE_PRODUCERS = [
+	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'ase.royset'
+]
+PRODUCTION_MANAGERS = [
+	'mia.skare', 'marte.brekken', 'nikoline.bangen', 'erlend.sakshaug'
+]
+ADMINS = [
+	'hans.kristian.lund', 'agnete.thorsheim', 'fredrik.kiosterud'
+]
+
+SUPERUSERS = (
+	MEGAUSERS +
+	PRODUCERS +
+	LINE_PRODUCERS +
+	PRODUCTION_MANAGERS +
+	ADMINS
+)
 """
-Can switch user in QClock.
-Can see TaskWork page, Skattefunn, job applications
+Can switch user in QClock and see TimeLog page
 """
 
 QADMIN = SUPERUSERS + [
-	'arnt.scheele', 'henrik.linnes', 'joseph.reyes',
-	'martin.andersson', 'stian.tveiten', 'cecilie.tidemann'
+	'henrik.linnes', 'joseph.reyes', 'martin.andersson', 'karl.erlandsen'
 ]
 """
-Can see Admin area, but NOT TaskWorks. Can see Activities but not create them
+Can see Admin area, but NOT TimeLogs. Can see Activities but not create them.
 """
 
 class Permissions:
@@ -39,7 +49,7 @@ class Permissions:
 	show_admin = QADMIN
 	"""Show timelogs for all users in Admin area"""
 
-	show_taskwork_page = SUPERUSERS
+	show_taskwork_page = SUPERUSERS + ['karl.erlandsen']
 	"""Show timelogs for all users in Admin area"""
 
 	switch_qclock_user = SUPERUSERS
@@ -48,6 +58,8 @@ class Permissions:
 	"""Can create TaskGroups (activities)"""
 
 	show_hours_page = QADMIN + ['randi.vedeld']
+
+	approve_hours = SUPERUSERS
 
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate

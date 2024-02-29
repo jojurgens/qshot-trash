@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.14.2-beta10'
+__version__ = '3.14.3-beta2'
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
@@ -659,7 +659,7 @@ def setup_logging(
 	log_prints      = sysargv.get('log_prints', log_prints)
 	log_to_stdout   = sysargv.get('log_to_stdout', log_to_stdout)
 	logwindow       = sysargv.get('logwindow', logwindow)
-	format_template = sysargv.get('log_format_template', logwindow)
+	format_template = sysargv.get('log_format_template', '')
 
 	from qshot.core.setup_logging import setup_logging
 	setup_logging(**locals())

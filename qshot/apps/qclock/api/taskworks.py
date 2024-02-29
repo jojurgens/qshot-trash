@@ -172,7 +172,10 @@ def _default_days_dict(week_dates, project):
 			tw_hours=0,
 			placeholder=True,
 			tw_status='',
+			tw_code='',
+			tw_id=None,
 			tw_project=project,
+			tw_comment='',
 			hello='320292j',
 		)
 	return days

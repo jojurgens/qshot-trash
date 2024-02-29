@@ -1,8 +1,8 @@
 from qshot.qsix import range2
 
-import os
 import datetime as dt
 import qshot
+import qshot.icons2 as qicons
 import qshot.lib.helpers as h
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.style as qtstyle
@@ -20,8 +20,32 @@ if 0:
 
 LOG = loggers.getLogger(__name__)
 
+BLUE_BUTTON = """
+QPushButton {
+	padding: 10px;
+	margin-right: 10px;
+	padding-left: 25px;
+	padding-right: 25px;
+	font-weight: bold;
+	background: #4479BA;
+	color: #FFF;
+	border: solid 1px #20538D;
+	border-radius: 4px;
+}
+QPushButton::hover {
+	background: orange;
+	color: black;
+}
+QPushButton::checked {
+	background: #4479BA;
+	color: white;
+}"""
+GREY_BUTTON = BLUE_BUTTON.replace('25px;', '10px;').replace('#4479BA', 'grey')
+_SPACER_WIDTH = 50
+
 class ToolBar(toolbar3.ToolBar):
 	_log = loggers.getLogger(__name__)
+	submitButtonClicked = QtCore.Signal()
 
 	def __init__(self, *args, **kwargs):
 		super(ToolBar, self).__init__(*args, **kwargs)
@@ -53,11 +77,11 @@ class ToolBar(toolbar3.ToolBar):
 			self, sizePolicy=[QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum],
 			parentLayout=self.mainLayout
 		)
-
+		"""
 		buttColor = 'grey'
 		b = qtw.PushButton(self, '  Recent ',
 						   tip=("Add Qshot tasks you've logged hours on recently"),
-						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
+						   styleSheet = BLUE_BUTTON,
 						   visible = qshot.DEBUGMODE,
 						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showRecentTasksDialog(b))
@@ -71,17 +95,67 @@ class ToolBar(toolbar3.ToolBar):
 						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showUserTasksDialog(b))
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
-
+		"""
 		b = qtw.PushButton(self, 'Copy Previous',
-						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
-						   parentLayout=self.mainLayout)
+						   styleSheet =  """
+QPushButton {
+	padding: 5px;
+	margin-right: 10px;
+	padding-left: 10px;
+	padding-right: 10px;
+	font-weight: bold;
+	background: rgb(100,100,100);
+	color: #FFF;
+	border: solid 1px #20538D;
+	border-radius: 4px;
+}
+QPushButton::hover {
+	background: orange;
+	color: black;
+}
+QPushButton::checked {
+	background: #4479BA;
+	color: white;
+}""",
+		parentLayout=self.mainLayout)
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.copyPrevious(self))
 
-		qtw.PushButton(self, 'Add Activities',
-					   clicked = self.addActivities,
-					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
-					   parentLayout=self.mainLayout)
+		qtw.PushButton(
+			self, 'Add Activities',
+			clicked = self.addActivities,
+			styleSheet = BLUE_BUTTON,
+			parentLayout=self.mainLayout
+		)
+
+		butt = qtw.PushButton(
+			self, 'Submit',
+			clicked=self.submitButtonClicked,
+			icon = qicons.icons.angel2.QIcon,
+			styleSheet = """
+QPushButton {
+	padding: 5px;
+	margin-right: 10px;
+	padding-left: 10px;
+	padding-right: 10px;
+	font-weight: bold;
+	background: #4479BA;
+	color: #FFF;
+	border: solid 1px #20538D;
+	border-radius: 4px;
+}
+QPushButton::hover {
+	background: orange;
+	color: black;
+}
+QPushButton::checked {
+	background: #4479BA;
+	color: white;
+}""",
+			#clicked = self.approveButtonClicked.emit,
+			parentLayout = self.mainLayout
+		)
+		butt.setIconSize(QtCore.QSize(24, 24))
 
 	def add_spacer(self, *x, **xx):
 		pass
