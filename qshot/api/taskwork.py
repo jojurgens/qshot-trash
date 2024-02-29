@@ -1,6 +1,6 @@
 # pyright: reportGeneralTypeIssues=false
 __all__ = ['find_or_create', 'copy_previous_week']
-
+import time
 import pprint
 import datetime as dt
 from datetime import datetime, date, timedelta
@@ -20,6 +20,10 @@ if qshot.TYPE_CHECKING:
 	from qshot.sql.model import *
 	from qshot.api.entity import *
 	from .typehint_helpers import *
+	import qshot.scratch
+	import qshot.sql.model as m
+	import qshot.sql.model_task as mt
+
 
 LOG = loggers.getLogger(__name__)
 
@@ -64,7 +68,10 @@ def find_or_create(
 	task_is_new = True
 
 	# Resolve the given task or entity to their corresponding sqa records
-	task, entity, task_is_new = _resolve_rask(task, entity) # type: (task, Asset|Sequence, bool)
+	x = _resolve_rask(task, entity)
+	task        = x[0]  # type: mt.Task
+	entity      = x[1]  # type: m.Asset | m.Sequence
+	task_is_new = x[2] 	# type: bool
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
@@ -79,7 +86,7 @@ def find_or_create(
 		LOG.debug('[tw save] Use existing task: <%s/%s>' % (task.code, task.id))
 
 	step      = step or task.step # type: str
-	user      = _base.resolve('User', user)  # type: User
+	user      = _base.resolve('User', user)  # type: m.User
 	taskgroup = _base.resolve('TaskGroup', taskgroup) # type: TaskGroup
 	_log_find_or_create(2, locals())
 
@@ -104,17 +111,21 @@ def find_or_create(
 		date = datetime.now().date()
 
 	# See if a TaskWork entry exists for given task/user/day
+	tm = time.time()
 	work = TaskWork.find(
 		TaskWork.task_id==task['id'],
 		TaskWork.user_id==user['id'],
 		TaskWork.date==date
-	) # type: TaskWork
+	) # type: list[TaskWork]
 
 	if work:
 		work = work[0]
 		new = False
 		assert work.step==task.step
-		LOG.debug(u'[tw save] Found existing taskwork: %s/%s' % (work.code, work.id))
+		LOG.debug(
+			u'[tw save] Found existing taskwork in {:.1f} seconds: {}/{}'
+			.format(time.time()-tm, work.code, work.id)
+		)
 	else:
 		# Nah, it didn't. Create it
 		groupname, name = _get_taskwork_name(task, entity, user, date)
@@ -263,50 +274,63 @@ def _validate_taskgroup(taskgroup, task, entity):
 
 @qshot.catch_errors
 def _log_find_or_create(wat, loc):
-	#LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
-	if wat == 1:
-		task, entity, user = loc['task'], loc['entity'], loc['user']
-		logdata = loc.copy()
-		logdata.update({
-			'date': loc['date'],
-			'task': (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
-			'entity': qshot._entity_hash(entity) if entity else 'NA',
-			'user': (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
-		})
-		msg = (
-			u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
-			u" entity = '{entity},' user = '{user}'".format(**logdata)
-		)
-		LOG.info(msg.replace('\n', ' ').replace('  ', ' '))
+	try:
+		#LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
+		if wat == 1:
+			task, entity, user = loc['task'], loc['entity'], loc['user']
+			logdata = loc.copy()
+			logdata.update({
+				'date': loc['date'],
+				'task': (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
+				'entity': qshot._entity_hash(entity) if entity else 'NA',
+				'user': (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
+			})
+			msg = (
+				u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
+				u" entity = '{entity},' user = '{user}'".format(**logdata)
+			)
+			LOG._log(loggers.NOTICE, msg.replace('\n', ' ').replace('  ', ' '), None)
 
-		msg2 = u'\n'.join((
-			u"def find_or_create(",
-			u"    user = {user}",
-			u"    task = {task},",
-			u"    taskgroup = {taskgroup},",
-			u"    date = '{date},",
-			u"    entity = {entity},",
-			u"    step = '{step}',",
-			u"    return_type = '{return_type}',",
-			u"    add_to_session = True,",
-			u"    commit = True",
-			u")"
-		)).format(**logdata)
-		print(msg2)
-	else:
-		LOG.debug(
-			u'[tw save] Creating or fetching TaskWork for...'
-			u'\n                 task: {task}'
-			u'\n           task.users: {task[users]}'
-			u'\n                 user: {user}'
-			u'\n              project: {task[project]}'
-			u'\n            taskgroup: {taskgroup}'
-			u'\n    taskgroup_project: {tg_prj}'
-			u'\n          task_is_new: {task_is_new}'
-			.format(tg_prj=loc['taskgroup'].project if loc['taskgroup'] else None, **loc)
-		)
+			msg2 = u'\n'.join((
+				u"def find_or_create(",
+				u"    user = {user}",
+				u"    task = {task},",
+				u"    taskgroup = {taskgroup},",
+				u"    date = '{date},",
+				u"    entity = {entity},",
+				u"    step = '{step}',",
+				u"    return_type = '{return_type}',",
+				u"    add_to_session = True,",
+				u"    commit = True",
+				u")"
+			)).format(**logdata)
+			print(msg2)
+		else:
+			LOG._log(
+				loggers.DEBUG,
+				u'[tw save] Creating or fetching TaskWork for...'
+				u'\n                 task: {task}'
+				u'\n           task.users: {task[users]}'
+				u'\n                 user: {user}'
+				u'\n              project: {task[project]}'
+				u'\n            taskgroup: {taskgroup}'
+				u'\n    taskgroup_project: {tg_prj}'
+				u'\n          task_is_new: {task_is_new}'
+				.format(tg_prj=loc['taskgroup'].project if loc['taskgroup'] else None, **loc),
+				None
+			)
+	except:
+		if qshot.DEBUGMODE:
+			import six, sys
+			six.reraise(*sys.exc_info())
+		qshot.report_exception()
+
 
 def _resolve_rask(task, entity):
+	# type: (ResolvableTask | None, ResolvableEntity | None) -> tuple[Task, Asset | Sequence, bool]
+	tm = time.time()
+	task_is_new = False # redundant, I think
+
 	if task or (entity and entity['entity_type']=='Task') \
 	   or (entity is None and task):
 		LOG.debug(u'[tw save] Resolving task - passed task: %s, entity: %s' % (
@@ -314,6 +338,7 @@ def _resolve_rask(task, entity):
 		))
 		task = _base.resolve_one('Task', task or entity) # type: Task  # type: ignore
 		LOG.debug(u'[tw save] Resolved task %s' % task)
+
 		if task.link_type==c.QORE_TASK_LINKTYPE:
 			assert entity is None
 		else:
@@ -321,14 +346,16 @@ def _resolve_rask(task, entity):
 			LOG.debug(u'[tw save] Resolved entity %s' % entity)
 		task_is_new = False
 		#assert task.taskgroup.id == taskgroup
+
 	elif task.link_type != c.QORE_TASK_LINKTYPE:
 		# Entity will be asset or sequence
-		entity  = _base.resolve(entity['entity_type'], entity) # type: Asset | Sequence # type: ignore
-		LOG.debug(u'[tw save] Resolved entity %s' % entity)
+		entity  = _base.resolve(entity['entity_type'], entity) # type: Asset | Sequence  # type: ignore
+		LOG.debug(u'[tw save] Resolved entity in {:.1f} seconds: {}'.format(time.time()-tm, entity))
 		if task:
-			task  = _base.resolve_one('Task', task) # type: Task  # type: ignore
-			LOG.debug(u'[tw save] Resolved task %s' % entity)
+			task  = _base.resolve_one('Task', task) # type: Task
+			LOG.debug(u'[tw save] Resolved task in {:.1f} seconds: {}'.format(time.time()-tm, task))
 			task_is_new = False
+
 	return task, entity, task_is_new
 
 def _get_taskwork_name(task, entity, user, date):
@@ -434,6 +461,9 @@ def convert_stupid_schema(rows, specific_day=None):
 	for row in rows:
 		day_default = _shitballz(row)
 		for day in row.qr_days.values():
+			if day.tw_date <= dt.date(2024, 1, 31) >= dt.date(2024, 3, 1):
+				# Let's try to remember to fix this during March!
+				continue
 			if specific_day and specific_day.tw_date != day.tw_date:
 				continue
 			day_data = dayDingDong(day)
@@ -441,8 +471,12 @@ def convert_stupid_schema(rows, specific_day=None):
 			data.append(day_data)
 	return data
 
-def validate_hours_before_submit(rows):
+def validate_hours_before_submit(rows, timerange):
+	# type: (list[dict] , list[dt.date]) -> tuple[bool, str]
 	# Still relies on silly QClock column names, but that will be fixed soon
+
+	# list of dates that are included in rows
+	#dates = [day['date'] for day in rows]
 
 	from qshot.apps.qclock.config import columnkeys as _
 	sumHours = 0
@@ -453,13 +487,27 @@ def validate_hours_before_submit(rows):
 	#sum_by_day = (day['day'], day['hours']) for day in data}
 
 	if not all_hours:
-		return False, 'Found no hours to submit.', []
+		return False, ['Found no hours to submit.']
 
-	workweek_days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
-	weekend_days = ['Saturday', 'Sunday']
+	# FIX THIS:
+	#List of days that are included in `timerange`, but ONLY if theyre in the month of February 2024
+	workweek_days = [
+		t.strftime('%A') for t in timerange
+		  if t.month == 2
+		  and t.strftime('%A') in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
+	]
+	weekend_days = [
+		t.strftime('%A') for t in timerange
+		  if t.month == 2
+		  and t.strftime('%A') in ['Saturday', 'Sunday']
+	]
+
+	#workweek_days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] # this should only be days within the month being appproved!
+	#weekend_days = ['Saturday', 'Sunday']
 	sum_by_day = {day: 0 for day in workweek_days + weekend_days}
 	for entry in rows:
-		sum_by_day[entry['day']] += entry['hours']
+		if entry['day'] in sum_by_day: # meaning it's within the month we're interested in
+			sum_by_day[entry['day']] += entry['hours']
 
 	workweek_hours   = sum([sum_by_day[day] for day in workweek_days])
 	weekend_hours    = sum([sum_by_day[day] for day in weekend_days])
@@ -467,6 +515,12 @@ def validate_hours_before_submit(rows):
 	days_w_no_hours = [day for day in workweek_days if sum_by_day[day] == 0]
 	days_w_less     = [day for day in workweek_days if sum_by_day[day] < 7.5 and day not in days_w_no_hours]
 	days_w_more     = [day for day in workweek_days if sum_by_day[day] > 7.5]
+
+	february_fun = (
+		'Note, if this is the first or last week of February, this message may not be'
+		' completely correct. Just ignore the days that fall outside of February.'
+		' This wil be fixed very soon!'
+	)
 
 	if days_w_no_hours:
 		message.append('You have no hours on %s' % ', '.join(days_w_no_hours))
@@ -517,10 +571,16 @@ def submit_to_db(self, rows, status):
 	"""
 	text = []
 	for row in rows:
-		text.append(
-			"[apr]    UPDATE {code}/{id}, {day}: '{status}' > '{new_status}'"
-			.format(new_status=status, **row)
-		)
+		if not row['id']:
+			text.append(
+				"[apr]    skip {project[code]}/{task[code]}, {day}"
+				.format(new_status=status, **row)
+			)
+		else:
+			text.append(
+				"[apr]    UPDATE {code}/{id}, {day}: '{status}' > '{new_status}'"
+				.format(new_status=status, **row)
+			)
 	print('\n'.join(text))
 
 	from qshot.sql.model import TaskWork

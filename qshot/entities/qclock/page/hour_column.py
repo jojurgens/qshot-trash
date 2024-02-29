@@ -55,7 +55,7 @@ class RowColors:
 	aprRevoke   = Color2(approval.revoke[-1])
 	aprReject   = Color2(approval.reject[-1])
 	aprApproved = Color2(approval.approve[-1])
-	modified    = Color2('fuchsia')
+	modified    = Color2('orange')
 
 class DayColumn(qgrid.columns.Column):
 
@@ -79,100 +79,107 @@ class DayColumn(qgrid.columns.Column):
 		}
 
 
-	def dataSetter(self, x, xx, columnConfig, rowDataX):
+	def dataSetter(self, x, xx, columnConfig, rowData):
 		NEW_COLORS = qshot.DEBUGMODE
 		suffix = ''
 		today = dt.date.today()
 
-		#day = rowDataX.qr_days.get(columnConfig.code) # type: TaskWorkEntry
+		#day = rowData.qr_days.get(columnConfig.code) # type: TaskWorkEntry
+		#foregroundColor = None
+
+		if columnConfig.code not in rowData.qr_days:
+			#Color2('#3d5e70') if NEW_COLORS else Color2('#214365')
+			return {
+				'value': None,
+				'display': '',
+				'backgroundColor': Color2('#2b2b2b')
+			}
+##		else:
+		day = rowData.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
+		day = self._dayData(columnConfig, rowData)
+		date = _to_date(day[_.tw_date])
+		daystr = date.strftime('%a')
+		ended = rowData.qr_taskgroup['ended']
 		foregroundColor = None
 
-		if columnConfig.code in rowDataX.qr_days:
-			day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
-			day = self._dayData(columnConfig, rowDataX)
-			date = _to_date(day[_.tw_date])
-			daystr = date.strftime('%a')
-			ended = rowDataX.qr_taskgroup['ended']
+		#if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
+		#	foregroundColor = Color2('black')
+		#	bgColor = Color2((255, 1, 1))
+		#else:
 
-			if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
-				foregroundColor = Color2('black')
-				bgColor = Color2((255, 1, 1))
+		if ended:
+			bgColor             = RowColors.bgEnded      if NEW_COLORS else Color2('#383f45')
+			if date == today:
+				foregroundColor = RowColors.fgEndedToday if NEW_COLORS else Color2('#6eaa86')
 			else:
+				foregroundColor = RowColors.fgEnded      if NEW_COLORS else Color2((127, 127, 127))
+		elif date == today:
+			# today's column
+			bgColor             = RowColors.bgToday      if NEW_COLORS else Color2('#3d7051')
+		elif date > today and daystr not in ('Sat', 'Sun'):
+			# the future
+			bgColor             = RowColors.bgFuture     if NEW_COLORS else Color2('#2e3e4e')
+		else:
+			# the past
+			bgColor             = RowColors.bgPast       if NEW_COLORS else Color2('#3a637c')
 
-				if ended:
-					bgColor             = RowColors.bgEnded      if NEW_COLORS else Color2('#383f45')
-					if date == today:
-						foregroundColor = RowColors.fgEndedToday if NEW_COLORS else Color2('#6eaa86')
-					else:
-						foregroundColor = RowColors.fgEnded      if NEW_COLORS else Color2((127, 127, 127))
-				elif date == today:
-					# today's column
-					bgColor             = RowColors.bgToday      if NEW_COLORS else Color2('#3d7051')
-				elif date > today and daystr not in ('Sat', 'Sun'):
-					# the future
-					bgColor             = RowColors.bgFuture     if NEW_COLORS else Color2('#2e3e4e')
-				else:
-					# the past
-					bgColor             = RowColors.bgPast       if NEW_COLORS else Color2('#3a637c')
-
-			if daystr in ('Sat', 'Sun'):
-				if ended:
-					bgColor = bgColor.hsvChange(0, -35, 10)
-				else:
-					bgColor = bgColor.hsvChange(0, -20, -20) if NEW_COLORS else bgColor.hsvChange(0, -70, -50)
-			elif (date.month, date.day) in [(12, 25), (12, 26), (1, 1)]:
-				bgColor = Color2('#2e3e4e').hsvChange(0, -70, -10)
-			elif (date.month, date.day) in [ (12, 27), (12, 28), (12, 29), ]:
-				bgColor = Color2('#2e3e4e').hsvChange(0, -20, -5)
+		if daystr in ('Sat', 'Sun'):
+			if ended:
+				bgColor = bgColor.hsvChange(0, -35, 10)
+			else:
+				bgColor = bgColor.hsvChange(0, -20, -20) if NEW_COLORS else bgColor.hsvChange(0, -70, -50)
+		elif (date.month, date.day) in [(12, 25), (12, 26), (1, 1)]:
+			bgColor = Color2('#2e3e4e').hsvChange(0, -70, -10)
+		elif (date.month, date.day) in [ (12, 27), (12, 28), (12, 29), ]:
+			bgColor = Color2('#2e3e4e').hsvChange(0, -20, -5)
 
 		else:
 			bgColor = Color2('#3d5e70') if NEW_COLORS else Color2('#214365')
 
+
+		cellConfig = {
+			'value': day[_.tw_hours],
+			'display': _formatFloat(day[_.tw_hours]) + suffix,
+			'backgroundColor': bgColor,
+			'foregroundColor': foregroundColor,
+			'hello': 'alle_hater_tidsbanken'
+		}
 		# Set text color depending on approval status
 		if day[_.tw_status] == 'apr':
-			foregroundColor = RowColors.aprApproved
+			cellConfig['foregroundColor'] = RowColors.aprApproved
 		elif day[_.tw_status] == 'rev':
-			foregroundColor = RowColors.aprSubmit
+			cellConfig['foregroundColor']  = RowColors.aprSubmit
 		elif day[_.tw_status] == 'chk':
-			foregroundColor = RowColors.aprReview
+			cellConfig['foregroundColor']  = RowColors.aprReview
 		elif day[_.tw_status] == 'mod':
-			foregroundColor = RowColors.modified
+			cellConfig['foregroundColor']  = RowColors.modified
 		elif day[_.tw_status] == 'rej':
-			foregroundColor = RowColors.aprReject
-
-		if not day:
-			display = '*' if qshot.DEBUGMODE else ''
-			cellConfig = {
-				'value': 0,
-				'display': display + suffix
-			}
-
-		elif day.get('placeholder'):
+			cellConfig['foregroundColor']  = RowColors.aprReject
+		#elif not day:
+		#	qshot.RAISE_HELL('what day is it?')
+		#	display = '*' if qshot.DEBUGMODE else ''
+		#	cellConfig['value'] = 				'value': 0,
+		#		'display': display + suffix
+		#	}
+		elif day.get('placeholder'): # QClock only?
 			display = ''#.' if qshot.DEBUGMODE else ''
-			cellConfig = {
-			    'value': 0,
-			    'display': display + suffix
-			}
-		else:
-			cellConfig = {
-				'value': day[_.tw_hours],
-				'display': _formatFloat(day[_.tw_hours]) + suffix
-			}
+			cellConfig['value'] = 0
+			cellConfig['display'] = display + suffix
 
-		cellConfig['backgroundColor'] = bgColor
-		cellConfig['foregroundColor'] = foregroundColor
-		cellConfig['hello'] = 'alle_hater_tidsbanken'
+##		cellConfig['backgroundColor'] = bgColor
+##		cellConfig['foregroundColor'] = foregroundColor
+##		cellConfig['hello'] = 'alle_hater_tidsbanken'
 
 		return cellConfig
 
-	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+	def toolTipSetter2019(self, item, colConfigX, rowData, cellDataX):
 		try:
-			rowData = rowDataX.__dict__ # type: ignore
+			rowData = rowData.__dict__ # type: ignore
 		except:
-			rowData = rowDataX # type: ignore
+			rowData = rowData # type: ignore
 
 		today = dt.date.today()
-		day = rowDataX[_.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
+		day = rowData[_.qr_days].get(colConfigX.code)  # type: TaskWorkEntry
 		commentstr = id = daystr = 'na'
 		if day:
 			daystr = day.tw_date.strftime('%A, %B %d')
@@ -188,12 +195,12 @@ class DayColumn(qgrid.columns.Column):
 			u'{qr_project_name}<br>'
 			u'{day}'
 			u'{commentstr}'
-		).format(day=daystr, commentstr=commentstr, **rowDataX)
+		).format(day=daystr, commentstr=commentstr, **rowData)
 
-		start_date = rowDataX.qr_taskgroup.get('start_date')
-		ended = rowDataX.qr_taskgroup['ended']
+		start_date = rowData[_.qr_taskgroup].get('start_date')
+		ended = rowData[_.qr_taskgroup]['ended']
 
-		if ended or rowDataX.qr_taskgroup['id'] == 1172:
+		if ended or rowData[_.qr_taskgroup]['id'] == 1172:
 			html += '<br><b>Activity ended</b>'
 		elif qshot.DEBUGMODE and start_date and _to_date(start_date) > today:
 			html += '<br><b>Activity not started</b>'

@@ -113,12 +113,12 @@ class columnkeys:
 
 class approval:
 	_can_approve = _qshot.LoggedInUser.shortname in _qshot.config.Permissions.approve_hours
-    #          label                 code   permission     color
+    #          label                 status text              code   permission     color
 
-	submit  = ('Submit to Approval', 'rev', True        , 'blue'  )
-	revoke	= ('Revoke Submit',      '',    True        , ''      )
-	review  = ('Start Reviewing',   'chk',  _can_approve,'yellow' )
-	reject  = ('Reject',            'rej',  _can_approve, 'pink'  )
-	approve = ('Approve',           'apr',  _can_approve, 'green' )
+	submit  = ('Submit to Approval', 'Submitted to Approval', 'rev', True        , 'pink'  )
+	revoke	= ('Revoke Submit',      'No Status',             '',    True        , ''      )
+	review  = ('Start Reviewing',    'Being Reviewed',        'chk',  _can_approve,'yellow' )
+	reject  = ('Reject',             'Rejected',              'rej',  _can_approve, 'red'  )
+	approve = ('Approve',            'Approved',              'apr',  _can_approve, 'lightgreen' )
 
 	all = [submit, revoke, review, reject, approve]
