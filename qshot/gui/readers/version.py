@@ -295,7 +295,7 @@ class ShotVersions(object):
 
 def add_latest_version_to_shots(
 	shots, # type: list[dict] | qshot.api.ShotList
-	step, # type: str
+	step = '', # type: str
 	inject = False,
 	inject_thumbnail = False,
 	columns = None, # type: list[str]

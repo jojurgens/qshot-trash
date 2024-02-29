@@ -748,7 +748,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			window.header.ui.reloadButton.setText(user['shortname'])
 			window.setWindowTitle('QCLock - %s' % user['shortname'])
 			qclock_app._set_qclock_context(
-##				'loading qclock inside qshot', user=user, week=week, date=date
+				'loading qclock inside qshot', user=user, week=week, date=date
 			)
 
 		if window.isVisible() and toggle:

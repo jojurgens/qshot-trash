@@ -3,6 +3,7 @@ import qshot.qt.all as qt
 import qshot.icons2 as qicons
 from qshot.qt import qtawesome
 import qshot.apps.qclock.app as qclock_app
+import qshot.apps.qclock.config as qclock_config
 import qshot.gui.menus
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -12,8 +13,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		pass
 
 	def add_items(self):
-		can_approve = qshot.LoggedInUser.shortname in qshot.config.Permissions.approve_hours
-		#if qshot._RUNNING_QCLOCK:
 		app = qshot.get_app(self)  # type: qclock_app.QClock
 
 		grid = self.parent()
@@ -63,14 +62,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			enabled = daySelected
 		)
 		self.addSeparator()
-		for label, value, show in (
-			('Submit to Approval', 'rev', True),
-			('Revoke Submit', '', True),
-			('Start Reviewing', 'chk', not dayData),
-			('Reject', 'rej', can_approve),
-			('Approve', 'apr', can_approve),
-		):
-			#row, day = None, None
+		for label, _x, value, show, _xx in qclock_config.approval.all:
 			if dayData:
 				label += ' (%s)' % dayData.tw_date.strftime('%A, %b %d')
 				#row = cellData['rowData']

@@ -570,7 +570,10 @@ class EntityPage(object):
 
 	def entities(self, secret=''):
 		if not secret:
-			print('unsolicited call to page.entities() - this is a stupid debug message')
+			secret # print('unsolicited call to page.entities() - this is a stupid debug message')
+		return self.ENTITY_LIST2
+
+	def _pageGridData(self):
 		return self.ENTITY_LIST2
 
 	def _pageEntities(self):

@@ -130,7 +130,10 @@ class Page(entity_page.EntityPage):
 
 		reload(api_taskwork)
 		rows = api_taskwork.convert_stupid_schema(rows)
-		valid, message = api_taskwork.validate_hours_before_submit(rows)
+
+		valid, message = api_taskwork.validate_hours_before_submit(
+			rows, self._pageApp.context._dates
+		)
 		rows = [row for row in rows if row['hours']]
 
 		if not valid:
@@ -148,7 +151,7 @@ class Page(entity_page.EntityPage):
 			):
 				return
 
-		api_taskwork.submit_to_db(self, rows)
+		api_taskwork.submit_to_db(self, rows, status)
 
 
 	def setTaskWorkStatus2(self, row=None, day=None, value=''):

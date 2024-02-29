@@ -92,7 +92,7 @@ class DayColumn(qgrid.columns.Column):
 		suffix = ''
 		today = dt.date.today()
 
-		day = self._dayData(columnConfig, rowData) # {'comment': '', 'date': datetime.date(2024, 2, 1), 'hours': 0, 'id': None,  'status': ''}
+		day = self._dayData(columnConfig, rowData) 
 		date = day[_.tw_date]
 		if not date:
 			return {
