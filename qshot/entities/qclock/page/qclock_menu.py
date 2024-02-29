@@ -75,7 +75,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				lambda x, v=value: self.signal_command.emit(
 					'setTaskWorkStatus2', {
 						'value': v,
-						'row': cellData['rowData'],
+						'rows': self.selectedEntities(),
 						'day': dayData
 					}
 				)

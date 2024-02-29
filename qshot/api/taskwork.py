@@ -433,7 +433,7 @@ def copy_previous_week(user, week=None, year=None):
 # most of the following is some revolting shit code that will be
 # completely removed once QClock row refactor is done, promise!
 
-def convert_stupid_schema(rows, specific_day=None):
+def convert_stupid_schema(rows, specific_day=None, timerange=None):
 	# Turn list of hours into something nore readable and CoPilot'able
 
 	def _shitballz(row):
@@ -461,7 +461,7 @@ def convert_stupid_schema(rows, specific_day=None):
 	for row in rows:
 		day_default = _shitballz(row)
 		for day in row.qr_days.values():
-			if day.tw_date <= dt.date(2024, 1, 31) >= dt.date(2024, 3, 1):
+			if not (day.tw_date > dt.date(2024, 1, 31) and day.tw_date < dt.date(2024, 3, 1)):
 				# Let's try to remember to fix this during March!
 				continue
 			if specific_day and specific_day.tw_date != day.tw_date:
@@ -573,12 +573,12 @@ def submit_to_db(self, rows, status):
 	for row in rows:
 		if not row['id']:
 			text.append(
-				"[apr]    skip {project[code]}/{task[code]}, {day}"
+				u"[apr]    skip {project[code]}/{task[code]}, {day}"
 				.format(new_status=status, **row)
 			)
 		else:
 			text.append(
-				"[apr]    UPDATE {code}/{id}, {day}: '{status}' > '{new_status}'"
+				u"[apr]    UPDATE {code}/{id}, {day}: '{status}' > '{new_status}'"
 				.format(new_status=status, **row)
 			)
 	print('\n'.join(text))
@@ -587,13 +587,13 @@ def submit_to_db(self, rows, status):
 
 	ids = [row['id'] for row in rows]
 	taskworks = TaskWork.find(TaskWork.id.in_(ids))
-	print("[APR] Set status '%s' on %i shitballs" % (status, len(taskworks)))
+	print(u"[APR] Set status '%s' on %i shitballs" % (status, len(taskworks)))
 	for tw in taskworks:
 		tw.status = status
 
 	TaskWork.commit()
 
-	print("[APR] Refresh gui")
+	print(u"[APR] Refresh gui")
 	self.app18.set_context(why='reloadClicked', force=True)
 
 ##	self.reloadGridFromPage()

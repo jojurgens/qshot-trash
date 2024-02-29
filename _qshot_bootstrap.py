@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.14.1'
+__version__ = '666'
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
