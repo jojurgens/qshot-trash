@@ -98,7 +98,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ('qr_task_project',             'Task\nProject',      'str',      False,   {}), #{'columnGroup': 'Activity', 'hidden': False}),
 		    ('qr_task_project_id',          'Task\nProject Id',   'id',       False,   {'columnGroup': 'Activity', 'hidden': True}),
 		    ('qr_projectname',              'TimeLog (taskwork)\nProject', 'str', False,   {}),
-		    StatusColumn('qr_workstatus', nicename='Hours\nApproval', gridConfig=gridConfig),
+			StatusColumn('qr_workstatus', width=20, nicename='Hours\nApproval', gridConfig=gridConfig),
 
 
 		]
@@ -228,11 +228,13 @@ class StatusColumn(status_columns.StatusColumn):
 		return defaults
 
 	def dataSetter(self, x, xx, col, clockrow):
-		dataType = clockrow.qr_data_type.split(' ')[0]
-		if dataType in clockconfig.TASK_TYPES['qshot']:
-			return super(StatusColumn, self).dataSetter(x, xx, col, clockrow)
-		else:
-			return self._empty
+		if col.code=='qr_task_status':
+			# We actually have two status columns - one for task status and one for hours approval
+			# For the task column, we'll only show task status on seq/asset tasks
+			dataType = clockrow.qr_data_type.split(' ')[0]
+			if dataType not in clockconfig.TASK_TYPES['qshot']:
+				return self._empty
+		return super(StatusColumn, self).dataSetter(x, xx, col, clockrow)
 
 	def statusStepThings(self, clockrow):
 		key = (clockrow.entity_type, clockrow.qr_project_name)

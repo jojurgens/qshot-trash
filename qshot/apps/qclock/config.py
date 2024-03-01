@@ -1,7 +1,7 @@
 import os as _os
 import qshot as _qshot
 import datetime as _dt
-
+from qshot.config import Permissions as _Permissions
 # Debug
 ADD_WIDGET_TOOLTIPS = False
 SHOW_BETA_DESIGN = False
@@ -118,10 +118,10 @@ class approval:
 	_can_approve = _qshot.LoggedInUser.shortname in _qshot.config.Permissions.approve_hours
     #          label                 status text              code   permission     color
 
-	submit  = ('Submit to Approval', 'Submitted to Approval', 'rev', True        , 'pink'  )
-	revoke	= ('Revoke Submit',      'No Status',             '',    True        , ''      )
-	review  = ('Start Reviewing',    'Being Reviewed',        'chk',  _can_approve,'yellow' )
-	reject  = ('Reject',             'Rejected',              'rej',  _can_approve, 'red'  )
-	approve = ('Approve',            'Approved',              'apr',  _can_approve, 'lightgreen' )
+	submit  = ('Submit to Approval',  'Submitted to Approval', 'rev',  True        , 'orange'  )
+	revoke	= ('I forgot something!', 'No Status',             '',     True        , ''      )
+	review  = ('Start Reviewing',     'Being Reviewed',        'chk',  _can_approve, 'yellow' )
+	reject  = ('Reject',              'Rejected',              'rej',  _can_approve, 'red'  )
+	approve = ('Approve',             'Approved',              'apr',  _can_approve, 'lightgreen' )
 
 	all = [submit, revoke, review, reject, approve]

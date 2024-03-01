@@ -194,7 +194,7 @@ def find_or_create(
 		else:
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
-
+_BE_EXTRA_PARANOID = False
 def _validate_taskgroup(taskgroup, task, entity):
 	"""Do some extensive checking for an error that has kept appearing -
 	probably due to a gui bug with the Add Activity panel"""
@@ -236,7 +236,7 @@ def _validate_taskgroup(taskgroup, task, entity):
 			_handle_error('TaskGroup/Task step mismatch (%s/%s)' % (taskgroup.step, task.step))
 
 		# Some extra assertions to safeguard us from evil bugs
-		if entity:
+		if entity and _BE_EXTRA_PARANOID:
 			if entity.entity_type=='Asset':
 				# Slightly inefficient way of writing this - casting ids to a list
 				#  first and then checking them, but we want to ensure
@@ -286,7 +286,7 @@ def _validate_taskgroup(taskgroup, task, entity):
 		##	task.code, task.id, taskgroup.code, taskgroup.id
 		##))
 
-@qshot.catch_errors
+
 def _log_find_or_create(wat, loc):
 	try:
 		#LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
@@ -523,39 +523,48 @@ def validate_hours_before_submit(rows, timerange):
 		if entry['day'] in sum_by_day: # meaning it's within the month we're interested in
 			sum_by_day[entry['day']] += entry['hours']
 
-	workweek_hours   = sum([sum_by_day[day] for day in workweek_days])
-	weekend_hours    = sum([sum_by_day[day] for day in weekend_days])
+	#workweek_hours   = sum([sum_by_day[day] for day in workweek_days])
+	#weekend_hours    = sum([sum_by_day[day] for day in weekend_days])
 
 	days_w_no_hours = [day for day in workweek_days if sum_by_day[day] == 0]
 	days_w_less     = [day for day in workweek_days if sum_by_day[day] < 7.5 and day not in days_w_no_hours]
 	days_w_more     = [day for day in workweek_days if sum_by_day[day] > 7.5]
 
-	february_fun = (
-		'Note, if this is the first or last week of February, this message may not be'
-		' completely correct. Just ignore the days that fall outside of February.'
-		' This wil be fixed very soon!'
-	)
-
 	if days_w_no_hours:
 		message.append('You have no hours on %s' % ', '.join(days_w_no_hours))
+
 	if days_w_less:
 		message.append('You have less than 7.5 hours on %s' % ', '.join(days_w_less))
+
 	if days_w_more:
 		message.append('You have more than 7.5 hours on %s' % ', '.join(days_w_more))
-	if weekend_hours:
+
+	if sum([sum_by_day[day] for day in weekend_days]):
 		message.append('You have worked on a weekend')
 
-	# Show how many hours have been logged combined on the workweek, with another line if on weekend
-	if message:
-		message.append('')
+	# Show how many hours have been logged combined
+	#if message:
+	#	message.append('')
 	message.append('Found %s hours to submit' % all_hours)
-	total_expected = 37.5
-	if all_hours < total_expected:
-		message.append('This is %s hours less than the required 37.5' % (total_expected - all_hours))
-	elif all_hours > total_expected:
-		message.append('This is %s hours more than the required 37.5' % (all_hours - total_expected))
 
-	return True, '\n'.join(message)
+	# Total expected hours per week is 37.5, so warn if less or more - but ONLY if all days are within the same month
+	all_days_are_in_same_month = len(set([date.month for date in timerange])) == 1
+	total_expected = 37.5
+	if all_days_are_in_same_month:
+		if all_hours < total_expected:
+			message.append('This is %s hours less than the required 37.5' % (total_expected - all_hours))
+		elif all_hours > total_expected:
+			message.append('This is %s hours more than the required 37.5' % (all_hours - total_expected))
+
+	return True, '\n\n'.join(message)
+
+
+february_fun = (
+	'Note, if this is the first or last week of February, this message may not be'
+	' completely correct. Just ignore the days that fall outside of February.'
+	' This wil be fixed very soon!'
+)
+
 
 def submit_to_db(self, rows, status):
 	"""
@@ -584,6 +593,7 @@ def submit_to_db(self, rows, status):
 		)
 	"""
 	text = []
+	rows = sorted(rows, key=lambda x: x['date'])
 	for row in rows:
 		if not row['id']:
 			text.append(
@@ -608,6 +618,5 @@ def submit_to_db(self, rows, status):
 	TaskWork.commit()
 
 	print(u"[APR] Refresh gui")
-	self.app18.set_context(why='reloadClicked', force=True)
+	self.app18._set_qclock_context(why='reloadClicked', force=True)
 
-##	self.reloadGridFromPage()

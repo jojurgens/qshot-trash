@@ -129,6 +129,7 @@ class Page(entity_page.EntityPage):
 		rows = self._pageEntities()
 
 		reload(api_taskwork)
+		#timerange = self._pageApp.context._dates # type: list[dt.date]
 		rows = api_taskwork.convert_stupid_schema(
 			rows, timerange=self._pageApp.context._dates
 		)
@@ -146,7 +147,7 @@ class Page(entity_page.EntityPage):
 				return
 		else:
 			if not self.app18.window.showQuestion(
-			    text=message + '\n\nAre you sure you want to bla bla bla and so on?',
+			    text=message + '\nAre you sure you want to bla bla bla and so on?',
 			    title='Submitarooni!',
 			    moveToCursor=False,
 			    exec_=True

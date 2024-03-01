@@ -77,13 +77,15 @@ class DayColumn(qgrid.columns.Column):
 				_.tw_comment: '',
 				_.tw_date: None,
 				_.tw_hours: None,
-				_.tw_status: ''
+				_.tw_status: '',
+				'ended': rowData['taskgroup']['ended']
 			}
 		return {
 			_.tw_comment: rowData[_.tpiv_dates][datestr]['comment'],
 			_.tw_date:    rowData[_.tpiv_dates][datestr]['date'   ],
 			_.tw_hours:   rowData[_.tpiv_dates][datestr]['hours'  ],
 			_.tw_status:  rowData[_.tpiv_dates][datestr]['status' ],
+			'ended': rowData['taskgroup']['ended']
 		}
 
 
@@ -92,7 +94,7 @@ class DayColumn(qgrid.columns.Column):
 		suffix = ''
 		today = dt.date.today()
 
-		day = self._dayData(columnConfig, rowData) 
+		day = self._dayData(columnConfig, rowData)
 		date = day[_.tw_date]
 		if not date:
 			return {
@@ -103,29 +105,33 @@ class DayColumn(qgrid.columns.Column):
 
 		daystr = date.strftime('%a')
 		foregroundColor = None
-		ended = rowData['taskgroup.ended']
 
-		if ended:
-			bgColor = RowColors.bgEnded
+		#if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
+		#	foregroundColor = Color2('black')
+		#	bgColor = Color2((255, 1, 1))
+		#else:
+
+		if day['ended']:
+			bgColor             = RowColors.bgEnded      if NEW_COLORS else Color2('#383f45')
 			if date == today:
-				foregroundColor = RowColors.fgEndedToday
+				foregroundColor = RowColors.fgEndedToday if NEW_COLORS else Color2('#6eaa86')
 			else:
-				foregroundColor = RowColors.fgEnded
+				foregroundColor = RowColors.fgEnded      if NEW_COLORS else Color2((127, 127, 127))
 		elif date == today:
 			# today's column
-			bgColor = RowColors.bgToday
+			bgColor             = RowColors.bgToday      if NEW_COLORS else Color2('#3d7051')
 		elif date > today and daystr not in ('Sat', 'Sun'):
 			# the future
-			bgColor = RowColors.bgFuture
+			bgColor             = RowColors.bgFuture     if NEW_COLORS else Color2('#2e3e4e')
 		else:
 			# the past
-			bgColor = RowColors.bgPast
+			bgColor             = RowColors.bgPast       if NEW_COLORS else Color2('#3a637c')
 
 		if daystr in ('Sat', 'Sun'):
-			if ended:
+			if day['ended']:
 				bgColor = bgColor.hsvChange(0, -35, 10)
 			else:
-				bgColor = bgColor.hsvChange(0, -20, -20)
+				bgColor = bgColor.hsvChange(0, -20, -20) if NEW_COLORS else bgColor.hsvChange(0, -70, -50)
 		elif (date.month, date.day) in [(12, 25), (12, 26), (1, 1)]:
 			bgColor = Color2('#2e3e4e').hsvChange(0, -70, -10)
 		elif (date.month, date.day) in [ (12, 27), (12, 28), (12, 29), ]:
@@ -139,16 +145,44 @@ class DayColumn(qgrid.columns.Column):
 		elif day[_.tw_status]!= '':
 			foregroundColor = Color2('pink')
 
-		if not day[_.tw_hours]:
-			cellConfig = {'value': 0, 'display': ''}
-		else:
-			cellConfig = {
+
+		cellConfig = {
+			'value': 0,
+			'display': '',
+			'foregroundColor': foregroundColor,
+			'backgroundColor': bgColor
+		}
+
+		if day[_.tw_hours]:
+			cellConfig.update({
 				'value': day[_.tw_hours],
 				'display': _formatFloat(day[_.tw_hours])
-			}
-		cellConfig['backgroundColor'] = bgColor
-		cellConfig['foregroundColor'] = foregroundColor
-		cellConfig['hello'] = 'tidbanken_er_en_taco_pikk'
+			})
+		# Set text color depending on approval status
+		if day[_.tw_status] == 'apr':
+			cellConfig['foregroundColor'] = RowColors.aprApproved
+		elif day[_.tw_status] == 'rev':
+			cellConfig['foregroundColor']  = RowColors.aprSubmit
+		elif day[_.tw_status] == 'chk':
+			cellConfig['foregroundColor']  = RowColors.aprReview
+		elif day[_.tw_status] == 'mod':
+			cellConfig['foregroundColor']  = RowColors.modified
+		elif day[_.tw_status] == 'rej':
+			cellConfig['foregroundColor']  = RowColors.aprReject
+		#elif not day:
+		#	qshot.RAISE_HELL('what day is it?')
+		#	display = '*' if qshot.DEBUGMODE else ''
+		#	cellConfig['value'] = 				'value': 0,
+		#		'display': display + suffix
+		#	}
+		elif day.get('placeholder'): # QClock only?
+			display = ''#.' if qshot.DEBUGMODE else ''
+			cellConfig['value'] = 0
+			cellConfig['display'] = display + suffix
+
+##		cellConfig['backgroundColor'] = bgColor
+##		cellConfig['foregroundColor'] = foregroundColor
+##		cellConfig['hello'] = 'alle_hater_tidsbanken'
 
 		return cellConfig
 
@@ -173,7 +207,7 @@ class DayColumn(qgrid.columns.Column):
 		# , {taskgroup[category]}
 		day = self._dayData(columnConfig, rowData)
 
-		if day['comment']:
+		if day[_.tw_comment]:
 			tip += '<hr>' + h.wordwrap(day['comment'].strip().replace('\n', '<br>').replace(' * ', '<br>* '))
 
 

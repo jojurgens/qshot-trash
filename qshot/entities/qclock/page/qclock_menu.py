@@ -63,6 +63,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		)
 		self.addSeparator()
 		for label, _x, value, show, _xx in qclock_config.approval.all:
+			if label==qclock_config.approval.review[0]:
+				self.addSeparator()
+
 			if dayData:
 				label += ' (%s)' % dayData.tw_date.strftime('%A, %b %d')
 				#row = cellData['rowData']
