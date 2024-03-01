@@ -26,13 +26,13 @@ import qshot.api.taskwork
 import qshot.lib.helpers as h
 from qshot.core import app_2022
 
-from . import config
 from . import __version__, __minor_version__
+from . import config
+from .config import columnkeys as _
 from . import api as api
 from .api import write
 from .config import constants as const, events
 from .api.query_thread import RequestThread
-from .config import columnkeys as ck
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -862,6 +862,16 @@ class CallbackHell(object):
 		if not dayEntry['activity']:
 			# Error if missing TaskGroup
 			msg = 'This timelog entry has no connected activity. Please tell pipe!'
+			self.app.show_error(msg)
+			LOG.error('[tw save]' + msg)
+			return
+
+		if dayEntry[_.tw_status] in ('chk', 'apr'):
+			# Error if missing TaskGroup
+			msg = (
+				'Cannot change hours with status Review or Approved.'
+				'\nAsk your production manager or line producer if you really need to!'
+			)
 			self.app.show_error(msg)
 			LOG.error('[tw save]' + msg)
 			return
