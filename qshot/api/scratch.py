@@ -1,25 +1,9 @@
 from fnmatch import fnmatch
 from sqlalchemy import or_
-from qshot.qsix import range2
+import qshot
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 from qshot.qsix import map2
-
-"""
-If we have shots a b c
-And assets x y
-In a many to many relationship
-And they're linked like this:
-
-Shot(a).assets = [x   ]
-Shot(b).assets = [x, y]
-Shot(c).assets = [y   ]
-
-Then how to do a join query that gives us ONLY the shot that contains BOTH x and y
-(shot 2), and NOT those containing only one (shot 1 and 3). INNER JOIN gives us all shots
-with match on either asset, so thats no good
-"""
-
 
 
 # wrong: 0010 B025R4OS 2* - % on both sides
@@ -30,17 +14,38 @@ def text_search(self, entity_type, text, hacky_args=None):
 	#f '\n' in text:
 	if entity_type in ('TaskGroup', 'TaskWork'):
 		return _textsearch_tg_tw(entity_type, text, self.query)
-	if _searchstring_is_digits(text):
-		# this could be note/comment text, but nevermind
-		chunks = [x.strip() for x in text.split('\n')]
-		if all([x.isdigit() for x in ''.join(chunks)]):
-			self.query = self.query.filter(self.table.id.in_(map2(int, chunks)))
-		#elif entity_type.in_('Shot','Sequence')\
-		#     and all([x in ('0123456789,') for x in text]):
+
+	elif _searchstring_is_digits(text):
+		if not qshot.DEBUGMODE:
+			chunks = [x.strip() for x in text.split('\n')]
+			if all([x.isdigit() for x in ''.join(chunks)]):
+				self.query = self.query.filter(self.table.id.in_(map2(int, chunks)))
+				## elif entity_type.in_('Shot','Sequence')\
+				##      and all([x in ('0123456789,') for x in text]):
+			else:
+				# Always search for code when string contains line breaks. This won't let
+				# us search for text in notes, description, etc with linebreaks though
+				self.query = self.query.filter(self.table.code.in_(chunks))
+
 		else:
-			# Always search for code when string contains line breaks. This won't let
-			# us search for text in notes, description, etc with linebreaks though
-			self.query = self.query.filter(self.table.code.in_(chunks))
+			# New 2024 version also searches code/name - not just id
+			# this could be note/comment text, but nevermind
+			chunks = [x.strip() for x in text.split('\n')]
+			if all([x.isdigit() for x in ''.join(chunks)]):
+				# No spaces or commas, etc, so filter on id and code
+				text = text.strip()
+				filters = [
+					self.table.id.in_(map2(int, chunks))
+				]
+				if hasattr(self.table, 'code'):
+					filters.append(self.table.code.like('%{}%'.format(text)))
+				if hasattr(self.table, 'name'):
+					filters.append(self.table.name.like('%{}%'.format(text)))
+				self.query = self.query.filter(or_(*filters))
+			else:
+				# Always search for code when string contains line breaks. This won't let
+				# us search for text in notes, description, etc with linebreaks though
+				self.query = self.query.filter(self.table.code.in_(chunks))
 		return self.query
 
 	elif text.strip().startswith('['):
@@ -53,19 +58,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		else:
 			self.query = self.query.filter(self.table.code.in_(values))
 		return self.query
-	"""
-	if 'qshot://' in text:
-		projectname, entity_type, values = \
-		    text.strip().replace('qshot://','').split('/')
-		key, values = values.split('=')
-		values = values.split(',')
-		if key == 'id':
-			self.query = self.query.filter(self.table.id.in_(map(int,values)))
-		else:
-			self.query = self.query.filter(
-			    self.table.code.in_(values))
-		return self.query
-	"""
+
 	if any([text.startswith(x+':') for x in (
 		'id','cut_duration','cut_in','cut_out',
 		'edit_in','edit_out','source_in','source_out')]):
@@ -231,7 +224,7 @@ def _searchstring_is_digits(text):
 	if text[0] + text[-1] in ('[]', '()'):
 		text = text[1:-1]
 	numbers = []
-	allowed = list('01234567890, ')
+	allowed = list('01234567890,')
 	if all([x in allowed for x in list(text)]):
 		if ', ' in text:
 			numbers = [x.strip() for x in text.split(',') if x]
