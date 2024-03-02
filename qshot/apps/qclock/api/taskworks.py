@@ -181,6 +181,7 @@ def get_taskworks(
 			entry['qr_days'] = _default_days_dict(week_dates, qs_row.tw_project)
 			entry['qr_icon'] = get_project_icon(qs_row.tw_project, None)
 			entry['qr_is_qshot'] = entry['qr_data_type'] in qclock_config.TASK_TYPES['qshot']
+
 		else:
 			# The corresponding QClockRow has already been added to  merged_rows
 			entry = merged_rows[task_id]
@@ -202,6 +203,33 @@ def get_taskworks(
 				'category': row.qr_taskgroup_category
 				}
 
+		# Cheap status hack - just set the most applicable status if any entry in list has a status
+		statuses = list(set([
+			tw['tw_status'] for tw in entry.qr_days.values()
+			if tw['tw_hours'] and tw['tw_status'
+		]]))
+		submit = qclock_config.approval.submit [2]
+		review = qclock_config.approval.review [2]
+		reject = qclock_config.approval.reject [2]
+##		approve= qclock_config.approval.approve[2]
+
+		if statuses:
+			#first_chck_for = ['rej', 'mod', 'review']
+			#for x
+			if any([x==submit for x in statuses]):
+				entry.qr_workstatus = submit
+			elif any([x=='mod' for x in statuses]):
+				entry.qr_workstatus = 'mod'
+			elif any([x==review for x in statuses]):
+				entry.qr_workstatus = review
+			elif any([x==reject for x in statuses]):
+				entry.qr_workstatus = reject
+			else:
+				#statuses = [st for st in statuses if st]
+				#if statuses:
+				entry.qr_workstatus = statuses[0]
+		statuses
+
 	if hide_empty:
 		# not working, fix later
 		merged_rows2 = [] # type: list[QClockRow]
@@ -222,7 +250,10 @@ def _default_days_dict(week_dates, project):
 			tw_hours=0,
 			placeholder=True,
 			tw_status='',
+			tw_code='',
+			tw_id=None,
 			tw_project=project,
+			tw_comment='',
 			hello='320292j',
 		)
 	return days

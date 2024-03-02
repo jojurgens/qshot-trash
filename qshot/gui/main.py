@@ -765,6 +765,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		    show=True,
 		    showAddActivity=False,
 		):
+		if qshot.DEBUGMODE:
+			qshot.refresh()
 		from qshot.apps.qclock import app, config
 
 		if not hasattr(self, '_qclockDialog'):

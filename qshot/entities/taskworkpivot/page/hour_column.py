@@ -5,19 +5,26 @@ Fairly identical, merge:
 qshot.entities.taskworkpivot.page.taskworkpivot_columns_scratch
 qshot.entities.qclock.page.qclock_columns_scratch
 """
+
+
 import datetime as dt
-import logging
+import pprint
 
 import qshot
-from qshot.qt.color import Color2
 from qshot import qgrid
-import qshot.lib.helpers as h
+from qshot import loggers
 from qshot.qt.color import Color2
-from qshot.apps.qclock.config import columnkeys as _
+from qshot import TYPE_CHECKING
+from qshot.apps.qclock.config import approval, columnkeys as _
+import qshot.gui.columns.status
+from qshot.entities.qclock.page.qclock_delegates import DayDelegate
+from qshot.entities.qclock.page.hour_column import RowColors, _formatFloat, _to_date
 
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
-
+if TYPE_CHECKING:
+	from qshot._typing import TaskWorkEntry, DayPlaceHolder # type: ignore # noqa
+"""
 def _formatFloat(value, zero=''):
 	if not value:
 		return zero
@@ -42,7 +49,7 @@ class RowColors:
 	#bgToday = Color2('darkorange')
 	bgFuture = Color2('#2e3e4e')
 	bgPast = Color2('#405866')
-
+"""
 
 class DayColumn(qgrid.columns.Column):
 
@@ -59,10 +66,36 @@ class DayColumn(qgrid.columns.Column):
 		    multiEdit = False
 		)
 
+
+	def _dayData(self, columnConfig, rowData):
+		try:
+			datestr = dt.date(
+				rowData[_.tpiv_year], rowData[_.tpiv_month], int(columnConfig.code)
+			).strftime('%y-%m-%d')
+		except ValueError: # ValueError: day is out of range for month
+			return {
+				_.tw_comment: '',
+				_.tw_date: None,
+				_.tw_hours: None,
+				_.tw_status: '',
+				'ended': rowData['taskgroup']['ended']
+			}
+		return {
+			_.tw_comment: rowData[_.tpiv_dates][datestr]['comment'],
+			_.tw_date:    rowData[_.tpiv_dates][datestr]['date'   ],
+			_.tw_hours:   rowData[_.tpiv_dates][datestr]['hours'  ],
+			_.tw_status:  rowData[_.tpiv_dates][datestr]['status' ],
+			'ended': rowData['taskgroup']['ended']
+		}
+
+
 	def dataSetter(self, x, xx, columnConfig, rowData):
+		NEW_COLORS = qshot.DEBUGMODE
+		suffix = ''
 		today = dt.date.today()
+
 		day = self._dayData(columnConfig, rowData)
-		date = day['date']
+		date = day[_.tw_date]
 		if not date:
 			return {
 				'value': None,
@@ -72,29 +105,33 @@ class DayColumn(qgrid.columns.Column):
 
 		daystr = date.strftime('%a')
 		foregroundColor = None
-		ended = rowData['taskgroup.ended']
 
-		if ended:
-			bgColor = RowColors.bgEnded
+		#if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
+		#	foregroundColor = Color2('black')
+		#	bgColor = Color2((255, 1, 1))
+		#else:
+
+		if day['ended']:
+			bgColor             = RowColors.bgEnded      if NEW_COLORS else Color2('#383f45')
 			if date == today:
-				foregroundColor = RowColors.fgEndedToday
+				foregroundColor = RowColors.fgEndedToday if NEW_COLORS else Color2('#6eaa86')
 			else:
-				foregroundColor = RowColors.fgEnded
+				foregroundColor = RowColors.fgEnded      if NEW_COLORS else Color2((127, 127, 127))
 		elif date == today:
 			# today's column
-			bgColor = RowColors.bgToday
+			bgColor             = RowColors.bgToday      if NEW_COLORS else Color2('#3d7051')
 		elif date > today and daystr not in ('Sat', 'Sun'):
 			# the future
-			bgColor = RowColors.bgFuture
+			bgColor             = RowColors.bgFuture     if NEW_COLORS else Color2('#2e3e4e')
 		else:
 			# the past
-			bgColor = RowColors.bgPast
+			bgColor             = RowColors.bgPast       if NEW_COLORS else Color2('#3a637c')
 
 		if daystr in ('Sat', 'Sun'):
-			if ended:
+			if day['ended']:
 				bgColor = bgColor.hsvChange(0, -35, 10)
 			else:
-				bgColor = bgColor.hsvChange(0, -20, -20)
+				bgColor = bgColor.hsvChange(0, -20, -20) if NEW_COLORS else bgColor.hsvChange(0, -70, -50)
 		elif (date.month, date.day) in [(12, 25), (12, 26), (1, 1)]:
 			bgColor = Color2('#2e3e4e').hsvChange(0, -70, -10)
 		elif (date.month, date.day) in [ (12, 27), (12, 28), (12, 29), ]:
@@ -103,21 +140,49 @@ class DayColumn(qgrid.columns.Column):
 		else:
 			bgColor =  Color2('#3d5e70')
 
-		if day['status'] == 'apr':
+		if day[_.tw_status]== 'apr':
 			foregroundColor = Color2('lightgreen')
-		elif day['status'] != '':
+		elif day[_.tw_status]!= '':
 			foregroundColor = Color2('pink')
 
-		if not day['hours']:
-			cellConfig = {'value': 0, 'display': ''}
-		else:
-			cellConfig = {
-				'value': day['hours'],
-				'display': _formatFloat(day['hours'])
-			}
-		cellConfig['backgroundColor'] = bgColor
-		cellConfig['foregroundColor'] = foregroundColor
-		cellConfig['hello'] = 'tawopic-d0ehd0'
+
+		cellConfig = {
+			'value': 0,
+			'display': '',
+			'foregroundColor': foregroundColor,
+			'backgroundColor': bgColor
+		}
+
+		if day[_.tw_hours]:
+			cellConfig.update({
+				'value': day[_.tw_hours],
+				'display': _formatFloat(day[_.tw_hours])
+			})
+		# Set text color depending on approval status
+		if day[_.tw_status] == 'apr':
+			cellConfig['foregroundColor'] = RowColors.aprApproved
+		elif day[_.tw_status] == 'rev':
+			cellConfig['foregroundColor']  = RowColors.aprSubmit
+		elif day[_.tw_status] == 'chk':
+			cellConfig['foregroundColor']  = RowColors.aprReview
+		elif day[_.tw_status] == 'mod':
+			cellConfig['foregroundColor']  = RowColors.modified
+		elif day[_.tw_status] == 'rej':
+			cellConfig['foregroundColor']  = RowColors.aprReject
+		#elif not day:
+		#	qshot.RAISE_HELL('what day is it?')
+		#	display = '*' if qshot.DEBUGMODE else ''
+		#	cellConfig['value'] = 				'value': 0,
+		#		'display': display + suffix
+		#	}
+		elif day.get('placeholder'): # QClock only?
+			display = ''#.' if qshot.DEBUGMODE else ''
+			cellConfig['value'] = 0
+			cellConfig['display'] = display + suffix
+
+##		cellConfig['backgroundColor'] = bgColor
+##		cellConfig['foregroundColor'] = foregroundColor
+##		cellConfig['hello'] = 'alle_hater_tidsbanken'
 
 		return cellConfig
 
@@ -142,7 +207,7 @@ class DayColumn(qgrid.columns.Column):
 		# , {taskgroup[category]}
 		day = self._dayData(columnConfig, rowData)
 
-		if day['comment']:
+		if day[_.tw_comment]:
 			tip += '<hr>' + h.wordwrap(day['comment'].strip().replace('\n', '<br>').replace(' * ', '<br>* '))
 
 
@@ -170,17 +235,3 @@ class DayColumn(qgrid.columns.Column):
 				tip = tip
 			)
 		return tip
-
-	def _dayData(self, columnConfig, rowData):
-		try:
-			datestr = dt.date(
-				rowData[_.tpiv_year], rowData[_.tpiv_month], int(columnConfig.code)
-			).strftime('%y-%m-%d')
-		except ValueError: # ValueError: day is out of range for month
-			return {
-				'comment': '',
-				'date': None,
-				'hours': None,
-				'status': ''
-			}
-		return rowData[_.tpiv_dates][datestr]

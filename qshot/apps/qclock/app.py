@@ -3,7 +3,7 @@
 # TODO:
 # Retire TaskWork when retiring task
 
-from __future__ import print_function, absolute_import, division
+from __future__ import division
 
 if __name__=='__main__':
 	import qshot.apps.qclock.__main__ as booboo
@@ -26,11 +26,11 @@ import qshot.api.taskwork
 import qshot.lib.helpers as h
 from qshot.core import app_2022
 
-from . import config
 from . import __version__, __minor_version__
+from . import config
+from .config import columnkeys as _, constants as const, events
 from . import api as api
 from .api import write
-from .config import constants as const, columnkeys as _, events
 from .api.query_thread import RequestThread
 
 from qshot import loggers
@@ -38,6 +38,7 @@ LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
 	from qshot._typing import *
+	from .gui import window as qclock_window
 	from .gui import window as qclock_window
 _LOGGING = True
 
@@ -681,8 +682,7 @@ class QClock(app_2022.CoreApp):
 		self.window.somethingHappened.emit(events.retired_taskworks, ids)
 		self.refresh_context(why=events.retired_taskworks, qclock_entries=True)
 
-	def zero_rows(self, rows):
-		# type: (list[QClockRow]) -> None
+	def zero_rows(self, rows): # type: (list[QClockRow]) -> None
 		_assert_running_gui(self)
 		for row in rows:
 			for daystr, daydata in row.qr_days.items():
@@ -790,6 +790,16 @@ class QClock(app_2022.CoreApp):
 		if not dayEntry['activity']:
 			# Error if missing TaskGroup
 			msg = 'This timelog entry has no connected activity. Please tell pipe!'
+			self.show_error(msg)
+			LOG.error('[tw save]' + msg)
+			return
+
+		if dayEntry[_.tw_status] in ('chk', 'apr'):
+			# Error if missing TaskGroup
+			msg = (
+				'Cannot change hours with status Review or Approved.'
+				'\nAsk your production manager or line producer if you really need to!'
+			)
 			self.show_error(msg)
 			LOG.error('[tw save]' + msg)
 			return
@@ -1089,7 +1099,7 @@ def show_qclock_window(
 
 	Returns the QClock application and Qt window.
 	"""
-	# type: (...) -> Tuple[QClock, qclock_window.QClockWindow]
+	from  .gui import window as qclock_window
 	##print('Imported stuff in {:.1f} seconds'.format(time.time() - _total_time))
 	tm = time.time()
 	from qshot.qt import QtGui

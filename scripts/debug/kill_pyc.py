@@ -24,5 +24,5 @@ def main():
 
 if __name__ == '__main__':
 	main()
-	raw_input('')
+	raw_input('\nDone\n')
 

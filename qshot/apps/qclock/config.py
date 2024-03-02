@@ -1,7 +1,7 @@
 import os as _os
 import qshot as _qshot
 import datetime as _dt
-
+from qshot.config import Permissions as _Permissions
 # Debug
 ADD_WIDGET_TOOLTIPS = False
 SHOW_BETA_DESIGN = False
@@ -69,4 +69,58 @@ class columnkeys:
     tpiv_dates = 'dates'
     tpiv_year = 'year'
     tpiv_month = 'month'
+
+
+    # QClock taskwork entries
+    _prefix = 'tw_'
+    tw_asset      = _prefix + 'asset'
+    tw_project    = _prefix + 'project'
+    tw_sequence   = _prefix + 'sequence'
+    tw_task       = _prefix + 'task'
+    tw_taskgroup  = _prefix + 'taskgroup'
+    tw_user       = _prefix + 'user'
+    tw_code       = _prefix + 'code'
+    tw_name       = _prefix + 'name'
+    tw_date       = _prefix + 'date'
+    tw_hours      = _prefix + 'hours'
+    tw_step       = _prefix + 'step'
+    tw_comment    = _prefix + 'comment'
+    tw_status     = _prefix + 'status'
+    tw_id         = _prefix + 'id'
+    tw_week       = _prefix + 'week'
+    tw_thumbnail  = _prefix + 'thumbnail'
+    tw_entity_type= _prefix + 'entity_type'
     tw_worktype = 'worktype'
+
+    # QClockRow
+    _prefix = 'qr_'
+    qr_worktype = _prefix + 'worktype'
+    qr_name      = _prefix + 'name'
+    qr_code      = _prefix + 'code'
+    qr_week      = _prefix + 'week'
+    qr_task      = _prefix + 'task'
+    qr_task_status=_prefix + 'task_status'
+    qr_step      = _prefix + 'step'
+    qr_status    = _prefix + 'status'
+    qr_user      = _prefix + 'user'
+    qr_asset     = _prefix + 'asset'
+    qr_project   = _prefix + 'project'
+    qr_sequence  = _prefix + 'sequence'
+    qr_taskgroup = _prefix + 'taskgroup'
+    qr_days      = _prefix + 'days'
+    qr_dates     = _prefix + 'dates'
+    qr_id        = 'id'
+    qr_icon      = _prefix + 'icon'
+##    qr_is_qshot
+
+class approval:
+	_can_approve = _qshot.LoggedInUser.shortname in _qshot.config.Permissions.approve_hours
+    #          label                 status text              code   permission     color
+
+	submit  = ('Submit to Approval',  'Submitted to Approval', 'rev',  True        , 'orange'  )
+	revoke	= ('I forgot something!', 'No Status',             '',     True        , ''      )
+	review  = ('Start Reviewing',     'Being Reviewed',        'chk',  _can_approve, 'yellow' )
+	reject  = ('Reject',              'Rejected',              'rej',  _can_approve, 'red'  )
+	approve = ('Approve',             'Approved',              'apr',  _can_approve, 'lightgreen' )
+
+	all = [submit, revoke, review, reject, approve]

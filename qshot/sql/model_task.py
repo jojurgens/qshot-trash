@@ -574,6 +574,11 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		self._validate_taskwork(hours=value)
 		if value != self.hours:
 			self._add_sync_records('hours', value)
+		if self.status=='apr':
+			# Changing hours that have been approved is not allowed, and should
+			# have been caught somewhere upstairs in the gui. Just return the
+			# original value here, so that no changes are made
+			return self.hours
 		return value
 
 	@sq.orm.validates('comment')
@@ -606,8 +611,6 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 			# add tiffbiff here
 			pass
 		return taskgroup
-
-	# FixMe: Add tiffbiff for user,
 
 sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup, taskgroup_id
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task_id

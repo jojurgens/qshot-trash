@@ -69,7 +69,7 @@ class Page(entity_page.EntityPage):
 	def buildPage(self, *args, **kwargs):
 		super(Page, self).buildPage(*args, **kwargs)
 
-		if 0: # typehint helpers
+		if qshot.TYPE_CHECKING: # typehint helpers
 			self.toolBar = self.toolBar # type: taskwork_toolbar.ToolBar
 			self.sidebar = self.sidebar # type: taskwork_sidebar.SideBar
 

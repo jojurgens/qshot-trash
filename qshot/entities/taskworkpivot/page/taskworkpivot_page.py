@@ -105,7 +105,7 @@ class Page(entity_page.EntityPage):
 
 		rows = self.selectedEntities()
 		if not rows:
-			rows = self.entities()
+			rows = self._pageGridData()
 			user_ids = [row['user']['id'] for row in rows]
 			if len(set(user_ids)) > 1:
 				self.app18.show_warning(
@@ -149,7 +149,7 @@ class Page(entity_page.EntityPage):
 		# FixMe: This isnt called when changing rows with the arrow keys
 		selected = self.selectedEntities()
 		summaryText = qshot.gui.info.taskWorkSums(
-		    self.entities(), selected
+		    self._pageGridData(), selected
 		)
 
 		if not selected:

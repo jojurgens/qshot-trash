@@ -12,9 +12,6 @@ from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-if TYPE_CHECKING:
-	from qshot.apps.qclock.api.mega_shitball_query import TaskWorkEntry, DayPlaceHolder
-
 class HoursDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(HoursDelegate, self).__init__(*args, **kwargs)
