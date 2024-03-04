@@ -5,8 +5,8 @@ import logging
 import datetime as dt
 
 import qshot
+import qshot.api
 from qshot.icons2 import Icon
-from qshot import api
 import qshot.api.project as api_project
 from qshot import helpers as h, constants as c
 
@@ -156,7 +156,9 @@ def get_taskworks(
        'worktype': 'Studio Activities',
        'year': 2024}
 	"""
-	taskwork_entries = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
+	taskwork_entries = _fetch_qs_hours(
+		user['id'], week_dates, qshot_filters={}, raw_data=False
+		)  # type: list[TaskWorkEntry]
 	taskwork_entries = sorted(taskwork_entries, key= lambda x: x[_.tw_date] or dt.date(1900, 1, 1))
 
 	# Create a default dictionary with the seven week_dates as keys and
@@ -171,23 +173,25 @@ def get_taskworks(
 			daystr = 'ERROR'
 			qshot.report_exception()
 
-		task_id = tw_entry[_.tw_task]['id']#.tw_task_id
+		task_id = tw_entry[_.tw_task]['id']
+
 		# If the task ID is not already in merged_rows, create a new QClockRow object
 		# and add it to merged_rows, setting qr_days to default_days_dict
 		if task_id not in merged_rows:
 			entry = QClockRow(tw_entry)
 			merged_rows[task_id] = entry
 			entry[_.qr_id] = task_id
-			entry[_.qr_days] = _default_days_dict(week_dates, tw_entry[_.tw_project])
+			entry[_.qr_days] = _default_days_dict(
+				week_dates, tw_entry[_.tw_project], tw_entry[_.tw_taskgroup]
+			)
 			#entry['qr_icon'] = get_project_icon(tw_entry[_.tw_project], None)
 			#entry['qr_is_qshot'] = entry[_.qr_data_type] in qclock_config.TASK_TYPES['qshot']
-
 		else:
 			# The corresponding QClockRow has already been added to  merged_rows
 			entry = merged_rows[task_id]
 
 		# Add the TaskWorkEntry object to the days dict for the corresponding day of the week
-		entry[_.qr_days][daystr] = tw_entry # THIS is where qr_days is set!
+		entry[_.qr_days][daystr] = tw_entry # ***** THIS IS WHERE QR_DAYS IS SET ****
 	# -------------------------------------------------------------------------
 
 	# Add some extra attributes to each QClockRow object and each TaskWork.
@@ -205,7 +209,8 @@ def get_taskworks(
 
 		# Cheap status hack - just set the most applicable status if any entry in list has a status
 		statuses = list(set([
-			tw[_.tw_status] for tw in entry[_.qr_days].values()
+			tw[_.tw_status]
+			for tw in row[_.qr_days].values()
 			if tw[_.tw_hours] and tw[_.tw_status]
 		]))
 		submit = qclock_config.approval.submit [2]
@@ -217,16 +222,15 @@ def get_taskworks(
 			#first_chck_for = ['rej', 'mod', 'review']
 			#for x
 			if any([x==submit for x in statuses]):
-				entry[_.qr_workstAtus] = submit
+				row[_.qr_workstAtus] = submit
 			elif any([x=='mod' for x in statuses]):
-				entry[_.qr_workstAtus] = 'mod'
+				row[_.qr_workstAtus] = 'mod'
 			elif any([x==review for x in statuses]):
-				entry[_.qr_workstAtus] = review
+				row[_.qr_workstAtus] = review
 			elif any([x==reject for x in statuses]):
-				entry[_.qr_workstAtus] = reject
+				row[_.qr_workstAtus] = reject
 			else:
-				entry[_.qr_workstAtus] = 'PISS:'+statuses[0]
-		statuses
+				row[_.qr_workstAtus] = 'PISS:'+statuses[0]
 
 	if hide_empty:
 		# not working, fix later
@@ -251,22 +255,25 @@ def _default_days_dict(week_dates, project, taskgroup):
 			_.tw_code: '',
 			_.tw_id: None,
 			_.tw_project: project,
+			_.tw_taskgroup: taskgroup,
+			_.tw_comment: '',
 			_.tw_comment: '',
 			'hello': '320292j',
 		})
 	return days
 
 
-def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False):
+def _fetch_qs_hours(user_id, dates, qshot_filters, raw_data=False):
 	"""
 	Does database or REST query, cleans up data a bit and returns list of `TaskWorkEntry` objects
 	"""
-	# type: (int|long, list[dt.datetime]|None, dict, bool) -> list[TaskWorkEntry]
+	# type: (int|long, list[dt.datetime], dict, bool) -> list[TaskWorkEntry]
 
 	# fixme:
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!
-	if qshot_filters is not None:
+	querystr = ''
+	if qshot_filters:
 		if user_id or dates:
 			raise qshot.exc.ArgumentError('Cannot use user_id/dates arguments with qshot_filters')
 		else:
@@ -291,56 +298,57 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 			taskworks = queries.fetch_raw_taskworks(**params)
 
 	rows = []
-	for entry in taskworks:
-		data = entry
-		row = entry
+	for db_row in taskworks:
 		# Generate a code based on project, task, task group information
-		data['code'] = '%s/%s/%s/%s' % (
-			data['project.name'] or data['project.code'] or 'zzzZZZzzz',
-			data['task.code'] or 'zzzZZZzzz',
-			data['taskgroup.category'] or 'zzzZZZzzz',
-			data['taskgroup.label'] or 'zzzZZZzzz'
+		db_row[_.tw_code] = '%s/%s/%s/%s' % (
+			db_row['project.name'] or db_row['project.code'] or 'zzzZZZzzz',
+			db_row['task.code'] or 'zzzZZZzzz',
+			db_row['taskgroup.category'] or 'zzzZZZzzz',
+			db_row['taskgroup.label'] or 'zzzZZZzzz'
 		) # fixme: whats this good for? Guess the default code isnt good enough
 
 		# Determine the data type based on task and task group information
-		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
-			#assert _.task_linktype # nav helper
-			assert _.tw_tasktype_whatev # nav helper
-			if not data['taskgroup.category']:
+		if not db_row['task.link_type'] or db_row['task.link_type'].lower()=='qore':
+			#assert _.tw_tasktype_whatev # nav helper
+			if not db_row['taskgroup.category']:
 				qshot.RAISE_HELL(_.tw_tasktype_whatev)
-				data[_.tw_raw_datatype] = 'ERROR NO CATEGORY 15744'
-			elif (data['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
-				data[_.tw_raw_datatype]= 'Studio Activities'
+				db_row[_.tw_raw_datatype] = 'ERROR NO CATEGORY 15744'
+			elif (db_row['taskgroup.category'].lower() in ('administrasjon', 'administrasjon', 'it')):
+				db_row[_.tw_raw_datatype]= 'Studio Activities'
 			else:
-				data[_.tw_raw_datatype] = 'Project Activities'
-		else:
-			data[_.tw_raw_datatype] = '%s Tasks' %  data['task.link_type'].capitalize()
+				db_row[_.tw_raw_datatype] = 'Project Activities'
 
-		##data['feTCHed']  = fetched
-		if isinstance(entry['date'], basestring):
+		else:
+			db_row[_.tw_raw_datatype] = '%s Tasks' %  db_row['task.link_type'].capitalize()
+
+		##db_row['feTCHed']  = fetched
+		if isinstance(db_row['date'], basestring):
 			try:
-				entry['date'] = dt.datetime.strptime(entry['date'], '%Y-%m-%d').date()
+				db_row['date'] = dt.datetime.strptime(db_row['date'], '%Y-%m-%d').date()
 			except:
 				qshot.report_exception()
-				entry['date'] = dt.date(1975, 1, 3)
+				db_row['date'] = dt.date(1975, 1, 3)
 
-		if entry['date']:
-			data['day_name'] = entry['date'].strftime('%a')
-			data['week']     = entry['date'].isocalendar()[1]
+		if db_row[_.tw_date]:
+			db_row['day_name'] = db_row[_.tw_date].strftime('%a')
+			db_row['week']     = db_row[_.tw_date].isocalendar()[1]
 		else:
 			# error on tw id: 1686 - kardemommeby / q068.0_anim - Sondre.j (2021-10-06)
-			data['day_name'] = 'ERROR'
-			data['week']     = 0
-		rows.append(entry)
+			db_row['day_name'] = 'ERROR'
+			db_row['week']     = 0
+		rows.append(db_row)
 
 	# Return the result in raw format if requested, otherwise convert each row to a
 	# TaskWorkEntry instance and add additional information
-	if qshot_filters is not None:
-		for row in rows:
-			row['user_id']      = row['user.id']
-			row['taskgroup_id'] = row['taskgroup.id']
-			row['project_id']   = row['project.id']
-			row['projectname']  = row['project.code']
+	if qshot_filters:
+		for db_row in rows:
+			db_row['user_id']      = db_row['user.id']
+			db_row['taskgroup_id'] = db_row['taskgroup.id']
+			db_row['project_id']   = db_row['project.id']
+			db_row['projectname']  = db_row['project.code']
+		#response = rows
+
+	if raw_data:
 		response = rows
 	else:
 		response = list(map(datatypes.TaskWorkEntry, rows))

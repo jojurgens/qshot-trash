@@ -858,7 +858,7 @@ class QClock(app_2022.CoreApp):
 			self.app.refresh_context(why='Shit got sick', tasks=True)
 
 		# Show a popup message telling how things went
-		if rows[0][_.qr_data_type] in ('Asset Tasks', 'Sequence Tasks'):
+		if rows[0][_.qr_worktype] in ('Asset Tasks', 'Sequence Tasks'):
 			message = u"Saved '{project[name]} / {task[code]}'".format(
 				project=rows[0][_.qr_project], task=rows[0][_.qr_task],
 			)

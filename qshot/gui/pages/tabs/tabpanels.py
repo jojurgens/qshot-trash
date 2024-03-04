@@ -17,6 +17,7 @@ from qshot import loggers
 from qshot import api
 from qshot import constants as c
 from qshot.qgrid import constants as qgconst
+from qshot.apps.qclock.config import columnkeys as _
 import qshot.qt.widgets.stateful
 import qshot.config.projects as config_projects
 import qshot.gui.readers as rd
@@ -663,63 +664,78 @@ class TaskWorkLinks(PagePanel):
 
 	def loadPanel(self, parentPageData):
 		parentSelection = self.parentSelectedEntities()
-		filters = []
+		ids = {
+		    'user':     parentSelection[0]['user']    ['id'], #if TRue else parentSelection[0]['user.id'],
+		    'asset':    parentSelection[0]['asset']   ['id'], #if TRue else parentSelection[0]['asset.id'],
+		    'task':     parentSelection[0]['task']    ['id'], #if TRue else parentSelection[0]['task.id'],
+		    'sequence': parentSelection[0]['sequence']['id'], #if TRue else parentSelection[0]['sequence.id'],
+		    #'sequence': parentSelection[0]['shot']    ['id'] if qshot._MEGA_TW_REFACTOR else parentSelection[0]['shot.id'],
+		}
 		if parentSelection:
 			parentSelection = parentSelection[0]
+		else:
+			self.content.clear()
+			return
 
-			if self._trf_pageType=='Shot':
-				if self.trf_parentPageConfig.page_type=='TaskWork':
-					if parentSelection['sequence.id']:
-						filters = [['sequence_id', 'is', parentSelection['sequence.id'] or -1]]
+		ids = {
+		    'user':     parentSelection['user']    ['id'] if True else parentSelection[0]['user.id'],
+		    'asset':    parentSelection['asset']   ['id'] if True else parentSelection[0]['asset.id'],
+		    'task':     parentSelection['task']    ['id'] if True else parentSelection[0]['task.id'],
+		    'sequence': parentSelection['sequence']['id'] if True else parentSelection[0]['sequence.id'],
+		    #'sequence': parentSelection[0]['shot']    ['id'] if qshot._MEGA_TW_REFACTOR else parentSelection[0]['shot.id'],
+		}
+		filters = []
+
+		if self._trf_pageType=='Shot':
+			if self.trf_parentPageConfig.page_type=='TaskWork':
+				if ids['sequence']:
+					filters = [['sequence_id', 'is', ids['sequence'] or -1]]
+			else:
+				filters = [['id', 'is', parentSelection['shot_id'] or -1]]
+
+		elif self._trf_pageType=='Asset':
+			filters = [['id', 'is', ids['asset'] or -1]]
+
+		elif self._trf_pageType=='Task':
+			if ids['task']:
+				filters.append(['id', 'is', ids['task']])
+			if ids['sequence']:
+				filters.append(['sequence_id', 'is', ids['sequence']])
+			if ids['asset']:
+				filters.append(['asset_id', 'is', ids['asset']])
+
+		elif self._trf_tabConfig.get('foo'):
+			filters.extend([
+		        ['user_id', 'is', ids['user']], # user.id
+		        ['date', 'is', parentSelection['date']],
+		    ])
+
+		elif self._trf_pageType=='TaskWork':
+			# QuickFix while making linje happy: ONLY show selected month/user
+			import calendar, datetime as dt
+			year, month = parentSelection[_.tw_date], parentSelection[_.tw_date]
+			filters = [
+		        ['task_id', 'is', ids['task']],
+		        ['user_id', 'is', ids['user']],
+		        ['date', 'larger_or_equal',  dt.date(year, month, 1)],
+		        ['date', 'smaller_or_equal', dt.date(year, month, calendar.monthrange(year, month)[1])]
+		    ]
+			"""
+			if parentSelection['entity_type']=='Task':
+				qshot.RAISE_HELL('too much hassle at the moment')
+				if parentSelection['shot_id']:
+					# Ugly hack, fix with Api 2!
+					# need to get seq id of selected tasks's shot
+					# no, wait, first ythe sequence, THEN the seq task. Too much hassle right now...
+					seq_id = qshot.api.find_one(
+						'Shot', id=parentSelection['shot_id'], columns=['sequence_id']
+					)
+					filters.append(['sequence_id', 'is', seq_id or -1])
 				else:
-					filters = [['id', 'is', parentSelection['shot_id'] or -1]]
-
-			elif self._trf_pageType=='Asset':
-				id = parentSelection.get(
-					'asset.id', parentSelection.get('asset_id')
-				)
-				filters = [['id', 'is', id or -1]]
-
-			elif self._trf_pageType=='Task':
-				if parentSelection['task.id']:
-					filters.append(['id', 'is', parentSelection['task.id']])
-				if parentSelection['sequence.id']:
-					filters.append(['sequence_id', 'is', parentSelection['sequence.id']])
-				if parentSelection['asset.id']:
-					filters.append(['asset_id', 'is', parentSelection['asset.id']])
-
-			elif self._trf_tabConfig.get('foo'):
-				filters.extend([
-					['user_id', 'is', parentSelection['user.id']],
-					['date', 'is', parentSelection['date']],
-				])
-
-			elif self._trf_pageType=='TaskWork':
-				# QuickFix while making linje happy: ONLY show selected month/user
-				import calendar, datetime as dt
-				year, month = parentSelection['year'], parentSelection['month']
-				filters = [
-					['task_id', 'is', parentSelection['task']['id']],
-					['user_id', 'is', parentSelection['user']['id']],
-					['date', 'larger_or_equal',  dt.date(year, month, 1)],
-					['date', 'smaller_or_equal', dt.date(year, month, calendar.monthrange(year, month)[1])]
-				]
-				"""
-				if parentSelection['entity_type']=='Task':
-					qshot.RAISE_HELL('too much hassle at the moment')
-					if parentSelection['shot_id']:
-						# Ugly hack, fix with Api 2!
-						# need to get seq id of selected tasks's shot
-						# no, wait, first ythe sequence, THEN the seq task. Too much hassle right now...
-						seq_id = qshot.api.find_one(
-							'Shot', id=parentSelection['shot_id'], columns=['sequence_id']
-						)
-						filters.append(['sequence_id', 'is', seq_id or -1])
-					else:
-						filters.append(['task_id', 'is', parentSelection['id']])
-				elif parentSelection.get('task.id'):
-					filters.append(['task_id', 'is', parentSelection['task.id']])
-				"""
+					filters.append(['task_id', 'is', parentSelection['id']])
+			elif parentSelection.get('task.id'):
+				filters.append(['task_id', 'is', parentSelection['task.id']])
+			"""
 
 		if filters:
 			self.content.loadManager.gigaLoad({
@@ -770,9 +786,7 @@ class TaskWorkPivotLinks(PagePanel):
 			    'conditions': {
 			        'conditions': filters,
 			        'operator': 'and'
-			        }
-			    }
-			)
+			    }})
 		else:
 			self.content.clear()
 

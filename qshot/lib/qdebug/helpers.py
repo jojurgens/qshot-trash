@@ -523,6 +523,25 @@ def dot_dict(key, data, default=_memo):
 	return value
 
 
+_memo = object()
+def dot_dict(key, data, default=_memo):
+	value = novalue = object()
+	if '.' in key:
+		splat = key.split('.')
+		value = data[splat.pop(0)]
+		while splat:
+			value = value[splat.pop(0)]
+
+	elif key in data:
+		value = data[key]
+	if value is novalue:
+		if default is not _memo:
+			return default
+		else:
+			raise KeyError(key)
+	return value
+
+
 #"""
 #list_callable() can be quite useful for populating ``__all``, so that we
 #don't have to make sure that we remember to include all new none-private functions.

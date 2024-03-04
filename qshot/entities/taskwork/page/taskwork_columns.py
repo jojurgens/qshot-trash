@@ -254,7 +254,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 			return qgrid.columns.EMPTY_CELL
 
 
-
 class CompareColumn(qgrid.columns.Column):
 	_defaults = {
         'datatype':   'str',
@@ -275,6 +274,10 @@ class CompareColumn(qgrid.columns.Column):
 		super(CompareColumn, self).__init__(*args, **kwargs)
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		"""try:
+			values = [rowDataX[col] for col in self._columns]
+		except:
+			values = ['oh never mind']"""
 		values = [rowDataX[col] for col in self._columns]
 		if all([v==values[0] for v in values[1:]]):
 			return {

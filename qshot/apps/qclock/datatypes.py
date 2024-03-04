@@ -1,12 +1,16 @@
+# pyright: reportIncompatibleMethodOverride=false
 __all__ = [
 	'ActivityPanelProject', 'ActivityPanelTask', 'ActivityPanelTaskGroup',
 	'DayPlaceHolder', 'QClockRow', 'SqlQueryString',
-	'TaskGroupDefault', 'TaskGroupDefaultCategory', 'TaskWorkEntry'
+	'TaskGroupDefault', 'TaskGroupDefaultCategory',
+	'ProjectEntry', 'SequenceEntry', 'UserEntry',
+	'TaskGroupEntry', 'TaskWorkEntry'
 ]
 import datetime as dt
+from qshot.qsix import unicode, basestring
+
 import qshot.thumbnail
 import qshot
-from qshot.qsix import unicode
 from qshot import sdict
 from qshot.config.tasks.step import STEPS3
 from .config import TASK_TYPES
@@ -19,11 +23,10 @@ if qshot.TYPE_CHECKING:
 	import qshot.icons2 as qicons
 	import sqlalchemy.engine.row
 
-
 # We're in the middle of a major refactor here, so please ignore butt ugly
 # code and hope that Jo doesn't disappear in the river before he's done
 
-class TaskWorkEntry(sdict): # tw
+class TaskWorkEntry(sdict):
 	def __init__(self, data):
 		# type: (dict) -> None # or actually sqlalchemy.engine.row.Row
 		IDE_NAV_HELPERS = [
@@ -44,46 +47,58 @@ class TaskWorkEntry(sdict): # tw
 			_.tw_name,
 			_.tw_step,
 			_.tw_tasktype_whatev,
+			_.tw_entity_type,
 			'_tw_pretty_name'
 		] # type: ignore
 
 		self._db_row = data.copy()
-
-		# Using butt ugly column names here, to make it easier to locate usages
-		self.asset     = AsssetEntry()
-		self.project   = ProjectEntry()
-		self.sequence  = SequenceEntry()
-		self.taskgroup = TaskGroupEntry()
-		self.user      = UserEntry()
-		self.task      = TaskEntry()
-		self.task.taskgroup = TaskGroupEntry()
-
-		#self.status             = data['task.status'] # type: str
-		for k, v in data.copy().items():
-			if '.' in k:
-				if k.startswith('task_taskgroup'):
-					self.task.taskgroup[k.split('.')[-1]] = v
-					data.pop(k)
-				if k in (
-				    'task.category_number',
-				    'taskgroup.category_number',
-				    'taskgroup_id=Task.taskgroup_id'
-				):
-					continue
-				try:
-					k1, k2 = str(k).split('.')
-					self[k1][k2] = v
-					self[k1]['entity_type'] = k1.capitalize()
-					data.pop(k)
-				except:
-					pass
+		self.entity_type = 'TaskWork'
 
 		if qshot.database_config().sqlite and isinstance(data['date'], str):
-			self.date = dt.datetime.strptime(data['date'], '%Y-%m-%d')
+			self.date = dt.datetime.strptime(data.pop('date'), '%Y-%m-%d')
 		else:
 			self.date           = data.pop('date') # type: dt.datetime
 
-		self.thumbnail          = data.pop('_thumbnail') # type: str
+		# Ugly hacking while cleaning this mess.
+		# AT loeast some of these columns are used by TimeLog page but not QClock, or maybe the other way around - dont remember
+		self.day_name = self.date.strftime('%a')
+		self.week     = self.date.isocalendar()[1]
+		self.month    = self.date.month
+		self.year     = self.date.year
+
+		self.entity_type = 'TaskWork'
+		linked_entities = {
+			'asset': {}, 'project': {}, 'sequence': {},
+			'taskgroup': {}, 'user': {}, 'task': {}, 'task.taskgroup': {}
+			}
+
+		for k, v in data.copy().items():
+			if '.' in k:
+				if k.startswith('task_taskgroup'):
+					linked_entities['task.taskgroup'][k.split('.')[-1]] = data.pop(k)
+				#if k in (
+				#    #'task.category_number',
+				#    #'taskgroup.category_number',
+				#    'taskgroup_id=Task.taskgroup_id'
+				#):
+				#	asdascontinue
+				try:
+					k1, k2 = str(k).split('.')
+					linked_entities[k1][k2] = data.pop(k)
+					linked_entities[k1]['entity_type'] = k1.capitalize()
+
+				except:
+					pass
+		self.asset          = AsssetEntry(linked_entities['asset'])      if linked_entities['asset'] else None
+		self.project        = ProjectEntry(linked_entities['project'])
+		self.sequence       = SequenceEntry(linked_entities['sequence']) if linked_entities['sequence'] else None
+		self.taskgroup      = TaskGroupEntry(linked_entities['taskgroup'])
+		self.user           = UserEntry(linked_entities['user'])
+		self.task           = TaskEntry(linked_entities['task'])
+		self.task.taskgroup = TaskGroupOnTaskEntry(linked_entities['task.taskgroup'])
+
+
+		self._thumbnail         = data.pop('_thumbnail') # type: str
 		self.id                 = data.pop('id') # type: int
 		self.code               = data.pop('code') # type: int
 		self.name               = data.pop('name') or '' # type: str
@@ -92,23 +107,54 @@ class TaskWorkEntry(sdict): # tw
 		self.hours              = data.pop('hours') or 0.0 # type.float
 		self.comment            = data.pop('comment') or '' # type: str
 
-##		self.tw_status             = data['status'] # type: str
+		self.status             = data.pop('status') # type: str
 ##		self.tw_task_status        = self.task['status'] # type: str
-		self[_.tw_tasktype_whatev] = data.pop('data_type')
+		self[_.tw_tasktype_whatev] = data[_.tw_raw_datatype]
 		self.week               = data.pop('week') # type: int
-
-
-		# Ugly hacking while cleaning this mess.
-		# Columns that are used by TimeLog page but not QClock
 		self.created_at      = data.pop('created_at')
 		self.created_by_str  = data.pop('created_by_str')
-		self.day_name        = data.pop('day_name')
-		self.month           = data.pop('month')
-		self.status          = data.pop('status')
 		self.updated_at      = data.pop('updated_at')
 		self.updated_by_str  = data.pop('updated_by_str')
-		self.year            = data.pop('year')
-		self._unused_data = data
+		self._metadata       = data.pop('_metadata')
+		self.debug           = data.pop('debug')
+		self.sync_status     = data.pop('sync_status')
+		self.sync_errors     = data.pop('sync_errors')
+
+		# Evil debug
+		self.match_nfi_category        = data.pop('match_nfi_category')
+		self.match_number              = data.pop('match_number')
+		self.match_project_id          = data.pop('match_project_id')
+		self.match_taskgroup_id        = data.pop('match_taskgroup_id')
+		self.match_taskgroupdefault_id = data.pop('match_taskgroupdefault_id')
+		self.stupidError               = data.pop('stupidError')
+		self.entity_name               = data.pop('entity_name')
+##		self.tw_number             = data['taskgroup.number']
+
+		"""
+		# days-specific data from each TaskWorkEntry
+		dildoBangBang = {}
+		for k in [
+			'taskgroup_id',
+			'tw_cached_tg_name',
+			'tw_project',
+			'username',
+			'day_name',
+			'month',
+			'project_id',
+			'projectname',
+			'user_id',
+			'year',
+		]:
+			if k in data:
+				dildoBangBang[k]  = data.pop(k)
+
+		if data:
+			qshot.RAISE_HELL('dildoBangBang')
+		"""
+		data.pop('day_name')
+		data.pop('tw_raw_datatype')
+		if data:
+			qshot.RAISE_HELL('dildoBangBang')
 
 		self._tw_pretty_name = (
 			u'{project[code]} - {taskgroup[category]}'
@@ -116,9 +162,6 @@ class TaskWorkEntry(sdict): # tw
 			u' ({user[shortname]}, {date}, {hours} hrs)' .format(
 				task_or_no_task = self[_.tw_task]['code'] or 'NO TASK', **self.__dict__
 			))
-		for k in self.__dict__.keys():
-			if k.startswith('tw_') and k not in IDE_NAV_HELPERS:
-				print(k)
 
 	def copy(self):
 		return self.__class__(self._db_row)
@@ -133,26 +176,109 @@ class TaskWorkEntry(sdict): # tw
 	def getattr(self):
 		raise ArithmeticError('No way, Jose!')
 
+
 class _LinkedEntity(qshot.sdict):
 	def __repr__(self):
-		return u'<%s %s/%s at %s>' % (
-			self.__class__.__name__, self.code, self.id, hex(id(self))
-		)
+		return _encode_str(
+			u'<{class_} {code}/{id} at {address}>'. format(
+				class_ = self.__class__.__name__,
+				address= hex(id(self)),
+				**self.__dict__
+			))
 class ProjectEntry(_LinkedEntity):
-	pass
-class AsssetEntry(_LinkedEntity):
-	pass
-class SequenceEntry(_LinkedEntity):
-	pass
-class TaskEntry(_LinkedEntity):
-	pass
-class TaskGroupEntry(_LinkedEntity):
-	pass
-class UserEntry(_LinkedEntity):
-	pass
-
-class QClockRow(sdict): # qr
 	def __init__(self, data):
+		self.brand       = data.pop('brand') # type: str
+		self.code        = data.pop('code') # type: str
+		self.department  = data.pop('department') # type: str
+		self.entity_type = data.pop('entity_type') # type: str
+		self.id          = data.pop('id') # type: int
+		self.name        = data.pop('name') # type: str
+		self.status      = data.pop('status') # type: str
+		self.tb          = data.pop('tb') # type: int
+		self.type        = data.pop('type') # type: str
+
+class AsssetEntry(_LinkedEntity):
+	def __init__(self, data):
+		self.id = data.pop('id') # type: int
+		self.code = data.pop('code') # type: str
+		self.type = data.pop('type') # type: int
+		assert len([k for k in data if k!='entity_type'])==0
+
+class SequenceEntry(_LinkedEntity):
+	def __init__(self, data):
+		self.id = data.pop('id') # type: int
+		self.code = data.pop('code') # type: str
+		self.title = data.pop('title') # type: str
+		assert len([k for k in data if k!='entity_type'])==0
+
+class TaskEntry(_LinkedEntity):
+	def __init__(self, data):
+		self.code            = data.pop('code') # type: str
+		self.id              = data.pop('id') # type: int
+		self.category_number = data.pop('category_number') # type: int
+		self.entity_type     = data.pop('entity_type') # type: str
+		self.link_type       = data.pop('link_type') # type: str
+		self.number          = data.pop('number') # type: int
+		self.project         = data.pop('project') # type: str
+		self.project_id      = data.pop('project_id') # type: int
+		self.retired         = data.pop('retired') # type: bool
+		self.status          = data.pop('status') # type: str
+		self.step            = data.pop('step') # type: str
+		self.taskgroup_id    = data.pop('taskgroup_id') # type: int
+		self.usernames       = data.pop('usernames') # type: str
+		self.taskgroupdefault_id = data.pop('taskgroupdefault_id') # type: int
+		self.taskgroup = None # type: TaskGroupOnTaskEntry # type: ignore
+
+		assert len([k for k in data if k!='entity_type'])==0
+
+class TaskGroupEntry(_LinkedEntity):
+	def __init__(self, data):
+		self.code             = data.pop('code') # type: str
+		self.id               = data.pop('id') # type: int
+		self.category         = data.pop('category') # type str
+		self.category_number  = data.pop('category_number') # type int
+		self.code2            = data.pop('code2') # type str
+		self.ended            = data.pop('ended') # type bool
+		#self.entity_type      = data.pop('entity_type') # type str
+		self.label            = data.pop('label') # type str
+		self.number           = data.pop('number') # type int
+		self.project          = data.pop('project') # type str
+		self.project_id       = data.pop('project_id') # type int
+		self.taskgroupdefault_id = data.pop('taskgroupdefault_id') # type int
+
+		assert len([k for k in data if k!='entity_type'])==0
+
+class TaskGroupOnTaskEntry(_LinkedEntity):
+	def __init__(self, data):
+		self.code             = data.pop('code') # type: str
+		self.code2             = data.pop('code2') # type: str
+		self.id               = data.pop('id') # type: int
+		self.taskgroupdefault_id = data.pop('taskgroupdefault_id') # type int
+
+		assert len([k for k in data if k!='entity_type'])==0
+
+class UserEntry(_LinkedEntity):
+	def __init__(self, data):
+		self.shortname = data.pop('shortname') # type: str
+		self.code = self.shortname
+		self.id = data.pop('id') # type: int
+		self.tb = data.pop('tb') # type: int
+		assert len([k for k in data if k!='entity_type'])==0
+
+class DayPlaceHolder(sdict):
+	def __repr__(self):
+		return  _encode_str(
+			u'<%s %s/%s %s at %s>' % (
+				self.__class__.__name__,
+				self.project.code, # type: ignore
+				self.taskgroup.code, # type: ignore
+				self.date.strftime('%Y-%m-%d'), hex(id(self)) # type: ignore
+			)
+		)
+
+
+class QClockRow(sdict):
+	def __init__(self, taskwork_entry):
 		# type: (TaskWorkEntry) -> None
 		IDE_NAV_HELPERS = [
 			_.qr_data_type  ,
@@ -160,6 +286,7 @@ class QClockRow(sdict): # qr
 			_.qr_code       ,
 			_.qr_week       ,
 			_.qr_task       ,
+			#_.qr_task_status,
 			_.qr_step       ,
 			_.qr_workstAtus     ,
 			_.qr_user       ,
@@ -169,24 +296,30 @@ class QClockRow(sdict): # qr
 			_.qr_taskgroup  ,
 			_.qr_days
 		] # type: ignore
-
-		self._db_row = data._db_row.copy()
+		#_orig_data = data
+		self._db_row = taskwork_entry._db_row.copy()
+		#data = data.__dict__ # type: dict # stupid typehinter
 		data = {
-			k: v for k, v in data.__dict__.items() if k not in (
+			k: v for k, v in taskwork_entry.__dict__.items() if k not in (
 				'_db_row', '_tw_pretty_name', '_unused_data'
-		)}
+		)} # ty pe: dict # stupid typehinter
 
 		self.days = {} # type: dict[str, TaskWorkEntry | DayPlaceHolder]
+		if _.tw_thumbnail in data:
+			self._thumbnail   = data.pop(_.tw_thumbnail)
+		else:
+			self._thumbnail   = data.pop('_thumbnail') # type: str
 
-		self._thumbnail   = data.pop(_.tw_thumbnail) # type: str
-		self.data_type = data.pop(_.tw_tasktype_whatev) # type: str
+		self.worktype = data.pop(_.tw_tasktype_whatev) # type: str
+		self.data_type = self.worktype
+		self.code      = data.pop(_.tw_code)       # type: str
 		self.name      = data.pop(_.tw_name)       # type: str
-		self.code      = data.pop(_.tw_code)       # type: str # Qgrid is stoopid
 		self.step      = data.pop(_.tw_step)       # type: str
 		self.shittBallZ = self.step # type: str
-
-		# DEPRECATE:
+		#self.status    = data['status'] # type: str
 		self.taskstAtus    = data[_.tw_task]['status'] # type: str
+		# DEPRECATE:
+		#self.status    = data[_.tw_task]['status'] # type: str
 
 ##		self.qr_workstAtus         = data[_.tw_status] # type: str
 		self.workstAtus         = 'foo'
@@ -198,7 +331,7 @@ class QClockRow(sdict): # qr
 		self.taskgroup = data.pop(_.tw_taskgroup)  # type: TaskGroupEntry
 		self.asset     = data.pop(_.tw_asset)      # type: AsssetEntry
 		self._QUERY    = data.pop('_QUERY')        # type: str
-		self[_.qr_days] = {} # type: dict[str, TaskWorkEntry]
+		self.qr_days   = {} # type: dict[str, TaskWorkEntry]
 
 		self._unused_data = data
 
@@ -209,6 +342,7 @@ class QClockRow(sdict): # qr
 ##		if key.startswith('qr_'):
 ##			return self.__dict__[key[3:]]
 ##		return self.__dict__[key]
+# **************************************************************************************
 
 class ActivityPanelProject(sdict):
 	"""Dict-like class that holds data for project entities fetched from
@@ -294,8 +428,8 @@ class ActivityPanelTaskGroup(sdict):
 
 	def __repr__(self):
 		return  _encode_str(
-		    u'<ActivityPanelTaskGroup {project_code}: {category} / {label} ({number})'
-		    .format(**self._data)
+		    u'<ActivityPanelTaskGroup {tgrp_project_code}: {tgrp_category} / {tgrp_label} ({tgrp_number})'
+		    .format(**self.__dict__)
 		)
 
 class TaskGroupDefaultCategory(sdict):
@@ -328,7 +462,3 @@ class SqlQueryString(unicode):
 						   .split("WHERE ")[-1]\
 						   .split('GROUP BY')[0]
 		return _encode_str(u'< ... %s>' % brarrfggghjh)
-
-
-class DayPlaceHolder(sdict):
-	pass
