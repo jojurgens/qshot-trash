@@ -683,10 +683,11 @@ class QClock(app_2022.CoreApp):
 		self.window.somethingHappened.emit(events.retired_taskworks, ids)
 		self.refresh_context(why=events.retired_taskworks, qclock_entries=True)
 
-	def zero_rows(self, rows): # type: (list[QClockRow]) -> None
+	def zero_rows(self, rows):
+		# type: (list[QClockRow]) -> None
 		_assert_running_gui(self)
 		for row in rows:
-			for daystr, daydata in data[_.qr_days].items():
+			for daystr, daydata in row[_.qr_days].items():
 				if not daydata.get('placeholder'):
 					self.save_taskwork(
 						what='hours', daystr=daystr, value=0, rows=[row]

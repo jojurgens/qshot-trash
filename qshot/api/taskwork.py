@@ -1,4 +1,9 @@
-# pyright: reportGeneralTypeIssues=false
+# pyright: reportRedeclaration=false
+# pyright: reportAssignmentType=false
+# pyright: reportOptionalMemberAccess=false
+# pyright: reportAttributeAccessIssue=false
+
+
 __all__ = ['find_or_create', 'copy_previous_week', 'update_taskwork', 'validate_taskwork']
 import time
 import pprint
@@ -17,7 +22,7 @@ from . import task as api_task
 from .find import _gui_find_one
 
 if qshot.TYPE_CHECKING:
-	from typing import *
+	from typing import Callable, Optional, Union
 	from datetime import date, datetime
 	from qshot.sql.model import *
 	from qshot.api.entitylist import *
@@ -33,16 +38,32 @@ class TaskWorkError(Exception):
 	pass
 
 entyhash = lambda x: x if isinstance(x, (int, long, str)) else qshot._entity_hash(x)
-
+"""
+from __future__ import annotations
+def find_or_create3(
+	    user : ResolvableUser,
+		task : Optional[ ResolvableTask ] = None,
+		taskgroup : Optional[ ResolvableEntity ] = None,
+		date : Optional[ str | date | datetime ] = None,
+		entity : Optional[ ResolvableAsset | ResolvableSequence ] = None,
+		step : str = '',
+		return_type : str = 'gui',
+		debug : Optional[ dict ] = None,
+		add_to_session : bool = True,
+		commit : bool = True,
+		**swallow
+	):
+	pass
+"""
 def find_or_create(
 	    user,  # type: ResolvableUser
-		task = None,  # type: ResolvableTask | None
-		taskgroup = None,  # type: ResolvableEntity | None
-		date = None, # type: str | date | datetime | None
-		entity = None, # type: ResolvableAsset | ResolvableSequence | None
+		task = None,  # type: Optional[ ResolvableTask ]
+		taskgroup = None,  # type: Optional[ ResolvableEntity ]
+		date = None, # type: Optional[ str | date | datetime ]
+		entity = None, # type: Optional[ ResolvableAsset | ResolvableSequence ]
 		step = '',
 		return_type = 'gui',
-		debug = None, # type: dict | None
+		debug = None, # type: Optional[ dict ]
 		add_to_session = True,
 		commit = True,
 		**swallow
@@ -70,9 +91,9 @@ def find_or_create(
 		PageGrid._onDataChanged                                                    # noqa
 
 		# Saving from QClock                                                       # noqa
-		from qshot.apps.qclock.app import QClock, CallbackHell                     # noqa
+		from qshot.apps.qclock.app import QClock                                   # noqa
 		from qshot.apps.qclock.api import write                                    # noqa
-		CallbackHell._weekview_edited                                              # noqa
+		QClock.save_taskwork                                                      # noqa
 		write.save_taskworks                                                       # noqa
 
 
@@ -129,8 +150,8 @@ def find_or_create(
 	# See if a TaskWork entry exists for given task/user/day
 	tm = time.time()
 	work = TaskWork.find(
-		TaskWork.task_id==task['id'],
-		TaskWork.user_id==user['id'],
+		TaskWork.task_id==task['id'], # type: ignore
+		TaskWork.user_id==user['id'], # type: ignore
 		TaskWork.date==date
 	) # type: list[TaskWork]
 
@@ -231,8 +252,8 @@ def update_taskwork(
 
 def validate_taskwork(
 	    taskwork=None, # type: TaskWork | None
-		project=None,  # type: ResolvableProject
-		taskgroup=None, # type: ResolvableTaskGroup
+		project=None,  # type: ResolvableProject | None
+		taskgroup=None, # type: ResolvableTaskGroup	| None
 		hours=None, # type: float | None
 		comment=''
 	):
@@ -445,8 +466,11 @@ def _resolve_rask(task, entity):
 	tm = time.time()
 	task_is_new = False # redundant, I think
 
-	if task or (entity and entity['entity_type']=='Task') \
-	   or (entity is None and task):
+	if (
+		task
+		or (entity and entity['entity_type']=='Task') #	type: ignore
+	  	or (entity is None and task)
+	):
 		LOG.debug(u'[tw save] Resolving task - passed task: %s, entity: %s' % (
 			'yes' if task else 'no', 'yes' if entity else 'no',
 		))

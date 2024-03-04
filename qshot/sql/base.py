@@ -1035,6 +1035,8 @@ class Thumbnail_mixin(object):
 		return self._thumbnail
 
 def _encode_str(text, quote=False):
+	"""Encode a string to utf-8, and optionally quote it"""
+	# type: (str, bool) -> str
 	if text is None:
 		return None
 	if sys.version_info.major==3:

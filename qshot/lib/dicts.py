@@ -416,6 +416,7 @@ class sdict(DictMixin):
 
 	def __repr__(self):
 		'''Ugly old hack to print unicode correctly'''
+		# type() == str
 
 		def uni(item):
 			for key in self.keys():

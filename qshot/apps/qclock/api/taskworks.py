@@ -25,8 +25,8 @@ if qshot.TYPE_CHECKING:
 
 def get_taskworks(
 	    user, # type: dict | m.User | api.UserEntity
-	    week = None, # type: int
-	    year = None, # type: int
+	    week = None, # type: int | None
+	    year = None, # type: int | None
 	    hide_empty = False
 	):
 	u"""
@@ -237,8 +237,8 @@ def get_taskworks(
 		return merged_rows2
 	return list(merged_rows.values())
 
-def _default_days_dict(week_dates, project):
-	# type: (list[dt.datetime], ProjectEntry) -> dict[str, DayPlaceHolder]
+def _default_days_dict(week_dates, project, taskgroup):
+	# type: (list[dt.datetime], ProjectEntry, TaskGroupEntry) -> dict[str, DayPlaceHolder]
 	days = {}
 	for d in week_dates:
 		key = d.strftime('%a').lower()
@@ -275,8 +275,8 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 			)
 	else:
 		params = {
-			'start_date': dates[0],
-			'end_date': dates[-1],
+			'start_date': dates[0], # type: ignore
+			'end_date': dates[-1], # type: ignore
 			'user_id': user_id
 		}
 		if qshot.REST:

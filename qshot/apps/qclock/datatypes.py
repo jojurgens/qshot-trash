@@ -14,7 +14,7 @@ from .config import columnkeys as _
 from qshot.sql.base import _encode_str
 
 if qshot.TYPE_CHECKING:
-	from qshot._typing import *
+	import qshot._typing as tp
 	import datetime as dt
 	import qshot.icons2 as qicons
 	import sqlalchemy.engine.row

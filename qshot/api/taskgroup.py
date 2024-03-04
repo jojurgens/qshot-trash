@@ -1,4 +1,7 @@
 # -*- coding: utf-8-*-
+# pyright: reportRedeclaration=false
+# pyright: reportOptionalMemberAccess=false
+# pyright: reportAttributeAccessIssue=false
 
 from datetime import date
 
@@ -39,7 +42,8 @@ from . import taskgroup_debug
 from ._base import resolve
 
 if qshot.TYPE_CHECKING:
-	from qshot._typing import *
+	import qshot._typing as tp
+	#from qshot._typing import TaskGroupDefault
 
 
 LOG = loggers.getLogger(__name__)
@@ -52,8 +56,8 @@ def create(
         qshot_type = '',
         asset_type = '',
         step = '',
-        start_date = None,  # type: date
-        end_date = None,  # type: date
+        start_date = None,  # type: Optional[date]
+        end_date = None,  # type: Optional[date]
         ended = False,
         billable = True,
         add_to_session = True,
@@ -160,8 +164,8 @@ def create(
 _create_taskgroup = lambda *x, **xx: create(secret='slkjdsjds', *x, **xx) # type: ignore
 
 def merge_default_taskgroups(merge_from, merge_to, commit=True):
-	merge_from = _base.resolve('TaskGroupDefault', merge_from) # type: list[TaskGroupDefault]
-	merge_to   = _base.resolve('TaskGroupDefault', merge_to)   # type: TaskGroupDefault
+	merge_from = _base.resolve_entities('TaskGroupDefault', merge_from) # type: list[tp.TaskGroupDefault]
+	merge_to   = _base.resolve_one('TaskGroupDefault', merge_to)   # type: tp.TaskGroupDefault
 	move_taskgroups = [] # type: list[TaskGroup]
 	for tgdef in merge_from:
 		move_taskgroups.extend(tgdef.taskgroups)

@@ -203,6 +203,7 @@ def resolve(entity_type, patterns,
             declarative=_RESOLVE_DECLARATIVE,
             connection = None,
             force_return_list=False):
+	# type: (...) -> list[EntityBase] | EntityBase | None
 	if patterns is None:
 		return None
 	elif patterns in ([], (), set()):

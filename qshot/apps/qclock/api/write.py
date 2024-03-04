@@ -12,8 +12,8 @@ from qshot.api.rest import util as rest_util
 from qshot.sql.helpers import replace_sessions
 
 if qshot.TYPE_CHECKING:
-	from qshot.sql.model import Project, User, TaskGroup
-	from qshot.api.typehint_helpers import ResolvableProject, ResolvableUser, ResolvableEntity
+	from qshot.sql.model import Project, User, TaskGroup, TaskWork
+	from qshot.api.typehint_helpers import ResolvableTask, ResolvableUser, ResolvableEntity
 
 LOG = loggers.getLogger(__name__)
 
@@ -22,7 +22,7 @@ def find_or_create_taskwork(
 	    user,  # type: ResolvableUser
 	    task = None,  # type: ResolvableTask | None
 	    taskgroup = None,  # type: ResolvableEntity | None
-	    date = None, # type: dt.date
+	    date = None, # type: dt.date | None
 	    return_type = 'dict',
 	    **kwargs
 	):
@@ -93,7 +93,7 @@ def save_taskworks(
 		add_to_session = True,
 		return_type = 'declarative',
 		commit = True
-		) # type: qshot.sql.model.TaskWork
+		) # type: TaskWork
 
 	if what=='hours':
 		LOG.notice('[tw save] Set hours=%s on %s' % (value, work))
