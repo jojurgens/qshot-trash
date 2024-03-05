@@ -324,6 +324,9 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 			if task.status == set_task_status:
 				LOG.info("INFO: %s already has status %s" % (task, set_task_status))
 			else:
+				from qshot.sql import events
+				events.NO_EVENTS2 = True
+
 				LOG.info("INFO: Set task status to '%s'" % set_task_status)
 				task.status = set_task_status
 
@@ -339,7 +342,9 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 							now=datetime.datetime.now(),
 						)
 					elif task.comment and task.comment.startswith('Status set by Deadline'):
-						task.comment = None
+						task.comment = ''
+
+				events.NO_EVENTS2 = False
 			LOG.info('INFO: Finished updating %s' % task)
 
 
