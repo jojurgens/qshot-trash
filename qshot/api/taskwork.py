@@ -475,9 +475,6 @@ def convert_stupid_schema(rows, specific_day=None, timerange=None):
 	for row in rows:
 		day_default = _shitballz(row)
 		for day in row.qr_days.values():
-			if not (day.tw_date > dt.date(2024, 1, 31) and day.tw_date < dt.date(2024, 3, 1)):
-				# Let's try to remember to fix this during March!
-				continue
 			if specific_day and specific_day.tw_date != day.tw_date:
 				continue
 			day_data = dayDingDong(day)
@@ -493,11 +490,12 @@ def validate_hours_before_submit(rows, timerange):
 	#dates = [day['date'] for day in rows]
 
 	from qshot.apps.qclock.config import columnkeys as _
-	sumHours = 0
+##	sumHours = 0
 	message = []
 
 	# Sum all hours
 	all_hours = sum([day['hours'] for day in rows])
+	approved_hours = sum([day['hours'] for day in rows if day['status']=='apr'])
 	#sum_by_day = (day['day'], day['hours']) for day in data}
 
 	if not all_hours:
@@ -507,13 +505,11 @@ def validate_hours_before_submit(rows, timerange):
 	#List of days that are included in `timerange`, but ONLY if theyre in the month of February 2024
 	workweek_days = [
 		t.strftime('%A') for t in timerange
-		  if t.month == 2
-		  and t.strftime('%A') in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
+		  if t.strftime('%A') in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 	]
 	weekend_days = [
 		t.strftime('%A') for t in timerange
-		  if t.month == 2
-		  and t.strftime('%A') in ['Saturday', 'Sunday']
+		  if t.strftime('%A') in ['Saturday', 'Sunday']
 	]
 
 	#workweek_days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] # this should only be days within the month being appproved!
@@ -529,7 +525,6 @@ def validate_hours_before_submit(rows, timerange):
 	days_w_no_hours = [day for day in workweek_days if sum_by_day[day] == 0]
 	days_w_less     = [day for day in workweek_days if sum_by_day[day] < 7.5 and day not in days_w_no_hours]
 	days_w_more     = [day for day in workweek_days if sum_by_day[day] > 7.5]
-
 	if days_w_no_hours:
 		message.append('You have no hours on %s' % ', '.join(days_w_no_hours))
 
@@ -543,27 +538,27 @@ def validate_hours_before_submit(rows, timerange):
 		message.append('You have worked on a weekend')
 
 	# Show how many hours have been logged combined
-	#if message:
-	#	message.append('')
-	message.append('Found %s hours to submit' % all_hours)
+	if approved_hours and (all_hours - approved_hours) <= 0:
+		message.append('All %s hours have already been approved' % approved_hours)
+	else:
+		if approved_hours:
+			message.append(
+				'Found %s hours to submit. (%s hours have already been approved'
+				% ((all_hours - approved_hours), approved_hours)
+			)
+		else:
+			message.append('Found %s hours to submit' % (all_hours - approved_hours))
 
 	# Total expected hours per week is 37.5, so warn if less or more - but ONLY if all days are within the same month
 	all_days_are_in_same_month = len(set([date.month for date in timerange])) == 1
 	total_expected = 37.5
-	if all_days_are_in_same_month:
+	if 1 or all_days_are_in_same_month:
 		if all_hours < total_expected:
 			message.append('This is %s hours less than the required 37.5' % (total_expected - all_hours))
 		elif all_hours > total_expected:
 			message.append('This is %s hours more than the required 37.5' % (all_hours - total_expected))
 
 	return True, '\n\n'.join(message)
-
-
-february_fun = (
-	'Note, if this is the first or last week of February, this message may not be'
-	' completely correct. Just ignore the days that fall outside of February.'
-	' This wil be fixed very soon!'
-)
 
 
 def submit_to_db(self, rows, status):
