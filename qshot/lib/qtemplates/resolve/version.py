@@ -38,7 +38,7 @@ def get_versiondata(path, check_compatibility=True):
 	TODO: rendertemp - currently just an ugly hack
 	'storage01/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s004.0/v001/cache'
 	"""
-	if 'sabeltann2' in path or 'fullgass' and check_compatibility:
+	if ('sabeltann2' in path or 'fullgass' in path) and check_compatibility:
 		raise NotImplementedError('Use qtemplates.resolve.version_2023 for new projects')
 	# ERRORS:
 	# 'N:/kardemommeby/feature/output/plate/q002-0_s001-0/q002-0_s001-0_Elements_FG'
@@ -106,7 +106,7 @@ def get_versiondata(path, check_compatibility=True):
 	return data
 
 
-def resolve_version(path, sqlalchemy=False, **swallow):
+def resolve_version(path, sqlalchemy=False, data=None, **swallow):
 	"""
 	Given a path to a version folder, returns the matching api.Entity -
 	or SqlAlchemy record if ``sqlalchemy`` is True.
@@ -116,7 +116,9 @@ def resolve_version(path, sqlalchemy=False, **swallow):
 	if isinstance(path, (list, tuple)):
 		return [resolve_version(p, sqlalchemy) for p in path]
 
-	data = get_versiondata(path) # type: dict # type: ignore
+	if not data:
+		data = get_versiondata(path) # type: dict # type: ignore
+
 	args = {
 		'project_id': data['project'].id,
 		'shotname': data['shot'],
