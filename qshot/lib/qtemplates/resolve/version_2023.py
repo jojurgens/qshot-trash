@@ -177,6 +177,18 @@ class ResolvedVersionData(object):
 			.format(**self.__dict__)
 		)
 
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
+	def keys(self):
+		return [
+			'code', 'step', 'seq', 'shot', 'layer', 'version', 'filename',
+			'path_root', 'path_base', 'path', 'errors', 'warnings'
+		]
+
 
 if __name__=='__main__':
 	def test(path, error_handling='lax', **expect):

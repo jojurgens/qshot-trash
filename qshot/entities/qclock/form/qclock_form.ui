@@ -97,12 +97,11 @@
             <height>20</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="text">
            <string/>
-          </property>
-          <property name="icon">
-           <iconset resource="../../../ui/icons/qrc.qrc">
-            <normaloff>:/status_shotgun/apr</normaloff>:/status_shotgun/apr</iconset>
           </property>
           <property name="flat">
            <bool>true</bool>
@@ -220,7 +219,11 @@
          </layout>
         </item>
         <item>
-         <widget class="AutoResizingTextEdit" name="monComment"/>
+         <widget class="AutoResizingTextEdit" name="monComment">
+          <property name="tabChangesFocus">
+           <bool>true</bool>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>
@@ -268,12 +271,11 @@
             <height>20</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="text">
            <string/>
-          </property>
-          <property name="icon">
-           <iconset resource="../../../ui/icons/qrc.qrc">
-            <normaloff>:/status_shotgun/apr</normaloff>:/status_shotgun/apr</iconset>
           </property>
           <property name="flat">
            <bool>true</bool>
@@ -391,7 +393,11 @@
          </layout>
         </item>
         <item>
-         <widget class="AutoResizingTextEdit" name="tueComment"/>
+         <widget class="AutoResizingTextEdit" name="tueComment">
+          <property name="tabChangesFocus">
+           <bool>true</bool>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>
@@ -439,12 +445,11 @@
             <height>20</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="text">
            <string/>
-          </property>
-          <property name="icon">
-           <iconset resource="../../../ui/icons/qrc.qrc">
-            <normaloff>:/status_shotgun/apr</normaloff>:/status_shotgun/apr</iconset>
           </property>
           <property name="flat">
            <bool>true</bool>
@@ -562,7 +567,11 @@
          </layout>
         </item>
         <item>
-         <widget class="AutoResizingTextEdit" name="wedComment"/>
+         <widget class="AutoResizingTextEdit" name="wedComment">
+          <property name="tabChangesFocus">
+           <bool>true</bool>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>
@@ -610,12 +619,11 @@
             <height>20</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="text">
            <string/>
-          </property>
-          <property name="icon">
-           <iconset resource="../../../ui/icons/qrc.qrc">
-            <normaloff>:/status_shotgun/apr</normaloff>:/status_shotgun/apr</iconset>
           </property>
           <property name="flat">
            <bool>true</bool>
@@ -733,7 +741,11 @@
          </layout>
         </item>
         <item>
-         <widget class="AutoResizingTextEdit" name="thuComment"/>
+         <widget class="AutoResizingTextEdit" name="thuComment">
+          <property name="tabChangesFocus">
+           <bool>true</bool>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>
@@ -781,12 +793,11 @@
             <height>20</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="text">
            <string/>
-          </property>
-          <property name="icon">
-           <iconset resource="../../../ui/icons/qrc.qrc">
-            <normaloff>:/status_shotgun/apr</normaloff>:/status_shotgun/apr</iconset>
           </property>
           <property name="flat">
            <bool>true</bool>
@@ -904,7 +915,11 @@
          </layout>
         </item>
         <item>
-         <widget class="AutoResizingTextEdit" name="friComment"/>
+         <widget class="AutoResizingTextEdit" name="friComment">
+          <property name="tabChangesFocus">
+           <bool>true</bool>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>
@@ -952,12 +967,11 @@
             <height>20</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="text">
            <string/>
-          </property>
-          <property name="icon">
-           <iconset resource="../../../ui/icons/qrc.qrc">
-            <normaloff>:/status_shotgun/apr</normaloff>:/status_shotgun/apr</iconset>
           </property>
           <property name="flat">
            <bool>true</bool>
@@ -1075,7 +1089,11 @@
          </layout>
         </item>
         <item>
-         <widget class="AutoResizingTextEdit" name="satComment"/>
+         <widget class="AutoResizingTextEdit" name="satComment">
+          <property name="tabChangesFocus">
+           <bool>true</bool>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>
@@ -1123,12 +1141,11 @@
             <height>20</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="text">
            <string/>
-          </property>
-          <property name="icon">
-           <iconset resource="../../../ui/icons/qrc.qrc">
-            <normaloff>:/status_shotgun/apr</normaloff>:/status_shotgun/apr</iconset>
           </property>
           <property name="flat">
            <bool>true</bool>
@@ -1246,7 +1263,11 @@
          </layout>
         </item>
         <item>
-         <widget class="AutoResizingTextEdit" name="sunComment"/>
+         <widget class="AutoResizingTextEdit" name="sunComment">
+          <property name="tabChangesFocus">
+           <bool>true</bool>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>
