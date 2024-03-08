@@ -89,6 +89,19 @@ class Page(entity_page.EntityPage):
 		self._setStatus('tfix')
 
 	def _setStatus(self, status):
+		if 0:
+			# Merge overlapping functionality
+			from qshot.entities.qclock.page import qclock_page
+			qclock_page.Page._setStatus
+			qclock_page.Page.setTaskWorkStatus2
+
+			from qshot.entities.taskwork.page import taskwork_page
+			taskwork_page.Page.approveSelected
+
+			from qshot.entities.taskworkpivot.page import taskworkpivot_page
+			taskworkpivot_page.Page._setStatus
+
+
 		if not self.app18.window.showQuestion(
 			text='Are you sure you want to bla bla bla and so on?',
 			title='Just Chekin',

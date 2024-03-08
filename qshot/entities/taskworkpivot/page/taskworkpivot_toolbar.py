@@ -10,6 +10,8 @@ from qshot import loggers2 as loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 from qshot import loggers
+import qshot.entities.qclock.page.qclock_toolbar as qcl_tb
+
 LOG = logging.getLogger(__name__)
 
 BLUE_BUTTON = """
@@ -53,7 +55,7 @@ class ToolBar(toolbar3.ToolBar):
 			self.approveButton = qtw.PushButton(
 				self, ' Approve',
 				icon = qicons.icons.very_happy.QIcon,
-				styleSheet = BLUE_BUTTON,
+				styleSheet = qcl_tb.BLUE_BUTTON,
 				clicked = self.approveButtonClicked.emit,
 				parentLayout = self.mainLayout
 			)
@@ -64,13 +66,16 @@ class ToolBar(toolbar3.ToolBar):
 				parentLayout = self.mainLayout
 			)
 		else:
-			self.approveButton = qtw.PushButton(
+			"""
+			self.submitButton = qtw.PushButton(
 				self, ' Submit Hours',
-				icon = qicons.icons.very_happy.QIcon,
-				styleSheet = BLUE_BUTTON,
-				clicked = self.approveButtonClicked.emit,
+				icon = qcl_tb.SUBMIT_ICON,
+				styleSheet = qcl_tb.css_submit(
+					padding=10, padding_right=10
+					),
+				clicked = self.submitButtonClicked.emit,
 				parentLayout = self.mainLayout
-			)
+			)"""
 
 			self.approveButton = qtw.PushButton(
 				self, ' Add Activities',
@@ -81,7 +86,8 @@ class ToolBar(toolbar3.ToolBar):
 			)
 
 			self.hideZero = qtw.CheckBox(
-				self, 'Hide\nZero', clicked=self.hideZeroClicked,
+				self, 'Hide\nZero',
+				clicked=self.hideZeroClicked,
 				parentLayout = self.mainLayout,
 				checked=True
 			)
