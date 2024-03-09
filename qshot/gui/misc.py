@@ -217,10 +217,11 @@ class ConfigMenu(QtGui.QMenu):
 	def _emit_restore_defaults(self):
 		self._log.debug('')
 		self.signal_restore_defaults.emit()
+
 		QtGui.QMessageBox.information(
-		    self.appx.window, 'Restored defaults',
-		    'Restart Qshot to see changes',
-		    QtGui.QMessageBox.Ok,
+			self.appx.window, 'Revertarooni',
+			'Preferences have been reverted to Python 2 version.'
+			'\nChanges take effect after Qshot restart.',
 		)
 
 	def resize_window(self, width, height):

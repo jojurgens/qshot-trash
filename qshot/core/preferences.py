@@ -1,9 +1,7 @@
-from __future__ import print_function
-from __future__ import absolute_import
-from qshot.qsix import basestring, long, map2, cPickle
+from qshot.qsix import basestring, long, cPickle
 
 __all__ = ['Preferences']
-import time
+import sys, time
 import datetime as dt
 from copy import deepcopy
 
@@ -130,6 +128,8 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
+		import qshot # stupid Python
+
 		if self._FUNKY_PREFS_REFACTOR_2020:
 			return self.save_preferences_2020()
 		_PREFSLOG.debug("")
@@ -210,9 +210,13 @@ class Preferences(object):
 		# Just trying this out for now...
 		for item in self._app.registry.connected_list:
 			if hasattr(item, 'getPrefs2020'):
+				qshot.RAISE_HELL('getPrefs2020')
 				prefs = item.getPrefs2020()
 				if any([k in data.keys() for k in prefs.keys()]):
 					qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
+
+		import qshot.qt.qsettings
+		data['zaveInfo'] = qshot.qt.qsettings.get_settings_debugdata(self._app)
 
 		self._settings.save(data)
 		_PREFSLOG.debug("")
@@ -345,41 +349,37 @@ class QtSettings(object):
 		self._app = app # Can't connect - app.registry doesn't exist yet
 		self._id_2018 = app.id_2018
 
-		self._qsettings = QSettings(*self._id_2018) # ('qshot-3.0', 'QshotWindow')
-		self._saved_settings = None
+		if qshot.DEV2024.qsettings_py3:
+			from qshot.qt import qsettings # avoid circular
+			self._qsettings = qsettings.getQSettings(*self._id_2018) # ('qshot-3.0'/'qshot-3.0-py3', 'QshotWindow')
+			self._saved_settings = qsettings.allKeysValues(self._qsettings)
+		else:
+			self._qsettings = QSettings(*self._id_2018)
+			self._saved_settings = {}
 
-	def settings(self, refresh=False, echo=False):
+	def settings(self, refresh=False):
 		tm = time.time()
 
-		if qshot.DEBUGMODE:
-			from qshot.qt import qsettings # avoid circular
-			newSavedSettings  = qsettings.allKeysValues(*self._id_2018)
-
-		self._saved_settings = {}
-		if not self._saved_settings or refresh:
-			for k in self._qsettings.allKeys():
-				try:
-					value = self._qsettings.value(k)
-					self._saved_settings[k] = value
-				except Exception as err: # TypeError, UnicodeDecodeError
-					msg = "app.preferences: QVariant %s" % k
-					self._app.report_message(msg, level='error')
-
-
-		if qshot.DEBUGMODE:
-			from qshot.lib.qdebug import compare_dicts
-			compare_dicts(self._saved_settings, newSavedSettings, raise_on_error=False)
-			if not qshot.config.experimental.JSONPREFS:
-				assert newSavedSettings == self._saved_settings
-
-
-		if not self._saved_settings:
+		if not qshot.DEV2024.qsettings_py3:
+			#from qshot.qt import qsettings # avoid circular
+			#self._saved_settings  = qsettings.allKeysValues(
+			#	self._id_2018[0], self._id_2018[0], self._qsettings
+			#)
+			#else:
 			self._saved_settings = {}
-		elif echo:
-			print(list(self._saved_settings.keys()))
-			print(list(self._saved_settings.keys().get('children', {})))
-			print(list(self._saved_settings.keys().get('widgets', {})))
-		_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
+			if not self._saved_settings or refresh:
+				for k in self._qsettings.allKeys():
+					try:
+						value = self._qsettings.value(k)
+						self._saved_settings[k] = value
+					except Exception as err: # TypeError, UnicodeDecodeError
+						msg = "app.preferences: QVariant %s" % k
+						self._app.report_message(msg, level='error')
+				#if echo:
+				#	print(list(self._saved_settings.keys()))
+				#	print(list(self._saved_settings.keys().get('children', {})))
+				#	print(list(self._saved_settings.keys().get('widgets', {})))
+				_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
 		return self._saved_settings
 
 	def set_preference_value(self, key, value):
@@ -434,7 +434,7 @@ def check_type(app, prefix, data):
 		return cleaned
 
 	elif isinstance(data, Qt.SortOrder):
-			return data
+		return data
 
 	else:
 		try:

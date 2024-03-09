@@ -72,7 +72,6 @@ class GuiConfig(object):
 
 	    }
     }
-
 	def __init__(self, parent, app,
 	             clear_settings=False,
 	             standalone=False,
@@ -136,22 +135,15 @@ class GuiConfig(object):
 	def get_saved_settings(self, projectname='', page=''):
 		tm = time.time()
 		_PREFSLOG.debug('')
-		if QT_VERSION=='PyQt4':
+		if QT_VERSION=='PyQt4' and not qshot.DEV2024.qsettings_py3:
 			self._fixStupidSettings()
 
-
-		if qshot.DEBUGMODE:
+		if qshot.DEV2024.qsettings_py3:
 			from qshot.qt import qsettings # avoid circular
-			newSavedSettings = qsettings.allKeysValues(*self._QSETTINGS_ID)
-
-		settings = self._get_all_qsettings()
-
-
-		if qshot.DEBUGMODE:
-			from qshot.lib.qdebug import compare_dicts
-			compare_dicts(settings, newSavedSettings, raise_on_error=False)
-			assert newSavedSettings == settings
-
+			Qsettings = qsettings.getQSettings(*self._QSETTINGS_ID)
+			settings = qsettings.allKeysValues(Qsettings)
+		else:
+			settings = self._get_all_qsettings()
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['initial_page'] = self._get_initial_page(page, settings)
@@ -344,6 +336,12 @@ class GuiConfig(object):
 	                         'dragDrop', self.savedQsettings['dragDrop'])
 		set_preference_value(self.app18, qsettings, 'GuiConfig',
 		                     'fontSize', getattr(self,'fontSize', None))
+
+		import qshot.qt.qsettings
+		settingsData = qshot.qt.qsettings.get_settings_debugdata(self.app18)
+		set_preference_value(
+			self.app18, qsettings, '', 'zaveInfo', settingsData
+		)
 
 		return qsettings
 

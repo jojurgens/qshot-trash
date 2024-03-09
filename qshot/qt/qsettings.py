@@ -3,7 +3,7 @@ Standalone class that emulates QtCore.QSettings. Settings are saved as
 json files rather than being written to registry. If ``ENABLED`` is true,
 Qshot will replace the original class with this one.
 """
-import os
+import sys
 import json
 import pprint
 import imp
@@ -131,11 +131,26 @@ class QSettingsHack(QtCore.QObject):
 # beginWriteArray
 # endArray
 
-def allKeysValues(group, name): # ('qshot-3.0', 'QshotWindow'), ('qshot-3.0', 'OLD_CONFIG')
-	# type: (str, str) -> dict
-	settings = {}
+def getQSettings(group, name):
+	# type: (str, str) -> QtCore.QSettings
 	qsettings = QtCore.QSettings(group, name)
+	return qsettings # allKeysValues(qsettings)
 
+def get_settings_debugdata(app):
+	data = {
+		'id': qshot.__id__,
+		'id2': qshot.__id2__,
+		'id_app': app.id_2018,
+		'python': sys.version.split(' ')[0],
+		'qsettings_py3': qshot.DEV2024.qsettings_py3,
+		'qshot_version': qshot.__version__,
+		'saved': dt.datetime.now()
+	}
+	return data
+
+def allKeysValues(qsettings): # eg ('qshot-3.0-py3', 'QshotWindow')('qshot-3.0', 'QshotWindow'), ('qshot-3.0', 'OLD_CONFIG')
+	# type: (QtCore.QSettings) -> dict
+	settings = {}
 
 	failedKeys = []
 	for k in qsettings.allKeys():
@@ -176,7 +191,8 @@ class JsonSettings(object):
 
 	def save(self, format='json', assert_equal=1):
 		group, name = self.group, self.name
-		settings = allKeysValues(group, name)
+		qsettings = getQSettings(group, name)
+		settings = allKeysValues(qsettings)
 		filepath = self.filepath
 		filepath.parent.mkdir()
 

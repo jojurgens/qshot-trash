@@ -10,7 +10,7 @@ REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 from _qshot_bootstrap import (
     __version__, __doc_version__, __major_version__,
     USERNAME, HOSTNAME,
-    DEV, DEV2022, DEBUGMODE, _DEBUG24, _DEBUG_TOOLTIPS, _DEBUG_CLASS_DICTS,
+    DEV, DEV2022, DEBUGMODE, _DEBUG24, _DEBUG_TOOLTIPS, _DEBUG_CLASS_DICTS, DEV2024,
     EXECUTABLE,
     __id__,  __id2__,
     ROOT, PACKAGE_ROOT,

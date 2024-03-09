@@ -191,6 +191,10 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 
 # Enable stuff that may fail
 DEV2022 = False # 'dev' in __file__.lower() and 'master' not in __file__
+_dev = 'dev' in __file__.lower() and 'master' not in __file__
+class DEV2024:
+	qsettings_py3 = _version_suffix=='-py3'
+	"""Save QSettings separately for Py 2 and Py3"""
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = False # USERNAME == 'jo.jurgens' and 'master' not in __file__
 _DEBUG24 = USERNAME == 'jo.jurgens' and 'master' not in __file__
