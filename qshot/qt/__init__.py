@@ -86,10 +86,10 @@ if not _qshot_bootstrap.NO_QT:
 
 def _patch_qsettings():
 	import qshot.config
-	if qshot.config.experimental.JSONPREFS:
-		from . import qsettingshack
+	if qshot.DEV2024.qsettings_json:
+		from . import qsettings
 		QtCore._QSettings_original = QtCore.QSettings
-		QtCore.QSettings = qsettingshack.QSettingsHack
+		QtCore.QSettings = qsettings.JsonQSettings
 		return True
 	return False
 

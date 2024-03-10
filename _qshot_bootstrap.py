@@ -195,6 +195,10 @@ _dev = 'dev' in __file__.lower() and 'master' not in __file__
 class DEV2024:
 	qsettings_py3 = _version_suffix=='-py3'
 	"""Save QSettings separately for Py 2 and Py3"""
+
+	qsettings_json = _dev
+	qsettings_json_write = _dev and not qsettings_json
+
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = False # USERNAME == 'jo.jurgens' and 'master' not in __file__
 _DEBUG24 = USERNAME == 'jo.jurgens' and 'master' not in __file__

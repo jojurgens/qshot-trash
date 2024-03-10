@@ -183,6 +183,11 @@ class ConfigMenu(QtGui.QMenu):
 		)
 
 		qth.makeAction(
+		    self, 'Show Keyboard Shortcuts',
+		    lambda *x: self.mainWindow()._hotkeys.showHelp(),
+		    qicons.film.clapper_blue,
+		)
+		qth.makeAction(
 		    self, 'About QShot',
 		    lambda *x: self.show_about_qshot.emit(),
 		    qicons.film.clapper_blue,
@@ -220,7 +225,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		QtGui.QMessageBox.information(
 			self.appx.window, 'Revertarooni',
-			'Preferences have been reverted to Python 2 version.'
+			'Preferences have been reset to default.'
 			'\nChanges take effect after Qshot restart.',
 		)
 
@@ -918,7 +923,6 @@ class HotKeys(object):
 			('Ctrl+E',         lambda: self.hotkeyPressed('Ctrl+E'), 'Export Excel'),
 			('Ctrl+M',         lambda: self.hotkeyPressed('Ctrl+M'), 'Export Quicktime'),
 			('Ctrl+Shift+Q',   lambda: window.showQClock(), 'Show QClock'),
-			('Ctrl+Alt+Shift+T',  lambda: window.app.thumbnail_command('refresh', None), 'Refresh thumbnail'),
 
 			##('Ctrl++',         lambda: window.setFontSize('+'), 'Increase Font Size'),
 			##('Ctrl+-',         lambda: window.setFontSize('-'), 'Decrease Font Size'),

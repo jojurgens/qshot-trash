@@ -546,9 +546,20 @@ class QshotWindow(qtwindow.FunkyWindow):
 		def _save_restore_setting________________(self): pass
 
 	@qshot.catch_errors
-	def saveWindowSettings(self, echo=False, writeJson=False):
+	def saveWindowSettings(self, echo=False):
 		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
+
+		#if (
+		#	qshot.DEV2024.qsettings_json
+		#	or qshot.DEV2024.qsettings_json_write
+		#	):# == (False, True):
+		#	# Write prefs to json. This is redundant if `qsettings_json`, since that
+		#	# means we're already using json instead of Qt QSettings
+		#	from qshot.qt.qsettings import JsonSettings
+		#	JsonSettings(*self.app.app_id).save()
+		#	JsonSettings(self.app.app_id[0], 'OLD_CONFIG').save()
+		#	self.showPopup('Saved Preferences')
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):

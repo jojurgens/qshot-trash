@@ -216,7 +216,7 @@ class Preferences(object):
 					qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
 
 		import qshot.qt.qsettings
-		data['zaveInfo'] = qshot.qt.qsettings.get_settings_debugdata(self._app)
+		data['__qsettings'] = qshot.qt.qsettings.get_settings_debugdata(self._app)
 
 		self._settings.save(data)
 		_PREFSLOG.debug("")
@@ -395,6 +395,9 @@ class QtSettings(object):
 				self._app, self._qsettings, prefix='prefs.%s' % k, key=k, value=v
 			)
 			self._saved_settings[k] = saved
+
+		if qshot.DEV2024.qsettings_json:
+			self._qsettings._write_qsettings()
 
 		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()

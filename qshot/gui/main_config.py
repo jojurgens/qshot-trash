@@ -340,8 +340,11 @@ class GuiConfig(object):
 		import qshot.qt.qsettings
 		settingsData = qshot.qt.qsettings.get_settings_debugdata(self.app18)
 		set_preference_value(
-			self.app18, qsettings, '', 'zaveInfo', settingsData
+			self.app18, qsettings, '', '__qsettings', settingsData
 		)
+
+		if qshot.DEV2024.qsettings_json:
+			qsettings._write_qsettings()
 
 		return qsettings
 
