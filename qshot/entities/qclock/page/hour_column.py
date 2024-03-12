@@ -1,30 +1,21 @@
 from __future__ import division
 
-"""
-Fairly dentical, merge:
-qshot.entities.taskworkpivot.page.taskworkpivot_columns_scratch
-qshot.entities.qclock.page.qclock_columns_scratch
-"""
-
 import datetime as dt
-import pprint
-
 import qshot
+import qshot.thumbnail
 from qshot import icons2 as qicons
 from qshot import qgrid
 from qshot import loggers
 import qshot.config.debug2 as dbc
 import qshot.lib.helpers as h
 from qshot.qt.color import Color2
-from qshot import TYPE_CHECKING
 from qshot.apps.qclock.config import approval, columnkeys as _, HOLIDAYS
 import qshot.gui.columns.status
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate
-##from qshot.entities.qclock.page.hour_column import RowColors, _formatFloat, _to_date
 
 LOG = loggers.getLogger(__name__)
 
-if TYPE_CHECKING:
+if qshot.TYPE_CHECKING:
 	from qshot._typing import TaskWorkEntry, DayPlaceHolder # type: ignore # noqa
 
 def _formatFloat(value, zero=''):
@@ -73,11 +64,11 @@ class DayColumn(qgrid.columns.Column):
 		    columnGroup = 'Days'
 		)
 		self._emptyCell ={
-				'value': None,
-				'display': 'n/a' if dbc.DEBUGTIPS.taskwork_emptycolumns else '',
-				'backgroundColor': Color2('#2b2b2b'),
-				'foregroundColor': RowColors.fgNoDay
-			}
+			'value': None,
+			'display': 'n/a' if dbc.DEBUGTIPS.taskwork_emptycolumns else '',
+			'backgroundColor': Color2('#2b2b2b'),
+			'foregroundColor': RowColors.fgNoDay
+		}
 
 
 	def _dayData(self, columnConfig, rowData):

@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.14.3-beta5'
+__version__ = '3.14.3-beta6'
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
@@ -157,7 +157,6 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 
 # Enable stuff that may fail
 DEV2022 = 'dev' in __file__.lower() and 'master' not in __file__
-
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = USERNAME == 'jo.jurgens' and 'dev' in __file__
 

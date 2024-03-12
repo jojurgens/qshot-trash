@@ -1,7 +1,10 @@
+# -*- coding: utf-8-*-
+
 import os as _os
 import qshot as _qshot
 import datetime as _dt
 from qshot.config import Permissions as _Permissions
+
 # Debug
 ADD_WIDGET_TOOLTIPS = False
 SHOW_BETA_DESIGN = False
@@ -125,3 +128,20 @@ class approval:
 	approve = ('Approve',             'Approved',              'apr',  _can_approve, 'lightgreen' )
 
 	all = [submit, revoke, review, reject, approve]
+
+
+# FIXME: Update this before 2027:
+# https://webapi.no/api/v1/holidays/2024
+_holidays = [
+    {"date":"2022-01-01T00:00:00","description":"Første nyttårsdag"},{"date":"2022-05-01T00:00:00","description":"Opp alle jordens bundne trelle!"},{"date":"2022-05-17T00:00:00","description":"Grunnlovsdag"},{"date":"2022-12-25T00:00:00","description":"Første juledag"},{"date":"2022-12-26T00:00:00","description":"Andre juledag"},{"date":"2022-04-10T00:00:00","description":"Palmesøndag"},{"date":"2022-04-14T00:00:00","description":"Skjærtorsdag"},{"date":"2022-04-15T00:00:00","description":"Langfredag"},{"date":"2022-04-17T00:00:00","description":"Første påskedag"},{"date":"2022-04-18T00:00:00","description":"Andre påskedag"},{"date":"2022-05-26T00:00:00","description":"Kristi himmelfartsdag"},{"date":"2022-06-05T00:00:00","description":"Første pinsedag"},{"date":"2022-06-06T00:00:00","description":"Andre pinsedag"},
+    {"date":"2023-01-01T00:00:00","description":"Første nyttårsdag"},{"date":"2023-05-01T00:00:00","description":"Opp alle jordens bundne trelle!"},{"date":"2023-05-17T00:00:00","description":"Grunnlovsdag"},{"date":"2023-12-25T00:00:00","description":"Første juledag"},{"date":"2023-12-26T00:00:00","description":"Andre juledag"},{"date":"2023-04-02T00:00:00","description":"Palmesøndag"},{"date":"2023-04-06T00:00:00","description":"Skjærtorsdag"},{"date":"2023-04-07T00:00:00","description":"Langfredag"},{"date":"2023-04-09T00:00:00","description":"Første påskedag"},{"date":"2023-04-10T00:00:00","description":"Andre påskedag"},{"date":"2023-05-18T00:00:00","description":"Kristi himmelfartsdag"},{"date":"2023-05-28T00:00:00","description":"Første pinsedag"},{"date":"2023-05-29T00:00:00","description":"Andre pinsedag"},
+    {"date":"2024-01-01T00:00:00","description":"Første nyttårsdag"},{"date":"2024-03-24T00:00:00","description":"Palmesøndag"},{"date":"2024-03-28T00:00:00","description":"Skjærtorsdag"},{"date":"2024-03-29T00:00:00","description":"Langfredag"},{"date":"2024-03-31T00:00:00","description":"Første påskedag"},{"date":"2024-04-01T00:00:00","description":"Andre påskedag"},{"date":"2024-05-01T00:00:00","description":"Opp alle jordens bundne trelle!"},{"date":"2024-05-09T00:00:00","description":"Kristi himmelfartsdag"},{"date":"2024-05-17T00:00:00","description":"Grunnlovsdag"},{"date":"2024-05-19T00:00:00","description":"Første pinsedag"},{"date":"2024-05-20T00:00:00","description":"Andre pinsedag"},{"date":"2024-12-25T00:00:00","description":"Første juledag"},{"date":"2024-12-26T00:00:00","description":"Andre juledag"},
+    {"date":"2025-01-01T00:00:00","description":"Første nyttårsdag"},{"date":"2025-04-13T00:00:00","description":"Palmesøndag"},{"date":"2025-04-17T00:00:00","description":"Skjærtorsdag"},{"date":"2025-04-18T00:00:00","description":"Langfredag"},{"date":"2025-04-20T00:00:00","description":"Første påskedag"},{"date":"2025-04-21T00:00:00","description":"Andre påskedag"},{"date":"2025-05-01T00:00:00","description":"Opp alle jordens bundne trelle!"},{"date":"2025-05-17T00:00:00","description":"Grunnlovsdag"},{"date":"2025-05-29T00:00:00","description":"Kristi himmelfartsdag"},{"date":"2025-06-08T00:00:00","description":"Første pinsedag"},{"date":"2025-06-09T00:00:00","description":"Andre pinsedag"},{"date":"2025-12-25T00:00:00","description":"Første juledag"},{"date":"2025-12-26T00:00:00","description":"Andre juledag"},
+    {"date":"2026-01-01T00:00:00","description":"Første nyttårsdag"},{"date":"2026-03-29T00:00:00","description":"Palmesøndag"},{"date":"2026-04-02T00:00:00","description":"Skjærtorsdag"},{"date":"2026-04-03T00:00:00","description":"Langfredag"},{"date":"2026-04-05T00:00:00","description":"Første påskedag"},{"date":"2026-04-06T00:00:00","description":"Andre påskedag"},{"date":"2026-05-01T00:00:00","description":"Opp alle jordens bundne trelle!"},{"date":"2026-05-14T00:00:00","description":"Kristi himmelfartsdag"},{"date":"2026-05-17T00:00:00","description":"Grunnlovsdag"},{"date":"2026-05-24T00:00:00","description":"Første pinsedag"},{"date":"2026-05-25T00:00:00","description":"Andre pinsedag"},{"date":"2026-12-25T00:00:00","description":"Første juledag"},{"date":"2026-12-26T00:00:00","description":"Andre juledag"},
+    {"date":"2027-01-01T00:00:00","description":"Første nyttårsdag"},{"date":"2027-05-01T00:00:00","description":"Opp alle jordens bundne trelle!"},{"date":"2027-05-17T00:00:00","description":"Grunnlovsdag"},{"date":"2027-12-25T00:00:00","description":"Første juledag"},{"date":"2027-12-26T00:00:00","description":"Andre juledag"},{"date":"2027-03-21T00:00:00","description":"Palmesøndag"},{"date":"2027-03-25T00:00:00","description":"Skjærtorsdag"},{"date":"2027-03-26T00:00:00","description":"Langfredag"},{"date":"2027-03-28T00:00:00","description":"Første påskedag"},{"date":"2027-03-29T00:00:00","description":"Andre påskedag"},{"date":"2027-05-06T00:00:00","description":"Kristi himmelfartsdag"},{"date":"2027-05-16T00:00:00","description":"Første pinsedag"},{"date":"2027-05-17T00:00:00","description":"Andre pinsedag"}
+]
+HOLIDAYS = {}
+for h in _holidays:
+	date = _dt.datetime.strptime(h['date'], '%Y-%m-%dT%H:%M:%S').date()
+	HOLIDAYS[date] = h['description']
+HOLIDAYS

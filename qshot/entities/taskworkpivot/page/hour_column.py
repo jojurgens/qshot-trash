@@ -1,21 +1,10 @@
 import datetime as dt
-##from qshot import qgrid
-##from qshot import loggers
 import qshot.config.debug2 as dbc
 import qshot.lib.helpers as h
 from qshot.qt.color import Color2
-##from qshot import TYPE_CHECKING
 from qshot.apps.qclock.config import columnkeys as _, HOLIDAYS
-##import qshot.gui.columns.status
-##from qshot.entities.qclock.page.qclock_delegates import DayDelegate
 from qshot.entities.qclock.page import hour_column as qclock_hour_column
 from qshot.entities.qclock.page.hour_column import RowColors, _to_date
-
-##LOG = loggers.getLogger(__name__)
-
-##if TYPE_CHECKING:
-##	from qshot._typing import TaskWorkEntry, DayPlaceHolder # type: ignore # noqa
-
 
 class DayColumn(qclock_hour_column.DayColumn):
 
@@ -31,7 +20,6 @@ class DayColumn(qclock_hour_column.DayColumn):
 			saveWidthMinimum = 32,
 		    multiEdit = False
 		)
-
 
 	def _dayData(self, columnConfig, rowData):
 		try:

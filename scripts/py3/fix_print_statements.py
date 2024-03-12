@@ -30,7 +30,7 @@ import qshot
 from qshot import Path
 from fnmatch import fnmatch
 
-ROOT = r'C:\qvisten_pipeline\py3\qrig' # qshot.PACKAGE_ROOT
+ROOT = r'C:\qvisten_pipeline\qcache' # qshot.PACKAGE_ROOT
 IGNORE = ['xgen_manager',]
 
 
@@ -63,7 +63,7 @@ def has_brackets_and_spaces(files):
 				if line.strip().startswith('#'):
 					continue
 				if not line.strip().startswith('#'):
-					if 'print ' in line:
+					if 'print ' in line and 'print (' not in line:
 						both[0] = True
 					elif 'print(' in line or 'print (' in line:
 						both[1] = True
