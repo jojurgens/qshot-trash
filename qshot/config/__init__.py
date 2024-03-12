@@ -57,7 +57,7 @@ class Permissions:
 	create_taskgroups = SUPERUSERS
 	"""Can create TaskGroups (activities)"""
 
-	show_hours_page = QADMIN + ['randi.vedeld']
+	show_hours_page = True
 
 	approve_hours = SUPERUSERS
 
