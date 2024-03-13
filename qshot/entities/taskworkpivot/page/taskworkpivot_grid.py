@@ -70,6 +70,7 @@ class PageGrid(qshot.gui.pages.entity_grid.PageGrid):
 			'id': row['id'],
 			data['column']: data['value']
 		}
+		day_entry.update(update_data)
 		self._log.info('Refresh booger')
 
 		self._gridUpdateRows(

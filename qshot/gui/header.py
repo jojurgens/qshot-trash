@@ -640,9 +640,6 @@ class ProjectNavBar(object):
 			self._header.pageLink_TaskWork.hide()
 			self._header.pageLinkSep_TaskWork.hide()
 
-		if hasattr(self._header, 'pageLink_Hours'):
-			self._header.pageLink_Hours.hide()
-
 		self._setupProjectMenu()
 		self._setupPageButtonMenu()
 

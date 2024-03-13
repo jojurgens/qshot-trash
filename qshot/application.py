@@ -47,6 +47,8 @@ class QshotApp(_base):
 		print('old app thumbnail_command()')
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
 		import qshot.thumbnail as thm
+		if not entities:
+			entities = self.page()._pageSelectedEntities()
 		entity_type = self.get_entity_type(entities)
 
 		if operation in ('height', 'width', 'longest'):
