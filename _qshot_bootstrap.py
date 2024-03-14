@@ -47,13 +47,11 @@ _version_suffix = ''
 _hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
 if not any([x in _hostapp for x in ('python', 'wing')]):
 	_version_suffix = '-' + _hostapp
-	#if sys.version_info.major==2:
-	#	_version_suffix += '-py2'
+if sys.version_info.major==3:
+	_version_suffix += '-py3'
 
 __id__ = ['qshot', '3.0' + _version_suffix]
 __id2__ = 'qshot-3.0' + _version_suffix
-
-del _hostapp, _version_suffix
 
 
 # =============================================================================
@@ -159,7 +157,6 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 
 # Enable stuff that may fail
 DEV2022 = 'dev' in __file__.lower() and 'master' not in __file__
-
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = USERNAME == 'jo.jurgens' and 'dev' in __file__
 

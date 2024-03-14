@@ -110,40 +110,43 @@ sorte (1,2,3, None)
 """
 if __name__=='__main__':
 	import qshot
-	ROOT = r'C:\qvisten_pipeline\py3\qrig'
+	ROOT = r'C:\qvisten_pipeline\qcache'
 	files = [f for f in Path(ROOT).walk(pattern=['*.py'], dirs=False)]
 	#libmodernize.fixes.fix_import
 	# fixme: getcwd vs getcwdu?
 	from six import iteritems
 
 	FIXERS = [
-##			'libfuturize.fixes.fix_raise',
-##			'lib2to3.fixes.fix_except',
-##
+
 ##			'qfixers.fix_long',
 ##			'qfixers.fix_unicode',
 ##			'qfixers.fix_basestring',
-            #
+##			'qfixers.fix_reload',
+
+##			'libfuturize.fixes.fix_raise',
+##			'lib2to3.fixes.fix_except',
+##			'lib2to3.fixes.fix_has_key',
 ##			'qfixers.fix_map',
 ##			'qfixers.fix_range',
 ##			'qfixers.fix_xrange',
-##			'qfixers.fix_reload',
-			#'qfixers.fix_raw_input',
-##			'lib2to3.fixes.fix_has_key',
-##			'libmodernize.fixes.fix_dict_six'
 
-			# DANGER ZONE:
-			#'qfixers.fix_import',
-			'libmodernize.fixes.fix_import'
-##			#'qfixers.fix_classic_division',
-##			'libmodernize.fixes.fix_classic_division',
-
-
-##			'lib2to3.fixes.fix_numliterals',
 ##			'libmodernize.fixes.fix_next',
 ##			'libmodernize.fixes.fix_metaclass',
 ##			'libmodernize.fixes.fix_itertools_imports_six',
 ##			'libmodernize.fixes.fix_itertools_six',
+##
+            #
+			#'qfixers.fix_raw_input',
+##			'libmodernize.fixes.fix_dict_six'
+
+			# DANGER ZONE:
+			#'qfixers.fix_import',
+##			'libmodernize.fixes.fix_import'
+##			'qfixers.fix_classic_division',
+##			'libmodernize.fixes.fix_classic_division',
+
+##
+##			'lib2to3.fixes.fix_numliterals',
 ##
 ##
 ##			'lib2to3.fixes.fix_apply',
@@ -153,12 +156,12 @@ if __name__=='__main__':
 ##			'lib2to3.fixes.fix_exitfunc',
 ##			'lib2to3.fixes.fix_funcattrs',
 ##
-####			#lib2to3.fixes.fix_idioms',
-####			#'lib2to3.fixes.fix_long',
+##			'lib2to3.fixes.fix_idioms',
+######			#'lib2to3.fixes.fix_long',
 ##			'lib2to3.fixes.fix_methodattrs',
 ##			'lib2to3.fixes.fix_ne',
 ##			'lib2to3.fixes.fix_operator',
-####			#'lib2to3.fixes.fix_paren', !no
+			'lib2to3.fixes.fix_paren', # !no
 ##			'lib2to3.fixes.fix_reduce',
 ##			'lib2to3.fixes.fix_renames',
 ##			'lib2to3.fixes.fix_repr',
