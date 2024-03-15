@@ -83,9 +83,11 @@ def ssh(hosts, command=''):#, check_output=False):
 	#		foo = subprocess.check_output(cmd.format(hosts[0]))
 	#		return foo
 	for host in hosts:
-		print(cmd.format(host))
-		os.system('start ' + cmd.format(host))
-
+		try:
+			print(cmd.format(host))
+			os.system('start ' + cmd.format(host))
+		except UnicodeEncodeError:
+			print('UnicodeEncodeError')
 
 def get_gpu(hosts, parent=None):
 	# fuckit:

@@ -4,6 +4,8 @@ import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.taskwork.page.taskwork_menu as menu
 import qshot.entities.qclock.page.qclock_page
 from qshot.apps.qclock.config import columnkeys as _
+from qshot.api import taskwork as api_taskwork
+from qshot.api import taskwork_approval
 
 if qshot.TYPE_CHECKING:
 	import qshot.entities._all as enttypes
@@ -86,26 +88,58 @@ class Page(entity_page.EntityPage):
 				"operator": "all",
 			}
 
-	def setApproved(self):
-		self._setStatus('apr')
+	if 0:
+		# Merge overlapping functionality
+		from qshot.entities.qclock.page import qclock_page
+		qclock_page.Page._setStatus
+
+		from qshot.entities.taskwork.page import taskwork_page
+		taskwork_page.Page.approveSelected
+
+		from qshot.entities.taskworkpivot.page import taskworkpivot_page
+		taskworkpivot_page.Page._setStatus
+		taskworkpivot_page.Page.submitToApproval
 
 	def submitToApproval(self):
-		self._setStatus('rev')
+		rows = self._pageEntities()
+		rows2 = taskwork_approval.convert_stupid_schema2_hoursPage(rows)
+		valid, message = taskwork_approval.hours_page_message(rows2)
+
+		if not valid:
+			self.app18.window.showInfo(
+				message = message,
+				title = "Not much to do here'"
+			)
+			return
+		else:
+			if not self.app18.window.showQuestion(
+				text = message + 'Are you sure you want to bla bla bla and so on?',
+			    title = 'Submitarooni!',
+			    moveToCursor = False,
+			    exec_ = True
+			):
+				return
+
+		entries_with_hours = [d for d in rows2 if d['hours']]
+		taskwork_approval.submit_to_db(self, entries_with_hours, 'rev')
 
 	def clearApproval(self):
 		self._setStatus('tfix')
+
+	def setApproved(self):
+		self._setStatus('apr')
 
 	def _setStatus(self, status):
 		if 0:
 			# Merge overlapping functionality
 			from qshot.entities.qclock.page import qclock_page
 			qclock_page.Page._setStatus
-			qclock_page.Page.setTaskWorkStatus2
 
 			from qshot.entities.taskwork.page import taskwork_page
 			taskwork_page.Page.approveSelected
 
 			from qshot.entities.taskworkpivot.page import taskworkpivot_page
+			taskworkpivot_page.Page._setStatus
 			taskworkpivot_page.Page._setStatus
 
 

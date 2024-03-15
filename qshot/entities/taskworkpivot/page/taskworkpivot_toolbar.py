@@ -66,7 +66,6 @@ class ToolBar(toolbar3.ToolBar):
 				parentLayout = self.mainLayout
 			)
 		else:
-			"""
 			self.submitButton = qtw.PushButton(
 				self, ' Submit Hours',
 				icon = qcl_tb.SUBMIT_ICON,
@@ -75,7 +74,7 @@ class ToolBar(toolbar3.ToolBar):
 					),
 				clicked = self.submitButtonClicked.emit,
 				parentLayout = self.mainLayout
-			)"""
+			)
 
 			self.approveButton = qtw.PushButton(
 				self, ' Add Activities',
