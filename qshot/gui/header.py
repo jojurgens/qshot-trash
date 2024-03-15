@@ -201,6 +201,15 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		toolmenu.setTitle('Tools')
 		self.menuBar.addMenu(toolmenu)
 
+		helpMenu = misc.HelpMenu(self.menuBar, self.appx)
+		helpMenu.setTitle('Help')
+		self.menuBar.addMenu(helpMenu)
+
+		helpMenu.show_about_qshot.connect(
+			lambda: misc.show_about_qshot(self._parent)
+		)
+		helpMenu.show_hotkeys.connect(lambda *x: self._parent._hotkeys.showHelp())
+
 	def makeMinimalGui(self):
 		# Junior version, without top header
 		# FixMe - buttons to select top pages - projects, users, tasks etc
@@ -438,8 +447,6 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		menu.signal_backup_settings.connect( lambda: self.appx.preferences2018.save_backup())
 		menu.signal_restore_settings.connect(lambda: self.appx.preferences2018.restore_backup())
 
-		menu.show_about_qshot.connect(
-			lambda: misc.show_about_qshot(self._parent))
 		return menu
 
 	def _setupWindowDragging(self, noChrome=False):
