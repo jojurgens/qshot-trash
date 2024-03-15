@@ -1,8 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-from qshot.qsix import long
-from qshot.qsix import map2
+from qshot.qsix import basestring, long, map2
 
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
            'get_schema', 'fetch_custom_columns']

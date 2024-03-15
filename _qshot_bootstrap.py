@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.15.0-(14.2)'
+__version__ = '3.15.0-(3.14.3)'
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
@@ -47,13 +47,11 @@ _version_suffix = ''
 _hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
 if not any([x in _hostapp for x in ('python', 'wing')]):
 	_version_suffix = '-' + _hostapp
-	#if sys.version_info.major==2:
-	#	_version_suffix += '-py2'
+if sys.version_info.major==3:
+	_version_suffix += '-py3'
 
 __id__ = ['qshot', '3.0' + _version_suffix]
 __id2__ = 'qshot-3.0' + _version_suffix
-
-del _hostapp, _version_suffix
 
 
 # =============================================================================
@@ -161,9 +159,8 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 
 # Enable stuff that may fail
 DEV2022 = 'dev' in __file__.lower() and 'master' not in __file__
-
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = USERNAME == 'jo.jurgens' and 'master' not in __file__
+DEBUGMODE = USERNAME == 'jo.jurgens' and 'dev' in __file__
 
 GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 

@@ -1,50 +1,12 @@
-from __future__ import division
-
-"""
-Fairly identical, merge:
-qshot.entities.taskworkpivot.page.taskworkpivot_columns_scratch
-qshot.entities.qclock.page.qclock_columns_scratch
-"""
 import datetime as dt
-import logging
-
-import qshot
-from qshot.qt.color import Color2
-from qshot import qgrid
+import qshot.config.debug2 as dbc
 import qshot.lib.helpers as h
 from qshot.qt.color import Color2
-from qshot.apps.qclock.config import columnkeys as _
+from qshot.apps.qclock.config import columnkeys as _, HOLIDAYS
+from qshot.entities.qclock.page import hour_column as qclock_hour_column
+from qshot.entities.qclock.page.hour_column import RowColors, _to_date
 
-LOG = logging.getLogger(__name__)
-
-
-def _formatFloat(value, zero=''):
-	if not value:
-		return zero
-	else:
-		decimal = str(value).split('.')[1]
-		if len(decimal)==1 and decimal=='0':
-			valuestr = str(int(value))
-		else:
-			valuestr = str(value)
-	return valuestr
-
-def _to_date(date):
-	if isinstance(date, dt.datetime):
-		return date.date()
-	return date
-
-class RowColors:
-	bgEnded = Color2('#383f45')
-	fgEndedToday = Color2('#6eaa86')
-	fgEnded = Color2((127, 127, 127))
-	bgToday = Color2('#3d7051')
-	#bgToday = Color2('darkorange')
-	bgFuture = Color2('#2e3e4e')
-	bgPast = Color2('#405866')
-
-
-class DayColumn(qgrid.columns.Column):
+class DayColumn(qclock_hour_column.DayColumn):
 
 	def __init__(self, code, **kwargs):
 		super(DayColumn, self).__init__(
@@ -59,128 +21,33 @@ class DayColumn(qgrid.columns.Column):
 		    multiEdit = False
 		)
 
-	def dataSetter(self, x, xx, columnConfig, rowData):
-		today = dt.date.today()
-		day = self._dayData(columnConfig, rowData)
-		date = day['date']
-		if not date:
-			return {
-				'value': None,
-				'display': '',
-				'backgroundColor': Color2('#2b2b2b')
-			}
-
-		daystr = date.strftime('%a')
-		foregroundColor = None
-		ended = rowData['taskgroup.ended']
-
-		if ended:
-			bgColor = RowColors.bgEnded
-			if date == today:
-				foregroundColor = RowColors.fgEndedToday
-			else:
-				foregroundColor = RowColors.fgEnded
-		elif date == today:
-			# today's column
-			bgColor = RowColors.bgToday
-		elif date > today and daystr not in ('Sat', 'Sun'):
-			# the future
-			bgColor = RowColors.bgFuture
-		else:
-			# the past
-			bgColor = RowColors.bgPast
-
-		if daystr in ('Sat', 'Sun'):
-			if ended:
-				bgColor = bgColor.hsvChange(0, -35, 10)
-			else:
-				bgColor = bgColor.hsvChange(0, -20, -20)
-		elif (date.month, date.day) in [(12, 25), (12, 26), (1, 1)]:
-			bgColor = Color2('#2e3e4e').hsvChange(0, -70, -10)
-		elif (date.month, date.day) in [ (12, 27), (12, 28), (12, 29), ]:
-			bgColor = Color2('#2e3e4e').hsvChange(0, -20, -5)
-
-		else:
-			bgColor =  Color2('#3d5e70')
-
-		if day['status'] == 'apr':
-			foregroundColor = Color2('lightgreen')
-		elif day['status'] != '':
-			foregroundColor = Color2('pink')
-
-		if not day['hours']:
-			cellConfig = {'value': 0, 'display': ''}
-		else:
-			cellConfig = {
-				'value': day['hours'],
-				'display': _formatFloat(day['hours'])
-			}
-		cellConfig['backgroundColor'] = bgColor
-		cellConfig['foregroundColor'] = foregroundColor
-		cellConfig['hello'] = 'tawopic-d0ehd0'
-
-		return cellConfig
-
-
-	def toolTipSetter2019(self, item, columnConfig, rowData, cellDataX):
-		try:
-			daystr = dt.date(
-				rowData[_.tpiv_year], rowData[_.tpiv_month], int(columnConfig.code)
-				).strftime('%A, %B %d')
-		except ValueError:
-			return 'Sorry, but this day does not exist'
-
-		tip = '\n'.join([
-			u'<font color=blue>{project[name]}</font>:',
-			u'<br><b>{taskgroup[label]}</b> <font color=grey>({taskgroup[number]})</font>',
-			u'<br>',
-			u'<br>{datestr}:',
-			u'<br>Total this month: {total} / {total_days}',
-		]).format(
-			datestr=daystr, **rowData
-		).replace(', etc, Ferie, syk, etc', '')
-		# , {taskgroup[category]}
-		day = self._dayData(columnConfig, rowData)
-
-		if day['comment']:
-			tip += '<hr>' + h.wordwrap(day['comment'].strip().replace('\n', '<br>').replace(' * ', '<br>* '))
-
-
-		if 0:# qshot.DEBUGMODE:
-			tip += '\n'.join([
-				u'<hr>',
-				u'<b>TaskWork.id</b>: {day_id}',
-				u'<br><b>Task:</b> {task[code]} ({task[id]})',
-				u'<br><b>TaskGroup:</b> {taskgroup[label]} ({taskgroup[id]})',
-				u'<font color=grey> #k237s</font>',
-			]).format(day_id=day['id'], **rowData)
-
-
-		if rowData['thumbnail'] not in (None, '', 'not_extracted'):
-			from qshot import icons2 as qicons
-			tip = '\n'.join([
-				u'<table><tr>',
-				u'   <td>{tip}</td>',
-				u'<td><img src="{transparent}" width=5 height=5></td>',
-				u'   <td align=top><img src="{thumb}" width=96 height=96></td>',
-				u'</tr></table>',
-			]).format(
-				thumb = qicons.Icon(rowData['thumbnail']['thumbnail_path']).resource(96),
-				transparent = qicons.gui.transparent.resource(),
-				tip = tip
-			)
-		return tip
-
 	def _dayData(self, columnConfig, rowData):
 		try:
 			datestr = dt.date(
 				rowData[_.tpiv_year], rowData[_.tpiv_month], int(columnConfig.code)
 			).strftime('%y-%m-%d')
 		except ValueError: # ValueError: day is out of range for month
-			return {
-				'comment': '',
-				'date': None,
-				'hours': None,
-				'status': ''
-			}
-		return rowData[_.tpiv_dates][datestr]
+			return {_.tw_date: None}
+		return {
+			'id':         rowData[_.tpiv_dates][datestr]['id'],
+			_.tw_comment: rowData[_.tpiv_dates][datestr]['comment'],
+			_.tw_date:    rowData[_.tpiv_dates][datestr]['date'   ],
+			_.tw_hours:   rowData[_.tpiv_dates][datestr]['hours'  ],
+			_.tw_status:  rowData[_.tpiv_dates][datestr]['status' ],
+			'ended':      rowData['taskgroup']['ended'],
+			'project':    rowData['project'],
+			'taskgroup':  rowData['taskgroup'],
+			'task':       rowData['task']
+		}
+
+	def _noData(self, day):
+		if not day[_.tw_date]:
+			return self._emptyCell
+
+	def dataSetter(self, x, xx, columnConfig, rowData):
+		day = self._dayData(columnConfig, rowData)
+
+		noData = self._noData(day)
+		if noData:
+			return noData
+		return self._getDisplayData(day)

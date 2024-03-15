@@ -66,7 +66,7 @@ class SelectUserButton(QtGui.QPushButton):
 
 	def _cycleUsers(self, direction):
 		"""Cycle to the next or previous user in the list."""
-		if qshot.USERNAME in qshot.config.SUPDADUPAMEGAUSERS:
+		if qshot.USERNAME in qshot.config.MEGAUSERS:
 			# Get the list of all users from the UserListMenu.
 			allUsers = self.menu._users['all'][1]
 			# Find the position of the current user in the list.

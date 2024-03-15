@@ -294,7 +294,10 @@ def do_single_clause(E, condition):
 
 		if attr.key=='step' and E.__tablename__ in ('Version','Movie'):
 			value = _terrible_version_light_render_step_hack(value)
-		any_or_none_predicate = _any_or_none(attr, comparison, value)
+		if E.__tablename__=='TaskWork':
+			any_or_none_predicate = _any_or_none2(attr, comparison, value)
+		else:
+			any_or_none_predicate = _any_or_none(attr, comparison, value)
 		if any_or_none_predicate is not None:
 			return any_or_none_predicate
 
@@ -471,6 +474,8 @@ def like(field, operator, value): # contains, startswith, endswith
 	else:
 		return field.notlike(value)
 
+
+
 def _any_or_none(field, comparison, value):
 	# This is waaay too much magic!
 	# FixMe: Should we skip columns tyhat have default value ''?
@@ -545,6 +550,63 @@ def _any_or_none(field, comparison, value):
 ##	elif value in ('- All', ['- All']):
 ##		raise FilterError("Use 'Any', not 'All'")
 	return
+
+
+
+def _any_or_none2(field, comparison, value):
+	# Better search for NULL/empty string. Not  fully tested yet, so only used on TaskWorks
+
+	table, attrname = str(field).split('.')
+	if table.startswith('AliasedClass_'):
+		table = table.replace('AliasedClass_', '')
+		if table != field.parent._target.__tablename__:
+			qshot.RAISE_HELL('AliasedClass')
+
+	schema = SCHEMA[table][attrname]
+	if schema['type'] not in ('VARCHAR', 'String', 'Unicode', 'Text',
+	                          'DateTime', 'Date'):
+		#Integer, RelationshipProperty, PickleType, Boolean, Float, BigInteger, TIMESTAMP, DECIMAL
+		return
+
+	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
+	                "Only 'is' and 'is_not' are supported.") % comparison
+	if value in (None,'','- None', 'None', 'NONE', 'NULL', '- All', '- Any'):
+		#raise FilterError("Use '$NULL' when filtering by NULL or empty strings")
+		value = c.FILTER_NONE
+
+	if isinstance(value, tuple):
+		value = list(value)
+
+	if isinstance(value, list) and len(value)==1:
+		value = value[0]
+
+	if isinstance(value, list):
+		valuelist = list(value[:])
+		for i, x in enumerate(valuelist):
+			if x in ('- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):
+				qshot.RAISE_HELL('nada')
+			if x in (None, '', '- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):
+				valuelist[i] = '$NULL'
+
+		if '$NULL' in valuelist:
+			del(valuelist[valuelist.index('$NULL')])
+
+			if comparison=='is':
+				valuelist.append('')
+				return OR(field.in_(valuelist), field==None)
+			elif comparison=='is_not':
+				return AND(field.notin_(valuelist), field > '')
+			else:
+				raise FilterError(errormessage)
+		return
+
+	elif value in ('$NULL', ''):
+		if comparison=='is':
+			return OR(field==None, field=='')
+		elif comparison=='is_not':
+			return field > ''
+		else:
+			raise FilterError(errormessage)
 
 
 def _on_date(attr, value):

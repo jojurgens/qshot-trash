@@ -1,7 +1,6 @@
 __all__ = [
-	'ActivityPanelProject', 'ActivityPanelTask', 'ActivityPanelTaskGroup',
-	'DayPlaceHolder', 'QClockRow', 'SqlQueryString',
-	'TaskGroupDefault', 'TaskGroupDefaultCategory', 'TaskWorkEntry'
+	'TaskGroupDefault', 'QClockRow', 'TaskGroupDefault', 'ActivityPanelProject', 'ActivityPanelTaskGroup',
+	'TaskGroupDefaultCategory', 'ActivityPanelTask', 'DayPlaceHolder', 'SqlQueryString'
 ]
 import datetime as dt
 import qshot.thumbnail
@@ -65,7 +64,8 @@ class TaskWorkEntry(sdict):
 		self.tw_project_code       = data['project.code'] # type: str
 		self.tw_project_name       = data['project.name'] # type: str
 		self.tw_task_id            = data['task.id'] # type: int
-		self.tw_status             = data['task.status'] # type: str
+		self.tw_status             = data['status'] # type: str
+		self.tw_task_status        = data['task.status'] # type: str
 		self.tw_task_retired       = data['task.retired'] # type: bool
 
 		self[_.task_linktype]     = data.pop('data_type') # type: str
@@ -117,8 +117,8 @@ class QClockRow(sdict): # qr
 		self.qr_task               = data['tw_task'] # type: dict
 		self.qr_step               = data['tw_step'] # type: str
 		self.shittBallZ            = data['tw_step'] # type: str
-		self.qr_status             = data['tw_status'] # type: str
-##		self.qr_fetched            = data['tw_fetched'] # type: dt.datetime
+		self.qr_workstatus         = data['tw_status'] # type: str
+		self.qr_taskstatus         = data['tw_task_status']
 		self.qr_projectname        = data['projectname'] # type: dict
 
 		self.qr_user                = data['tw_user'] # type: dict
@@ -300,5 +300,4 @@ class SqlQueryString(unicode):
 
 
 class DayPlaceHolder(sdict):
-	def __init__(self, **data):
-		super(DayPlaceHolder, self).__init__(**data)
+	pass

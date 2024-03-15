@@ -7,6 +7,7 @@ import qshot.gui.menus
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
+		self.addSeparator()
 		self.makeAction(
 			'Show in QClock...',
 			lambda: self.signal_command.emit(
@@ -21,6 +22,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			),
 			qicons.launcher.clock.QIcon
 		)
+		self.addSeparator()
 		self.makeAction(
 			'Show User in Tidsbanken...',
 			lambda: self.showInTidsbanken('user'),
@@ -29,6 +31,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			'Show Tidsbanken Report...',
 			lambda: self.showInTidsbanken('report'),
 		)
+		self.addSeparator()
 
 	def showInTidsbanken(self, what):
 		import webbrowser

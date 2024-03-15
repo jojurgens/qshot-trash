@@ -148,6 +148,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self.setWindowTitle()
 		self._log.debug('Execute ui file')
 
+		self._hotkeys = misc.HotKeys(self)
+
 		self.gui = header.Header(self, self.app)
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
@@ -158,7 +160,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		# Set up signals and hotkeys
 		self._setupSignals()
-		self._hotkeys = misc.HotKeys(self)
 		self._hotkeys.setup()
 
 		# select what to show initially
@@ -554,19 +555,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def saveWindowSettings(self, echo=False, writeJson=False):
-		_PREFSLOG.debug('Saving settings...')
+		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
-		if writeJson:
-			import qshot.config
-			if not qshot.config.experimental.JSONPREFS:
-				if qshot.__version__.startswith('4'):
-					from qshot.qt.qsettings import JsonSettings
-					JsonSettings(qshot.__id2__, 'QshotWindow').save()
-					JsonSettings(qshot.__id2__, 'OLD_CONFIG').save()
-				else:
-					import qshot.qt.qsettings
-					qshot.qt.qsettings.dumpAll()
-		_PREFSLOG.debug('Save settings done')
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
@@ -781,6 +771,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		    show=True,
 		    showAddActivity=False,
 		):
+		if qshot.DEBUGMODE:
+			qshot.refresh()
 		from qshot.apps.qclock import app, config
 
 		if not hasattr(self, '_qclockDialog'):

@@ -555,12 +555,14 @@ def create_demo_project(
 		return data['project']
 
 
-def save_hostinfo(parent=None, gui=False):
+def save_hostinfo(parent=None, set_qshot=False, set_qclock=False):
 	from qshot.qt.QtCore import QProcess
 
 	args = [_qshot_bootstrap.PACKAGE_ROOT + '/scripts/save_hostinfo.py']
-	if gui:
+	if set_qshot:
 		args.append('-qshot_gui')
+	if set_qclock:
+		args.append('-qclock_gui')
 
 	print(_qshot_bootstrap.PYTHON + ' ' + ' '.join(args))
 	process = QProcess(parent)

@@ -1,13 +1,9 @@
-import os as _os
-
+import _qshot_bootstrap
 
 # 2019
 AUTO_LINK_NOTE_TASKS = 'validator' # duplicate_method, validator, event, False
 
 RENDERJOB_PRIORITY = True
-API_ITER_FIX = True
-API_GETITEM_FIX = False
-MM_PRINT = False
 
 
 WARNINGS   = {'api': False}
@@ -35,6 +31,11 @@ class PRINTING(object):
 
 PYSIDE_CRASH = False
 PYSIDE_KEEP_ALIVE = False
+
+# Not suer where these went:
+MM_PRINT = False
+API_ITER_FIX = False
+
 if PYSIDE_CRASH:
 	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 	import gc
@@ -91,3 +92,8 @@ PRODUCT_NAMES = [
 	'AnimaQ BathToon Pro',
 	'PipeControl MegaFlix Pro with Cheese'
 ]
+
+_dev = _qshot_bootstrap.DEV2022
+class DEBUGTIPS:
+	taskwork_tooltip = True
+	taskwork_emptycolumns = False

@@ -1,14 +1,12 @@
 from qshot.qsix import range2
 
-import os
 import datetime as dt
 import qshot
+import qshot.icons2 as qicons
 import qshot.lib.helpers as h
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.style as qtstyle
-import qshot.qt.qthelpers as qth
-import qshot.qt.qtwidgets as qtw
-import qshot.qt.qtwidgets2 as qtw2
+import qshot.qt.qtwidgets2 as qtw
 from qshot import loggers
 import qshot.apps.qclock.config as clockconfig
 from qshot.gui import toolbar3
@@ -19,8 +17,77 @@ if 0:
 
 LOG = loggers.getLogger(__name__)
 
+BLUE_BUTTON = """
+QPushButton {
+	padding: 10px;
+	margin-right: 10px;
+	padding-left: 25px;
+	padding-right: 25px;
+	font-weight: bold;
+	background: #4479BA;
+	color: #FFF;
+	border: solid 1px #20538D;
+	border-radius: 4px;
+}
+QPushButton::hover {
+	background: orange;
+	color: black;
+}
+QPushButton::checked {
+	background: #4479BA;
+	color: white;
+}"""
+GREY_BUTTON = BLUE_BUTTON.replace('25px;', '10px;').replace('#4479BA', 'grey')
+
+def css_submit(padding=5, margin_right=10, margin_left=10, padding_right=10):
+	return """
+	QPushButton {{
+		padding: {padding}px;
+		margin-right: {margin_right}px;
+		padding-left: {margin_left}px;
+		padding-right: {padding_right}px;
+		font-weight: bold;
+		background: rgb(100,100,100);
+		color: #FFF;
+		border: solid 1px #20538D;
+		border-radius: 4px;
+	}}
+	QPushButton::hover {{
+		background: orange;
+		color: black;
+	}}
+	QPushButton::checked {{
+		background: #4479BA;
+		color: white;
+	}}""".format(**locals())
+
+CSS_COPY_PREVIOUS = """
+QPushButton {
+	padding: 5px;
+	margin-right: 10px;
+	padding-left: 10px;
+	padding-right: 10px;
+	font-weight: bold;
+	background: rgb(100,100,100);
+	color: #FFF;
+	border: solid 1px #20538D;
+	border-radius: 4px;
+}
+QPushButton::hover {
+	background: orange;
+	color: black;
+}
+QPushButton::checked {
+	background: #4479BA;
+	color: white;
+}"""
+_SPACER_WIDTH = 50
+
+SUBMIT_ICON = qicons.icons.angel2.QIcon
+
 class ToolBar(toolbar3.ToolBar):
 	_log = loggers.getLogger(__name__)
+	submitButtonClicked = QtCore.Signal()
 
 	def __init__(self, *args, **kwargs):
 		super(ToolBar, self).__init__(*args, **kwargs)
@@ -29,73 +96,63 @@ class ToolBar(toolbar3.ToolBar):
 			'userTasks': None
 		}
 
-
 	def _addToolBarItems(self):
 		self.mainLayout.addWidget(qtw.Label('Week:  '))
 		self.weekWidget = WeekSelector(self)
 		self.mainLayout.addWidget(self.weekWidget)
 
 		self.mainLayout.addWidget(qtw.Label('  '))
-		cb = qtw.CheckBox(self, 'Hide empty rows',
-						  #clicked=self.hideEmptyChanged, # no workie, why?
-						  parentLayout=self.mainLayout)
-		cb.clicked.connect(self.hideEmptyChanged)
-
-		#if qshot.DEBUGMODE:
-		#	from qshot.lib.qdebug.widgets import build_debugbar
-		#	bar = build_debugbar(self)
-		#	self.mainLayout.addWidget(bar)
-		#	self.mainLayout.addWidget(QtGui.QLabel('   '))
+		qtw.CheckBox(
+			self, 'Hide empty rows',
+			parentLayout=self.mainLayout,
+			clicked=self._hideZeroClicked
+		)
 
 		# Stupid Qt not expanding enough with just one spacer
-		qtw2.Widget(
+		qtw.Widget(
 			self, sizePolicy=[QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum],
 			parentLayout=self.mainLayout
 		)
+		b = qtw.PushButton(
+			self, 'Copy Previous',
+			styleSheet =  CSS_COPY_PREVIOUS,
+			clicked = lambda: self.copyPrevious(self),
+			parentLayout = self.mainLayout
+		)
+		qtw.Widget(width=10, parentLayout=self.mainLayout)
 
-		buttColor = 'grey'
-		b = qtw.PushButton(self, '  Recent ',
-						   tip=("Add Qshot tasks you've logged hours on recently"),
-						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
-						   visible = qshot.DEBUGMODE,
-						   parentLayout=self.mainLayout)
-		b.clicked.connect(lambda: self.showRecentTasksDialog(b))
+		qtw.PushButton(
+			self, 'Add Activities',
+			clicked = self.showAddActivitiesDialog,
+			styleSheet = BLUE_BUTTON,
+			parentLayout=self.mainLayout
+		)
 
-		qtw2.Widget(width=10, parentLayout=self.mainLayout)
-
-		b = qtw.PushButton(self, '  My Tasks ',
-						   tip=('Add tasks that have been assigned to you'),
-						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
-						   visible = qshot.DEBUGMODE,
-						   parentLayout=self.mainLayout)
-		b.clicked.connect(lambda: self.showUserTasksDialog(b))
-		qtw2.Widget(width=10, parentLayout=self.mainLayout)
-
-		b = qtw.PushButton(self, 'Copy Previous',
-						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
-						   parentLayout=self.mainLayout)
-		qtw2.Widget(width=10, parentLayout=self.mainLayout)
-		b.clicked.connect(lambda: self.copyPrevious(self))
-
-		qtw.PushButton(self, 'Add Activities',
-					   clicked = self.addActivities,
-					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
-					   parentLayout=self.mainLayout)
+		butt = qtw.PushButton(
+			self, 'Submit',
+			clicked=self.submitButtonClicked,
+			icon = qicons.icons.angel2.QIcon,
+			styleSheet = css_submit(),
+			parentLayout = self.mainLayout
+		)
+		butt.setIconSize(QtCore.QSize(24, 24))
 
 	def add_spacer(self, *x, **xx):
 		pass
 
-	def hideEmptyChanged(self, state):
+	def _hideZeroClicked(self, state):
 		LOG.nag('hide_empty_changed')
 		app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
-		app.message_from_child(clockconfig.constants.HIDE_EMPTY_CHANGED,
-							   hide_empty=state)
+		app.message_from_child(
+			clockconfig.constants.HIDE_EMPTY_CHANGED,
+			hide_empty=state
+		)
 
-	def addActivities(self):
+	def showAddActivitiesDialog(self):
 		self._log.debug('Show Add Activities dialog')
 		app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
 		app.message_from_child(clockconfig.constants.SHOW_ADD_ACTIVITIES_DIALOG, {})
-
+	"""
 	def showRecentTasksDialog(self, parent):
 		self._log.debug('Show Recent Tasks dialog')
 		from qshot.apps.qclock.gui.activity_panel.gui import RecentTasksDialog
@@ -111,6 +168,7 @@ class ToolBar(toolbar3.ToolBar):
 			self._dialogs['userTasks'] = UserTasksDialog(parent)
 		#self._dialogs['userTasks'].moveToMouse()
 		self._dialogs['userTasks'].show()
+		"""
 
 	def copyPrevious(self, parent):
 		self._log.debug('Copy previous week')
@@ -119,6 +177,27 @@ class ToolBar(toolbar3.ToolBar):
 
 	def _addToolBarItemsLast(self):
 		pass
+
+"""
+buttColor = 'grey'
+b = qtw.PushButton(self, '  Recent ',
+				   tip=("Add Qshot tasks you've logged hours on recently"),
+				   styleSheet = BLUE_BUTTON,
+				   visible = qshot.DEBUGMODE,
+				   parentLayout=self.mainLayout)
+b.clicked.connect(lambda: self.showRecentTasksDialog(b))
+
+qtw.Widget(width=10, parentLayout=self.mainLayout)
+
+b = qtw.PushButton(self, '  My Tasks ',
+				   tip=('Add tasks that have been assigned to you'),
+				   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
+				   visible = qshot.DEBUGMODE,
+				   parentLayout=self.mainLayout)
+b.clicked.connect(lambda: self.showUserTasksDialog(b))
+qtw.Widget(width=10, parentLayout=self.mainLayout)
+"""
+
 
 class WeekSelector(QtGui.QWidget):
 	def __init__(self, parent):
@@ -130,12 +209,12 @@ class WeekSelector(QtGui.QWidget):
 		self.app = qshot.connect_app(self) # type: QClock
 		self.app.subscribe(self, 'date')
 
-		with qtw2.HBoxLayout(self) as self.mainLayout:
-			self._setPrevious = qtw2.PushButton(
+		with qtw.HBoxLayout(self) as self.mainLayout:
+			self._setPrevious = qtw.PushButton(
 				self, text='<', flat=True, width=20,
 				clicked=lambda: self.stepWeek(-1)
 			)
-			self._setNext = qtw2.PushButton(
+			self._setNext = qtw.PushButton(
 				self, text='>', flat=True, width=20,
 				clicked=lambda: self.stepWeek(1)
 			)
@@ -170,7 +249,7 @@ class WeekSelector(QtGui.QWidget):
 		)
 
 
-class WeekCombo(qtw2.Combo):
+class WeekCombo(qtw.Combo):
 	weekComboChanged = QtCore.Signal(tuple)
 
 	def __init__(self, parent):

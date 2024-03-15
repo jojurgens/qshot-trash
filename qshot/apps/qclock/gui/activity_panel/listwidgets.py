@@ -38,11 +38,18 @@ class ItemList(QtGui.QWidget):
 	_singleSelect = True
 	_columns = ['', 'Name']
 
-	def __init__(self, parent, what, columnName, guiState=None):
+	def __init__(
+		self,
+		parent, # type: QtGui.QWidget
+		what, # type: str
+		columnName, # type: str
+		guiState # type: dict
+	):
 		super(ItemList, self).__init__(parent)
 		self.setObjectName('ItemList-%s' % what)
 		self.guiState = guiState or {}
 		self.checkBoxes = {}
+		self._rootItems = {}
 
 		from .activity_panel import get_app
 		self.app = get_app(self) # type: ActivityApp
@@ -264,15 +271,22 @@ class ProjectList(ItemList):
 		'qshotOnly': False
 	}
 	_hideCheckBoxes = True
-	def __init__(self, parent, what, columnName, guiState=None):
+
+	def __init__(
+		self,
+		parent, # type: QtGui.QWidget
+		what, # type: str
+		columnName, # type: str
+		guiState # type: dict
+	):
 		if self._hideCheckBoxes:
+			guiState = guiState or {}
 			# Hiding the checkBoxes cause they really don't work all that great
 			guiState.update({
 				u'activeOnly': True,
 				u'qshotOnly': False
 			})
 		super(ProjectList, self).__init__(parent, what, columnName, guiState)
-		self._rootItems = {}
 
 	def build(self):
 		super(ProjectList, self).build()
@@ -287,7 +301,7 @@ class ProjectList(ItemList):
 		self.listWidget._contextMenu = ProjectListMenu(self)
 		self.listWidget.customContextMenuRequested.connect(self.listWidget.contextMenu)
 
-	def addItem(self, entry):
+	def addItem(self, entry): # : ActivityPanelProject): -> xtreewidget.XTreeWidgetItem
 		# type: (ActivityPanelProject) -> xtreewidget.XTreeWidgetItem
 		projectType = entry.pp_project_type
 		if projectType not in self._rootItems:
@@ -373,10 +387,6 @@ class ActivityList(ProjectList):
 		'activeOnly': True
 	}
 
-	def __init__(self, parent, what, columnName, guiState):
-		super(ActivityList, self).__init__(parent, what, columnName, guiState)
-		self._rootItems = {}
-
 	def _applyFilters(self, rows, callback=None):
 		# type: (list[ActivityPanelTaskGroup], Callable|None) -> list[ActivityPanelTaskGroup]
 		rows2 = []
@@ -451,7 +461,6 @@ class ActivityList(ProjectList):
 			item.setExpanded(True)
 		return self._rootItems[what]
 
-
 	def _displayValue(self, data):
 		# type: (ActivityPanelTaskGroup) -> str
 		if qshot.LoggedInUser._userdata['login'] in qshot.config.SUPERUSERS:
@@ -477,8 +486,13 @@ class TaskList(ItemList):
 	}
 	_singleSelect = False
 
-	def __init__(self, *args, **kwargs):
-		super(TaskList, self).__init__(*args, **kwargs)
+	def __init__(self,
+		parent, # type: QtGui.QWidget
+		what, # type: str
+		columnName, # type: str
+		guiState # type: dict
+	):
+		super(TaskList, self).__init__(parent, what, columnName, guiState)
 		from qshot.icons2 import shotgun
 		from qshot.config.tasks import get_all_statuses
 

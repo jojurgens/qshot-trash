@@ -129,11 +129,11 @@ def fetch_raw_taskworks(
 		row['entity_name'] = row['asset.code'] or row['sequence.code'] or ''
 
 
-		row['match_project_id'] = row['project.id'] == row['taskgroup.project_id'] == row['task.project_id']
-		row['match_nfi_category'] = row['taskgroup.category_number'] == row['task.category_number']
-		row['match_number'] = row['taskgroup.number'] == row['task.number']
-		row['match_taskgroup_id'] = row['taskgroup_id'] == row['task.taskgroup_id']
-		row['match_taskgroupdefault_id'] = row['taskgroup_id'] == row['task.taskgroup_id']
+		row['match_project_id']          = row['project.id']       == row['taskgroup.project_id'] == row['task.project_id']
+		row['match_number']              = row['taskgroup.number'] == row['task.number']
+		row['match_taskgroup_id']        = row['taskgroup_id']     == row['task.taskgroup_id']
+		row['match_taskgroupdefault_id'] = row['taskgroup_id']     == row['task.taskgroup_id']
+		row['match_nfi_category']        = row['taskgroup.category_number'] == row['task.category_number']
 
 		if row['date']:
 			row['year']  = row['date'].year

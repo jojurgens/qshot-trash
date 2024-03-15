@@ -2,7 +2,6 @@
 
 from __future__ import division
 import warnings
-
 from qshot.qsix import basestring
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
@@ -10,6 +9,7 @@ from qshot.qt import set_windows_app_id
 from qshot.qt.widgets import dialogs
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qsix import unicode
+from qshot.lib import qdebug
 """
 if QT_VERSION=='PySide2':
 	from qshot.gui.ui.icons import qrc_pyside2 # type: ignore
@@ -359,7 +359,7 @@ class FunkyCore(qtw.Base):
 		* Returns button role if ``returnBool`` is False and ``exec_`` is True.
 		* Type hinting be damned.
 		"""
-		args = {k: v for k, v in locals().copy().items() if k!='self'}
+		args = qdebug.locals_to_dict(locals())
 		return dialogs.showQuestion(parent=self, **args)
 
 	def _showMessagebox(self, level, text, title=''):

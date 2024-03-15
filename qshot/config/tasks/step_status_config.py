@@ -104,8 +104,15 @@ STEP_STATUS_CONFIG = _(
 							 'test', 'purge', 'purged', 'moved', 'deleted'],
              Movie        = ['missing', 'new', 'in_edit', 'omt'],
              sm_crop      = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin'],
-             TaskWork     = ['rev', 'check', 'fix', 'move', 'ign', 'apr'],
-             Taskwork     = ['rev', 'check', 'fix', 'move', 'ign', 'apr'], # stupid capitalize bug somewhere
+
+			 # TaskWork statuses:
+			 #     rev - submitted
+			 #     chk - review - being checked by linje, so no further changes allowed
+			 #     rej - rejected
+			 #     apr - approved
+			 #     ign - ignore
+             TaskWork     = ['none', 'rev', 'chk', 'rej', 'apr', 'ign'],
+             Taskwork     = ['none', 'rev', 'chk', 'rej', 'apr', 'ign'], # stupid capitalize bug somewhere
         ),
         solan2 = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
@@ -314,7 +321,10 @@ STATUS_CONFIG = [
 	# TaskWork
     ['check',       'Check',           'qicons.qshot.techCheck'],
     ['fix',         'Fix',             'qicons.qshot.techFix'],
-    ['move',       'Move',             'qicons.shotgun.dlvr'],
+    ['move',        'Move',             'qicons.shotgun.dlvr'],
+
+	# taskworks
+	['chk', 'Review', 'qicons.qshot.green_check12']
 
 ]
 

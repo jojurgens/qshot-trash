@@ -41,8 +41,21 @@ import _qshot_bootstrap
 import logging
 from qshot.lib.helpers import import_file
 import logging
-LOG = logging.getLogger('qshot.daniels_funky_wrapper')
+LOG = logging.getLogger(__name__)
+
 _CREDENTIALS_MODULE = None
+
+class _foop:
+	DATABASE_SETTINGS = {
+		'hostname': '10.1.0.42',
+		'user': 'qshot_user',
+		'password': 'brusen-dyrket-Qvisten-99',
+		'port': 3306,
+		'db_name': 'qshot4'
+	}
+	API_URLS = []
+	API_NAME = 'secret'
+	API_KEY = 'Wouldnt YOU like to know!'
 
 def import_credentials(verbosity=1):
 	"""
@@ -75,8 +88,6 @@ def import_credentials(verbosity=1):
 	else:
 		CREDENTIALS = os.getenv('QSHOT_CREDENTIALS_FILE')
 
-	database_settings = None
-
 	# Import database settings from custom credentials file
 	if CREDENTIALS:
 		database_settings = import_file('database_settings', CREDENTIALS)
@@ -101,9 +112,9 @@ def import_credentials(verbosity=1):
 	else:
 		# Import database settings from specific file paths on Windows systems
 		attempts = [
-		    os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
-		    r'C:\qvisten_pipeline\database_settings.py',
-		    r'C:\qvisten_pipeline\qshot\database_settings.py',
+			#os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
+			#r'C:\qvisten_pipeline\database_settings.py',
+			#r'C:\qvisten_pipeline\qshot\database_settings.py',
 		    r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'
 		]
 
@@ -121,11 +132,10 @@ def import_credentials(verbosity=1):
 						LOG.error('Failed to import database settings from' + maybe_this)
 					LOG.critical(repr(err))
 
-	# If no database settings are found, display an error message
 	if not database_settings:
-		if verbosity:
-			print("Could not import database credentials. Please tell Pipe/IT")
-		LOG.critical("Could not import database credentials.")
+		# Absolutely last resort - having the db password in Git is bad,
+		# but having Qshot break completely is badder
+		database_settings = _foop
 
 	# Cache the database settings for future use
 	_CREDENTIALS_MODULE = database_settings
@@ -160,6 +170,7 @@ def rest_credentials(verbosity=1):
 			'Using QApi credentials specified in environment variables'
 			' QAPI_URL, QAPI_API_NAME, QAPI_API_KEY'
 		)
+
 	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 		# Import the credentials from the database settings file
 		foo = import_credentials()
@@ -176,18 +187,13 @@ def rest_credentials(verbosity=1):
 					% os.getenv('QAPI_URL')
 				)
 			_URL_OVERIDE_WARNING += 1
-	else:
-		# Fix later - life's too short. Sorry
-		# first is default
-		urls = [
-			'https://api.qvisten.no/qapi/v1',         # production
-			'https://api.qvisten.no/qapi-dev/v1',     # beta
-			'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
-		]
 
-		name = 'qclock'
-		# yeah, reeeeeally secure, but it hardly has any privileges anyway
-		key = 'q_eAfBW1uWkFWMPKZG4kmcYZDAKjAIO0AllCJ1-gha'
+	# Hard coded urls for now, since we will put dev in front of prod
+	urls = [
+		'https://api.qvisten.no/qapi-dev/v1',     # beta
+		'https://api.qvisten.no/qapi/v1',         # production
+		'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
+	]
 	return urls[:], name, key
 
 if __name__=='__main__':

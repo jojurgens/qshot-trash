@@ -130,7 +130,7 @@ def _do_launch(parent = None,
 	QSHOT_APP_WINDOW = [app, gui]
 
 	from qshot.startup import save_hostinfo
-	save_hostinfo(gui, True)
+	save_hostinfo(gui, set_qshot=True)
 
 	if show:
 		gui.show()

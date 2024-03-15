@@ -84,7 +84,7 @@ if __name__=='__main__':
 
 	# Various args that should be passed on commandline to decide logging setup etc.
 	sys.argv.extend([
-		#'-log_broadcast',
+		'-log_broadcast',
 		# '-testdb',
 		#'-log_prints',
 		'-log_to_stdout',

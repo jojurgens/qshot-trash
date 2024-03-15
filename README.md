@@ -1,6 +1,25 @@
 qshot
 =====
 
+## 3.14.2
+* Repaired TaskWork text search
+* Clean LoggedInUser a bit, try to avoid bad bug
+* Change namespace for qclock.config.columnkeys to _
+* Better way of overriding wheelEvent on QComboBox, QSpinBox, QDoubleSpinBox
+* Totally new date filters box on TaskWork page
+* Don't capitalize combo display string (tag combo etc)
+* Fixed SoftwareAssignment active/status (comment) - added Software tab on User page
+* Group TaskWork queries by taskwor.task_id AND user_id
+* Retire TaskGroups
+* Adding django-like Meta configs to tables; custom/verbose/plural entity names
+* Go directly to correct Admin page; added TaskWork page hotkey (Alt+L)
+* Tearoff bottom panel
+
+
+## 3.14.1
+* Scan Versions fixes & clean - fixed bugs with 2020 paths; updated to work with 2023 paths
+* New version resolver for 2023 paths (Sabel2) - gives us better name/code/layer detection on version scanner
+
 ## 3.14.0
 * Approve hours in QShot
 * Lots and lots of improvement to TimeLog (taskwork) pages 

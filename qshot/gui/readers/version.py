@@ -13,10 +13,10 @@ All requests should go through here
 """
 
 import time
+import datetime as dt
 import qshot
 from qshot import api, constants as c
 import qshot.config.dbconfig as dconf
-import qshot.config as CONFIG
 from qshot.qsix import range2
 from qshot.qsix import map2
 
@@ -83,8 +83,6 @@ class ShotVersions(object):
 				 lazy = False,
 				 **swallow
 				 ):
-		"""
-		"""
 		# Debug: Reduce `shots` to the barest minimum of data that we need
 		if swallow:
 			qshot.RAISE_HELL('unknown args')
@@ -234,8 +232,9 @@ class ShotVersions(object):
 		priority_order = ['master', 'not_master', 'test_renders', 'excluded_steps']
 		versionstypes = {pr: [] for pr in priority_order}
 
-		# FixMe: This fails if sorting by date and it is None
-		shot_versions = sorted(shot_versions, key=lambda v: v['newest'] or 0)
+		shot_versions = sorted(
+			shot_versions, key=lambda v: v['newest'] or dt.datetime(1940,4,9)
+		)
 		for v in shot_versions:
 			if v['step'] in dconf.playback_by_date__exclude_steps.getconf(projectname):
 				# Versions whose steps are ignored (usually Vfxm Cloth Sim, etc)
@@ -295,7 +294,7 @@ class ShotVersions(object):
 
 def add_latest_version_to_shots(
 	shots, # type: list[dict] | qshot.api.ShotList
-	step, # type: str
+	step = '', # type: str
 	inject = False,
 	inject_thumbnail = False,
 	columns = None, # type: list[str]

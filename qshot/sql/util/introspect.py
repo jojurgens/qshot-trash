@@ -64,6 +64,12 @@ local_table = mapper.local_table
 """
 
 _qs4_compatibility = True
+# via attr.property.columns[0].type
+# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
+##if str(attr) != 'Shot.takes'\
+##   and str(attr.property.columns[0].type) == 'DATETIME':
+##	if E.__tablename__ != 'Version':
+##		return _date(attr, comparison, value)
 
 _all_types = [
 	'BigInteger', 'Boolean', 'DECIMAL', 'Date', 'DateTime', 'Float', 'Integer',

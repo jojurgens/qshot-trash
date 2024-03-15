@@ -52,7 +52,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 		self.makeAction(
 			"Save Hostinfo",
-			lambda x: actions.ssh(self._codes(), 'qshot save_hostinfo'),
+			lambda x: actions.ssh(
+				self._codes(),
+				r'python C:\qvisten_pipeline\qshot\scripts\save_hostinfo.py -ssh'
+			),
 			icon = qicons.icons.command_prompt_16
 		)
 		self.makeAction(

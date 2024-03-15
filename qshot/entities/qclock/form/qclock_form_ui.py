@@ -1,7 +1,7 @@
 
+from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(318, 662)
+		Form.resize(318, 618)
 		Form.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
@@ -37,12 +37,6 @@ class Ui_Form(object):
 		self.titleLabel.setFont(font)
 		self.titleLabel.setObjectName(_fromUtf8("titleLabel"))
 		self.verticalLayout.addWidget(self.titleLabel)
-
-		spacerItem = QtGui.QSpacerItem(20, 3, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout.addItem(spacerItem)
-
-		spacerItem1 = QtGui.QSpacerItem(20, 3, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout.addItem(spacerItem1)
 
 		self.line = QtGui.QFrame(Form)
 		self.line.setMinimumSize(QtCore.QSize(0, 0))
@@ -62,6 +56,17 @@ class Ui_Form(object):
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout()
 		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
+
+		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_8.addItem(spacerItem)
+
+		self.monStatus = QtGui.QPushButton(self.d1_monWidget)
+		self.monStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.monStatus.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.monStatus.setText(_fromUtf8(""))
+		self.monStatus.setFlat(True)
+		self.monStatus.setObjectName(_fromUtf8("monStatus"))
+		self.horizontalLayout_8.addWidget(self.monStatus)
 
 		self.monLabel1 = QtGui.QLabel(self.d1_monWidget)
 		self.monLabel1.setMinimumSize(QtCore.QSize(0, 0))
@@ -92,8 +97,9 @@ class Ui_Form(object):
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		spacerItem2 = QtGui.QSpacerItem(15, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem2)
+		self.verticalLayout_10 = QtGui.QVBoxLayout()
+		self.verticalLayout_10.setSpacing(0)
+		self.verticalLayout_10.setObjectName(_fromUtf8("verticalLayout_10"))
 
 		self.monHours = DoubleSpinBox(self.d1_monWidget)
 		self.monHours.setMinimumSize(QtCore.QSize(40, 25))
@@ -105,10 +111,14 @@ class Ui_Form(object):
 		self.monHours.setMaximum(999999999.0)
 		self.monHours.setSingleStep(0.5)
 		self.monHours.setObjectName(_fromUtf8("monHours"))
-		self.horizontalLayout.addWidget(self.monHours)
+		self.verticalLayout_10.addWidget(self.monHours)
 
-		self.monComment = LineEdit(self.d1_monWidget)
-		self.monComment.setMinimumSize(QtCore.QSize(0, 25))
+		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_10.addItem(spacerItem1)
+		self.horizontalLayout.addLayout(self.verticalLayout_10)
+
+		self.monComment = AutoResizingTextEdit(self.d1_monWidget)
+		self.monComment.setTabChangesFocus(True)
 		self.monComment.setObjectName(_fromUtf8("monComment"))
 		self.horizontalLayout.addWidget(self.monComment)
 		self.verticalLayout_2.addLayout(self.horizontalLayout)
@@ -125,6 +135,17 @@ class Ui_Form(object):
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout()
 		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
+
+		spacerItem2 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_9.addItem(spacerItem2)
+
+		self.tueStatus = QtGui.QPushButton(self.d2_tueWidget)
+		self.tueStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.tueStatus.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.tueStatus.setText(_fromUtf8(""))
+		self.tueStatus.setFlat(True)
+		self.tueStatus.setObjectName(_fromUtf8("tueStatus"))
+		self.horizontalLayout_9.addWidget(self.tueStatus)
 
 		self.tueLabel1 = QtGui.QLabel(self.d2_tueWidget)
 		self.tueLabel1.setMinimumSize(QtCore.QSize(0, 0))
@@ -155,8 +176,9 @@ class Ui_Form(object):
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
-		spacerItem3 = QtGui.QSpacerItem(15, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem3)
+		self.verticalLayout_11 = QtGui.QVBoxLayout()
+		self.verticalLayout_11.setSpacing(0)
+		self.verticalLayout_11.setObjectName(_fromUtf8("verticalLayout_11"))
 
 		self.tueHours = DoubleSpinBox(self.d2_tueWidget)
 		self.tueHours.setMinimumSize(QtCore.QSize(40, 25))
@@ -168,10 +190,14 @@ class Ui_Form(object):
 		self.tueHours.setMaximum(999999999.0)
 		self.tueHours.setSingleStep(0.5)
 		self.tueHours.setObjectName(_fromUtf8("tueHours"))
-		self.horizontalLayout_2.addWidget(self.tueHours)
+		self.verticalLayout_11.addWidget(self.tueHours)
 
-		self.tueComment = LineEdit(self.d2_tueWidget)
-		self.tueComment.setMinimumSize(QtCore.QSize(0, 25))
+		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_11.addItem(spacerItem3)
+		self.horizontalLayout_2.addLayout(self.verticalLayout_11)
+
+		self.tueComment = AutoResizingTextEdit(self.d2_tueWidget)
+		self.tueComment.setTabChangesFocus(True)
 		self.tueComment.setObjectName(_fromUtf8("tueComment"))
 		self.horizontalLayout_2.addWidget(self.tueComment)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_2)
@@ -188,6 +214,17 @@ class Ui_Form(object):
 
 		self.horizontalLayout_10 = QtGui.QHBoxLayout()
 		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
+
+		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_10.addItem(spacerItem4)
+
+		self.wedStatus = QtGui.QPushButton(self.d3_wedWidget)
+		self.wedStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.wedStatus.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.wedStatus.setText(_fromUtf8(""))
+		self.wedStatus.setFlat(True)
+		self.wedStatus.setObjectName(_fromUtf8("wedStatus"))
+		self.horizontalLayout_10.addWidget(self.wedStatus)
 
 		self.wedLabel1 = QtGui.QLabel(self.d3_wedWidget)
 		self.wedLabel1.setMinimumSize(QtCore.QSize(0, 0))
@@ -218,8 +255,9 @@ class Ui_Form(object):
 		self.horizontalLayout_3 = QtGui.QHBoxLayout()
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
-		spacerItem4 = QtGui.QSpacerItem(15, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_3.addItem(spacerItem4)
+		self.verticalLayout_12 = QtGui.QVBoxLayout()
+		self.verticalLayout_12.setSpacing(0)
+		self.verticalLayout_12.setObjectName(_fromUtf8("verticalLayout_12"))
 
 		self.wedHours = DoubleSpinBox(self.d3_wedWidget)
 		self.wedHours.setMinimumSize(QtCore.QSize(40, 25))
@@ -231,10 +269,14 @@ class Ui_Form(object):
 		self.wedHours.setMaximum(999999999.0)
 		self.wedHours.setSingleStep(0.5)
 		self.wedHours.setObjectName(_fromUtf8("wedHours"))
-		self.horizontalLayout_3.addWidget(self.wedHours)
+		self.verticalLayout_12.addWidget(self.wedHours)
 
-		self.wedComment = LineEdit(self.d3_wedWidget)
-		self.wedComment.setMinimumSize(QtCore.QSize(0, 25))
+		spacerItem5 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_12.addItem(spacerItem5)
+		self.horizontalLayout_3.addLayout(self.verticalLayout_12)
+
+		self.wedComment = AutoResizingTextEdit(self.d3_wedWidget)
+		self.wedComment.setTabChangesFocus(True)
 		self.wedComment.setObjectName(_fromUtf8("wedComment"))
 		self.horizontalLayout_3.addWidget(self.wedComment)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_3)
@@ -251,6 +293,17 @@ class Ui_Form(object):
 
 		self.horizontalLayout_11 = QtGui.QHBoxLayout()
 		self.horizontalLayout_11.setObjectName(_fromUtf8("horizontalLayout_11"))
+
+		spacerItem6 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_11.addItem(spacerItem6)
+
+		self.thuStatus = QtGui.QPushButton(self.d4_thuWidget)
+		self.thuStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.thuStatus.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.thuStatus.setText(_fromUtf8(""))
+		self.thuStatus.setFlat(True)
+		self.thuStatus.setObjectName(_fromUtf8("thuStatus"))
+		self.horizontalLayout_11.addWidget(self.thuStatus)
 
 		self.thuLabel1 = QtGui.QLabel(self.d4_thuWidget)
 		self.thuLabel1.setMinimumSize(QtCore.QSize(0, 0))
@@ -281,8 +334,9 @@ class Ui_Form(object):
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
-		spacerItem5 = QtGui.QSpacerItem(15, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_4.addItem(spacerItem5)
+		self.verticalLayout_13 = QtGui.QVBoxLayout()
+		self.verticalLayout_13.setSpacing(0)
+		self.verticalLayout_13.setObjectName(_fromUtf8("verticalLayout_13"))
 
 		self.thuHours = DoubleSpinBox(self.d4_thuWidget)
 		self.thuHours.setMinimumSize(QtCore.QSize(40, 25))
@@ -294,10 +348,14 @@ class Ui_Form(object):
 		self.thuHours.setMaximum(999999999.0)
 		self.thuHours.setSingleStep(0.5)
 		self.thuHours.setObjectName(_fromUtf8("thuHours"))
-		self.horizontalLayout_4.addWidget(self.thuHours)
+		self.verticalLayout_13.addWidget(self.thuHours)
 
-		self.thuComment = LineEdit(self.d4_thuWidget)
-		self.thuComment.setMinimumSize(QtCore.QSize(0, 25))
+		spacerItem7 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_13.addItem(spacerItem7)
+		self.horizontalLayout_4.addLayout(self.verticalLayout_13)
+
+		self.thuComment = AutoResizingTextEdit(self.d4_thuWidget)
+		self.thuComment.setTabChangesFocus(True)
 		self.thuComment.setObjectName(_fromUtf8("thuComment"))
 		self.horizontalLayout_4.addWidget(self.thuComment)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_4)
@@ -314,6 +372,17 @@ class Ui_Form(object):
 
 		self.horizontalLayout_12 = QtGui.QHBoxLayout()
 		self.horizontalLayout_12.setObjectName(_fromUtf8("horizontalLayout_12"))
+
+		spacerItem8 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_12.addItem(spacerItem8)
+
+		self.friStatus = QtGui.QPushButton(self.d5_friWidget)
+		self.friStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.friStatus.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.friStatus.setText(_fromUtf8(""))
+		self.friStatus.setFlat(True)
+		self.friStatus.setObjectName(_fromUtf8("friStatus"))
+		self.horizontalLayout_12.addWidget(self.friStatus)
 
 		self.friLabel1 = QtGui.QLabel(self.d5_friWidget)
 		self.friLabel1.setMinimumSize(QtCore.QSize(0, 0))
@@ -344,8 +413,9 @@ class Ui_Form(object):
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
-		spacerItem6 = QtGui.QSpacerItem(15, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_5.addItem(spacerItem6)
+		self.verticalLayout_14 = QtGui.QVBoxLayout()
+		self.verticalLayout_14.setSpacing(0)
+		self.verticalLayout_14.setObjectName(_fromUtf8("verticalLayout_14"))
 
 		self.friHours = DoubleSpinBox(self.d5_friWidget)
 		self.friHours.setMinimumSize(QtCore.QSize(40, 25))
@@ -357,10 +427,14 @@ class Ui_Form(object):
 		self.friHours.setMaximum(999999999.0)
 		self.friHours.setSingleStep(0.5)
 		self.friHours.setObjectName(_fromUtf8("friHours"))
-		self.horizontalLayout_5.addWidget(self.friHours)
+		self.verticalLayout_14.addWidget(self.friHours)
 
-		self.friComment = LineEdit(self.d5_friWidget)
-		self.friComment.setMinimumSize(QtCore.QSize(0, 25))
+		spacerItem9 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_14.addItem(spacerItem9)
+		self.horizontalLayout_5.addLayout(self.verticalLayout_14)
+
+		self.friComment = AutoResizingTextEdit(self.d5_friWidget)
+		self.friComment.setTabChangesFocus(True)
 		self.friComment.setObjectName(_fromUtf8("friComment"))
 		self.horizontalLayout_5.addWidget(self.friComment)
 		self.verticalLayout_6.addLayout(self.horizontalLayout_5)
@@ -377,6 +451,17 @@ class Ui_Form(object):
 
 		self.horizontalLayout_13 = QtGui.QHBoxLayout()
 		self.horizontalLayout_13.setObjectName(_fromUtf8("horizontalLayout_13"))
+
+		spacerItem10 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_13.addItem(spacerItem10)
+
+		self.satStatus = QtGui.QPushButton(self.d6_satWidget)
+		self.satStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.satStatus.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.satStatus.setText(_fromUtf8(""))
+		self.satStatus.setFlat(True)
+		self.satStatus.setObjectName(_fromUtf8("satStatus"))
+		self.horizontalLayout_13.addWidget(self.satStatus)
 
 		self.satLabel1 = QtGui.QLabel(self.d6_satWidget)
 		self.satLabel1.setMinimumSize(QtCore.QSize(0, 0))
@@ -407,8 +492,9 @@ class Ui_Form(object):
 		self.horizontalLayout_6 = QtGui.QHBoxLayout()
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
-		spacerItem7 = QtGui.QSpacerItem(15, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_6.addItem(spacerItem7)
+		self.verticalLayout_15 = QtGui.QVBoxLayout()
+		self.verticalLayout_15.setSpacing(0)
+		self.verticalLayout_15.setObjectName(_fromUtf8("verticalLayout_15"))
 
 		self.satHours = DoubleSpinBox(self.d6_satWidget)
 		self.satHours.setMinimumSize(QtCore.QSize(40, 25))
@@ -420,10 +506,14 @@ class Ui_Form(object):
 		self.satHours.setMaximum(999999999.0)
 		self.satHours.setSingleStep(0.5)
 		self.satHours.setObjectName(_fromUtf8("satHours"))
-		self.horizontalLayout_6.addWidget(self.satHours)
+		self.verticalLayout_15.addWidget(self.satHours)
 
-		self.satComment = LineEdit(self.d6_satWidget)
-		self.satComment.setMinimumSize(QtCore.QSize(0, 25))
+		spacerItem11 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_15.addItem(spacerItem11)
+		self.horizontalLayout_6.addLayout(self.verticalLayout_15)
+
+		self.satComment = AutoResizingTextEdit(self.d6_satWidget)
+		self.satComment.setTabChangesFocus(True)
 		self.satComment.setObjectName(_fromUtf8("satComment"))
 		self.horizontalLayout_6.addWidget(self.satComment)
 		self.verticalLayout_7.addLayout(self.horizontalLayout_6)
@@ -440,6 +530,17 @@ class Ui_Form(object):
 
 		self.horizontalLayout_14 = QtGui.QHBoxLayout()
 		self.horizontalLayout_14.setObjectName(_fromUtf8("horizontalLayout_14"))
+
+		spacerItem12 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_14.addItem(spacerItem12)
+
+		self.sunStatus = QtGui.QPushButton(self.d7_sunWidget)
+		self.sunStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.sunStatus.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.sunStatus.setText(_fromUtf8(""))
+		self.sunStatus.setFlat(True)
+		self.sunStatus.setObjectName(_fromUtf8("sunStatus"))
+		self.horizontalLayout_14.addWidget(self.sunStatus)
 
 		self.sunLabel1 = QtGui.QLabel(self.d7_sunWidget)
 		self.sunLabel1.setMinimumSize(QtCore.QSize(0, 0))
@@ -470,8 +571,9 @@ class Ui_Form(object):
 		self.horizontalLayout_7 = QtGui.QHBoxLayout()
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
 
-		spacerItem8 = QtGui.QSpacerItem(15, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_7.addItem(spacerItem8)
+		self.verticalLayout_16 = QtGui.QVBoxLayout()
+		self.verticalLayout_16.setSpacing(0)
+		self.verticalLayout_16.setObjectName(_fromUtf8("verticalLayout_16"))
 
 		self.sunHours = DoubleSpinBox(self.d7_sunWidget)
 		self.sunHours.setMinimumSize(QtCore.QSize(40, 25))
@@ -483,29 +585,18 @@ class Ui_Form(object):
 		self.sunHours.setMaximum(999999999.0)
 		self.sunHours.setSingleStep(0.5)
 		self.sunHours.setObjectName(_fromUtf8("sunHours"))
-		self.horizontalLayout_7.addWidget(self.sunHours)
+		self.verticalLayout_16.addWidget(self.sunHours)
 
-		self.sunComment = LineEdit(self.d7_sunWidget)
-		self.sunComment.setMinimumSize(QtCore.QSize(0, 25))
+		spacerItem13 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_16.addItem(spacerItem13)
+		self.horizontalLayout_7.addLayout(self.verticalLayout_16)
+
+		self.sunComment = AutoResizingTextEdit(self.d7_sunWidget)
+		self.sunComment.setTabChangesFocus(True)
 		self.sunComment.setObjectName(_fromUtf8("sunComment"))
 		self.horizontalLayout_7.addWidget(self.sunComment)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_7)
 		self.verticalLayout.addWidget(self.d7_sunWidget)
-
-		spacerItem9 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem9)
-
-		spacerItem10 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem10)
-
-		spacerItem11 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem11)
-
-		spacerItem12 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem12)
-
-		spacerItem13 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem13)
 
 		spacerItem14 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout.addItem(spacerItem14)
@@ -516,14 +607,26 @@ class Ui_Form(object):
 		spacerItem16 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout.addItem(spacerItem16)
 
+		spacerItem17 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem17)
+
+		spacerItem18 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem18)
+
+		spacerItem19 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem19)
+
+		spacerItem20 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem20)
+
+		spacerItem21 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem21)
+
+		spacerItem22 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem22)
+
 		self.retranslateUi(Form)
 		QtCore.QMetaObject.connectSlotsByName(Form)
-		Form.setTabOrder(self.monHours, self.tueHours)
-		Form.setTabOrder(self.tueHours, self.wedHours)
-		Form.setTabOrder(self.wedHours, self.thuHours)
-		Form.setTabOrder(self.thuHours, self.friHours)
-		Form.setTabOrder(self.friHours, self.satHours)
-		Form.setTabOrder(self.satHours, self.sunHours)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
@@ -543,7 +646,9 @@ class Ui_Form(object):
 		self.sunLabel1.setText(_translate("Form", "Sunday", None))
 		self.sunLabel2.setText(_translate("Form", "May 35", None))
 
-from qshot.gui.form.form_widgets import DoubleSpinBox, LineEdit
+from qshot.gui.form.form_widgets import DoubleSpinBox
+from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

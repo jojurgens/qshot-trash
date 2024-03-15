@@ -244,8 +244,10 @@ class EntityPage(object):
 
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesn't matter (for now)
-		self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
-		isinstance(self.app18, qshot.application.QshotApp)
+		if qshot.DEBUGMODE:
+			self._pageApp = qshot.core.connect_app2018(self, APPX, 'Page')
+		else:
+			self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
 
 		self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
 
@@ -288,6 +290,22 @@ class EntityPage(object):
 			self.sidebar_right = None
 			self.page_type = ''
 			self.project = None
+
+	if qshot.DEBUGMODE:
+		# refactoring - getting rid of silly old debug names from 2018 (obviously)
+		@property
+		def app(self):
+			# type: () -> qshot.application.QshotApp
+			return self._pageApp
+		@property
+		def app18(self):
+			# type: () -> qshot.application.QshotApp
+			return self._pageApp
+	else:
+		@property
+		def _pageApp(self):
+			# type: () -> qshot.application.QshotApp
+			return self.app18
 
 	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
 		self.config_page = page_config.PageConfig(
@@ -554,23 +572,31 @@ class EntityPage(object):
 
 	@property
 	def ENTITY_LIST2(self):
+		# type: () -> qshot.qgrid.data.RowDataX
+		qshot.qgrid.data.RowDataX
 		data = self.pageGrid.DATA
 		if data:
 			return data.gridRows18
 		else:
 			return []
 
-	def entities(self):
+	def entities(self, secret=''):
+		if not secret:
+			qshot._BREAKPOINT # print('unsolicited call to page.entities() - this is a stupid debug message')
 		return self.ENTITY_LIST2
 
-	def selectedEntities(self, *x, **xx):
-		##tm = ttm()
+	def _pageGridData(self):
+		return self.ENTITY_LIST2
+
+	def _pageEntities(self):
+		return [x._rowSourceData18 for x in self.ENTITY_LIST2]
+
+	def selectedEntities(self):
 		if not self.ENTITY_LIST2:
 			return []
 		rows = self.pageGrid.view3().getSelected() # something selected signal
-		##self._log.nag('got selection in %s sec' % (ttm()-tm))
 		return [row.sourcedata for row in rows]
-	_pageSelectedEntities = selectedEntities
+	_pageSelectedEntities = lambda slf: slf.selectedEntities()
 
 	def hideRows(self, ids=None, selected=False):
 		selected_ids =  [x['id'] for x in self._pageSelectedEntities()]

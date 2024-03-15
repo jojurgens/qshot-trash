@@ -117,7 +117,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			parent = self,
 			what = 'projects',
 			columnName = 'pp_name',
-			guiState = settings.get('projectList')
+			guiState = settings.get('projectList', {})
 		)
 		self.projectList.build()
 

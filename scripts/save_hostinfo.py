@@ -1,9 +1,9 @@
-from __future__ import print_function
-__version__ = '1.3.0'
+__version__ = '1.4.1'
 
 import os, sys, socket
 from os.path import dirname
 import datetime as dt
+import re
 
 import subprocess
 if sys.version_info.major==2:
@@ -12,7 +12,6 @@ else:
 	get_output = subprocess.getoutput
 	from importlib import reload
 
-VERBOSITY = 1
 
 MAC = sys.platform == 'darwin'
 HOSTNAME = socket.gethostname()
@@ -27,9 +26,12 @@ else:
 	USERNAME = os.getenv('USER', os.getenv('USERNAME', ''))
 
 
+VERBOSITY = 1
+PRINT_ERRORS = False
 IS_VALID_USER = (
-	'$' not in USERNAME
-	and USERNAME not in ('qvistenadmin', 'admin', r'qvisten\admin', 'pdq.deploy')
+	'$' not in USERNAME and USERNAME not in (
+		'qvistenadmin', 'admin', r'qvisten\admin', 'pdq.deploy', r'qvisten\qshotdeploy'
+	)
 )
 if VERBOSITY:
 	print(
@@ -39,43 +41,32 @@ if VERBOSITY:
 	)
 
 DEV = 'dev' in __file__.lower()
-REST = True
+REST = os.name!='nt'
 
-
-DEV = sys.platform == "darwin" or 'dev' in __file__.lower()
-
-if sys.platform == "darwin":
-	sys.path.insert(0, "/Users/hell/Library/Application Support/qvisten/qshot/qshot-beta")
-elif 'dev' in __file__.lower():
-	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV')
+deploy_root = dirname(dirname(__file__))
+if os.path.exists(deploy_root + '/qshot_deploy.py'):
+	if deploy_root=='':
+		deploy_root = dirname(dirname(os.getcwd()))
+	sys.path.insert(0, deploy_root)
+	#sys.path.insert(1, deploy_root + '/qshot-master')
 else:
-	deploy_root = dirname(dirname(__file__))
-	if os.path.exists(deploy_root + '/qshot_deploy.py'):
-		if deploy_root=='':
-			deploy_root = dirname(dirname(os.getcwd()))
-		sys.path.insert(0, deploy_root)
-		sys.path.insert(1, deploy_root + '/qshot-master')
-	else:
-		package_root = dirname(dirname(__file__))
-		if package_root=='':
-			package_root = dirname(os.getcwd())
-		deploy_root = dirname(package_root)
-		sys.path.insert(0, deploy_root)
-		sys.path.insert(1, package_root)
+	package_root = dirname(dirname(__file__))
+	if package_root=='':
+		package_root = dirname(os.getcwd())
+	deploy_root = dirname(package_root)
+	sys.path.insert(0, deploy_root)
+	#sys.path.insert(1, package_root)
 
-from qshot.api import execute_query
-from  qshot import database_config
-import qshot.core.credentials
-qshot.core.credentials.rest_credentials  ()
-db = database_config()
+import qshot_deploy
+try:
+	import qshot
+except:
+	sys.path.insert(1, qshot_deploy.SYS_PATH['qshot'])
 
 if REST:
 	from qshot.lib.daniels_funky_wrapper import request
-
-def _get_traceback():
-	import traceback
-	ex_type, ex, tb = sys.exc_info()
-	return(traceback.format_exc(tb))
+else:
+	from qshot.sql.helpers import execute_query
 
 def get_rv_version():
 	if not MAC:
@@ -92,6 +83,7 @@ def get_rv_version():
 		set_value('rv', version)
 		return True
 
+
 def get_python_deploy():
 	if not MAC:
 		for f in os.listdir('C:\Python27'):
@@ -99,6 +91,7 @@ def get_python_deploy():
 				set_value('python_deploy', f.replace('qvisten_python_', '').replace('.txt', ''))
 				return
 		set_value('python_deploy', 'x')
+
 
 def get_qshot_version():
 	import qshot_deploy
@@ -130,11 +123,13 @@ def get_qshot_version():
 	if VERBOSITY:
 		print('Qshot Branch: '+branch)
 
+
 def get_logged_in_user():
 	if not IS_VALID_USER:
 		return
 	set_value('last_login', USERNAME)
 	set_value('last_login_registered', dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+
 
 def get_maya_version():
 	if not MAC:
@@ -143,45 +138,88 @@ def get_maya_version():
 		set_value('maya2020', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2020\bin\maya.exe") else 'no')
 		set_value('maya2022', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2022\bin\maya.exe") else 'no')
 
+
+def get_gpu():
+	return
+	try:
+		# This needs fixing in py3
+		text = get_output('wmic path win32_VideoController get name')
+	except:
+		print('Failed to get GPU info')
+		return
+	text2 = re.sub(r'[\r\n]+', '', text)[5:].strip()
+	if text2:
+		set_value('gpu', text2)
+
+
 def set_value(column, value, sql=False):
+	http_fail = ''
 	if REST and not sql:
-		request(
-			'qclock/qshot/save_hostinfo',
-			hostname=HOSTNAME,
-			column=column,
-			value=value,
-			echo=VERBOSITY > 1
-		)
-	else:
-		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-		puter = execute_query("SELECT * FROM Computer WHERE code='%s'" % HOSTNAME)
+		try:
+			request(
+				'qclock/qshot/save_hostinfo',
+				hostname=HOSTNAME,
+				column=column,
+				value=value,
+				echo=VERBOSITY > 1
+			)
+			return
+		except Exception as err:
+			print('Not important warning: HTTP connection failed, falling back to direct database connection')
+			http_fail = str(err)
+
+	# NOT using rest, or the above failed. Fallback to database connection...
+	now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+	puter = execute_query("SELECT * FROM Computer WHERE code='%s'" % HOSTNAME)
+	statement = (
+		"UPDATE Computer set {column}='{value}',"
+		" updated_by_str='qshot_computerlist_add_info.py ({version})',"
+		" updated_at='{now}'"
+		" WHERE id={puter[0][id]}"
+		.format(version=__version__, **locals())
+	)
+	if VERBOSITY > 1:
+		print(statement+'\n')
+
+	execute_query(statement)
+
+	if http_fail:
+		print(http_fail)
+		set_value('http_error', http_fail, True)
+
+_SAVED_TAGS = []
+def set_tag(host, value):
+	if (host, value) not in _SAVED_TAGS:
+		tagstr = execute_query(
+			"SELECT tagstr FROM Computer WHERE code='%s'" % HOSTNAME
+		)[0]['tagstr']
+		tagstr = tagstr.split('#')
+		if value not in tagstr:
+			tagstr.append(value)
+
 		statement = (
-			"UPDATE Computer set %s='%s',"
-			" updated_by_str='qshot_computerlist_add_info.py (%s)',"
-			" updated_at='%s'"
-			" WHERE id=%i"
-			) % (column, value, __version__, now, puter[0]['id'])
-		if VERBOSITY > 1:
-			print(statement+'\n')
-
+			"UPDATE Computer set tagstr='%s' WHERE code='%s'"
+			) % ('#'.join(tagstr), HOSTNAME)
 		execute_query(statement)
+		_SAVED_TAGS.append((host, value))
 
-def set_last_used_qshot(force=False):
-	print(';set_last_used_qshot', sys.argv)
-	if '-qshot_gui' in sys.argv or force:
-		set_value(
-			'qshot_last_launchtime',
-			dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-		)
-		set_value('qshot_last_launch', qshot.__version__)
-	elif '-executable' in sys.argv:
-		print('SET MAYA PUSS')
-		set_value(
-			'qshot_last_launchtime_maya',
-			dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-			sql = True
-		)
-		set_value('qshot_last_launch_maya', qshot.__version__, sql=True)
+def _report_exception(message):
+	# FixMe: Problems with importing RollBar
+	from qshot import report_exception
+	try:
+		report_exception(force=True)
+	except:
+		pass
+
+	import traceback
+	ex_type, ex, tb = sys.exc_info()
+	barf = traceback.format_exc(tb)
+	ERRORS.append(barf)
+
+	if PRINT_ERRORS or VERBOSITY > 1:
+		print(message)
+	if VERBOSITY > 1:
+		print(barf)
 
 ERRORS = []
 def run():
@@ -190,38 +228,66 @@ def run():
 
 	failed = False
 	for func in (
-		get_qshot_version,
-		get_rv_version,
-		get_python_deploy,
-		get_maya_version,
-		get_logged_in_user,
-		set_last_used_qshot
+		    get_qshot_version,
+			get_rv_version,
+			get_python_deploy,
+			get_maya_version,
+			get_logged_in_user,
+			get_gpu
 		):
 		if DEV or MAC:
 			func()
 		else:
 			try:
+				if VERBOSITY>=3:
+					print('Executing', func)
 				func()
 			except Exception as err:
-				ERRORS.append(_get_traceback())
-				print(u'%s() failed:\n%s' % (func.__name__, repr(err)))
+				_report_exception(u'%s() failed:\n%s' % (func.__name__, repr(err)))
 				failed = True
 
 	try:
 		set_value('python', sys.version)
 	except Exception as err:
-		ERRORS.append(_get_traceback())
-		# Hide error, it just stresses people out
-		##print('set_value(sys.version) failed:\n%s' % err)
-		##failed = True
+		_report_exception('set_value(sys.version) failed:\n%s' % err)
+		failed = True
 
+	import qshot
+	if '-qshot_gui' in sys.argv:
+		# Update info about which QShot version was last used.
+		# Usually True when this is called from qshot.startup.save_hostinfo()
+		try:
+			set_value(
+				'qshot_last_launchtime',
+				dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+			)
+			set_value('qshot_last_launch', qshot.__version__)
+		except Exception as err:
+			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err)
+			failed = True
 
-	# Hide error, it just stresses people out
-	##if failed:
-	##	print(
-	##		'Could not save Qshot deploy info to database.'
-	##		' Not important, but tell Jo if you keep seeing this error'
-	##	)
+	if '-qclock_gui' in sys.argv:
+		# Update info about which QShot version was last used.
+		# Usually True when this is called from qshot.startup.save_hostinfo()
+		try:
+			set_value(
+				'qclock_last_launchtime',
+				dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+				sql=True
+			)
+			set_value('qclock_last_launch', qshot.__version__, sql=True)
+		except Exception as err:
+			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err)
+			failed = True
+
+	if '-ssh' in sys.argv:
+		set_value('ssh', 1)
+
+	if failed:
+		print(
+			"Could not save all Qshot deploy info to the database."
+			"\nThis does NOT affect the Qshot update itself, so don't worry about it!"
+		)
 
 
 if __name__=='__main__':
@@ -232,34 +298,4 @@ UPDATE Computer SET `last_login`='';
 UPDATE Computer SET `pythonpath`='';
 UPDATE Computer SET `env_paths`='';
 UPDATE Computer SET `env_paths_main`='';
-"""
-
-"""
-def get_envvar_paths():
-	if not IS_VALID_USER:
-		return
-	whole_path = os.getenv('PATH')
-	while whole_path.endswith('\\'):
-		whole_path = whole_path[-1]
-
-	paths = []
-	for p in whole_path.split(';'):
-		pp = p.lower()
-		if 'python' in pp or 'qshot' in pp or 'qube' in pp:
-			if VERBOSITY>2:
-				print('****'+p)
-			paths.append(p)
-		elif VERBOSITY>2:
-			print(p)
-
-	set_value('env_paths', whole_path.replace('\\', '\\\\'))
-	set_value('env_paths_main', ';'.join(paths).replace('\\', '\\\\'))
-
-def get_pythonpath():
-	if not IS_VALID_USER:
-		return
-	pythonpath = os.getenv('PYTHONPATH', '<None>')
-	if VERBOSITY>1:
-		print('PYTHONPATH=%s' % pythonpath)
-	set_value('pythonpath', pythonpath.replace('\\', '\\\\'))
 """
