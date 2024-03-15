@@ -581,6 +581,23 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 			return self.hours
 		return value
 
+	@sq.orm.validates('status')
+	def _validate_hours(self, key, value):
+		from qshot.config import Permissions
+		if (
+			self.status in ('chk', 'apr')
+			and qshot.LoggedInUser.data['login'] not in Permissions.approve_hours
+		):
+			return self.status
+		if value != self.hours:
+			self._add_sync_records('hours', value)
+		if self.status=='apr':
+			# Changing hours that have been approved is not allowed, and should
+			# have been caught somewhere upstairs in the gui. Just return the
+			# original value here, so that no changes are made
+			return self.hours
+		return value
+
 	@sq.orm.validates('comment')
 	def _validate_comment(self, key, value):
 		self._validate_taskwork(comment=value)

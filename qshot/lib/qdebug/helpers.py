@@ -458,7 +458,7 @@ def locals_to_dict(values, exclude=None, merge_kwargs=True):
 	exclude.extend(['self', '__class__'])
 	dct = {
 		k: v for
-		k, v in values.copy().items()
+		k, v in values.items()
 		if k not in exclude
 	}
 	if 'kwargs' in dct and merge_kwargs:

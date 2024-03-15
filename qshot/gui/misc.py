@@ -32,7 +32,6 @@ class ConfigMenu(QtGui.QMenu):
 	signal_save_settings    = QtCore.Signal()
 	signal_backup_settings  = QtCore.Signal()
 	signal_restore_settings = QtCore.Signal()
-	show_about_qshot        = QtCore.Signal()
 	signal_command          = QtCore.Signal(str, object)
 
 	_log = loggers.getLogger(__name__+'.ConfigMenu')
@@ -639,6 +638,37 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 
 
+
+class HelpMenu(qshot.qt.widgets.MenuWithTips):
+	show_about_qshot = QtCore.Signal()
+	show_hotkeys = QtCore.Signal()
+
+	def __init__(self, parent, APPX):
+		super(HelpMenu, self).__init__(parent)
+		import webbrowser
+		qth.makeAction(
+			self, 'Qshot Introduction',
+			lambda *x: webbrowser.open('https://coda.io/d/Qvisten_diKOJDJdz3O/Qshot_suDUB#_lu2Sc'),
+		    qicons.film.clapper_blue,
+		)
+		qth.makeAction(
+			self, 'QClock/Time Reporting',
+			lambda *x: webbrowser.open('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'),
+		    qicons.launcher.clock,
+		)
+		self.addSeparator()
+
+		qth.makeAction(
+		    self, 'Hotkeys',
+		    lambda *x: self.show_hotkeys.emit(),
+		    qicons.film.clapper_blue,
+		)
+		qth.makeAction(
+		    self, 'About QShot',
+		    lambda *x: self.show_about_qshot.emit(),
+		    qicons.launcher.clock
+		)
+
 class ApiVersionMenu(QtGui.QMenu):
 	_api_prod = 'https://api.qvisten.no/qapi/v1'
 	_api_dev  = 'https://api.qvisten.no/qapi-dev/v1'
@@ -886,6 +916,7 @@ class HotKeys(object):
 			('Ctrl+E',         lambda: self.hotkeyPressed('Ctrl+E'), 'Export Excel'),
 			('Ctrl+M',         lambda: self.hotkeyPressed('Ctrl+M'), 'Export Quicktime'),
 			('Ctrl+Shift+Q',   lambda: window.showQClock(), 'Show QClock'),
+			('Ctrl+Alt+Shift+T',  lambda: window.app.thumbnail_command('refresh', None), 'Refresh thumbnail'),
 
 			##('Ctrl++',         lambda: window.setFontSize('+'), 'Increase Font Size'),
 			##('Ctrl+-',         lambda: window.setFontSize('-'), 'Decrease Font Size'),
@@ -935,7 +966,7 @@ class HotKeys(object):
 	def dragnDropOptions(self, *x):
 		self._log.debug('')
 		import qshot.gui.pages.qgrid_dragdrop as dnd
-		dlg = dnd.DragDropOptionsDialog(self.window, self.app, '', '')
+		dlg = dnd.DragDropOptionsDialog(self.window)
 		dlg.show()
 
 	def hotkeyPressed(self, key):

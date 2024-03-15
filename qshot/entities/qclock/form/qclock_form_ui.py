@@ -62,11 +62,8 @@ class Ui_Form(object):
 
 		self.monStatus = QtGui.QPushButton(self.d1_monWidget)
 		self.monStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.monStatus.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.monStatus.setText(_fromUtf8(""))
-
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/apr")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.monStatus.setIcon(icon)
 		self.monStatus.setFlat(True)
 		self.monStatus.setObjectName(_fromUtf8("monStatus"))
 		self.horizontalLayout_8.addWidget(self.monStatus)
@@ -121,6 +118,7 @@ class Ui_Form(object):
 		self.horizontalLayout.addLayout(self.verticalLayout_10)
 
 		self.monComment = AutoResizingTextEdit(self.d1_monWidget)
+		self.monComment.setTabChangesFocus(True)
 		self.monComment.setObjectName(_fromUtf8("monComment"))
 		self.horizontalLayout.addWidget(self.monComment)
 		self.verticalLayout_2.addLayout(self.horizontalLayout)
@@ -143,8 +141,8 @@ class Ui_Form(object):
 
 		self.tueStatus = QtGui.QPushButton(self.d2_tueWidget)
 		self.tueStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.tueStatus.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.tueStatus.setText(_fromUtf8(""))
-		self.tueStatus.setIcon(icon)
 		self.tueStatus.setFlat(True)
 		self.tueStatus.setObjectName(_fromUtf8("tueStatus"))
 		self.horizontalLayout_9.addWidget(self.tueStatus)
@@ -199,6 +197,7 @@ class Ui_Form(object):
 		self.horizontalLayout_2.addLayout(self.verticalLayout_11)
 
 		self.tueComment = AutoResizingTextEdit(self.d2_tueWidget)
+		self.tueComment.setTabChangesFocus(True)
 		self.tueComment.setObjectName(_fromUtf8("tueComment"))
 		self.horizontalLayout_2.addWidget(self.tueComment)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_2)
@@ -221,8 +220,8 @@ class Ui_Form(object):
 
 		self.wedStatus = QtGui.QPushButton(self.d3_wedWidget)
 		self.wedStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.wedStatus.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.wedStatus.setText(_fromUtf8(""))
-		self.wedStatus.setIcon(icon)
 		self.wedStatus.setFlat(True)
 		self.wedStatus.setObjectName(_fromUtf8("wedStatus"))
 		self.horizontalLayout_10.addWidget(self.wedStatus)
@@ -277,6 +276,7 @@ class Ui_Form(object):
 		self.horizontalLayout_3.addLayout(self.verticalLayout_12)
 
 		self.wedComment = AutoResizingTextEdit(self.d3_wedWidget)
+		self.wedComment.setTabChangesFocus(True)
 		self.wedComment.setObjectName(_fromUtf8("wedComment"))
 		self.horizontalLayout_3.addWidget(self.wedComment)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_3)
@@ -299,8 +299,8 @@ class Ui_Form(object):
 
 		self.thuStatus = QtGui.QPushButton(self.d4_thuWidget)
 		self.thuStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.thuStatus.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.thuStatus.setText(_fromUtf8(""))
-		self.thuStatus.setIcon(icon)
 		self.thuStatus.setFlat(True)
 		self.thuStatus.setObjectName(_fromUtf8("thuStatus"))
 		self.horizontalLayout_11.addWidget(self.thuStatus)
@@ -355,6 +355,7 @@ class Ui_Form(object):
 		self.horizontalLayout_4.addLayout(self.verticalLayout_13)
 
 		self.thuComment = AutoResizingTextEdit(self.d4_thuWidget)
+		self.thuComment.setTabChangesFocus(True)
 		self.thuComment.setObjectName(_fromUtf8("thuComment"))
 		self.horizontalLayout_4.addWidget(self.thuComment)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_4)
@@ -377,8 +378,8 @@ class Ui_Form(object):
 
 		self.friStatus = QtGui.QPushButton(self.d5_friWidget)
 		self.friStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.friStatus.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.friStatus.setText(_fromUtf8(""))
-		self.friStatus.setIcon(icon)
 		self.friStatus.setFlat(True)
 		self.friStatus.setObjectName(_fromUtf8("friStatus"))
 		self.horizontalLayout_12.addWidget(self.friStatus)
@@ -433,6 +434,7 @@ class Ui_Form(object):
 		self.horizontalLayout_5.addLayout(self.verticalLayout_14)
 
 		self.friComment = AutoResizingTextEdit(self.d5_friWidget)
+		self.friComment.setTabChangesFocus(True)
 		self.friComment.setObjectName(_fromUtf8("friComment"))
 		self.horizontalLayout_5.addWidget(self.friComment)
 		self.verticalLayout_6.addLayout(self.horizontalLayout_5)
@@ -455,8 +457,8 @@ class Ui_Form(object):
 
 		self.satStatus = QtGui.QPushButton(self.d6_satWidget)
 		self.satStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.satStatus.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.satStatus.setText(_fromUtf8(""))
-		self.satStatus.setIcon(icon)
 		self.satStatus.setFlat(True)
 		self.satStatus.setObjectName(_fromUtf8("satStatus"))
 		self.horizontalLayout_13.addWidget(self.satStatus)
@@ -511,6 +513,7 @@ class Ui_Form(object):
 		self.horizontalLayout_6.addLayout(self.verticalLayout_15)
 
 		self.satComment = AutoResizingTextEdit(self.d6_satWidget)
+		self.satComment.setTabChangesFocus(True)
 		self.satComment.setObjectName(_fromUtf8("satComment"))
 		self.horizontalLayout_6.addWidget(self.satComment)
 		self.verticalLayout_7.addLayout(self.horizontalLayout_6)
@@ -533,8 +536,8 @@ class Ui_Form(object):
 
 		self.sunStatus = QtGui.QPushButton(self.d7_sunWidget)
 		self.sunStatus.setMaximumSize(QtCore.QSize(20, 20))
+		self.sunStatus.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.sunStatus.setText(_fromUtf8(""))
-		self.sunStatus.setIcon(icon)
 		self.sunStatus.setFlat(True)
 		self.sunStatus.setObjectName(_fromUtf8("sunStatus"))
 		self.horizontalLayout_14.addWidget(self.sunStatus)
@@ -589,6 +592,7 @@ class Ui_Form(object):
 		self.horizontalLayout_7.addLayout(self.verticalLayout_16)
 
 		self.sunComment = AutoResizingTextEdit(self.d7_sunWidget)
+		self.sunComment.setTabChangesFocus(True)
 		self.sunComment.setObjectName(_fromUtf8("sunComment"))
 		self.horizontalLayout_7.addWidget(self.sunComment)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_7)

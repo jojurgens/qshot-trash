@@ -109,7 +109,7 @@ class TaskWorkEntry(sdict):
 
 		self.status             = data.pop('status') # type: str
 ##		self.tw_task_status        = self.task['status'] # type: str
-		self[_.tw_tasktype_whatev] = data[_.tw_raw_datatype]
+		self[_.tw_tasktype_whatev] = data.pop(_.tw_raw_datatype)
 		self.week               = data.pop('week') # type: int
 		self.created_at      = data.pop('created_at')
 		self.created_by_str  = data.pop('created_by_str')
@@ -151,10 +151,9 @@ class TaskWorkEntry(sdict):
 		if data:
 			qshot.RAISE_HELL('dildoBangBang')
 		"""
-		data.pop('day_name')
-		data.pop('tw_raw_datatype')
-		if data:
-			qshot.RAISE_HELL('dildoBangBang')
+		#data.pop('day_name')
+		#if data:
+		#	qshot.RAISE_HELL('dildoBangBang')
 
 		self._tw_pretty_name = (
 			u'{project[code]} - {taskgroup[category]}'
@@ -331,7 +330,7 @@ class QClockRow(sdict):
 		self.taskgroup = data.pop(_.tw_taskgroup)  # type: TaskGroupEntry
 		self.asset     = data.pop(_.tw_asset)      # type: AsssetEntry
 		self._QUERY    = data.pop('_QUERY')        # type: str
-		self.qr_days   = {} # type: dict[str, TaskWorkEntry]
+##		self.qr_days   = {} # type: dict[str, TaskWorkEntry]
 
 		self._unused_data = data
 

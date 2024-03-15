@@ -29,7 +29,6 @@ from _qshot_bootstrap import (
 
 __detailed_version__ = __version__ # backwards compatibility hack
 
-from . import startup as _startup                                              # type: ignore
 from .startup import LoggedInUser, get_environment                             # type: ignore
 from .core import get_app, connect_app                                         # type: ignore
 from .core.support import (
@@ -67,10 +66,6 @@ def database_config():
 		from .sql.database import DatabaseConfig                               # type: ignore
 		_database_config = DatabaseConfig()
 	return _database_config
-
-
-##_startup.startup()
-##del _startup
 
 # ==============================================================================
 

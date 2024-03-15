@@ -140,6 +140,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self.setWindowTitle()
 		self._log.debug('Execute ui file')
 
+		self._hotkeys = misc.HotKeys(self)
+
 		self.gui = header.Header(self, self.app)
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
@@ -150,7 +152,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		# Set up signals and hotkeys
 		self._setupSignals()
-		self._hotkeys = misc.HotKeys(self)
 		self._hotkeys.setup()
 
 		# select what to show initially
@@ -546,11 +547,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def saveWindowSettings(self, echo=False, writeJson=False):
 		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
-		if writeJson:
-			import qshot.config
-			if not qshot.config.experimental.JSONPREFS:
-				import qshot.qt.qsettings
-				qshot.qt.qsettings.dumpAll()
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):

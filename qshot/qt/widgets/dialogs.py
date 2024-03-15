@@ -394,6 +394,8 @@ def showQuestion(parent, # type QtGui.QWidget
 		msg.setInformativeText(informativeText)
 	if detailedText:
 		msg.setDetailedText(detailedText)
+	if title:
+		msg.setWindowTitle(title)
 
 	msg.setStandardButtons(buttons)
 	msg.setDefaultButton(defaultButton)

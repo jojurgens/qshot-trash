@@ -16,7 +16,8 @@ qclock-clean-app
      - Split save_taskwork() into multiple methods
      - Move Tidsbanken crap out of the way
 * qclock-columns
-  * Removed tw_/qr_ prefix from TaskWorkEntry, QClockRow; added classes for linked Project, TaskGroup et; some cleaning
+  * Removed tw_/qr_ prefix from TaskWorkEntry, QClockRow; added classes for linked
+    Project, TaskGroup et; some cleaning
   * QClockRow (qr_), TaskWorkEntry (tw_)
   * Cleanup TaskWork datatype/worktype
 * MegaBOLLE

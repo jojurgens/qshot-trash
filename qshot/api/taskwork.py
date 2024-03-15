@@ -19,7 +19,7 @@ from qshot.apps.qclock.config import columnkeys as _
 from qshot.sql.model import TaskWork
 from . import _base
 from . import task as api_task
-from .find import _gui_find_one
+from .find import _gui_find_one, find
 
 if qshot.TYPE_CHECKING:
 	from typing import Callable, Optional, Union
@@ -566,93 +566,108 @@ def copy_previous_week(user, week=None, year=None):
 				result['exist'].append(record)
 	TaskWork.commit()
 	return result
-
+'''
 
 # most of the following is some revolting shit code that will be
 # completely removed once QClock row refactor is done, promise!
 
+
+
 def convert_stupid_schema(rows, specific_day=None, timerange=None):
 	# Turn list of hours into something nore readable and CoPilot'able
-
 	def _shitballz(row):
 		return {
-			'taskgroup': {'code':      row[_.qr_taskgroup]['code'], 'id': row[_.qr_taskgroup]['id']},
-			'project':   {'code':      row[_.qr_project]['code'],   'id': row[_.qr_project]['id']},
-			'user':      {'shortname': row[_.qr_user]['shortname'], 'id': row[_.qr_user]['id']},
-			'task':      {'code':      row[_.qr_task]['code'],      'id': row[_.qr_task]['id']}
+			'taskgroup': {'code': row.qr_taskgroup['code'],'id': row.qr_taskgroup['id']},
+			'project': {'code': row.qr_project['code'],'id': row.qr_project['id']},
+			'user': {'shortname': row.qr_user['shortname'],'id': row.qr_user['id']},
+			'task': {'code': row.qr_task['code'],'id': row.qr_task['id']}
 		}
-
 
 	def dayDingDong(day):
 		return {
-			'date':   day[_.tw_date],
-			'hours':  day[_.tw_hours],
-			'id':     day[_.tw_id],
-			'code':   day[_.tw_code],
-			'status': day[_.tw_status],
-			'day':    day[_.tw_date].strftime('%A')
+			'date': day.tw_date,
+			'hours': day.tw_hours,
+			'id': day.tw_id,
+			'code': day.tw_code,
+			#'comment': day.tw_comment,
+			'status': day.tw_status,
+			'day': day.tw_date.strftime('%A')
 		}
 
 	print('[APR] Submit from qclock - get rows')
 	data = []
 	for row in rows:
 		day_default = _shitballz(row)
-		for day in row[_.qr_days].values():
-			if not (day[_.tw_date] > dt.date(2024, 1, 31) and day[_.tw_date] < dt.date(2024, 3, 1)):
-				# Let's try to remember to fix this during March!
-				continue
-			if specific_day and specific_day[_.tw_date] != day[_.tw_date]:
+		for day in row.qr_days.values():
+			if specific_day and specific_day.tw_date != day.tw_date:
 				continue
 			day_data = dayDingDong(day)
 			day_data.update(day_default)
 			data.append(day_data)
 	return data
 
+def convert_stupid_schema2_hoursPage(rows, specific_day=None, timerange=None):
+	#  More ugly code needed until we merge schemas
+	def _shitballz(row):
+		return {
+			'taskgroup': {'code': row['taskgroup']['label'],'id': row['taskgroup']['id']},
+			'project': {'code': row['project']['code'],'id': row['project']['id']},
+			'user': {'shortname': row['user']['shortname'],'id': row['user']['id']},
+			'task': {'code': row['task']['code'],'id': row['task']['id']}
+		}
+	def dayDingDong(day):
+		day = day.copy()
+		day['day'] = day['date'].strftime('%A')
+		return day
+
+	print('[APR] Submit from qclock - get rows')
+	data = []
+	for row in rows:
+		day_default = _shitballz(row)
+		for day in row['dates'].values():
+			if day['id']:
+				#if specific_day and specific_day.tw_date != da['date']:
+				#	continue
+				day_data = dayDingDong(day)
+				day_data.update(day_default)
+				data.append(day_data)
+	return data
+
 def validate_hours_before_submit(rows, timerange):
 	# type: (list[dict] , list[dt.date]) -> tuple[bool, str]
 	# Still relies on silly QClock column names, but that will be fixed soon
 
-	# list of dates that are included in rows
-	#dates = [day['date'] for day in rows]
-
 	from qshot.apps.qclock.config import columnkeys as _
-	sumHours = 0
 	message = []
 
 	# Sum all hours
 	all_hours = sum([day['hours'] for day in rows])
-	#sum_by_day = (day['day'], day['hours']) for day in data}
+	approved_hours = sum([day['hours'] for day in rows if day['status']=='apr'])
+##	#sum_by_day = (day['day'], day['hours']) for day in data}
 
 	if not all_hours:
 		return False, ['Found no hours to submit.']
 
 	# FIX THIS:
-	#List of days that are included in `timerange`, but ONLY if theyre in the month of February 2024
+	#List of days that are included in `timerange`
 	workweek_days = [
 		t.strftime('%A') for t in timerange
-		  if t.month == 2
-		  and t.strftime('%A') in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
+		  if t.strftime('%A') in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 	]
 	weekend_days = [
 		t.strftime('%A') for t in timerange
-		  if t.month == 2
-		  and t.strftime('%A') in ['Saturday', 'Sunday']
+		  if t.strftime('%A') in ['Saturday', 'Sunday']
 	]
 
-	#workweek_days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] # this should only be days within the month being appproved!
-	#weekend_days = ['Saturday', 'Sunday']
 	sum_by_day = {day: 0 for day in workweek_days + weekend_days}
 	for entry in rows:
 		if entry['day'] in sum_by_day: # meaning it's within the month we're interested in
 			sum_by_day[entry['day']] += entry['hours']
 
-	#workweek_hours   = sum([sum_by_day[day] for day in workweek_days])
-	#weekend_hours    = sum([sum_by_day[day] for day in weekend_days])
-
 	days_w_no_hours = [day for day in workweek_days if sum_by_day[day] == 0]
-	days_w_less     = [day for day in workweek_days if sum_by_day[day] < 7.5 and day not in days_w_no_hours]
-	days_w_more     = [day for day in workweek_days if sum_by_day[day] > 7.5]
-
+	days_w_less     = [day for day in workweek_days if sum_by_day[day] < 7.4
+					   and day not in days_w_no_hours]
+	days_w_more     = [day for day in workweek_days if sum_by_day[day] > 7.6]
 	if days_w_no_hours:
 		message.append('You have no hours on %s' % ', '.join(days_w_no_hours))
 
@@ -666,14 +681,22 @@ def validate_hours_before_submit(rows, timerange):
 		message.append('You have worked on a weekend')
 
 	# Show how many hours have been logged combined
-	#if message:
-	#	message.append('')
-	message.append('Found %s hours to submit' % all_hours)
+	if approved_hours and (all_hours - approved_hours) <= 0:
+		message.append('All %s hours have already been approved' % approved_hours)
+	else:
+		if approved_hours:
+			message.append(
+				'Found %s hours to submit. (%s hours have already been approved'
+				% ((all_hours - approved_hours), approved_hours)
+			)
+		else:
+			message.append('Found %s hours to submit' % (all_hours - approved_hours))
 
-	# Total expected hours per week is 37.5, so warn if less or more - but ONLY if all days are within the same month
+	# Total expected hours per week is 37.5, so warn if less or more -
+	# but ONLY if all days are within the same month
 	all_days_are_in_same_month = len(set([date.month for date in timerange])) == 1
-	total_expected = 37.5
-	if all_days_are_in_same_month:
+	if all_days_are_in_same_month and len(timerange)==7:
+		total_expected = 37.5
 		if all_hours < total_expected:
 			message.append('This is %s hours less than the required 37.5' % (total_expected - all_hours))
 		elif all_hours > total_expected:
@@ -681,13 +704,60 @@ def validate_hours_before_submit(rows, timerange):
 
 	return True, '\n\n'.join(message)
 
+def hours_page_message(rows2):
+	year, month = rows2[0]['date'].year, rows2[0]['date'].month
+	entries_by_date = {}
+	entries_with_hours = []
+	for day in rows2:
+		date = day['date']
+		datestr = date.strftime('%Y-%m-%d')
+		entries_by_date.setdefault(datestr, [])
+		entries_by_date[datestr].append(day)
+		if day['hours']:
+			entries_with_hours.append(day)
 
-february_fun = (
-	'Note, if this is the first or last week of February, this message may not be'
-	' completely correct. Just ignore the days that fall outside of February.'
-	' This wil be fixed very soon!'
-)
+	import datetime as dt
+	grouped_by_weeknumber = {}
+	for datestr, day_entries in entries_by_date.items():
+		weeknumber = day_entries[0]['date'].isocalendar()[1]
+		grouped_by_weeknumber.setdefault(weeknumber, []).extend(day_entries)
 
+	messages_by_week = {}
+	for weeknumber, rows in grouped_by_weeknumber.items():
+		monday = dt.datetime.strptime('{year}-W{week}-1'.format(
+			year=rows[0]['date'].year, week=weeknumber), "%Y-W%W-%w"
+		)
+		dates_in_week = [
+			monday + dt.timedelta(days=i)
+			for i in range(7)
+		]
+		dates_in_week_this_month = [
+			d for d in dates_in_week if
+			d <= dt.datetime.now() and (d.year, d.month) == (year, month)
+		]
+		# Remove any dates that are in the future
+		if dates_in_week_this_month:
+			valid, message = validate_hours_before_submit(
+				rows, dates_in_week_this_month
+			)
+		messages_by_week[weeknumber] = (valid, message)
+
+	message_text_by_week = ['<table>']
+	for weeknumber in sorted(messages_by_week):
+		(valid, message) = messages_by_week[weeknumber]
+		html = (
+			'<tr>'
+			'<td valign=top><b>Week %s</b></td>'
+			'<td> </td>'
+			'<td>%s</td>'
+			'</tr>'
+		) % (
+			 weeknumber, message.replace('\n\n', '<br>').replace('\n', '<br>')
+		)
+		message_text_by_week.append(html)
+	message_text_by_week.append('</table>')
+	message_text_by_week = '\n'.join(message_text_by_week)
+	return valid, message_text_by_week
 
 def submit_to_db(self, rows, status):
 	"""
@@ -743,3 +813,4 @@ def submit_to_db(self, rows, status):
 	print(u"[APR] Refresh gui")
 	self.app18._set_qclock_context(why='reloadClicked', force=True)
 
+'''
