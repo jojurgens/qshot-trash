@@ -231,10 +231,11 @@ def submit_to_db(self, rows, status):
 				.format(new_status=status, **row)
 			)
 		else:
-			text.append(
-				u"[apr]    UPDATE {code}/{id}, {day}: '{status}' > '{new_status}'"
-				.format(new_status=status, **row)
-			)
+			if row['status'] != 'rev':
+				text.append(
+					u"[apr]    UPDATE {task[code]}/{id}, {day}, {date}: '{status}' > 'rev' ({hours} hours)"
+					.format(new_status=status, **row)
+				)
 	print('\n'.join(text))
 
 	from qshot.sql.model import TaskWork
@@ -248,5 +249,8 @@ def submit_to_db(self, rows, status):
 	TaskWork.commit()
 
 	print(u"[APR] Refresh gui")
-	self.app18._set_qclock_context(why='reloadClicked', force=True)
+	if hasattr(self.app18, '_set_qclock_context'):
+		self.app18._set_qclock_context(why='reloadClicked', force=True)
+	else:
+		self.reloadGridFromPage()
 

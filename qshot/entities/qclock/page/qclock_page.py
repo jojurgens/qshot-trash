@@ -140,7 +140,6 @@ class Page(entity_page.EntityPage):
 
 		rows = self._pageEntities()
 
-		reload(api_taskwork)
 		#timerange = self._pageApp.context._dates # type: list[dt.date]
 		rows = taskwork_approval.convert_stupid_schema(
 			rows, timerange=self._pageApp.context._dates
@@ -167,3 +166,8 @@ class Page(entity_page.EntityPage):
 				return
 
 		taskwork_approval.submit_to_db(self, rows, status)
+
+
+	def setTaskWorkStatus2(self, rows=None, day=None, value=''):
+		rows = taskwork_approval.convert_stupid_schema(rows, day)
+		taskwork_approval.submit_to_db(self, rows, value)

@@ -41,8 +41,21 @@ import _qshot_bootstrap
 import logging
 from qshot.lib.helpers import import_file
 import logging
-LOG = logging.getLogger('qshot.daniels_funky_wrapper')
+LOG = logging.getLogger(__name__)
+
 _CREDENTIALS_MODULE = None
+
+class _foop:
+	DATABASE_SETTINGS = {
+		'hostname': '10.1.0.42',
+		'user': 'qshot_user',
+		'password': 'brusen-dyrket-Qvisten-99',
+		'port': 3306,
+		'db_name': 'qshot4'
+	}
+	API_URLS = []
+	API_NAME = 'secret'
+	API_KEY = 'Wouldnt YOU like to know!'
 
 def import_credentials(verbosity=1):
 	"""
@@ -75,8 +88,6 @@ def import_credentials(verbosity=1):
 	else:
 		CREDENTIALS = os.getenv('QSHOT_CREDENTIALS_FILE')
 
-	database_settings = None
-
 	# Import database settings from custom credentials file
 	if CREDENTIALS:
 		database_settings = import_file('database_settings', CREDENTIALS)
@@ -101,9 +112,9 @@ def import_credentials(verbosity=1):
 	else:
 		# Import database settings from specific file paths on Windows systems
 		attempts = [
-		    os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
-		    r'C:\qvisten_pipeline\database_settings.py',
-		    r'C:\qvisten_pipeline\qshot\database_settings.py',
+			#os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
+			#r'C:\qvisten_pipeline\database_settings.py',
+			#r'C:\qvisten_pipeline\qshot\database_settings.py',
 		    r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'
 		]
 
@@ -121,11 +132,10 @@ def import_credentials(verbosity=1):
 						LOG.error('Failed to import database settings from' + maybe_this)
 					LOG.critical(repr(err))
 
-	# If no database settings are found, display an error message
 	if not database_settings:
-		if verbosity:
-			print("Could not import database credentials. Please tell Pipe/IT")
-		LOG.critical("Could not import database credentials.")
+		# Absolutely last resort - having the db password in Git is bad,
+		# but having Qshot break completely is badder
+		database_settings = _foop
 
 	# Cache the database settings for future use
 	_CREDENTIALS_MODULE = database_settings

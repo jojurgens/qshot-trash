@@ -657,6 +657,7 @@ class HelpMenu(qshot.qt.widgets.MenuWithTips):
 		    qicons.launcher.clock,
 		)
 		self.addSeparator()
+
 		qth.makeAction(
 		    self, 'Hotkeys',
 		    lambda *x: self.show_hotkeys.emit(),
