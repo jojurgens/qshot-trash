@@ -3,6 +3,7 @@ from qshot import constants as c
 from qshot import loggers
 from qshot import Path
 from qshot.api import taskwork as api_taskwork
+from qshot.api import taskwork_approval
 import qshot.gui.menus
 from qshot.qt import pyqode
 import qshot.gui.pages.entity_page as entity_page
@@ -130,7 +131,6 @@ class Page(entity_page.EntityPage):
 			# Merge overlapping functionality
 			from qshot.entities.qclock.page import qclock_page
 			qclock_page.Page._setStatus
-			qclock_page.Page.setTaskWorkStatus2
 
 			from qshot.entities.taskwork.page import taskwork_page
 			taskwork_page.Page.approveSelected
@@ -142,11 +142,11 @@ class Page(entity_page.EntityPage):
 
 		reload(api_taskwork)
 		#timerange = self._pageApp.context._dates # type: list[dt.date]
-		rows = api_taskwork.convert_stupid_schema(
+		rows = taskwork_approval.convert_stupid_schema(
 			rows, timerange=self._pageApp.context._dates
 		)
 
-		valid, message = api_taskwork.validate_hours_before_submit(
+		valid, message = taskwork_approval.validate_hours_before_submit(
 			rows, self._pageApp.context._dates
 		)
 		rows = [row for row in rows if row['hours']]
@@ -166,10 +166,4 @@ class Page(entity_page.EntityPage):
 			):
 				return
 
-		api_taskwork.submit_to_db(self, rows, status)
-
-
-	def setTaskWorkStatus2(self, rows=None, day=None, value=''):
-		reload(api_taskwork)
-		rows = api_taskwork.convert_stupid_schema(rows, day)
-		api_taskwork.submit_to_db(self, rows, value)
+		taskwork_approval.submit_to_db(self, rows, status)
