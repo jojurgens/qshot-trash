@@ -1,5 +1,5 @@
 from sqlalchemy.orm import relationship
-from sqlalchemy import Column, String, Integer, DateTime, VARCHAR, Unicode, Float, ForeignKey #, JSON
+from sqlalchemy import Column, String, Integer, DateTime, VARCHAR, Unicode, Float, ForeignKey, Boolean #, JSON
 from .. import base
 from .. import _sqlalchemy_imports as sq
 from . import user
@@ -30,11 +30,15 @@ class Computer(base.EntityBase, base.DeclarativeBase):
 	qshot_last_launchtime  = Column(DateTime,  info={'no_events': True})
 	qshot_last_launch_maya = Column(String(256))
 	qshot_last_launchtime_maya = Column(DateTime, info={'no_events': True})
+	qclock_last_launch     = Column(String(256))
+	qclock_last_launchtime = Column(DateTime,  info={'no_events': True})
 	python                 = Column(String(128),   default='')
 	python_benchmark       = Column(Float,         default=0.0)
 	python_deploy          = Column(String(128),   default='')
 	tagstr                 = Column(Unicode(2048), default=u'')
-	rv                     = Column(String(3),     default='')
+	http_error             = Column(Unicode(512), default=u'')
+	ssh                    = Column(Unicode(512), default=u'')
+	rv                     = Column(Boolean,       default=False)
 	fm                     = Column(Integer,       nullable=True, doc='ID of corresponding entry in FileNaker')
 	os                     = Column(String(100),   default='')
 	gpu                    = Column(String(200),   default='')

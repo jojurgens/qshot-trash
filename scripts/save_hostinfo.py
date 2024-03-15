@@ -252,6 +252,7 @@ def run():
 		_report_exception('set_value(sys.version) failed:\n%s' % err)
 		failed = True
 
+	import qshot
 	if '-qshot_gui' in sys.argv:
 		# Update info about which QShot version was last used.
 		# Usually True when this is called from qshot.startup.save_hostinfo()
