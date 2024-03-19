@@ -15,6 +15,7 @@ import qshot.icons2 as qicons
 from qshot import Path
 from qshot import loggers
 from qshot.qt import QtCore, QtGui
+from qshot.qt import qtawesome
 
 from . import constants as c
 from . import integrator
@@ -78,6 +79,11 @@ _ACTIONS = {
 
     c.REFERENCE_WORKFILE:   {'label': 'Reference WorkFile (ma)',
                              'icon': qicons.qshot.maya3_reference,
+                             'tooltip': _tooltip(c.REFERENCE_WORKFILE,
+                                                 'Create reference to the master dev file.')},
+
+    c.LOAD_USD:              {'label': 'Reference WorkFile (ma)',
+                             'icon': qtawesome.icon('fa5s.dollar-sign', color='white', opacity=0.7),
                              'tooltip': _tooltip(c.REFERENCE_WORKFILE,
                                                  'Create reference to the master dev file.')},
 
@@ -152,6 +158,7 @@ class CommandManager(QtCore.QObject):
 		self._register_file      = RegisterCommand( operation='', **args)
 		self._launch_file        = LaunchFile(      operation=c.LAUNCH_FILE, **args)
 		self._import_file        = ImportCommand(   operation=c.IMPORT_FILE, **args)
+		self._load_usd           = LoadUsdCommand(   operation=c.LOAD_USD, **args)
 		self._reference_file     = ReferenceCommand(operation=c.REFERENCE_FILE, **args)
 		self._reference_workfile = ReferenceCommand(operation=c.REFERENCE_WORKFILE, **args)
 		self._reference_pubfile  = ReferenceCommand(operation=c.REFERENCE_PUBFILE, **args)
@@ -167,6 +174,7 @@ class CommandManager(QtCore.QObject):
 			c.SAVE_AS:            self._save_as,
 			c.SAVE_SNAPSHOT:      self._save_snapshot,
 		    c.IMPORT_FILE:        self._import_file,
+		    c.LOAD_USD:           self._load_usd,
 		    c.REFERENCE_FILE:     self._reference_file,
 		    c.REFERENCE_DEFAULT:  self._reference_default,
 		    c.REFERENCE_WORKFILE: self._reference_workfile,
@@ -192,7 +200,7 @@ class CommandManager(QtCore.QObject):
 	def _execute_command(self,
 	                     operation, # type: str
 	                     filepath,  # type: Path
-	                     variation # type: AssetVariation
+	                     variation # type: AssetVariation | None
 	                     ):
 		self._log.debug('_execute_command: %s, %s' % (operation, filepath))
 
@@ -203,7 +211,8 @@ class CommandManager(QtCore.QObject):
 			filepath2 = Path(filepath or variation.path_dev)
 			command = self._commands[operation]
 			assert isinstance(filepath2, Path)
-			assert isinstance(variation, AssetVariation)
+			if variation:
+				assert isinstance(variation, AssetVariation)
 			result = command.execute(filepath2, variation)
 
 		# This is a bit clunky... After executing the command, we *may* want to
@@ -318,10 +327,6 @@ class Command(QtCore.QObject):
 	_log = loggers.getLogger(__name__+'.Command')
 
 	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
-		if kwargs:
-			kwargs
-
-		##self._log.debug(str(self))
 		if not widget:
 			raise Exception('no parent')
 		super(Command, self).__init__(widget)
@@ -771,6 +776,33 @@ class SaveAsCommand(Command):
 class ImportCommand(Command):
 	_log = loggers.getLogger(__name__+'.ImportCommand')
 
+class LoadUsdCommand(Command):
+	_log = loggers.getLogger(__name__+'.ImportCommand')
+
+	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
+		super(LoadUsdCommand, self).__init__(
+		    widget, manager, APPX, integrator, operation, **kwargs
+		)
+
+	def execute(self, filepath, variation):
+		if isinstance(filepath, basestring):
+			filepath = [filepath]
+		existing, missing = [], []
+		for p in filepath:
+			if Path(p).exists():
+				existing.append(p)
+
+		if existing:
+			self.result = self._integrator.execute(
+			    self._operation, existing, variation, self._options
+			)
+			return True
+		else:
+			self.app.window._showMessagebox(
+			    'warn', "Could not find %s" % ', '.join(missing)
+			)
+			return False
+
 class ReferenceCommand(Command):
 	_log = loggers.getLogger(__name__+'.ReferenceCommand')
 
@@ -809,7 +841,7 @@ class LaunchFile(Command):
 def enabled_actions(projectfile, context):
 	if not projectfile:
 		return []
-	enabled = ['open_parent', 'add_favorite']
+	enabled = ['open_parent', 'add_favorite', c.LOAD_USD]
 	current_selected   = lib.is_loaded_in_hostapp(projectfile, caller='enabled_actions')
 	current_referenced = lib.is_referenced_in_hostapp(projectfile, caller='gui_display')
 

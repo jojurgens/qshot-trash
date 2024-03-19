@@ -273,6 +273,17 @@ class QloadApp(object):
 			if slected=='Favorites':
 				self.execute_command('reload20298', {})
 
+		elif operation==c.LOAD_USD:
+			self._execute_with_catch(
+				self._commands._execute_command,
+				operation,
+				filepath = sorted(set(var['usdfile'] for var in args['entities'])),
+				variation = None,
+				# context no longer passed, which is totally lame
+				#context = self.context
+			)
+
+
 		elif operation in self._commands \
 		   or operation.startswith('register'):
 			if not self.context:
@@ -325,6 +336,7 @@ class QloadApp(object):
 				'filepath': self.context.current_variations[0].dev_path,
 			}
 			publish_scratch.APP_execute_command(self, operation, args)
+
 	def _execute_with_catch(self, func, *args, **kwargs):
 		showWarning = self.WINDOW.showWarning
 		showError = self.WINDOW.showError

@@ -83,9 +83,15 @@ def APP_execute_command(self, operation, args):
 				return
 		path.startfile()
 
-	elif operation in (c.OPEN_FILE, c.IMPORT_FILE,
-		               c.REFERENCE_FILE, c.LAUNCH_FILE,
-		               c.CREATE_FILE, c.REGISTER_EXISTING_FILE):
+	elif operation in (
+		c.OPEN_FILE,
+		c.IMPORT_FILE,
+		c.LOAD_USD,
+		c.REFERENCE_FILE,
+		c.LAUNCH_FILE,
+		c.CREATE_FILE,
+		c.REGISTER_EXISTING_FILE
+		):
 		qshot.RAISE_HELL('app should have done this')
 		self._commands._execute_command(operation, filepath, self.context)
 
