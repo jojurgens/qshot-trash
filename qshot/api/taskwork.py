@@ -195,11 +195,14 @@ def find_or_create(
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
 _BE_EXTRA_PARANOID = False
+# TaskWork('sabeltann2 / uniFemaleA_model - Jo (2024-01-15)', hours=0.0, id=159566)
+# Task('sabeltann2/bella_model/Julian/wish', id=308965)
+#   TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
+#   TaskGroup('sabeltann2/46: Animasjon / Char model (462033))', number=462033, id=1957)
 def _validate_taskgroup(taskgroup, task, entity):
 	"""Do some extensive checking for an error that has kept appearing -
 	probably due to a gui bug with the Add Activity panel"""
 	# type: (TaskGroup, Task, Asset | Sequence) -> None
-
 	def _handle_error(msg, deathmurderkill=True):
 		if qshot.DEBUGMODE and deathmurderkill:
 			raise TaskWorkError(msg)

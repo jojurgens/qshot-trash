@@ -760,12 +760,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 		    toggle=False,
 		    show=True,
 		    showAddActivity=False,
+			dateConnectHackBallz=None
 		):
-		if qshot.DEBUGMODE:
-			qshot.refresh()
 		from qshot.apps.qclock import app, config
 
-		if not hasattr(self, '_qclockDialog'):
+		if not hasattr(self, '_qclock') or qshot.DEBUGMODE:
 			qclock_app, window = app.show_qclock_window(
 				parent = self,
 				attach_errorlogger = False,
@@ -811,6 +810,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				if toolbar.hideZero.isChecked():
 					toolbar.hideZero.setChecked(False)
 				self.currentPage().loadManager.gigaLoad(select_rows=[args['task']['id']])
+				self.currentPage().reloadGridFromPage()
 		window.somethingHappened.connect(somethingHappened)
 
 	def runTest(self, what, state=None):

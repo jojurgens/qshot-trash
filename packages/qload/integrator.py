@@ -160,8 +160,8 @@ class SceneOperation(object):
 			splat = pth.split('/')
 			if c.MAYA:
 				reference_usd_asset(
-					assetPath=pth,
-					assetType=splat[-1],
+					assetPath=str(pth),
+					assetType=splat[-3],
 					namespace=splat[-2]
 				)
 			else:

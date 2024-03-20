@@ -205,7 +205,12 @@ class CoreApp(object):
 
 	def connect(self, child, secret = ''):
 		"""
-		Connects a child object to the app so that it can receive updates on context changes.
+		Connects a child object to the app so that it can receive updates on
+		context changes. In order for this to happen, the child neds to have a
+		method named `context_changed` or `contextChanged`. This is similar to
+		children that are subscribing to specific context property changes -
+		the difference being that it will get called on *all* context changes,
+		rather than only when the subscribed property is changed.
 		"""
 		if not secret:
 			qshot.RAISE_HELL('Use _connect_child()')
@@ -224,7 +229,12 @@ class CoreApp(object):
 		self._connect_child(widget)
 
 	def subscribe(self, widget, keys):
-		"""Subscribes a child object, so that it receives updates for specific keys in the context."""
+		"""
+		Makes a child object subscribe to changes to specific properties on the context.
+		Subscribes a child object, so that it receives updates for specific properties
+		in the context. The child must have a method named propsChanged that will be
+		called automatically with the updated values.
+		"""
 		if isinstance(keys, basestring):
 			keys = [keys]
 		self._subscribers.append((widget, keys))
