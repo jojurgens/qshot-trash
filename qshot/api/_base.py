@@ -20,6 +20,7 @@ import qshot.sql
 from qshot.lib.qdebug import typecheck
 
 if qshot.TYPE_CHECKING:
+	from . import typehint_helpers as tp
 	from qshot._typing import filterable_type
 	from qshot.sql.model import EntityBase
 
@@ -238,11 +239,20 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
        multiple shots from different projects with the same name, whereas asking
        a shot of that name on *'MyMovie'* will result in just one shot.
 	"""
+	from qshot.sql.model import Base
+	from .entitylist_base import Entity, EntityList
+	if isinstance(patterns, Base):
+		assert patterns.__tablename__ == entity_type
+		return patterns
+	
 	if patterns in (None, '', -1):
 		return patterns
 	elif patterns in ([], (), set()):
 		raise TypeError('Expected a single entity, got list')
-
+	elif isinstance(patterns, list):
+		if all([isinstance(p, (Base, Entity, EntityList)) for p in patterns]):
+			raise TypeError('`resolve_one` can only take a single entity/record as argument')
+	
 	entities = resolve_entities(**locals())
 
 	if len(entities)>1:

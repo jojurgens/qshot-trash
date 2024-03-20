@@ -17,7 +17,7 @@ from qshot.sql.model import *
 import qshot.sql.model as m
 from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
-from ._base import resolve_entity, resolve_entities
+from ._base import resolve_one, resolve_entities
 from qshot.sql.schema import SCHEMA
 from qshot.qsix import unicode
 
@@ -212,7 +212,7 @@ def retire(entity_type, records, force=False, error_callback=None):
 
 
 def retire_something(rec, commit=True):
-	rec = resolve_entity(rec.__tablename__, rec)
+	rec = resolve_one(rec.__tablename__, rec)
 
 	retiree = Retired(
 	    entity_type = rec.__tablename__,
@@ -247,7 +247,7 @@ def retire_something(rec, commit=True):
 
 
 def retire_asset(rec, commit=True):
-	rec = resolve_entity('Asset', rec)
+	rec = resolve_one('Asset', rec)
 
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,
@@ -284,7 +284,7 @@ def retire_asset(rec, commit=True):
 
 
 def retire_assetfile(rec, commit=True):
-	rec = resolve_entity(qshot.constants.GALLERY, rec)
+	rec = resolve_one(qshot.constants.GALLERY, rec)
 
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,
@@ -305,7 +305,7 @@ def retire_assetfile(rec, commit=True):
 
 def retire_sequence(rec, commit=True):
 	# Fixme: Use retire_children()
-	rec = resolve_entity('Sequence', rec)
+	rec = resolve_one('Sequence', rec)
 
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,
@@ -351,7 +351,7 @@ def restore_version(version_id, commit=True):
 
 
 def retire_shot(rec, commit=True):
-	rec = resolve_entity('Shot', rec)
+	rec = resolve_one('Shot', rec)
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
@@ -367,7 +367,6 @@ def retire_shot(rec, commit=True):
 	retire.add_to_session()
 	_prnt(rec)
 
-	seqname = rec.seqname
 	seq = rec.sequence
 	if seq:
 		assert rec in seq.shots
@@ -426,7 +425,7 @@ def restore_shot(shot_id):
 	record.commit()
 
 def purge_shots(shots, purgeproject='solan3_purgatory'):
-	purgeproject = resolve_entity('Project', purgeproject)
+	purgeproject = resolve_one('Project', purgeproject)
 	shots = resolve('Shot', shots, joinedload=['versions','tasks','sequence'])
 	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
 	if not isinstance(shots, list):
@@ -457,7 +456,7 @@ def purge_shots(shots, purgeproject='solan3_purgatory'):
 
 class RetireEntity(object):
 	def __init__(self, id):
-		#self.record = resolve_entity(self.entity_type, record)
+		#self.record = resolve_one(self.entity_type, record)
 		self.table = m.TABLES[self.entity_type]
 		if isinstance(id, self.table):
 			self.record = id
@@ -651,34 +650,46 @@ def restore_task(record, commit=True):
 
 
 def retire_taskwork(rec, commit=True):
-	rec = resolve_entity('TaskWork', rec) # type: m.TaskWork
-
+	rec = resolve_one('TaskWork', rec, precommit=False) # type: m.TaskWork
+	#if rec.retired:
+	#	# Some things were missing from the retire TaskWork function initially,
+	#	# so keep on retiring it, but don't create a new retire record.
+	#	# Oh no, never mind. Ran into problems with picke protocols here. Not worth the hassle
+	#	retiree = Retired.find(Retired.entity_id==rec.id, Retired.entity_type=='TaskWork')
+	#	if retiree:
+	#		data = retiree.data
+	#		for k in ('project_id', 'task_id', 'user_id', 'taskgroup_id'):
+	#			if rec[k]:
+	#				data[k] = rec[k]
+	#		retiree.data = data
+	#else:
 	retiree = Retired(
-	    entity_type = rec.__tablename__,
-	    entity_id   = rec.id,
-	    code        = rec.code,
-	    projectname = rec.projectname,
-	    data = {
-	        'project_id':  rec.project_id,
-	        'task_id':     rec.task_id,
-	        'user_id':     rec.user_id,
-	        'taskgroup_id': rec.taskgroup_id,
-	        'environment': qshot.get_environment(minimal=True)
-	    })
-	retiree.add_to_session()
-	TASK = rec.task; TGROUP = rec.taskgroup; TSK_TG = rec.task.taskgroup
+        entity_type = rec.__tablename__,
+        entity_id   = rec.id,
+        code        = rec.code,
+        projectname = rec.projectname,
+        data = {
+            'project_id':  rec.project_id,
+            'task_id':     rec.task_id,
+            'user_id':     rec.user_id,
+            'taskgroup_id': rec.taskgroup_id,
+            'environment': qshot.get_environment(minimal=True)
+        },
+        add_to_session = True
+    )
 	rec.project = None
 	rec.task = None
 	rec.taskgroup = None
 	rec.user = None
-	rec.retired = 1
-	rec.code =  rec.code+'(RETIRED)'
+	rec.retired = True
+	if '(RETIRED)' not in rec.code:
+		rec.code =  rec.code+'(RETIRED)'
 	if commit:
 		rec.commit(catch_errors=False)
 	return retiree
 
 def retire_taskgroup(rec, commit=True, force=False, error_callback=None):
-	rec = resolve_entity('TaskGroup', rec) # type: m.TaskGroup
+	rec = resolve_one('TaskGroup', rec) # type: m.TaskGroup
 
 	errors = []
 	has_hours = [tw for tw in rec.taskwork if tw.hours and not tw.retired]
@@ -697,7 +708,6 @@ def retire_taskgroup(rec, commit=True, force=False, error_callback=None):
 			return
 		elif not force:
 			raise Exception('\n'.join(errors))
-
 
 	retiree = Retired(
 	    entity_type = rec.__tablename__,
@@ -753,7 +763,7 @@ def retire_note(rec, commit=True):
 	# may be linked to more than one entity. For example, what if we're retiring
 	# a shot, and a note is linked to it, but also to a sequence? Liekwise with
 	# notes on shots/versions, assets/assetfiles etc
-	rec = resolve_entity('Note', rec)
+	rec = resolve_one('Note', rec)
 	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
@@ -799,7 +809,7 @@ def retire_note(rec, commit=True):
 
 
 def retire_version(rec, commit=True):
-	rec = resolve_entity('Version', rec)
+	rec = resolve_one('Version', rec)
 	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
@@ -825,7 +835,7 @@ def retire_version(rec, commit=True):
 
 def retire_take(rec, commit=True, totally=True):
 	# todo 2015-10-19: retire versions?
-	rec = resolve_entity('Take', rec)
+	rec = resolve_one('Take', rec)
 	if totally:
 		retire = Retired(entity_type = rec.__tablename__,
 		                 entity_id = rec.id,
@@ -855,7 +865,7 @@ def retire_take(rec, commit=True, totally=True):
 
 
 def retire_slate(rec, commit=True, force=False):
-	rec = resolve_entity('Slate', rec)
+	rec = resolve_one('Slate', rec)
 	if rec.takes and not force:
 		if not all([t.retired for t in rec.takes]):
 			raise Exception('Cannot retire a slate that has takes')
