@@ -220,7 +220,6 @@ class WeekSelector(QtGui.QWidget):
 				clicked=lambda: self.stepWeek(1)
 			)
 			self._combo = WeekCombo(self)
-			self._combo.currentIndexChanged.connect(self.weekChangedCOCK)
 			self._combo.weekComboChanged.connect(self.weekChanged)
 		self.mainLayout.setContentsMargins(0,0,0,0)
 		self.mainLayout.setSpacing(0)
@@ -230,24 +229,10 @@ class WeekSelector(QtGui.QWidget):
 
 	def propsChanged(self, props):
 		LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
-##		for index in self._combo.
-##		self._combo.setCurrentIndex(props['_pushed']-1)
 		self._combo.selectWeekByStartDate(props['date'])
 
-	def weekChangedCOCK(self, num):
-		LOG.debug('weekChanged')
-		#week = index+1
-		index = self._combo.model().index(num, 0)
-		dates = index.data(Qt.UserRole)
-##		self.app.message_from_child(clockconfig.constants.WEEK_CHANGED, week=index+1)
-##		self.app.message_from_child(
-##			clockconfig.constants.DATES_CHANGED, start=dates[0], end=dates[1]
-##		)
-
 	def weekChanged(self, dates):
-		self.app.message_from_child(
-			clockconfig.constants.DATES_CHANGED, start=dates[0], end=dates[1]
-		)
+		self.app._gui_date_changed(dates[0], dates[1])
 
 
 class WeekCombo(qtw.Combo):

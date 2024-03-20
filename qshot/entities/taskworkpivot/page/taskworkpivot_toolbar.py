@@ -167,7 +167,8 @@ class ToolBar(toolbar3.ToolBar):
 				'show': False,
 				'showAddActivity': True,
 				'date': date,
-				'user': user
+				'user': user,
+				'dateConnectHackBallz': self.monthSelector.monthSelectorChanged
 			})
 
 

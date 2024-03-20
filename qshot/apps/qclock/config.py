@@ -30,7 +30,7 @@ class events:
 class constants:
     ITEM_CLICKED          = 'item_clicked'
     REFRESH_PROJECTLIST   = 'refresh_projectlist'
-    WEEK_CHANGED          = 'week_changed'
+    #WEEK_CHANGED          = 'week_changed'
     DATES_CHANGED          = 'fucking_HELL_man'
     HIDE_EMPTY_CHANGED    = 'hide_empty_changed'
     RETIRED_WORK          = 'retired_work'

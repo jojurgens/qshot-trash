@@ -123,6 +123,37 @@ class QClock(app_2022.CoreApp):
 		# Help type hinter figure things out
 		self.window = None # type: qclock_window.QClockWindow | None
 
+
+
+	if qshot._NAVIGATION_HELPER:
+		def ____CONTEXT___________________________________________________(self):
+			pass
+
+	def set_date(
+			self,
+			year_or_date, # type: int | dt.date | dt.datetime
+			month=None, # type: int | None
+			day=None, # type: int | None
+			week=None # type: int | None
+		):
+		date = None
+		if isinstance(year_or_date, (dt.date, dt.datetime)):
+			date = year_or_date
+		elif month:
+			day = day or 1
+			date = dt.date(year_or_date, month, day)
+
+		elif week:
+			date = dt.datetime.strptime('%i-%i-1' % (year_or_date, week), "%Y-%W-%w")
+		else:
+			raise ValueError('Invalid date')
+
+		if self.context.date != date:
+			self._set_qclock_context(why='set_date()', date=date, force=True)
+
+	def set_user(self, user):
+		self._set_qclock_context(why='set_user()', user=user)
+
 	_set_qclock_context = lambda slf, *x, **xx: slf.set_context(secret='foo', *x, **xx)
 
 	def set_context(
@@ -423,8 +454,15 @@ class QClock(app_2022.CoreApp):
 
 		elif action==const.DATES_CHANGED:
 			if kwargs['start'] != self.date:
+				# Stupid date changed signal being emitted while date/week is being set.
+				# Long story, cant be bothered to explain
+				if self.date >= kwargs['start'] <= kwargs['end']:
+					if not kwargs.get('stupidFooberBangBang'):
+						qshot._BREAKPOINT
+					pass
+			else:
 				self._set_qclock_context(why=action, date=kwargs['start'], force=True)
-
+			"""
 		elif action==const.HIDE_EMPTY_CHANGED:
 			self.hide_empty = kwargs['hide_empty']
 			self.refresh_context(why=action, qclock_entries=True)
@@ -486,6 +524,13 @@ class QClock(app_2022.CoreApp):
 
 	something_happened = message_from_child
 	execute_command = message_from_child
+
+	def _gui_date_changed(self, start, end):
+		if  start <= self.date  and self.date <= end:
+			# Only change date if the current value is outside he start/end range
+			pass
+		else:
+			self.set_date(start)
 
 	def add_weekview_activity(
 		    self,
@@ -566,7 +611,7 @@ class QClock(app_2022.CoreApp):
 			params = {
 				'user': qshot._entity_hash(self.context.user),
 				'task': qshot._entity_hash(task),
-				'date': date.strftime('%Y-%m-%d'),
+				'date': self.date.strftime('%Y-%m-%d'),
 				'taskgroup': {
 					'entity_type': 'TaskGroup',
 					'id': taskgroup.tgrp_id,
@@ -1025,7 +1070,7 @@ class Context(object):
 		taskworks, tasks, and other relevant information.
 		"""
 		# self._context_created = dt.datetime.now()
-		self.date = date
+##		self._date = None # type: dt.datetime # type: ignore
 		self.user = user
 		self.qclock_entries = qclock_entries
 		if tasks or user_tasks or recent_tasks:
@@ -1038,7 +1083,28 @@ class Context(object):
 		self.__class__._count += 1
 
 		week_start = h.days_in_week(date.year, week)[0]
-		self._dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
+		date_range = [week_start + dt.timedelta(days=d) for d in range2(7)]
+		self._ddates = date_range # set by property setter rest of the time
+		#self.__dict__['_dates'] = date_range
+
+		# `date` may be passed explicitely, for example when loading a week where
+		# the month changes in the middle AND we want to ensure that any new
+		# activities end up in the correct month. If not, set it to the first day in week
+		# - or to the current date if it falls within given timerange
+		if date:
+			self._date = date
+		elif dt.date.today() >= self._dates[0] <= self._date[-1]:
+			self._date = dt.date.today()
+		else:
+			self._date = date or week_start
+
+		if date:
+			self.date = date
+		elif dt.date.today() >= self._dates[0] <= self._date[-1]:
+			self.date = dt.date.today()
+		else:
+			self.date = self._dates[0]
+
 
 	def __str__(self):
 		text = '{name} - {date} - {count} tasks'.format(
@@ -1054,10 +1120,53 @@ class Context(object):
 		)
 
 	def __getitem__(self, key):
+		if key=='date':
+			return self._date
+		if key=='_dates':
+			return self._ddates
 		return self.__dict__[key]
 
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
+
+	def simplified_data(self):
+		data = {
+			'date': self.date.strftime('%Y-%m-%d'),
+			'daterange': [
+				self._dates[0].strftime('%Y-%m-%d'),
+				self._dates[-1].strftime('%Y-%m-%d')
+			],
+			'week': self.week,
+			'user': '{shortname}/{id}'.format(**self.user),
+			'flex_hours': self.flex_hours,
+			'qclock_entries': [
+				'{code}/{id}'.format(**x.__dict__).replace('\n', ' ')
+				for x in self.qclock_entries
+				],
+			#'tasks': ['{code}/{id}'.format(**x.__dict__) for x in context.tasks],
+			#'recent_tasks': ['{code}/{id}'.format(**x.__dict__) for x in context.recent_tasks],
+			#'user_tasks': ['{code}/{id}'.format(**x.__dict__) for x in context.user_tasks],
+		}
+		return data
+
+	# Setter and getter properties - to make it easier to track when exactly changes are made
+	@property
+	def date(self):
+		return self._date
+
+	@date.setter
+	def date(self, date):
+		self._date = date
+
+	@property
+	def _dates(self):
+		return self._ddates
+
+	@_dates.setter
+	def _dates(self, dates):
+		self._ddates = dates
+		if not self._date or self._date < dates[0] > dates[-1]:
+			self.date = dates[0]
 
 
 def get_app(widget, require_app=True):

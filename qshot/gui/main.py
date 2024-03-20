@@ -797,6 +797,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 			window.show()
 		elif showAddActivity:
 			window.showAddActivitiesDialog()
+			if dateConnectHackBallz:
+				def dingBat(year, month):
+					qclock_app.set_date(year, month)
+				dateConnectHackBallz.connect(dingBat)
 
 		def somethingHappened(what, args):
 			if qshot._NAVIGATION_HELPER:
