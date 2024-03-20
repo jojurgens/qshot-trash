@@ -420,7 +420,7 @@ class Base(object):
 			raise TypeError("Can't pass filter arguments to query.")
 		if 'retired' in kwargs and 'include_retired' not in kwargs:
 			qshot.RAISE_HELL('include_retired')
-			include_retired = kwargs['retired']
+			kwargs['include_retired'] = kwargs['retired']
 
 		##elif (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
 		##    and not qshot.database_config().sqlite

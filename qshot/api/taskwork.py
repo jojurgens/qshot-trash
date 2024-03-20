@@ -218,12 +218,16 @@ def _validate_taskgroup(taskgroup, task, entity):
 		raise TaskWorkError('TaskGroup is None')
 
 	for tw in taskgroup.taskwork:
+		if tw.retired:
+			continue
 		if not tw.task:
 			qshot.RAISE_HELL('No task on %s' % tw)
 		elif tw.task.retired:
 			# tw,tw.task
 			#(TaskWork('sabeltann2 / parrotSabeltann_model - Svein.Otto (2023-02-28) False', hours=0.5, id=22786),
 			# Task(id=304558))
+			death = [tw for tw in taskgroup.taskwork if not tw.task] # print([int(tw.id) for tw in taskgroup.taskwork if not tw.task])
+			[tw for tw in taskgroup.taskwork if tw.task.retired] #
 			_handle_error('taskgroup has retired tasks', deathmurderkill=False)
 
 		if task.taskgroup_id != taskgroup.id:
