@@ -11,13 +11,11 @@ class DayColumn(qclock_hour_column.DayColumn):
 	def __init__(self, code, **kwargs):
 		super(DayColumn, self).__init__(
 		    code = code,
-		    datatype = 'float',
-		    editable = True,
 			align = 'right',
-			singleClick = True,
 			columnGroup = 'Dates',
-			width = 32,
-			saveWidthMinimum = 32,
+			width = 40,
+			saveWidthMinimum = 40,
+			forceWidth = 40,
 		    multiEdit = False
 		)
 

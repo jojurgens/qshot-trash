@@ -55,14 +55,18 @@ class RowColors:
 class DayColumn(qgrid.columns.Column):
 
 	def __init__(self, code, **kwargs):
-		super(DayColumn, self).__init__(
-		    code, code.capitalize(),
-		    datatype = 'float',
-		    editable = True,
-		    cellDelegateClass = DayDelegate,
-		    singleClick = True,
-		    columnGroup = 'Days'
-		)
+		args = {
+			'code': code,
+			'code': code.capitalize(),
+			'datatype': 'float',
+			'editable': True,
+			'cellDelegateClass': DayDelegate,
+			'singleClick': True,
+			'columnGroup': 'Days'
+		}
+		args.update(kwargs)
+
+		super(DayColumn, self).__init__(**args)
 		self._emptyCell ={
 			'value': None,
 			'display': 'n/a' if dbc.DEBUGTIPS.taskwork_emptycolumns else '',
