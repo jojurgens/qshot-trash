@@ -57,7 +57,7 @@ class DayColumn(qgrid.columns.Column):
 	def __init__(self, code, **kwargs):
 		args = {
 			'code': code,
-			'code': code.capitalize(),
+			'nicename': code.capitalize(),
 			'datatype': 'float',
 			'editable': True,
 			'cellDelegateClass': DayDelegate,
