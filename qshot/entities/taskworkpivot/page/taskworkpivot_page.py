@@ -1,7 +1,7 @@
 import qshot
 from qshot import loggers, constants as c
 import qshot.gui.pages.entity_page as entity_page
-import qshot.entities.taskwork.page.taskwork_menu as menu
+import qshot.entities.taskworkpivot.page.taskworkpivot_menu as menu
 import qshot.entities.qclock.page.qclock_page
 from qshot.apps.qclock.config import columnkeys as _
 from qshot.api import taskwork as api_taskwork
@@ -203,3 +203,25 @@ class Page(entity_page.EntityPage):
 				.format(**self.selectedEntities()[0])
 			)
 		self.toolBar.setSummaryLabels(summaryText, selectionText)
+
+	def zeroSelected(self): # type: (list[tp.QClockRow]) -> None
+		from qshot.sql.model import TaskWork
+		rows = self._pageSelectedEntities()
+		zero = []
+		for row in rows:
+			for date in sorted(row['dates']):
+				day = row['dates'][date]
+				if day['hours'] and day['status'] not in ('chk', 'apr'):
+					zero.append(day['id'])
+		for tw in TaskWork.find(TaskWork.id.in_(zero)):
+			tw.hours = 0
+			tw.status = ''
+		TaskWork.commit()
+
+		rowIds = [row['id'] for row in rows]
+		self.reloadGridFromPage(include_ids=rowIds, select_rows=rowIds)
+##					self.syncer._weekview_edited(
+##						what='hours', daystr=daystr, value=0, rows=[row]
+##					)
+##					self.window.newGui.grid.VIEW.repaint()
+

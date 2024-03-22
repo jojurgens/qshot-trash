@@ -508,15 +508,18 @@ class Base(object):
 		# type: (Any, Any) -> list[EntityBase]
 		tm = time.time()
 		limit = query_args.pop('limit', None)
-		
-		include_retired = False
-		for expression in filters:
-			if expression.left.name=='retired' and expression.right.value in (True, 1):
-				include_retired = True
-				break
+		if 'include_retired' in query_args:
+			include_retired = query_args.pop('include_retired')
+		else:
+			include_retired = False
+			for expression in filters:
+				if expression.left.name=='retired' and expression.right.value in (True, 1):
+					include_retired = True
+					break
 
 		query = cls.query(
-		    include_retired=include_retired, **query_args
+		    include_retired=include_retired,
+		    **query_args
 		).filter(*filters)
 		query = cls._query_default_order_by(query)
 

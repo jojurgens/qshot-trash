@@ -15,7 +15,7 @@ from qshot.qt import QtCore, QtGui, Qt, _import_qtest, qthelpers as qth
 import qshot.application
 import qshot.gui.menus
 from qshot.qgrid import constants as qgconst
-
+from qshot.lib import qdebug
 from . import _stuff
 from . import page_config
 from . import entity_grid
@@ -115,7 +115,7 @@ class LoadManager(object):
 		    busyCursor = True,
 		    emit_selection_changed = False
 		):
-		args = locals().copy(); del args['self']
+		args = qdebug.locals_to_dict(locals())
 
 		self.page.widget.setCursor(Qt.BusyCursor)
 		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
@@ -466,7 +466,7 @@ class EntityPage(object):
 		Unless filters passed, this will do a straight reload with the current filters
 		in order to get filters over again, call self.sidebar.getSidebarFilters()
 		"""
-		args = locals().copy(); del args['self']
+		args = qdebug.locals_to_dict(locals())
 
 		if qshot._NAVIGATION_HELPER:
 			# This will call the following:

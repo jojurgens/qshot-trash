@@ -89,7 +89,7 @@ class QClock(app_2022.CoreApp):
 			running_gui = running_gui
 		)
 		if isinstance(date, basestring):
-			self.date = dt.datetime.strptime(date, '%Y-%m-%d') # type: ignore
+			self.date = dt.datetime.strptime(date, '%Y-%m-%d').date # type: ignore
 		else:
 			self.date = dt.date.today()
 
@@ -553,6 +553,8 @@ class QClock(app_2022.CoreApp):
 	execute_command = message_from_child
 
 	def _gui_date_changed(self, start, end):
+		start, end = h.to_date(start), h.to_date(end)
+		self.date = h.to_date(self.date) # just to be on the safe side
 		if  start <= self.date  and self.date <= end:
 			# Only change date if the current value is outside he start/end range
 			pass

@@ -909,7 +909,7 @@ class ColumnList(DictMixin):
 		# for each entry, check that column actually exists; may be left over from old prefs
 		self._log.debug('')
 		for name, width in columnsWidth.items():
-			columnConfig = getattr(self, name) # type: Column
+			columnConfig = getattr(self, name, None) # type: Column
 			if columnConfig:
 				if hasattr(columnConfig, 'forceWidth'):
 					columnConfig.width = columnConfig.forceWidth
