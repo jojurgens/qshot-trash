@@ -457,7 +457,7 @@ class QClock(app_2022.CoreApp):
 			'subTabs_lazyWidgetBuilt':   lambda: self.window._formBuilt(**args[0]), # type: ignore
 			const.SET_TASK_STATUS:       lambda: self.set_task_status(**kwargs),
 			'refresh_user_flexi_hours':  lambda: self._show_flex_hours(self.context.user, self.context.week),
-			'failRequest':               lambda: print('failRequest: %s' % kwargs),
+			'failRequest':               lambda: self._log.warning('failRequest: %s' % kwargs),
 			const.SHOW_ADD_ACTIVITIES_DIALOG: lambda: self.window.showAddActivitiesDialog(), # type: ignore
 		}
 		if 'dev' in __file__.lower():
