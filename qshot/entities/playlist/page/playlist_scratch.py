@@ -77,7 +77,7 @@ class DragDropWidget(QtGui.QDialog):
 			if thumb:
 				thumb = thumb['thumbnail_path'] % 128
 			else:
-				thumb = qshot.Path(qshot.storage(what='placeholders'),
+				thumb = qshot.Path(qshot.environment.storage(what='placeholders'),
 								   "gray_290.png")
 			item.setIcon(qicons.Icon(thumb).QIcon)
 

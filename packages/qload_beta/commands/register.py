@@ -151,7 +151,7 @@ class _SnapShot_Register_base(command_manager.Command):
 
 			else:
 				pixmap = QtGui.QPixmap(
-				    qshot.STORAGE + '/animando/placeholders/maya_default_thumbnail_16.9'
+				    qshot.environment.STORAGE + '/animando/placeholders/maya_default_thumbnail_16.9'
 				)
 				dlg._gui.screenGrabButton.setImage(pixmap)
 				dlg.pixmap = ''

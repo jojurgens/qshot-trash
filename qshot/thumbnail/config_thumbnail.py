@@ -4,8 +4,7 @@ import os as _os
 import _qshot_bootstrap
 import qshot as _qshot
 import _qshot_bootstrap
-ICONS_ROOT = _qshot.STORAGE + '/misc/filetypes'
-import qshot.config.environment as _env
+ICONS_ROOT = _qshot.environment.STORAGE + '/misc/filetypes'
 
 
 PILLOW = False
@@ -114,8 +113,8 @@ DEFAULT_THUMBNAILS = {
     'maya_file': {'filmstrip': {},
                   'thumbnail_date': '2016-04-26 17:12:24',
                   'thumbnail_fit': '16:9',
-                  'thumbnail_origin': _qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
-                  'thumbnail_path': _qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                  'thumbnail_origin': _qshot.environment.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                  'thumbnail_path': _qshot.environment.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
                   'thumbnail_sizes': [(320, 180)],
                   'thumbnail_source_date': '2016-04-26 17:12:19',
                   'thumbnail_source_dimensions': (1679, 944),

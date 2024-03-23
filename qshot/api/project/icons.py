@@ -7,7 +7,7 @@ if qshot.TYPE_CHECKING:
 	import qshot.icons2 as qicons                # type: ignore # noqa
 
 
-_icondir = qshot.Path(qshot.STORAGE, 'misc/project_icons')
+_icondir = qshot.Path(qshot.environment.STORAGE, 'misc/project_icons')
 if _icondir.exists():
 	PROJECT_ICONS = _icondir.files('*png')
 else:

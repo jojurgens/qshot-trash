@@ -24,7 +24,7 @@ from qshot.qsix import basestring
 from qshot.qsix import map2
 
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
-PLACEHOLDER = qshot.STORAGE + '/misc/placeholders/gallery_fileformat.jpg'
+PLACEHOLDER = qshot.environment.STORAGE + '/misc/placeholders/gallery_fileformat.jpg'
 DESTROY_VLC_ON_HIDE = True
 
 _STACKLAYOUT = True

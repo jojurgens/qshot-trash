@@ -177,9 +177,9 @@ for i, d in enumerate(DATA):
 	import json
 	d['_thumbnail'] = json.dumps({
 		"filmstrip_frames": 16,
-		"filmstrip_path": qshot.STORAGE + "/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg",
+		"filmstrip_path": qshot.environment.STORAGE + "/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg",
 		"filmstrip_sizes": "320",
-		"thumbnail_path": qshot.STORAGE + "/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg",
+		"thumbnail_path": qshot.environment.STORAGE + "/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg",
 		"thumbnail_sizes": [128, 320, 720],
 	})
 

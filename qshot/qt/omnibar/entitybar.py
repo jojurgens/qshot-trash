@@ -107,7 +107,7 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 			except:
 				data['thumbnail'] = ''
 		if not data['thumbnail']:
-			data['thumbnail'] = qshot.STORAGE + '/misc/placeholders/square_163.png'
+			data['thumbnail'] = qshot.environment.STORAGE + '/misc/placeholders/square_163.png'
 
 		url = data['url'] = 'file:///' + data['thumbnail']
 		if url not in self.pixmaps:

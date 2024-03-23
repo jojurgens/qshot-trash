@@ -460,7 +460,7 @@ def copy_source_image(projectname, entity_type, entity_id, source,
 	if not TIMER:
 		TIMER = _TimerPlaceHolder()
 	TM = time.time()
-	storage = qshot.storage(projectname)
+	storage = qshot.environment.storage(projectname)
 	source = Path(source)
 
 	if thumbpaths:

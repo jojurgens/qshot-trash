@@ -179,3 +179,24 @@ def get_rv(executable_name='rv', local_first=True):
 		appdir = _RV_PATHS['server']
 
 	return appdir + '/bin/%s.exe' % executable_name
+
+
+if _qshot_bootstrap.MAC or _qshot_bootstrap.FAKE_MAC:
+	STORAGE = '/Volumes/pipeline/pipeline/qshot_storage2'
+else:
+	STORAGE = 'S:/pipeline/qshot_storage2'
+
+def storage(what=''):
+	from qshot import Path as Qpath, database_config
+	what = what or ''
+	if database_config().test_db:
+		storage = 'c:/qvisten_pipeline/qshot_storage'
+	elif 'elias' in what:
+		storage = STORAGE+'/animando'
+	else:
+		storage = STORAGE
+
+	if what in ('placeholders', 'project_banners', 'filetypes'):
+		return Qpath(STORAGE + '/misc/' + what)
+	return Qpath(storage)
+

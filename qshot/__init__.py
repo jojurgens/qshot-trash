@@ -38,6 +38,8 @@ from .core.support import (
     _NO_VALUE, NULL
 )                                                                              # type: ignore
 from .lib.qpath import Path, PathStr                                           # type: ignore
+from .config import environment
+from .config.environment import STORAGE
 from .lib.qdebug import (
     wing, refresh,
     report_message, report_exception,

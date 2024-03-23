@@ -211,7 +211,7 @@ class PlayerWidget(QtGui.QWidget):
 		if self.vlcInstance is None:
 			self.initVlc()
 		if not filename or not os.path.exists(filename):
-			filename = qshot.STORAGE + '/placeholders/black.mov'
+			filename = qshot.environment.STORAGE + '/placeholders/black.mov'
 		if self._currentMovie == filename:
 			return
 		self._currentMovie = filename
@@ -463,8 +463,8 @@ if __name__ == "__main__":
 	                 'thumbnail_created_at': datetime.datetime(2017, 12, 28, 13, 0, 20, 891000),
 	                 'filmstrip_framenums': [1501, 1504, 1507, 1510, 1513, 1516, 1519, 1522, 1525, 1528, 1531, 1534, 1537, 1540, 1543, 1546],
 	                 'filmstrip_created_at': datetime.datetime(2017, 12, 28, 13, 0, 20, 891000),
-	                 'thumbnail_path': (qshot.STORAGE + '/thumbnails/kutoppen/Version/83009/q032.0_s003.0_thumbnail_%i.jpg'),
-	                 'filmstrip_path': (qshot.STORAGE + '/thumbnails/kutoppen/Version/83009/q032.0_s003.0_filmstrip_%i.jpg'),
+	                 'thumbnail_path': (qshot.environment.STORAGE + '/thumbnails/kutoppen/Version/83009/q032.0_s003.0_thumbnail_%i.jpg'),
+	                 'filmstrip_path': (qshot.environment.STORAGE + '/thumbnails/kutoppen/Version/83009/q032.0_s003.0_filmstrip_%i.jpg'),
 	                 'ext': u'jpg', 'filmstrip_gapsize': 3L, 'filmstrip_frames': 16}"""
 
 	player.gui.filmStripWidget.setThumbnail({'_thumbnail':_thumbnail})
