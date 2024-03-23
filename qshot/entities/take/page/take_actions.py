@@ -1,12 +1,11 @@
-from __future__ import print_function
 import os, time, subprocess
 import qshot
 from qshot import api, Path
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.config as CONFIG
 import qshot.sm.takepaths as dragpaths
 import qshot.programs.dragon.commands as take_commands
 from qshot.qsix import map2
+import qshot.config.environment as qenv
 
 
 def show_qtake2(parent, entity, caller=''):
@@ -275,7 +274,8 @@ def rv_compare(widget, what):
 			second = second.replace('%s', ('jpg' if '.dgn' in second else 'jpeg'))
 
 	import subprocess
-	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
-               '"%s" "%s" -wipe') % (first, second)
+	command = r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  "%s" "%s" -wipe' % (
+		qenv.get_rv(), first, second
+	)
 	print(command)
 	subprocess.Popen(command)
