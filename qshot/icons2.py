@@ -1,16 +1,15 @@
 from __future__ import print_function
 import time
 import os as _os
-tm = time.time()
+import sys as _sys
 
 import _qshot_bootstrap
-import qshot as _qshot
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path # must use full path here, not `from qshot import Path`!
 
 _ROOT = Path(_qshot_bootstrap.ICONS_DIR+'/')
 
-if _qshot.TYPE_CHECKING:
+if 1:
 	from qshot.qt import QtGui
 	from typing import Union
 
@@ -18,7 +17,8 @@ class Icon(Path):
 	__cached_pixmaps__ = {}
 	__cached_icons__ = {}
 	__cached_images__ = {}
-	if _qshot._PY3:
+
+	if _sys.version_info.major==3:
 		__resourced = []
 	else:
 		__resourced = {}

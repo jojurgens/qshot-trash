@@ -1,12 +1,15 @@
-"""Stuoid old trash. I think its just used to get path to ImageMagick and
-Ffmoeg - and maybe Rv. We gonna move that to studiom then delete this
-ancient file"""
-from __future__ import print_function
 import os
+import sys
+import uuid
+import datetime as dt
+import _qshot_bootstrap
+from . import debug2 as debug
 
-import qshot
+# Do NOT import qshot here. Circular import!
 
-if not qshot.debug.DEPRECATION.old_qenv_environment:
+MAC = sys.platform=='darwin'
+
+if not debug.DEPRECATION.old_qenv_environment:
 	LOCAL_CHECKOUT = ['RV', 'IMAGEMAGICK', 'FFMPEG']
 	PROGRAM_DEFAULTS = [
 		{'key': 'RV',               'value': 'S:/pipeline/programfiles/rv/rv-win64-x86-3.12.20',                   'help': ''},
@@ -166,7 +169,8 @@ _RV_PATHS = {
 def get_rv(executable_name='rv', local_first=True):
 	if executable_name=='rvio':
 		executable_name = 'rvio_hw'
-	if qshot._MAC:
+
+	if _qshot_bootstrap.MAC or _qshot_bootstrap.FAKE_MAC:
 		return '/Applications/RV.app/Contents/MacOS/RV'
 
 	if local_first and os.path.exists(_RV_PATHS['local']):
