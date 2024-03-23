@@ -373,7 +373,24 @@ class ProjectCache(object):
 		projects.execute()
 		tm = time.time()
 		projects.fetch_custom_columns(all_entities=True)
-		LOG.debug('Fetched custom columns in {:1f} seconds'.format(time.time()-tm))
+
+		logger = loggers.chooseLevel(LOG, tm, 0.5)
+		logger('Fetched custom columns in {:1f} seconds'.format(time.time()-tm))
+
+		for prj in projects:
+			prj['path_windows'] = prj['path_root']
+			prj['path_mac'] = ''
+
+			if prj['path_unc']:
+				prj['path_mac'] = qshot.environment.macpath(prj['path_unc'])
+			elif prj['path_root'] not in (None, '', 'error getting type'):
+				prj['path_mac'] = qshot.environment.macpath(prj['path_root'])
+			else:
+				prj['path_mac'] = ''
+
+		if (qshot._MAC or qshot._FAKE_MAC) and prj['path_mac']:
+			prj['path_root'] = prj['path_mac']
+
 		cls._all = projects
 		cls._by_code = {pr.code: pr for pr in projects}
 		cls._by_id = {pr.id: pr for pr in projects}

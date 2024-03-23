@@ -218,3 +218,41 @@ def rv_session():
 	filename = str(uuid.uuid1()) + '.rv'
 	path = '%s/%s' % (tempdirpath, filename)
 	return path
+
+def macpath(path):
+	path = path.replace('\\', '/')
+
+	if path.startswith('//storage01.qvisten.no'):
+		return path.replace('//storage01.qvisten.no', '/Volumes')
+
+	if path.startswith('//storage01'):
+		return path.replace('//storage01', '/Volumes')
+
+	if path.startswith('storage01'):
+		return path.replace('storage01', '/Volumes')
+
+	elif path.startswith('//storage.qvisten.no'):
+		return path.replace('//storage.qvisten.no', '/Volumes')
+
+	elif path.startswith('//storage'):
+		return path.replace('//storage', '/Volumes')
+
+	elif path.lower().startswith('p:'):
+		return path.__class__('/Volumes/commercial' + path[2:])
+
+	elif path.lower().startswith('commercial/'):
+		return path.__class__('/Volumes/commercial' + path[10:])
+
+	elif path.lower().startswith('q:'):
+		return path.__class__('/Volumes/reklamefilm' + path[2:])
+
+	elif path.lower().startswith('r:'):
+		return path.__class__('/Volumes/archive' + path[2:])
+
+	elif path.lower().startswith('t:'):
+		return path.__class__('/Volumes/common' + path[2:])
+
+	elif path.lower().startswith('k:'):
+		return path.__class__('/Volumes/contractors' + path[2:])
+	else:
+		path
