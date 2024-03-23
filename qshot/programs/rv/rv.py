@@ -686,7 +686,7 @@ class Rv(object):
 		return cmd
 
 	def _rvpush(self, input_string):
-		rvpush_exe = qenv.get_rv().replace('rv.exe', 'rvpush.exe')
+		rvpush_exe = qenv.get_rv('rvpush')
 		tag = self.args['rvpush_tag']
 
 		rvpush_operation = self.args['rvpush_operation']

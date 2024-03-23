@@ -163,14 +163,14 @@ if not debug.DEPRECATION.old_qenv_environment:
 		return _get_programdir('IMAGEMAGICK', local_first, errors)
 
 _RV_PATHS = {
-	'local': "C:/qvisten_pipeline/programfiles/rv",
+	'local':  "C:/qvisten_pipeline/programfiles/rv",
 	'server': "S:/pipeline/programfiles/rv/rv-win64-x86-64-7.8.0"
 }
-def get_rv(executable_name='rv', local_first=True):
+def get_rv(executable_name='rv', local_first=True, windows=None, mac=None):
 	if executable_name=='rvio':
 		executable_name = 'rvio_hw'
 
-	if _qshot_bootstrap.MAC or _qshot_bootstrap.FAKE_MAC:
+	if (mac or _qshot_bootstrap.MAC or _qshot_bootstrap.FAKE_MAC) and not windows:
 		return '/Applications/RV.app/Contents/MacOS/RV'
 
 	if local_first and os.path.exists(_RV_PATHS['local']):
@@ -199,4 +199,22 @@ def storage(what=''):
 	if what in ('placeholders', 'project_banners', 'filetypes'):
 		return Qpath(STORAGE + '/misc/' + what)
 	return Qpath(storage)
-
+
+def rv_session():
+	now = dt.datetime.now()
+	tempdirpathOld = STORAGE + '/rv/rv_%s/%s/%s' % (
+		os.getenv('USER', os.getenv('USERNAME')),
+		now.strftime('%Y-%m-%d'),
+		now.strftime('%H'),
+	)
+	tempdirpath = '{storage}/rv/rv_{user}/{now}/{hour}'.format(
+		storage = STORAGE,
+		user = _qshot_bootstrap.USERNAME,
+		now = now.strftime('%Y-%m-%d'),
+		hour = now.strftime('%H')
+	)
+	assert tempdirpathOld == tempdirpath
+
+	filename = str(uuid.uuid1()) + '.rv'
+	path = '%s/%s' % (tempdirpath, filename)
+	return path
