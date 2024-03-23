@@ -44,11 +44,14 @@ class _MyString(unicode, MuFynkyClass):
 		return self._value !=''
 
 class _SourcePath(_MyString):
-	pass
+	def __new__(cls, value, hello, **kwargs):
+		value = value.replace('\\', '/')
+		return unicode.__new__(cls, value)
 
 class _AudioPath(_MyString):
-	pass
-
+	def __new__(cls, value, hello, **kwargs):
+		value = value.replace('\\', '/')
+		return unicode.__new__(cls, value)
 
 class _MyFloat(float, MuFynkyClass):
 	def __new__(cls, value, hello, **kwargs):

@@ -186,15 +186,7 @@ def get_playlist_from_shotlist(entities, options):
 			version = e['version_latest']
 
 			if version in (None, 'deferred_load'):
-				continue
-
-			if version['blast_version']==66:
-				idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(e, e['version_latest'], OPTIONS)
-				if idiotic_hack:
-					if DEPRECATE_ALL_CRAP:
-						qshot.RAISE_HELL('DEPRECATE_CRAP')
-					playback_shots.append(idiotic_hack)
-					continue
+				continue2
 
 			if 1:
 				# *****************************************************************
@@ -375,58 +367,37 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
 	else:
-		#date_mov = version['movie_date']
-		#date_dnx = version['date_dnxhd']
-		#date_proxy = version['date_proxy']
-		##if ((version['newest'] and version['movie_date'])
-		##    and (version['movie_date'] > version['newest'])):
-		##	if 'maya' in version['path_movie']:
-		##		mov_newer = True
-		##else:
-		#if version['date_dnxhd'] and version['date_proxy']:
-		#	if version['date_dnxhd'] > version['date_proxy']
-		if NO_MORE_STUPID_MAYAMOVS:
-			source, cut_in, cut_out = fuck._replace_stupid_mayamovs(e, version)
+		fucking_mov_after_all = False
+		prio_mov = False
+		# / FUCK YOU MOV PLAYBACK FUCK FUCK FUCK
+
+		if (fucking_mov_after_all
+	        or (version['path_movie']
+	            and (prio_mov or not version['path_proxy']))):
+
+			if DEPRECATE_ALL_CRAP and 'animatic' not in version['step']:
+				# ANIMATIC PLAYBACK STILL SUPPORTED, BUT REST OF THIS
+				# SHOULD BE REMOVED OR AT LEAST SIMPLIFIED
+				qshot.RAISE_HELL('DEPRECATE_CRAP')
+
+			#force_imgseq = False
+			if version['path_proxy']:
+				# If both imseq and movie on version, check date on both and use newest.
+				# This is just a temp fix while we're switching from img seq to mov based playback
+				if not version_path._mov_is_newer(version):
+					force_imgseq = True
+
+			#if force_imgseq:
+			#	source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')
+			#else:
+			source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
+			play_movie = True
+			if not ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK:
+				cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
+			                       _FrameNumber(version['length'], 'version length with tail, o my'))
+
 		else:
-			# FUCK YOU MOV PLAYBACK FUCK FUCK FUCK
-			"""
-			mov_newer = ((version['newest'] and version['movie_date'])
-				         and (version['movie_date'] >= version['newest']))
-			prio_mov = OPTIONS['prioritize_mov'] and mov_newer
-			fucking_mov_after_all = (version['path_base'].endswith('mov')
-				                     or version['path_proxy'].endswith('mov'))
-			"""
-			fucking_mov_after_all = False
-			prio_mov = False
-			# / FUCK YOU MOV PLAYBACK FUCK FUCK FUCK
-
-			if (fucking_mov_after_all
-				or (version['path_movie']
-				    and (prio_mov or not version['path_proxy']))):
-
-				if DEPRECATE_ALL_CRAP and 'animatic' not in version['step']:
-					# ANIMATIC PLAYBACK STILL SUPPORTED, BUT REST OF THIS
-					# SHOULD BE REMOVED OR AT LEAST SIMPLIFIED
-					qshot.RAISE_HELL('DEPRECATE_CRAP')
-
-				#force_imgseq = False
-				if version['path_proxy']:
-					# If both imseq and movie on version, check date on both and use newest.
-					# This is just a temp fix while we're switching from img seq to mov based playback
-					if not version_path._mov_is_newer(version):
-						force_imgseq = True
-
-				#if force_imgseq:
-				#	source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')
-				#else:
-				source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
-				play_movie = True
-				if not ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK:
-					cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
-						               _FrameNumber(version['length'], 'version length with tail, o my'))
-
-			else:
-				source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
+			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
 
 	if source.endswith('mov'):
 		audio = _AudioOffset(0, 'Deleted fucking audio fuck fuck fuck')
@@ -483,15 +454,6 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 def _add_version(playback_shots, version, OPTIONS):
 	# ToDo: Merge add_shot() and add_version()
 	source, audio, audio_offset_frames = None, None, 0
-
-	if version['blast_version']==66:
-		idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(None, version, OPTIONS)
-		if idiotic_hack:
-			if DEPRECATE_ALL_CRAP:
-				qshot.RAISE_HELL('DEPRECATE_CRAP')
-			playback_shots.append(idiotic_hack)
-			return
-
 	play_movie = False
 
 	if OPTIONS['format']=='fullres':
