@@ -95,7 +95,7 @@ def play_deadline_job(jobs, all_jobs, widget):
 		playback_paths.append(path)
 		handled_batches.append(batch)
 
-	command = r'%s "%s"' % (qenv.get_rv(), '" "'.join(playback_paths)
+	command = '%s "%s"' % (qenv.get_rv(), '" "'.join(playback_paths))
 	import subprocess
 	subprocess.Popen(command)
 

@@ -1,12 +1,8 @@
-from __future__ import absolute_import
+# pyright: reportUnusedImport=false
+
 
 import os as _os
 import sys as _sys
-
-##import _qshot_bootstrap
-from qshot.qsix import reload
-##if not _qshot_bootstrap.__started__:
-##	_qshot_bootstrap.set_sys_path()
 
 REST         = _os.getenv('QSHOT_REST')=='1'
 REST_URL     = ''
@@ -29,28 +25,29 @@ from _qshot_bootstrap import (
 
 __detailed_version__ = __version__ # backwards compatibility hack
 
-from . import startup as _startup                                              # type: ignore
-from .startup import LoggedInUser, get_environment                             # type: ignore
-from .core import get_app, connect_app                                         # type: ignore
+from .qsix import basestring
+from . import startup as _startup
+from .startup import LoggedInUser, get_environment
+from .core import get_app, connect_app
 from .core.support import (
-    STORAGE, storage,
     PRINT, _entity_hash,
     _NO_VALUE, NULL
-)                                                                              # type: ignore
-from .lib.qpath import Path, PathStr                                           # type: ignore
+)
 from .config import environment
 from .config.environment import STORAGE
+
+from .lib.qpath import Path, PathStr
 from .lib.qdebug import (
     wing, refresh,
     report_message, report_exception,
     RAISE_HELL, catch_errors
-)                                                                              # type: ignore
+)
 
 if DEBUGMODE:
-	from qshot.lib.daniels_funky_wrapper import request, _api_request          # type: ignore
+	from qshot.lib.daniels_funky_wrapper import request, _api_request
 else:
 	try:
-		from qshot.lib.daniels_funky_wrapper import request, _api_request      # type: ignore
+		from qshot.lib.daniels_funky_wrapper import request, _api_request
 	except Exception as err:
 		#import socket
 		#print('Failed to import daniels_funky_wrapper. HostName: %s, error: %s'
@@ -157,6 +154,7 @@ def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 				args=(u', **%s' % kwargs) if kwargs else ''
 		)
 	)
+	from .qsix import reload
 	PRINT(msg, error_text="import qshot;qshot.snapshot()")
 
 	import qsnap.snapshot as snap

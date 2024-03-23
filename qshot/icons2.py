@@ -9,7 +9,7 @@ from qshot.lib.qpath import Path # must use full path here, not `from qshot impo
 
 _ROOT = Path(_qshot_bootstrap.ICONS_DIR+'/')
 
-if 1:
+if False:
 	from qshot.qt import QtGui
 	from typing import Union
 
@@ -18,6 +18,8 @@ class Icon(Path):
 	__cached_icons__ = {}
 	__cached_images__ = {}
 
+	_maybe_invert = 'maybe'
+
 	if _sys.version_info.major==3:
 		__resourced = []
 	else:
@@ -25,8 +27,10 @@ class Icon(Path):
 
 	def getQPixmap(self, invert=False):
 		# type: (Union[bool, str]) -> QtGui.QPixmap
-		if invert=='maybe' and qshot._GUI_STYLE=='light':
+
+		if invert==self._maybe_invert and qshot._GUI_STYLE=='light':
 			invert = True
+
 		if invert:
 			key = self + '-inverted'
 			if key not in self.__cached_pixmaps__:
@@ -64,7 +68,7 @@ class Icon(Path):
 		return self.__cached_icons__[self]
 
 	@property
-	def url(self):
+	def url(self): # type: () -> str
 		return 'file:///' + str(self.fslash) # py2 str!
 
 	@property
