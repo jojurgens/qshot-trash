@@ -4,8 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.15.0-beta10'
-
+__version__ = '3.15.0-mac1'
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
 	wing()
@@ -437,22 +436,25 @@ def set_sys_path():
 	# ..................................................................................
 
 	# These are normally added by studio, but Qshot doesn't use that...
-	global_vendor_dirs = [(
-		r'S:\pipeline\qscripts\vendor\python',
-		r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python',
-	)]
-	if sys.version_info.major==3:
-		global_vendor_dirs.append((
-			r'S:\pipeline\qscripts\vendor\python3',
-			r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python3',
-		))
-	for windowspath, uncpath in global_vendor_dirs:
-		if os.path.exists(windowspath):
-			if windowspath not in sys.path:
-				syspath2.append(windowspath)
-		else:
-			if uncpath not in sys.path:
-				syspath2.append(uncpath)
+	if MAC or FAKE_MAC:
+		syspath2.append('/Users/hell/Library/Application Support/qvisten/qshot/vendor')
+	else:
+		global_vendor_dirs = [(
+			r'S:\pipeline\qscripts\vendor\python',
+			r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python',
+		)]
+		if sys.version_info.major==3:
+			global_vendor_dirs.append((
+				r'S:\pipeline\qscripts\vendor\python3',
+				r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python3',
+			))
+		for windowspath, uncpath in global_vendor_dirs:
+			if os.path.exists(windowspath):
+				if windowspath not in sys.path:
+					syspath2.append(windowspath)
+			else:
+				if uncpath not in sys.path:
+					syspath2.append(uncpath)
 	# ..................................................................................
 
 	syspath3 = []
@@ -470,7 +472,7 @@ def _evil_yaml_hack():
 	try:
 		import yaml # type: ignore
 	except:
-		if MAC or FAKE_MAC:
+		if MAC:
 			sys.path.append('/Users/hell/Library/Application Support/qvisten/qshot/vendor') # fuckit
 			import yaml
 		if sys.version_info.major==3:
@@ -691,15 +693,10 @@ def setup_logging_output(
 	if not logfile:
 		if not logdir:
 			now = datetime.datetime.now()
-			if MAC:
-				logdir = os.path.join(
-					os.getenv("HOME"), 'logs', name,
-					now.strftime('%Y-%m-%d'), now.strftime('%H-%M-%S'),
-				)
-			else:
-				logdir = os.path.join(
-					PACKAGE_ROOT, 'logs', name, now.strftime('%Y-%m-%d')
-				)
+			root =  os.getenv("HOME") if MAC else PACKAGE_ROOT
+			logdir = os.path.join(
+				root, 'logs', name, now.strftime('%Y-%m-%d')
+			)
 
 		# Log filenames are made up of date and Qshot session name - which
 		# contains hostname, start time and qshot version. The session names are
@@ -709,7 +706,7 @@ def setup_logging_output(
 		logfile = os.path.normpath('{}/{}.log'.format(logdir, SESSION_NAME))
 
 	global _LOGFILE
-	LOGFILE = logfile
+	_LOGFILE = logfile
 
 	from qshot.startup import get_environment
 	env = get_environment()['text']
