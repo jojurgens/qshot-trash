@@ -202,19 +202,12 @@ def storage(what=''):
 
 def rv_session():
 	now = dt.datetime.now()
-	tempdirpathOld = STORAGE + '/rv/rv_%s/%s/%s' % (
-		os.getenv('USER', os.getenv('USERNAME')),
-		now.strftime('%Y-%m-%d'),
-		now.strftime('%H'),
-	)
 	tempdirpath = '{storage}/rv/rv_{user}/{now}/{hour}'.format(
 		storage = STORAGE,
 		user = _qshot_bootstrap.USERNAME,
 		now = now.strftime('%Y-%m-%d'),
 		hour = now.strftime('%H')
 	)
-	assert tempdirpathOld == tempdirpath
-
 	filename = str(uuid.uuid1()) + '.rv'
 	path = '%s/%s' % (tempdirpath, filename)
 	return path
@@ -256,3 +249,4 @@ def macpath(path):
 		return path.__class__('/Volumes/contractors' + path[2:])
 	else:
 		path
+	return path

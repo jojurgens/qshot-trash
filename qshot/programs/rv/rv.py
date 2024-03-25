@@ -686,6 +686,16 @@ class Rv(object):
 		return cmd
 
 	def _rvpush(self, input_string):
+		if qshot._MAC or qshot._FAKE_MAC:
+			# Oh my GOD, how I hate Mac OS
+			rv_exe = qenv.get_rv('rv')
+			assert Path(input_string).exists()
+			cmd = ('open {input_string} -a {rv_exe}'.format(**locals()))
+			print(cmd)
+			#subprocess.Popen(cmd, shell=False)
+			os.system(cmd)
+			return self
+
 		rvpush_exe = qenv.get_rv('rvpush')
 		tag = self.args['rvpush_tag']
 
@@ -714,10 +724,7 @@ class Rv(object):
 		# Grabbing stdout caused a number of problems in Rv 7, that have never happened before.
 		# Just running straight Popen here instead and not worrying about the output
 		subprocess.Popen(
-			cmd, shell=False,
-			#stdout=subprocess.STDOUT,
-			#stderr=subprocess.PIPE,
-			creationflags=0x08000000
+			cmd, shell=False, creationflags=0x08000000
 		)
 		return self
 

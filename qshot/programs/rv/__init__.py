@@ -46,12 +46,13 @@ class _MyString(unicode, MuFynkyClass):
 class _SourcePath(_MyString):
 	def __new__(cls, value, hello, **kwargs):
 		value = value.replace('\\', '/')
+		if (qshot._MAC or qshot._FAKE_MAC):
+			if 'N:/' in value:
+				value = value.replace('N:/', '/Volumes/film/')
 		return unicode.__new__(cls, value)
 
-class _AudioPath(_MyString):
-	def __new__(cls, value, hello, **kwargs):
-		value = value.replace('\\', '/')
-		return unicode.__new__(cls, value)
+class _AudioPath(_SourcePath):
+	pass
 
 class _MyFloat(float, MuFynkyClass):
 	def __new__(cls, value, hello, **kwargs):
