@@ -31,7 +31,7 @@ if __name__=='__main__':
 		'-log_broadcast',
 		# '-testdb',
 		#'-log_prints',
-		'-log_to_stdout',
+		#'-log_to_stdout',
 		'-loglevel', 'DEBUG',
 		'-logwindow'
 	])
@@ -79,10 +79,19 @@ def run(splashscreen=_SPLASHSCREEN):
 	print('qshot %s' % qshot.__version__)
 
 	from qshot.apps.qclock import app
+	import datetime as dt
 	qclock_app, window = app.show_qclock_window(
 		parent = None,
 		exec_ = False,
 		show = False,
+		#date = dt.date(2023, 10, 1),
+		#user = {
+		#	'code': 'julija_scura',
+		#	'entity_type': 'User',
+		#	'id': 938,
+		#	'login': 'julija.scura',
+		#	'shortname': 'Julija',
+		#	},
 		#attach_errorlogger = True,
 		report_exceptions = False,
 	)

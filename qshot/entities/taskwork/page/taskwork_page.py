@@ -69,7 +69,7 @@ class Page(entity_page.EntityPage):
 	def buildPage(self, *args, **kwargs):
 		super(Page, self).buildPage(*args, **kwargs)
 
-		if 0: # typehint helpers
+		if qshot.TYPE_CHECKING: # typehint helpers
 			self.toolBar = self.toolBar # type: taskwork_toolbar.ToolBar
 			self.sidebar = self.sidebar # type: taskwork_sidebar.SideBar
 
@@ -78,10 +78,21 @@ class Page(entity_page.EntityPage):
 
 		self.pageGrid.signal_gridSelectionChanged.connect(self.gridSelectionChanged)
 		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
-		if hasattr(self.toolBar, 'approveButtonCLicked'):
-			self.toolBar.approveButtonCLicked.connect(self.approveSelected)
+		if hasattr(self.toolBar, 'approveButtonClicked'):
+			self.toolBar.approveButtonClicked.connect(self.approveSelected)
 
 	def approveSelected(self):
+		if 0:
+			# Merge overlapping functionality
+			from qshot.entities.qclock.page import qclock_page
+			qclock_page.Page._setStatus
+
+			from qshot.entities.taskwork.page import taskwork_page
+			taskwork_page.Page.approveSelected
+
+			from qshot.entities.taskworkpivot.page import taskworkpivot_page
+			taskworkpivot_page.Page._setStatus
+
 		from qshot.gui.pages.entity_grid_save_refactor import GRID_onDataChanged
 		entities = []
 		slected = self.selectedEntities()
@@ -112,9 +123,6 @@ class Page(entity_page.EntityPage):
 		if not self.config_page.is_subtab:
 			text = qshot.gui.info.taskWorkSums(self.entities(), self.selectedEntities())
 			self.toolBar.summaryLabel.setText(text)
-
-
-
 
 if __name__=='__main__':
 	import qshot.application

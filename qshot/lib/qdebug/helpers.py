@@ -458,12 +458,50 @@ def locals_to_dict(values, exclude=None, merge_kwargs=True):
 	exclude.extend(['self', '__class__'])
 	dct = {
 		k: v for
-		k, v in values.copy().items()
+		k, v in values.items()
 		if k not in exclude
 	}
 	if 'kwargs' in dct and merge_kwargs:
 		dct.update(dct.pop('kwargs'))
 	return dct
+
+_memo = object()
+def dot_dict(key, data, default=_memo):
+	value = novalue = object()
+	if '.' in key:
+		splat = key.split('.')
+		value = data[splat.pop(0)]
+		while splat:
+			value = value[splat.pop(0)]
+
+	elif key in data:
+		value = data[key]
+	if value is novalue:
+		if default is not _memo:
+			return default
+		else:
+			raise KeyError(key)
+	return value
+
+
+_memo = object()
+def dot_dict(key, data, default=_memo):
+	value = novalue = object()
+	if '.' in key:
+		splat = key.split('.')
+		value = data[splat.pop(0)]
+		while splat:
+			value = value[splat.pop(0)]
+
+	elif key in data:
+		value = data[key]
+	if value is novalue:
+		if default is not _memo:
+			return default
+		else:
+			raise KeyError(key)
+	return value
+
 
 _memo = object()
 def dot_dict(key, data, default=_memo):

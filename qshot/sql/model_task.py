@@ -17,7 +17,7 @@ from . import helpers as sqh
 
 if qshot.TYPE_CHECKING:
 	from datetime import datetime, date
-	from typing import Any, Optional
+	from typing import Any, Opt
 	import sqlalchemy.orm
 	import sqlalchemy.exc
 	import qshot.thumbnail
@@ -296,35 +296,35 @@ class Task(_b.EntityBase, DeclarativeBase,
 	def __init__(
 	    self,
 	    code              = None,  # type str
-	    step              = None,  # type: Optional[str]
+	    step              = None,  # type: Opt[str]
 	    status            = 'wtg', # type: str
-	    status_changed    = None,  # type: Optional[datetime]
-	    status_changed_by = None,  # type: Optional[str]
-	    usernames         = None,  # type: Optional[str]
-	    start_date        = None,  # type: Optional[datetime]
-	    due_date          = None,  # type: Optional[datetime]
-	    bid_days          = None,  # type: Optional[float]
-	    days_adjust       = None,  # type: Optional[float]
-	    worked            = None,  # type: Optional[float]
-	    remaining         = None,  # type: Optional[float]
-	    priority          = None,  # type: Optional[int]
-	    link_type         = None,  # type: Optional[str]
-	    asset_type        = None,  # type: Optional[str]
-	    custom_task       = None,  # type: Optional[bool]
-	    master_task       = None,  # type: Optional[bool]
-	    comment           = None,  # type: Optional[str]
-	    _note_count       = None,  # type: Optional[str]
-	    tb                = None,  # type: Optional[int]
-	    project           = None,  # type: Optional[Project]
-	    asset             = None,  # type: Optional[Asset]
-	    sequence          = None,  # type: Optional[Sequence]
-	    shot              = None,  # type: Optional[Shot]
-	    slate             = None,  # type: Optional[Shot]
-	    notes             = None,  # type: Optional[list[Note]]
-	    taskgroup         = None,  # type: Optional[TaskGroup]
-	    taskwork          = None,  # type: Optional[TaskWork]
-	    users             = None,  # type: Optional[list[User]]
-	    _metadata         = None,  # type: Optional[list[str]]
+	    status_changed    = None,  # type: Opt[datetime]
+	    status_changed_by = None,  # type: Opt[str]
+	    usernames         = None,  # type: Opt[str]
+	    start_date        = None,  # type: Opt[datetime]
+	    due_date          = None,  # type: Opt[datetime]
+	    bid_days          = None,  # type: Opt[float]
+	    days_adjust       = None,  # type: Opt[float]
+	    worked            = None,  # type: Opt[float]
+	    remaining         = None,  # type: Opt[float]
+	    priority          = None,  # type: Opt[int]
+	    link_type         = None,  # type: Opt[str]
+	    asset_type        = None,  # type: Opt[str]
+	    custom_task       = None,  # type: Opt[bool]
+	    master_task       = None,  # type: Opt[bool]
+	    comment           = None,  # type: Opt[str]
+	    _note_count       = None,  # type: Opt[str]
+	    tb                = None,  # type: Opt[int]
+	    project           = None,  # type: Opt[Project]
+	    asset             = None,  # type: Opt[Asset]
+	    sequence          = None,  # type: Opt[Sequence]
+	    shot              = None,  # type: Opt[Shot]
+	    slate             = None,  # type: Opt[Shot]
+	    notes             = None,  # type: Opt[list[Note]]
+	    taskgroup         = None,  # type: Opt[TaskGroup]
+	    taskwork          = None,  # type: Opt[TaskWork]
+	    users             = None,  # type: Opt[list[User]]
+	    _metadata         = None,  # type: Opt[list[str]]
 	    **kwargs
 	    ):
 		if not users:
@@ -564,6 +564,28 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	def _validate_hours(self, key, value):
 		if value != self.hours:
 			self._add_sync_records('hours', value)
+		if self.status=='apr':
+			# Changing hours that have been approved is not allowed, and should
+			# have been caught somewhere upstairs in the gui. Just return the
+			# original value here, so that no changes are made
+			return self.hours
+		return value
+
+	@sq.orm.validates('status')
+	def _validate_hours(self, key, value):
+		from qshot.config import Permissions
+		if (
+			self.status in ('chk', 'apr')
+			and qshot.LoggedInUser.data['login'] not in Permissions.approve_hours
+		):
+			return self.status
+		if value != self.hours:
+			self._add_sync_records('hours', value)
+		if self.status=='apr':
+			# Changing hours that have been approved is not allowed, and should
+			# have been caught somewhere upstairs in the gui. Just return the
+			# original value here, so that no changes are made
+			return self.hours
 		return value
 
 	@sq.orm.validates('comment')
@@ -584,8 +606,6 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 			# add tiffbiff here
 			pass
 		return taskgroup
-
-	# FixMe: Add tiffbiff for user,
 
 sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup, taskgroup_id
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task_id
@@ -703,34 +723,3 @@ for i in range2(1, 32):
 	# Ugly hack to be able to query against Sam's shitty schema in FileMaker
 	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
 	setattr(Work, 'sheet_day_%i'%i, column)
-
-
-
-"""
-import inspect
-from sqlalchemy.orm.attributes import InstrumentedAttribute
-
-def validate_columns_and_init(cls):
-    # Get all InstrumentedAttributes from the class
-    columns = [
-	    attr for attr, value in cls.__dict__.items()
-	    if isinstance(value, (InstrumentedAttribute, _DUMMY))
-	]
-
-    # Get arguments from the __init__ method
-    init_args = inspect.getargspec(cls.__init__).args
-    init_args.remove('self')  # Removing self from the arguments
-
-    # Check if there are any __init__ args that don't have a matching InstrumentedAttribute
-    for arg in init_args:
-        if arg not in columns:
-            print(f"Warning: Argument '{arg}' in __init__ doesn't have a matching column attribute.")
-
-    # Check if there are any InstrumentedAttribute attributes that aren't in the __init__ args
-    for column in columns:
-        if column not in init_args:
-            print(f"Warning: Column '{column}' doesn't have a matching argument in __init__.")
-
-# Test with your class
-validate_columns_and_init(Task)
-"""

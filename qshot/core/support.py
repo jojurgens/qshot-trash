@@ -189,7 +189,7 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 			print('Print error: ' + err.message)
 
 def _entity_hash(
-	     entities, # type: list | dict # EntityList etc
+	     entities,
 	     update_entity = True,
 	     include_projectname = True,
          include_name = True,

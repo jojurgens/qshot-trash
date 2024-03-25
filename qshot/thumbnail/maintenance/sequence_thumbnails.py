@@ -50,11 +50,14 @@ def update_thumbnails(projectname, overwrite=True):  # chatgpt comments
 
 		try:
 			# Add the latest version to all shots in the sequence
-			rd.add_latest_version_to_shots(seq.shots,
-										   'date',
-										   caller = 'maintenance.sequence_thumbnail',
-										   inject = True,
-										   inject_thumbnail = False)
+			rd.add_latest_version_to_shots(
+				seq.shots,
+				step = 'date',
+				caller = 'maintenance.sequence_thumbnail',
+				inject = True,
+				inject_thumbnail = False,
+				map_entity = True
+			)
 		except qshot.exc.DebugError as err:
 			# If there is an error, print a warning and skip to the next sequence
 			warnings.warn(repr(err))
@@ -84,13 +87,16 @@ def update_thumbnails(projectname, overwrite=True):  # chatgpt comments
 		# Skip if there are no changes to the source versions
 		if previous_sources == source_versions:
 			print('No changes on %s' % seq.code)
-			continue
+
+			for task in seq.tasks:
+				task.setattr('_thumbnail', seq_thumbnail)
 
 		# If there is only one shot thumbnail, set the sequence thumbnail to that thumbnail
 		elif len(shot_thumbnails) == 1:
 			#thumbnail_json = sqh.json_encode(seq_thumbnail)
 			seq.setattr('_thumbnail', seq_thumbnail)
 			seq.commit()
+
 		else:
 			# If there are multiple shot thumbnails, create a filmstrip montage
 			print('Updating %s' % seq.code)
@@ -127,7 +133,10 @@ def update_thumbnails(projectname, overwrite=True):  # chatgpt comments
 
 			#thumbnail_json = sqh.json_encode(seq_thumbnail)
 			seq.setattr('_thumbnail', seq_thumbnail)
+			for task in seq.tasks:
+				task.setattr('_thumbnail', seq_thumbnail)
 			seq.commit()
+
 	if seqs:
 		seqs[0].commit()
 

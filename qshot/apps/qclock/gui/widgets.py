@@ -11,6 +11,7 @@ from qshot.qt import qtwidgets2 as qwd
 from qshot.qt.window import FunkyDialog
 from qshot.gui.misc import ApiVersionMenu
 from qshot.apps.qclock.config import columnkeys as _
+import qshot.config.debug2 as debug
 
 if qshot._NAVIGATION_HELPER:
 	# I always forget where this widget is...
@@ -80,10 +81,25 @@ class Header(qtw.QWidget):
 		else:
 			self.ui.userCombo._setupLoginButton()
 
+		if any([debug.DEBUGTIPS.qclock_context, debug.DEBUGTIPS.qclock_date]):
+			qclock_app = qshot.get_app(self) # type: app.QClock
+			qclock_app._app_connect(self)
+
 	def propsChanged(self, props):
 		#LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
 		self.props = props
 		qth.setValue(self.ui.dateEdit, props['date'], blockSignals=True)
+
+	def contextChanged(self, context):
+		# type: (app.Context) -> None
+		if debug.DEBUGTIPS.qclock_context:
+			import pprint
+			data = context.simplified_data()
+			self.ui.helpButton.setToolTip(pprint.pformat(data))
+		if debug.DEBUGTIPS.qclock_date:
+			self.ui.reloadButton.setText(
+				context.date.strftime('%a, %b %d')
+			)
 
 	def showEvent(self, e):
 		self.ui.widget.setAutoFillBackground(True) # just Qt being silly

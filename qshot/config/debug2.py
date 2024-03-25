@@ -1,13 +1,9 @@
-import os as _os
-
+import _qshot_bootstrap
 
 # 2019
 AUTO_LINK_NOTE_TASKS = 'validator' # duplicate_method, validator, event, False
 
 RENDERJOB_PRIORITY = True
-API_ITER_FIX = True
-API_GETITEM_FIX = False
-MM_PRINT = False
 
 
 WARNINGS   = {'api': False}
@@ -91,3 +87,10 @@ PRODUCT_NAMES = [
 	'AnimaQ BathToon Pro',
 	'PipeControl MegaFlix Pro with Cheese'
 ]
+
+_dev = _qshot_bootstrap.DEV2022
+class DEBUGTIPS:
+	taskwork_tooltip = _dev
+	taskwork_emptycolumns = False
+	qclock_context = _dev
+	qclock_date = _dev

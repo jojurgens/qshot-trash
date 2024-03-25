@@ -201,6 +201,15 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		toolmenu.setTitle('Tools')
 		self.menuBar.addMenu(toolmenu)
 
+		helpMenu = misc.HelpMenu(self.menuBar, self.appx)
+		helpMenu.setTitle('Help')
+		self.menuBar.addMenu(helpMenu)
+
+		helpMenu.show_about_qshot.connect(
+			lambda: misc.show_about_qshot(self._parent)
+		)
+		helpMenu.show_hotkeys.connect(lambda *x: self._parent._hotkeys.showHelp())
+
 	def makeMinimalGui(self):
 		# Junior version, without top header
 		# FixMe - buttons to select top pages - projects, users, tasks etc
@@ -278,7 +287,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 				self.login_button.setMinimumWidth(50+textWidth)
 				loginWidget._setUserToolTip(self.login_button)
 
-		if qshot.USERNAME in qshot.config.SUPDADUPAMEGAUSERS:
+		if qshot.USERNAME in qshot.config.MEGAUSERS:
 			self.loginMenu = loginWidget.UserListMenu(
 				self.centralwidget, selectUser=qshot.LoggedInUser._userdata
 			)
@@ -438,8 +447,6 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		menu.signal_backup_settings.connect( lambda: self.appx.preferences2018.save_backup())
 		menu.signal_restore_settings.connect(lambda: self.appx.preferences2018.restore_backup())
 
-		menu.show_about_qshot.connect(
-			lambda: misc.show_about_qshot(self._parent))
 		return menu
 
 	def _setupWindowDragging(self, noChrome=False):
@@ -639,10 +646,6 @@ class ProjectNavBar(object):
 			and username not in qsconfig.Permissions.show_taskwork_page):
 			self._header.pageLink_TaskWork.hide()
 			self._header.pageLinkSep_TaskWork.hide()
-
-		if (hasattr(self._header, 'pageLink_Hours')
-			and username not in qsconfig.Permissions.show_hours_page):
-			self._header.pageLink_Hours.hide()
 
 		self._setupProjectMenu()
 		self._setupPageButtonMenu()

@@ -167,6 +167,8 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 				'projectdir': entity['project']['path_root']
 			   }
 			# First get ALL available variants
+			rootdir = qtemplates._get_value('assetdir', **tpl_args)
+			usdfile = rootdir / entity['code'] + '.usda'
 			stepdir = qtemplates._get_value('asset_stepdir', **tpl_args)
 			variants =  ['default']
 			if stepdir.exists():
@@ -201,6 +203,8 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 					'code':        dev.str,
 					'name':        dev.stem,
 					'id':          None,
+					'rootdir':     rootdir,
+					'usdfile':     usdfile,
 					qc.qload.pf_step: getattr(dev, 'step', '<step>'),
 					#'master':      '.ma' in dev, # hacketi
 					#'public':      '.mb' in dev, # hop

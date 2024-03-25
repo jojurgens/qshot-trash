@@ -27,6 +27,8 @@ from . import grouping as _qgrid_grouping
 from . import preferences as _qgrid_preferences
 from . config import CRASHY
 from . import config as _cnf
+from . import GLOBAL_GRID_OPTIONS
+
 from qshot import loggers
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 _LOADLOG.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid_loading'])
@@ -131,15 +133,15 @@ class Controller(QtCore.QObject):
 			self.appGrid = None
 			qshot.RAISE_HELL('no app passed to grid controller')
 
-		self._globalGridOptions2018 = None
+		self._globalGridOptions2018 = GLOBAL_GRID_OPTIONS.copy()
 		if self.appGrid and hasattr(self.appGrid, 'global_config'):
-			self._globalGridOptions2018 = self.appGrid.global_config.savedQsettings['qgrid']
-			# Restore threading - the threads must be started when instancing filmstrip
-			# delegate, so can't be off by default
+			self._globalGridOptions2018.update(
+				self.appGrid.global_config.savedQsettings['qgrid']
+				)
+			# Restore threading - in case it was disabled by user in previous session.
+			# The threads must be started when instancing filmstrip delegate,
+			# so can't be off by default
 			self._globalGridOptions2018['pixmap_thread'] = True
-		if not self._globalGridOptions2018:
-			from . import GLOBAL_GRID_OPTIONS
-			self._globalGridOptions2018 = GLOBAL_GRID_OPTIONS
 
 		self._initialArguments = locals().copy()
 		del(self._initialArguments['self'])

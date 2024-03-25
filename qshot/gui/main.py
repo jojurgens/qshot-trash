@@ -140,6 +140,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self.setWindowTitle()
 		self._log.debug('Execute ui file')
 
+		self._hotkeys = misc.HotKeys(self)
+
 		self.gui = header.Header(self, self.app)
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
@@ -150,7 +152,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		# Set up signals and hotkeys
 		self._setupSignals()
-		self._hotkeys = misc.HotKeys(self)
 		self._hotkeys.setup()
 
 		# select what to show initially
@@ -546,11 +547,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def saveWindowSettings(self, echo=False, writeJson=False):
 		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
-		if writeJson:
-			import qshot.config
-			if not qshot.config.experimental.JSONPREFS:
-				import qshot.qt.qsettings
-				qshot.qt.qsettings.dumpAll()
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
@@ -756,13 +752,24 @@ class QshotWindow(qtwindow.FunkyWindow):
 		player.setEntities(entities, selected, force=True)
 		player.show()
 
-	def showQClock(self, user=None, date=None, week=None, toggle=False):
-		if not hasattr(self, '_qclockDialog'):
-			from qshot.apps.qclock import app as qclockapp
-			qclock_app, window = qclockapp.show_qclock_window(
+	def showQClock(
+		    self,
+		    user=None,  # type: dict
+		    date=None, # type: dt.date | dt.datetime | None
+		    week=None, # type: int | None
+		    toggle=False,
+		    show=True,
+		    showAddActivity=False,
+			dateConnectHackBallz=None
+		):
+		from qshot.apps.qclock import app, config
+
+		if not hasattr(self, '_qclock') or qshot.DEBUGMODE:
+			qclock_app, window = app.show_qclock_window(
 				parent = self,
 				attach_errorlogger = False,
 				report_exceptions = False,
+				parent_app = self.app,
 				exec_ = False,
 				show = False
 			)
@@ -780,13 +787,31 @@ class QshotWindow(qtwindow.FunkyWindow):
 			window.header.ui.reloadButton.setText(user['shortname'])
 			window.setWindowTitle('QCLock - %s' % user['shortname'])
 			qclock_app._set_qclock_context(
-				why='showing_qclock_in_qshot', user=user, week=week, date=date
+				'loading qclock inside qshot', user=user, week=week, date=date
 			)
 
 		if window.isVisible() and toggle:
 			window.hide()
-		else:
+		elif show:
 			window.show()
+		elif showAddActivity:
+			window.showAddActivitiesDialog()
+			if dateConnectHackBallz:
+				def dingBat(year, month):
+					qclock_app.set_date(year, month)
+				dateConnectHackBallz.connect(dingBat)
+
+		def somethingHappened(what, args):
+			if qshot._NAVIGATION_HELPER:
+				from qshot.apps.qclock.api.queries.taskwork_pivot_query import fetch_taskworks_pivot # type: ignore # noqa
+			print('qclock things:', what, unicode(args)[:200])
+			if what == config.events.added_taskgroup:
+				toolbar = self.currentPage().toolBar # type: entpages.taskworkpivot_toolbar.ToolBar
+				if hasattr(toolbar, 'hideZero') and toolbar.hideZero.isChecked():
+					toolbar.hideZero.setChecked(False)
+				self.currentPage().loadManager.gigaLoad(select_rows=[args['task']['id']])
+				self.currentPage().reloadGridFromPage()
+		window.somethingHappened.connect(somethingHappened)
 
 	def runTest(self, what, state=None):
 		from qshot.gui import _qt_tests

@@ -618,6 +618,12 @@ def days_in_week(year=None, week=None, offset=0):
 	week = week or date.today().isocalendar()[1]
 	return get_week_days(year, week+offset)
 
+
+def to_date(date):
+	if isinstance(date, dt.datetime):
+		return date.date()
+	return date
+
 ################################################################################
 
 def __unittesting_helpers(): pass

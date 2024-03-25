@@ -35,6 +35,7 @@ class QClockWindow(window.FunkyWindow):
 	dateChangedSignal = QtCore.Signal(object)
 	userChangedSignal = QtCore.Signal(object)
 	submitSignal = QtCore.Signal(dict)
+	somethingHappened = QtCore.Signal(str, object)
 
 	def __init__(self, parent, app):
 		super(QClockWindow, self).__init__(parent, windowId='qclock',
@@ -144,18 +145,19 @@ class QClockWindow(window.FunkyWindow):
 		self._activitiesDialog.show()
 
 	def _command_delegator(self, what, args):
-		qshot.RAISE_HELL('Yeah okay, this IS used')
+		#qshot.RAISE_HELL('Yeah okay, this IS used')
 		#self.app.message_from_child(what, args)
-		pop = self.newGui.editorPopup
-		day = args['entry']['qr_days'][args['day']]
-		pop.setText(day.get('comment') or '')
-		pop.setDebugText(u'{date}: {activity_label}'.format(**day))
-		pop.popup()
-		pop.resize(120, 75)
-		# Popup sometimmes pops up in wrong place on first show,
-		#so do this twice
-		pop.popup()
-		pop.textEdit.setFocus()
+		if hasattr(self.newGui, 'editorPopup'):
+			pop = self.newGui.editorPopup
+			day = args['entry']['qr_days'][args['day']]
+			pop.setText(day.get('comment') or '')
+			pop.setDebugText(u'{date}: {activity_label}'.format(**day))
+			pop.popup()
+			pop.resize(120, 75)
+			# Popup sometimmes pops up in wrong place on first show,
+			#so do this twice
+			pop.popup()
+			pop.textEdit.setFocus()
 
 	def _formBuilt(self, tabLayout, tabWidget, **kwargs):
 		if hasattr(tabWidget, 'widget'):

@@ -16,6 +16,7 @@ if __name__=='__main__' or qshot.TYPE_CHECKING:
 	from qshot import api
 	from qshot.api._all import *
 	from qshot.api.typehint_helpers import * # imports * from qshot.sql.model, qshot.api
+	from qshot.gui.main import QshotWindow
 	from qshot.entities._all import *
 	from qshot.gui.pages._all import *
 
@@ -26,6 +27,8 @@ if __name__=='__main__' or qshot.TYPE_CHECKING:
 	from qshot.lib.qpath import Qpath, Path
 	from qshot.lib.qpath.file_sequence import FileSequence
 
+
+	from qshot.apps.qclock.app import QClock
 	from qshot.apps.qclock import datatypes
 	from qshot.apps.qclock.datatypes import *
 

@@ -185,16 +185,15 @@ class SideBar(sidebar.SideBar):
 		if text_search:
 			cond['text_search'] = text_search
 
-		if self.hideZero.isChecked():
-			cond['conditions'].extend([
-				['hours', 'larger', 0],
-				['hours', 'is_not', None],
-			])
-
 		if self.config_page.get('hoursPage'):
 			cond['conditions'].append(
 				['user_id', 'is', qshot.LoggedInUser.id]
 			)
+		elif self.hideZero.isChecked():
+			cond['conditions'].extend([
+				['hours', 'larger', 0],
+				['hours', 'is_not', None],
+			])
 
 		boxFilters = {
 			'department': None,

@@ -20,423 +20,441 @@ import os, sys, time
 
 _PRINT_TIMING = True
 ##_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\when_a_woman_strikes_2019.jpg"
-_SPLASHSCREEN_PATH = 'qshot_3.13'
+_SPLASHSCREEN_PATH = 'qshot_3.0_alpha' if 'beta' in __file__ else 'qshot_3.13'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
 # Nuke, Houdini etc.
 
 import _qshot_bootstrap
+
 _args = _qshot_bootstrap.simple_argparse()
 _qt_arg = _args.get('qt', '').lower()
-if (_qt_arg=='pyside2'
-    or any([x in sys.executable.lower()
-            for x in ('maya', 'nuke', 'houdini', 'rv')])):
-	QT_VERSION = 'PySide2'
+if (_qt_arg == 'pyside2' or any(
+    [x in sys.executable.lower() for x in ('maya', 'nuke', 'houdini', 'rv')])):
+    QT_VERSION = 'PySide2'
 elif _qt_arg:
-	QT_VERSION = (_qt_arg[:2].capitalize() + _qt_arg[2:].capitalize())
-elif sys.version_info.major==3:
-	QT_VERSION = 'PySide2'
+    QT_VERSION = (_qt_arg[:2].capitalize() + _qt_arg[2:].capitalize())
+elif sys.version_info.major == 3:
+    QT_VERSION = 'PySide2'
 else:
-	QT_VERSION = 'PyQt4'
+    QT_VERSION = 'PyQt4'
 del _args, _qshot_bootstrap
 
 tm = time.time()
 
 
 def _desperately_try_to_import_any_qt_version():
-	global QT_VERSION
-	binding, QtCore, QtGui, QtWidgets = None, None, None, None
+    global QT_VERSION
+    binding, QtCore, QtGui, QtWidgets = None, None, None, None
 
-	def _import_pyqt4():
-		try:
-			import sip                                                                      # type: ignore
-			for thing in (
-				'QDate', 'QDateTime', 'QString', 'QTextStream',
-				'QTime', 'QUrl', 'QVariant'
-				):
-				sip.setapi(thing, 2)
-		except:
-			# Let's just assume this has already been done -
-			# Qt will fail soon enough otherwise
-			pass
+    def _import_pyqt4():
+        try:
+            import sip  # type: ignore
+            for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
+                          'QTime', 'QUrl', 'QVariant'):
+                sip.setapi(thing, 2)
+        except:
+            # Let's just assume this has already been done -
+            # Qt will fail soon enough otherwise
+            pass
 
-		import PyQt4 as binding
-		from PyQt4 import QtCore, QtGui
-		return binding, QtCore, QtGui, QtGui
+        import PyQt4 as binding
+        from PyQt4 import QtCore, QtGui
+        return binding, QtCore, QtGui, QtGui
 
-	def _import(name):
-		try:
-			binding = __import__(name)
-			QtCore = __import__(name+'.QtCore', fromlist=[None])
-			QtGui =  __import__(name+'.QtGui', fromlist=[None])
-			QtWidgets = __import__(name+'.QtWidgets', fromlist=[None])
-			return binding, QtCore, QtGui, QtWidgets
-		except:
-			return None, None, None, None
+    def _import(name):
+        try:
+            binding = __import__(name)
+            QtCore = __import__(name + '.QtCore', fromlist=[None])
+            QtGui = __import__(name + '.QtGui', fromlist=[None])
+            QtWidgets = __import__(name + '.QtWidgets', fromlist=[None])
+            return binding, QtCore, QtGui, QtWidgets
+        except:
+            return None, None, None, None
 
-	_tried_pyside6 = False
-	if QT_VERSION=='PySide6':
-		binding, QtCore, QtGui, QtWidgets = _import('PySide6')
-		if not binding:
-			print('Failed to import PyQt6. Falling back to PyQt6...')
-			QT_VERSION = 'PyQt6'
-			_tried_pyside6 = True
+    _tried_pyside6 = False
+    if QT_VERSION == 'PySide6':
+        binding, QtCore, QtGui, QtWidgets = _import('PySide6')
+        if not binding:
+            print('Failed to import PyQt6. Falling back to PyQt6...')
+            QT_VERSION = 'PyQt6'
+            _tried_pyside6 = True
 
-	if QT_VERSION=='PyQt6':
-		binding, QtCore, QtGui, QtWidgets = _import('PyQt6')
-		if not binding:
-			if not _tried_pyside6:
-				print('Failed to import PyQt6. Falling back to PySide6...')
-				binding, QtCore, QtGui, QtWidgets = _import('PySide6')
-				if binding:
-					print('Using PySide6')
-					QT_VERSION = 'PySide6'
-				else:
-					print('Failed to import PySide6. Falling back to PyQt5...')
-					QT_VERSION = 'PyQt5'
+    if QT_VERSION == 'PyQt6':
+        binding, QtCore, QtGui, QtWidgets = _import('PyQt6')
+        if not binding:
+            if not _tried_pyside6:
+                print('Failed to import PyQt6. Falling back to PySide6...')
+                binding, QtCore, QtGui, QtWidgets = _import('PySide6')
+                if binding:
+                    print('Using PySide6')
+                    QT_VERSION = 'PySide6'
+                else:
+                    print('Failed to import PySide6. Falling back to PyQt5...')
+                    QT_VERSION = 'PyQt5'
 
-	if QT_VERSION=='PyQt4':
-		try:
-			binding, QtCore, QtGui, QtWidgets = _import_pyqt4()
-			QtWidgets = QtGui
-		except ImportError:
-			print('Failed to import PyQt4. Falling back to PySide2...')
-			QT_VERSION = 'PySide2'
+    if QT_VERSION == 'PyQt4':
+        try:
+            binding, QtCore, QtGui, QtWidgets = _import_pyqt4()
+            QtWidgets = QtGui
+        except ImportError:
+            print('Failed to import PyQt4. Falling back to PySide2...')
+            QT_VERSION = 'PySide2'
 
-	if QT_VERSION=='PySide2':
-		binding, QtCore, QtGui, QtWidgets = _import('PySide2')
-		if not binding:
-			print('Failed to import PySide2. Falling back to PyQt5...')
-			QT_VERSION = 'PyQt5'
-			_happyQt = False
+    if QT_VERSION == 'PySide2':
+        binding, QtCore, QtGui, QtWidgets = _import('PySide2')
+        if not binding:
+            print('Failed to import PySide2. Falling back to PyQt5...')
+            QT_VERSION = 'PyQt5'
+            _happyQt = False
 
-	if QT_VERSION=='PyQt5':
-		binding, QtCore, QtGui, QtWidgets = _import('PyQt5')
-		if not binding:
-			print('Failed to import PyQt5. Falling back to PySide2...')
-			QT_VERSION = 'PySide2'
-			binding, QtCore, QtGui, QtWidgets = _import('PySide2')
-			if binding:
-				print('Managed to import PySide2, praise the Lord!')
-			else:
-				if sys.version_info.major==3:
-					print('Failed to import PySide2.')
-					QT_VERSION = ''
-				else:
-					print('Failed to import PySide2.')
-					try:
-						binding, QtCore, QtGui, QtWidgets = _import_pyqt4()
-						QT_VERSION = 'PyQt4'
-						print('Managed to import PyQt4, praise the Lord!')
-					except:
-						print('Failed to import PyQt4. Giving up now...')
+    if QT_VERSION == 'PyQt5':
+        binding, QtCore, QtGui, QtWidgets = _import('PyQt5')
+        if not binding:
+            print('Failed to import PyQt5. Falling back to PySide2...')
+            QT_VERSION = 'PySide2'
+            binding, QtCore, QtGui, QtWidgets = _import('PySide2')
+            if binding:
+                print('Managed to import PySide2, praise the Lord!')
+            else:
+                if sys.version_info.major == 3:
+                    print('Failed to import PySide2.')
+                    QT_VERSION = ''
+                else:
+                    print('Failed to import PySide2.')
+                    try:
+                        binding, QtCore, QtGui, QtWidgets = _import_pyqt4()
+                        QT_VERSION = 'PyQt4'
+                        print('Managed to import PyQt4, praise the Lord!')
+                    except:
+                        print('Failed to import PyQt4. Giving up now...')
 
-	if not binding:
-		# If all attempts at importing Qt failed miserably, we won't raise any
-		# exception here, since we want to avoid errors when running scripts that
-		# don't necessarily require any gui, but still attempt to import this
-		# module for some reason. If the user is trying to run a gui, they'll
-		# notice that Qt is missing soon enough
-		print('Failed to import any Qt binding. All hope is lost. Check your Python installation!')
-		QT_VERSIONDATA = {}
-	else:
-		if QT_VERSION.startswith('PySide'):
-			QT_VERSIONDATA	= {
-				'binding': QT_VERSION,
-				'binding_version': binding.__version__,
-				'qt_version': QtCore.__version__
-			}
-		else:
-			QT_VERSIONDATA = {
-				'binding': QT_VERSION,
-				'binding_version': QtCore.PYQT_VERSION_STR,
-				'qt_version': QtCore.QT_VERSION_STR
-			}
+    if not binding:
+        # If all attempts at importing Qt failed miserably, we won't raise any
+        # exception here, since we want to avoid errors when running scripts that
+        # don't necessarily require any gui, but still attempt to import this
+        # module for some reason. If the user is trying to run a gui, they'll
+        # notice that Qt is missing soon enough
+        print(
+            'Failed to import any Qt binding. All hope is lost. Check your Python installation!'
+        )
+        QT_VERSIONDATA = {}
+    else:
+        if QT_VERSION.startswith('PySide'):
+            QT_VERSIONDATA = {
+                'binding': QT_VERSION,
+                'binding_version': binding.__version__,
+                'qt_version': QtCore.__version__
+            }
+        else:
+            QT_VERSIONDATA = {
+                'binding': QT_VERSION,
+                'binding_version': QtCore.PYQT_VERSION_STR,
+                'qt_version': QtCore.QT_VERSION_STR
+            }
 
-		QT_VERSIONDATA.update({
-			'binding': QT_VERSION,
-			'binding_path': os.path.dirname(binding.__file__)
-		})
-		QT_VERSION_STR = '{binding} {binding_version} (Qt {qt_version})'.format(**QT_VERSIONDATA)
-		# Set environment variable required by qtpy
-		os.environ['QT_API'] = QT_VERSION.lower()
-	return QT_VERSIONDATA, QT_VERSION_STR, QtCore, QtGui, QtWidgets
+        QT_VERSIONDATA.update({
+            'binding': QT_VERSION,
+            'binding_path': os.path.dirname(binding.__file__)
+        })
+        QT_VERSION_STR = '{binding} {binding_version} (Qt {qt_version})'.format(
+            **QT_VERSIONDATA)
+        # Set environment variable required by qtpy
+        os.environ['QT_API'] = QT_VERSION.lower()
+    return QT_VERSIONDATA, QT_VERSION_STR, QtCore, QtGui, QtWidgets
 
 QT_VERSIONDATA, QT_VERSION_STR, QtCore, QtGui, QtWidgets \
-	= _desperately_try_to_import_any_qt_version()
+ = _desperately_try_to_import_any_qt_version()
 
 if '-print_imports' in sys.argv:
-	for _k, _v in QT_VERSIONDATA.items():
-		print('   Qt {:<20} {}'.format(_k+':', _v))
+    for _k, _v in QT_VERSIONDATA.items():
+        print('   Qt {:<20} {}'.format(_k + ':', _v))
 
+_PYQT4 = QT_VERSION == 'PyQt4'
+_PYQT5 = QT_VERSION == 'PyQt5'
+_PYQT6 = QT_VERSION == 'PyQt6'
+_PYQT = any([_PYQT4, _PYQT5, _PYQT6])
+_PYSIDE2 = QT_VERSION == 'PySide2'
+_PYSIDE6 = QT_VERSION == 'PySide6'
+_PYSIDE = _PYSIDE2 or _PYSIDE6
+_QT5 = _PYQT5 or _PYSIDE2
+_QT6 = _PYQT6 or _PYSIDE6
 
-_PYQT4   = QT_VERSION=='PyQt4'
-_PYQT5   = QT_VERSION=='PyQt5'
-_PYQT6   = QT_VERSION=='PyQt6'
-_PYQT    = any([_PYQT4, _PYQT5, _PYQT6])
-_PYSIDE2 = QT_VERSION=='PySide2'
-_PYSIDE6 = QT_VERSION=='PySide6'
-_PYSIDE  = _PYSIDE2 or _PYSIDE6
-_QT5     = _PYQT5 or _PYSIDE2
-_QT6     = _PYQT6 or _PYSIDE6
 
 def startup(applyStyle='dark', getQtModules=False):
-	if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
-		QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
+    if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
+        QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling,
+                                            True)
 
-	if hasattr(QtCore.Qt, 'AA_UseHighDpiPixmaps'):
-		QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
+    if hasattr(QtCore.Qt, 'AA_UseHighDpiPixmaps'):
+        QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps,
+                                            True)
 
-	if QT_VERSION in ('PyQt5', 'PySide2'):
-		for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
-			setattr(QtGui, x, getattr(QtWidgets, x))
+    if QT_VERSION in ('PyQt5', 'PySide2'):
+        for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
+            setattr(QtGui, x, getattr(QtWidgets, x))
 
-	if _QT6:
-		qapp = QtGui.QGuiApplication.instance() or QtGui.QGuiApplication([])
-	else:
-		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+    if _QT6:
+        qapp = QtGui.QGuiApplication.instance() or QtGui.QGuiApplication([])
+    else:
+        qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
-	if QT_VERSION=='PySide2':
-		import qshot.ui.icons.qrc_pyside2
-		import qshot.ui.icons_gui.gui_qrc_pyside2
-	elif QT_VERSION=='PyQt5':
-		print('Missing qrc for PyQt5')
-	else:
-		import qshot.ui.icons.qrc
-		import qshot.ui.icons_gui.gui_qrc
+    if QT_VERSION == 'PySide2':
+        import qshot.ui.icons.qrc_pyside2
+        import qshot.ui.icons_gui.gui_qrc_pyside2
+    elif QT_VERSION == 'PyQt5':
+        print('Missing qrc for PyQt5')
+    else:
+        import qshot.ui.icons.qrc
+        import qshot.ui.icons_gui.gui_qrc
 
-	if applyStyle:
-		tm = time.time()
-		import qshot.qt.style
-		qshot.qt.style.applyStyle(qt_version=QT_VERSION)
-		if _PRINT_TIMING:
-			print('IMPORT QSHOT.QT {0:.2f}'.format(time.time()-tm))
+    if applyStyle:
+        tm = time.time()
+        import qshot.qt.style
+        qshot.qt.style.applyStyle(qt_version=QT_VERSION)
+        if _PRINT_TIMING:
+            print('IMPORT QSHOT.QT {0:.2f}'.format(time.time() - tm))
 
-	if getQtModules:
-		return QtCore, QtGui, QtCore.Qt, qapp
+    if getQtModules:
+        return QtCore, QtGui, QtCore.Qt, qapp
 
-	return qapp
+    return qapp
+
 
 init_qt = startup
 # -----------------------------------------------------------------------------
 
+
 class _SplashScreenDummy(object):
-	VISIBLE = False
-	def showMessage(self, *x, **xx): pass
-	def _showSplashMessage(self, *x, **xx): pass
-	def show(self, *x, **xx): pass
-	def hide(self, *x, **xx): pass
-	def deleteLater(self): pass
+    VISIBLE = False
+
+    def showMessage(self, *x, **xx):
+        pass
+
+    def _showSplashMessage(self, *x, **xx):
+        pass
+
+    def show(self, *x, **xx):
+        pass
+
+    def hide(self, *x, **xx):
+        pass
+
+    def deleteLater(self):
+        pass
+
 
 SPLASHSCREEN = _SplashScreenDummy()
 _TEXT_TOP = False
 _TEXT_COLOR = 'white'
-_MAX_DIMENSIONS = (650, 700) # should be opposite if splash has portrait orientation
+_MAX_DIMENSIONS = (600, 650)  # should be opposite if splash has portrait orientation
 
-def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
-							applyStyle='qshot', max_dimensions=_MAX_DIMENSIONS):
-	if 'python' not in sys.executable.lower():
-		from qshot.qt.QtGui import QApplication
-		return QApplication.instance() or QApplication([]), _SplashScreenDummy()
-	tm = time.time()
 
-	# Do the very first initial import of Qt modules.
-	# We DO NOT use qshot.qt, in order to reduce the time spent before the
-	# splashscreen shows (premature optimization is our specialty!)
-	QtCore, QtGui, Qt, qapp = startup(applyStyle=False, getQtModules=True)
+def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH,
+                            qshot_version='',
+                            applyStyle='qshot',
+                            max_dimensions=_MAX_DIMENSIONS):
+    if 'python' not in sys.executable.lower():
+        from qshot.qt.QtGui import QApplication
+        return QApplication.instance() or QApplication(
+            []), _SplashScreenDummy()
+    tm = time.time()
 
-	X = {'versionColor': (66,66,66),
-         'drawLogo': False,
-         'titleOffsetX': 20,
-         'titleOffsetY': 20,
-         'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
-         'messageColor': (180,180,180),
-         'fontSize':     11
-         }
+    # Do the very first initial import of Qt modules.
+    # We DO NOT use qshot.qt, in order to reduce the time spent before the
+    # splashscreen shows (premature optimization is our specialty!)
+    QtCore, QtGui, Qt, qapp = startup(applyStyle=False, getQtModules=True)
 
-	class Splash(QtWidgets.QSplashScreen):
-		VISIBLE = None
-		def __init__(self, parent, filename=filename):
-			assert parent is not None
-			super(Splash, self).__init__(parent)
-			self.time_passed = None
-			self.filename = filename
+    X = {
+        'versionColor': (66, 66, 66),
+        'drawLogo': False,
+        'titleOffsetX': 20,
+        'titleOffsetY': 20,
+        'messageAlign': QtCore.Qt.AlignBottom | QtCore.Qt.AlignLeft,
+        'messageColor': (180, 180, 180),
+        'fontSize': 11
+    }
 
-		def showMessage(self, message, really_show=False):
-			import qshot
-			qshot.RAISE_HELL('Splashscreen message') # deprecate splashMessage?
-			super(Splash, self).showMessage(
-				message, X['messageAlign'], QtGui.QColor(*X['messageColor'])
-			)
+    class Splash(QtWidgets.QSplashScreen):
+        VISIBLE = None
 
-		def _showSplashMessage(self, message):
-			super(Splash, self).showMessage(
-				message, X['messageAlign'], QtGui.QColor(*X['messageColor'])
-			)
+        def __init__(self, parent, filename=filename):
+            assert parent is not None
+            super(Splash, self).__init__(parent)
+            self.time_passed = None
+            self.filename = filename
 
-		def paintEvent(self, event):
-			super(Splash, self).paintEvent(event)
-			painter = QtGui.QPainter(self)
-			painter.setRenderHint(painter.Antialiasing)
-			if isinstance(_TEXT_COLOR, str):
-				pen = QtGui.QPen(QtGui.QColor(_TEXT_COLOR))
-			else:
-				pen = QtGui.QPen(QtGui.QColor(*_TEXT_COLOR))
-			painter.setPen(pen)
-			font = QtGui.QFont()
-			font.setPixelSize(X['fontSize'])
-			painter.setFont(font)
+        def showMessage(self, message, really_show=False):
+            import qshot
+            qshot.RAISE_HELL(
+                'Splashscreen message')  # deprecate splashMessage?
+            super(Splash, self).showMessage(message, X['messageAlign'],
+                                            QtGui.QColor(*X['messageColor']))
 
-			r = self.rect()
-			x, y, w, h = r.x(), r.y(), self.width(), self.height()
+        def _showSplashMessage(self, message):
+            super(Splash, self).showMessage(message, X['messageAlign'],
+                                            QtGui.QColor(*X['messageColor']))
 
-			# Paint qshot version
-			if _TEXT_TOP:
-				painter.drawText(
-					(x + w - 80), (y + 5), 75, 15,
-					Qt.AlignRight | Qt.AlignTop,
-					qshot_version
-				)
-				y += 17
-			else:
-				painter.drawText(
-					(x + w - 80), (y + h -15),  75, 15,
-					Qt.AlignRight | Qt.AlignBottom,
-					qshot_version
-				)
-				y -= 30
+        def paintEvent(self, event):
+            super(Splash, self).paintEvent(event)
+            painter = QtGui.QPainter(self)
+            painter.setRenderHint(painter.Antialiasing)
+            if isinstance(_TEXT_COLOR, str):
+                pen = QtGui.QPen(QtGui.QColor(_TEXT_COLOR))
+            else:
+                pen = QtGui.QPen(QtGui.QColor(*_TEXT_COLOR))
+            painter.setPen(pen)
+            font = QtGui.QFont()
+            font.setPixelSize(X['fontSize'])
+            painter.setFont(font)
 
-			if 'qshot-master' not in __file__:
-				dev_version = os.path.split(os.path.dirname(__file__))[-1]
-				if _TEXT_TOP:
-					painter.drawText(
-						(x + w - 80), y,  75, 15,
-						Qt.AlignRight | Qt.AlignTop,
-						dev_version
-					)
-				else:
-					painter.drawText(
-						(x + w - 80), (y + h),  75, 15,
-						Qt.AlignRight | Qt.AlignBottom,
-						dev_version
-					)
-			painter.end()
+            r = self.rect()
+            x, y, w, h = r.x(), r.y(), self.width(), self.height()
 
-		def showEvent(self, event):
-			super(Splash, self).showEvent(event)
-			self.__class__.VISIBLE = True
+            # Paint qshot version
+            if _TEXT_TOP:
+                painter.drawText((x + w - 80), (y + 5), 75, 15,
+                                 Qt.AlignRight | Qt.AlignTop, qshot_version)
+                y += 17
+            else:
+                painter.drawText((x + w - 80), (y + h - 15), 75, 15,
+                                 Qt.AlignRight | Qt.AlignBottom, qshot_version)
+                y -= 30
 
-		def hideEvent(self, event):
-			super(Splash, self).hideEvent(event)
-			self.__class__.VISIBLE = False
+            if 'qshot-master' not in __file__:
+                dev_version = os.path.split(os.path.dirname(__file__))[-1]
+                if _TEXT_TOP:
+                    painter.drawText((x + w - 80), y, 75, 15,
+                                     Qt.AlignRight | Qt.AlignTop, dev_version)
+                else:
+                    painter.drawText((x + w - 80), (y + h), 75, 15,
+                                     Qt.AlignRight | Qt.AlignBottom,
+                                     dev_version)
+            painter.end()
 
-	import _qshot_bootstrap
-	splash_pix = None
-	if sys.platform=='darwin':
-		if filename=='qclock':
-			splash_pix = QtGui.QPixmap(
-				'/Users/hell/Library/Application Support/qvisten/qshot/shared/'
-				'splashscreens/qclock.png'
-			)
-		else:
-			splash_pix = QtGui.QPixmap(
-				'/Users/hell/Library/Application Support/qvisten/qshot/shared/'
-				'splashscreens/qshot_3.13.png'
-			)
-	else:
-		if sys.platform == 'darwin':
-			splashdir = os.path.join(
-				os.getenv('HOME'), 'Library/Application Support/qvisten/qshot/shared/splashscreens/'
-			)
-		else:
-			if ':' in filename:
-				splash_pix = QtGui.QPixmap(filename)
-			else:
-				if filename.lower()[-3:] not in ('jpg', 'png'):
-					filename += '.jpg'
+        def showEvent(self, event):
+            super(Splash, self).showEvent(event)
+            self.__class__.VISIBLE = True
 
-				if os.path.exists(_qshot_bootstrap.SHARED_DIR + '/splashscreens'):
-					splashdir = _qshot_bootstrap.SHARED_DIR + '/splashscreens'
-				else:
-					splashdir = os.path.dirname(__file__) + '/resources/splashscreens/'
+        def hideEvent(self, event):
+            super(Splash, self).hideEvent(event)
+            self.__class__.VISIBLE = False
 
-				splash_filepath = os.path.normpath(splashdir + '/' + filename)
-				if os.path.exists(splash_filepath):
-					splash_pix = QtGui.QPixmap(splash_filepath)
-				elif os.name == 'nt':
-					splash_pix = QtGui.QPixmap(
-						r'C:\qvisten_pipeline\qshot\shared\splashscreens\qshot_3.10-beta.jpg'
-					)
-				else:
-					_applyStyle(applyStyle)
-					return qapp, None
+    import _qshot_bootstrap
+    splash_pix = None
+    if sys.platform == 'darwin':
+        if filename == 'qclock':
+            splash_pix = QtGui.QPixmap(
+                '/Users/hell/Library/Application Support/qvisten/qshot/shared/'
+                'splashscreens/qclock.png')
+        else:
+            splash_pix = QtGui.QPixmap(
+                '/Users/hell/Library/Application Support/qvisten/qshot/shared/'
+                'splashscreens/qshot_3.13.png')
+    else:
+        if sys.platform == 'darwin':
+            splashdir = os.path.join(
+                os.getenv('HOME'),
+                'Library/Application Support/qvisten/qshot/shared/splashscreens/'
+            )
+        else:
+            if ':' in filename:
+                splash_pix = QtGui.QPixmap(filename)
+            else:
+                if filename.lower()[-3:] not in ('jpg', 'png'):
+                    filename += '.jpg'
 
-	# Resize the image if needed
-	if not _QT6 and splash_pix:
-		# figure out later
-		screenGeometry = QtGui.QDesktopWidget().screenGeometry()
-		if screenGeometry.width() < 2000 and max_dimensions!=(None, None):
-			splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
-										   Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                if os.path.exists(_qshot_bootstrap.SHARED_DIR +
+                                  '/splashscreens'):
+                    splashdir = _qshot_bootstrap.SHARED_DIR + '/splashscreens'
+                else:
+                    splashdir = os.path.dirname(
+                        __file__) + '/resources/splashscreens/'
 
-	if not splash_pix:
-		_applyStyle(applyStyle)
-		return qapp, None
+                splash_filepath = os.path.normpath(splashdir + '/' + filename)
+                if os.path.exists(splash_filepath):
+                    splash_pix = QtGui.QPixmap(splash_filepath)
+                elif os.name == 'nt':
+                    splash_pix = QtGui.QPixmap(
+                        r'C:\qvisten_pipeline\qshot\shared\splashscreens\qshot_3.10-beta.jpg'
+                    )
+                else:
+                    _applyStyle(applyStyle)
+                    return qapp, None
 
-	SPLASH = Splash(splash_pix)
-	SPLASH.show()
+    # Resize the image if needed
+    if not _QT6 and splash_pix:
+        # figure out later
+        screenGeometry = QtGui.QDesktopWidget().screenGeometry()
+        if screenGeometry.width() < 2000 and max_dimensions != (None, None):
+            splash_pix = splash_pix.scaled(max_dimensions[0],
+                                           max_dimensions[1],
+                                           Qt.KeepAspectRatio,
+                                           Qt.SmoothTransformation)
 
-	if _PRINT_TIMING:
-		print('Showed splashscreen in {0:.2f}'.format(time.time()-tm))
+    if not splash_pix:
+        _applyStyle(applyStyle)
+        return qapp, None
 
-	if applyStyle:
-		_applyStyle(applyStyle)
+    SPLASH = Splash(splash_pix)
+    SPLASH.show()
 
-	if 'python' in sys.executable:
-		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-		qapp.processEvents()
+    if _PRINT_TIMING:
+        print('Showed splashscreen in {0:.2f}'.format(time.time() - tm))
 
-	global SPLASHSCREEN
-	SPLASHSCREEN = SPLASH
-	return qapp, SPLASH
+    if applyStyle:
+        _applyStyle(applyStyle)
+
+    if 'python' in sys.executable:
+        qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+        qapp.processEvents()
+
+    global SPLASHSCREEN
+    SPLASHSCREEN = SPLASH
+    return qapp, SPLASH
+
 
 def _applyStyle(styleName):
-	# We apply style AFTER showing splashscreen. This makes for some slightly
-	# clunky code, but there's less work to do before we can show the splash
-	tm = time.time()
-	import qshot.qt.style
-	qshot.qt.style.applyStyle(styleName, QT_VERSION)
-	if _PRINT_TIMING:
-		print('APPLIED QSHOT.QT STYLE in {0:.2f} seconds'.format(time.time()-tm))
+    # We apply style AFTER showing splashscreen. This makes for some slightly
+    # clunky code, but there's less work to do before we can show the splash
+    tm = time.time()
+    import qshot.qt.style
+    qshot.qt.style.applyStyle(styleName, QT_VERSION)
+    if _PRINT_TIMING:
+        print('APPLIED QSHOT.QT STYLE in {0:.2f} seconds'.format(time.time() -
+                                                                 tm))
+
 
 def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
-	import _qshot_bootstrap
-	SPLASH = None
-	if '\\' in filename	or '/' in filename:
-		splash_pix_path = filename
-	else:
-		splash_pix_path = r'%s\splashscreens\%s' % (_qshot_bootstrap.SHARED_DIR, filename)
+    import _qshot_bootstrap
+    SPLASH = None
+    if '\\' in filename or '/' in filename:
+        splash_pix_path = filename
+    else:
+        splash_pix_path = r'%s\splashscreens\%s' % (
+            _qshot_bootstrap.SHARED_DIR, filename)
 
-	if _PYSIDE2:
-		from PySide2 import QtGui, QtWidgets
-		QtCore, QtGui, Qt, qapp = startup(getQtModules=True)
+    if _PYSIDE2:
+        from PySide2 import QtGui, QtWidgets
+        QtCore, QtGui, Qt, qapp = startup(getQtModules=True)
 
-		splash_pix = QtGui.QPixmap(splash_pix_path)
-		SPLASH = QtWidgets.QSplashScreen(splash_pix)
-		SPLASH.show()
+        splash_pix = QtGui.QPixmap(splash_pix_path)
+        SPLASH = QtWidgets.QSplashScreen(splash_pix)
+        SPLASH.show()
 
-		QtGui.QApplication.processEvents()
-		return qapp, SPLASH
-	else:
-		QtCore, QtGui, Qt, qapp = startup(getQtModules=True)
-		splash_pix = QtGui.QPixmap(splash_pix_path)
-		SPLASH = QtGui.QSplashScreen(splash_pix)
-		SPLASH.show()
+        QtGui.QApplication.processEvents()
+        return qapp, SPLASH
+    else:
+        QtCore, QtGui, Qt, qapp = startup(getQtModules=True)
+        splash_pix = QtGui.QPixmap(splash_pix_path)
+        SPLASH = QtGui.QSplashScreen(splash_pix)
+        SPLASH.show()
 
-		QtGui.QApplication.processEvents()
-		return qapp, SPLASH
+        QtGui.QApplication.processEvents()
+        return qapp, SPLASH
 
-if __name__=='__main__':
-	qapp, SPLASH = show_qshot_splashscreen()
-	qapp.exec_()
+
+if __name__ == '__main__':
+    qapp, SPLASH = show_qshot_splashscreen()
+    qapp.exec_()

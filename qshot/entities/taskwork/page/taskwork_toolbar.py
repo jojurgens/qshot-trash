@@ -9,24 +9,39 @@ from qshot.entities.taskworkpivot.page.taskworkpivot_toolbar import BLUE_BUTTON,
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'TaskWork'
 	_log = loggers.getLogger(__name__+'.ToolBar')
-	approveButtonCLicked = QtCore.Signal()
+	approveButtonClicked = QtCore.Signal()
 
 	def addItemsFirst(self):
-		self.approveButton = qtw.PushButton(
-			self, ' Approve',
-			icon = qicons.icons.very_happy.QIcon,
-			styleSheet = (
-				GREY_BUTTON.replace('padding: 10px', 'padding: 5px')
-				if self.config_page.is_subtab
-				else BLUE_BUTTON),
-			clicked = self.approveButtonCLicked.emit,
-			parentLayout = self.mainLayout
-		)
+		if self._isQAdminPage():
+			self.approveButton = qtw.PushButton(
+				self, ' Approve',
+				icon = qicons.icons.very_happy.QIcon,
+				styleSheet = (
+					GREY_BUTTON.replace('padding: 10px', 'padding: 5px')
+					if self.config_page.is_subtab
+					else BLUE_BUTTON),
+				clicked = self.approveButtonClicked.emit,
+				parentLayout = self.mainLayout
+			)
+		else:
+			self.approveButton = qtw.PushButton(
+				self, ' Approve',
+				icon = qicons.icons.very_happy.QIcon,
+				styleSheet = (
+					GREY_BUTTON.replace('padding: 10px', 'padding: 5px')
+					if self.config_page.is_subtab
+					else BLUE_BUTTON),
+				clicked = self.approveButtonClicked.emit,
+				parentLayout = self.mainLayout
+			)
 		self.summaryLabel = qtw.Label(
 			self, ' <br> ',
 			styleSheet = 'color:rgb(200,200,200);font-size:13px',
 			parentLayout = self.mainLayout
 		)
+
+	def _isQAdminPage(self):
+		return self.config_page.get('foo-barf-ding-dang-dong')
 
 
 
