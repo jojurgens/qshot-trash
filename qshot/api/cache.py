@@ -2,14 +2,18 @@
 #       so they can't actually be used at the same time!
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, long
-from qshot.qsix import map2
+from qshot.qsix import basestring, long, map2
 
 __all__ = [
 	'CachedEntity', 'ProjectCache', 'ProjectCache2',
 	'TagCacheOld', 'TagCacheNew', 'GigaCache'
 ]
+
+if __name__ == '__main__':
+	import sys
+	from qshot.api.cache import ProjectCache
+	prj = ProjectCache().by_code()
+	sys.exit()
 
 import time
 import datetime as dt
