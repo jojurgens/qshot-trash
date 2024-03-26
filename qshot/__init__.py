@@ -5,7 +5,6 @@ import os as _os
 import sys as _sys
 
 REST         = _os.getenv('QSHOT_REST')=='1'
-REST_URL     = ''
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 
 from _qshot_bootstrap import (
@@ -63,7 +62,7 @@ def database_config():
 	``qshot.sql`` eventually."""
 	global _database_config
 	if not _database_config:
-		from .sql.database import DatabaseConfig                               # type: ignore
+		from .sql.database import DatabaseConfig
 		_database_config = DatabaseConfig()
 	return _database_config
 
@@ -97,7 +96,6 @@ _FILTER_ARG_REACTOR = False
 _ELEMENTS = False #'dev' in __file__.lower()
 _SPAGHETTI = 'fix this ugly crap' # search for this and wheep
 _FEED = False
-_LAST_UGLY_MOV_PLAYBACK_FIX = False
 _SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'
 _CENTER_TABWIDGET = True
 _SHOTS_USE_VERSION_AUDIO = False

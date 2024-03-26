@@ -7,18 +7,12 @@ import json
 import logging
 
 try:
-	# Py3
 	_PY3 = True
 	from urllib.request import Request, urlopen
 	from urllib.error import HTTPError
 except ImportError:
-	# Py2
 	_PY3 = False
-	from urllib2 import (
-	    Request,
-	    HTTPError,
-	    urlopen
-	)
+	from urllib2 import  Request, HTTPError, urlopen
 
 
 LOG = logging.getLogger(__name__)
@@ -26,8 +20,9 @@ LOG.setLevel(logging.INFO)
 
 import qshot
 from qshot import report_exception
-from qshot.core import credentials
 
+from qshot.core import credentials
+CREDENTIALS = credentials.rest_credentials()
 
 TIMEOUT = 30
 if 'dev' in __file__:
@@ -39,18 +34,6 @@ def _dict_to_str(dct):
 	text = str(dct)
 	text = text.replace("u'", "'").replace("'", '"')
 	return text
-"""
-def _json_serialize(obj):
-    if isinstance(obj, dt.datetime):
-        return obj.strftime('%Y-%m-%d%H:%M:%S.%f')
-    elif isinstance(obj, dt.date):
-        return obj.strftime('%Y-%m-%d')
-    elif isinstance(obj, qshot.Path):
-        return str(obj)
-    return obj
-"""
-
-API_URLS, API_NAME, API_KEY = credentials.rest_credentials()
 
 
 class DanielsFunkyWrapper(object):
@@ -120,8 +103,8 @@ class DanielsFunkyWrapper(object):
 
 	def _request_factory(self, url, content_type=None):
 		r = Request(url)
-		r.add_header('Q-App-Name', API_NAME)
-		r.add_header('Q-Api-Key', API_KEY)
+		r.add_header('Q-App-Name', CREDENTIALS.api_name)
+		r.add_header('Q-Api-Key', CREDENTIALS.api_key)
 		r.original_url = url
 
 		if content_type:
@@ -141,18 +124,12 @@ _URL_OVERIDE_WARNING = 0
 def request(endpoint, *args, **kwargs):
 	echo = kwargs.pop('echo', True)
 	return_data = kwargs.pop('return_data', True)
-	if 'url' in kwargs:
-		url = kwargs.pop('url')
-		LOG.debug('Using url passed to function: ' + url)
-	elif qshot.REST_URL:
-		url = qshot.REST_URL
-		global _URL_OVERIDE_WARNING
-		_URL_OVERIDE_WARNING += 1
-		if _URL_OVERIDE_WARNING % 20 == 0:
-			# Don't show this warning all the time. It gets rather annoying...
-			LOG.debug('Using url specified in qshot.REST_URL override')
+
+	if 'base_url' in kwargs:
+		base_url = kwargs.pop('base_url')
+		LOG.debug('Using base_url passed to function: ' + base_url)
 	else:
-		url = API_URLS[0]
+		base_url = CREDENTIALS.api_url
 
 	if args:
 		assert len(args)==1
@@ -168,7 +145,7 @@ def request(endpoint, *args, **kwargs):
 	tm = time.time()
 	if endpoint.startswith('/'):
 		endpoint = endpoint[1:]
-	url = '{}/{}'.format(url, _dict_to_str(endpoint))
+	url = '{}/{}'.format(base_url, _dict_to_str(endpoint))
 
 	if params:
 		_dprint('%s %s' % (url, json.dumps(params)), echo)
@@ -184,6 +161,8 @@ def request(endpoint, *args, **kwargs):
 			except Exception as err:
 				print(repr(err))
 				qshot.report_exception(logger=None)
+				LOG.error('SERVER ERROR: ' + repr(err))
+				return {}
 	else:
 		result = client.get(url)
 		LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
@@ -210,17 +189,7 @@ _api_request = request
 
 
 if __name__=='__main__':
-	request('qclock/fleskesaldo')
-	#params = {
-	#    "what": "hours",
-	#    "task": {"code": "It - Maintenance/Support 2023\\r", "id": 312216, "entity_type": "Task"},
-	#    "taskgroup": 1774, "value": 12,
-	#    "user": {"code": "Jo_Jurgens", "name": "Jo Jurgens", "entity_type": "User", "id": 15, "fm": 375, "shortname": "Jo", "login": "jo.jurgens"},
-	#    "date": "2023-05-24"
-	#}
-	#
-	#import pprint
-	#kuk = request('qclock/save_taskworks', params)
+	request('qclock/fleskesaldo/53')#, base_url='https://api.qvisten.no/qapi/v1')
 
 """
 Jo's corner: Rant City

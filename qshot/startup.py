@@ -33,8 +33,8 @@ class LoggedInUser(object):
 
 	@classmethod
 	def _rest_hack(cls, filters):
-		from qshot.api._base import DEFAULT_USER_COLUMNS
-		from qshot import _api_request
+		from .api._base import DEFAULT_USER_COLUMNS
+		from .lib.daniels_funky_wrapper import _api_request
 
 		_api_request('qclock/qshot/info')
 		users = _api_request(
