@@ -11,8 +11,8 @@ __all__ = [
 
 if __name__ == '__main__':
 	import sys
-	from qshot.api.cache import ProjectCache
-	prj = ProjectCache().by_code()
+	from qshot.api.cache import ProjectCache as _ProjectCache
+	prjojeccocects = _ProjectCache().by_code()
 	sys.exit()
 
 import time
@@ -371,15 +371,23 @@ class ProjectCache(object):
 
 	@classmethod
 	def _fetch(cls):
-		from .find import _fnd
 		tm = time.time()
-		projects = _fnd('Project', add_custom_columns=False, map_entity=True)
-		projects.execute()
-		tm = time.time()
-		projects.fetch_custom_columns(all_entities=True)
 
-		logger = loggers.chooseLevel(LOG, tm, 0.5)
-		logger('Fetched custom columns in {:1f} seconds'.format(time.time()-tm))
+		if qshot.REST:
+			projects = qshot.api._rest_find_projects_test({
+				'type': 'Project',
+				'add_custom_columns': True,
+				'filters': [['year', 'larger', 2017]],
+			})
+		else:
+			from .find import _fnd
+			projects = _fnd('Project', add_custom_columns=False, map_entity=True)
+			projects.execute()
+			tm2 = time.time()
+			projects.fetch_custom_columns(all_entities=True)
+
+			logger = loggers.chooseLevel(LOG, tm2, 0.5)
+			logger('Fetched custom columns in {:1f} seconds'.format(time.time()-tm))
 
 		for prj in projects:
 			prj['path_windows'] = prj['path_root']
