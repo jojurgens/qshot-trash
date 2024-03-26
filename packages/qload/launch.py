@@ -72,7 +72,7 @@ if __name__== '__main__':
 
 print('Imported QLoad in {:.1f} seconds'.format(time.time()-_tm))
 
-_PROJECTNAME = os.getenv('PROJECTNAME', 'sabeltann2')
+_PROJECTNAME = os.getenv('PROJECTNAME', 'fullgass')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):

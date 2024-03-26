@@ -4,7 +4,6 @@ import six
 
 import os, sys, time
 import datetime as dt
-import warnings
 import weakref
 from qshot import TYPE_CHECKING
 
@@ -16,6 +15,7 @@ from qshot import Path
 from qshot import loggers
 from qshot.qt import QtCore, QtGui
 from qshot.qt import qtawesome
+from qshot.lib import qtemplates
 
 from . import constants as c
 from . import integrator
@@ -38,7 +38,6 @@ def _tooltip(command, text):
 	if qshot.DEBUGMODE:
 		return '<b>%s</b><br>%s <font color=grey># 83471</font>' % (command, text)
 	return text
-
 
 _ACTIONS = {
 
@@ -133,7 +132,65 @@ _ACTIONS = {
 
 
 class CommandManager(QtCore.QObject):
-	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
+	"""
+	Manages and executes commands. Responsible for initializing commands,
+	connecting them with UI actions, and handling the execution logic.
+
+	Holds a dict of commands that are instances of Command classes.
+	When execute_command is called, it fugures out which command class to use. How can it know this.
+	The command classes each have a execute method. How does this get called.
+
+	### Attributes:
+	* `app`: Reference to the main application object.
+	* `_integrator`: An instance of SceneOperation, responsible for executing commands
+	   related to scene operations.
+	* `_commands`: A dict mapping command identifiers to their respective command objects.
+
+	### Main Methods:
+
+	* `_execute_command`:
+	Executes a specified command based on the operation identifier, preparing any necessary
+	arguments such as file paths or asset variations. It then triggers the command's `execute` method.
+
+	* `create_file`:
+	Handles the creation of a  new file if the targeted file does not exist, potentially
+	offering to create it through a user dialog.
+
+	* `on_shit_created`:
+	Handles post-creation tasks, such as registering the new file.
+
+	* `register_file`:
+	Registers a file in the database, potentially showing a dialog for thumbnail creation.
+	The manager listens for signals from command objects indicating completion or progress,
+	allowing for UI updates or further actions based on command outcomes.
+
+	### Command Definitions and Execution Flow:
+
+	Commands are defined as classes extending a base `Command` class, each implementing an
+	`execute` method. This method encapsulates the command's logic, such as file operations
+	or interaction with external applications like Maya.
+
+	1. **Command Invocation**:
+	   When a UI action is triggered (e.g., a button press to open a file), `CommandManager`
+	   determines the appropriate command based on the action's identifier.
+	2. **Command Execution**:
+	   The manager calls the `execute` method of the corresponding command object,
+	   passing any necessary parameters such as file paths or asset information.
+	3. **Signal Emission**:
+	   Upon completion, commands may emit signals (e.g., operation completed, error occurred),
+	   which are connected to slots in the `CommandManager` or UI components for handling
+	   (e.g., updating the UI, showing messages).
+	4. **Result Handling**:
+	   The `CommandManager` or UI components handle the results or feedback from the
+	   command's execution, such as refreshing views or displaying success/error messages.
+
+	Commands may return a variety of results depending on their nature, including boolean
+	success indicators, file paths of created or modified files, or more complex data
+	structures representing operation outcomes. The `CommandManager` processes these
+	results to coordinate the application's state and UI.
+	"""
+
+	# Not actually an action, but using Qt signals, so has to be QObject.
 	_log = loggers.getLogger(__name__+'.Manager')
 	something_happened = QtCore.Signal(str, dict)
 
@@ -197,14 +254,19 @@ class CommandManager(QtCore.QObject):
 		for row in self._commands:
 			yield row
 
-	def _execute_command(self,
-	                     operation, # type: str
-	                     filepath,  # type: Path
-	                     variation # type: AssetVariation | None
-	                     ):
+	def _execute_command(
+	        self,
+	        operation, # type: str
+	        filepath,  # type: Path
+	        variation, # type: AssetVariation | None
+	    ):
 		self._log.debug('_execute_command: %s, %s' % (operation, filepath))
-
-		if operation.startswith('register'):
+		if operation==c.LOAD_USD and not filepath:
+			if qshot._NAVIGATION_HELPER:
+				LoadUsdCommand.execute
+			command = self._commands[operation]
+			result = command.execute('', '', self.app.context)
+		elif operation.startswith('register'):
 			result =  self.register_file(filepath, variation, operation)
 			command = None
 		else:
@@ -332,8 +394,9 @@ class Command(QtCore.QObject):
 		super(Command, self).__init__(widget)
 
 		# Domt register to App - this is recreated on App restart
-		self.app = APPX
-		isinstance(self.app, qshot.core.Application)
+		if 'dev' not in __file__.lower():
+			self.app = APPX
+			isinstance(self.app, qshot.core.Application)
 		self._integrator = integrator
 		self._manager = manager
 		self._options = kwargs
@@ -784,9 +847,22 @@ class LoadUsdCommand(Command):
 		    widget, manager, APPX, integrator, operation, **kwargs
 		)
 
-	def execute(self, filepath, variation):
-		if isinstance(filepath, basestring):
-			filepath = [filepath]
+	def execute(self, filepath, variation, context=None):
+		context = context or self.app.context
+		if filepath:
+			if isinstance(filepath, basestring):
+				filepath = [filepath]
+		else:
+			entity = context.first_entity
+			tpl_args = {
+				'template': entity['project']['path_template'],
+				'asset': entity['code'],
+				'type': entity['type'].lower(),
+				'projectdir': entity['project']['path_root']
+			}
+			rootdir = qtemplates._get_value('assetdir', **tpl_args)
+			filepath = [rootdir / entity['code'] + '.usda']
+
 		existing, missing = [], []
 		for p in filepath:
 			if Path(p).exists():
