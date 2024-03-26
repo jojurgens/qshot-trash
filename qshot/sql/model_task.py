@@ -561,7 +561,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		return tb
 
 	@sq.orm.validates('hours')
-	def _validate_hours(self, key, value):
+	def _validate_hours(self, key, value): # type: (str, float) -> float
 		if value != self.hours:
 			self._add_sync_records('hours', value)
 		if self.status=='apr':
@@ -572,15 +572,13 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		return value
 
 	@sq.orm.validates('status')
-	def _validate_hours(self, key, value):
+	def _validate_status(self, key, value): # type: (str, str) -> str
 		from qshot.config import Permissions
 		if (
 			self.status in ('chk', 'apr')
 			and qshot.LoggedInUser.data['login'] not in Permissions.approve_hours
 		):
 			return self.status
-		if value != self.hours:
-			self._add_sync_records('hours', value)
 		if self.status=='apr':
 			# Changing hours that have been approved is not allowed, and should
 			# have been caught somewhere upstairs in the gui. Just return the
@@ -589,13 +587,13 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		return value
 
 	@sq.orm.validates('comment')
-	def _validate_comment(self, key, value):
+	def _validate_comment(self, key, value): # type: (str, str) -> str
 		if value != self.comment:
 			self._add_sync_records('comment', value)
 		return value
 
 	@sq.orm.validates('taskgroup')
-	def _validate_taskgroup(self, key, taskgroup):
+	def _validate_taskgroup(self, key, taskgroup): # type: (str, TaskGroup) -> TaskGroup
 		if taskgroup:
 			name = '%s / %s' % (taskgroup.category, taskgroup.label)
 		else:
