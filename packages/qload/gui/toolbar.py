@@ -1,5 +1,5 @@
-from __future__ import division, print_function
-
+from __future__ import division
+import os
 import qshot
 import qshot.gui.misc
 import qshot.icons2 as qicons
@@ -41,11 +41,11 @@ class QLoadToolBar(QtGui.QToolBar):
 			c.OPEN_FILE,
 			c.REFERENCE_WORKFILE,
 			c.REFERENCE_PUBFILE,
-			c.LOAD_USD
+			#c.LOAD_USD
 		]
 
-		#if data['project']['code']=='fullgass' or os.getenv('USD_PIPE_VERSION')=='3':
-		#	toolbarActions.append(c.LOAD_USD)
+		if os.getenv('USD_PIP_VERSION')=='3':
+			toolbarActions.append(c.LOAD_USD)
 		for op in toolbarActions:
 			ac = _ACTIONS[op].copy()
 			if op==c.REFERENCE_WORKFILE:

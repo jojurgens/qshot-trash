@@ -388,15 +388,21 @@ class Command(QtCore.QObject):
 	QObject instance. This gonna be refactored"""
 	_log = loggers.getLogger(__name__+'.Command')
 
-	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
+	def __init__(
+	        self,
+	        widget, # type: PublishedWindow
+	        manager, # type: CommandManager
+	        APPX, # type: qload.application.QloadApp
+	        integrator, # type: integrator.SceneOperation
+	        operation='',
+	        **kwargs
+	    ):
 		if not widget:
 			raise Exception('no parent')
 		super(Command, self).__init__(widget)
 
 		# Domt register to App - this is recreated on App restart
-		if 'dev' not in __file__.lower():
-			self.app = APPX
-			isinstance(self.app, qshot.core.Application)
+		self.app = APPX
 		self._integrator = integrator
 		self._manager = manager
 		self._options = kwargs

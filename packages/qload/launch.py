@@ -1,4 +1,3 @@
-from __future__ import print_function
 import os, sys, time
 
 
@@ -45,6 +44,7 @@ except ImportError:
 if __name__ == '__main__':
 	sys.path.pop(0)
 	sys.path.insert(1, __file__.split('packages')[0])  # sys.path.insert allowed
+	os.environ['USD_PIPE_VERSION'] = '3'
 	import _init_qt
 
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qconfig.jpg')
