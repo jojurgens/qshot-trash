@@ -16,9 +16,9 @@ LOG = loggers.getLogger(__name__)
 _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
                       'thumbnail_fit': '16:9',
                       'thumbnail_origin': 'bofaa_boffa.png',
-                      'thumbnail_path': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                      'thumbnail_path': qshot.environment.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
                       'thumbnail_sizes': [(320, 180)],
-                      'thumbnail_source': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_1680.png',
+                      'thumbnail_source': qshot.environment.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_1680.png',
                       'thumbnail_source_date': '2016-04-26 17:12:19',
                       'thumbnail_source_dimensions': (1679, 944),
                       'thumbnail_source_filesize': 126.8}
@@ -29,7 +29,7 @@ _DEFAULT_THUMBNAIL['filmstrip'] = {}
 MISSING_FILES_THUMBNAIL = deepcopy(_DEFAULT_THUMBNAIL)
 MISSING_FILES_THUMBNAIL['thumbnail'].update(
     {'imageHeight': 135,
-     'path': qshot.STORAGE + '/animando/misc/placeholders/x.png',
+     'path': qshot.environment.STORAGE + '/animando/misc/placeholders/x.png',
      'sizes': [64, 128, 240, 320, 512, 720]})
 
 def APP_execute_command(self, operation, args):
@@ -82,9 +82,15 @@ def APP_execute_command(self, operation, args):
 				return
 		path.startfile()
 
-	elif operation in (c.OPEN_FILE, c.IMPORT_FILE,
-		               c.REFERENCE_FILE, c.LAUNCH_FILE,
-		               c.CREATE_FILE, c.REGISTER_EXISTING_FILE):
+	elif operation in (
+		c.OPEN_FILE,
+		c.IMPORT_FILE,
+		c.LOAD_USD,
+		c.REFERENCE_FILE,
+		c.LAUNCH_FILE,
+		c.CREATE_FILE,
+		c.REGISTER_EXISTING_FILE
+		):
 		qshot.RAISE_HELL('app should have done this')
 		self._commands._execute_command(operation, filepath, self.context)
 

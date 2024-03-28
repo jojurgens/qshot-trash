@@ -31,8 +31,6 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 import qshot.config.environment as env
-ffmpeg = env.getenv('ffmpeg') + '/bin/ffmpeg.exe'
-RVIO   = env.get_rv(rvio_hw=True)
 
 MINIMUM_AUDIO_LENGTH = 30
 """Rv has a bug with extracting very short audio, so enforce minimum length"""
@@ -68,14 +66,15 @@ def export_shot_audio(audio_seq    = '',
 	# Rv has a bug with extracting very short audio, so enforce minimum length
 	##if (shot_end-shot_start+1) < MINIMUM_AUDIO_LENGTH:
 	##	shot_end = MINIMUM_AUDIO_LENGTH
-	ARGS = {'rvio':           RVIO,
-            'fps':            fps,
-	        'audio_length':   shot_end - shot_start, # NOT +1!
-	        'audio_start':    shot_start - audio_offset,
-            #'audio_offset-WRONG': float(shot_start - audio_offset) / -fps,
-            'audio_offset':   audio_offset,
-            'audio_seq':      audio_seq,
-            'audio_shot':     audio_shot}
+	ARGS = {
+		'rvio':           env.get_rv('rvio'),
+		'fps':            fps,
+		'audio_length':   shot_end - shot_start, # NOT +1!
+		'audio_start':    shot_start - audio_offset,
+		'audio_offset':   audio_offset,
+		'audio_seq':      audio_seq,
+		'audio_shot':     audio_shot
+	}
 
 	# Rv has a bug with extracting very short audio, so enforce minimum length
 	# TODO: Test if this still is the case

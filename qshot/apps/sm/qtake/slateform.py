@@ -138,7 +138,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		else:
 			import qshot
 			self.gui.button_shoot.setIcon(
-				qicons.Icon(qshot.storage(what='placeholders')
+				qicons.Icon(qshot.environment.storage(what='placeholders')
 							+"/IndianHeadTestPattern16x9.png").getQIcon())
 
 		self._setting_initial_values = False

@@ -1212,7 +1212,10 @@ class Path(PathStr):
 		load = startfile
 
 	def selectfile(self):
-		if not os.name=='nt':
+		if sys.platform == 'darwin':
+			import subprocess
+			subprocess.Popen(r'open -R "%s"' % self, shell=True)			
+		elif not os.name=='nt':
 			warn('The selectfile command is Windows only')
 			# dbus-send --session --dest=org.freedesktop.FileManager1 --type=method_call /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems array:string:"file://foo/bar/" string:""
 			return

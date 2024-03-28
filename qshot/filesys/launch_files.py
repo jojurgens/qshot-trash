@@ -1,11 +1,12 @@
-from __future__ import print_function
 import os
 from datetime import datetime
 import subprocess
 import qshot
+from qshot.qsix import basestring
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qsix import basestring
+from qshot.lib import qtemplates as qtpl
+import qshot.config.environment as qenv
 
 
 def launch_files(projectname, files, program='', parent=None):
@@ -43,38 +44,55 @@ def mayascene(projectname, filepath, parent=None):
 
 def asset_usd(step, asset, parent=None):
 	"""
-	model, rig
+	model, rig - 2020 template
 	{projectdir}/assets/{assettype}/{assetname}/{step}/{assetname}_{step}.usd
 
-	look
+	look - 12023 template
 	{projectdir}/assets/{assettype}/{assetname}/look/{variation}/{version}/{assetname}_standin.usd
-	"""
-	from qshot.filesys import PROJECTPATHS_NEEDFIX
-	look_tpl = (
-	    '{project[path_root]}/asset/{type}/{code}/look/{variation}/'
-	    '{version}/{code}_standin.usd'
-	)
-	model_rig_tpl = '{project[path_root]}/asset/{type}/{code}/{step}/{code}_{step}.usd'
-	path_tpl = look_tpl if step=='look' else model_rig_tpl
 
-	if step=='look':
-		variation = '__default'
-		# cheap hack
-		lookdir = path_tpl.split('{variation}')[0] + '/__default'
-		lookdir = Path(lookdir.format(**asset))
-		if lookdir.exists():
-			subdirs = [p.name for p in lookdir.dirs()]
-			versions = [x for x in subdirs if x.startswith('v')]
-			if versions:
-				version = versions[-1]
+	all steps, 2023 template
+	{projectdir}/asset/{type}/{asset}/{step}/{variant}/pub/{version}/{asset}-{step}-{variant}-{version}-{extra}.{ext}
+
+
+	"""
+	if asset['project']['path_template'] == 2023:
+		path = qtpl._get_value(
+			'asset_pubfile',
+			template = 2023,
+			asset = asset['code'],
+			type = asset['type'].lower(),
+			version = 'latest',
+			step = step,
+			ext = 'usd',
+			projectdir = asset['project']['path_root']
+		)
+	else:
+		from qshot.filesys import PROJECTPATHS_NEEDFIX
+		look_tpl = (
+			'{project[path_root]}/asset/{type}/{code}/look/{variation}/'
+			'{version}/{code}_standin.usd'
+		)
+		model_rig_tpl = '{project[path_root]}/asset/{type}/{code}/{step}/{code}_{step}.usd'
+		path_tpl = look_tpl if step=='look' else model_rig_tpl
+
+		if step=='look':
+			variation = '__default'
+			# cheap hack
+			lookdir = path_tpl.split('{variation}')[0] + '/__default'
+			lookdir = Path(lookdir.format(**asset))
+			if lookdir.exists():
+				subdirs = [p.name for p in lookdir.dirs()]
+				versions = [x for x in subdirs if x.startswith('v')]
+				if versions:
+					version = versions[-1]
+				else:
+					version = 'UNKNOWN'
 			else:
 				version = 'UNKNOWN'
 		else:
-			version = 'UNKNOWN'
-	else:
-		variation = version = ''
+			variation = version = ''
+		path = path_tpl.format(step=step, version=version, variation=variation, **asset)
 
-	path = path_tpl.format(step=step, version=version, variation=variation, **asset)
 	_launch_usdview(parent, asset, path)
 
 
@@ -127,15 +145,20 @@ def cache_usd(what, entity, parent=None):
 
 
 def _launch_usdview(parent, asset, path):
+	parent = qshot.get_app(parent).window
 	if os.path.exists(path):
 		cmd = 'start qstart usdview %s -file %s' % (asset['project']['code'], path)
 		print(cmd)
 		subprocess.Popen(cmd, shell=True)
 
 		app = qshot.core.get_app_from_parent(parent)
-		app.gui.showPopupThing('Opening %s' % parent, 2000, aboveMouse=True)
+		app.gui.showPopupThing(
+			'Opening %s' % parent, 2000, aboveMouse=True
+		)
 	else:
-		QtGui.QMessageBox.warning(parent, 'Damn', 'Could not find file: %s' % path)
+		QtGui.QMessageBox.warning(
+			parent, 'Damn', 'Could not find file: %s' % path
+		)
 
 
 def assetsim_houdini(which_houdini, shot, parent=None):
@@ -174,7 +197,7 @@ def launch_galleryfile(entity, force_external_app=False, rv=False,
 	path = Path(entity['path'])
 
 	if path.ext2.lower()=='rv':
-		cmd = 'start "C:\qvisten_pipeline\programfiles\rv\bin\rv.exe" %s' % path
+		cmd = 'start "%s" %s' % (qenv.get_rv(), path)
 		os.system(cmd)
 		return 'launched', path
 

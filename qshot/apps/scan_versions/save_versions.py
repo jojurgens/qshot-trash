@@ -34,6 +34,7 @@ def save_versions(
     ):
 	if isinstance(db_versions, dict):
 		qshot.RAISE_HELL('So this is going on too, heh')
+	LOG.debug('Saving versions...')
 	if not isinstance(db_versions, dict):
 		db_version_dict = {}
 		for v in db_versions:
@@ -52,11 +53,11 @@ def save_versions(
 
 	db_versions_new = []
 	db_versions_updated = []
-	db_versions_new2 = []
-	db_versions_updated2 = []
+
 	for v in filesystem_versions: # for v in filesystem_versions: print(Path(v.files[0]).name, v.render_passes)
+		LOG.debug('Handling %s' % v)
 		db_version = save_version(
-			v, db_versions_new, db_versions_updated,
+			filesystem_version = v,
 		    data = {
 		        'project': project,
 		        'sequence': sequence,
@@ -71,9 +72,9 @@ def save_versions(
 		    db_version_dict = db_version_dict
 		)
 		if db_version.__NEW__:
-			db_versions_new2.append(db_version)
+			db_versions_new.append(db_version)
 		else:
-			db_versions_updated2.append(db_version)
+			db_versions_updated.append(db_version)
 
 		if commit:
 			# 2024: Commit right away, so that if the process dies, at least the
@@ -81,12 +82,7 @@ def save_versions(
 			# Maybe recycle sessions if this is a huge scan where we may get disconnected
 			Version.session.commit()
 
-	if db_versions_new != db_versions_new2: # refactor party!
-		qshot.RAISE_HELL('db_versions_new != db_versions_new2')
-	if db_versions_updated != db_versions_updated2: # refactor party!
-		qshot.RAISE_HELL('db_versions_updated != db_versions_updated2')
-
-	LOG.info('save_versions_4 %s %s %s' % (step, take, commit))
+##	LOG.info('save_versions_4 %s %s %s' % (step, take, commit))
 	versions = db_versions_new + db_versions_updated
 
 	if not versions:
@@ -109,8 +105,6 @@ def save_versions(
 _NEW_VERSIONS = [] # [v.code for v in _NEW_VERSIONS]
 def save_version(
         filesystem_version, # type: FileSystemVersion
-        db_versions_new, # type: list[Version]
-        db_versions_updated, # type: list[Version]
         data,  # type: dict
         db_version_dict # type: dict
     ):
@@ -137,6 +131,7 @@ def save_version(
 
 	# Check if there are duplicate versions for the same parent directory
 	if db_version and len(db_version)>1:                                          #
+		LOG.critical('Duplicate version: %s' % fv.path_full)
 		qshot.report_message('Duplicate version: %s' % fv.path_full)              #
 		return
 	elif db_version:                                                              #
@@ -151,6 +146,7 @@ def save_version(
 		version_args = {}
 
 		if db_version is None:
+			LOG.debug('Creating new version...')
 			# Create a new database version
 			fv.metadata.update({
 				'projectname': args['project'].code,
@@ -164,7 +160,6 @@ def save_version(
 			)
 
 			# Add the version to the list of new versions
-			db_versions_new.append(db_version)
 			db_version.__NEW__ = True
 			_NEW_VERSIONS.append(db_version.code)
 		else:
@@ -187,10 +182,7 @@ def save_version(
 					'layer': layer
 				})
 
-			LOG._important('UPDATE VERSION %s' % db_version)
 			db_version.__NEW__ = False
-			# Add the version to the list of updated versions
-			db_versions_updated.append(db_version)
 
 		# Prepare arguments to update the version
 		version_args.update(dict(
@@ -204,17 +196,26 @@ def save_version(
 		    rotate       = args['rotate']
 		))
 
-		if isinstance(fv.filetypes, (list, tuple)):
-			version_args['_filetypes'] = ','.join(fv.filetypes)
-		else:
-			version_args['_filetypes'] = fv.filetypes
-
-		# Add 'mov' to the filetypes where applicable. Probably deprecating this
-		if db_version.path_movie and 'mov' not in version_args['_filetypes']:
-			if version_args['_filetypes']:
-				version_args['_filetypes'] += ',mov'
+		def set_filetypes(fv, db_version, UPDATES):
+			# Starting to move stuff into separate functions
+			if isinstance(fv.filetypes, (list, tuple)):
+				filetypes = ','.join(fv.filetypes)
 			else:
-				version_args['_filetypes'] = 'mov'
+				filetypes =  fv.filetypes
+
+			# Add 'mov' to the filetypes where applicable. Probably deprecating this
+			if db_version.path_movie and 'mov' not in filetypes:
+				if version_args['_filetypes']:
+					filetypes += ',mov'
+				else:
+					filetypes = 'mov'
+			if filetypes !=	db_version._filetypes:
+				LOG.debug(
+				    "   Change _filetypes: '%s' -> '%s'"
+				    % (db_version._filetypes or '', filetypes or '')
+				)
+				UPDATES['_filetypes'] = filetypes
+		set_filetypes(fv, db_version, version_args)
 
 		if not sequence and shot:
 			# If the database version's sequence ID is different from the shot's sequence ID,
@@ -228,38 +229,53 @@ def save_version(
 		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
 			del (version_args['sequence'])
 
-		# Update the newest and oldest dates of the version if they differ from the current values
-		if v.dates['newest']: # str(v.dates['newest']).split('.')[0], str(db_version.newest)
-			if not db_version.newest or (
-				v.dates['newest'].strftime('%Y-%m-%d %H.%M.%S')
-				!= db_version.newest.strftime('%Y-%m-%d %H.%M.%S')
-			):
-				db_version.newest = v.dates['newest']
-				UPDATES.append(('newest', v.dates['newest']))
 
-		if v.dates['oldest']: # str(v.dates['oldest']).split('.')[0], str(db_version.oldest)
-			if not db_version.oldest or (
-				v.dates['oldest'].strftime('%Y-%m-%d %H.%M.%S')
-				!= db_version.oldest.strftime('%Y-%m-%d %H.%M.%S')
-			):
-				db_version.oldest = v.dates['oldest']
-				UPDATES.append(('oldest', v.dates['oldest']))
+		def set_dates(v, db_version, UPDATES):
+			# Update the newest and oldest dates of the version if they differ from the current values
+			if v.dates['newest']: # str(v.dates['newest']).split('.')[0], str(db_version.newest)
+				if not db_version.newest or (
+					v.dates['newest'].strftime('%Y-%m-%d %H.%M.%S')
+					!= db_version.newest.strftime('%Y-%m-%d %H.%M.%S')
+				):
+					LOG.debug(
+						"   Change newest: '%s' -> '%s'"
+					    % (db_version.newest or '', v.dates['newest'])
+					)
+					UPDATES.append(('newest', v.dates['newest']))
 
-		if 1:
+			if v.dates['oldest']: # str(v.dates['oldest']).split('.')[0], str(db_version.oldest)
+				if not db_version.oldest or (
+					v.dates['oldest'].strftime('%Y-%m-%d %H.%M.%S')
+					!= db_version.oldest.strftime('%Y-%m-%d %H.%M.%S')
+				):
+					LOG.debug(
+						"   Change oldest: '%s' -> '%s'"
+					    % (db_version.newest or '', v.dates['oldest'])
+					)
+					UPDATES.append(('oldest', v.dates['oldest']))
+		set_dates(fv, db_version, UPDATES)
+
+		# v.render_passes = {'foo':[], 'barf':[]}
+		def set_passes(v, db_version, UPDATES):
 			# If the file system version has render passes, join them into a string
 			# and check if it differs from the database version's render passes
 			if v.render_passes:
-				passes = ','.join(sorted(v.render_passes.keys()))
+				passes_str = ','.join(sorted(v.render_passes.keys()))
 			else:
-				passes = ''
-			if db_version._render_passes != passes:
-				# todo: Something has changed with sm render passes (X1, X2)
+				passes_str = ''
+			if db_version._render_passes != passes_str:
+				# todo: Something has changed with sm render passes_str (X1, X2)
 				if not (str(db_version._render_passes).startswith('X')\
-				        and passes in ('',None)):
+				        and passes_str in ('', None)):
 					if db_version._render_passes not in (None,'') \
-					   or passes not in ('',None):
-						UPDATES.append(('render_passes', passes))
-						db_version._render_passes = passes
+					   or passes_str not in ('',None):
+						UPDATES.append(('render_passes', passes_str))
+						LOG.debug(
+							"   Change passes_str: '%s' -> '%s'"
+						    % (db_version._render_passes or '', passes_str)
+						)
+						#db_version._render_passes = passes_str
+		set_passes(v, db_version, UPDATES)
 
 		# Da fok was this good for?
 		"""
@@ -269,7 +285,7 @@ def save_version(
 		"""
 		# Update the database version with the values from version_args
 		for key, value in version_args.items():
-			if key in ('_errors', '_filetypes'):
+			if key in ('_errors',):# '_filetypes'):
 				if isinstance(value, (list, tuple)):
 					raise TypeError(key)
 
@@ -289,19 +305,30 @@ def save_version(
 					# or the current value in the database version is not empty, add the update to UPDATES
 					if key != 'master'\
 					   and (value not in (None,'') or value_db not in (None,'')):
-						UPDATES.append((key,value))
+						LOG.debug(
+							"   Change %s: '%s' -> '%s'"
+						    % (key, value_db or '', value)
+						)
+						UPDATES.append((key, value))
 
 		# Log the key-value pairs that were updated
-		if UPDATES and db_version.id:
-			keys_values = ['%s=%s' % (key,value) for (key,value) in sorted(UPDATES)]
-			if not db_version.__NEW__:
-				LOG._important('UPDATED %s' % db_version)
-			LOG.info('    %s' % ', '.join(keys_values))
+		#if UPDATES and db_version.id:
+		#	keys_values = ['%s=%s' % (key,value) for (key,value) in sorted(UPDATES)]
+		#	if not db_version.__NEW__:
+		#		LOG._important('UPDATED %s' % db_version)
+		#	LOG.info('    %s' % ', '.join(keys_values))
+		if UPDATES:
+			LOG.info('Applying %i changes on %s' % (len(UPDATES), db_version))
+			for key, value in UPDATES:
+				db_version[key] = value
+		else:
+			LOG.info('No changes on %s' % db_version)
 
 		# Compare the state of the database version before the update to the state after the update
 		AFTER = {}
 		for k, v in BEFORE.items():
 			if v != db_version[k]:
+				LOG.debug('Set %s=%s' % (k, v))
 				AFTER[k] = (v, db_version[k])
 
 		# If there are changes after the update, print the details of the changes

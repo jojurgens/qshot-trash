@@ -19,7 +19,7 @@ from qshot import icons2 as qicons
 from qshot.qt import QtGui, QtCore, set_windows_app_id, window
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
-from qshot.lib.daniels_funky_wrapper import API_URLS
+from qshot.core.credentials import rest_credentials
 from qshot.gui.widgets import loginWidget
 
 from .. import app as qclock_app
@@ -52,7 +52,7 @@ class QClockWindow(window.FunkyWindow):
 		py3 = ' - (Python 3)' if qshot._PY3 else ''
 
 		if qshot.REST:
-			url = API_URLS[0]
+			url = rest_credentials().api_url
 		elif qshot.database_config().test_db:
 			url = ' TEST DATABASE '
 		else:

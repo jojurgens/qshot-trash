@@ -1,5 +1,5 @@
 import os as _os
-import qshot as _qshot
+import _qshot_bootstrap
 from .projects import default_projects # type: ignore
 
 GOD = ['jo.jurgens']
@@ -68,7 +68,7 @@ USE_API2 = False
 # **************************************************************************************
 
 class experimental:
-	MULTI_WINDOW_SUPPORT = _qshot.DEBUGMODE
+	MULTI_WINDOW_SUPPORT = _qshot_bootstrap.DEBUGMODE
 	"""Make it possible to run multiple QShot windows in same session"""
 
 	_jsonprefs_allowed = _os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt')
@@ -86,7 +86,7 @@ class experimental:
 MAIL = ['qshotmail@gmail.com', 'Qvisten123']
 
 # This has been moved to `studio`
-if not _qshot.DEV2022:
+if not _qshot_bootstrap.DEV2022:
 	FEATURE        = 'N:/'
 	FEATURE_UNC    = r'\\qfile02\feature'
 	GRINI          = 'G:/'
@@ -121,7 +121,7 @@ database = 'mysql' # changed to sqlite when running unittests
 
 # debug stuff
 _GUI_DEBUG = False
-_GUI_TIPS = _qshot.DEV2022
+_GUI_TIPS = _qshot_bootstrap.DEV2022
 _PRINT_TIMING = False
 FANCY_FASTLOAD_VERSIONS = 50
 SHOW_DUPE_BUTTON = True
@@ -144,7 +144,7 @@ _old_debug_settings = {
     'print_query_filter_shots_by_assets': False
 }
 
-if not _qshot.DEV2022:
+if not _qshot_bootstrap.DEV2022:
 	debug = _old_debug_settings
 	reload_dragon = debug['reload_dragon_create']
 	for k in list(debug.keys()):
@@ -154,7 +154,7 @@ if not _qshot.DEV2022:
 
 default_page = 'Help'
 
-if not _qshot.DEV2022:
+if not _qshot_bootstrap.DEV2022:
 	fps = 24
 	username = _os.environ.get('USERNAME', _os.environ.get('USER'))
 
@@ -179,7 +179,7 @@ def _set_tooltip(widgets, text, pprint_=False):
 				wdg.setStatusTip(text)
 
 def _set_frame(widget, tooltip=''):
-	from _qshot.qt import QtGui
+	from qshot.qt import QtGui
 	if _GUI_DEBUG:
 		widget.setContentsMargins(10,10,10,10)
 		widget.setFrameShape(QtGui.QFrame.StyledPanel)

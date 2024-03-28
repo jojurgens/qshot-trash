@@ -1,3 +1,4 @@
+
 """
 ``ColumnConfig`` and ``ColumnConfig2`` contains a list of columns to display
 in the grid. This is a bit messy, as we're in the middle of a refactor here.
@@ -659,7 +660,8 @@ class Column(DictMixin):
 	    'alwaysVisible': False,    # bool       False      Always show column.
 	    PRIVATE_COLUMN: False,     # bool       False      Column is invisible.
 
-	    'width': _COLWIDTH,        # int          50         Width of column.
+	    'width': _COLWIDTH,        # int           50      Width of column.
+	    'forceWIdth': _COLWIDTH,   # int         None      Override saved column width.
 
 	    'saveWidth': True,         # bool       True       Save column width to preferences.
 	    'saveWidthMinimum': None,  # int                   Enforce minimum column width when saving widths.
@@ -911,8 +913,12 @@ class ColumnList(DictMixin):
 		# for each entry, check that column actually exists; may be left over from old prefs
 		self._log.debug('')
 		for name, width in columnsWidth.items():
-			if hasattr(self, name):
-				getattr(self, name).width = width
+			columnConfig = getattr(self, name, None) # type: Column
+			if columnConfig:
+				if hasattr(columnConfig, 'forceWidth'):
+					columnConfig.width = columnConfig.forceWidth
+				else:
+					columnConfig.width = width
 
 	def setColumnOrder(self, columnOrder):
 		"""Called by ColumnList.__init__"""

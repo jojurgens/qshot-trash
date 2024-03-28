@@ -1,10 +1,10 @@
-from __future__ import absolute_import
+# pyright: reportUnusedImport=false
+
 
 import os as _os
 import sys as _sys
 
 REST         = _os.getenv('QSHOT_REST')=='1'
-REST_URL     = ''
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 _API2 = '-api2' in _sys.argv
 
@@ -14,7 +14,7 @@ from _qshot_bootstrap import (
 	DEV, DEV2022, DEBUGMODE,
 	EXECUTABLE,
 	__id__,  __id2__,
-	ROOT, PACKAGE_ROOT, VENDOR_DIR,
+    ROOT, PACKAGE_ROOT,
 	GUI_STYLE as _GUI_STYLE,
 	MAC as _MAC,
 	FAKE_MAC as _FAKE_MAC,
@@ -25,9 +25,11 @@ from _qshot_bootstrap import (
 
 __detailed_version__ = __version__ # backwards compatibility hack
 
-if not DEBUGMODE:
-	from . import startup as _startup                                              # type: ignore
-from .startup import LoggedInUser, get_environment                                 # type: ignore
+#if not DEBUGMODE:
+#	from . import startup as _startup
+from .qsix import basestring
+from . import startup as _startup
+from .startup import LoggedInUser, get_environment
 
 if not _os.getenv('MEGA_OPTIMIZE_IMPORT_SPEED'):
 	"""
@@ -37,10 +39,12 @@ if not _os.getenv('MEGA_OPTIMIZE_IMPORT_SPEED'):
 	"""
 	from .core import get_app, connect_app                                         # type: ignore
 	from .core.support import (
-	    STORAGE, storage,
 	    PRINT, _entity_hash,
 	    _NO_VALUE, NULL
 	)                                                                              # type: ignore
+	from .config import environment
+	from .config.environment import STORAGE
+
 	from .lib.qpath import Path, PathStr                                           # type: ignore
 	from .lib.qpath import qpath, Qpath                                           # type: ignore
 	from .lib.qdebug import (
@@ -65,7 +69,7 @@ def database_config():
 	``qshot.sql`` eventually."""
 	global _database_config
 	if not _database_config:
-		from .sql.database import DatabaseConfig                               # type: ignore
+		from .sql.database import DatabaseConfig
 		_database_config = DatabaseConfig()
 	return _database_config
 
@@ -99,7 +103,6 @@ _FILTER_ARG_REACTOR = False
 _ELEMENTS = False #'dev' in __file__.lower()
 _SPAGHETTI = 'fix this ugly crap' # search for this and wheep
 _FEED = False
-_LAST_UGLY_MOV_PLAYBACK_FIX = False
 _SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'
 #_DETAILPANEL_DEBUG = True
 _CENTER_TABWIDGET = True
@@ -159,11 +162,11 @@ def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 				args=(u', **%s' % kwargs) if kwargs else ''
 		)
 	)
+	from .qsix import reload
 	PRINT(msg, error_text="import qshot;qshot.snapshot()")
 
 	import qsnap.snapshot as snap
 	import _qshot_bootstrap as bs
-	from qshot.qsix import reload
 
 	reload(snap)
 	snap.refresh()
@@ -179,13 +182,17 @@ def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 
 
 class Command(object):
-	__log = loggers.getLogger('qshot.Command')
+	if not _os.getenv('MEGA_OPTIMIZE_IMPORT_SPEED'):
+		__log = loggers.getLogger('qshot.Command')
 	#command_run = QtCore.Signal(str, object)
 	_lazy = True
 	_extra_report_data = ['entity_info', 'takefolder']
 	_report = False
 
 	def __init__(self, parent, lazy=None, **kwargs):
+		if _os.getenv('MEGA_OPTIMIZE_IMPORT_SPEED'):
+			from . import loggers
+			self.__log = loggers.getLogger('qshot.Command')
 		assert parent is not None
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
 		self.__log.debug(u'%s %s' % (parent, kwargs))

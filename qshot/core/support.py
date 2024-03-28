@@ -141,22 +141,6 @@ def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail
 	return extract_thumbnail(*args, **kwargs)
 
-STORAGE = 'S:/pipeline/qshot_storage2'
-
-def storage(what=''):
-	from qshot import Path
-	what = what or ''
-	if qshot.database_config().test_db:
-		storage = 'c:/qvisten_pipeline/qshot_storage'
-	elif 'elias' in what:
-		storage = STORAGE+'/animando'
-	else:
-		storage = STORAGE
-
-	if what in ('placeholders', 'project_banners', 'filetypes'):
-		return Path(STORAGE + '/misc/' + what)
-	return Path(storage)
-
 
 def PRINT(text, error_text='', flush=False, what='', dev=False):
 	if dev and not qshot.DEV2022:
@@ -199,7 +183,7 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 			print('Print error: ' + err.message)
 
 def _entity_hash(
-	     entities, # type: list | dict # EntityList etc
+	     entities,
 	     update_entity = True,
 	     include_projectname = True,
          include_name = True,

@@ -293,17 +293,17 @@ class ShotVersions(object):
 
 
 def add_latest_version_to_shots(
-	shots, # type: list[dict] | qshot.api.ShotList
-	step = '', # type: str
-	inject = False,
-	inject_thumbnail = False,
-	columns = None, # type: list[str]
-	map_entity = False,
-	caller = '',
-	strategy = '',
-	show_selected_step_only = False,
-	show_master_only = False,
-	**swallow
+	    shots, # type: list[dict] | qshot.api.ShotList
+	    step = '', # type: str
+	    inject = False,
+	    inject_thumbnail = False,
+	    columns = None, # type: list[str] | None
+	    map_entity = False,
+	    caller = '',
+	    strategy = '',
+	    show_selected_step_only = False,
+	    show_master_only = False,
+	    **swallow
 	):
 	"""
 	Injects latest version into each shot.

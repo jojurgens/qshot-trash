@@ -2,10 +2,10 @@
 Simple script to submit an Rv session as an Rvio job
 """
 
-from __future__ import print_function, division, absolute_import
+from __future__ import division
 import os, sys
-import socket
 from datetime import datetime
+import qshot.config.environment as qenv
 
 if sys.version_info.major==2:
 	# This script can not be run in Python 3 yet, but we may want to launch
@@ -151,10 +151,7 @@ def rvio_command(sessionfile, output, codec='h264',
 		])
 
 	flags.append('-o "%s"' % output)
-	cmdstring = '%s %s' % (
-		r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe',
-		'  '.join(flags)
-	)
+	cmdstring = '%s %s' % (qenv.get_rv('rvio'), '  '.join(flags))
 	return cmdstring
 
 def batch_run_local(local_jobs, outputdir, codec='h264', dry_run=False):

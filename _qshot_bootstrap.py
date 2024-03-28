@@ -1,25 +1,33 @@
 from __future__ import print_function
+
+
 import os, sys, socket, time, datetime, argparse as _argparse, logging
 import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.15.0-(3.14.3)'
+__version__ = '3.16.0-(3.15.1-b3)'
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
 	wing()
 
+_DEBUGPRINT = True
+
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks
 	# This function is called at the end of this file when it is imported
+	if _DEBUGPRINT:
+		print('[QSHOT BOOTSTRAP]: Start loading')
 	global __started__, _STARTED
 	set_sys_path()
 	if 'python' in sys.executable:
 		sys.path = VerboseSysPath(sys.path)
-	_evil_yaml_hack()
+	CustomImports.yaml()
 	setup_logging()
 	__started__ = _STARTED = datetime.datetime.now()
+	if _DEBUGPRINT:
+		print('[QSHOT BOOTSTRAP]: Finished bootstrapping')
 
 try:
 	# FiXme: Get rid of this
@@ -96,8 +104,8 @@ def _get_username():
 			username = ''
 	else:
 		username = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
-	##if 'dev' in __file__.lower():
-	##	# Geir Testbruker, gugge, gaga@qvisten.no
+	if _DEBUGPRINT:
+		print('[QSHOT BOOTSTRAP]: ', username)
 	return  username
 
 USERNAME = _get_username()
@@ -136,15 +144,36 @@ _DEPLOY_ROOT = os.path.dirname(PACKAGE_ROOT)
 if not os.path.exists(_DEPLOY_ROOT + '/qshot_deploy.py'):
 	_DEPLOY_ROOT = ''
 
-_VENDOR_2022 = r'C:\qvisten_pipeline\qshot\vendor'
-SHARED_DIR   = r'C:\qvisten_pipeline\qshot\shared'
+_DEPLOYDIR_VENDOR = os.path.normpath(_DEPLOY_ROOT + '/vendor')
+if not os.path.exists(_DEPLOYDIR_VENDOR):
+	_DEPLOYDIR_VENDOR = r'C:\qvisten_pipeline\qshot\vendor'
+
+SHARED_DIR = os.path.normpath(_DEPLOY_ROOT + '/shared')
+if not os.path.exists(SHARED_DIR):
+	SHARED_DIR = r'C:\qvisten_pipeline\qshot\shared'
+
+_EXTERNAL_DIR = os.path.normpath(PACKAGE_ROOT + '/external')
+
 ICONS_DIR    = os.path.normpath(PACKAGE_ROOT + '/resources/icons')
 DOCS_DIR     = os.path.normpath(PACKAGE_ROOT + '/docs/')
 DOCS_API_DIR = os.path.normpath(DOCS_DIR + '/docs_api')
 PACKAGES_DIR = os.path.normpath(PACKAGE_ROOT + '/packages')
-VENDOR_DIR   = os.path.normpath(_DEPLOY_ROOT + '/external')
-EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
+_EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
+if _DEBUGPRINT:
+	print("""
+QSHOT BOOTSTRAP]: Set global paths:
+    PACKAGE_ROOT:  {PACKAGE_ROOT}
+    ROOT:          {ROOT}
+    _DEPLOY_ROOT:  {_DEPLOY_ROOT}
+    SHARED_DIR:    {SHARED_DIR}
+    _EXTERNAL_DIR: {_EXTERNAL_DIR}
+    ICONS_DIR:     {ICONS_DIR}
+    DOCS_DIR:      {DOCS_DIR}
+    DOCS_API_DIR:  {DOCS_API_DIR}
+    PACKAGES_DIR:  {PACKAGES_DIR}
+    _EXTERNAL_S:   {_EXTERNAL_S}
+""".format(**globals()))
 
 # =============================================================================
 def __dev():
@@ -402,120 +431,217 @@ def simple_argstring():
 
 # =============================================================================
 
-_SYS_PATH_ORIG = None
 _UGLY_OLD_MAYAHACK_2022 = False
 
 def set_sys_path():
-	# Absolutely evil pile of badger poop in a bucket.
-	# This is being phased out as we switch to QShot 4
+	"""
+	Adds several paths to `sys.path`. . These paths include Qshot vendor directories,
+	package directories, and certain directories based on whether Qshot is running in
+	standalone Python or inside a DCC.
+	"""
+	# Check if the function has been called before
 	# [p for p in sys.path if 'qshot' in p]
 
 	if __started__:
 		from qshot import RAISE_HELL
 		raise('How did this get called?')
 
-	if _UGLY_OLD_MAYAHACK_2022:
-		if (os.getenv('QSHOT_DEV')=='1'
-			or os.getenv('QSHOT_BETA')=='1'
-			or EXECUTABLE=='houdini'):
-			_maya_syspath_hacks()
-			return
-
 	global _SYS_PATH_ORIG
 	_SYS_PATH_ORIG = sys.path[:]
 
-	syspath2 = [sys.path[0], PACKAGE_ROOT]
+	# Create a new list of paths to add to sys.path
+	syspath2 = [
+		sys.path[0],  # The first path in current sys.path
+		PACKAGE_ROOT  # The package root - eg 'C:\\\\qvisten_pipeline\\\\qshot-master\\\\qshot-beta'
+	]
+	syspath2.append(_DEPLOYDIR_VENDOR)    # C:\\qvisten_pipeline\\qshot\\vendor
+	syspath2.append(_EXTERNAL_DIR)        # C:\\qvisten_pipeline\\qshot\\qshot-master\\external
+	syspath2.append(PACKAGES_DIR)         # C:\\qvisten_pipeline\\qshot'qshot-master\\packages
 
-	syspath2.append(_VENDOR_2022)  # C:\qvisten_pipeline\qshot\vendor
-	syspath2.append(VENDOR_DIR)    # C:\qvisten_pipeline\qshot\external
-	syspath2.append(PACKAGES_DIR)  # C:\qvisten_pipeline\qshot\packages
-
+	# Add studio-master to sys.path if it's not already there
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path if p]):
 		if HOSTNAME!='stasjon109':
 			print('Add studio-master to sys.path')
 		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
-
 	# ..................................................................................
 
-	# These are normally added by studio, but Qshot doesn't use that...
-	global_vendor_dirs = [(
-		r'S:\pipeline\qscripts\vendor\python',
-		r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python',
-	)]
-	if sys.version_info.major==3:
-		global_vendor_dirs.append((
-			r'S:\pipeline\qscripts\vendor\python3',
-			r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python3',
-		))
-	for windowspath, uncpath in global_vendor_dirs:
-		if os.path.exists(windowspath):
-			if windowspath not in sys.path:
-				syspath2.append(windowspath)
-		else:
-			if uncpath not in sys.path:
-				syspath2.append(uncpath)
-	# ..................................................................................
+	# Add vendor directories based on the operating system
+	if MAC or FAKE_MAC:
+		syspath2.append('/Users/hell/Library/Application Support/qvisten/qshot/vendor')
+	else:
+		global_vendor_dirs = [(
+			r'S:\pipeline\qscripts\vendor\python',
+			r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python',
+		)]
+		if sys.version_info.major==3:
+			global_vendor_dirs.append((
+				r'S:\pipeline\qscripts\vendor\python3',
+				r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python3',
+			))
+		for windowspath, uncpath in global_vendor_dirs:
+			if os.path.exists(windowspath):
+				if windowspath not in sys.path:
+					syspath2.append(windowspath)
+			else:
+				if uncpath not in sys.path:
+					syspath2.append(uncpath)
 
+	# Add additional paths based on the executable
+	if EXECUTABLE=='houdini' or  (os.getenv('QSHOT_BETA')=='1' and EXECUTABLE=='maya'):
+		syspath2.extend([
+			r'C:\qvisten_piPelinE\qshoT\qsHoT-3.5-alpha',
+			r'C:\qvisten_piPelinE\qshoT\qsHoT-3.5-alpha\external',
+			r'C:\qvisten_piPelinE\qshoT\qsHoT-4',
+			r'C:\qvisten_piPelinE\qshoT\qsHoT-4\external'
+	])
+	syspath2 = [os.path.normpath(p) for p in syspath2 if p]
+
+	# Combine sys.path and syspath2, avoiding duplicate entries
+	sys.path = [os.path.normpath(p) for p in sys.path if p]
+	new_paths = [p for p in syspath2 if p not in sys.path]
+	already_added = [p for p in sys.path if 'qvisten_pipeline' in p and 'qshot' in p]
+
+	_LOG.info('_qshot_boostrap.py adding stuff to sys.path: %s' % ', '.join(new_paths))
+
+	# Combine sys.path and syspath2, avoiding duplicate entries
 	syspath3 = []
 	for p in syspath2 + sys.path:
-		if p:
-			p = os.path.normpath(p)
-			if p not in syspath3:
-				syspath3.append(p)
-	sys.path = syspath3 # [p for p in syspath3 if 'qshot' in p]
-	sys.path.append('HACKBALLZ BUNNY')
-	_LOG.info('_qshot_bootstrap.py added stuff to sys.path: %s' % ', '.join(syspath3))
+		if p and p not in syspath3:
+			syspath3.append(p)
 
-def _evil_yaml_hack():
-	try:
-		import yaml # type: ignore
-	except:
-		if MAC or FAKE_MAC:
-			sys.path.append('/Users/hell/Library/Application Support/qvisten/qshot/vendor') # fuckit
-			import yaml
-		if sys.version_info.major==3:
-			# Evil hacking - having problems with loading correct version of yaml
-			# in py3 vs py2. Will deal with this later
-			sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py3')
-			import yaml # type: ignore
+	if _DEBUGPRINT:
+		print(
+			'[QSHOT BOOTSTRAP]: Added stuff to sys.path:\n'
+			'    %s' % '\n    '.join(new_paths)
+		)
+		if already_added:
+			print(
+				'[QSHOT BOOTSTRAP]: Already added to sys.path:\n'
+				'    %s' % '\n    '.join(already_added)
+			)
+	# Assign the combined list back to sys.path
+	sys.path = syspath3
+
+class CustomImports(object):
+	@classmethod
+	def xlsxwriter(cls):
+		sys.path.insert(0, _EXTERNAL_S)
+		try:
+			import xlsxwriter # type: ignore
 			sys.path.pop(0)
+		except ImportError as err:
+			sys.path.pop(0)
+			raise err
+		return xlsxwriter
+
+	@classmethod
+	def spyderlib_internalshell(self):
+		sys.path.insert(0, _EXTERNAL_DIR + '/spyderlib-py26')
+		try:
+			import spyderlib.widgets.internalshell
+			sys.path.pop(0)
+		except ImportError as err:
+			sys.path.pop(0)
+			raise err
+
+		return spyderlib.widgets.internalshell
+
+	@classmethod
+	def yaml(cls):
+		try:
+			import yaml # type: ignore
+		except:
+			if MAC or FAKE_MAC:
+				sys.path.append('/Users/hell/Library/Application Support/qvisten/qshot/vendor') # fuckit
+				import yaml
+			if sys.version_info.major==3:
+				# Evil hacking - having problems with loading correct version of yaml
+				# in py3 vs py2. Will deal with this later
+				_syspath_insert_temp(0, r'C:\qvisten_pipeline\qshot\vendor\py3')
+				import yaml # type: ignore
+				_sys_path_pop_temp(0)
+			else:
+				try:
+					sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py2')
+					import yaml # type: ignore
+					sys.path.pop(0)
+				except Exception as err:
+					_LOG.error('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
+
+
+	_BOOTSTRAPPED_SQL = False
+
+	@classmethod
+	def sqalchemy(cls, echo=False):
+		def _prnt(msg):
+			if echo:
+				print('bootstrap sql: ' + msg)
+			else:
+				_LOG._log(logging.DEBUG, 'bootstrap sql: %s', msg)
+
+		if cls._BOOTSTRAPPED_SQL:
+			return
+
+		# First make sure we import MySQLdb/pymysql correctly
+		if sys.version_info.major==3:
+			try:
+				import pymysql
+				_prnt('Imported pymysql #1: %s' % pymysql)
+			except:
+				sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
+				import pymysql
+				_prnt('Imported pymysql #2: %s' % pymysql)
+
+			pymysql.install_as_MySQLdb()
+			import MySQLdb # type: ignore
+			_prnt('Imported pymysql as MySQLdb: %s' % MySQLdb)
 		else:
 			try:
-				sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py2')
-				import yaml # type: ignore
-				sys.path.pop(0)
-			except Exception as err:
-				_LOG.error('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
+				import MySQLdb # type: ignore
+				_prnt('Imported MySQLdb #1: %s' % MySQLdb)
+			except ImportError:
+				sys.path.append(r'S:\pipeline\qscripts\vendor\python')
+				_prnt('Imported MySQLdb #2: %s' % MySQLdb)
 
-if _UGLY_OLD_MAYAHACK_2022:
-	def _maya_syspath_hacks():
-		"""
-		Mess around with sys.path BIGTIME to get rid of YEARS of stupid hacks
-		as we're completely refactoring how QShot is loaded in Maya
-		"""
-		# daniel gonna loooove this when he sees it!
-		if any([p is None for p in sys.path]):
-			import warnings
-			warnings.warn('sys.path contains None')
-			sys.path = [p for p in sys.path if p] # fuckit, something goes wrong in houdini
+		# then SqlAlchemy...
+		if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
+			if sys.version_info.major==2:
+				# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
+				# So for now, we'll use 0.9.8
+				sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
+				if sqla_path not in sys.path:
+					sys.path.insert(1, sqla_path)
+			else:
+				if r'S:\pipeline\qscripts\vendor\python3' not in sys.path:
+					sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
 
-		syspath = [p for p in sys.path if 'qshot' not in p.lower()]
-		poopers = [
-			PACKAGE_ROOT,
-			PACKAGE_ROOT + r'\external',
-			PACKAGE_ROOT + r'\packages',
-			_DEPLOY_ROOT + r'\vendor',
-		]
-		poopers.extend([
-			r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha',
-			r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha\external',
-			r'C:\qVisten_pipeline\qshot\qshoT-4',
-			r'C:\qVisten_pipeline\qshot\qshoT-4\external'
-		])
-		sys.path = poopers + syspath
+		import sqlalchemy
+		import sqlalchemy.dialects.mysql
+		import sqlalchemy.orm
+		import sqlalchemy.sql
 
-# =============================================================================
+		if '-print_imports' in sys.argv:
+			print(
+			   "SQL:"
+			   "\n   sqlalchemy {sqa_v}:\t{sqa}"
+			   "\n   pymysql {pysql_v}:\t\t{pysql}"
+			  .format(
+				  sqa_v = sqlalchemy.__version__,
+				  sqa = sqlalchemy.__file__,
+				  pysql_v = pymysql.__version__,
+				  pysql = pymysql.__file__
+			  )
+			)
 
+		# Swallow annoying SqlAlchemy unicode warning
+		import warnings
+		annoying_warning = 'Unicode type received non-unicode bind param value'
+		if not (
+			'SRE_Pattern' in str(warnings.filters[0][1])
+			and warnings.filters[0][1].pattern == annoying_warning
+			):
+			warnings.filterwarnings("ignore", message=annoying_warning)
+		cls._BOOTSTRAPPED_SQL = True
 
 
 def _disable_stdout():
@@ -680,18 +806,14 @@ def setup_logging_output(
 		rollbar = Reporter(name)
 		rollbar.attach_rollbar()
 
+	# Define log output path and filename
 	if not logfile:
 		if not logdir:
 			now = datetime.datetime.now()
-			if MAC:
-				logdir = os.path.join(
-					os.getenv("HOME"), 'logs', name,
-					now.strftime('%Y-%m-%d'), now.strftime('%H-%M-%S'),
-				)
-			else:
-				logdir = os.path.join(
-					PACKAGE_ROOT, 'logs', name, now.strftime('%Y-%m-%d')
-				)
+			root =  os.getenv("HOME") if MAC else PACKAGE_ROOT
+			logdir = os.path.join(
+				root, 'logs', name, now.strftime('%Y-%m-%d')
+			)
 
 		# Log filenames are made up of date and Qshot session name - which
 		# contains hostname, start time and qshot version. The session names are
@@ -701,7 +823,7 @@ def setup_logging_output(
 		logfile = os.path.normpath('{}/{}.log'.format(logdir, SESSION_NAME))
 
 	global _LOGFILE
-	LOGFILE = logfile
+	_LOGFILE = logfile
 
 	from qshot.startup import get_environment
 	env = get_environment()['text']
@@ -723,79 +845,6 @@ def setup_test_environment(username='', sqlite=True):
 	import qshot.sql.events as e
 	e.NO_EVENTS2 = True
 	return user
-
-
-_BOOTSTRAPPED_SQL = False
-def bootstrap_sqalchemy(echo=False):
-	def _prnt(msg):
-		if echo:
-			print('bootstrap sql: ' + msg)
-		else:
-			_LOG._log(logging.DEBUG, 'bootstrap sql: %s', msg)
-	global _BOOTSTRAPPED_SQL
-	if _BOOTSTRAPPED_SQL:
-		return
-
-	# First make sure we import MySQLdb/pymysql correctly
-	if sys.version_info.major==3:
-		try:
-			import pymysql
-			_prnt('Imported pymysql #1: %s' % pymysql)
-		except:
-			sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
-			import pymysql
-			_prnt('Imported pymysql #2: %s' % pymysql)
-
-		pymysql.install_as_MySQLdb()
-		import MySQLdb # type: ignore
-		_prnt('Imported pymysql as MySQLdb: %s' % MySQLdb)
-	else:
-		try:
-			import MySQLdb # type: ignore
-			_prnt('Imported MySQLdb #1: %s' % MySQLdb)
-		except ImportError:
-			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
-			_prnt('Imported MySQLdb #2: %s' % MySQLdb)
-
-	# then SqlAlchemy...
-	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
-		if sys.version_info.major==2:
-			# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
-			# So for now, we'll use 0.9.8
-			sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
-			if sqla_path not in sys.path:
-				sys.path.insert(1, sqla_path)
-		else:
-			if r'S:\pipeline\qscripts\vendor\python3' not in sys.path:
-				sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
-
-	import sqlalchemy
-	import sqlalchemy.dialects.mysql
-	import sqlalchemy.orm
-	import sqlalchemy.sql
-
-	if '-print_imports' in sys.argv:
-		print(
-		   "SQL:"
-		   "\n   sqlalchemy {sqa_v}:\t{sqa}"
-		   "\n   pymysql {pysql_v}:\t\t{pysql}"
-		  .format(
-			  sqa_v = sqlalchemy.__version__,
-			  sqa = sqlalchemy.__file__,
-			  pysql_v = pymysql.__version__,
-			  pysql = pymysql.__file__
-		  )
-		)
-
-	# Swallow annoying SqlAlchemy unicode warning
-	import warnings
-	annoying_warning = 'Unicode type received non-unicode bind param value'
-	if not (
-	    'SRE_Pattern' in str(warnings.filters[0][1])
-	    and warnings.filters[0][1].pattern == annoying_warning
-	    ):
-		warnings.filterwarnings("ignore", message=annoying_warning)
-	_BOOTSTRAPPED_SQL = True
 
 def locate_imagemagick():
 	local_dir = 'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1'
@@ -885,26 +934,43 @@ class VerboseSysPath(list):
 			self._changes.append(
 				'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
 			)
+		_LOG.debug(self._changes[-1])
 
-	@classmethod
-	def print_(self):
-		print('\n'.join(VerboseSysPath._changes))
+	def _print(self):
+		print('\n'.join(self._changes))
 
-	def insert(self, *args):
-		self.syspath_changed('insert', args)
+	def insert(self, index, path):
+		self.syspath_changed('insert', (index, path))
+		if not any(x in path for x in (
+			r"\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\studio-dev\studio",
+			'tk_framework_qtwidgets'
+		)):
+			pass # breakpoint
+		return super(VerboseSysPath, self).insert(index, path)
+
+	def _insert_temp(self, *args):
+		self.syspath_changed('insert_temp', args)
 		return super(VerboseSysPath, self).insert(*args)
 
-	def append(self, *args):
-		self.syspath_changed('append', args)
-		return super(VerboseSysPath, self).append(*args)
+	def append(self, path):
+		self.syspath_changed('append', path)
+		if 'projexui'  in path:
+			pass  # breakpoint
+		if 'projexui' not in path:
+			pass  # breakpoint
+		return super(VerboseSysPath, self).append(path)
+
+	def _pop_temp(self, index):
+		self.syspath_changed('pop_temp', (index, sys.path[index]))
+		return super(VerboseSysPath, self).pop(index)
 
 	def extend(self, *args):
 		self.syspath_changed('extend', args)
 		return super(VerboseSysPath, self).extend(*args)
 
-	def pop(self, *args):
-		self.syspath_changed('pop', args)
-		return super(VerboseSysPath, self).pop(*args)
+	def pop(self, index):
+		self.syspath_changed('pop', (index, sys.path[index]))
+		return super(VerboseSysPath, self).pop(index)
 
 	def remove(self, *args):
 		self.syspath_changed('remove', args)
@@ -917,6 +983,18 @@ class VerboseSysPath(list):
 	def __setitem__(self, *args):
 		self.syspath_changed('__setitem__', args)
 		return super(VerboseSysPath, self).__setitem__(*args)
+
+def _syspath_insert_temp(index, path):
+	if hasattr(sys.path, '_insert_temp'):
+		sys.path._insert_temp(index, path)
+	else:
+		sys.path.insert(index, path)
+
+def _sys_path_pop_temp(index):
+	if hasattr(sys.path, '_pop_temp'):
+		sys.path._pop_temp(index)
+	else:
+		sys.path.pop(index)
 
 
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

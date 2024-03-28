@@ -21,6 +21,7 @@ import qshot.core.context
 import qshot.application
 from qshot import Path
 from qshot.qt import QtCore, QtGui, qthelpers as qth
+import qshot.config.environment as qenv
 
 if __name__=='__main__':
 	from _init_qt import _show_splashscreen
@@ -432,7 +433,9 @@ class NoteApplication(qshot.core.Application):
 			versionpath = fs.versionpath(version)
 			import qshot.lib.helpers as h
 			self.gui.setBusyCursor(restore=1000)
-			h.subprocess(r'c:\qvisten_pipeline\programfiles\rv\bin\rv.exe -play "%s"' % versionpath)
+			h.subprocess(
+			    r'{rv} -play "{v}"'.format(rv=qenv.get_rv(), v=versionpath)
+			)
 		else:
 			raise Exception('play what')
 

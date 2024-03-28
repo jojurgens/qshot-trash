@@ -1,4 +1,3 @@
-from __future__ import print_function
 from qshot.qsix import unicode, map2
 import six
 
@@ -7,6 +6,7 @@ from qshot.api import version as api_version
 from qshot import Path
 from qshot.qt import QtGui, Qt, QtCore
 from qshot.qsix import unicode, reload, map2
+import qshot.config.environment as qenv
 
 LOG = qshot.loggers.getLogger(__name__)
 
@@ -93,10 +93,7 @@ def rv_compare(menu, what):
 		path2 = vp.extract_path(versions[1], check_exists=True, movie=True)
 
 	import subprocess
-	command = (
-		r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
-		'"%s" "%s" -wipe'
-	) % (path1, path2)
+	command = r'"%s" "%s" "%s" -wipe' % (qenv.get_rv(), path1, path2)
 	LOG.info(command)
 	subprocess.Popen(command)
 

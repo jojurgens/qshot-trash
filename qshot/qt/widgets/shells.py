@@ -1,5 +1,6 @@
 import os, sys
 import qshot
+import _qshot_bootstrap
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -81,17 +82,10 @@ def ipython(parent, overrideClose=True, **namespace):
 
 def spyder_shell(parent, **namespace):
 	'''Add a spyderlib internalShell'''
-	# todo: Use Maya Scripteditor inside Maya?
-	if not any(['spyderlib-py26' in p for p in sys.path]):
-		sys.path.insert(1, qshot.VENDOR_DIR+'/spyderlib-py26')
-
-	import spyderlib.widgets.internalshell as shell
+	# Use vendorized version of SpyderLib inside Qshot
+	internalshell = _qshot_bootstrap.CustomImports.spyderlib_internalshell()
 
 	namespace, banner = get_namespace(namespace)
-
-
-##	if 'shell' not in self.app.registry.things:
-	#parent.dockWidget = QtGui.QDockWidget("Python Shell")
 
 	#import qshot.qt.all as q
 	window = QtGui.QMainWindow(parent)
@@ -106,8 +100,9 @@ def spyder_shell(parent, **namespace):
 	widget.setContentsMargins(0,0,0,0)
 	lay.setContentsMargins(0,0,0,0)
 
-	shellWidget = shell.InternalShell(window, namespace=namespace,
-	                                  message='\n'.join(banner))
+	shellWidget = internalshell.InternalShell(
+		window, namespace=namespace, message='\n'.join(banner)
+	)
 	lay.addWidget(shellWidget)
 	return window, shellWidget
 

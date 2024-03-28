@@ -1,13 +1,8 @@
 # -*- coding: cp1252-*-
 # 2018-09-25
 
-from __future__ import print_function
-import time
-import sys
-from qshot.qsix import unicode
-from qshot.qsix import map2
-sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')
-
+from qshot.qsix import unicode, map2
+import _qshot_bootstrap
 import qshot
 from qshot import Path, api
 from qshot.sql.model import Asset, Shot, Task, TABLES
@@ -222,12 +217,7 @@ class ExcelWriter(Writer):
 		self.workbook = None
 
 	def _build(self, filepath):
-		try:
-			import xlsxwriter
-		except:
-			import _qshot_bootstrap
-			sys.path.append(_qshot_bootstrap.EXTERNAL_S)
-			import xlsxwriter
+		xlsxwriter = _qshot_bootstrap.CustomImports.xlsxwriter()
 
 		if self.options['cleanup']:
 			rows = self.cleanup()

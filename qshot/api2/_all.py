@@ -19,7 +19,7 @@ if __prnt__:
 	tm = time.time()
 
 import _qshot_bootstrap
-_qshot_bootstrap.bootstrap_sqalchemy()
+_qshot_bootstrap.CustomImports.sqalchemy()
 if __prnt__: tm = _print_time('import sqlalchemy', tm)
 
 import qshot.sql.events as events

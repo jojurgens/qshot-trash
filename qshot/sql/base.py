@@ -16,8 +16,6 @@ from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any S
 from sqlalchemy.orm.collections import InstrumentedList
 
 import qshot
-from qshot import Path # type: ignore
-from qshot import constants as c
 from qshot.core.exceptions import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
@@ -74,7 +72,7 @@ class Base(object):
 			else:
 				return object.__new__(cls)
 
-	def __init__(self, add_to_session=None, **kwargs):
+	def __init__(self, add_to_session=False, **kwargs):
 		# type: (bool, Any) -> None
 		self._log.nag('')
 
@@ -430,7 +428,7 @@ class Base(object):
 			raise TypeError("Can't pass filter arguments to query.")
 		if 'retired' in kwargs and 'include_retired' not in kwargs:
 			qshot.RAISE_HELL('include_retired')
-			include_retired = kwargs['retired']
+			kwargs['include_retired'] = kwargs['retired']
 
 		##elif (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
 		##    and not qshot.database_config().sqlite
@@ -523,8 +521,19 @@ class Base(object):
 			raise qshot.exc.ArgumentError('qq_order_by')
 		tm = time.time()
 		limit = query_args.pop('limit', None)
+		if 'include_retired' in query_args:
+			include_retired = query_args.pop('include_retired')
+		else:
+			include_retired = False
+			for expression in filters:
+				if expression.left.name=='retired' and expression.right.value in (True, 1):
+					include_retired = True
+					break
 
-		query = cls.query(**query_args).filter(*filters)
+		query = cls.query(
+		    include_retired=include_retired,
+		    **query_args
+		).filter(*filters)
 		query = cls._query_default_order_by(query)
 
 		if limit:

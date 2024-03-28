@@ -233,7 +233,10 @@ class QloadApp(object):
 				self.WINDOW.mainTab.loadShit_DoLoadHoHey(
 					files, self._gui_settings['grouping']
 				)
-				actions._set_actions_enable(self.WINDOW, None, [c.OPEN_FILE])
+				enableToolbarActions = ['open_parent']
+				if entities[0]['project']['code']=='fullgass' or os.getenv('USD_PIPE_VERSION')=='3':
+					enableToolbarActions.append(c.LOAD_USD)
+				actions._set_actions_enable(self.WINDOW, None, enableToolbarActions)
 
 			# Set context debug text in gui
 			##self.WINDOW._afterSetContext()
@@ -274,6 +277,17 @@ class QloadApp(object):
 			slected = self.window.sidebar.assetList.listWidget.selectedItems()[0].data(1, QtCore.Qt.EditRole)
 			if slected=='Favorites':
 				self.execute_command('reload20298', {})
+
+		elif operation==c.LOAD_USD:
+			self._execute_with_catch(
+				self._commands._execute_command,
+				operation,
+				filepath = sorted(set(var['usdfile'] for var in args['entities'])),
+				variation = None,
+				# context no longer passed, which is totally lame
+				#context = self.context
+			)
+
 
 		elif operation in self._commands \
 		   or operation.startswith('register'):
@@ -327,10 +341,10 @@ class QloadApp(object):
 				'filepath': self.context.current_variations[0].dev_path,
 			}
 			publish_scratch.APP_execute_command(self, operation, args)
+
 	def _execute_with_catch(self, func, *args, **kwargs):
 		showWarning = self.WINDOW.showWarning
 		showError = self.WINDOW.showError
-
 		if os.getenv('USERNAME')=='jo.jurgens': # ok
 			func(*args, **kwargs)
 		else:

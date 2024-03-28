@@ -84,13 +84,13 @@ def import_credentials(verbosity=1):
 
 	# Get the path of the custom credentials file
 	if args.get('credentials'):
-		CREDENTIALS = args['credentials']
+		API_CREDENTIALS = args['credentials']
 	else:
-		CREDENTIALS = os.getenv('QSHOT_CREDENTIALS_FILE')
+		API_CREDENTIALS = os.getenv('QSHOT_CREDENTIALS_FILE')
 
 	# Import database settings from custom credentials file
-	if CREDENTIALS:
-		database_settings = import_file('database_settings', CREDENTIALS)
+	if API_CREDENTIALS:
+		database_settings = import_file('database_settings', API_CREDENTIALS)
 		if verbosity:
 			print('Using api/db login details from custom credentials file')
 			print('Imported %s #1' % database_settings)
@@ -141,60 +141,82 @@ def import_credentials(verbosity=1):
 	_CREDENTIALS_MODULE = database_settings
 	return database_settings
 
+class ApiCredentials(object):
+	__shared_state = {'api_url': '', 'api_name': '', 'api_key': ''}
+	#all_urls = [
+	#	'https://api.qvisten.no/qapi-dev/v1',     # beta
+	#	'https://api.qvisten.no/qapi/v1',         # production
+	#	'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
+	#]
+	_prod = 'https://api.qvisten.no/qapi/v1'
+	_dev  = 'https://api.qvisten.no/qapi-dev/v1'
+	_live = 'https://api.qvisten.no/qapi-livedev/v1'
+	_local= 'http://localhost/qapi/v1'
 
+	def __init__(self):
+		self.api_url = ''
+		self.api_name = ''
+		self.api_key = ''
+		self.__dict__ = self.__shared_state
 
-_URL_OVERIDE_WARNING = 0
+	def set_credentials(self, url, name, key):
+		self.api_url = url
+		self.api_name = key
+		self.api_key = name
+
+	def set_url(self, url):
+		self.api_url = url
+
+API_CREDENTIALS = ApiCredentials() # constant, but values are set by rest_credentials() first time it's called
+_url_override_warnings = 0 # not a constant - value is changed by rest_credentials()
+
 def rest_credentials(verbosity=1):
 	"""
 	Retrieves the QApi credentials from environment variables or imported credentials.
 
 	If the QApi credentials are not specified in environment variables, it
 	imports the credentials from the database settings.
-
-	Returns:
-	    urls (list): List of QApi URLs.
-	    name (str): QApi API name.
-	    key (str): QApi API key.
 	"""
-	# type: (bool) -> tuple[list[str], str, str]
+	# type: (int) -> ApiCredentials
 
-	# Get the QApi URLs, and API name and key from environment variables
-	urls = os.getenv('QAPI_URL')
-	if urls:
-		urls = [urls]
+	if API_CREDENTIALS.api_url:
+		return API_CREDENTIALS
+
+	global _url_override_warnings
+
+	# Check environment variables first for QApi URLs, and API name/key
+	url  = os.getenv('QAPI_URL')
 	name = os.getenv('QAPI_API_NAME')
-	key = os.getenv('QAPI_API_KEY')
+	key  = os.getenv('QAPI_API_KEY')
 
-	if all([urls, name, key]):
-		print(
-			'Using QApi credentials specified in environment variables'
-			' QAPI_URL, QAPI_API_NAME, QAPI_API_KEY'
-		)
+	if any([url, name, key]):
+		if _url_override_warnings % 5 == 0:
+			# Don't show this warning all the time. It gets rather annoying...
+			print(
+				'Using QApi credentials specified in environment variables'
+				' QAPI_URL, QAPI_API_NAME, QAPI_API_KEY'
+			)
+			_url_override_warnings += 1
 
-	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
-		# Import the credentials from the database settings file
-		foo = import_credentials()
-		urls, name, key = foo.API_URLS, foo.API_NAME, foo.API_KEY
+	elif os.name=='nt' and os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
+			# Import the credentials from the database settings file
+			foo = import_credentials()
+			url  = url or [x for x in foo.API_URLS if 'dev/' in x][0]
+			name = name or foo.API_NAME
+			key  = key  or foo.API_KEY
 
-		# Override the QApi URLs if specified in environment variables
-		if os.getenv('QAPI_URL'):
-			urls = [os.getenv('QAPI_URL')]
-			global _URL_OVERIDE_WARNING
-			if _URL_OVERIDE_WARNING % 20 == 0:
-				# Don't show this warning all the time. It gets rather annoying...
-				print(
-					'Using QApi url specified in environment variable: %s'
-					% os.getenv('QAPI_URL')
-				)
-			_URL_OVERIDE_WARNING += 1
+	if not url:
+		# Hard coded urls for now, since we will put dev in front of prod
+		url = ApiCredentials._dev
 
-	# Hard coded urls for now, since we will put dev in front of prod
-	urls = [
-		'https://api.qvisten.no/qapi-dev/v1',     # beta
-		'https://api.qvisten.no/qapi/v1',         # production
-		'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
-	]
-	return urls[:], name, key
+	if not name:
+		name = 'qclock'
+	if not key:
+		# yeah, smart, but it hardly has any privileges anyway
+		key = 'q_eAfBW1uWkFWMPKZG4kmcYZDAKjAIO0AllCJ1-gha'
+
+	API_CREDENTIALS.set_credentials(url, key, name)
+	return API_CREDENTIALS
 
 if __name__=='__main__':
 	import pprint

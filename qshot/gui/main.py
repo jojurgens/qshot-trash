@@ -770,12 +770,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 		    toggle=False,
 		    show=True,
 		    showAddActivity=False,
+			dateConnectHackBallz=None
 		):
-		if qshot.DEBUGMODE:
-			qshot.refresh()
 		from qshot.apps.qclock import app, config
 
-		if not hasattr(self, '_qclockDialog'):
+		if not hasattr(self, '_qclock') or qshot.DEBUGMODE:
 			qclock_app, window = app.show_qclock_window(
 				parent = self,
 				attach_errorlogger = False,
@@ -807,6 +806,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 			window.show()
 		elif showAddActivity:
 			window.showAddActivitiesDialog()
+			if dateConnectHackBallz:
+				def dingBat(year, month):
+					qclock_app.set_date(year, month)
+				dateConnectHackBallz.connect(dingBat)
 
 		def somethingHappened(what, args):
 			if qshot._NAVIGATION_HELPER:
@@ -814,9 +817,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 			print('qclock things:', what, unicode(args)[:200])
 			if what == config.events.added_taskgroup:
 				toolbar = self.currentPage().toolBar # type: entpages.taskworkpivot_toolbar.ToolBar
-				if toolbar.hideZero.isChecked():
+				if hasattr(toolbar, 'hideZero') and toolbar.hideZero.isChecked():
 					toolbar.hideZero.setChecked(False)
 				self.currentPage().loadManager.gigaLoad(select_rows=[args['task']['id']])
+				self.currentPage().reloadGridFromPage()
 		window.somethingHappened.connect(somethingHappened)
 
 	def runTest(self, what, state=None):

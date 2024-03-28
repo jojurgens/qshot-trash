@@ -124,7 +124,7 @@ class ToolBar(toolbar3.ToolBar):
 
 			QshotWindow.showQClock                                         # noqa
 			show_qclock_window                                             # noqa
-			QClock.add_weekview_activity                                   # noqa
+			QClock.add_taskgroup                                           # noqa
 
 		if self.page._isQAdminPage():
 			entities = self.page.selectedEntities() or self.page.entities()
@@ -165,7 +165,8 @@ class ToolBar(toolbar3.ToolBar):
 				'show': False,
 				'showAddActivity': True,
 				'date': date,
-				'user': user
+				'user': user,
+				'dateConnectHackBallz': self.monthSelector.monthSelectorChanged
 			})
 
 

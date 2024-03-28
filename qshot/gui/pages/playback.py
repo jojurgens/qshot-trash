@@ -1,11 +1,10 @@
 from __future__ import print_function
 from qshot.qsix import unicode
-from qshot.qsix import basestring
 from qshot.qsix import map2
 
 s__all__ = [
     'PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'PlaybackStepCombo',
-    'do_playlist', 'do_rv', 'export_quicktime_command', 'select_rv_djv'
+    'do_playlist', 'do_rv', 'export_quicktime_command'
 ]
 
 import time##, datetime
@@ -17,11 +16,8 @@ from qshot import api
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets as widgets
 from qshot.gui.main_config import SettingsMenu
-##import qshot.config.tasks as config_tasks
-##import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.style as qtstyle
-##import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
 import qshot.gui.tooltips
 import qshot.apps.sm
@@ -408,15 +404,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		)
 
 		self.addSeparator()
-		"""
-		#elif self.project['code'] == 'kardemommeby':
-		#	# Evil old poop
-		#	self.createAction('Play Movie version', 'prioritize_mov',
-		#					  lambda x: self.setSettingsValue('prioritize_mov',
-		#													  not PLAYBACK['prioritize_mov']),
-		#					  checked=PLAYBACK['prioritize_mov'],
-		#					  parent=formatMenu)
-		"""
 		self.createAction('Use Proxy (jpg/png/mov)', 'proxy',
 		                  lambda x: self.setSettingsValue('format', 'proxy'),
 		                  self._actionGroups['proxy_fullres'],
@@ -483,13 +470,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 			if not play_mov:
 				self._actions['play_audio'].setDisabled(
 					options['rvpush']=='merge' or not play_in_rv)
-
-		# DJV playback
-		#for k in ['matte_185_66','rvpush_new', 'setAudioOffset',
-	    #          'rvpush_replace','raw','matte','rvpush_merge',
-	    #          'matte_185_100', 'crop_185',]:
-		#	if k in self._actions:
-		#		self._actions[k].setEnabled(play_in_rv)
 
 		# 'Merge w currently playing' is broken
 		#self._actions['rvpush_merge'].setDisabled(True)
@@ -691,14 +671,6 @@ def do_playlist(entity_type,        # type: str
                 ):
 	LOG.debug('Get playlist for %i %s%s' % (len(entities), entity_type, ''
 	                                        if len(entities)==1 else ''))
-	"""
-	import qshot.programs.rv as qsrv
-	if qsrv.playlist_version(entities[0]['projectname'],
-							 playback_settings)=='legacy':
-		import qshot.programs.rv.qshot_playlist_legacy as pl
-	else:
-		import qshot.programs.rv.qshot_playlist as pl
-	"""
 	if playback_settings['PLAYBACK_BETA_2023']:
 		import qshot.programs.rv.qshot_playlist_2023_MEGA_REFACTOR as pl
 	else:
@@ -760,50 +732,6 @@ def do_playlist(entity_type,        # type: str
 
 	return options, playlist
 
-'''
-def select_rv_djv(entity_type, playlist, playback_settings):
-	"""
-	Currently unsupported!
-
-	Since we keep running out of Rv licenses quite often, I have added an option
-	to play image sequences with the open source player Djv. While it is a lot
-	more basic than Rv - it really ought to be sufficient in a lot of cases. Its
-	main limitations are that it can only play one shot at a time, and it doesn't
-	play audio.
-
-	You can select whether to use Rv or Djv, or to have Qshot decide for you,
-	from the Playback menu on each page.
-
-	'Auto Select Djv/Rv' has been set as the default. This mode will decide which program
-	to use based on the following factors.
-
-	    * Whenever multiple shots are selected, they are loaded in Rv.
-	    * If a single animatic, layout, block or anim shot is selected, it is loaded in
-	    Rv, since people usually would want to hear the audio.
-	    The same goes for Solan shots that are currently shooting.
-	    * When playing a single Solan shot, it will load.
-	    * All other types of shots, as well as vesions and takes, are played in Djv
-
-	Please be considerate and use Djv if all you want to do is to check a single comp
-	or render and you don't need any of Rv's advanced functionality.
-	"""
-	play_with = playback_settings.get('play_with')
-	if playback_settings.get('play_with') == 'djv':
-		LOG.debug('Use DJV for playback')
-		return 'djv'
-	elif playback_settings.get('play_with') == 'play_some_djv':
-		if len(playlist) > 1:
-			return 'rv'
-		if entity_type == 'Sequence':
-			return 'rv'
-		if entity_type == 'Shot':
-			steps = [p['_version']['step'] for p in playlist]
-			if steps[0] in ('animatic','layout','block','anim','shoot'):
-				return 'rv'
-		return 'djv'
-	return 'rv'
-'''
-
 def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
 	LOG.debug('Do Rv playback')
 	import qshot.programs.rv.rv as rv
@@ -821,19 +749,6 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
 		rvpush_operation = 'set'
 		RV_PUSH_TAG = str(int(time.time()))
 	outfps = 24
-
-	##play_with = select_rv_djv(entity_type, playlist, playback_settings)
-	##if play_with == 'djv':
-	##	# Currently unsupported
-	##	import subprocess
-	##	if Path(playlist[0]['source']).ext == '.mov':
-	##		#imseq = playlist[0]['source']
-	##		import os
-	##		os.startfile(playlist[0]['source'])
-	##	else:
-	##		imseq = playlist[0]['source'] % playlist[0]['cut_in']
-	##		subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
-	##	return
 
 	LOG.nag('playback.do_rv() - got playlist - now init rv.Rv() instance')
 	rrvv = rv.Rv(playlist,

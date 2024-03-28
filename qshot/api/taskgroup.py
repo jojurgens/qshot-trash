@@ -157,7 +157,7 @@ def create(
 	else:
 		raise qshot.exc.ArgumentError("Unknown return type '%s'" % return_type)
 
-_create_taskgroup = lambda *x, **xx: create(secret='slkjdsjds', *x, **xx) # type: ignore
+_create_taskgroup = lambda *x, **xx: create(secret='TisseBolla', *x, **xx)
 
 def merge_default_taskgroups(merge_from, merge_to, commit=True):
 	merge_from = _base.resolve('TaskGroupDefault', merge_from) # type: list[TaskGroupDefault]

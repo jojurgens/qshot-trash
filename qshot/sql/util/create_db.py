@@ -24,7 +24,7 @@ if __name__=='__main__':
 
 import qshot
 import _qshot_bootstrap
-_qshot_bootstrap.bootstrap_sqalchemy()
+_qshot_bootstrap.CustomImports.sqalchemy()
 
 qshot._CREATING_TABLES = True # quickfix for some onscure new bug - don't init events while creating tables
 import sqlalchemy

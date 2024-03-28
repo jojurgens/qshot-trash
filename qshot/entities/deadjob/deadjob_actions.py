@@ -2,14 +2,13 @@ from __future__ import print_function
 from qshot.qsix import basestring, map2
 import os
 import uuid
-from qshot import Path, Path as Qpath
-from qshot.lib import qpath
+from qshot import Path as Qpath
+import qshot.config.environment as qenv
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.qdead.api import query
 
 _RVPUSH_TAG = str(uuid.uuid1()).replace('-', '')
 _DJV = r"C:\qvisten_pipeline\programfiles\video\DJV\bin\djv.exe"
-_RV  = r"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"
 
 def _cleanup_outdir(job):
 	if isinstance(job['OutDir'], basestring):
@@ -128,12 +127,12 @@ def play_deadline_job(jobs, all_jobs, widget, playback_settings):
 		path = path % start
 		command = (r'%s "%s"' % (_DJV, path))
 	else:
-		command = (r'C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe'
-				   ' -tag {tag} {operation} "{paths}"'
-				   .format(tag = _RVPUSH_TAG,
-						   paths = '" "'.join([p[0] for p in playback_paths]),
-						   operation = playback_settings['rvpush']))
-		#command = r'%s "%s"' % (_RV, '" "'.join([p[0] for p in playback_paths]))
+		command = '{rv} -tag {tag} {operation} "{paths}"'.format(
+			rv = qenv.get_rv('rvpush'),
+			tag = _RVPUSH_TAG,
+			paths = '" "'.join([p[0] for p in playback_paths]),
+			operation = playback_settings['rvpush']
+		)
 	import subprocess
 	subprocess.Popen(command)
 

@@ -198,12 +198,12 @@ if __name__=='__main__':
 	        'gapsize': 25,
 	        'imageHeight': 180,
 	        'imageWidth': 5120,
-	        'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),
+	        'path': Path(qshot.environment.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),
 	        'sizes': '320'},
 	    'thumbnail': {
 	        'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
 	        'imageHeight': 72,
-	        'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_thumbnail_%i.jpg'),
+	        'path': Path(qshot.environment.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_thumbnail_%i.jpg'),
 	        'sizes': [64, 128, 240, 320, 512, 720],
 	        'sourceframe': 1199},
 	    }

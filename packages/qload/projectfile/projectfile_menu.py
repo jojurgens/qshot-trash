@@ -1,4 +1,4 @@
-import sys
+import os, sys
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 import qshot.qt.qthelpers as qth
@@ -106,6 +106,9 @@ class _BaseMenu(object):
 			[c.CREATE_VARIATION, self.single, 'Create Variant'],
             ['','','']
 		]
+		if data['project']['code']=='fullgass' or os.getenv('USD_PIP_VERSION')=='3':
+			open_reference_import.insert(-4, [c.LOAD_USD,  True, 'Load USD'])
+
 		for entry in open_reference_import:
 			entry[1] = entry[0] in enabled_actions
 

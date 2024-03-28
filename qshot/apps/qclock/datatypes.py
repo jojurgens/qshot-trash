@@ -1,6 +1,6 @@
 __all__ = [
 	'TaskGroupDefault', 'QClockRow', 'TaskGroupDefault', 'ActivityPanelProject', 'ActivityPanelTaskGroup',
-	'TaskGroupDefaultCategory', 'ActivityPanelTask', 'DayPlaceHolder', 'SqlQueryString'
+	'TaskGroupDefaultCategory', 'ActivityPanelTask', 'DayPlaceHolder', 'SqlQueryString', 'TaskWorkEntry'
 ]
 import datetime as dt
 import qshot.thumbnail

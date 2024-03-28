@@ -531,7 +531,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			if project['code'] in ('qshot_test_project', 'momme'):
 				if not hasattr(self, 'movieLabel'):
 					self.movieLabel = QTextMovieLabel(
-						'', qshot.STORAGE + '/placeholders/jelly-cow.gif', 64, 64
+						'', qshot.environment.STORAGE + '/placeholders/jelly-cow.gif', 64, 64
 					)
 					self.verticalLayout_4.insertWidget(0, self.movieLabel)
 				self.movieLabel.show()

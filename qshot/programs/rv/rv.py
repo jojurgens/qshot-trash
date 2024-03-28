@@ -1,4 +1,3 @@
-from __future__ import print_function
 from __future__ import division
 from qshot.qsix import unicode
 __all__ = ['PlayList', 'Rv', 'kill']
@@ -6,20 +5,16 @@ __all__ = ['PlayList', 'Rv', 'kill']
 
 import os, sys
 from random import randint
+import subprocess
 
 import qshot
-import qshot.constants as c
 import qshot.scratch
-import qshot.config as CONFIG
 import qshot.config.environment as qenv
 from qshot import loggers
 from qshot import Path
 from qshot.lib.dicts import sdict
-from qshot.programs.rv import _AudioPath
 
 LOG = loggers.getLogger(__name__)
-
-import qshot.programs.rv.qshot_playlist as qshot_playlist
 
 # blahrggh - move to global
 RV_DEFAULTS = {
@@ -105,6 +100,9 @@ class PlayList(sdict):
 
 	def rvio_command(self, output=None, tempname=True, env_vars=False,
 	                 head=0, tail=0, max_width=None, max_height=None, **kwargs):
+		# not used in a long while, but could be useful...
+		qshot.RAISE_HELL('Oops, this IS used')
+
 		self._log.debug('')
 		# BUG 9198: get_input/outout are using self.rv_options, not whatever is passed here
 		for k,v in kwargs.items():
@@ -119,7 +117,7 @@ class PlayList(sdict):
 
 		args = self.rv_options.copy()
 		args.update(kwargs)
-		args['executable'] = qenv.get_rv(local_first=False, rvio=True, version=32)
+		args['executable'] = qenv.get_rv('rvio', local_first=False)#, version=32)
 
 		args['cineon_srgb'] = ('', ' -inlog -outsrgb ')['.dpx' in source.lower()]
 		if args['outgamma']:
@@ -680,17 +678,25 @@ class Rv(object):
 					 .format(short_path=short_path, **cut))
 			FUCKLIST.append(entry)
 
-		argstring = ' '.join(FUCKLIST)
-
-		cmd = ('"{rv}" {fullscreen} {argstring}'
-			   .format(rv = qenv.get_rv(),
-					   fullscreen = ('-fullscreen'\
-									 if self.rv_options.get('fullscreen') else ''),
-					   argstring = argstring))
+		cmd = '"{rv}" {fullscreen} {argstring}'.format(
+			rv = qenv.get_rv(),
+			fullscreen = '-fullscreen' if self.rv_options.get('fullscreen') else '',
+			argstring = ' '.join(FUCKLIST)
+		)
 		return cmd
 
 	def _rvpush(self, input_string):
-		rvpush_exe = qenv.get_rv().replace('rv.exe', 'rvpush.exe')
+		if qshot._MAC or qshot._FAKE_MAC:
+			# Oh my GOD, how I hate Mac OS
+			rv_exe = qenv.get_rv('rv')
+			assert Path(input_string).exists()
+			cmd = ('open {input_string} -a {rv_exe}'.format(**locals()))
+			print(cmd)
+			#subprocess.Popen(cmd, shell=False)
+			os.system(cmd)
+			return self
+
+		rvpush_exe = qenv.get_rv('rvpush')
 		tag = self.args['rvpush_tag']
 
 		rvpush_operation = self.args['rvpush_operation']
@@ -715,19 +721,17 @@ class Rv(object):
 		print('.'*80)
 		self.command = cmd
 
-		import subprocess
 		# Grabbing stdout caused a number of problems in Rv 7, that have never happened before.
 		# Just running straight Popen here instead and not worrying about the output
-		process = subprocess.Popen(cmd, shell=False,
-		                           #stdout=subprocess.STDOUT,
-		                           #stderr=subprocess.PIPE,
-		                           creationflags=0x08000000)
-
+		subprocess.Popen(
+			cmd, shell=False, creationflags=0x08000000
+		)
 		return self
 
 
 	def get_command(self, output, head=0, tail=0, tempname=False, env_vars=False, **kwargs):
 		"""Build an RVIO command."""
+		qshot.RAISE_HELL('poof')
 		# No point updating self.rv_options with kwargs,
 		# playlist.rvio_command does that
 		##rv_options = self.rv_options.copy() # why?

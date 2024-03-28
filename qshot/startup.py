@@ -33,8 +33,8 @@ class LoggedInUser(object):
 
 	@classmethod
 	def _rest_hack(cls, filters):
-		from qshot.api._base import DEFAULT_USER_COLUMNS
-		from qshot import _api_request
+		from .api._base import DEFAULT_USER_COLUMNS
+		from .lib.daniels_funky_wrapper import _api_request
 
 		_api_request('qclock/qshot/info')
 		users = _api_request(
@@ -321,10 +321,18 @@ def get_environment(sys_path=True, minimal=False):
 
 	try:
 		deploy_root = os.path.dirname(_qshot_bootstrap._DEPLOY_ROOT)
+		pop = False
 		if deploy_root not in sys.path:
-			sys.path.insert(0, os.path.dirname(_qshot_bootstrap._DEPLOY_ROOT))
+			_qshot_bootstrap._syspath_insert_temp(
+				0, os.path.dirname(_qshot_bootstrap._DEPLOY_ROOT)
+			)
+			pop = True
+
 		from qshot_deploy import __version__ as __deploy_version__ # type: ignore
 		data['qshot_deploy'] = __deploy_version__
+		if pop:
+			_qshot_bootstrap._sys_path_pop_temp(0)
+
 	except:
 		data['qshot_deploy'] = 'N/A'
 

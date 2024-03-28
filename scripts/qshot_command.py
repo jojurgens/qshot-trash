@@ -91,8 +91,6 @@ def snapshot():
 def snapshot_history(path=''):
 	import _init_qt, _qshot_bootstrap
 	splash = _init_qt._show_splashscreen("snapshot_history.png")
-	if _qshot_bootstrap.PACKAGES_DIR not in sys.path:
-		sys.path.append(_qshot_bootstrap.PACKAGES_DIR)
 	import qload.gui.publishevents_panel as panel
 	path = path or sys.argv[2]
 	panel.standalone(path, splashscreen=splash[1])

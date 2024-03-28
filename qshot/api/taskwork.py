@@ -3,7 +3,7 @@ __all__ = ['find_or_create', 'copy_previous_week', 'update_taskwork', 'validate_
 import time
 import pprint
 import datetime as dt
-from datetime import datetime, date, timedelta
+from datetime import datetime, date
 
 import qshot
 from qshot.qsix import long
@@ -292,11 +292,14 @@ def validate_taskwork(
 
 
 _BE_EXTRA_PARANOID = False
+# TaskWork('sabeltann2 / uniFemaleA_model - Jo (2024-01-15)', hours=0.0, id=159566)
+# Task('sabeltann2/bella_model/Julian/wish', id=308965)
+#   TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
+#   TaskGroup('sabeltann2/46: Animasjon / Char model (462033))', number=462033, id=1957)
 def _validate_taskgroup(taskgroup, task, entity): # huh
 	"""Do some extensive checking for an error that has kept appearing -
 	probably due to a gui bug with the Add Activity panel"""
 	# type: (TaskGroup, Task, Asset | Sequence) -> None
-
 	def _handle_error(msg, deathmurderkill=True):
 		if qshot.DEBUGMODE and deathmurderkill:
 			raise TaskWorkError(msg)
@@ -316,12 +319,16 @@ def _validate_taskgroup(taskgroup, task, entity): # huh
 		raise TaskWorkError('TaskGroup is None')
 
 	for tw in taskgroup.taskwork:
+		if tw.retired:
+			continue
 		if not tw.task:
 			qshot.RAISE_HELL('No task on %s' % tw)
 		elif tw.task.retired:
 			# tw,tw.task
 			#(TaskWork('sabeltann2 / parrotSabeltann_model - Svein.Otto (2023-02-28) False', hours=0.5, id=22786),
 			# Task(id=304558))
+			death = [tw for tw in taskgroup.taskwork if not tw.task] # print([int(tw.id) for tw in taskgroup.taskwork if not tw.task])
+			[tw for tw in taskgroup.taskwork if tw.task.retired] #
 			_handle_error('taskgroup has retired tasks', deathmurderkill=False)
 
 		if task.taskgroup_id and (task.taskgroup_id != taskgroup.id):

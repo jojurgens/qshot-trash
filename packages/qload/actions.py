@@ -4,7 +4,6 @@ import six
 
 import os, sys, time
 import datetime as dt
-import warnings
 import weakref
 from qshot import TYPE_CHECKING
 
@@ -15,6 +14,8 @@ import qshot.icons2 as qicons
 from qshot import Path
 from qshot import loggers
 from qshot.qt import QtCore, QtGui
+from qshot.qt import qtawesome
+from qshot.lib import qtemplates
 
 from . import constants as c
 from . import integrator
@@ -37,7 +38,6 @@ def _tooltip(command, text):
 	if qshot.DEBUGMODE:
 		return '<b>%s</b><br>%s <font color=grey># 83471</font>' % (command, text)
 	return text
-
 
 _ACTIONS = {
 
@@ -78,6 +78,11 @@ _ACTIONS = {
 
     c.REFERENCE_WORKFILE:   {'label': 'Reference WorkFile (ma)',
                              'icon': qicons.qshot.maya3_reference,
+                             'tooltip': _tooltip(c.REFERENCE_WORKFILE,
+                                                 'Create reference to the master dev file.')},
+
+    c.LOAD_USD:              {'label': 'Reference WorkFile (ma)',
+                             'icon': qtawesome.icon('fa5s.dollar-sign', color='white', opacity=0.7),
                              'tooltip': _tooltip(c.REFERENCE_WORKFILE,
                                                  'Create reference to the master dev file.')},
 
@@ -127,7 +132,65 @@ _ACTIONS = {
 
 
 class CommandManager(QtCore.QObject):
-	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
+	"""
+	Manages and executes commands. Responsible for initializing commands,
+	connecting them with UI actions, and handling the execution logic.
+
+	Holds a dict of commands that are instances of Command classes.
+	When execute_command is called, it fugures out which command class to use. How can it know this.
+	The command classes each have a execute method. How does this get called.
+
+	### Attributes:
+	* `app`: Reference to the main application object.
+	* `_integrator`: An instance of SceneOperation, responsible for executing commands
+	   related to scene operations.
+	* `_commands`: A dict mapping command identifiers to their respective command objects.
+
+	### Main Methods:
+
+	* `_execute_command`:
+	Executes a specified command based on the operation identifier, preparing any necessary
+	arguments such as file paths or asset variations. It then triggers the command's `execute` method.
+
+	* `create_file`:
+	Handles the creation of a  new file if the targeted file does not exist, potentially
+	offering to create it through a user dialog.
+
+	* `on_shit_created`:
+	Handles post-creation tasks, such as registering the new file.
+
+	* `register_file`:
+	Registers a file in the database, potentially showing a dialog for thumbnail creation.
+	The manager listens for signals from command objects indicating completion or progress,
+	allowing for UI updates or further actions based on command outcomes.
+
+	### Command Definitions and Execution Flow:
+
+	Commands are defined as classes extending a base `Command` class, each implementing an
+	`execute` method. This method encapsulates the command's logic, such as file operations
+	or interaction with external applications like Maya.
+
+	1. **Command Invocation**:
+	   When a UI action is triggered (e.g., a button press to open a file), `CommandManager`
+	   determines the appropriate command based on the action's identifier.
+	2. **Command Execution**:
+	   The manager calls the `execute` method of the corresponding command object,
+	   passing any necessary parameters such as file paths or asset information.
+	3. **Signal Emission**:
+	   Upon completion, commands may emit signals (e.g., operation completed, error occurred),
+	   which are connected to slots in the `CommandManager` or UI components for handling
+	   (e.g., updating the UI, showing messages).
+	4. **Result Handling**:
+	   The `CommandManager` or UI components handle the results or feedback from the
+	   command's execution, such as refreshing views or displaying success/error messages.
+
+	Commands may return a variety of results depending on their nature, including boolean
+	success indicators, file paths of created or modified files, or more complex data
+	structures representing operation outcomes. The `CommandManager` processes these
+	results to coordinate the application's state and UI.
+	"""
+
+	# Not actually an action, but using Qt signals, so has to be QObject.
 	_log = loggers.getLogger(__name__+'.Manager')
 	something_happened = QtCore.Signal(str, dict)
 
@@ -152,6 +215,7 @@ class CommandManager(QtCore.QObject):
 		self._register_file      = RegisterCommand( operation='', **args)
 		self._launch_file        = LaunchFile(      operation=c.LAUNCH_FILE, **args)
 		self._import_file        = ImportCommand(   operation=c.IMPORT_FILE, **args)
+		self._load_usd           = LoadUsdCommand(   operation=c.LOAD_USD, **args)
 		self._reference_file     = ReferenceCommand(operation=c.REFERENCE_FILE, **args)
 		self._reference_workfile = ReferenceCommand(operation=c.REFERENCE_WORKFILE, **args)
 		self._reference_pubfile  = ReferenceCommand(operation=c.REFERENCE_PUBFILE, **args)
@@ -167,6 +231,7 @@ class CommandManager(QtCore.QObject):
 			c.SAVE_AS:            self._save_as,
 			c.SAVE_SNAPSHOT:      self._save_snapshot,
 		    c.IMPORT_FILE:        self._import_file,
+		    c.LOAD_USD:           self._load_usd,
 		    c.REFERENCE_FILE:     self._reference_file,
 		    c.REFERENCE_DEFAULT:  self._reference_default,
 		    c.REFERENCE_WORKFILE: self._reference_workfile,
@@ -189,21 +254,27 @@ class CommandManager(QtCore.QObject):
 		for row in self._commands:
 			yield row
 
-	def _execute_command(self,
-	                     operation, # type: str
-	                     filepath,  # type: Path
-	                     variation # type: AssetVariant
-	                     ):
+	def _execute_command(
+	        self,
+	        operation, # type: str
+	        filepath,  # type: Path
+	        variation, # type: AssetVariation | None
+	    ):
 		self._log.debug('_execute_command: %s, %s' % (operation, filepath))
-
-		if operation.startswith('register'):
+		if operation==c.LOAD_USD and not filepath:
+			if qshot._NAVIGATION_HELPER:
+				LoadUsdCommand.execute
+			command = self._commands[operation]
+			result = command.execute('', '', self.app.context)
+		elif operation.startswith('register'):
 			result =  self.register_file(filepath, variation, operation)
 			command = None
 		else:
 			filepath2 = Path(filepath or variation.path_dev)
 			command = self._commands[operation]
 			assert isinstance(filepath2, Path)
-			assert isinstance(variation, AssetVariant)
+			if variation:
+				assert isinstance(variation, AssetVariation)
 			result = command.execute(filepath2, variation)
 
 		# This is a bit clunky... After executing the command, we *may* want to
@@ -317,18 +388,21 @@ class Command(QtCore.QObject):
 	QObject instance. This gonna be refactored"""
 	_log = loggers.getLogger(__name__+'.Command')
 
-	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
-		if kwargs:
-			kwargs
-
-		##self._log.debug(str(self))
+	def __init__(
+	        self,
+	        widget, # type: PublishedWindow
+	        manager, # type: CommandManager
+	        APPX, # type: qload.application.QloadApp
+	        integrator, # type: integrator.SceneOperation
+	        operation='',
+	        **kwargs
+	    ):
 		if not widget:
 			raise Exception('no parent')
 		super(Command, self).__init__(widget)
 
 		# Domt register to App - this is recreated on App restart
 		self.app = APPX
-		isinstance(self.app, qshot.core.Application)
 		self._integrator = integrator
 		self._manager = manager
 		self._options = kwargs
@@ -522,7 +596,9 @@ class _SnapShot_Register_base(Command):
 					dlg._gui.commit_message.setFocus()
 
 			else:
-				pixmap = QtGui.QPixmap(qshot.STORAGE + '/animando/placeholders/maya_default_thumbnail_16.9')
+				pixmap = QtGui.QPixmap(
+				    qshot.environment.STORAGE + '/animando/placeholders/maya_default_thumbnail_16.9'
+				)
 				dlg._gui.screenGrabButton.setImage(pixmap)
 				dlg.pixmap = ''
 				dlg.show()
@@ -771,6 +847,46 @@ class SaveAsCommand(Command):
 class ImportCommand(Command):
 	_log = loggers.getLogger(__name__+'.ImportCommand')
 
+class LoadUsdCommand(Command):
+	_log = loggers.getLogger(__name__+'.ImportCommand')
+
+	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
+		super(LoadUsdCommand, self).__init__(
+		    widget, manager, APPX, integrator, operation, **kwargs
+		)
+
+	def execute(self, filepath, variation, context=None):
+		context = context or self.app.context
+		if filepath:
+			if isinstance(filepath, basestring):
+				filepath = [filepath]
+		else:
+			entity = context.first_entity
+			tpl_args = {
+				'template': entity['project']['path_template'],
+				'asset': entity['code'],
+				'type': entity['type'].lower(),
+				'projectdir': entity['project']['path_root']
+			}
+			rootdir = qtemplates._get_value('assetdir', **tpl_args)
+			filepath = [rootdir / entity['code'] + '.usda']
+
+		existing, missing = [], []
+		for p in filepath:
+			if Path(p).exists():
+				existing.append(p)
+
+		if existing:
+			self.result = self._integrator.execute(
+			    self._operation, existing, variation, self._options
+			)
+			return True
+		else:
+			self.app.window._showMessagebox(
+			    'warn', "Could not find %s" % ', '.join(missing)
+			)
+			return False
+
 class ReferenceCommand(Command):
 	_log = loggers.getLogger(__name__+'.ReferenceCommand')
 
@@ -809,7 +925,7 @@ class LaunchFile(Command):
 def enabled_actions(projectfile, context):
 	if not projectfile:
 		return []
-	enabled = ['open_parent', 'add_favorite']
+	enabled = ['open_parent', 'add_favorite', c.LOAD_USD]
 	current_selected   = lib.is_loaded_in_hostapp(projectfile, caller='enabled_actions')
 	current_referenced = lib.is_referenced_in_hostapp(projectfile, caller='gui_display')
 

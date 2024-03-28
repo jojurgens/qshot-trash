@@ -2,6 +2,7 @@ from __future__ import print_function
 
 import sys
 from qshot import api, Path
+import qshot.config.environment as qenv
 import qshot.lib.qtemplates as qtp
 import qshot.filesys.version_path as vp
 import deadline_jobtypes as jobtypes
@@ -80,7 +81,7 @@ def submit_animatic_job(projectname, step, source, dest):
 
 	deststr = dest.replace('FRAMENUMBER',  '%05d')
 	plugindata = {
-		'Executable': r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe",
+		'Executable': qenv.get_rv('rvio'),
 		'Arguments': (' "{source}"  -v -err-to-out -o "{deststr}"'
 	                  ).format(**locals())
 
