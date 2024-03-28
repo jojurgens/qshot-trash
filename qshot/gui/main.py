@@ -807,7 +807,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			print('qclock things:', what, unicode(args)[:200])
 			if what == config.events.added_taskgroup:
 				toolbar = self.currentPage().toolBar # type: entpages.taskworkpivot_toolbar.ToolBar
-				if toolbar.hideZero.isChecked():
+				if hasattr(toolbar, 'hideZero') and toolbar.hideZero.isChecked():
 					toolbar.hideZero.setChecked(False)
 				self.currentPage().loadManager.gigaLoad(select_rows=[args['task']['id']])
 				self.currentPage().reloadGridFromPage()

@@ -22,7 +22,7 @@ if os.getenv('USERNAME')=='jo.jurgens':
 	wing()
 	sys.path.pop(0)
 
-
+#-project sabeltann2 -steps slaprender -shots q017.0_s011.0 -loglevel DEBUG -skip_thumbnails -manifest \storage.qvisten.no\film\sabeltann2\feature\output\slaprender\q017.0\q017.0_s011.0\main\v012\_submitdata_2024-03-12_02.49.24.json -render_dirs \storage.qvisten.no\film\sabeltann2\feature\output\slaprender\q017.0\q017.0_s011.0\main\v012 -log_to_stdout
 # -project sabeltann2 -steps render -shots q027.0_s001.0 -loglevel DEBUG
 # -project sabeltann2 -steps cfxsim slaprender -shots q027.0_s002.0 -loglevel DEBUG
 # -project spermageddon -steps render -shots q093.0_s011.0 -loglevel DEBUG

@@ -3,51 +3,42 @@ qshot
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
 
-# 3.14.3
+# 3.15.0
 QCLock submit hours to approval
 Happy Hours page
 
-* Retire fixes; auto add include_retired argument to query when passing Table.retired==True
-* QClock date fixes - ensure date is within the current week range. Use set date when creating activities.
-* QGrid force columns width (TaskWorkPivot)
-* 3.14.3-beta8, QLoad 4.2.1 - Load USD command
-* 3.14.3-beta7
-* Added QClock launch/version columns to Computer table/page
-* save_hostinfo fixes, added more stuff
-* TaskWorkPivot submit to approval
-* Help menu
-* 3.14.3-beta6b
-* 3.14.3-beta6
-* Show Hours page to everyone
-* Megaclean and combine QCLock/TaskworkPivot hour columns
-* Clean and combine QCLock/TaskWork toolbars, adding submit hours/set status functionality
-* QApi: Hard coded urls for now, since we will put dev in front of prod
-* Don't allow changing status when it is already set to review or approved
-* Enable approving hours at any time, not just February
-* 3.14.2b - Some filthy compatibility hacking when resolving versions
-* Don't save events when setting task status after render has completed
-* 3.14.3-beta3b - fixed QClock form signals
-* 3.14.2
-* QCLock: Submit hours fixes
-* Page: getting rid of silly old debug names for app; add aliases for entities(), selectedEntities()
-* QGrid: Make sure globalGridOptions has all defaults
-* QCLock: Don't allow editing hours when status is Review or Approved
-* query: Filter on id AND code when text search is digits only
-* query: Better NULL/'' filtering on TaskWork
-* Beta to the boys
-* Fixes
-* Submit hours fun
-* Syncing TaskWork/QClock hour column: update colors, text color depending on status
-* 3.14.1d
-* Avoid ActivityPanel error when guiState is None
-* Fixes
-* Submit TaskWork to approval; show status in gui
-* Submit TaskWork to approval
-* Fixes; repaired TaskWork text search
-* Submit to Approval buttons
-* Option to show QCLock hidden, in order to then only show the add Actvities panel inside Qshot. Then refresh hours page in QShot when TaskGroiups are added through QCLock.this way. Auto turn off Hide Zero when adding new taskgroups
-* QClock events - app/window emit signal `somethingHappened` after... stuff has happened.
+* QClock
+  - Show Hours page to everyone
+  - QClock date fixes - ensure date is within the current week range. Use set date when creating activities.
+  - QGrid force columns width (TaskWorkPivot)
+  - Added QClock launch/version columns to Computer table/page
+  - TaskWorkPivot submit to approval
+  - Megaclean and combine QCLock/TaskworkPivot hour columns
+  - Syncing TaskWork/QClock hour column: update colors, text color depending on status
+  - Clean and combine QCLock/TaskWork toolbars, adding submit hours/set status functionality
+  - QApi: Hard coded urls for now, since we will put dev in front of prod
+  - Don't allow changing status when it is already set to review or approved
+  - Fixed QClock form signals
+  - QCLock: Don't allow editing hours when status is Review or Approved
+  - Submit TaskWork to approval; show status in gui
+  - Option to show QCLock hidden, in order to then only show the add Actvities panel 
+    inside Qshot. Then refresh hours page in QShot when TaskGroiups are added through 
+    QCLock.this way. Auto turn off Hide Zero when adding new taskgroups
+  - QClock events - app/window emit signal `somethingHappened` after... stuff has happened.
+  - Fixes; repaired TaskWork text search
+  - Submit to Approval buttons
 
+* Stuff
+  query: Filter on id AND code when text search is digits only
+  query: Better NULL/'' filtering on TaskWork  
+  Fixed opening USD asset files with 2023 template, using QTemplates
+  Retire fixes; auto add include_retired argument to query when passing Table.retired==True
+  QLoad 4.2.1 - Load USD command
+  save_hostinfo fixes, added more stuff
+  Help menu
+  Quick py3 prefs hack - save under different name
+  Page: getting rid of silly old debug names for app; add aliases for entities(), selectedEntities()
+  QGrid: Make sure globalGridOptions has all defaults
 
 
 # 3.15.0
@@ -62,6 +53,10 @@ Happy Hours page
 * Tearoff bottom panel
   - Pretty colors
   - Happy thumbnails
+* Some filthy compatibility hacking when resolving versions
+* Don't save events when setting task status after render has completed
+
+
 
 ### 3.14.1
 * Scan Versions fixes & clean - updated to work with 2023 paths

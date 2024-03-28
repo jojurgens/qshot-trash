@@ -200,7 +200,7 @@ class DayColumn(qgrid.columns.Column):
 			#	rowData[_.tpiv_year], rowData[_.tpiv_month], int(columnConfig.code)
 			#	).strftime('%A<br>%b %d, %Y')
 		except ValueError:
-			# Showing days outside of month range. Actually ony happens on TaskWorkPivort, never QClock
+			# Showing days outside of month range. This only occurs on TaskWorkPivot, never QClock
 			return 'Sorry, but this day does not exist'
 
 		tip = '\n'.join([
@@ -210,7 +210,7 @@ class DayColumn(qgrid.columns.Column):
 			u'<br>{date_str}{colon}{holiday}'
 		]).format(
 			date_str = date_str,
-			holiday = '<br><font color=red>%s</font>' % HOLIDAYS[date] if date in HOLIDAYS else '',
+			holiday = u'<br><font color=red>%s</font>' % HOLIDAYS[date] if date in HOLIDAYS else '',
 			colon = ':' if day[_.tw_comment] else '',
 			**day
 		).replace(', etc, Ferie, syk, etc', '')

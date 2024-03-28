@@ -106,7 +106,7 @@ class _BaseMenu(object):
 			[c.CREATE_VARIATION, self.single, 'Create Variant'],
             ['','','']
 		]
-		if data['project']['code']=='fullgass' or os.getenv('USD_PIPE_VERSION')=='3':
+		if data['project']['code']=='fullgass' or os.getenv('USD_PIP_VERSION')=='3':
 			open_reference_import.insert(-4, [c.LOAD_USD,  True, 'Load USD'])
 
 		for entry in open_reference_import:

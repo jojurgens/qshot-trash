@@ -535,7 +535,7 @@ class QClock(app_2022.CoreApp):
 			from qshot.sql.model import TidsBiffen
 			tb = TidsBiffen(
 					code = u'{pname}/{code}/{uname}/{date}/FORCE'.format(
-					pname = day.tw_project_code or '<unknown project>',
+					pname = day.__dict__.get('tw_project_code') or '<unknown project>',
 					code = day.tw_code,
 					uname = self.context.user['shortname'] or '<unknown user>',
 					date=kwargs['day'].tw_date,
@@ -1170,7 +1170,7 @@ class Context(object):
 			'user': '{shortname}/{id}'.format(**self.user),
 			'flex_hours': self.flex_hours,
 			'qclock_entries': [
-				'{code}/{id}'.format(**x.__dict__).replace('\n', ' ')
+				u'{code}/{id}'.format(**x.__dict__).replace('\n', ' ')
 				for x in self.qclock_entries
 				],
 			#'tasks': ['{code}/{id}'.format(**x.__dict__) for x in context.tasks],
