@@ -13,7 +13,7 @@ from _qshot_bootstrap import (
     DEV, DEV2022, DEBUGMODE,
     EXECUTABLE,
     __id__,  __id2__,
-    ROOT, PACKAGE_ROOT, VENDOR_DIR,
+    ROOT, PACKAGE_ROOT,
     GUI_STYLE as _GUI_STYLE,
     MAC as _MAC,
     FAKE_MAC as _FAKE_MAC,

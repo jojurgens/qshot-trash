@@ -9,7 +9,7 @@
 import os
 
 os.environ.setdefault('QT_API', 'pyqt')
-assert os.environ['QT_API'] in ('pyqt', 'pyside')
+##assert os.environ['+QT_API'] in ('pyqt', 'pyside')
 
 ##API = os.environ['QT_API']
 ##API_NAME = {'pyqt': 'PyQt4', 'pyside': 'PySide'}[API]

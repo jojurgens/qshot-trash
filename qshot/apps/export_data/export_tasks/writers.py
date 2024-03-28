@@ -1,9 +1,8 @@
-from __future__ import print_function
 import sys
+import _qshot_bootstrap
 from qshot import Path, sdict, constants as c
 from . import config
-from qshot.qsix import unicode
-from qshot.qsix import map2
+from qshot.qsix import unicode, map2
 
 class WriterRow(sdict):
 	pass
@@ -90,12 +89,7 @@ class ExcelWriter(Writer):
 		self.workbook = None
 
 	def _build(self, filepath):
-		try:
-			import xlsxwriter
-		except:
-			import _qshot_bootstrap
-			sys.path.append(_qshot_bootstrap.EXTERNAL_S)
-			import xlsxwriter
+		xlsxwriter = _qshot_bootstrap.CustomImports.xlsxwriter()
 
 		self.workbook = wb = xlsxwriter.Workbook(filepath)
 		self.worksheet = worksheet = wb.add_worksheet()
