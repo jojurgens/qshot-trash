@@ -4,7 +4,7 @@ import socket
 
 sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
 import _qshot_bootstrap
-_qshot_bootstrap.bootstrap_sqalchemy()
+_qshot_bootstrap.CustomImports.sqalchemy()
 
 import MySQLdb
 import MySQLdb.cursors

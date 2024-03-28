@@ -394,9 +394,8 @@ class Command(QtCore.QObject):
 		super(Command, self).__init__(widget)
 
 		# Domt register to App - this is recreated on App restart
-		if 'dev' not in __file__.lower():
-			self.app = APPX
-			isinstance(self.app, qshot.core.Application)
+		self.app = APPX
+		isinstance(self.app, qshot.core.Application)
 		self._integrator = integrator
 		self._manager = manager
 		self._options = kwargs
