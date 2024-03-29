@@ -1,75 +1,29 @@
 from fnmatch import fnmatch
 from sqlalchemy import or_
-from qshot.qsix import range2
+import qshot
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-from qshot.qsix import map2
 
-"""
-If we have shots a b c
-And assets x y
-In a many to many relationship
-And they're linked like this:
-
-Shot(a).assets = [x   ]
-Shot(b).assets = [x, y]
-Shot(c).assets = [y   ]
-
-Then how to do a join query that gives us ONLY the shot that contains BOTH x and y
-(shot 2), and NOT those containing only one (shot 1 and 3). INNER JOIN gives us all shots
-with match on either asset, so thats no good
-"""
-
-
-
-# wrong: 0010 B025R4OS 2* - % on both sides
-
-import re
+from sqlalchemy import and_, or_
 
 def text_search(self, entity_type, text, hacky_args=None):
+	#table = self.table
 	text = text.strip()
 	#f '\n' in text:
-	digits = _searchstring_is_digits(text)
-	if digits and entity_type=='Shot':
-		# We may be searching for '{seqnumber} {shotnumber}', which LOOKS like an id search
-		pattern = r'^\d+\s+\d+$'
-		if re.match(pattern, text):
-			digits = False
-	if digits:
-		if entity_type in ('TaskGroup', 'TaskWork'):
-			return _textsearch_tg_tw(entity_type, text, self.query)
-		else:
+	if entity_type in ('TaskGroup', 'TaskWork'):
+		return _textsearch_tg_tw(entity_type, text, self.query)
+	else:
+		digits = _searchstring_is_digits(text)
+		if digits:
 			self.query = self.query.filter(self.table.id.in_(digits))
-		return self.query
+			return self.query
 
-	elif text.strip().startswith('['):
-		# cheap id/code search hack, when passing Python list
-		text = text.strip().replace('[','').replace(']','').replace(' ','')\
-		                   .replace("u'",'').replace("'",'')
-		values = text.split(',')
-		#if all([x in ('0123456789,') for x in text]):
-		#	self.query = self.query.filter(self.table.id.in_(values))
-		#else:
-		self.query = self.query.filter(self.table.code.in_(values))
-		return self.query
-	"""
-	if 'qshot://' in text:
-		projectname, entity_type, values = \
-		    text.strip().replace('qshot://','').split('/')
-		key, values = values.split('=')
-		values = values.split(',')
-		if key == 'id':
-			self.query = self.query.filter(self.table.id.in_(map(int,values)))
-		else:
-			self.query = self.query.filter(
-			    self.table.code.in_(values))
-		return self.query
-	"""
 	if any([text.startswith(x+':') for x in (
 		'id','cut_duration','cut_in','cut_out',
 		'edit_in','edit_out','source_in','source_out')]
 		):
 		# just some hacky searching of specific columns
+		qshot.RAISE_HELL(':')
 		key = text.split(':')[0]
 		value = int(text.split(':')[1].strip())
 		self.query = self.query.filter(getattr(self.table,key)==value)
@@ -87,20 +41,20 @@ def text_search(self, entity_type, text, hacky_args=None):
 				text = '%'+text
 			if not text.endswith('%'):
 				text += '%'
-			q = q.filter(m.Shot.code.like(wildcard_text))
+			return q.filter(m.Shot.code.like(wildcard_text))
 			#sqh.print_query(q)
-		elif ',' or ' ' in text:
+		else:
+			filters = [
+				m.Shot.title.like('%' + text + '%'),
+				m.Shot.description.like('%' + text + '%')
+			]
 			if ',' in text:
-				tokens = [x.strip() for x in text.split(',')]
-			else:
 				tokens = [x.strip() for x in text.split(' ')]
-			if all([x.isdigit() for x in ''.join(tokens)]):
-				q = q.filter(m.Shot.id.in_(map2(int,tokens)))
+				filters.insert(0, m.Shot.code.in_(tokens))
 			else:
-				q = q.filter(or_(m.Shot.code.in_(tokens),
-				                 or_(m.Shot.title.like('%'+text+'%'),
-				                     m.Shot.description.like('%'+text+'%'))))
-		return q
+				filters.insert(0, m.Shot.code.like('%' + text + '%'))
+
+			return q.filter(or_(*filters))
 
 
 	if entity_type in ('Task','Take','Version'):
@@ -227,21 +181,49 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 
 def _searchstring_is_digits(text):
-	text = text.strip().replace('\n', '').replace('\t', '')
+	""" ::
+
+	    >>> _searchstring_is_digits('1')
+	    [1]
+	    >>> _searchstring_is_digits('1,2')
+	    [1, 2]
+	    >>> _searchstring_is_digits('1 2')
+	    []
+	    >>> _searchstring_is_digits('1\n2')
+	    [1, 2]
+	    >>> _searchstring_is_digits('1,\n2')
+	    [1, 2]
+	    >>> _searchstring_is_digits('a,b')
+	    []
+	"""
+	text = text.strip().replace('\n', ',').replace('\t', ' ')
 	if text[0] + text[-1] in ('[]', '()'):
-		text = text[1:-1]
+		text = text[1:-1].strip()
+	while ', ' in text:
+		text = text.replace(', ', ',')
+	# too much magic:
+
 	numbers = []
-	allowed = list('01234567890, ')
+	allowed = list('01234567890,')
 	if all([x in allowed for x in list(text)]):
-		if ', ' in text:
-			numbers = [x.strip() for x in text.split(',') if x]
+		if ',' in text:
+			numbers = [x for x in text.split(',') if x]
 		else:
 			numbers = [x for x in text.split(' ') if x]
 	elif all([x.isdigit() for x in text]):
 		numbers = [text]
-	return map2(int, numbers)
+	return list(map(int, numbers))
 
-
+if __name__=='__main__':
+	assert _searchstring_is_digits('1')      == [1]
+	assert _searchstring_is_digits('1,2')    == [1,2]
+	assert _searchstring_is_digits('1, 2')   == [1,2]
+	assert _searchstring_is_digits('[1,2 ] ')== [1,2]
+	assert _searchstring_is_digits('1, 2')   == [1,2]
+	assert _searchstring_is_digits('1 2')    == [] # too much magic otherwise
+	assert _searchstring_is_digits('1\n2')   == [1,2]
+	assert _searchstring_is_digits('1,\n2')  == [1,2]
+	assert _searchstring_is_digits('a,b')    == []
 
 def _textsearch_tg_tw(entity_type, text, q):
 	# Newer and improveder text search, only on tw/tg in this version

@@ -180,11 +180,13 @@ class MovieList(_entities.MovieList):
 """
 
 
+		# type: (None) -> list
 	def set_metadata(self, data):
 		self._setattr('_metadata', data) # version._metadata
 	_version_set_metadata = set_metadata
 
 	def get_metadata(self):
+		# type: (None) -> dict
 		data = json_decode(self._metadata) # version._metadata
 		#data.pop('JSON', None)
 		if data=={'JSON': True}:
@@ -194,9 +196,11 @@ class MovieList(_entities.MovieList):
 
 	@property
 	def thumbnail(self):
+		# type: (None) -> dict
 		return qshot.thumbnail.extract_thumbnail(self, sql=True)
 
 	def set_thumbnail(self, data):
+		# type: (dict) -> dict
 		from qshot.sql.helpers import json_encode
 		data = json_encode(data)
 		self.setattr('_thumbnail', data)

@@ -2800,6 +2800,14 @@ class ComputerEntity(Entity):
         self.setattr('gpu', value)
 
     @property
+    def http_error(self):
+        return self.DATA['http_error']
+
+    @http_error.setter
+    def http_error(self, value):
+        self.setattr('http_error', value)
+
+    @property
     def human_readable_memory(self):
         return self.DATA['human_readable_memory']
 
@@ -2928,6 +2936,22 @@ class ComputerEntity(Entity):
         self.setattr('python_deploy', value)
 
     @property
+    def qclock_last_launch(self):
+        return self.DATA['qclock_last_launch']
+
+    @qclock_last_launch.setter
+    def qclock_last_launch(self, value):
+        self.setattr('qclock_last_launch', value)
+
+    @property
+    def qclock_last_launchtime(self):
+        return self.DATA['qclock_last_launchtime']
+
+    @qclock_last_launchtime.setter
+    def qclock_last_launchtime(self, value):
+        self.setattr('qclock_last_launchtime', value)
+
+    @property
     def qshot(self):
         return self.DATA['qshot']
 
@@ -3014,6 +3038,14 @@ class ComputerEntity(Entity):
     @rv.setter
     def rv(self, value):
         self.setattr('rv', value)
+
+    @property
+    def ssh(self):
+        return self.DATA['ssh']
+
+    @ssh.setter
+    def ssh(self, value):
+        self.setattr('ssh', value)
 
     @property
     def tagstr(self):
@@ -16524,6 +16556,14 @@ class SoftwareAssignmentEntity(Entity):
         self.setattr('software_id', value)
 
     @property
+    def status(self):
+        return self.DATA['status']
+
+    @status.setter
+    def status(self, value):
+        self.setattr('status', value)
+
+    @property
     def updated_at(self):
         return self.DATA['updated_at']
 
@@ -18240,14 +18280,6 @@ class TaskGroupEntity(Entity, _TaskMixin):
     @code2.setter
     def code2(self, value):
         self.setattr('code2', value)
-
-    @property
-    def comment(self):
-        return self.DATA['comment']
-
-    @comment.setter
-    def comment(self, value):
-        self.setattr('comment', value)
 
     @property
     def created_at(self):

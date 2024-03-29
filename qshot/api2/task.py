@@ -18,12 +18,12 @@ from . import _base as base
 from . import _base
 from . import entitylist as api_entitylist
 from .update import _set_record_value
-
-
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 _AUTO_ADD_TO_SESSION = False
 
+if qshot.TYPE_CHECKING:
+	from .typehint_helpers import *
 
 def create(entity,
 		   step       = NULL,
@@ -419,6 +419,7 @@ def find_or_create(entity, step, **kwargs):
 	""" Transparently fetch existing task for given entity/step, or create it if
 	it doesn't exist. Then update it with any data passed in kwargs.
 	"""
+	# type: (Entity, str, **Any) -> Task
 	# 	Refactor of _deprecated_create_update(). Less lame
 	debug = kwargs.pop('debug', {})
 	entity = base.resolve(entity['entity_type'], entity,

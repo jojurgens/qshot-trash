@@ -468,7 +468,7 @@ if 0:
 ##def i_suck_so_bad_at_sql(filters):
 ##	asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
 ##	results = []
-##	from qshot.api.db import execute
+##	from qshot.ap i.db import execute
 ##	for asset_id in asset_ids:
 ##		querystr = ('SELECT Shot.id, Shot.code FROM `Shot` '
 ##		            'INNER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Shot`.id = `x_Shot_Asset_1`.`Shot_id` '

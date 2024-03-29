@@ -32,6 +32,7 @@ import qshot.loggers as loggers
 LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
+	import qshot._typing as t
 	from sqlalchemy.orm.attributes import InstrumentedAttribute # type: ignore
 	from qshot.sql.base import Base, DeclarativeBase
 
@@ -217,12 +218,15 @@ def do_condition(table, condition, cond_joins, debug=None):
 					if expression is not None:
 						assert isinstance(expression, (
 						    sqlalchemy.sql.elements.BinaryExpression,
-						    sqlalchemy.sql.elements.BooleanClauseList))
+						    sqlalchemy.sql.elements.BooleanClauseList
+						)) # print(expression)
 						expr_list.append(expression)
 
 		if any([x is None for x in expr_list]):
 			raise qshot.exc.QueryError('expression is None')
 
+		# expr_list is list of all BinaryExpression/BooleanClauseList defined above
+		## print('\n'.join([str(x) for x in expr_list]))
 		if expr_list is None or expr_list == []:
 			return None
 
@@ -408,6 +412,9 @@ def build_single_clause(table, single_condition):
 	attr = getattr(table, attr)
 
 	FILTER_EMPTY = False
+
+	# qs 4 old
+
 	if schema['nullable']:
 		# For nullable columns, check if any of the filter values are None or ''.
 		# Sql does silly things with NOT IN queries where the column value is
@@ -438,26 +445,38 @@ def build_single_clause(table, single_condition):
 				value = ''
 			else:
 				value = None
+		#value = str(value)
 
-	if isinstance(value, (tuple, list)) and len(value)==1:
-		value = value[0]
+	if table.__tablename__=='TaskWork':
+		any_or_none_predicate = _any_or_none2(attr, comparison, value)
+	else:
+		any_or_none_predicate = _any_or_none(attr, comparison, value)
+	if any_or_none_predicate is not None:
+		return any_or_none_predicate # print(any_or_none_predicate)
 
-	if isinstance(value, (dt.date, dt.datetime)):
-		# format_query() may fail on datetime objects
-		value = str(value)
+	#-----------------------------------------------------------------------
+	# For a column-based attribute you can get at the column and its type
+	# via attr.property.columns[0].type
+	# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
+	##if str(attr) != 'Shot.takes'\
+	##   and str(attr.property.columns[0].type) == 'DATETIME':
+	##	if E.__tablename__ != 'Version':
+
+
 
 	if comparison in (IS, IS_NOT):
 		clause = make_is_isnot_expr(attr, comparison, value, FILTER_EMPTY)
 	elif comparison in op._like_operators:
 		clause = make_like_expr(attr, comparison, value, FILTER_EMPTY)
 	elif comparison in op._size_operators:
-		clause = make_smaller_larger_expr(attr, comparison, value)
+		clause = make_smaller_larger_expr(attr, comparison, value, schema)
 	elif comparison in (op.BETWEEN, op.NOT_BETWEEN):
 		clause = make_between_expr(attr, comparison, value)
 	elif comparison in (op.ON, op.ON_DATE):
 		clause = make_on_date_expr(attr, value) #
 	else:
 		raise NotImplementedError('comparison operator {} is not supported'.format(comparison))
+	# print(clause)   clause.__dict__
 	return clause
 
 
@@ -504,6 +523,9 @@ def make_is_isnot_expr(
 	Okay, boomer
 	"""
 	schema = _get_column_schema(attr)
+
+	if isinstance(value, (list, tuple)) and len(value)==1:
+		value = value[0]
 
 	if filter_empty:
 		# NULL or '' is included explicitely in filters
@@ -655,12 +677,12 @@ def _like(
 		raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 def make_smaller_larger_expr(
-    attr,          # type: sqlalchemy.orm.attributes.InstrumentedAttribute
-    operator,    # type: str
-    value,         # type: str | int | float | dt.date | dt.datetime | list | tuple | bool | None
-    include_null = None # type: bool
+        attr,        # type: t.InstrumentedAttribute
+        operator,    # type: str
+        value,       # type: t.DB_VALUE_TYPES # type: str | int | float | dt.date | dt.datetime | list | tuple | bool | None
+        schema, # type: dict
+        include_null = None # type: bool
     ):
-
 	if operator == op.SMALLER:
 		clause = attr.__lt__(value) # NULL
 	elif operator == op.SMALLER_OR_EQUAL:
@@ -672,9 +694,15 @@ def make_smaller_larger_expr(
 	else:
 		raise qshot.exc.ArgumentError('%s is not an operator supported by make_smaller_larger_expr()' % operator)
 
-	include_null = INCLUDE_NULL if include_null is None else include_null
-	if include_null and operator in (op.SMALLER, op.SMALLER_OR_EQUAL):
-		clause = or_(attr==None, clause)
+	if (
+		schema['type'] in ('Integer', 'Float', 'Bool')
+		and operator in (op.SMALLER, op.SMALLER_OR_EQUAL)
+	):
+		# Default in MySQL is to NOT include NULL in `smaller than` queries, but since
+		# that has been QShot's behaviour so far, we're keeping it for now
+		include_null = INCLUDE_NULL if include_null is None else include_null
+		if include_null and operator in (op.SMALLER, op.SMALLER_OR_EQUAL):
+			clause = or_(attr==None, clause)
 	return clause
 
 def make_between_expr(
@@ -721,6 +749,8 @@ def _check_comparision_argument(
 # ***/*/*/ *-/ */ */ */* /- /* */ -** /-* / /* /-/ */ */
 """
 qs38
+
+
 	# This is waaay too much magic!
 	# FixMe: Should we skip columns tyhat have default value ''?
 	table, attrname = str(field).split('.')
@@ -735,6 +765,140 @@ qs38
 		#Integer, RelationshipProperty, PickleType, Boolean, Float, BigInteger, TIMESTAMP, DECIMAL
 		return
 """
+
+
+def _any_or_none(field, comparison, value):
+	# This is waaay too much magic!
+	# FixMe: Should we skip columns tyhat have default value ''?
+	table, attrname = str(field).split('.')
+	if table.startswith('AliasedClass_'):
+		table = table.replace('AliasedClass_', '')
+		if table != field.parent._target.__tablename__:
+			qshot.RAISE_HELL('AliasedClass')
+
+	schema = SCHEMA[table][attrname]
+	if schema['type'] not in ('VARCHAR', 'String', 'Unicode', 'Text',
+	                          'DateTime', 'Date'):
+		#Integer, RelationshipProperty, PickleType, Boolean, Float, BigInteger, TIMESTAMP, DECIMAL
+		return
+
+	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
+	                "Only 'is' and 'is_not' are supported.") % comparison
+	if value in (None,'','- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):
+		#raise FilterError("Use '$NULL' when filtering by NULL or empty strings")
+		value = c.FILTER_NONE
+
+	if isinstance(value, tuple):
+		value = list(value)
+
+	if isinstance(value, list) and len(value)==1:
+		value = value[0]
+
+	if isinstance(value, list):
+		for i,x in enumerate(value):
+			if x in (None, '', '- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):
+				value[i] = '$NULL'
+		#if any([x in (None,'','- None','- All') for x in value]):
+		#	raise FilterError("Use '$NULL' when filtering by NULL or empty strings")
+
+		if '$NULL' in value:
+			value = value[:]
+
+			del(value[value.index('$NULL')])
+			value.append('')
+			if comparison=='is':
+				return or_(field.in_(value), field == None)
+			elif comparison=='is_not':
+				return and_(field.notin_(value), field != None)
+			else:
+				raise FilterError(errormessage)
+		return
+
+	elif value == '$NULL':
+		if comparison=='is':
+			return or_(field==None, field=='')
+		elif comparison=='is_not':
+			return and_(field != None, field != '')
+		else:
+			raise FilterError(errormessage)
+
+##	if value in ('- Any', ['- Any']):, c.FILTER_ANY
+##		if comparison in ('is','contains'):
+##			return AND(field != '',  field != None) #1
+##		elif comparison in ('is_not', 'not_contains'):
+##			return OR(field == '',  field == None) #2
+##		else:
+##			raise FilterError(errormessage)
+
+##	elif value in ('- None', ['- None']):
+##		if comparison in ('is','contains'):
+##			return OR(field == '',  field == None) #2
+##		elif comparison in ('is_not', 'not_contains'):
+##			return AND(field != '',  field != None) #1
+##		else:
+##			raise FilterError(errormessage)
+##
+##	elif value in ('- All', ['- All']):
+##		raise FilterError("Use 'Any', not 'All'")
+	return
+
+def _any_or_none2(field, comparison, value):
+	# Better search for NULL/empty string. Not  fully tested yet, so only used on TaskWorks
+
+	table, attrname = str(field).split('.')
+	if table.startswith('AliasedClass_'):
+		table = table.replace('AliasedClass_', '')
+		if table != field.parent._target.__tablename__:
+			qshot.RAISE_HELL('AliasedClass')
+
+	schema = SCHEMA[table][attrname]
+	#if schema['type'] not in ('VARCHAR', 'String', 'Unicode', 'Text',
+	#                          'DateTime', 'Date'):
+	#	#Integer, RelationshipProperty, PickleType, Boolean, Float, BigInteger, TIMESTAMP, DECIMAL
+	#	return
+
+	errormessage = (
+		"Invalid operator '%s' for filtering by NULL/empty strings. "
+		"Only 'is' and 'is_not' are supported." % comparison
+	)
+	if value in (None,'','- None', 'None', 'NONE', 'NULL', '- All', '- Any'):
+		#raise FilterError("Use '$NULL' when filtering by NULL or empty strings")
+		value = c.FILTER_NONE
+
+	if isinstance(value, tuple):
+		value = list(value)
+
+	if isinstance(value, list) and len(value)==1:
+		value = value[0]
+
+	if isinstance(value, list):
+		qshot.RAISE_HELL(message, force=False, exception_class=None, echo=False)
+		valuelist = list(value[:])
+		for i, x in enumerate(valuelist):
+			if x in ('- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):
+				qshot.RAISE_HELL('nada')
+			if x in (None, '', '- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):
+				valuelist[i] = '$NULL'
+
+		if '$NULL' in valuelist:
+			del(valuelist[valuelist.index('$NULL')])
+
+			if comparison=='is':
+				valuelist.append('')
+				return OR(field.in_(valuelist), field==None)
+			elif comparison=='is_not':
+				return AND(field.notin_(valuelist), field > '')
+			else:
+				raise FilterError(errormessage)
+		return
+
+	elif value in ('$NULL', ''):
+		if comparison=='is':
+			return or_(field==None, field=='')
+		elif comparison=='is_not':
+			return field > ''
+		else:
+			raise FilterError(errormessage)
 
 def make_on_date_expr(
     attr,  # type: sqlalchemy.orm.attributes.InstrumentedAttribute

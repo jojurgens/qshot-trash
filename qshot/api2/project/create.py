@@ -1,6 +1,5 @@
 from __future__ import print_function, absolute_import
 from datetime import date
-import re
 
 import qshot
 import qshot.core.exceptions
@@ -44,7 +43,6 @@ def create_project(code,
 	project = create(
 		'Project', code=code, name=name, called_from_create_function=True, **kwargs
 	)
-	#ProjectCache.clear()
 	return project
 
 

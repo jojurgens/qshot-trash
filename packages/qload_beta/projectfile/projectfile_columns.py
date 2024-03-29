@@ -130,6 +130,6 @@ class ColumnConfig(baseClass):
 				'thumbnail': 128,
 				'updated_at': 91
 				},
-			#'gridConfig': {},
+			'gridConfig': {},
 			'no_grouping': ['code']
 		}

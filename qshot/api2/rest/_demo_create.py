@@ -10,8 +10,8 @@ if __name__=='__main__': # Python 3 can go to Hell
 		from qshot.api2.rest import create, util
 		from qshot.api2.rest import find, baked_query, find_user
 	else:
-		from qshot.api.rest import create, util
-		from qshot.api.rest import find, baked_query, find_user
+		from qshot.api.rest import create, util # api2 ok
+		from qshot.api.rest import find, baked_query, find_user # api2 ok
 
 	PROJECT_ARGS = {
 		"entity_type": "Project",

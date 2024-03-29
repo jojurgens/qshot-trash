@@ -186,17 +186,14 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 	for entity in entities:
 		for step in steps:
 			tm = time.time()
-			tpl_args = {
-				'template': entity['project']['path_template'],
-				'asset': entity['code'],
-				'type': entity['type'].lower(),
-				'step': step,
-				#'variation': '*',
-				#'version': '*',
-				'projectdir': entity['project']['path_root']
-			   }
-			# First get ALL available variants
-			stepdir = qtemplates._get_value('asset_stepdir', **tpl_args)
+			tpl_args, rootdir, usdfile, stepdir = _get_usd__oh_i_dont_know(entity, step)
+
+			entity['qtemplates_stuff_2024'] = {
+				'tpl_args': tpl_args,
+				'rootdir': rootdir,
+				'usdfile': usdfile,
+				'stepdir': stepdir
+			}
 
 			variants =  ['default']
 			if template==2023:
@@ -236,6 +233,8 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 					'code':        dev.str,
 					'name':        dev.stem,
 					'id':          None,
+					'rootdir':     rootdir,
+					'usdfile':     usdfile,
 					qc.qload.pf_step: getattr(dev, 'step', '<step>'),
 					#'master':      '.ma' in dev, # hacketi
 					#'public':      '.mb' in dev, # hop
@@ -266,6 +265,22 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 	logIfSlow('get_default_paths_2023 took {:.1f} sec'.format(sum(_total_scan_time)))
 
 	return paths # type..: list[datatypes.AssetVariant]
+
+def _get_usd__oh_i_dont_know(entity, step):
+	tpl_args = {
+		'template': entity['project']['path_template'],
+		'asset': entity['code'],
+		'type': entity['type'].lower(),
+		'step': step,
+		#'variation': '*',
+		#'version': '*',
+		'projectdir': entity['project']['path_root']
+	   }
+	# First get ALL available variants
+	rootdir = qtemplates._get_value('assetdir', **tpl_args)
+	usdfile = rootdir / entity['code'] + '.usda'
+	stepdir = qtemplates._get_value('asset_stepdir', **tpl_args)
+	return tpl_args, rootdir, usdfile, stepdir
 
 def load_custom_filelist(app, what, template=2023):
 	# Load favorites etc. Not in use at the moment...

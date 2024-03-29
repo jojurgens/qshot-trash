@@ -3,14 +3,13 @@ DEBUG = True
 
 
 if __name__=='__main__': # Python 3 can go to Hell
-	import pprint, sys
 	from qshot.qsix import reload
 	if 'api2' in __file__:
 		from qshot.api2 import rest 
 		from qshot.api2.rest import util
 	else:
-		from qshot.api import rest 
-		from qshot.api.rest import util
+a		from qshot.api import rest # api2 ok
+		from qshot.api.rest import util # api2 ok
 		
 	reload(rest)
 	jsondata = rest.entity_dump('kutoppen3', 'Sequence')

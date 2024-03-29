@@ -7,11 +7,16 @@ from qshot.qsix import basestring, long, map2
 if __name__=='__main__':
 	if 'api2' in __file__:
 		import qshot.api2.cache as this
+		from qshot.api2.cache import ProjectCache as _ProjectCache
 	else:
-		import qshot.api.cache as this
+		from qshot.api import cache as this # api2 ok
+		from qshot.api.cache import ProjectCache as _ProjectCache # api2 ok
 	this._test1()
 	this._test_thread()
 	this._test2()
+	
+	prjojeccocects = _ProjectCache().by_code()
+	
 	import sys
 	sys.exit(1)
 
@@ -376,16 +381,39 @@ class ProjectCache(object):
 
 	@classmethod
 	def _fetch(cls):
-		from .find import _fnd
 		tm = time.time()
-		projects = _fnd(
-			'Project', add_custom_columns=False, map_entity=True,
-			query_name='ProjectCache._fetch'
-		)
-		projects.execute()
-		tm = time.time()
-		projects.fetch_custom_columns(all_entities=True)
-		LOG.debug('Fetched custom columns in {:1f} seconds'.format(time.time()-tm))
+
+		if qshot.REST:
+			from . import _rest_find_projects_test
+			projects = _rest_find_projects_test({
+				'type': 'Project',
+				'add_custom_columns': True,
+				'filters': [['year', 'larger', 2017]],
+			})
+		else:
+			from .find import _fnd
+			projects = _fnd('Project', add_custom_columns=False, map_entity=True)
+			projects.execute()
+			tm2 = time.time()
+			projects.fetch_custom_columns(all_entities=True)
+
+			logger = loggers.chooseLevel(LOG, tm2, 0.5)
+			logger('Fetched custom columns in {:1f} seconds'.format(time.time()-tm))
+
+		for prj in projects:
+			prj['path_windows'] = prj['path_root']
+			prj['path_mac'] = ''
+
+			if prj['path_unc']:
+				prj['path_mac'] = qshot.environment.macpath(prj['path_unc'])
+			elif prj['path_root'] not in (None, '', 'error getting type'):
+				prj['path_mac'] = qshot.environment.macpath(prj['path_root'])
+			else:
+				prj['path_mac'] = ''
+
+		if (qshot._MAC or qshot._FAKE_MAC) and prj['path_mac']:
+			prj['path_root'] = prj['path_mac']
+
 		cls._all = projects
 		cls._by_code = {pr.code: pr for pr in projects}
 		cls._by_id = {pr.id: pr for pr in projects}
@@ -450,6 +478,8 @@ class ProjectCache(object):
 		if arg.__class__.__name__ in ('ProjectEntity', 'Project'):
 			# return cached entity or the original object here?
 			# I guess user expects a cached project here, so...
+			if arg.id not in cls._by_id:
+				raise KeyError('Project with id %s not found in ProjectCache' % arg.id)
 			return cls._by_id[arg.id]
 
 		elif not isinstance(arg, (basestring, int, long)):

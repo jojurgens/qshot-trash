@@ -23,7 +23,9 @@ import qshot.sql
 from qshot.lib.qdebug import typecheck
 
 if qshot.TYPE_CHECKING:
-    from qshot.sql.model import EntityBase
+	from . import typehint_helpers as tp
+	from qshot._typing import filterable_type
+	from qshot.sql.model import EntityBase
 
 DEFAULT_PROJECT_COLUMNS = (
     'Project.id', 'Project.code', 'Project.status',
@@ -189,7 +191,6 @@ import qshot
 import qshot.sql
 import qshot.sql.base as _base
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
 _RESOLVE_DECLARATIVE = True # Don't think this curently makes any difference
 
 
@@ -296,12 +297,22 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
        multiple shots from different projects with the same name, whereas asking
        a shot of that name on *'MyMovie'* will result in just one shot.
 	"""
+	args = locals().copy()
+	from qshot.sql.model import Base
+	from .entitylist_base import Entity, EntityList
+	if isinstance(patterns, Base):
+		assert patterns.__tablename__ == entity_type
+		return patterns
+
 	if patterns in (None, '', -1):
 		return patterns
 	elif patterns in ([], (), set()):
 		raise TypeError('Expected a single entity, got list')
+	elif isinstance(patterns, list):
+		if all([isinstance(p, (Base, Entity, EntityList)) for p in patterns]):
+			raise TypeError('`resolve_one` can only take a single entity/record as argument')
 
-	entities = resolve_entities(**locals())
+	entities = resolve_entities(**args)
 
 	if len(entities)>1:
 		raise qshot.exc.FindOneError('Found more than one matching entity')
@@ -536,54 +547,10 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 	resolved = table.find(table.id.in_(ids))
 	return resolved
 
-	resolved = []
-
-	project_id = None
-	if project:
-		if isinstance(project, (int, long)):
-			project_id = project
-		else:
-			project = resolve_entity('Project', project)
-			project_id = project.id
-
-	# todo: do one query to get everything, not for each pattern
-	for pattern in patterns:
-		if isinstance(pattern, _base.Base):
-			# argument already is record
-			if pattern.__tablename__ != entity_type:
-				raise TypeError('Wrong table type - expected %s; got %s' % (entity_type, pattern.__tablename__))
-			resolved.append(pattern)
-
-		elif isinstance(pattern, (int, long)):
-			# assuming that pattern is an actual database id
-			resolved.append( _find_one(table, table.id, pattern, project_id,
-			                           errors, joinedload, precommit) )
-
-		elif isinstance(pattern, dict):
-			if pattern.get('entity_type') not in (None, entity_type):
-				raise ValueError("pattern['entity_type'] != entity_type")
-			# handle FindNothing, FindOneError
-			resolved.append( _find_one(table, table.id, pattern['id'], project_id,
-			                           errors, joinedload, precommit) )
-
-		elif isinstance(pattern, basestring):
-			if table.__tablename__=='User':
-				usr = resolve_user(pattern, records, errors)
-				resolved.append(usr)
-			else:
-				resolved.append(_find_one(table, table.code, pattern, project_id,
-				                          errors, joinedload, precommit) )
-
-		else:
-			raise TypeError('pattern')
-
-	return resolved
-
-
 def _find_one(
         table, # type: m.EntityBase
         key, # type: str
-        value,
+        value, # type: filterable_type
         project_id = None, # type: int | None
         errors = '', # type: str # strict, warn
         joinedload = None,  # type: list[str] | None
@@ -592,6 +559,7 @@ def _find_one(
         connection = None, # type: sqlalchemy.engine.base.Connection | None
         include_retired = False
     ):
+	# type: (...) -> EntityBase
 	if qshot.sql.SQA_1_4:
 		if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.Mapped:
 			# not sure about this
@@ -684,34 +652,6 @@ def resolve_user(pattern, records=None, errors='strict'):
 		else:
 			return None
 
-	##if records:
-	##	records_by_name = dict((r.name, r) for r in records)
-	##	records_by_code = dict((r.code, r) for r in records)
-	##	records_by_shortname = dict((r.shortname, r) for r in records)
-    ##
-	##	# qvisten hacks
-	##	if 'Martin Skarb' in pattern:
-	##		pattern = 'Martin Skarbo'
-	##	if 'verlie' in pattern:
-	##		pattern = 'Morten Overlie'
-    ##
-	##	if pattern in records_by_code:
-	##		user = records_by_code[pattern]
-	##	elif pattern in records_by_shortname:
-	##		user = records_by_shortname[pattern]
-	##	elif pattern in records_by_name:
-	##		user = records_by_name[pattern]
-	##	else:
-	##		raise Exception("User %s not found in given list of records"%pattern)
-	##else:
-	##	for col in (table.name, table.shortname, table.email):#, table.login):
-	##		try:
-	##			user = _find_one(table, col, pattern, errors=errors)
-	##			return user
-	##		except:
-	##			pass
-	##	raise FindOneError("No user matching pattern '%s' could be found"%pattern)
-	##return user
 
 
 def check_unique_code(entities):

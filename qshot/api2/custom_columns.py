@@ -1,8 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-from qshot.qsix import long
-from qshot.qsix import map2
+from qshot.qsix import basestring, long, map2
 
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
            'get_schema', 'fetch_custom_columns']
@@ -368,14 +365,14 @@ def fetch(entitylist, inject=True, all_entities=False):
 	# otherwise fetch only for those in given entitylist
 	if all_entities:
 		if enttype=='Project':
-			ids = [[int(sch.id) for sch in schemas if sch.id]] # py2 long fix
+			ids = [int(sch.id) for sch in schemas if sch.id]
 			filters = [['schema_id', 'is', ids]]
 		else:
-			entity_ids = [int(x['id']) for x in entitylist if x['id']] # py2 long fix
+			#entity_ids = [int(x['id']) for x in entitylist if x['id']] # py2 long fix
 			filters = [[pk, 'is_not', None]]
 	else:
 		if enttype=='Project':
-			ids = [[sch.id for sch in schemas]]
+			ids = [sch.id for sch in schemas]
 			filters = [['schema_id', 'is', ids]]
 		else:
 			entity_ids = [x['id'] for x in entitylist]

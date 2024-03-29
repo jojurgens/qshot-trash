@@ -7,8 +7,7 @@ if __name__ == '__main__':
 	if qshot.config.USE_API2:
 		import qshot.api2.mail as elektronisk_brev
 	else:
-		import qshot.api.mail as elektronisk_brev
-	import qshot.api.mail as elektronisk_brev
+		import qshot.api.mail as elektronisk_brev # api2 ok
 
 	elektronisk_brev.send_mail({
         'attachments': [{

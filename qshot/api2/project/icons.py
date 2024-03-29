@@ -1,10 +1,13 @@
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-
 import qshot
+from qshot.qsix import basestring
 from .. import cache
 
-_icondir = qshot.Path(qshot.STORAGE, 'misc/project_icons')
+if qshot.TYPE_CHECKING:
+	from .. import typehint_helpers as apitypes  # type: ignore # noqa
+	import qshot.icons2 as qicons                # type: ignore # noqa
+
+
+_icondir = qshot.Path(qshot.environment.STORAGE, 'misc/project_icons')
 if _icondir.exists():
 	PROJECT_ICONS = _icondir.files('*png')
 else:
@@ -15,6 +18,7 @@ def guess_project_icon(
         project,
         fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource=True,
 	):
+	# type: (str, apitypes.ProjectObject) -> qicons.Icon
 	import qshot.icons2 as qicons
 
 	if not project:
@@ -43,6 +47,7 @@ def guess_project_icon(
 
 # @qshot.catch_errors
 def get_project_icon(project):
+	# type: (EntityObject) -> qicons.Icon
 	if not project:
 		return None
 	# FixMe: Scale the icon - task_columns.TaskProjectColumn does that now
@@ -65,6 +70,7 @@ def get_project_logo(projectname):
 	Returns project logo used in Qshot header AND those that are used in menus.
 	If no icon can be found and ``tinyIconFallback`` is True, it will return
 	the project type icon instead."""
+	# type: (str) -> qicons.Icon
 	import qshot.icons2 as qicons
 
 	if not projectname:

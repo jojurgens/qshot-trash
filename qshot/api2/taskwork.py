@@ -1,9 +1,9 @@
 # pyright: reportGeneralTypeIssues=false
-__all__ = ['find_or_create', 'copy_previous_week']
-
+__all__ = ['find_or_create', 'copy_previous_week', 'update_taskwork', 'validate_taskwork']
+import time
 import pprint
 import datetime as dt
-from datetime import datetime, date, timedelta
+from datetime import datetime, date
 
 import qshot
 from qshot.qsix import long
@@ -13,13 +13,19 @@ import qshot.lib.helpers as h
 from qshot.sql.model import TaskWork
 from . import _base
 from . import task as api_task
-from .find import _gui_find_one
+from .find import _gui_find_one, find
 
-if qshot.TYPE_CHECKING: # pragma: no cover
+if qshot.TYPE_CHECKING:
+	from qshot._typing import *
+	from typing import *
 	from datetime import date, datetime
 	from qshot.sql.model import *
-	from qshot.api.entity import *
+	import qshot.scratch
+	import qshot.sql.model as m
+	import qshot.sql.model_task as mt
+	from .entitylist import *
 	from .typehint_helpers import *
+
 
 LOG = loggers.getLogger(__name__)
 
@@ -56,6 +62,20 @@ def find_or_create(
         `return_type`: Type of return, either 'gui' or 'declarative'.
         `add_to_session` (bool): Whether to add new TaskWork to session.
 	"""
+	if qshot._NAVIGATION_HELPER:
+		# How did we get here...
+
+		# Saving from taskWorkPivot (month view) page:
+		from qshot.entities.taskworkpivot.page.taskworkpivot_grid import PageGrid  # noqa
+		PageGrid._onDataChanged                                                    # noqa
+
+		# Saving from QClock                                                       # noqa
+		from qshot.apps.qclock.app import QClock, CallbackHell                     # noqa
+		from qshot.apps.qclock.api import write                                    # noqa
+		CallbackHell._weekview_edited                                              # noqa
+		write.save_taskworks                                                       # noqa
+
+
 	_log_find_or_create(1, locals().copy())
 	# ..................................................................................
 
@@ -64,22 +84,25 @@ def find_or_create(
 	task_is_new = True
 
 	# Resolve the given task or entity to their corresponding sqa records
-	task, entity, task_is_new = _resolve_rask(task, entity) # type: (task, Asset|Sequence, bool)
+	x = _resolve_rask(task, entity)
+	task        = x[0]  # type: mt.Task
+	entity      = x[1]  # type: m.Asset | m.Sequence
+	task_is_new = x[2] 	# type: bool
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
-		# Note that this is only for Qshot tasks. Studio/project tasks are created by create_missing_studio_tasks()
+		# Note that this is only for Qshot tasks. Studio/project tasks are created by create_studio_task()
 		assert step
 		LOG.info(u'[tw save] Created new task on %s / %s' % (entity, step))
 		task = api_task.find_or_create(entity, step, debug=debug_args)
 		if debug_args.get('return_new'):
-			task, task_is_new = task
+			task, task_is_new = task # type: ignore
 			LOG.debug(u'[tw save] Created new task %s' % task)
 	else:
 		LOG.debug('[tw save] Use existing task: <%s/%s>' % (task.code, task.id))
 
 	step      = step or task.step # type: str
-	user      = _base.resolve('User', user)  # type: User
+	user      = _base.resolve('User', user)  # type: m.User
 	taskgroup = _base.resolve('TaskGroup', taskgroup) # type: TaskGroup
 	_log_find_or_create(2, locals())
 
@@ -104,17 +127,21 @@ def find_or_create(
 		date = datetime.now().date()
 
 	# See if a TaskWork entry exists for given task/user/day
+	tm = time.time()
 	work = TaskWork.find(
 		TaskWork.task_id==task['id'],
 		TaskWork.user_id==user['id'],
 		TaskWork.date==date
-	) # type: TaskWork
+	) # type: list[TaskWork]
 
 	if work:
 		work = work[0]
 		new = False
 		assert work.step==task.step
-		LOG.debug(u'[tw save] Found existing taskwork: %s/%s' % (work.code, work.id))
+		LOG.debug(
+			u'[tw save] Found existing taskwork in {:.1f} seconds: {}/{}'
+			.format(time.time()-tm, work.code, work.id)
+		)
 	else:
 		# Nah, it didn't. Create it
 		groupname, name = _get_taskwork_name(task, entity, user, date)
@@ -169,12 +196,110 @@ def find_or_create(
 		else:
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
+def update_taskwork(
+		taskwork,  # type: TaskWork
+		hours = None, # type: Optional[float]
+		comment = '',
+		commit = True,  # type: bool
+		callback = None,  # type: Optional[Callable[[str], None]]
+		force = False
+	):
+	# type: (...) -> TaskWork
+	taskwork = _base.resolve('TaskWork', taskwork)
+	if force:
+		validate, message = True, ''
+	else:
+		validate, message = validate_taskwork(taskwork)
 
-def _validate_taskgroup(taskgroup, task, entity):
+	if not validate:
+		if callback:
+			callback(message)
+		else:
+			raise Exception(message)
+
+	taskwork._validation_passed = True
+	if hours is not None:
+		taskwork.hours = hours
+	if comment is not None:
+		taskwork.comment = comment
+	del taskwork._validation_passed
+
+	if commit:
+		taskwork.commit()
+	return taskwork
+
+
+
+def validate_taskwork(
+	    taskwork=None, # type: TaskWork | None
+		project=None,  # type: ResolvableProject
+		taskgroup=None, # type: ResolvableTaskGroup
+		hours=None, # type: float | None
+		comment=''
+	): # huh
+	"""
+	Called by the relevant validator methods on `qshot.sql.model.TaskWoerk`,
+	and by `qshot.api.taskwork.find_or_create()`.
+
+	Validates the following:
+	- project is active
+	- project has a tb id
+	- taskgroup is active
+	- taskgroup is not ended
+	- hours are not more than 24
+	"""
+	# type: (...) -> Tuple[bool, str]
+	# When validating a TaskWork that hasn't been created yet, we only check if project or activity are valid
+	errors = []
+	if taskgroup:
+		taskgroup = _base.resolve('TaskGroup', taskgroup, precommit=False)
+	if project:
+		project = _base.resolve('Project', project, precommit=False)
+	if taskwork:
+		taskwork = _base.resolve('TaskWork', taskwork, precommit=False)
+		if not project and taskwork.project:
+			project = taskwork.project
+		if not taskgroup and taskwork.taskgroup:
+			taskgroup = taskwork.taskgroup
+
+	if project:
+		if project.status.lower() != 'active':
+			errors.append('Cannot add time to an inactive project')
+		if not project.tb:
+			errors.append('Tidsbanken/24-7 id not set on project')
+	else:
+		if not taskwork.id:
+			# We are probably in the middle of creating the TaskWork, in which case
+			# project or taskgroup may not have been set yet, hasn't been set yet,
+			# so it's a bit too early to check
+			pass
+		else:
+			errors.append('Project not set')
+
+	if taskgroup and taskgroup.ended:
+		errors.append('Cannot add or change time on an ended activity')
+	elif not taskgroup and taskwork.id: # same as above - if no id, TaskWork still being created
+		errors.append('Activity not set')
+
+	if hours and hours > 24:
+		# Limit is actually lower than this, cause of some Tidsbanken limitation
+		# but cant remember what it is
+		errors.append('Hours are more than 24')
+
+	# Can't think of anything to validate on comments here...
+
+	return not errors, '\n'.join(errors)
+
+
+_BE_EXTRA_PARANOID = False
+# TaskWork('sabeltann2 / uniFemaleA_model - Jo (2024-01-15)', hours=0.0, id=159566)
+# Task('sabeltann2/bella_model/Julian/wish', id=308965)
+#   TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
+#   TaskGroup('sabeltann2/46: Animasjon / Char model (462033))', number=462033, id=1957)
+def _validate_taskgroup(taskgroup, task, entity): # huh
 	"""Do some extensive checking for an error that has kept appearing -
 	probably due to a gui bug with the Add Activity panel"""
 	# type: (TaskGroup, Task, Asset | Sequence) -> None
-
 	def _handle_error(msg, deathmurderkill=True):
 		if qshot.DEBUGMODE and deathmurderkill:
 			raise TaskWorkError(msg)
@@ -186,22 +311,27 @@ def _validate_taskgroup(taskgroup, task, entity):
 
 	_debug = {
 		'taskgroup': qshot._entity_hash(taskgroup),
-		'task':  qshot._entity_hash(task),
-		'entity':  qshot._entity_hash(entity)
+		'task':      qshot._entity_hash(task),
+		'entity':    qshot._entity_hash(entity)
 		} # type: ignore
+
 	if not taskgroup:
 		raise TaskWorkError('TaskGroup is None')
 
 	for tw in taskgroup.taskwork:
+		if tw.retired:
+			continue
 		if not tw.task:
 			qshot.RAISE_HELL('No task on %s' % tw)
 		elif tw.task.retired:
 			# tw,tw.task
 			#(TaskWork('sabeltann2 / parrotSabeltann_model - Svein.Otto (2023-02-28) False', hours=0.5, id=22786),
 			# Task(id=304558))
+			death = [tw for tw in taskgroup.taskwork if not tw.task] # print([int(tw.id) for tw in taskgroup.taskwork if not tw.task])
+			[tw for tw in taskgroup.taskwork if tw.task.retired] #
 			_handle_error('taskgroup has retired tasks', deathmurderkill=False)
 
-		if task.taskgroup_id != taskgroup.id:
+		if task.taskgroup_id and (task.taskgroup_id != taskgroup.id):
 			_handle_error('Task/TaskGroup mismatch')
 
 		if taskgroup.project_id != task.project_id:
@@ -211,7 +341,7 @@ def _validate_taskgroup(taskgroup, task, entity):
 			_handle_error('TaskGroup/Task step mismatch (%s/%s)' % (taskgroup.step, task.step))
 
 		# Some extra assertions to safeguard us from evil bugs
-		if entity:
+		if entity and _BE_EXTRA_PARANOID:
 			if entity.entity_type=='Asset':
 				# Slightly inefficient way of writing this - casting ids to a list
 				#  first and then checking them, but we want to ensure
@@ -221,24 +351,38 @@ def _validate_taskgroup(taskgroup, task, entity):
 				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
 				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
 				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip', id=312935)]
+				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935)]
 				"""
 				no_task_asset_id = [
 					tw.task.id
 					for tw in taskgroup.taskwork
 					if not tw.task.asset_id and not tw.task.retired and not tw.retired
+					and tw.task.id not in [312856, 312856, 312856, 312935, 312935, 312935, 312935, 312935]
 				]
 
 				if no_task_asset_id:
 					_handle_error('asset not set on all tasks in taskgroup', deathmurderkill=False)
 
 			elif entity.entity_type=='Sequence':
-				seq_ids = [tw.task.sequence_id for tw in taskgroup.taskwork]
+				##[(tw, tw.task) for tw in taskgroup.taskwork if not tw.task.sequence_id if not tw.retired and tw.hours]
+				##[tw.id for tw in taskgroup.taskwork if not tw.task.sequence_id ]
+				## {Task('spermageddon/Animasjon - ANIM Adrian/Adrian.d/fin', id=312904),
+				##  Task('spermageddon/Animasjon - ANIM Christos/Chris/fin', id=312913)}
+				seq_ids = [
+					tw.task.sequence_id for tw in taskgroup.taskwork
+					if not tw.task.sequence_id
+					and tw.task.id not in [312904, 312913]
+				]
 				if not all(seq_ids):
+					# TaskWork('spermageddon / Shot TD /  - Martin Fatnes (2023-04-11)', hours=7.5, id=122213) etc
+					da_fok_wat = [
+						tw for tw in taskgroup.taskwork
+						if not tw.retired and not tw.task.sequence_id
+					]
 					_handle_error('sequence not set on all tasks in taskgroup')
 			else:
 				errors = []
@@ -252,52 +396,65 @@ def _validate_taskgroup(taskgroup, task, entity):
 		##	task.code, task.id, taskgroup.code, taskgroup.id
 		##))
 
-@qshot.catch_errors
-def _log_find_or_create(wat, loc):
-	#LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
-	if wat == 1:
-		task, entity, user = loc['task'], loc['entity'], loc['user']
-		logdata = loc.copy()
-		logdata.update({
-			'date': loc['date'],
-			'task': (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
-			'entity': qshot._entity_hash(entity) if entity else 'NA',
-			'user': (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
-		})
-		msg = (
-			u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
-			u" entity = '{entity},' user = '{user}'".format(**logdata)
-		)
-		LOG.info(msg.replace('\n', ' ').replace('  ', ' '))
 
-		msg2 = u'\n'.join((
-			u"def find_or_create(",
-			u"    user = {user}",
-			u"    task = {task},",
-			u"    taskgroup = {taskgroup},",
-			u"    date = '{date},",
-			u"    entity = {entity},",
-			u"    step = '{step}',",
-			u"    return_type = '{return_type}',",
-			u"    add_to_session = True,",
-			u"    commit = True",
-			u")"
-		)).format(**logdata)
-		print(msg2)
-	else:
-		LOG.debug(
-			u'[tw save] Creating or fetching TaskWork for...'
-			u'\n                 task: {task}'
-			u'\n           task.users: {task[users]}'
-			u'\n                 user: {user}'
-			u'\n              project: {task[project]}'
-			u'\n            taskgroup: {taskgroup}'
-			u'\n    taskgroup_project: {tg_prj}'
-			u'\n          task_is_new: {task_is_new}'
-			.format(tg_prj=loc['taskgroup'].project if loc['taskgroup'] else None, **loc)
-		)
+def _log_find_or_create(wat, loc):
+	try:
+		#LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
+		if wat == 1:
+			task, entity, user = loc['task'], loc['entity'], loc['user']
+			logdata = loc.copy()
+			logdata.update({
+				'date': loc['date'],
+				'task': (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
+				'entity': qshot._entity_hash(entity) if entity else 'NA',
+				'user': (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
+			})
+			msg = (
+				u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
+				u" entity = '{entity},' user = '{user}'".format(**logdata)
+			)
+			LOG._log(loggers.NOTICE, msg.replace('\n', ' ').replace('  ', ' '), None)
+
+			msg2 = u'\n'.join((
+				u"def find_or_create(",
+				u"    user = {user}",
+				u"    task = {task},",
+				u"    taskgroup = {taskgroup},",
+				u"    date = '{date},",
+				u"    entity = {entity},",
+				u"    step = '{step}',",
+				u"    return_type = '{return_type}',",
+				u"    add_to_session = True,",
+				u"    commit = True",
+				u")"
+			)).format(**logdata)
+			print(msg2)
+		else:
+			LOG._log(
+				loggers.DEBUG,
+				u'[tw save] Creating or fetching TaskWork for...'
+				u'\n                 task: {task}'
+				u'\n           task.users: {task[users]}'
+				u'\n                 user: {user}'
+				u'\n              project: {task[project]}'
+				u'\n            taskgroup: {taskgroup}'
+				u'\n    taskgroup_project: {tg_prj}'
+				u'\n          task_is_new: {task_is_new}'
+				.format(tg_prj=loc['taskgroup'].project if loc['taskgroup'] else None, **loc),
+				None
+			)
+	except:
+		if qshot.DEBUGMODE:
+			import six, sys
+			six.reraise(*sys.exc_info())
+		qshot.report_exception()
+
 
 def _resolve_rask(task, entity):
+	# type: (ResolvableTask | None, ResolvableEntity | None) -> tuple[Task, Asset | Sequence, bool]
+	tm = time.time()
+	task_is_new = False # redundant, I think
+
 	if task or (entity and entity['entity_type']=='Task') \
 	   or (entity is None and task):
 		LOG.debug(u'[tw save] Resolving task - passed task: %s, entity: %s' % (
@@ -305,6 +462,7 @@ def _resolve_rask(task, entity):
 		))
 		task = _base.resolve_one('Task', task or entity) # type: Task  # type: ignore
 		LOG.debug(u'[tw save] Resolved task %s' % task)
+
 		if task.link_type==c.QORE_TASK_LINKTYPE:
 			assert entity is None
 		else:
@@ -312,14 +470,16 @@ def _resolve_rask(task, entity):
 			LOG.debug(u'[tw save] Resolved entity %s' % entity)
 		task_is_new = False
 		#assert task.taskgroup.id == taskgroup
+
 	elif task.link_type != c.QORE_TASK_LINKTYPE:
 		# Entity will be asset or sequence
-		entity  = _base.resolve(entity['entity_type'], entity) # type: Asset | Sequence # type: ignore
-		LOG.debug(u'[tw save] Resolved entity %s' % entity)
+		entity  = _base.resolve(entity['entity_type'], entity) # type: Asset | Sequence  # type: ignore
+		LOG.debug(u'[tw save] Resolved entity in {:.1f} seconds: {}'.format(time.time()-tm, entity))
 		if task:
-			task  = _base.resolve_one('Task', task) # type: Task  # type: ignore
-			LOG.debug(u'[tw save] Resolved task %s' % entity)
+			task  = _base.resolve_one('Task', task) # type: Task
+			LOG.debug(u'[tw save] Resolved task in {:.1f} seconds: {}'.format(time.time()-tm, task))
 			task_is_new = False
+
 	return task, entity, task_is_new
 
 def _get_taskwork_name(task, entity, user, date):

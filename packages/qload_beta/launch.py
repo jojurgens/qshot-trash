@@ -1,4 +1,3 @@
-from __future__ import print_function
 import os, sys, time
 
 _tm = time.time()
@@ -11,8 +10,8 @@ if __name__ == '__main__':
 	sys.path.pop(0)
 	sys.path.insert(1, __file__.split('packages')[0])  # sys.path.insert allowed
 	import _init_qt
-
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qconfig.jpg')
+
 
 NEW_APP = True
 import qshot
@@ -39,12 +38,14 @@ except:
 
 
 LOG = loggers.getLogger(__name__)
+
 if __name__== '__main__':
 	loggers.getLogger('qload').setLevel(loggers.DEBUG)
+	os.environ['USD_PIP_VERSION'] = '3'
 
 print('Imported QLoad in {:.1f} seconds'.format(time.time()-_tm))
 
-_PROJECTNAME = os.getenv('PROJECTNAME', 'pipepath')
+_PROJECTNAME = os.getenv('PROJECTNAME', 'fullgass')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):

@@ -433,16 +433,16 @@ class EntityList(_EntityListBase):
 	def __getitem__(self, key):
 		if _qshot.debug.MM_PRINT: print('EntityList.__getitem__', key)
 		if isinstance(key, int):
-			if _qshot.debug.API_GETITEM_FIX or _qshot.debug.API_ITER_FIX:
-				if self._raw is None:
-					self.execute()
-					if not self._raw:
-						raise Exception('Nothing found')
-			else:
-				raw = self._iter_or_len_or_fuck(True)
-				if not raw:
-					raise Exception('Nothing found')
-				return self._raw[key]
+			#if _qshot.debug.API_GETITEM_FIX or _qshot.debug.API_ITER_FIX:
+			#	if self._raw is None:
+			#		self.execute()
+			#		if not self._raw:
+			#			raise Exception('Nothing found')
+			#else:
+			#raw = self._iter_or_len_or_fuck(True)
+			#if not raw:
+			#	raise Exception('Nothing found')
+			return self._raw[key]
 		elif _qshot.debug.API_GETITEM_FIX or _qshot.debug.API_ITER_FIX:
 			_qshot.RAISE_HELL('__getitem__ called with %s' % key)
 

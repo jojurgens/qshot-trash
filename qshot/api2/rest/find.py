@@ -123,7 +123,7 @@ def baked_query(args):
     return util.prepare_results(data, debug=debug)
 
 def get_user_software(user_id): # do we need this?
-    from qshot.api.software import get_user_software
+    from ..software import get_user_software
     data = get_user_software(user_id)
     return util.prepare_results(data)
 

@@ -1,5 +1,5 @@
 from __future__ import absolute_import
-
+import os
 import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot.qt.qtwidgets as qtw
@@ -317,7 +317,7 @@ class MyFunkyExplorerWidget(ExplorerWidget):
 				while True:
 					if '/' in path:
 						path = path.parent
-						if path.exists():
+						if os.path.exists(path):
 							# Show folder missing message...
 							self.treewidget.chdir(path)
 							break

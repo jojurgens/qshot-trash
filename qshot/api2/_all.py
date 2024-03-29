@@ -1,54 +1,53 @@
-from __future__ import print_function, absolute_import
-
+# pyright: reportPossiblyUnboundVariable=true
+# pyright: reportUnusedImport=false
 import time, os, sys
 
 _tm_total = time.time()
 __prnt__ = os.getenv('PRINT_IMPORT_API_TIMING')=='1'
-if __prnt__:
-	def _print_time(x, tm):
-		print(
-			'    api imports: {time:<5} ({total:<5}): {module}'
-			.format(
-				time = str(round(time.time()-tm,3)).rjust(5),
-				total = round(time.time()-_tm_total,3),
-				module = x
-			)
-		)
-		return time.time()
 
-	tm = time.time()
+def _print_time(x, _tm):
+	print(
+		'    api imports: {time:<5} ({total:<5}): {module}'
+		.format(
+			time = str(round(time.time()-_tm,3)).rjust(5),
+			total = round(time.time()-_tm_total,3),
+			module = x
+		)
+	)
+	return time.time()
+_tm = time.time()
 
 import _qshot_bootstrap
 _qshot_bootstrap.CustomImports.sqalchemy()
-if __prnt__: tm = _print_time('import sqlalchemy', tm)
+if __prnt__: _tm = _print_time('import sqlalchemy', _tm)
 
 import qshot.sql.events as events
-if __prnt__: tm = _print_time('sql.events', tm)
+if __prnt__: _tm = _print_time('sql.events', _tm)
 
 if __prnt__: import qshot.sql.base as _base
-if __prnt__: tm = _print_time('sql.base', tm)
+if __prnt__: _tm = _print_time('sql.base', _tm)
 
 import qshot.sql.model as m
 import qshot.sql.model as model
 from qshot.sql.helpers import print_query, format_query
-if __prnt__: tm = _print_time('sql.model', tm)
+if __prnt__: _tm = _print_time('sql.model', _tm)
 
 from ._base import *
-if __prnt__: tm = _print_time('api._base', tm)
+if __prnt__: _tm = _print_time('api._base', _tm)
 
 from . import db
 from .db import *
-if __prnt__: tm = _print_time('db', tm)
+if __prnt__: _tm = _print_time('db', _tm)
 
 from .query import *
 from . import query
-if __prnt__: tm = _print_time('query', tm)
+if __prnt__: _tm = _print_time('query', _tm)
 
 from . import query_condition
-if __prnt__: tm = _print_time('query_condition', tm)
+if __prnt__: _tm = _print_time('query_condition', _tm)
 
 import qshot.config.tasks as config_tasks
-if __prnt__: tm = _print_time('qshot.config.tasks', tm)
+if __prnt__: _tm = _print_time('qshot.config.tasks', _tm)
 
 
 from .find import *
@@ -56,22 +55,22 @@ if 'api2' in __file__:
 	from .find import _gui_find, _gui_find_one, _fnd, find2
 else:
 	from .find import _gui_find, _gui_find_one, _fnd
-if __prnt__: tm = _print_time('find', tm)
+if __prnt__: _tm = _print_time('find', _tm)
 
 from .entitylist_base import Entity, EntityList
 from .entitylist import *
-if __prnt__: tm = _print_time('entitylist', tm)
+if __prnt__: _tm = _print_time('entitylist', _tm)
 
 from .cache import *
 import qshot
 from .custom_columns import *
 from . import custom_columns
 
-if __prnt__: tm = _print_time('cache', tm)
+if __prnt__: _tm = _print_time('cache', _tm)
 
 from . import requests
 #from requests import *
-if __prnt__: tm = _print_time('requests', tm)
+if __prnt__: _tm = _print_time('requests', _tm)
 
 from .update import set_column_value, batch_update, _set_record_value
 
@@ -129,6 +128,7 @@ from . import take
 from . import task
 from . import taskgroup
 from . import taskwork
+from . import taskwork_approval
 from . import update
 from . import user
 from . import validators
@@ -149,9 +149,9 @@ from .note import _create_note
 
 
 if __prnt__:
-	_print_time('Rest of the stuff', tm)
+	_print_time('Rest of the stuff', _tm)
 if __prnt__ or '-print_imports' in sys.argv:
 	print(('Imported api in %s seconds' % round(time.time()-_tm_total, 3)))
 
-os = sys = time = x = AND = OR = NOT = DELETES = api_cache = tm = __prnt__ = 0
-del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, query_condition, __prnt__)
+os = sys = time = x = AND = OR = NOT = DELETES = api_cache = _tm = __prnt__ = 0
+del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, _tm, query_condition, __prnt__)

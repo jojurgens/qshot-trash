@@ -34,7 +34,7 @@ SETTINGS2 = {
 MAINPANEL_QGRID = 'qload_beta' not in __file__
 MAINPANEL_EXPLORER = True
 MAINPANEL_TYPE = 'tabs' if MAINPANEL_QGRID or MAINPANEL_EXPLORER else 'stack'
-MAINPANEL_TYPE = 'split'
+##MAINPANEL_TYPE = 'split'
 
 SHOW_SUBTABS = True
 LOG_PANEL = True

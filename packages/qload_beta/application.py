@@ -29,12 +29,13 @@ from . import settings
 from . import load as load_2023
 from . import commands
 from . import datatypes
-from .datatypes import AssetVariant, AssetMissingVariant
 
 if qshot.TYPE_CHECKING:
+	from . import paths
+	from .gui import sidebar
 	from .gui.window import PublishedWindow
-	from .gui.window import PublishedWindow
-	from . import overrides
+	from .datatypes import AssetVariant, AssetMissingVariant
+
 
 from qshot.gui.readers import task as readtasks
 
@@ -164,6 +165,9 @@ class QloadApp(app_2022.CoreApp):
 		if operation == 'open_parent':
 			return self.open_parent()
 
+		elif operation==c.LOAD_USD:
+			return self.load_usd()
+
 		raise NotImplementedError(operation)
 
 	"""
@@ -212,14 +216,15 @@ class QloadApp(app_2022.CoreApp):
 
 	def _run_command(self, # type: QloadApp
 	                 operation, # type: str
-	                command_class, # type: commands.Command
-	                filepath = '',
-	                variant = None,
-	                dev = True,
-	                old_args_debug=None):
+					 command_class, # type: commands.Command
+					 filepath = '',
+					 variant = None,
+					 dev = True,
+					 old_args_debug=None):
 		# FIXME:
 		#  Test caling this with no selection - context should be None and we should raise a raisin
-		filepath, variant = self._resolve_args(filepath, variant, dev)
+		if operation not in (c.LOAD_USD,):
+			filepath, variant = self._resolve_args(filepath, variant, dev)
 
 		if self.window and settings.LOG_PANEL:
 			self.window.logEntry('execute ' + operation, filepath)
@@ -232,7 +237,7 @@ class QloadApp(app_2022.CoreApp):
 		# * A representation of a file that ought to exist but doesnt.
 		# EXPLAIN THIS BETTER
 
-		if 'dev' in __file__:
+		if 'dev' in __file__ and operation!=c.LOAD_USD:
 			assert self.context.filepath(dev=dev)==filepath
 			if old_args_debug:
 				assert old_args_debug['entities'] == self.context.current_variations
@@ -241,7 +246,11 @@ class QloadApp(app_2022.CoreApp):
 			assert isinstance(variant, datatypes.AssetVariant)
 
 		command = command_class(self.WINDOW, self, operation)
-		result = command.execute(filepath, variant)
+		# fixcme: Use inspect to figure out what args this takes
+		try:
+			result = command.execute(filepath, variant, context=self.context)
+		except:
+			result = command.execute(filepath, variant)
 
 		# ..............................................................................
 		if result is None:
@@ -254,7 +263,7 @@ class QloadApp(app_2022.CoreApp):
 					#import __main__
 					os.environ['QLOAD_CURRENT_FILE'] = str(filepath)
 
-			self._something_happened2(c.OPEN_FILE, command, filepath, variant)
+			self._something_happened2(operation, command, filepath, variant)
 
 		return result
 
@@ -263,7 +272,8 @@ class QloadApp(app_2022.CoreApp):
 		assert variant is None or isinstance(variant, datatypes.AssetVariant), TypeError('variant')
 		if not filepath:
 			filepath = self.context.filepath(dev=dev)
-		variant = variant or self.context.current_variations[0]
+		if not variant and self.context.current_variations:
+			variant = self.context.current_variations[0]
 		return filepath, variant
 
 	def open_parent(self):
@@ -299,6 +309,13 @@ class QloadApp(app_2022.CoreApp):
 		return self._run_command(
 		    c.OPEN_FILE, commands.LaunchFile,
 		    filepath, variant, dev, old_args_debug
+		)
+
+	def load_usd(self):
+		return self._run_command(
+			c.LOAD_USD,
+			commands.command_manager.LoadUsdCommand,
+			filepath = '',
 		)
 
 	def create_reference(self, filepath='', variant=None, dev=True, old_args_debug=None):
@@ -492,12 +509,17 @@ class QloadGuiApp(QloadApp):
 				slef.WINDOW.mainTab.loadShit_DoLoadHoHey(
 				    files, slef._gui_settings['grouping']
 				)
-				commands._set_actions_enable(slef.WINDOW, None, [c.OPEN_FILE])
+
+				enableToolbarActions = ['open_parent']
+				if entities[0]['project']['code']=='fullgass' or os.getenv('USD_PIPE_VERSION')=='3':
+					enableToolbarActions.append(c.LOAD_USD)
+				commands._set_actions_enable(slef.WINDOW, None, enableToolbarActions)
 
 			self.api.get_files(
 			    callback=lambda files: _got_files__do_the_rest(self, entities, files),
 			    **self.megaRefactor
 			)
+
 
 	def reload(self):
 		files = self.api.get_files(**self.megaRefactor)

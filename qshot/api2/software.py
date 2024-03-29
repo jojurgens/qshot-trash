@@ -6,7 +6,10 @@ from qshot.sql.model import User, Software, SoftwareAssignment
 import qshot.sql.helpers as sqh
 
 if __name__=='__main__':
-	import qshot.api.software as this
+	if 'api2' in __file__:
+		import qshot.api2.software as this
+	else:
+		import qshot.api.software as this # api2 ok
 	#this.maintenance()
 	#users = User.find(User.login.in_([
 	#	'raymond.kreppene', 'didrik.sorensen', 'Kristian.karijord'

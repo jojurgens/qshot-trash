@@ -23,9 +23,15 @@ import _qshot_bootstrap
 qshot._RUNNING_QCLOCK = True
 
 from qshot.qsix import basestring, range2
-import qshot.api
-from qshot.api import taskwork as api_taskwork
-#from qshot.qt import QtGui, QtCore, Qt # type: ignore
+if qshot._API2:
+	import qshot.api2 as qshot_api
+	from qshot.api2 import taskwork as api_taskwork
+	from qshot.api2.taskgroup import create_studio_task
+else:
+	import qshot.api as qshot_api  # api2 ok
+	from qshot.api import taskwork as api_taskwork  # api2 ok
+	from qshot.api.taskgroup import create_studio_task  # api2 ok
+
 import qshot.lib.helpers as h
 from qshot.core import app_2022
 
@@ -96,7 +102,7 @@ class QClock(app_2022.CoreApp):
 		self.hide_empty = None
 
 		if user:
-			user_record = qshot.api.resolve_user(user)
+			user_record = qshot_api.resolve_user(user)
 		else:
 			try:
 				user_record = qshot.LoggedInUser.data
@@ -663,7 +669,6 @@ class QClock(app_2022.CoreApp):
 		if qshot.REST:
 			result = qshot._api_request('qclock/create_studio_task', **params)
 		else:
-			from qshot.api.taskgroup import create_studio_task
 			result = create_studio_task(
 				error_callback=miserableFailure, **params
 			)
@@ -673,7 +678,7 @@ class QClock(app_2022.CoreApp):
 		"""Set status on the task that is linked to given TaskWorks"""
 
 		task_ids = [tw.qr_task['id'] for tw in taskworks]
-		tasks = qshot.api.find('Task', id=task_ids, map_entity=True)
+		tasks = qshot_api.find('Task', id=task_ids, map_entity=True)
 		for ts in tasks:
 			ts.setattr('status', status)
 		tasks[0].commit()
@@ -753,8 +758,7 @@ class QClock(app_2022.CoreApp):
 			if qshot.REST:
 				qshot.request('qclock/retire', {'entity_type': 'TaskWork', 'ids': ids})
 			else:
-				from qshot.api.retire import retire
-				retire('TaskWork', ids)
+				qshot_api.retire('TaskWork', ids)
 		self.window.somethingHappened.emit(events.retired_taskworks, ids)
 		self.refresh_context(why=events.retired_taskworks, qclock_entries=True)
 

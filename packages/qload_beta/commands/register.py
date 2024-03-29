@@ -1,5 +1,6 @@
 from __future__ import division, print_function
 from qshot.qsix import basestring
+import six
 
 import os, time
 import datetime as dt
@@ -8,9 +9,11 @@ import weakref
 import qshot
 import qshot.core
 import qshot.core.support
+
 from qshot import Path
 from qshot import loggers
 from qshot.qt import QtCore, QtGui
+
 from ..datatypes import AssetVariant
 from .. import constants as c
 from . import command_manager

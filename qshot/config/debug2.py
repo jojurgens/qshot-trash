@@ -34,7 +34,7 @@ PYSIDE_KEEP_ALIVE = False
 
 # Not suer where these went:
 MM_PRINT = False
-API_ITER_FIX = False
+API_ITER_FIX = True
 
 if PYSIDE_CRASH:
 	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html

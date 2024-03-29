@@ -1,5 +1,4 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long
 
 __all__ = ['batch_update', 'set_column_value']
@@ -123,7 +122,7 @@ def _update_entities(entity_type,
 	"""
 		if result[qc.api_changedvalue] and activity:
 		# Is this ever used? Perhaps overkill to support this here
-		#qshot.RAISE_HELL('So... we ARE creating activities from api.db.batch_update')
+		#qshot.RAISE_HELL('So... we ARE creating activities from a'+'pi.db.batch_update')
 		activity = activity.copy()
 		activity.setdefault('data',{})
 		activity['data']['changes'] = sorted(
@@ -533,7 +532,7 @@ def set_column_value(entity_type, # type: str
 
 	"""
 
-	
+
 	if config.USE_API2 and 'api2' not in __file__:
 		ARGS = {k: v for k, v in locals().copy().items() if k != 'swallow'}
 		from qshot.api2.update import _api2_set_column_value

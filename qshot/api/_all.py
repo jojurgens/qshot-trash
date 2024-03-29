@@ -157,6 +157,7 @@ else:
 	from . import task
 	from . import taskgroup
 	from . import taskwork
+	from . import taskwork_approval
 	from . import update
 	from . import user
 	from . import validators

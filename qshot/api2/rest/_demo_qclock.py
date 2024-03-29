@@ -10,7 +10,7 @@ if __name__=='__main__': # Python 3 can go to Hell
 	if 'api2' in __file__:
 		from qshot.api2.rest import qclock, create
 	else:
-		from qshot.api.rest import qclock, create
+		from qshot.api.rest import qclock, create # api2 ok
 		
 	qclock.get_week('jo.jurgens', -1, True)
 
