@@ -87,7 +87,7 @@ class RequestThread(QThread):
 					return
 
 				if operation=='trigger-tidsbanken-sync':
-					response = _api_request('qsync/trigger-tidsbanken-sync')
+					response = _api_request('qsync/trigger-sync')
 					#qshot.report_message('trigger-tidsbanken-sync (thread)', payload_data=params)
 				elif operation=='refresh_user_flexi_hours':
 					LOG.debug(
