@@ -1,7 +1,7 @@
 
 if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
-	import os, sys, imp
+	import os, imp
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
@@ -23,23 +23,20 @@ from qshot.qt import qthelpers as qth
 from qshot.qt import qtwidgets2 as qtw
 from qshot import icons2 as qicons
 from qshot import loggers
+from qshot.lib import daterange
 from qshot.gui.sidebar  import sidebar_box2
 from qshot.gui.sidebar.datefilterbox.ui import datefilterbox_ui as ui
-import qshot.gui.sidebar.datefilterbox.helpers as sbh
 from qshot.qt.widgets.separator import separatorPalette
-_TEST_STATE = {
-	'before_after': u'On',
-	'date_range_text': u'',
-	'enabled': True,
-	'end_date': dt.date(1945, 5, 8),
-	'end_date_enable': True,
-	'filter_column': 'date',
-	'start_date': dt.date(1940, 4, 9)
-}
 
-# DONT explain, only show code. Python 2, use tabs Only show NEW code when asked for additional changes, not entire class. Dont try to be friendly. Don't say "certainly"
-
-from datetime import date, timedelta
+#_TEST_STATE = {
+#	'before_after': u'On',
+#	'date_range_text': u'',
+#	'enabled': True,
+#	'end_date': dt.date(1945, 5, 8),
+#	'end_date_enable': True,
+#	'filter_column': 'date',
+#	'start_date': dt.date(1940, 4, 9)
+#}
 import calendar
 
 _LOCALE = qt.QLocale(qt.QLocale.English, qt.QLocale.UnitedStates)
@@ -47,21 +44,26 @@ _LOCALE = qt.QLocale(qt.QLocale.English, qt.QLocale.UnitedStates)
 PISSPUNK= True
 class BoxState(qshot.sdict):
 
-	dateRanges = (
-		 "Today",
-		 "Yesterday",
-		 "Last 2 Days",
-		 "Last 3 Days",
-		 "This Week",
-		 "Last Week",
-		 "Last 2 Weeks",
-		 "Last 3 Weeks",
-		 "This Month",
-		 "Last Month",
-		 "Last 2 Months",
-		 "Last 3 Months",
-		 "This Year"
-	)
+	#dateRanges = (
+	#	 "Today",
+	#	 "Yesterday",
+	#	 "Last 2 Days",
+	#	 "Last 3 Days",
+	#	 "This Week",
+	#	 "Last Week",
+	#	 "Last 2 Weeks",
+	#	 "Last 3 Weeks",
+	#	 "This Month",
+	#	 "Last Month",
+	#	 "Last 2 Months",
+	#	 "Last 3 Months",
+	#	 "This Year"
+	#)
+	#defaults = {
+	#	'day': None, 'week': None, 'what': 'this_week', 'month': None,
+	#	'enabled': True, 'end_date': None, 'start_date': None, 'filter_column': 'date',
+	#	'date_range_text': '', 'end_date_enable': False
+	#}
 
 	def __init__(
 		    self,
@@ -86,8 +88,8 @@ class BoxState(qshot.sdict):
 		self.filter_column = 'date'
 		self.end_date_enable = end_date_enable
 
-		reload(sbh)
-		self.daterange = sbh.DateRange(start_date, end_date, today)
+		reload(daterange)
+		self.daterange = daterange.DateRange(start_date, end_date, today)
 
 		if what in (
 			'today', 'yesterday', 'tomorrow',
