@@ -62,11 +62,6 @@ class BoxState(qshot.sdict):
 		 "Last 3 Months",
 		 "This Year"
 	)
-	#defaults = {
-	#	'day': None, 'week': None, 'what': 'this_week', 'month': None,
-	#	'enabled': True, 'end_date': None, 'start_date': None, 'filter_column': 'date',
-	#	'date_range_text': '', 'end_date_enable': False
-	#}
 
 	def __init__(
 		    self,

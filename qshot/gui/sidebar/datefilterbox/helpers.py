@@ -1,6 +1,7 @@
 from __future__ import print_function, absolute_import
 import datetime as dt
 from fnmatch import fnmatch
+import logging
 
 from qshot.api import Keywords as kw
 from qshot.qt import QtGui as Qtg, QtWidgets as Qtw, QtCore as Qtc
@@ -25,7 +26,7 @@ from dateutil.rrule import MO
 
 if 0:
 	from qshot.gui.sidebar.datefilterbox.gui import BoxState
-
+LOG = logging.getLogger(__name__)
 
 class DateRange(object):
 	def __init__(
@@ -117,7 +118,7 @@ class DateRange(object):
 		return self.get('next_month')
 	@property
 	def prev_month(self):
-		return self.get('prev_month')
+		return self.get('last_month')
 
 def get_daterange(self, what):
 	# type: (DateRange, str) -> tuple[dt.date, dt.date]
@@ -186,8 +187,8 @@ def get_daterange(self, what):
 				new_start = start_this_month - relativedelta(months=1)
 				new_end = new_start + relativedelta(day=31)
 
-		elif what in ('prev_month', 'next_month'):
-			if what == 'prev_month':
+		elif what in ('last_month', 'prev_month', 'next_month'):
+			if what  in ('prev_month', 'last_month'):
 				new_start = current_start - relativedelta(months=1)
 				new_start = date(new_start.year, new_start.month, 1)
 			else:
@@ -195,7 +196,7 @@ def get_daterange(self, what):
 				new_start  = date(new_start.year, new_start.month, 1)
 			new_end = new_start + relativedelta(months=1) - relativedelta(days=1)
 
-		elif what == 'prev_week':
+		elif what in ('last_week', 'prev_week'):
 			new_start = current_start - relativedelta(weeks=1, weekday=0)
 			new_end = new_start + relativedelta(days=6)
 
@@ -274,7 +275,11 @@ def get_daterange(self, what):
 		):
 		self.date_range_text = ' '.join([x.capitalize() for x in what.split('_')])
 
-	return self.start_date, self.end_date
+	LOG.debug(
+		"get_daterange('{what}'): range:'{date_range_text}',"
+		" month:'{month}', week:{week}, day:{day}"
+		.format(**self.__dict__)
+	)
 
 def get_daterange_strings(self):
 	today = date.today()
