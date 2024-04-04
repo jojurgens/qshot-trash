@@ -37,10 +37,13 @@ SELECT IF (LENGTH(TaskGroup.category) > 0,
 import qshot.qt.qthelpers as qth
 from qshot.qt import QtGui
 from qshot.config.tasks.step import STEPS3
+import logging
+LOG = logging.getLogger(__name__)
 
 class ActivityMenu(value_widgets.SimpleCellValueMenu):
 	def __init__(self, parent, column, entities, values, **swallow):
 		QtGui.QMenu.__init__(self, parent)
+		LOG.debug('building menu')
 		self._column = column
 		self._entities = entities
 		self._addNewLabel = False
@@ -95,6 +98,8 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		}
 		taskworks = TaskWork.find(TaskWork.id.in_([e['id'] for e in self._entities]))
 		correct_taskgroup = TaskGroup.find_one(TaskGroup.id==value['id'])
+
+		LOG.warn('disabled save')
 
 		FOO = False
 		if not FOO:
