@@ -327,11 +327,9 @@ class EntityPage(object):
 			return 'Page: %s' % self.page_type
 
 	def buildPage(self, subtabNameHack=False):
-		self._doBuildPage(subtabNameHack)
-		return
-		if 'dev' in __file__ and not getattr(self.app18.window, 'BUILDING_WINDOW', False):
-			self._doBuildPage(subtabNameHack)
-		else:
+		if getattr(self.app18.window, 'BUILDING_WINDOW', False):
+			# Catch errors while windows is opening, so that we actually
+			# manage to create the windows
 			try:
 				self._doBuildPage(subtabNameHack)
 			except Exception as err:
@@ -339,6 +337,9 @@ class EntityPage(object):
 				if qshot.DEV2022:
 					import six
 					six.reraise(*sys.exc_info())
+		else:
+			# The rest of the time, we'll just let it fail
+			self._doBuildPage(subtabNameHack)
 
 	def _doBuildPage(self, subtabNameHack=False):
 		from . import entity_page_gui

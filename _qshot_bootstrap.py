@@ -1,13 +1,11 @@
 from __future__ import print_function
-__version__ = '3.15.1-beta2'
+__version__ = '3.15.1-beta3'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
 import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
-
-__version__ = '3.15.1-beta3'
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
 	wing()
