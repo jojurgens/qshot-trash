@@ -151,17 +151,17 @@ class StatusContextMenu(ViewContextMenu):
 	# task_menu.ViewContextMenu for that
 	_log = loggers.getLogger(__name__+'.StatusContextMenu')
 
-	def add_items_first(self):
+	def addItemsFirst(self):
 		pass
 
-	def add_items_last(self):
+	def addItemsLast(self):
 		self.addSeparator()
 		self.makeAction('Show History', self.showHistoryWindow)
 		columnName = self.first.kolumnConfig.nicename
 		self.makeAction('Show History (%s)' % columnName,
 				        self.showColumnHistoryWindow)
 
-	def add_items(self):
+	def addItems(self):
 		self._log.debug('')
 		for entry in self.statusStepThings():
 			icon = entry.icon

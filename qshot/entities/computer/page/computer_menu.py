@@ -15,7 +15,7 @@ import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
-	def add_items(self):
+	def addItems(self):
 		self.makeAction(
 			'Copy Emails',
 			lambda: actions.copy_emails(

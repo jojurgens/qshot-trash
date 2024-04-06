@@ -356,6 +356,7 @@ class CompletionTextEdit(QtGui.QTextEdit):
 
 
 def AssetContextMenu(*args, **kwargs):
+	qshot.RAISE_HELL('DEPRECATED')
 	import qshot.gui.menus
 	class AssetContextMenuClass(qshot.gui.menus.ViewContextMenu):
 		_log = loggers.getLogger(__name__+'.AssetContextMenuClass')
@@ -366,13 +367,7 @@ def AssetContextMenu(*args, **kwargs):
 			self.pconfig  = details_config.getPageConfig(projectname)
 			super(AssetContextMenuClass, self).__init__(parent, *args, **kwargs)
 
-		def add_items(self):
-			self.add_items()
-			self.addSeparator()
-			super(AssetContextMenu, self).add_items_first()
-			super(AssetContextMenu, self).add_items_last()
-
-		def add_items(self):
+		def addItems(self):
 			code = self.first.kolumnConfig.code
 
 			if code=='location':
@@ -412,9 +407,9 @@ def AssetContextMenu(*args, **kwargs):
 			                lambda *x: self.save_MULTI_SHITBANG(code, ''))
 			self.addSeparator()
 
-		def add_items_first(self):
+		def addItemsFirst(self):
 			pass
-		def add_items_last(self):
+		def addItemsLast(self):
 			pass
 
 		def save_MULTI_SHITBANG(self, colname, value):

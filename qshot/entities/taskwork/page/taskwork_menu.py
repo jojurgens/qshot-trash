@@ -6,7 +6,7 @@ import qshot.gui.menus
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	def add_items(self):
+	def addItems(self):
 		self.addSeparator()
 		self.makeAction(
 			'Show in QClock...',

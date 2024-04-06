@@ -191,9 +191,9 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			self.firstEntity = {}
 			self.entity_type = ''
 
-		self.add_items_first()
-		self.add_items()
-		self.add_items_last()
+		self.addItemsFirst()
+		self.addItems()
+		self.addItemsLast()
 
 		if qshot.LoggedInUser.data['code']=='unknown_user':
 			self.setDisabled(True)
@@ -252,7 +252,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		        },
 		)
 
-	def add_items_first(self, showColumnName=True, multiEdit=True):
+	def addItemsFirst(self, showColumnName=True, multiEdit=True):
 		"""
 		Adds various actions to the context menu, depending on various
 		conditions related to the data type, editability, and other properties
@@ -439,11 +439,10 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			    icon=ima.icon2('fa.sort-numeric-asc', color=QtGui.QColor(200, 200, 200))
 			)
 
-	addItems = lambda slf, *x, **xx: slf.add_items(*x, **xx)
-	def add_items(self):
+	def addItems(self):
 		pass
 
-	def add_items_last(self):
+	def addItemsLast(self):
 		self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu')
 		self.exportMenu.signal_command.connect(
 		    lambda *x: self.signal_command.emit(*x))

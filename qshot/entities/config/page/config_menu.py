@@ -6,7 +6,7 @@ from qshot import loggers as loggers
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
-	def add_items(self):
+	def addItems(self):
 		self._log.debug('')
 		self.addSeparator()
 		qth.makeAction(self, 'Duplicate Entry',

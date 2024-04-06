@@ -52,7 +52,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.report_window = None
 		self.setTearOffEnabled(True)
-		self.add_items()
+		self.addItems()
 
 	def get_settings(self):
 		qshot.RAISE_HELL('get_settings')
@@ -67,7 +67,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	settings = get_settings
 
-	def add_items(self):
+	def addItems(self):
 		self._log.debug('')
 
 		# TaskStatus

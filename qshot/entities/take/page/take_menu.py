@@ -35,7 +35,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	export_data = QtCore.Signal(str)
 	send_mail = QtCore.Signal(unicode)
 
-	def add_items(self):
+	def addItems(self):
 		self._log.debug('')
 		#self.setup_rv_actions()
 		self.addSeparator()

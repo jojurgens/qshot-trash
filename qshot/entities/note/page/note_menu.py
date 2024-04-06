@@ -16,7 +16,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
 
-	def add_items_first(self):
+	def addItemsFirst(self):
 		slected = self._menuSelectedEntities()
 
 		import qshot.gui.widgets as entity_widgets
@@ -36,9 +36,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			               lambda: self.openCloseCommand('open'))
 		self.addSeparator()
 
-		super(ViewContextMenu, self).add_items_first()
+		super(ViewContextMenu, self).addItemsFirst()
 
-	def add_items(self):
+	def addItems(self):
 		self._log.debug('')
 		data = self.first.sourcedata
 
@@ -103,7 +103,7 @@ def STEP_MENU_GRID_refresh(menu, notes):
 
 	steps = config_tasks.get_steps(note['linked_entity_type'], projectname)
 
-	menu.add_items(steps, 'name', first_empty=False)
+	menu.addItems(steps, 'name', first_empty=False)
 	menu.signal_entitymenu_changed.connect(
 	    lambda step: set_step_multi(menu, notes, step))
 	return menu

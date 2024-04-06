@@ -118,7 +118,7 @@ class ContextMenu(publishevents_panel.ViewContextMenu):
 	def showEvent(self, e):
 		super(ContextMenu, self).showEvent(e)
 		self.clear()
-		self.add_items()
+		self.addItems()
 
 	def selectedEntities(self):
 		items = self.parent().selectedItems()

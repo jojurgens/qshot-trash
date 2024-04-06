@@ -108,7 +108,7 @@ import qshot.qt.spyder.icon_manager as ima
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
-	def add_items(self):
+	def addItems(self):
 		self.makeAction('Open Snapshot Folder',
 		                self._openDir,
 		                icon = ima.icon2('folder-open'))
@@ -128,7 +128,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			if f.isdir():
 				Path(f).startfile()
 
-	def add_items_last(self):
+	def addItemsLast(self):
 		pass
 
 class Page(qshot.gui.pages.entity_page.EntityPage):

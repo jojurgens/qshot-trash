@@ -30,7 +30,7 @@ class EntityMenu(_QtGui.QMenu): # used in 2.6
 		                                            font-size:32px;
 		                                        }''')
 
-	def add_items(self, data, display_key, first_empty, checked=None):
+	def addItems(self, data, display_key, first_empty, checked=None):
 		self.data = data
 		self.display_key = display_key
 		self.first_empty = first_empty
@@ -85,7 +85,7 @@ class EntityCombo(_QtGui.QComboBox): # used in 2.6
 		self.data = None
 		self.first_empty = None
 
-	def add_items(self, data, display_key='name', first_empty=False):
+	def addItems(self, data, display_key='name', first_empty=False):
 		self._log.nag('')
 		self.clear()
 		self.data = data
@@ -170,7 +170,7 @@ class EntityCombo2(EntityCombo): # used in 2.6
 
 		self.currentIndexChanged.connect(self.on_changed)
 		if data:
-			self.add_items(data, display_key, first_empty)
+			self.addItems(data, display_key, first_empty)
 
 
 class StepCombo(_QtGui.QComboBox): # used in 2.6

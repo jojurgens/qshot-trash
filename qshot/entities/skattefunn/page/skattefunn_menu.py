@@ -10,8 +10,7 @@ from qshot.entities.skattefunn.page import skattefunn_config as conf
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
-	def add_items(self):
-		values = []
+	def addItems(self):
 		for key, display, _ in conf.NAMES:
 			pixmap = QtGui.QPixmap(12, 12)
 			pixmap.fill(QtGui.QColor(conf.COLORS[key][0]));
@@ -40,7 +39,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 
-	def add_items_first(self, *x):
+	def addItemsFirst(self, *x):
 		# Copy pasted what we need from the original method
 		if not self.first:
 			return
@@ -71,10 +70,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				                icon=qicons.actions.pencil_outline)
 		self.addSeparator()
 
-	def add_items_last(self):
+	def addItemsLast(self):
 		self._addCopyMenu()
 		self._addSelectionMenu()
-		qshot.gui.menus.ViewContextMenu.add_items_last(self)
+		qshot.gui.menus.ViewContextMenu.addItemsLast(self)
 
 
 	def emitSave(self, value):

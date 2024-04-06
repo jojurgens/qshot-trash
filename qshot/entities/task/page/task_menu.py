@@ -25,7 +25,7 @@ if qshot.TYPE_CHECKING:
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
-	def add_items(self):
+	def addItems(self):
 		self._log.debug('')
 		data = self.first.sourcedata
 
