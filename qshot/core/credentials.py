@@ -174,8 +174,8 @@ def rest_credentials(verbosity=1):
 	"""
 	Retrieves the QApi credentials from environment variables or imported credentials.
 
-	If the QApi credentials are not specified in environment variables, it
-	imports the credentials from the database settings.
+	If the QApi credentials are not specified in environment variables,
+	it imports the credentials from the database settings file on the server.
 	"""
 	# type: (int) -> ApiCredentials
 
@@ -198,22 +198,19 @@ def rest_credentials(verbosity=1):
 			)
 			_url_override_warnings += 1
 
-	elif os.name=='nt' and os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
+	elif os.name=='nt':
+		if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 			# Import the credentials from the database settings file
 			foo = import_credentials()
 			url  = url or [x for x in foo.API_URLS if 'dev/' in x][0]
 			name = name or foo.API_NAME
 			key  = key  or foo.API_KEY
+		else:
+			raise OSError('Cannot access the password file on the server')
 
 	if not url:
 		# Hard coded urls for now, since we will put dev in front of prod
 		url = ApiCredentials._dev
-
-	if not name:
-		name = 'qclock'
-	if not key:
-		# yeah, smart, but it hardly has any privileges anyway
-		key = 'q_eAfBW1uWkFWMPKZG4kmcYZDAKjAIO0AllCJ1-gha'
 
 	API_CREDENTIALS.set_credentials(url, key, name)
 	return API_CREDENTIALS

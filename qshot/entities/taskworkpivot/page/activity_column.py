@@ -30,9 +30,12 @@ SELECT IF (LENGTH(TaskGroup.category) > 0,
 """
 
 
+import logging
+LOG = logging.getLogger(__name__)
 class ActivityMenu(value_widgets.SimpleCellValueMenu):
 	def __init__(self, parent, column, entities, values, **swallow):
 		QtGui.QMenu.__init__(self, parent)
+		LOG.debug('building menu')
 		self._column = column
 		self._entities = entities
 		self._addNewLabel = False
@@ -59,6 +62,8 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 							   lambda x, v=ac: self.emitSave(v))
 
 	def emitSave(self, value):
+		LOG.warn('disabled save')
+		return
 		args = {
 			'colname': 'taskgroup_id',
 			'ids': [e['id'] for e in self._entities],

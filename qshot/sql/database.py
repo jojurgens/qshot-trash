@@ -36,7 +36,6 @@ properly with SqLite unless you do this.
 | -sqlite_file | QSHOT_SQLITE_FILE | Path to SQLite db file      |
 """
 
-from __future__ import print_function, absolute_import
 import os
 
 import _qshot_bootstrap
