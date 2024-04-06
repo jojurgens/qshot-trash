@@ -98,3 +98,10 @@ class DEBUGTIPS:
 
 class DEPRECATION:
 	old_qenv_environment = _dev
+
+def _ignoreDuplicateObjectName(name):
+	return  (
+		any([name.startswith(x) for x in ('ProjectForm', 'ShotEditorGui')])
+		or
+		any([name.endswith(x) for x in ('Version/subtab_page/ToolBar/StatusCombo',)])
+		)
