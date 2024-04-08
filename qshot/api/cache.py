@@ -75,6 +75,8 @@ class EntityCache(object):
 
 	@classmethod
 	def execute(cls, columns, code='', ids=None, project_id=None):
+		if not ids and not project_id:
+			qshot.RAISE_HELL('Careful there...')
 		querystr = 'SELECT %s FROM %s' % (','.join(columns), cls.entity_type)
 		if ids:
 			if isinstance(ids, (long,int)):
@@ -127,7 +129,7 @@ class EntityCache(object):
 				data = cls.execute(columns, ids=arg)
 
 		elif arg:
-			if isinstance(arg, (list,set,tuple)):
+			if isinstance(arg, (list, set, tuple)):
 				# User just passed list of entities. Simply return matching
 				# results, without adding to project specific list of entities
 				if not all([isinstance(x, (int,long)) for x in arg]):
@@ -138,11 +140,12 @@ class EntityCache(object):
 					found = [cls.entities[id] for id in arg if id in cls.entities]
 					missing = [id for id in arg if id not in cls.entities]
 
-				missing = cls.execute(columns, ids=missing)
-				cls._make_nice(missing, None)
+				if missing:
+					missing = cls.execute(columns, ids=missing)
+					cls._make_nice(missing, None)
+					missing_dict = dict((x['id'], x) for x in missing)
+					cls.entities.update(missing_dict)
 
-				missing_dict = dict((x['id'], x) for x in missing)
-				cls.entities.update(missing_dict)
 				return sorted(found + missing, key=lambda x: x['code'])
 
 			else:
