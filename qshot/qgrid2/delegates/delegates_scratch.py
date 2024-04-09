@@ -43,7 +43,7 @@ def getCardHtml(self, data, doc=None):
 	try:
 		data = data.__dict__.copy()
 	except:
-		return data.copy()
+		data = data.copy()
 
 	data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
 	data['tdWidth'] = data['imageWidth'] + 1
