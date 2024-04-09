@@ -491,9 +491,46 @@ class EntityPage(object):
 		if self.pageGrid.sourceData() != self.ENTITY_LIST2:
 			qshot.RAISE_HELL('self.pageGrid.sourceData() != self.ENTITY_LIST2')
 
+		"""
+		self.__grid_rows = self._gridRowObjects()
+		self.__grid_sourcedata = self._gridSourceData()
+		self._loadDetailsPanel()
+
+		if self.toolBar:
+			self.toolBar._refreshAfterGridLoaded(
+				self._gridSourceData(), self._gridSelectedSourceData()
+			)
+		if qshot._CENTER_TABWIDGET:
+			# Seems _CENTER_TABWIDGET is part of some refactor of the spaghetti
+			# nightmare that is loading of Details panel, but I have no recollection
+			# of what exactly it was meant for - and it completely broke Details loading,
+			# so shame on it in all eternity
+			pass
+
+	def _loadDetailsPanel(self):
+		function = None
+		if self.GUI.mainTabs.get('entityForm'):
+			function = self.GUI.mainTabs['entityForm']._loadSameAsMainPanel
+
+		elif (
+			self.GUI.hasMainTabs()
+			and hasattr(self.PANELS.detailsTab, '_loadSameAsMainPanel')
+		):
+			function = self.PANELS.detailsTab._loadSameAsMainPanel
+
+		if function:
+			function(
+				parentRows = self.ENTITY_LIST2,
+				parentSelection = self.selectedEntities(),
+				parentFilters = self.pageGrid.LOADER._currentFilters,
+				caller = 'Page.finishedLoadingGrid'
+			)
+		"""
+
 		slected = self.pageGrid.selectedData()
 
-		if not qshot._CENTER_TABWIDGET:
+		if not qshot._CENTER_TABWIDGET or self.page_type=='Shot':
+			# `qshot._CENTER_TABWIDGET` is the new way of things, but not woerking with Shot Details
 			# Load the same content into details panels/forms as in the main tab
 			loadDetailsPanel = None
 			if self.GUI.mainTabs.get('entityForm'):
@@ -513,6 +550,7 @@ class EntityPage(object):
 
 		if self.toolBar:
 			self.toolBar._refreshAfterGridLoaded(self.ENTITY_LIST2, slected)
+
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		# Call App. Qload uses this - not sure if we need it
