@@ -59,7 +59,7 @@ STEP_STATUS_CONFIG = _(
 		# shot steps that we'll hide in shotlist
 		'default':      (
 			'cache_previz', 'resize', 'denoise', 'offline', 'slap', 'xsheet',
-			'convert', 'editorial'
+			'convert'
 		),
 		'knutsen':      ('block',),
 		'knerten':      ('shoot', 'layout'),
