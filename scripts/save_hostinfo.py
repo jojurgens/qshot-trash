@@ -1,9 +1,10 @@
-__version__ = '1.4.1'
+__version__ = '1.4.2'
 
 import os, sys, socket
 from os.path import dirname
 import datetime as dt
 import re
+from six import reraise
 
 import subprocess
 if sys.version_info.major==2:
@@ -26,8 +27,16 @@ else:
 	USERNAME = os.getenv('USER', os.getenv('USERNAME', ''))
 
 
-VERBOSITY = 1
-PRINT_ERRORS = False
+		
+VERBOSITY = 0 #3 if socket.gethostname()=='STASJON109' else 0
+PRINT_SQL = False
+PRINT_ERRORS = True
+RAISE_ERRORS = True
+
+def PRINT(level, text):
+	if level <= VERBOSITY:
+		print(('    ' * level) + text)
+
 IS_VALID_USER = (
 	'$' not in USERNAME and USERNAME not in (
 		'qvistenadmin', 'admin', r'qvisten\admin', 'pdq.deploy', r'qvisten\qshotdeploy'
@@ -43,12 +52,14 @@ if VERBOSITY:
 DEV = 'dev' in __file__.lower()
 REST = os.name!='nt'
 
-deploy_root = dirname(dirname(__file__))
+deploy_root = dirname(dirname(os.path.abspath(__file__)))
+PRINT(2, 'deploy_root: ' + deploy_root)
+
 if os.path.exists(deploy_root + '/qshot_deploy.py'):
 	if deploy_root=='':
 		deploy_root = dirname(dirname(os.getcwd()))
 	sys.path.insert(0, deploy_root)
-	#sys.path.insert(1, deploy_root + '/qshot-master')
+	sys.path.insert(1, deploy_root + '/qshot-master')
 else:
 	package_root = dirname(dirname(__file__))
 	if package_root=='':
@@ -68,6 +79,7 @@ if REST:
 else:
 	from qshot.sql.helpers import execute_query
 
+		
 def get_rv_version():
 	if not MAC:
 		versionfile = [
@@ -78,8 +90,7 @@ def get_rv_version():
 			version = versionfile[0][8:].replace('.rv', '')
 		else:
 			version = ''
-		if VERBOSITY:
-			print('Rv version: %s' % version or 'unknown')
+		PRINT(1, 'Rv version: %s' % version or 'unknown')
 		set_value('rv', version)
 		return True
 
@@ -100,28 +111,24 @@ def get_qshot_version():
 	except:
 		pass # fails on mac
 
-	if VERBOSITY:
-		print("Qshot Deploy: %s" % qshot_deploy.__version__)
-		set_value('qshot', qshot_deploy.__version__)
+	PRINT(0, "Qshot Deploy: %s" % qshot_deploy.__version__)
+	set_value('qshot', qshot_deploy.__version__)
 
 	with open(qshot_deploy.SYS_PATH["qshot"] + '/_qshot_bootstrap.py', 'r') as f:
 		text = f.read().split("__version__ = '")[1].split("'")[0]
-		if VERBOSITY:
-			print("Qshot Master: %s" % text)
+		PRINT(0, "Qshot Master: %s" % text)
 		set_value('qshot_master', text)
 
 	with open(qshot_deploy.SYS_PATH["qshot_beta"] + '/_qshot_bootstrap.py', 'r') as f:
 		text = f.read().split("__version__ = '")[1].split("'")[0]
-		if VERBOSITY:
-			print("Qshot 3.9: %s" % text)
+		PRINT(0, "Qshot beta: %s" % text)
 		set_value('qshot_35', text)
 	os.chdir(qshot_deploy.ROOT)
 
 	branch = get_output('git branch --show-current').strip()
 	set_value('qshot_branch', branch)
 
-	if VERBOSITY:
-		print('Qshot Branch: '+branch)
+	PRINT(0, 'Qshot Branch: '+branch)
 
 
 def get_logged_in_user():
@@ -145,7 +152,7 @@ def get_gpu():
 		# This needs fixing in py3
 		text = get_output('wmic path win32_VideoController get name')
 	except:
-		print('Failed to get GPU info')
+		PRINT(1, 'Failed to get GPU info')
 		return
 	text2 = re.sub(r'[\r\n]+', '', text)[5:].strip()
 	if text2:
@@ -178,13 +185,15 @@ def set_value(column, value, sql=False):
 		" WHERE id={puter[0][id]}"
 		.format(version=__version__, **locals())
 	)
-	if VERBOSITY > 1:
-		print(statement+'\n')
+	if PRINT_SQL:
+		print(statement)
+	else:
+		PRINT(2, "%s='%s'" % (column, value))
 
 	execute_query(statement)
 
 	if http_fail:
-		print(http_fail)
+		PRINT(1, http_fail)
 		set_value('http_error', http_fail, True)
 
 _SAVED_TAGS = []
@@ -192,7 +201,7 @@ def set_tag(host, value):
 	if (host, value) not in _SAVED_TAGS:
 		tagstr = execute_query(
 			"SELECT tagstr FROM Computer WHERE code='%s'" % HOSTNAME
-		)[0]['tagstr']
+			)[0]['tagstr']
 		tagstr = tagstr.split('#')
 		if value not in tagstr:
 			tagstr.append(value)
@@ -209,7 +218,8 @@ def _report_exception(message):
 	try:
 		report_exception(force=True)
 	except:
-		pass
+		if RAISE_ERRORS:
+			reraise(*sys.exc_info())
 
 	import traceback
 	ex_type, ex, tb = sys.exc_info()
@@ -218,29 +228,26 @@ def _report_exception(message):
 
 	if PRINT_ERRORS or VERBOSITY > 1:
 		print(message)
-	if VERBOSITY > 1:
-		print(barf)
+	PRINT(2, barf)
 
 ERRORS = []
 def run():
-	if VERBOSITY:
-		print('')
+	PRINT(1, '')
 
 	failed = False
 	for func in (
-		    get_qshot_version,
+		get_qshot_version,
 			get_rv_version,
 			get_python_deploy,
 			get_maya_version,
 			get_logged_in_user,
 			get_gpu
-		):
+			):
 		if DEV or MAC:
 			func()
 		else:
 			try:
-				if VERBOSITY>=3:
-					print('Executing', func)
+				PRINT(1, 'Executing %s' % func.__name__)
 				func()
 			except Exception as err:
 				_report_exception(u'%s() failed:\n%s' % (func.__name__, repr(err)))

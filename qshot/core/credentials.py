@@ -72,7 +72,7 @@ def import_credentials(verbosity=1):
 	    database_settings (dict or None): The imported database settings, or None
 	    if the settings are not found.
 	"""
-
+	database_settings = None
 	# Check if the credentials have already been imported
 	global _CREDENTIALS_MODULE
 	if _CREDENTIALS_MODULE:
