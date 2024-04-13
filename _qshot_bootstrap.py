@@ -233,6 +233,7 @@ def global_argparse(groups='all', name='', experimental=False):
 	      -create_demo_project
 
 	    Logging:
+	      -log
 	      -log_broadcast
 	      -log_prints
 	      -logwindow
@@ -316,6 +317,10 @@ def global_argparse(groups='all', name='', experimental=False):
 			'-log_broadcast', action='store_true', help='Emit log statements over TCP/IP'
 		)
 		gr.add_argument(
+			'-log_all', action='store_true',
+			help='Log a lot, including print statements. Print to stdout AND broadcast over TCP/IP'
+		)
+		gr.add_argument(
 			'-log_prints', action='store_true',
 			help = 'Print log statements'
 		)
@@ -323,7 +328,7 @@ def global_argparse(groups='all', name='', experimental=False):
 			'-log_to_stdout', action='store_true',
 			help = 'Redirect prints to logging'
 		)
-		gr.add_argument('-logwindow', action='store_true')
+		gr.add_argument('-logwindow', action='store_true', help='Enable all logging options')
 		gr.add_argument('-log_format_template', type=str, default='')
 		gr.add_argument('-loglevel',
 			            default = 'WARN',
@@ -757,11 +762,20 @@ def setup_logging(
 	):
 
 	sysargv = simple_argparse()
-	loglevel        = sysargv.get('loglevel', loglevel)
-	log_broadcast   = sysargv.get('log_broadcast', log_broadcast)
-	log_prints      = sysargv.get('log_prints', log_prints)
-	log_to_stdout   = sysargv.get('log_to_stdout', log_to_stdout)
-	logwindow       = sysargv.get('logwindow', logwindow)
+	log_all = sysargv.get('log_all')
+	if loglevel == 0:
+		if log_all:
+			loglevel = 'DEBUG'
+		else:
+			loglevel = sysargv.get('loglevel', loglevel) or 'DEBUG'
+	if not log_broadcast:
+		log_broadcast = log_all or sysargv.get('log_broadcast', log_broadcast)
+	if not log_prints:
+		log_prints = log_all or sysargv.get('log_prints', log_prints)
+	if not log_to_stdout:
+		log_to_stdout = log_all or sysargv.get('log_to_stdout', log_to_stdout)
+	if not logwindow:
+		logwindow = log_all or sysargv.get('logwindow', logwindow)
 	format_template = sysargv.get('log_format_template', '')
 
 	from qshot.core.setup_logging import setup_logging
