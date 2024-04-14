@@ -11,6 +11,10 @@ from qshot.lib import qdebug
 from qshot.api.rest import util as rest_util
 from qshot.sql.helpers import replace_sessions
 
+if qshot.TYPE_CHECKING:
+	from qshot.sql.model import Project, User, TaskGroup
+	from qshot.api.typehint_helpers import ResolvableProject, ResolvableUser, ResolvableEntity
+
 LOG = loggers.getLogger(__name__)
 
 # moved qclock.write.create_missing_studio_tasks() to api.taskgroup.create_studio_task()
@@ -138,17 +142,21 @@ def create_missing_studio_tasks(
 	return taskdata
 '''
 def find_or_create_taskwork(
-	user, # type: int
-	task, # type: dict | int
-	date, # type: dt.date
-	taskgroup, # type: dict | int
-	return_type = 'dict',
-	**swallow
+	    user,  # type: ResolvableUser
+	    task = None,  # type: ResolvableTask | None
+	    taskgroup = None,  # type: ResolvableEntity | None
+	    date = None, # type: dt.date
+	    return_type = 'dict',
+	    **kwargs
 	):
-	LOG.nag(u'Creating taskwork, ho hey %s' % taskgroup)
-	result = api_taskwork.find_or_create(
-	    user=user, task=task,  date=date, taskgroup=taskgroup, **swallow
+	args = qdebug.locals_to_dict(locals())
+	LOG.nag(
+		u'Creating taskwork, ho hey, for {user} on {taskgroup}/{task}'.format(**locals())
 	)
+	if any([x is None for x in (user, task, taskgroup, date)]):
+		raise TypeError('Required argument is None')
+
+	result = api_taskwork.find_or_create(**args)
 	return rest_util.cleanup_entities([result])[0]
 
 def _log_save_taskworks(what, user, value, task, date, taskgroup):
@@ -184,21 +192,22 @@ def _log_save_taskworks(what, user, value, task, date, taskgroup):
 ##		print(pprint.pformat(locals()))
 
 def save_taskworks(
-	what, # type: str
-	user, # type: dict
-	value, # type: float | str
-	task, # type: dict
-	date, # type: dt.date
-	taskgroup, # type: dict | int
-	callback=None
+	    what, # type: str
+	    user, # type: dict
+	    value, # type: float | str
+	    task, # type: dict
+	    date, # type: dt.date
+	    taskgroup, # type: dict | int
+	    callback=None
 	):
+	# FixMe: Maybe move this back into app, but we're also calling this function from QApi
 	_log_save_taskworks(what, user, value, task, date, taskgroup)
 	replace_sessions('save_taskworks')
 
 	if os.getenv('QSHOT_SQLITE') and isinstance(date, str):
 		date = dt.datetime.strptime(date, '%Y-%m-%d').date()
 
-	# Fetch existing TaskWOrk for given activity/user/date if one exists - or create it
+	# Fetch existing TaskWork for given activity/user/date if one exists - or create it
 	work = api_taskwork.find_or_create(
 		user = user,
 		task = task,
@@ -211,10 +220,10 @@ def save_taskworks(
 
 	if what=='hours':
 		LOG.notice('[tw save] Set hours=%s on %s' % (value, work))
-		work.hours = value  # type: ignore
+		api_taskwork.update_taskwork(work, hours=value, callback=callback)
 	else:
 		LOG.notice('[tw save] Set comment on %s' % work)
-		work.comment = value # type: ignore
+		api_taskwork.update_taskwork(work, hours=value, callback=callback)
 	work.commit()
 
 	has_id = work.id is not None

@@ -1,5 +1,5 @@
 # pyright: reportRedeclaration=false
-__all__ = ['find_or_create', 'copy_previous_week', 'validate_taskwork']
+__all__ = ['find_or_create', 'copy_previous_week', 'validate_taskwork', 'update_taskwork']
 import time
 import datetime as dt
 import pprint
@@ -214,7 +214,7 @@ def find_or_create(
 		else:
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
-"""
+
 def update_taskwork(
 		taskwork,  # type: TaskWork
 		hours = None, # type: float | None
@@ -246,7 +246,7 @@ def update_taskwork(
 	if commit:
 		taskwork.commit()
 	return taskwork
-"""
+
 def validate_taskwork(
 	    taskwork=None, # type: TaskWork | None
 		project=None,  # type: ResolvableProject | None
@@ -269,11 +269,17 @@ def validate_taskwork(
 	# When validating a TaskWork that hasn't been created yet, we only check if project or activity are valid
 	errors = []
 	if taskgroup:
-		taskgroup = _base.resolve_one_strict('TaskGroup', taskgroup, precommit=False) # type: TaskGroup | Any
+		taskgroup = _base.resolve_one_strict(
+			'TaskGroup', taskgroup, precommit=False
+			) # type: TaskGroup | Any
 	if project:
-		project = _base.resolve_one_strict('Project', project, precommit=False) # type: Project | Any
+		project = _base.resolve_one_strict(
+			'Project', project, precommit=False
+			) # type: Project | Any
 	if taskwork:
-		taskwork = _base.resolve_one_strict('TaskWork', taskwork, precommit=False) # type: TaskWork| Any
+		taskwork = _base.resolve_one_strict(
+			'TaskWork', taskwork, precommit=False
+			) # type: TaskWork| Any
 		if not project and taskwork.project:
 			project = taskwork.project
 		if not taskgroup and taskwork.taskgroup:

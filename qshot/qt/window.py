@@ -400,7 +400,7 @@ class FunkyCore(qtw.Base):
 					# damnit - stupid backw compatibility
 					message = title
 
-	def showTraceback(self, exception, raise_exception=False):
+	def showTraceback(self, exception, raise_exception=False, width=700, height=350):
 		"""
 		Show a big and scary dialog to the user displaying a complete traceback
 		and the exception text. Then re-raise the actual exception.
@@ -412,7 +412,7 @@ class FunkyCore(qtw.Base):
 		if 'stacktrace_window' not in self.things:
 			from qshot.lib.qdebug.widgets import showTracebackDialog
 			dlg = showTracebackDialog(self, exception, raise_exception)
-			dlg.resize(700, 350)
+			dlg.resize(width, height)
 			self.things['stacktrace_window'] = dlg
 
 		dlg = self.things['stacktrace_window']

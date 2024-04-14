@@ -964,16 +964,25 @@ class CallbackHell(object):
 			'value':     value,
 			'task':      qshot._entity_hash(rows[0].qr_task),
 			'date':      rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
-			'taskgroup': row.qr_taskgroup['id']
+			'taskgroup': row.qr_taskgroup['id'],
 		}
 
 		if qshot.REST:
 			# Send a request to save using REST API
+			LOG.debug('[tw save] Do REST save')
 			work = qshot.request('qclock/save_taskworks', params)
 		else:
+			LOG.debug('[tw save] Call write.save_taskworks()')
 			try:
-			# Save directly to database
-			work = write.save_taskworks(**params)
+				# Save directly to database. Validations are run BEFORE we hit
+				# SqlAlchemy, so any errors found by validator will be passed to the
+				# callable defined in `callback` and no exception is raised.
+				# If the subsequent SqlAchemy stuff raises a stink, this is caught
+				# here and passed to `self.window.showTraceback`.
+				work = write.save_taskworks(
+					callback = lambda x: self.app.show_error('Validation failed', x),
+					**params
+				)
 			except Exception as err:
 				self.window.showTraceback(err, raise_exception=True, height=200)
 

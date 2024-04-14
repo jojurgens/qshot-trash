@@ -562,6 +562,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 
 	def _validate_taskwork(self, **kwargs):
 		if hasattr(self, '_validation_passed'):
+			# Caller has already run validation on this, so no point doing it over again
 			return
 		from qshot.api.taskwork import validate_taskwork, TaskWorkError
 		validated, messages = validate_taskwork(self, **kwargs)

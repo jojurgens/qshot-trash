@@ -60,7 +60,7 @@ def create(
         add_to_session = True,
         commit = True,
         return_type = 'entity',
-		secret = ''
+        secret = ''
     ):
 	if 0:
 		# Main functions that call this:
@@ -140,11 +140,16 @@ def create(
 		taskgroup.add_to_session(commit)
 
 	# We have multiple return types, this will be lifted to a utility function
-	if return_type == 'declarative' or commit is False:
+	if return_type == 'declarative':
 		return taskgroup
-	elif return_type == 'entity/new':
-		return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=True), new
 	elif return_type == 'entity':
+		if not commit:
+			raise Exception('Cannot return entity when `commit` is False')
+		return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=True)#, new
+
+	qshot.RAISE_HELL('other return_type')
+
+	if return_type == 'entity/new':
 		return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=True), new
 	elif return_type == 'dict/new':
 		return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=False), new
