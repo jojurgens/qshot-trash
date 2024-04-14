@@ -1,5 +1,12 @@
-# This stuff is being moved from Qshot, but is not in use yet
-from __future__ import print_function, absolute_import
+if __name__=='__main__':
+	import sys
+	sys.path.insert(0, '../')
+	from qdebug import widgets
+	foo = widgets._demo()
+	from qshot.qt.QtGui import QApplication
+	QApplication.instance().exec_()
+	sys.exit(0)
+
 from .qsix import unicode
 import os, sys
 import logging
@@ -157,10 +164,12 @@ def showTracebackDialog(parent,
                         raise_exception = True,
                         title = '',
                         message = '',
+                        width = 700,
+                        height = 350,
                         exec_ = False):
 	"""
-	Show a big and scary dialog to the user displaying a complete traceback
-	and the exception text. Then re-raise the actual exception.
+	Show a big and scary dialog to the user displaying a complete traceback and the
+	exception text. Then re-raise the actual exception if `raise_exception` is True.
 	"""
 	# todo: Show a slightly more friendly gui, with traceback text hidden by default.
 	exception = exception or sys.exc_info()[1]
@@ -175,7 +184,7 @@ def showTracebackDialog(parent,
 	    message = message,
 	    detailsText = '\n'.join(text)
 	)
-	dlg.resize(700, 350)
+	dlg.resize(width, height)
 	if exec_:
 		dlg.exec_()
 	else:
@@ -278,7 +287,7 @@ def make_debug_hotkeys(parent):
 		parent.addAction(action)
 
 
-if __name__=='__main__':
+def _demo():
 	def _foo():
 		_bar()
 	def _bar():
@@ -286,7 +295,7 @@ if __name__=='__main__':
 	def _abc():
 		_xyz()
 	def _xyz():
-		this_will_fail_miserably()
+		MISERABLE_FAILURE()
 
 	qapp = QtGui.QApplication([])
 	widget = QtGui.QWidget()
@@ -296,7 +305,7 @@ if __name__=='__main__':
 		import traceback
 		tb = traceback.extract_stack()
 		print([x for x in tb])
-		showTracebackDialog(widget, err, raise_exception=False)
-
+		dlg = showTracebackDialog(widget, err, raise_exception=False)
 	qapp.exec_()
+
 
