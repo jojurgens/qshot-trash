@@ -146,6 +146,60 @@ def _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT):
 	return wrongnesses, main_task
 
 
+
+
+def _more_stupid_checks_while_creating_taskwork(entity, tw, taskgroup, _handle_error):
+	if entity.entity_type=='Asset':
+		# Slightly inefficient way of writing this - casting ids to a list
+		#  first and then checking them, but we want to ensure
+		# that we have enough debug data later on if an exception is raised
+		"""
+				[Task(id=304558),
+				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
+				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
+				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
+				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935)]
+				"""
+		no_task_asset_id = [
+			tw.task.id
+			for tw in taskgroup.taskwork
+			if not tw.task.asset_id and not tw.task.retired and not tw.retired
+			and tw.task.id not in [312856, 312856, 312856, 312935, 312935, 312935, 312935, 312935]
+		]
+
+		if no_task_asset_id:
+			_handle_error('asset not set on all tasks in taskgroup', deathmurderkill=False)
+
+	elif entity.entity_type=='Sequence':
+		##[(tw, tw.task) for tw in taskgroup.taskwork if not tw.task.sequence_id if not tw.retired and tw.hours]
+		##[tw.id for tw in taskgroup.taskwork if not tw.task.sequence_id ]
+		## {Task('spermageddon/Animasjon - ANIM Adrian/Adrian.d/fin', id=312904),
+		##  Task('spermageddon/Animasjon - ANIM Christos/Chris/fin', id=312913)}
+		seq_ids = [
+			tw.task.sequence_id for tw in taskgroup.taskwork
+			if not tw.task.sequence_id
+			and tw.task.id not in [312904, 312913]
+		]
+		if not all(seq_ids):
+			_handle_error('sequence not set on all tasks in taskgroup')
+	else:
+		errors = []
+		for tw in taskgroup.taskwork:
+			if tw.task.asset_id or tw.task.sequence_id:
+				errors.append(qshot._entity_hash(tw.task))
+		if errors:
+			_handle_error('asset or sequence set on task that shouldnt have any')
+
+		##LOG.info(u'[tw save] Set taskgroup on task: %s/%s > %s/%s' % (
+		##	task.code, task.id, taskgroup.code, taskgroup.id
+		##))
+
+
+
 if __name__=='__main__':
 	# duplicates:
 	#     Animasjon - Cg supervisor (127110) - 2023-05-30, 2.0 h - tg: 46: Animasjon / Cg supervisor (464310)) (1954) - task tg: 46: Animasjon / Cg supervisor (464310)) (1954)

@@ -146,7 +146,9 @@ def find_or_create(
 			.format(time.time()-tm, work.code, work.id)
 		)
 	else:
-		# Nah, it didn't. Create it
+		def create_new(taskgroup, task, entity, user, date, commit, add_to_session, step):
+			# type: (  TaskGroup, Task, Asset | Sequence, User, dt.date|str, bool, bool, str) -> TaskWork
+
 		groupname, name = _get_taskwork_name(task, entity, user, date)
 		code = task.code
 		if task.step:
@@ -183,11 +185,15 @@ def find_or_create(
 		if add_to_session or commit:
 			work.add_to_session(commit)
 
-		new = True
 		LOG.notice(
 			u"[tw save] Created taskwork: '{code}' on '{projectname} for {user}/{date}"
 			.format(**{k: work.get(k) for k in ('code', 'projectname', 'user', 'date')})
        )
+			return work
+		work = create_new(
+			taskgroup, task, entity, user, date, commit, add_to_session, step
+		)
+		new = True
 
 	#result = _base._return_entitity(work, return_type)
 	#return result
@@ -199,8 +205,39 @@ def find_or_create(
 		else:
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
+"""
+def update_taskwork(
+		taskwork,  # type: TaskWork
+		hours = None, # type: float | None
+		comment = '',  # type: str
+		commit = True,  # type: bool
+		callback = None,  # type: Callable[[str], Any] | None
+		force = False
+	):
+	# type: (...) -> TaskWork
+	taskwork = _base.resolve_one_strict('TaskWork', taskwork)
+	if force:
+		validate, message = True, ''
+	else:
+		validate, message = validate_taskwork(taskwork)
 
+	if not validate:
+		if callback:
+			callback(message)
+		else:
+			raise Exception(message)
 
+	taskwork._validation_passed = True
+	if hours is not None:
+		taskwork.hours = hours
+	if comment is not None:
+		taskwork.comment = comment
+	del taskwork._validation_passed
+
+	if commit:
+		taskwork.commit()
+	return taskwork
+"""
 def validate_taskwork(
 	    taskwork=None, # type: TaskWork | None
 		project=None,  # type: ResolvableProject | None
@@ -303,56 +340,10 @@ def _validate_taskgroup(taskgroup, task, entity):
 			_handle_error('TaskGroup/Task step mismatch (%s/%s)' % (taskgroup.step, task.step))
 
 		# Some extra assertions to safeguard us from evil bugs
-		if entity and _BE_EXTRA_PARANOID:
-			if entity.entity_type=='Asset':
-				# Slightly inefficient way of writing this - casting ids to a list
-				#  first and then checking them, but we want to ensure
-				# that we have enough debug data later on if an exception is raised
-				"""
-				[Task(id=304558),
-				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
-				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
-				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935)]
-				"""
-				no_task_asset_id = [
-					tw.task.id
-					for tw in taskgroup.taskwork
-					if not tw.task.asset_id and not tw.task.retired and not tw.retired
-					and tw.task.id not in [312856, 312856, 312856, 312935, 312935, 312935, 312935, 312935]
-				]
-
-				if no_task_asset_id:
-					_handle_error('asset not set on all tasks in taskgroup', deathmurderkill=False)
-
-			elif entity.entity_type=='Sequence':
-				##[(tw, tw.task) for tw in taskgroup.taskwork if not tw.task.sequence_id if not tw.retired and tw.hours]
-				##[tw.id for tw in taskgroup.taskwork if not tw.task.sequence_id ]
-				## {Task('spermageddon/Animasjon - ANIM Adrian/Adrian.d/fin', id=312904),
-				##  Task('spermageddon/Animasjon - ANIM Christos/Chris/fin', id=312913)}
-				seq_ids = [
-					tw.task.sequence_id for tw in taskgroup.taskwork
-					if not tw.task.sequence_id
-					and tw.task.id not in [312904, 312913]
-				]
-				if not all(seq_ids):
-					_handle_error('sequence not set on all tasks in taskgroup')
-			else:
-				errors = []
-				for tw in taskgroup.taskwork:
-					if tw.task.asset_id or tw.task.sequence_id:
-						errors.append(qshot._entity_hash(tw.task))
-				if errors:
-					_handle_error('asset or sequence set on task that shouldnt have any')
-
-		##LOG.info(u'[tw save] Set taskgroup on task: %s/%s > %s/%s' % (
-		##	task.code, task.id, taskgroup.code, taskgroup.id
-		##))
-
+		if entity and qshot.DEBUGMODE:
+			taskgroup_debug._more_stupid_checks_while_creating_taskwork(
+				entity, tw, taskgroup, _handle_error
+			)
 
 def _log_find_or_create(wat, loc):
 	try:
