@@ -19,16 +19,13 @@ from . import queries
 LOG = logging.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
+	from typing import Optional as Op
 	from qshot.sql import model as m
 	from qshot import api
 	from ..datatypes import *
 
-def get_taskworks(
-	    user, # type: dict | m.User | api.UserEntity
-	    week = None, # type: int
-	    year = None, # type: int
-	    hide_empty = False
-	):
+def get_taskworks(user, week, year, hide_empty=False):
+	# type: (dict | m.User | api.UserEntity, int, int, bool) -> list[QClockRow]
 	u"""
     This function retrieves taskwork rows for a given week, with each row
     representing the hours worked on a single day on a specific task. It

@@ -28,6 +28,8 @@ ProjectObject = Union[Project, ProjectEntity, sdict, dict] # NOT int!
 # All data types in Sql columns that we may use in filters:
 filterable_type = Union[str, int, float, bool, dt.datetime]
 
+table_types = Union(*TABLE_LIST)
+
 if 0:
 	# Some code for testing in IDE
 	from .project import create

@@ -1,28 +1,31 @@
-__all__ = ['find_or_create', 'copy_previous_week', 'update_taskwork', 'validate_taskwork']
+# pyright: reportRedeclaration=false
+__all__ = ['find_or_create', 'copy_previous_week', 'validate_taskwork']
 import time
-import pprint
 import datetime as dt
-from datetime import datetime, date, timedelta
+import pprint
 
 import qshot
 from qshot.qsix import long
 from qshot import loggers
 import qshot.constants as c
 import qshot.lib.helpers as h
-from qshot.sql.model import TaskWork
+from qshot.sql.model import Project, TaskWork, TaskGroup, Task, Asset
 from . import _base
 from . import task as api_task
-from .find import _gui_find_one, find
+from .find import _gui_find_one
+from . import taskgroup_debug
 
 if qshot.TYPE_CHECKING:
-	from typing import *
-	from datetime import date, datetime
+	from typing import * # type: ignore
+	from typing import Optional as Op
 	from qshot.sql.model import *
 	from qshot.api.entitylist import *
 	from .typehint_helpers import *
 	import qshot.scratch
 	import qshot.sql.model as m
-	import qshot.sql.model_task as mt
+else:
+	def cast(x, y):
+		return y
 
 """
 We've had some nasty errors for a while because of a few gui bus.
@@ -39,7 +42,7 @@ entyhash = lambda x: x if isinstance(x, (int, long, str)) else qshot._entity_has
 
 def find_or_create(
 	    user,  # type: ResolvableUser
-		task = None,  # type: ResolvableTask | None
+		task = None,  # type: Op[ResolvableTask]
 		taskgroup = None,  # type: ResolvableEntity | None
 		date = None, # type: str | date | datetime | None
 		entity = None, # type: ResolvableAsset | ResolvableSequence | None
@@ -78,7 +81,6 @@ def find_or_create(
 		CallbackHell._weekview_edited                                              # noqa
 		write.save_taskworks                                                       # noqa
 
-
 	_log_find_or_create(1, locals().copy())
 	# ..................................................................................
 
@@ -87,27 +89,32 @@ def find_or_create(
 	task_is_new = True
 
 	# Resolve the given task or entity to their corresponding sqa records
-	x = _resolve_rask(task, entity)
-	task        = x[0]  # type: mt.Task
-	entity      = x[1]  # type: m.Asset | m.Sequence
-	task_is_new = x[2] 	# type: bool
+	x =    _resolve_rask(task, entity)
+	task   = cast(Task, x[0])
+	entity = cast(Asset, x[1])
+	task_is_new  = x[2]
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
 		# Note that this is only for Qshot tasks. Studio/project tasks are created by create_studio_task()
 		assert step
 		LOG.info(u'[tw save] Created new task on %s / %s' % (entity, step))
-		task = api_task.find_or_create(entity, step, debug=debug_args)
+		task = api_task.find_or_create(entity, step, debug=debug_args) # type: Task | Any
 		if debug_args.get('return_new'):
-			task, task_is_new = task # type: ignore
+			task, task_is_new = task
+			task.id
 			LOG.debug(u'[tw save] Created new task %s' % task)
 	else:
 		LOG.debug('[tw save] Use existing task: <%s/%s>' % (task.code, task.id))
 
+	task      = cast(Task, task)
 	step      = step or task.step # type: str
-	user      = _base.resolve('User', user)  # type: m.User
-	taskgroup = _base.resolve('TaskGroup', taskgroup) # type: TaskGroup
+	user      = _base.resolve_one_strict('User', user)  # type: m.User
+	taskgroup = _base.resolve_one_strict('TaskGroup', taskgroup) # type: TaskGroup
 	_log_find_or_create(2, locals())
+	user.id
+	taskgroup.id
+	task.id
 
 	if task.taskgroup and (task.project != task.taskgroup.project):
 		# Send report on project mismatch
@@ -127,7 +134,7 @@ def find_or_create(
 	task.taskgroup = taskgroup
 
 	if not date:
-		date = datetime.now().date()
+		date = dt.datetime.now().date()
 
 	# See if a TaskWork entry exists for given task/user/day
 	tm = time.time()
@@ -149,46 +156,48 @@ def find_or_create(
 		def create_new(taskgroup, task, entity, user, date, commit, add_to_session, step):
 			# type: (  TaskGroup, Task, Asset | Sequence, User, dt.date|str, bool, bool, str) -> TaskWork
 
-		groupname, name = _get_taskwork_name(task, entity, user, date)
-		code = task.code
-		if task.step:
-			code = code.replace('_'+task.step, '')
-		elif task.step is None:
-			# step should NOT be None, but have had it happen a few times, so...
-			# No, WAIT, that's just Qshot tasks, isn't it?
-			LOG.debug('Task.step is None')
+			groupname, name = _get_taskwork_name(task, entity, user, date)
+			code = task.code
+			if task.step:
+				code = code.replace('_'+task.step, '')
+			elif task.step is None:
+				# step should NOT be None, but have had it happen a few times, so...
+				# No, WAIT, that's just Qshot tasks, isn't it?
+				LOG.debug('Task.step is None')
 
-		save_data = {
-			'code': code,
-			'name': name,
-			'task': task,
-			'user_id':  user.id, # Must set user_id, not just user, for this to work
-			'username': user.shortname, # lazy ass helper column - not to be used in production
-			'project': task.project,
-			'date': date,
-			'step': task.step,
-			'groupname': groupname,
-			'taskgroup': taskgroup,
-			'_thumbnail': task._thumbnail,
-		}
-		print(
-			'[tw save] Creating new TaskWork record with args: {\n    %s\n}'
-			% u'\n    '.join(pprint.pformat(save_data)[1:-1].split('\n'))
-		)
+			save_data = {
+				'code': code,
+				'name': name,
+				'task': task,
+				'user_id':  user.id, # Must set user_id, not just user, for this to work
+				'username': user.shortname, # lazy ass helper column - not to be used in production
+				'project': task.project,
+				'date': date,
+				'step': task.step,
+				'groupname': groupname,
+				'taskgroup': taskgroup,
+				'_thumbnail': task._thumbnail,
+			}
+			print(
+				'[tw save] Creating new TaskWork record with args: {\n    %s\n}'
+				% u'\n    '.join(pprint.pformat(save_data)[1:-1].split('\n'))
+			)
 
-		work = TaskWork(**save_data)
-		work.__NEW = True
+			work = TaskWork(**save_data) # type: Any | TaskWork
+			#work = cast(TaskWork, work)
+			work.taskgroup_id
+			work.__NEW = True
 
-		if task.link_type != 'Qore':
-			assert work.step == task.step==step
+			if task.link_type != 'Qore':
+				assert work.step == task.step==step
 
-		if add_to_session or commit:
-			work.add_to_session(commit)
+			if add_to_session or commit:
+				work.add_to_session(commit)
 
-		LOG.notice(
-			u"[tw save] Created taskwork: '{code}' on '{projectname} for {user}/{date}"
-			.format(**{k: work.get(k) for k in ('code', 'projectname', 'user', 'date')})
-       )
+			LOG.notice(
+				u"[tw save] Created taskwork: '{code}' on '{projectname} for {user}/{date}"
+				.format(**{k: work.get(k) for k in ('code', 'projectname', 'user', 'date')})
+			)
 			return work
 		work = create_new(
 			taskgroup, task, entity, user, date, commit, add_to_session, step
@@ -247,7 +256,7 @@ def validate_taskwork(
 	):
 	# type: (...) -> Tuple[bool, str]
 	"""
-	Called by the relevant validator methods on `qshot.sql.model.TaskWoerk`,
+	Called by the relevant validator methods on `qshot.sql.model.TaskWork`,
 	and by `qshot.api.taskwork.find_or_create()`.
 
 	Validates the following:
@@ -289,7 +298,7 @@ def validate_taskwork(
 	elif not taskgroup and taskwork.id: # same as above - if no id, TaskWork is still being created
 		errors.append('Activity not set')
 
-	if hours and hours > 24:
+	if (hours or 0) > 24:
 		# Limit is actually lower than this, cause of some Tidsbanken limitation
 		# but can't remember what it is. Ask Raymond
 		errors.append('Hours are more than 24')
@@ -323,9 +332,6 @@ def _validate_taskgroup(taskgroup, task, entity):
 		if not tw.task:
 			qshot.RAISE_HELL('No task on %s' % tw)
 		elif tw.task.retired:
-			# tw,tw.task
-			#(TaskWork('sabeltann2 / parrotSabeltann_model - Svein.Otto (2023-02-28) False', hours=0.5, id=22786),
-			# Task(id=304558))
 			death = [tw for tw in taskgroup.taskwork if not tw.task] # print([int(tw.id) for tw in taskgroup.taskwork if not tw.task])
 			[tw for tw in taskgroup.taskwork if tw.task.retired] #
 			_handle_error('taskgroup has retired tasks', deathmurderkill=False)
@@ -399,7 +405,7 @@ def _log_find_or_create(wat, loc):
 
 
 def _resolve_rask(task, entity):
-	# type: (ResolvableTask | None, ResolvableEntity | None) -> tuple[Task, Asset | Sequence, bool]
+	# type: (EntityObject, EntityObject) -> tuple[Task, Asset | Sequence, bool]
 	tm = time.time()
 	task_is_new = False # redundant, I think
 
@@ -408,7 +414,8 @@ def _resolve_rask(task, entity):
 		LOG.debug(u'[tw save] Resolving task - passed task: %s, entity: %s' % (
 			'yes' if task else 'no', 'yes' if entity else 'no',
 		))
-		task = _base.resolve_one('Task', task or entity) # type: Task  # type: ignore
+		task = _base.resolve_one_strict('Task', task or entity) # type: Task
+		task.asset_id
 		LOG.debug(u'[tw save] Resolved task %s' % task)
 
 		if task.link_type==c.QORE_TASK_LINKTYPE:
@@ -419,13 +426,21 @@ def _resolve_rask(task, entity):
 		task_is_new = False
 		#assert task.taskgroup.id == taskgroup
 
-	elif task.link_type != c.QORE_TASK_LINKTYPE:
+	elif task.link_type != c.QORE_TASK_LINKTYPE: # type: ignore[reportAttributeAccessIssue]
 		# Entity will be asset or sequence
-		entity  = _base.resolve(entity['entity_type'], entity) # type: Asset | Sequence  # type: ignore
-		LOG.debug(u'[tw save] Resolved entity in {:.1f} seconds: {}'.format(time.time()-tm, entity))
+		entity  = _base.resolve_one_strict(
+			entity['entity_type'], entity
+			) # type: Asset | Sequence
+		LOG.debug(
+			u'[tw save] Resolved entity in {:.1f} seconds: {}'
+			.format(time.time()-tm, entity)
+		)
 		if task:
-			task  = _base.resolve_one('Task', task) # type: Task
-			LOG.debug(u'[tw save] Resolved task in {:.1f} seconds: {}'.format(time.time()-tm, task))
+			task  = _base.resolve_one_strict('Task', task) # type: Task
+			LOG.debug(
+				u'[tw save] Resolved task in {:.1f} seconds: {}'
+				.format(time.time()-tm, task)
+			)
 			task_is_new = False
 
 	return task, entity, task_is_new
@@ -469,7 +484,8 @@ def _get_taskwork_name(task, entity, user, date):
 			)
 	return groupname, tw_name
 
-def copy_previous_week(user, week=None, year=None):
+def copy_previous_week(user, week, year):
+	# type: (ResolvableUser, int, int) -> dict
 	# Also used to have copy_previous_day - last seen in 5513a07ee617047c9e397fee5e2ec0003bad2cef
 	from qshot.apps.qclock.api.taskworks import get_taskworks
 	if week:
@@ -495,7 +511,7 @@ def copy_previous_week(user, week=None, year=None):
 			)
 			if hasattr(record, '__NEW'):
 				result['new'].append(record)
-				del record.__NEW
+				del record.__NEW # type: ignore
 			else:
 				result['exist'].append(record)
 	TaskWork.commit()

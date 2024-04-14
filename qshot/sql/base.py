@@ -505,7 +505,9 @@ class Base(object):
 
 	@classmethod
 	def find(cls, *filters, **query_args):
-		# type: (Any, Any) -> list[EntityBase]
+		# ty pe: (...) -> list[EntityBase]
+		# Do NOT type hint return type here - must be specified at the call site
+  		# to stop typechecker from going ballistic. (Any, Any) -> list[EntityBase]
 		tm = time.time()
 		limit = query_args.pop('limit', None)
 		if 'include_retired' in query_args:

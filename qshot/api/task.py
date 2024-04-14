@@ -373,7 +373,7 @@ def find_or_create(entity, step, **kwargs):
 	""" Transparently fetch existing task for given entity/step, or create it if
 	it doesn't exist. Then update it with any data passed in kwargs.
 	"""
-	# type: (Entity, str, **Any) -> Task
+	# type: (Entity, str, **Any) -> Task | Any
 	# 	Refactor of _deprecated_create_update(). Less lame
 	debug = kwargs.pop('debug', {})
 	entity = base.resolve(entity['entity_type'], entity,

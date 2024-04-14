@@ -2756,6 +2756,17 @@ if (
 	from . import session
 	_events._install_table_events(TABLES)
 
+TABLE_LIST = (
+    Activity, Asset, Assetfile, Audiofile, Candidate, Client, ColumnSchema, Computer,
+    Config, CustomColumn, CutItem, Cutlist, Department, GitLog, Media, Movie, Note,
+    PlayItem, Playlist, Position, ProcessedEvent, Project, ProjectCost, ProjectFile,
+    ProjectService, PublishEvent, Renderjob, Reply, Retired, Role, Scene,
+    SchemaColumnDefault, Sequence, Service, Shot, Shotgroup, Skattefunn, Slate,
+    SmLightSetup, Software, SoftwareAssignment, Stuff, Take, Task, TaskGroup,
+    TaskGroupDefault, TaskWork, Thumbnail, TidsBiffen, User, UserService, Version, Work
+)
+
+
 del cap, _make_tables_dicts, _add_column_comments, _dbconf
 
 """
