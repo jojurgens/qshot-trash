@@ -190,8 +190,8 @@ def rest_credentials(verbosity=1):
 
 	# Hard coded urls for now, since we will put dev in front of prod
 	urls = [
-		'https://api.qvisten.no/qapi-dev/v1',     # beta
 		'https://api.qvisten.no/qapi/v1',         # production
+		'https://api.qvisten.no/qapi-dev/v1',     # beta
 		'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
 	]
 	return urls[:], name, key
