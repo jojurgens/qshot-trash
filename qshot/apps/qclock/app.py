@@ -1013,6 +1013,8 @@ class CallbackHell(object):
 
 	def _trigger_tidsbanken_sync(self, params):
 		# type: (dict) -> None
+		self._log.warn('QApi: Disabled endpoint qsync/trigger-sync')
+		return
 		if self.app._request_thread:
 			self.app._request_thread.add_request(
 				'trigger-tidsbanken-sync', params.copy()

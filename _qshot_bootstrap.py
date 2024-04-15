@@ -1,5 +1,5 @@
 from __future__ import print_function
-__version__ = '3.15.1-beta5'
+__version__ = '3.15.1-beta8'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
