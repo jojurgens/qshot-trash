@@ -103,7 +103,9 @@ class MaintenanceApp(qshot.core.Application):
 			sqh.replace_sessions()
 
 	def sequence_bid_days(self):
-		import qshot.sql.maintenance.sequence_bid_days as bid
+		print('Disabled sequence_bid_days')
+		return
+		import qshot.apps.bid_days.old.sequence_bid_days_old as bid
 		for prj in self.projectnames:
 			bid.update_bid_days(prj)
 			sqh.replace_sessions()

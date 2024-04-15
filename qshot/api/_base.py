@@ -219,6 +219,7 @@ def resolve(entity_type, patterns,
 		if force_return_list:
 			return entities
 		else:
+			#print('Use resolve_one if you want a single entity')
 			return entities[0]
 
 	if force_return_list:

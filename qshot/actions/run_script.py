@@ -11,6 +11,24 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 
+
+def update_bid_days(projectcode, sequences='', steps='layout,anim'):
+	# qshot\apps\bid_days\old\run.py
+	command = os.path.normpath(
+		'C:\Python37\python.exe'
+		' {qshot_root}/apps/bid_days/sequence_bid_days.py'
+		' -project {projectcode} {seq} -steps {steps}'
+		' -keep_open {sysargvs_str}'.format(
+			python=qshot._PYTHON,
+			qshot_root=qshot.ROOT,
+			seq = '-sequences %s' % sequences if sequences else '',
+			sysargvs_str = ' '.join(sys.argv[1:]),
+			**locals()
+		)
+	)
+	_run(command, start=True)
+
+
 def omniplan_dump(entity_type, projectname):
 	command = os.path.normpath(
 		'{python} {qshot_root}/apps/export_data/export_tasks/export_tasks.py'
@@ -41,7 +59,6 @@ def maintenance(action):
 	#	import _qshot_bootstrap
 	#	command += _qshot_bootstrap.simple_argstring()
 	_run(command, start=True, append_default_args=False)
-
 
 def run_jupyter():
 	path = os.path.normpath('%s/scripts/jupyter' % qshot.PACKAGE_ROOT)

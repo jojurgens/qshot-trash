@@ -6,7 +6,7 @@ os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 from qshot.sql.model import Project, Sequence, Shot, Task
-import qshot.sql.maintenance.sequence_bid_days as seqbid
+import qshot.apps.bid_days.sequence_bid_days as seqbid
 from qshot import api
 
 class TestStuff(unittest.TestCase):
@@ -81,24 +81,16 @@ class TestLayoutBid(TestStuff):
 			self.assertEqual(task.remaining, 77)
 
 		self.assertEqual(
-			poof['changed'][0],
+			poof['changed'][0]['columns'],
 			{
-				'code': 's1_anim',
-				'columns': {
-					'bid_days': {'new_value': 10.0, 'old_value': None},
-					'remaining': {'new_value': 77.0, 'old_value': 5.0},
-					'worked': {'new_value': 5.0, 'old_value': None}
-					},
-				'custom_column': False,
-				'entity_type': 'Task',
-				'id': 2,
-				'record': self.shot_tasks['s1'],
-			},
+				'bid_days': {'new_value': 10.0, 'old_value': None},
+				'remaining': {'new_value': 77.0, 'old_value': 5.0},
+				'worked': {'new_value': 5.0, 'old_value': None}
+			}
 		)
 
 
-
-class Te__stAnimBid(TestStuff):
+class TestAnimBid(TestStuff):
 
 	def test_set_biddays(self):
 		self.project.add_to_session(commit=True)

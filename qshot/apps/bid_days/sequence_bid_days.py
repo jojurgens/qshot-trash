@@ -11,8 +11,18 @@ Calculates bid days for layout or anim tasks
 
 from __future__ import annotations, division
 
-import time, warnings
+import sys, time
+import warnings
 from random import randint
+
+##try:
+##	import colorama
+##	from colorama import Fore
+##	colorama.init(autoreset=True)
+##	RED, CYAN, YELLOW, RESET = Fore.LIGHTRED_EX, Fore.LIGHTCYAN_EX, Fore.LIGHTYELLOW_EX, Fore.RESET
+##except ImportError:
+##	RED = CYAN = YELLOW = RESET = ''
+RED = CYAN = YELLOW = RESET = ''
 
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
@@ -54,7 +64,7 @@ def update_bid_days(
 	    project: tp.ResolvableProject,
 		step='anim',
 	    sequences: Op[list[tp.ResolvableSequence]] = None,
-	    update_seq_lengths=True,
+	    update_sequence_length=False,
 	    echo=True,
 	    commit=True,
 	    get_calculations=False,
@@ -69,7 +79,7 @@ def update_bid_days(
 	- `sequences`: If provided, it should be a list of resolvable sequence objects for
 	   which the bid days need to be updated. If not provided, all sequences on given project
 	    (that are not omitted and are not of type 'extra' or 'test') will be updated.
-	- `update_seq_lengths`: Set the combined length of all none-omitted shots as the
+	- `update_sequence_length`: Set the combined length of all none-omitted shots as the
 	     length of the sequence.
 	- `echo`: Print out the progress of the bid day updates.
 	- `commit`: Commit the changes to the database.
@@ -95,19 +105,21 @@ def update_bid_days(
 	for seq in sequences:
 		shot_ids.extend([s.id for s in seq.shots])
 
-	if dry_run:
+	if dry_run and '-testdb' in sys.argv:
 		for seq in sequences:
 			shots: list[Shot] = seq.shots
 			for s in shots:
 				s.cut_in += randint(-5, 5)
 				s.cut_out += randint(-5, 5)
 
-	print(
-		f'Found {len(sequences)} sequences in the database'
-		f' with {len(shot_ids)} shots in {time.time()-tm:.3f} sec'
-	)
+	print(CYAN + (
+		f'Found {len(sequences)} sequence{{s}}'
+		f' with {len(shot_ids)} shot{{ss}} in {time.time()-tm:.3f} sec'.format(
+			s='' if len(sequences)==1 else 's',
+			ss='' if len(shot_ids)==1 else 's'
+		)))
 
-	if update_seq_lengths:
+	if update_sequence_length:
 		print('Setting the combined length of all shots as length of sequence')
 		set_sequence_length(project.code, sequences)
 
@@ -160,6 +172,7 @@ class SeqBidDays(object):
 		self._print_table = print_table
 		self._get_calculations = get_calculations
 		self._dry_run = dry_run
+		self._prefix = YELLOW + ('%s %s:' % (sequence.code, step)) + RESET
 		self.fps = self._get_fps()
 
 		self.changes = []
@@ -177,7 +190,9 @@ class SeqBidDays(object):
 
 	def main(self):
 		self.seq_bid_days = self.get_bid_days()
-
+		if self.seq_bid_days==0:
+			print(f'{self._prefix} Sec per Day has not been set for {self.step} on {self.sequence.code} - skipping...')
+			return
 		if self._dry_run or self._print_table or self._get_calculations:
 			text = self.make_meganice_table()
 			if self._print_table:
@@ -226,10 +241,10 @@ class SeqBidDays(object):
 		if self.sequence.project.fps:
 			fps: int = self.sequence.project.fps
 		else:
-			print(
+			print(self._prefix + (
 				f'FPS not set on project {self.sequence.project.code}.'
 				f' Using default ({qshot.constants.FPS_DEFAULT})'
-			)
+			))
 			fps:int = qshot.constants.FPS_DEFAULT
 		return fps
 
@@ -240,13 +255,17 @@ class SeqBidDays(object):
 		The bid days for the sequence is the sum of the bid days for all shots in the sequence.
 		"""
 		if self.step=='anim':
+			if not all([s.sec_per_day for s in self.seq_shots]):
+				return 0
 			shot_bid_days = [
-				(s.cut_duration / self.fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
+				(s.cut_duration / self.fps) / s.sec_per_day
 				for s in self.seq_shots
 			]
 		else:
+			if not all([s.sec_per_day_layout for s in self.seq_shots]):
+				return 0
 			shot_bid_days = [
-				(s.cut_duration / self.fps) / (s.sec_per_day_layout or LAYOUT_SEC_PER_DAY)
+				(s.cut_duration / self.fps) / (s.sec_per_day_layout or 0)
 				for s in self.seq_shots
 			]
 
@@ -254,27 +273,36 @@ class SeqBidDays(object):
 		self.seq_bid_days: float = sum(shot_bid_days)
 		return self.seq_bid_days
 
+	def _sec_per_day(self, shot):
+		if self.step=='layout':
+			return shot.sec_per_day_layout
+		else:
+			return shot.sec_per_day
+
 	def make_meganice_table(self):#, task, skip_nolength, skip_omitted, fps, self.seq_bid_days):
 		"""Constructs a text-based table with shot details and bid day calculations."""
-		table_columns = ['name', 'length', 'seconds', 'sec/day', 'adjust', 'calculation', 'result'] # , 'current', 'same', 'diff'
+		table_columns = ['name', 'step', 'length', 'seconds', 'sec/day', 'adjust', 'calculation', 'result'] # , 'current', 'same', 'diff'
 		TABLE = PrettyTable(table_columns)
 		for c in table_columns:
 			TABLE.align[c] = 'r'
-
+		#sec_per_day = self._sec_per_day
 		for s in self.seq_shots:
+			sec_per_day = self._sec_per_day(s)
 			anim_shottask = self.shot_tasks.get(s.id)
 			adjust = anim_shottask.days_adjust if anim_shottask else 0
-			result = (s.cut_duration / self.fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
+			result = (s.cut_duration / self.fps) / sec_per_day
 			booger = {
 				'name': s.code,
+				'step': self.step,
 				'length': s.cut_duration,
 				'seconds': round(s.cut_duration / self.fps, 3),
-				'sec/day': s.sec_per_day or ANIM_SEC_PER_DAY,
+				'sec/day': sec_per_day,
 				'adjust': adjust,
 				'calculation': (
-					'({cut} / {fps}) / {sec_per_day}'.format(
-						cut=s.cut_duration, fps=self.fps,
-						sec_per_day=(s.sec_per_day or ANIM_SEC_PER_DAY),
+					'({length} / {fps}) / {sec_per_day}'.format(
+						length = s.cut_duration,
+						fps = self.fps,
+						sec_per_day = sec_per_day,
 					)
 				),
 				'result': '{:.3f}'.format(result),
@@ -282,7 +310,7 @@ class SeqBidDays(object):
 			TABLE.add_row([booger[c] for c in table_columns])
 
 		row = [
-			'',
+			'', '',
 			f'{sum([s.cut_duration for s in self.seq_shots])} fr',  # length
 			f'{sum([s.cut_duration / self.fps for s in self.seq_shots]):.3f} sec',  # length / fps
 			'', '', '',
@@ -290,21 +318,26 @@ class SeqBidDays(object):
 		]
 		TABLE.add_row(row)
 
-		text = [f'ANIM Bid Days ({self.sequence.projectname}/{self.sequence.code}):', str(TABLE)]
+		text = [
+			'',
+			f'{self.step.upper()} Bid Days ({self.sequence.projectname}/{self.sequence.code}):',
+			str(TABLE)
+		]
 		if self.skip_nolength:
 			text.append('Skipped shots with no length: ' % ', '.join(self.skip_nolength))
 		if self.skip_omitted:
 			text.append('Skipped shots with status Omit: ' % ', '.join(self.skip_omitted))
 
-		if round(self.seq_bid_days, 3) != round(self.seq_task.bid_days or 0, 3):
+		if round(self.seq_bid_days, 2) != round(self.seq_task.bid_days or 0, 2):
 			text.append(
-				f'Bid days on {self.seq_task.code} need to be changed'
-				f' from {self.seq_task.bid_days} to {self.seq_bid_days}'
+				f'Bid on {self.seq_task.code} need to be changed'
+				f' from {self.seq_task.bid_days or 0:.2f} to {self.seq_bid_days:.2f} days'
 			)
 		else:
 			text.append(
-				f'No change to bid days on{self.seq_task.code} ({self.seq_task.bid_days})'
-				)# % (self.seq_task.code, self.seq_task.bid_days))
+				f'No change to bid days on {self.seq_task.code}'
+				f' ({{self.seq_task.bid_days or 0:.2f}})'
+			)
 
 		return '\n'.join(text)
 
@@ -315,7 +348,7 @@ class SeqBidDays(object):
 				f'Anim: Change bid days on sequence/{self.seq_task.code}'
 				f' from {self.seq_task.bid_days or 0:.4f} to {self.seq_bid_days:.4f}'
 			)
-			print(msg)
+			print(self._prefix + ' ' + msg)
 			self.changes.append(msg)
 			LOG.info(msg)
 			_set_value(self.seq_task, 'bid_days', self.seq_bid_days)
@@ -333,7 +366,7 @@ class SeqBidDays(object):
 					f'Anim: Change days_adjust on sequence/{self.seq_task.code}'
 					f' from {self.seq_task.days_adjust or 0:.2f} to {days_adjust:.2f}'
 				)
-				print(msg)
+				print(self._prefix + ' ' + msg)
 				self.changes.append(msg)
 				_set_value(self.seq_task, 'days_adjust', days_adjust)
 
@@ -494,16 +527,27 @@ def set_sequence_length(
 if __name__=='__main__':
 	import _qshot_bootstrap
 	parser = _qshot_bootstrap.global_argparse('database,logging')
+	parser.add_argument('-steps', type=str.lower, default='layout,anim')
 	parser.add_argument('-project', type=str.lower)
-	parser.add_argument('-seqs', type=str.lower, default='')
+	parser.add_argument('-sequences', type=str.lower, default='')
+	parser.add_argument('-update_sequence_length', action='store_true')
 	parser.add_argument('-dry_run', action='store_true')
+	parser.add_argument('-keep_open', action='store_true')
+
 	args = parser.parse_args()
 
 	if not args.project:
 		raise Exception('-project arg missing')
 
-	update_bid_days(
-		project=args.project,
-		sequences = [x.strip() for x in args.seqs.split(',')] if args.seqs else None,
-		dry_run=args.dry_run
-	)
+	steps = [x.strip() for x in args.steps.split(',')]
+	for step in steps:
+		update_bid_days(
+			project = args.project,
+			sequences = [x.strip() for x in args.sequences.split(',')] if args.sequences else None,
+			step = step,
+			update_sequence_length = args.update_sequence_length,
+			dry_run = args.dry_run
+		)
+	if args.keep_open:
+		input('\nDone. You can close this window now\n')
+

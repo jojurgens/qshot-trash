@@ -2,8 +2,6 @@ from qshot import loggers
 from qshot.qt.qthelpers import makeAction
 import qshot.icons2 as qicons2
 import qshot.gui.menus
-import qshot.qt.spyder.icon_manager as ima
-import qshot.qt.spyder.qtawesome as qta
 import qshot.qt.qtawesome as qta2
 from qshot.qt.QtGui import QColor
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -30,7 +28,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def showBidCalculations(self):
 		seqs = self.selectedEntities()
-		from qshot.sql.maintenance.sequence_bid_days import update_bid_days
+		from qshot.apps.bid_days.sequence_bid_days import update_bid_days
 		text = update_bid_days(seqs[0]['project'], seqs, get_calculations=True)
 		from qshot.qt.widgets.dialogs import TextDialog2
 		dlg = TextDialog2(
