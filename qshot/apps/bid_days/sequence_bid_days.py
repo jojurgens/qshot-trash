@@ -40,7 +40,11 @@ LAYOUT_SEC_PER_DAY = {
 	'default': 30,
 	'bukkene': 40
 }
-ANIM_SEC_PER_DAY = 4.5 # heltsuper
+
+# Just set to some obviously wrong values so maybe people realise sec_per_day needs to be edited
+LAYOUT_SEC_PER_DAY = 1
+ANIM_SEC_PER_DAY = 1
+
 ROUND = 2
 ROUND_TRESHOLD = 0.001
 PRINT_TABLE = True
@@ -48,6 +52,7 @@ PRINT_TABLE = True
 
 def update_bid_days(
 	    project: tp.ResolvableProject,
+		step='anim',
 	    sequences: Op[list[tp.ResolvableSequence]] = None,
 	    update_seq_lengths=True,
 	    echo=True,
@@ -71,7 +76,7 @@ def update_bid_days(
 	- `get_calculations`: Return the calculations for the bid days instead of updating them.
 	"""
 	tm = time.time()
-
+	assert isinstance(step, str)
 	project: Project = api.resolve_one('Project', project)
 	print("update_bid_days on project '%s'" % project.code)
 
@@ -109,7 +114,7 @@ def update_bid_days(
 	changes = []
 	anim_bids, layout_bids = [], []
 	for seq in sequences:
-		seq_bid = SeqBidDays(seq, echo, get_calculations)
+		seq_bid = SeqBidDays(seq, step, echo, get_calculations)
 		anim_bids.append(seq_bid.changes)
 
 	if get_calculations:
@@ -139,9 +144,19 @@ def update_bid_days(
 	print(msg)
 
 class SeqBidDays(object):
-	def __init__(self, sequence: Sequence, print_table=True, get_calculations=False, dry_run=False, run=True):
+	def __init__(
+		    self,
+			sequence: Sequence,
+			step: str,
+			print_table=True,
+			get_calculations=False,
+			dry_run=False,
+			run=True
+		):
 		self.changes = []
 		self.sequence = sequence
+		self.step = step
+		assert isinstance(step, str), TypeError
 		self._print_table = print_table
 		self._get_calculations = get_calculations
 		self._dry_run = dry_run
@@ -179,23 +194,23 @@ class SeqBidDays(object):
 		for s in self.sequence.shots:
 			if s.cut_duration in (None, 0):
 				skip_nolength.append(s.code)
-			elif s.status=='omy':
+			elif s.status=='omit':
 				skip_omitted.append(s.code)
 			else:
 				seq_shots.append(s)
 
 		# Find the anim task on the self.sequence, or create it
-		seq_animtasks = Task.find(
+		seq_steptask = Task.find(
 			Task.sequence_id==self.sequence.id,
-			Task.step=='anim'
+			Task.step==self.step
 		)
-		if seq_animtasks:
-			seq_task = seq_animtasks[0]
+		if seq_steptask:
+			seq_task = seq_steptask[0]
 		else:
 			seq_task = api._create_task(self.sequence, 'anim', commit=False)
 
 		tasklist: list[Task] = Task.find(
-				Task.step=='anim',
+				Task.step==self.step,
 				Task.shot_id.in_([s.id for s in seq_shots])
 			)
 		shot_tasks = {t.shot_id: t for t in tasklist}
@@ -224,10 +239,17 @@ class SeqBidDays(object):
 		in seconds by the shot's `sec_per_day` attribute (or a default value if not set).
 		The bid days for the sequence is the sum of the bid days for all shots in the sequence.
 		"""
-		shot_bid_days = [
-			(s.cut_duration / self.fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
-			for s in self.seq_shots
-		]
+		if self.step=='anim':
+			shot_bid_days = [
+				(s.cut_duration / self.fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
+				for s in self.seq_shots
+			]
+		else:
+			shot_bid_days = [
+				(s.cut_duration / self.fps) / (s.sec_per_day_layout or LAYOUT_SEC_PER_DAY)
+				for s in self.seq_shots
+			]
+
 		# The combined value gives us the bid day value that we'll set on the self.sequence
 		self.seq_bid_days: float = sum(shot_bid_days)
 		return self.seq_bid_days
