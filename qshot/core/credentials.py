@@ -89,6 +89,7 @@ def import_credentials(verbosity=1):
 		API_CREDENTIALS = os.getenv('QSHOT_CREDENTIALS_FILE')
 
 	# Import database settings from custom credentials file
+	database_settings = None
 	if API_CREDENTIALS:
 		database_settings = import_file('database_settings', API_CREDENTIALS)
 		if verbosity:
@@ -210,7 +211,7 @@ def rest_credentials(verbosity=1):
 
 	if not url:
 		# Hard coded urls for now, since we will put dev in front of prod
-		url = ApiCredentials._dev
+		url = ApiCredentials._prod
 
 	API_CREDENTIALS.set_credentials(url, key, name)
 	return API_CREDENTIALS

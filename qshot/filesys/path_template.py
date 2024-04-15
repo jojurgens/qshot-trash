@@ -67,15 +67,16 @@ class PathTemplate(object):
 	_ppget = lambda slf, *x, **xx: slf.get(secret='barf', *x, **xx)
 	def get(self, what, seqname='', shotname='', step='',
 	        version='v001', size='', layer='main', frame='%05d', quiet=False,
-			secret='', path_template=None,
+			secret='', path_template=2023,
 			**kwargs):
 		kwargs.pop('secret', None)
 		del secret
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
 
-		if not path_template:
-			path_template = 2023 if self.projectname in ('sabeltann2', 'fullgass') else 2020
+		if self.projectname in ('sabeltann2', 'fullgass') or not path_template:
+			# force template version, just in case
+			template_version=2023
 
 		if ( what in ('seqdir', 'shotdir', 'animdir', 'lightdir', 'compdir')
 			 or what.startswith('image_sequence_')

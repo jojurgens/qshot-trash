@@ -10,7 +10,7 @@ if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
 	wing()
 
-_DEBUGPRINT = True
+_DEBUGPRINT = 'python' not in sys.executable
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks

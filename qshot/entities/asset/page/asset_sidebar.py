@@ -3,6 +3,7 @@ from qshot import constants as c
 import qshot.api as api
 from qshot.qt import QtGui, Qt
 import qshot.qt.widgets.accordion as accordion
+import qshot.qt.qtwidgets2 as qtw
 accordion.AccordionWidget.NoDragDrop = True
 from qshot import loggers
 import qshot.gui.sidebar.sidebar as sidebar
@@ -144,6 +145,14 @@ class SideBar(sidebar.SideBar):
 			if hasattr(box, '_populateXListFilterBox'):
 				box._populateXListFilterBox()
 
+		self.hideOmit = qtw.CheckBox(
+			self.gui, 'Hide Omitted',
+			checked = True,
+			clicked = lambda *x: self.sidebar_filters_changed.emit(),
+		)
+		self.gui.mainLayout.insertWidget(0, self.hideOmit)
+		self.gui.mainLayout.insertWidget(3, QtGui.QLabel(''))
+
 
 	def _setupBoxSignals(self):
 		super(SideBar, self)._setupBoxSignals()
@@ -166,6 +175,18 @@ class SideBar(sidebar.SideBar):
 					.append(['projectname', 'is_not', ign])
 			else:
 				return {}
+		try:
+			if self.hideOmit.isChecked():
+				if filters2:
+					filters2['conditions']['conditions'][0]['conditions'].append(['status', 'is_not', 'omt'])
+				else:
+					filters2 = {'conditions': [['status', 'is_not', 'omt']]}
+		except:
+			qshot.report_exception(force=True)
+
+		if not filters2 and self.projectname != 'qvisten_assets':
+			filters2 = {'conditions': [['id', 'is_not', -1]]} # force showing all
+
 		return filters2
 
 	def _setTaskStatusesSameAsTaskGui(self, steps_statuses,
