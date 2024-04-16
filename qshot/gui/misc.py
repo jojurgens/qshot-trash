@@ -697,25 +697,25 @@ class ApiVersionMenu(QtGui.QMenu):
 		actions.extend([
 			qth.makeAction(
 				self, 'Api Prod',
-				lambda *x: CREDENTIALS.set_url(CREDENTIALS._prod),
+				lambda *x: self.useapi(CREDENTIALS._prod, 'gui override 1'),
 				checkable = True,
 				checked = rest_enabled and current_url==CREDENTIALS._prod,
 			),
 			qth.makeAction(
 				self, 'Api Dev',
-				lambda *x: CREDENTIALS.set_url(CREDENTIALS._dev),
+				lambda *x: self.useapi(CREDENTIALS._dev, 'gui override 2'),
 				checkable = True,
 				checked = rest_enabled and current_url==CREDENTIALS._dev,
 			),
 			qth.makeAction(
 				self, 'Api Live',
-				lambda *x: CREDENTIALS.set_url(CREDENTIALS._live),
+				lambda *x: self.useapi(CREDENTIALS._live, 'gui override 3'),
 				checkable = True,
 				checked = rest_enabled and current_url==CREDENTIALS._live,
 			),
 			qth.makeAction(
 				self, 'LocalHost',
-				lambda *x: CREDENTIALS.set_url(CREDENTIALS._local),
+				lambda *x: self.useapi(CREDENTIALS._local, 'gui override 4'),
 				checkable = True,
 				checked = rest_enabled and current_url==CREDENTIALS._local,
 			)
@@ -741,8 +741,9 @@ class ApiVersionMenu(QtGui.QMenu):
 			session.setup_session()
 			base.EntityBase._session = session.SESSION
 
-	def useapi(self, url):
+	def useapi(self, url, from_where):
 		qshot.REST = True
+		CREDENTIALS.set_url(url, from_where),
 
 	def test(self):
 		from qshot import request

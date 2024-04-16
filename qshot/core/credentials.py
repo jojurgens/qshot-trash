@@ -37,10 +37,10 @@ properly with SqLite unless you do this.
 from __future__ import print_function
 import os
 import sys
+import logging
 import _qshot_bootstrap
-import logging
+import qshot
 from qshot.lib.helpers import import_file
-import logging
 LOG = logging.getLogger(__name__)
 
 _CREDENTIALS_MODULE = None
@@ -144,15 +144,11 @@ def import_credentials(verbosity=1):
 
 class ApiCredentials(object):
 	__shared_state = {'api_url': '', 'api_name': '', 'api_key': ''}
-	#all_urls = [
-	#	'https://api.qvisten.no/qapi-dev/v1',     # beta
-	#	'https://api.qvisten.no/qapi/v1',         # production
-	#	'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
-	#]
 	_prod = 'https://api.qvisten.no/qapi/v1'
 	_dev  = 'https://api.qvisten.no/qapi-dev/v1'
 	_live = 'https://api.qvisten.no/qapi-livedev/v1'
 	_local= 'http://localhost/qapi/v1'
+	_from_where = ''
 
 	def __init__(self):
 		self.api_url = ''
@@ -160,13 +156,16 @@ class ApiCredentials(object):
 		self.api_key = ''
 		self.__dict__ = self.__shared_state
 
-	def set_credentials(self, url, name, key):
+	def set_credentials(self, url, name, key, from_where=''):
 		self.api_url = url
 		self.api_name = key
 		self.api_key = name
+		self.from_where = from_where
 
-	def set_url(self, url):
+	def set_url(self, url, from_where=''):
 		self.api_url = url
+		if from_where:
+			self.from_where = from_where
 
 API_CREDENTIALS = ApiCredentials() # constant, but values are set by rest_credentials() first time it's called
 _url_override_warnings = 0 # not a constant - value is changed by rest_credentials()
@@ -189,6 +188,7 @@ def rest_credentials(verbosity=1):
 	url  = os.getenv('QAPI_URL')
 	name = os.getenv('QAPI_API_NAME')
 	key  = os.getenv('QAPI_API_KEY')
+	from_where = ''
 
 	if any([url, name, key]):
 		if _url_override_warnings % 5 == 0:
@@ -198,22 +198,25 @@ def rest_credentials(verbosity=1):
 				' QAPI_URL, QAPI_API_NAME, QAPI_API_KEY'
 			)
 			_url_override_warnings += 1
+			from_where = 'environment variable'
 
 	elif os.name=='nt':
 		if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 			# Import the credentials from the database settings file
 			foo = import_credentials()
-			url  = url or [x for x in foo.API_URLS if 'dev/' in x][0]
+			url  = foo.API_URLS[0]
 			name = name or foo.API_NAME
 			key  = key  or foo.API_KEY
+			from_where = 'database_settings.py'
 		else:
 			raise OSError('Cannot access the password file on the server')
 
 	if not url:
 		# Hard coded urls for now, since we will put dev in front of prod
+		qshot.RAISE_HELL('url what')
 		url = ApiCredentials._prod
 
-	API_CREDENTIALS.set_credentials(url, key, name)
+	API_CREDENTIALS.set_credentials(url, key, name, from_where)
 	return API_CREDENTIALS
 
 if __name__=='__main__':
