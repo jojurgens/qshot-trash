@@ -184,23 +184,8 @@ def rest_credentials(verbosity=1):
 
 	global _url_override_warnings
 
-	# Check environment variables first for QApi URLs, and API name/key
-	url  = os.getenv('QAPI_URL')
-	name = os.getenv('QAPI_API_NAME')
-	key  = os.getenv('QAPI_API_KEY')
-	from_where = ''
-
-	if any([url, name, key]):
-		if _url_override_warnings % 5 == 0:
-			# Don't show this warning all the time. It gets rather annoying...
-			print(
-				'Using QApi credentials specified in environment variables'
-				' QAPI_URL, QAPI_API_NAME, QAPI_API_KEY'
-			)
-			_url_override_warnings += 1
-			from_where = 'environment variable'
-
-	elif os.name=='nt':
+	url = name = key = from_where = ''
+	if os.name=='nt':
 		if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 			# Import the credentials from the database settings file
 			foo = import_credentials()
@@ -211,10 +196,24 @@ def rest_credentials(verbosity=1):
 		else:
 			raise OSError('Cannot access the password file on the server')
 
+	if os.getenv('QAPI_URL'):
+		url = os.getenv('QAPI_URL')
+		from_where = 'environment variable'
+
+	if os.getenv('QAPI_API_NAME'):
+		name = os.getenv('QAPI_API_NAME')
+
+	if os.getenv('QAPI_API_KEY'):
+		name = os.getenv('QAPI_API_KEY')
+
 	if not url:
 		# Hard coded urls for now, since we will put dev in front of prod
 		qshot.RAISE_HELL('url what')
 		url = ApiCredentials._prod
+
+	if not name or not key:
+		# Hard coded urls for now, since we will put dev in front of prod
+		qshot.RAISE_HELL('name what')
 
 	API_CREDENTIALS.set_credentials(url, key, name, from_where)
 	return API_CREDENTIALS
