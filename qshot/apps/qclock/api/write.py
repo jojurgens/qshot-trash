@@ -34,7 +34,9 @@ def create_missing_studio_tasks(
 	    '# %s - qshot.apps.qclock.api.write\ncreate_missing_studio_tasks(**{\n %s\n})'
 	    % (dt.datetime.now(), pprint.pformat(_INITIAL_ARGS, indent=4)[1:-1])
 	)
-	print(_COMMAND)
+	if not os.getenv('RUNNING_QAPI'):
+		print(_COMMAND)
+
 	LOG.debug('/START create studio tasks')
 	try:
 		LOG.info(
@@ -151,36 +153,38 @@ def find_or_create_taskwork(
 	return rest_util.cleanup_entities([result])[0]
 
 def _log_save_taskworks(what, user, value, task, date, taskgroup):
-	if 1:
-		LOG.debug('[tw save] START')
-		msg = (
-			u"[tw save] save_taskworks(what='{what}', user={usr},"
-			u" value='{value}', task={task}, date={date}, taskgroup={taskgroup})".format(
+	try:
+		if os.getenv('RUNNING_QAPI'):
+			LOG.debug('[tw save] START')
+			msg = (
+				u"[tw save] save_taskworks {what}='{val}' for user {usr}, task {tsk},"
+				u" date={date}, taskgroup {taskgroup})"
+				.format(
+					val = value if what=='hours' else "'%s'" % value,
+					usr=user['id']if user else None,
+					tsk=task['id'] if task else None,
+					**locals()
+				)
+			)
+			LOG.info(msg)
+		else:
+			msg2 = '\n'.join((
+				u"save_taskworks(",
+				u"    what = '{what}',",
+				u"    user = {usr},",
+				u"    value = {val},",
+				u"    task = {task},",
+				u"    date = '{date}',",
+				u"    taskgroup={taskgroup})"
+			))
+			print(msg2.format(
+				val = value if what=='hours' else "'%s'" % value,
 				usr={'id': user['id'], 'login': user['login']} if user else None,
 				tsk={'id': task['id'], 'login': task['code']} if task else None,
 				**locals()
-			)
-		)
-		LOG.info(msg)
-
-		msg2 = '\n'.join((
-			u"save_taskworks(",
-			u"    what = '{what}',",
-			u"    user = {usr},",
-			u"    value = {val},",
-			u"    task = {task},",
-			u"    date = '{date}',",
-			u"    taskgroup={taskgroup})"
-		))
-		print(msg2.format(
-			val = value if what=='hours' else "'%s'" % value,
-			usr={'id': user['id'], 'login': user['login']} if user else None,
-			tsk={'id': task['id'], 'login': task['code']} if task else None,
-			**locals()
-		))
-##	except:
-##		qshot.report_exception()
-##		print(pprint.pformat(locals()))
+			))
+	except:
+		qshot.report_exception()
 
 def save_taskworks(
 	what, # type: str

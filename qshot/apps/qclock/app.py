@@ -958,9 +958,10 @@ class CallbackHell(object):
 			return
 
 		# Args that will be passed to QClock api for saving the TaskWork
+		user = user or self.context.user['id']
 		params = {
 			'what':      what,
-			'user':      qshot._entity_hash(user or self.context.user['id']),
+			'user':      {'type': 'User', 'id': user['id'], 'login': user['login']},
 			'value':     value,
 			'task':      qshot._entity_hash(rows[0].qr_task),
 			'date':      rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
