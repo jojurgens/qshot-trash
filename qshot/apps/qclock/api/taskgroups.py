@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 import time
-import datetime as dt
+import _qshot_bootstrap
 import qshot
 import qshot.api, qshot.api.project
 from qshot.qsix import map2
@@ -29,10 +29,13 @@ except:
 	    TaskGroupDefault,
 	)
 
-try:
-	from qshot.qt import qtawesome
-except:
+if _qshot_bootstrap.NO_QT:
 	qtawesome = None
+else:
+	try:
+		from qshot.qt import qtawesome
+	except:
+		qtawesome = None
 
 if qshot.TYPE_CHECKING:
 	from qshot.api.typehint_helpers import ResolvableEntity

@@ -60,9 +60,9 @@ __all__ = [
 
 import os as _os, sys as _sys
 
+import _qshot_bootstrap
 import qshot as _qshot
 from qshot import loggers as _loggers
-import _qshot_bootstrap
 from _init_qt import (
 	QT_VERSION,
 	_QT5, _QT6,
@@ -75,11 +75,14 @@ from qshot.qsix import long
 _LOG = _loggers.getLogger(__name__)
 
 # -----------------------------------------------------------------------------
-
-from . import QtGui
-from . import QtCore
-QtWidgets = QtGui # type: ignore
-Qt = QtCore.Qt    # type: ignore
+if not _qshot_bootstrap.NO_QT:
+	from . import QtGui
+	from . import QtCore
+	QtWidgets = QtGui # type: ignore
+	Qt = QtCore.Qt    # type: ignore
+##else:
+##	print('No Qt for you!')
+##	QtGui = QtCore = QtWidgets = Qt = object   # type: ignore
 
 def _patch_qsettings():
 	import qshot.config
@@ -325,23 +328,24 @@ def setStrictObjectName(widget, name):
 		widget.objectName2018 = name
 	return name
 
+if not _qshot_bootstrap.NO_QT:
+	class NoCrashThread(QtCore.QThread):
+		progress = QtCore.Signal(int, int, str)
+		done = QtCore.Signal(dict)
 
-class NoCrashThread(QtCore.QThread):
-	progress = QtCore.Signal(int, int, str)
-	done = QtCore.Signal(dict)
+		def start(self, secretArgument=None):
+			##if 'maya' in _sys.executable:
+			##	raise Exception('No threading in Maya: %s' % self.__class__.__name__)
+			super(NoCrashThread, self).start()
 
-	def start(self, secretArgument=None):
-		##if 'maya' in _sys.executable:
-		##	raise Exception('No threading in Maya: %s' % self.__class__.__name__)
-		super(NoCrashThread, self).start()
+		def startOrRun(self, checkSqlite=False):
+			self.start()
 
-	def startOrRun(self, checkSqlite=False):
-		self.start()
-
-		from qshot.qt import QtCore
+			from qshot.qt import QtCore
 
 from fnmatch import fnmatch
 _DISPLAYED_WARNINGS = {}
+
 def _patch_qt_logging():
 	# FixMe: This modifies default Qt behaviour. Do we want that in Maya etc?
 	SKIP = [
