@@ -34,16 +34,17 @@ def resolve_versiondata(path, sqlalchemy=False, template_version=None, error_cal
 	if template_version==2023:
 		try:
 			return _resolve_version_new.resolve_versiondata(
-				path, error_callback, error_handling
+				path, error_callback, error_handling, quiet=True
 			)
 		except:
 			# Oh noes! The most common reason for this is that we were given a
 			# folder path rather than a file path, so try again, with feeling
+			# FixMe: This is kind'a redundant now, since resolve_versiondata() retries as long as error_handling is 'lax'
 			data = _resolve_version_new.resolve_versiondata(
-				path + '/foof^&^^^@!', error_callback, error_handling
+				path + '/placeholder-filename.xxx', error_callback, error_handling
 			)
 			data.filename = ''
-			data.path_base = data.path_base.replace('/foof^&^^^@!', '')
+			data.path_base = data.path_base.replace('/placeholder-filename.xxx', '')
 	else:
 		return _resolve_version_old.get_versiondata(path, sqlalchemy)
 
