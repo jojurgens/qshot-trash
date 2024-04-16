@@ -13,7 +13,7 @@ qshot
   - Mac Rv playback path hacks
   - Moved rv session path getter to environment.py
   - Removed DJV option, other old trash, qshot_playlist_legacy.py
-* Improve sys.path setting; works better in Maya and on Mac
+* Improve sys.path setting; works better in Maya and on Mac - works with Maya py3
 * Cleanup Api credentials
 * Fixed Qshot snapshot history dialog
 * Fixed loading Shot Details (incompatibility with new CenterTabWidget)

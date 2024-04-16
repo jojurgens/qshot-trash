@@ -539,7 +539,10 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	#	parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
 
 	# path_root = _DEFERRED(sq.Unicode(256)) # Only knerten_02 knerten_03 big_buck_bunny
-	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
+	sec_per_day        = sq.Column(sq.Float,  default=0.0,
+	                               doc=tooltips.ColumnTips.Shot.sec_per_day,
+	                               info={'name': 'Scheduled seconds per day'})
+	sec_per_day_layout = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day (layout)'})
 
 	# GODDAMN IDIOT! 2018-11-02
 	##if not qshot._CUSTOM_COLUMNS:

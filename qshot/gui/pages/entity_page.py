@@ -1492,4 +1492,6 @@ class EntityPage(object):
 			if button:
 				QTest.mouseClick(button, Qt.LeftButton)
 				QtGui.QApplication.processEvents() # ok
-				self.app18.window.create.dialogs[self.page_type.lower()].close()
+				dlg = self.app18.window.create.dialogs.get(self.page_type.lower())
+				if dlg:
+					dlg.close()

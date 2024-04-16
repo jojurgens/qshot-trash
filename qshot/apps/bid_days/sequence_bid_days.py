@@ -42,7 +42,7 @@ from qshot import api
 from qshot.api import db
 
 if qshot.TYPE_CHECKING:
-	from typing import Union, Optional as Op
+	from typing import Union, Optional as opt
 	import qshot.api.typehint_helpers as tp
 
 LOG = loggers.getLogger('qshot.bid_days')
@@ -63,7 +63,7 @@ PRINT_TABLE = True
 def update_bid_days(
 	    project: tp.ResolvableProject,
 		step='anim',
-	    sequences: Op[list[tp.ResolvableSequence]] = None,
+	    sequences: opt[list[tp.ResolvableSequence]] = None,
 	    update_sequence_length=False,
 	    echo=True,
 	    commit=True,
@@ -88,7 +88,8 @@ def update_bid_days(
 	tm = time.time()
 	assert isinstance(step, str)
 	project: Project = api.resolve_one('Project', project)
-	print("update_bid_days on project '%s'" % project.code)
+	if not get_calculations:
+		print("update_bid_days on project '%s'" % project.code)
 
 	if sequences:
 		sequences: list[Sequence] = api.resolve_entities(
@@ -104,33 +105,41 @@ def update_bid_days(
 	shot_ids = []
 	for seq in sequences:
 		shot_ids.extend([s.id for s in seq.shots])
-
+	"""
 	if dry_run and '-testdb' in sys.argv:
 		for seq in sequences:
 			shots: list[Shot] = seq.shots
 			for s in shots:
 				s.cut_in += randint(-5, 5)
 				s.cut_out += randint(-5, 5)
+	"""
 
-	print(CYAN + (
-		f'Found {len(sequences)} sequence{{s}}'
-		f' with {len(shot_ids)} shot{{ss}} in {time.time()-tm:.3f} sec'.format(
-			s='' if len(sequences)==1 else 's',
-			ss='' if len(shot_ids)==1 else 's'
-		)))
+	if not get_calculations:
+		print(CYAN + (
+			f'Found {len(sequences)} sequence{{s}}'
+			f' with {len(shot_ids)} shot{{ss}} in {time.time()-tm:.3f} sec'.format(
+				s='' if len(sequences)==1 else 's',
+				ss='' if len(shot_ids)==1 else 's'
+			)))
 
 	if update_sequence_length:
-		print('Setting the combined length of all shots as length of sequence')
+		if not get_calculations:
+			print('Setting the combined length of all shots as length of sequence')
 		set_sequence_length(project.code, sequences)
 
 	changes = []
-	anim_bids, layout_bids = [], []
+	sequence_bids = []
 	for seq in sequences:
 		seq_bid = SeqBidDays(seq, step, echo, get_calculations)
-		anim_bids.append(seq_bid.changes)
+		sequence_bids.append(seq_bid)
+		changes.extend(seq_bid.changes)
+		if get_calculations:
+			if seq_bid.changes:
+				seq
 
 	if get_calculations:
-		return '\n\n\n\n'.join(anim_bids)
+		#return '\n\n\n\n'.join(anim_bids)
+		return
 
 	if changes:
 		LOG.info('set_layout_anim_bid...\n\t%s' % '\n\t'.join(sorted(changes)))
@@ -533,6 +542,8 @@ if __name__=='__main__':
 	parser.add_argument('-update_sequence_length', action='store_true')
 	parser.add_argument('-dry_run', action='store_true')
 	parser.add_argument('-keep_open', action='store_true')
+	parser.add_argument('-get_calculations', action='store_true',
+						help='Show what changes will be made withott making them')
 
 	args = parser.parse_args()
 
@@ -546,7 +557,8 @@ if __name__=='__main__':
 			sequences = [x.strip() for x in args.sequences.split(',')] if args.sequences else None,
 			step = step,
 			update_sequence_length = args.update_sequence_length,
-			dry_run = args.dry_run
+			dry_run = args.dry_run,
+			get_calculations = args.get_calculations
 		)
 	if args.keep_open:
 		input('\nDone. You can close this window now\n')
