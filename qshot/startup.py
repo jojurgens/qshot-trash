@@ -36,7 +36,7 @@ class LoggedInUser(object):
 		from .api._base import DEFAULT_USER_COLUMNS
 		from .lib.daniels_funky_wrapper import _api_request
 
-		_api_request('qclock/qshot/info')
+		#_api_request('qclock/qshot/info')
 		users = _api_request(
 		    'qclock/qshot/users', filters=filters, columns=DEFAULT_USER_COLUMNS
 		)

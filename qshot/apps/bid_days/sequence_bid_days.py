@@ -547,19 +547,29 @@ if __name__=='__main__':
 
 	args = parser.parse_args()
 
+	def do_it(project):
+		steps = [x.strip() for x in args.steps.split(',')]
+		for step in steps:
+			update_bid_days(
+				project = project,
+				sequences = [x.strip() for x in args.sequences.split(',')] if args.sequences else None,
+				step = step,
+				update_sequence_length = args.update_sequence_length,
+				dry_run = args.dry_run,
+				get_calculations = args.get_calculations
+			)
 	if not args.project:
 		raise Exception('-project arg missing')
+	elif args.project=='all':
+		from qshot.sql.helpers import recycle_session
+		while 1:
+			for project in ('sabeltann', 'fullgass'):
+				recycle_session()
+				do_it(project)
+			time.sleep(300)
+	else:
+			do_it(args.project)
 
-	steps = [x.strip() for x in args.steps.split(',')]
-	for step in steps:
-		update_bid_days(
-			project = args.project,
-			sequences = [x.strip() for x in args.sequences.split(',')] if args.sequences else None,
-			step = step,
-			update_sequence_length = args.update_sequence_length,
-			dry_run = args.dry_run,
-			get_calculations = args.get_calculations
-		)
 	if args.keep_open:
 		input('\nDone. You can close this window now\n')
 

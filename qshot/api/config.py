@@ -163,7 +163,6 @@ class Config2(Config):
 			self._do_ding_dong(res)
 		self.all = result
 
-
 	def get_projects_with(self, code, value=qshot.NULL):
 		found = []
 		for projectname, configs in self.projects.items():

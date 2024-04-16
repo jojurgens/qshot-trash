@@ -1,5 +1,5 @@
 from __future__ import print_function
-__version__ = '3.15.1-beta9'
+__version__ = '3.15.1-beta10'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
@@ -77,6 +77,9 @@ MAC        = sys.platform=='darwin'
 LINUX      = sys.platform=='linux'
 FAKE_MAC   = MAC or 'mac' in __file__ or '-mac' in sys.argv
 FAKE_LINUX = LINUX or '-linux' in sys.argv
+
+# Starting to gather up environment varaibles that are defined all over the place
+NO_QT = os.getenv('RUNNING_QAPI')
 
 # ======================================================================================
 
