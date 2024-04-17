@@ -18,7 +18,7 @@ from qshot import loggers
 _LOG = loggers.getLogger(__name__)
 
 def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
-	_LOG.RAISE('temp_create_thumbnail')
+	qshot.RAISE_HELL('temp_create_thumbnail')
 	assert entity_type in ('Shot','Version','Take','Asset','Version','Apifile')
 	import qshot.sql.helpers as sqh
 	querystr = ("SELECT id FROM %s WHERE code='%s' AND projectname='%s'"\
@@ -339,7 +339,7 @@ def convert_image(source, target, fit='16:9',
 				# Well, of course it's 16:9. I assume the block below is never reached
 				x['w'], x['h'] = target_width, int(target_width//1.777777)
 			else:
-				_LOG.RAISE('This isnt supposed to be reached')
+				qshot.RAISE_HELL('This isnt supposed to be reached')
 				if source_width > source_height:
 					flagstring = (' -thumbnail 320x -gravity center '
 						          '-crop 320x320+0+0 {rotate} ').format(**x)

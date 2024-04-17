@@ -131,7 +131,7 @@ class Page(entity_page.EntityPage):
 		try:
 			self._log.info('Handle drop of %s' % dropped)
 		except Exception as err:# FIXME UnicodeError
-			self._log.RAISE(err)
+			qshot.RAISE_HELL(err)
 
 		# FIXME: Complete chaos with how the different dragdrop methods are called
 		if isinstance(dropped, dict):
