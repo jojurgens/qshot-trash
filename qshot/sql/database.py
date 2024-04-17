@@ -37,7 +37,7 @@ properly with SqLite unless you do this.
 """
 
 import os
-
+import logging
 import _qshot_bootstrap
 import qshot
 from qshot.core.credentials import import_credentials
@@ -50,6 +50,8 @@ DATABASE_DEFAULT_SETTINGS = {
 	'port': 3306,
 	'db_name': 'qshot4'
 }
+
+LOG = logging.getLogger(__name__)
 
 def get_settings():
 	"""
@@ -74,22 +76,20 @@ def get_settings():
 	_DATABASE_URL = SIMPLE_ARGS.get('database')     or os.getenv('QSHOT_MYSQL_URL', os.getenv('QSHOT_DATABASE'))
 	_TEST_DB      = SIMPLE_ARGS.get('testdb')       or os.getenv('QSHOT_TEST_DB') in ('true', 'True', '1')
 
-	if '-dev' in __file__.lower():
-		# Dev hack for overriding settings
-		_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE = \
-			_stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE)
-
 	if _SQLITE_FILE:
 		_SQLITE_FILE = _SQLITE_FILE.replace('\\', '/')
 		if not _SQLITE:
 			# If SQLite is not explicitly set, enable it since a file path is provided
 			_SQLITE = True
+		LOG.info('Using SqLite database: %s' % _SQLITE_FILE)
 
 	if _SQLITE:
+		LOG.info('Using in-memory SqLite database')
 		DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 
 	elif qshot.REST_NO_SQLA:
 		# Database access is disabled - only using REST
+		LOG.warn('Using in-memory SqLite database')
 		print('Database access disabled')
 		DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 
@@ -104,6 +104,7 @@ def get_settings():
 		else:
 			port = 3306  # Let's just assume the default MySQL port is 3306
 
+		LOG.info('Using database specified with URL')
 		DATABASE_SETTINGS = {
 			'hostname': server,
 			'user': user,
@@ -121,9 +122,11 @@ def get_settings():
 			# but having Qshot break completely is badder
 			print(repr(err))
 			print('Importing credentials failed. Fallback to defaults')
+			LOG.critical('Importing credentials failed. Fallback to defaults')
 			DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 
 		if _TEST_DB:
+			LOG.warn('Using test database')
 			DATABASE_SETTINGS['db_name'] = 'qshot4_dev'
 
 	return {
@@ -244,33 +247,11 @@ class DatabaseConfig(object):
 		)
 
 
-def _stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE):
-	if (qshot.USERNAME in ('jo.jurgens',)
-		and '-dev' in __file__.lower()
-		and qshot.HOSTNAME in ['stasjon70', 'stasjon109']
-		and os.path.exists(os.path.dirname(__file__)+'/_test_database.py')):
-		# Overrides may be added to a file named _test_database.py in the same
-		# folder as this file. Settings in that file override any other overrides
-		# passed as command line arguments or set as environment variables. Do NOT
-		# add _test_database.py to Git!
-		from . import _test_database
-		if hasattr(_test_database, 'TEST_DB'):
-			_TEST_DB  = _test_database.TEST_DB # type: ignore | bool
-		elif hasattr(_test_database, 'DATABASE_URL'):
-			_DATABASE_URL = _test_database.DATABASE_URL # type: ignore | str
-		if hasattr(_test_database, 'SQLITE'):
-			_SQLITE = _test_database.SQLITE # type: ignore | str
-		if hasattr(_test_database, 'SQLITE_FILE'):
-			_SQLITE_FILE = _test_database.SQLITE_FILE # type: ignore | str
-	return _TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE
-
-
-
-
 @qshot.catch_errors
 def database_version_warnings(override=''):
 	# type: (str) -> tuple[str, str]
 	dbconfig = DatabaseConfig()
+	title = message = ''
 	if dbconfig.sqlite:
 		msg = (
 			'QShot is running in demo mode. Changes will not be'
@@ -286,26 +267,29 @@ def database_version_warnings(override=''):
 				'\nData is only held in memory while Qshot is running and'
 				' will not be saved when Qshot quits.'
 			)
-		#QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
-		return 'Demo Warning', msg
+		title, message = 'Demo Warning', msg
 
 	elif override or dbconfig.test_db:
-		msg = (
-			'QShot is running with a test database. Changes will not be'
-			' visible in standard Qshot, so go crazy and break things!'
-			'\n\nAny data in the test database may be restored to default at any moment,'
-			' and can NOT be exported to normal QShot, so this is for testing only.'
-		)
-		#QtGui.QMessageBox.warning(parent, 'Testy Database Warning', msg)
-		return 'Testy Database Warning', msg
+		if not qshot.DEV2022:
+			LOG.debug('Showing test database dialog')
+			msg = (
+				'QShot is running with a test database. Changes will not be'
+				' visible in standard Qshot, so go crazy and break things!'
+				'\n\nAny data in the test database may be restored to default at any moment,'
+				' and can NOT be exported to normal QShot, so this is for testing only.'
+			)
+			title, message = 'Testy Database Warning', msg
 	else:
+		LOG.debug('Showing deprecated ')
 		from qshot.sql.helpers import _sq_exe
 		database_name = _sq_exe("SELECT text FROM Stuff WHERE code='qshot.database_name'")
 		if database_name[0]['text'] != dbconfig.db_name:
-			return (
+			title, message =  (
 				'Wrong database',
 				'Looks like Qshot is using an older version of the database.'
 				'\nPlease update Qshot IMMEDIATELY!'
 				'\n\nTell pipe if you still see this warning after updating.'
 			)
-	return '', ''
+	if message:
+		LOG.debug('Database warning: %s' % title)
+	return title, message
