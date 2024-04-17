@@ -206,8 +206,9 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	order            = _column('order',            sq.Integer)         # type: int   # type: ignore
 	billable         = _column('billable',         sq.Integer)         # type: int   # type: ignore
 
-	errors           = _column('errors',           sq.String(2222))    # type: str   # type: ignore
-	comment          = _column('comment',          sq.String(2222))    # type: str   # type: ignore
+	# SELECT id,`code`,`errors`,created_at FROM taskgroup WHERE `errors`>''
+	## errors           = _column('errors', sq.String(2222))    # type: str   # type: ignore
+	##comment = _column('comment', sq.String(2222)) not used!
 	#category_override=_column('category_override',sq.Boolean)         # type: bool  # type: ignore
 	#label_override = _column('label_override',    sq.Boolean)         # type: bool  # type: ignore
 	#custom1        = _column('custom1',           sq.Text)            # type: str   # type: ignore
@@ -272,7 +273,11 @@ class Task(_b.EntityBase, DeclarativeBase,
 	asset_type        = _column('asset_type',        sq.String(32))                 # type: str
 	custom_task       = _column('custom_task',       sq.Boolean)                    # type: bool
 	master_task       = _column('master_task',       sq.Boolean)                    # type: bool
+
+	# SELECT MAX(CHAR_LENGTH(`comment`)) FROM task WHERE `comment`>'' # 1599
+	# SELECT id,`code`,projectname,`comment`,created_at FROM task WHERE CHAR_LENGTH(`comment`) > 400;
 	comment           = _column('comment',           sq.Text),                      # type: str
+
 	_note_count       = _column('_note_count',       sq.String(256), no_events=True)# type: str
 	tb                = _column('tb',                sq.Integer, no_events=True)    # type: int
 
@@ -682,45 +687,45 @@ class TidsBiffen(_b.Base, DeclarativeBase):
 sqh.setup_one_to_many(TaskWork, TidsBiffen, backref='taskwork') # sets taskgroup, taskgroup_id
 
 
+if not qshot.DEBUGMODE:
+	class Work(_b.EntityBase, DeclarativeBase):
+		"""
+		This table holds a cached version of normalized data from Filemaker's
+		qa_hours table. It is not actually used for anything in production - it is
+		simply a placeholder to make it possible to build queries that can be used
+		on filemaker.qa_hours. We'll use the standard Qshot api to construct the
+		query, then we extract the clauses from the query string and pad it on to a
+		DIFFERENT query that we'll run with the FileMaker database. This is so hacky
+		that words fail me, but actually it works like a charm. Good luck
+		refactoring it though...
+		"""
+		__tablename__ = 'Work'
+		id           = sq.Column(sq.Integer, primary_key=True, info=_noevents)
+		fm           = sq.Column(sq.Integer, info=_noevents)
+		code         = sq.Column(sq.String(256), info=_noevents)
+		sheet_year   = sq.Column(sq.Integer, info=_noevents)
+		sheet_month  = sq.Column(sq.Integer, info=_noevents)
+		day          = sq.Column(sq.Integer, info=_noevents)
+		date         = sq.Column(sq.Date, info=_noevents)
+		hours        = sq.Column(sq.Float)
+		comment      = sq.Column(sq.Unicode(1024))
+		status       = sq.Column(sq.String(32))
+		user_id      = sq.Column(sq.Integer, info=_noevents)
+		fm_activity_id  = sq.Column(sq.Integer, info=_noevents)
+		fm_employee_id  = sq.Column(sq.Integer, info=_noevents)
+		fm_project_id   = sq.Column(sq.Integer, info=_noevents)
+		qs_meta      = sq.Column(sq.String(1000), info=_noevents)
 
-class Work(_b.EntityBase, DeclarativeBase):
-	"""
-	This table holds a cached version of normalized data from Filemaker's
-	qa_hours table. It is not actually used for anything in production - it is
-	simply a placeholder to make it possible to build queries that can be used
-	on filemaker.qa_hours. We'll use the standard Qshot api to construct the
-	query, then we extract the clauses from the query string and pad it on to a
-	DIFFERENT query that we'll run with the FileMaker database. This is so hacky
-	that words fail me, but actually it works like a charm. Good luck
-	refactoring it though...
-	"""
-	__tablename__ = 'Work'
-	id           = sq.Column(sq.Integer, primary_key=True, info=_noevents)
-	fm           = sq.Column(sq.Integer, info=_noevents)
-	code         = sq.Column(sq.String(256), info=_noevents)
-	sheet_year   = sq.Column(sq.Integer, info=_noevents)
-	sheet_month  = sq.Column(sq.Integer, info=_noevents)
-	day          = sq.Column(sq.Integer, info=_noevents)
-	date         = sq.Column(sq.Date, info=_noevents)
-	hours        = sq.Column(sq.Float)
-	comment      = sq.Column(sq.Unicode(1024))
-	status       = sq.Column(sq.String(32))
-	user_id      = sq.Column(sq.Integer, info=_noevents)
-	fm_activity_id  = sq.Column(sq.Integer, info=_noevents)
-	fm_employee_id  = sq.Column(sq.Integer, info=_noevents)
-	fm_project_id   = sq.Column(sq.Integer, info=_noevents)
-	qs_meta      = sq.Column(sq.String(1000), info=_noevents)
+		# Cached values for gui display. If activities etc are renamed in FileMaker,
+		# this will go out of sync. But doesn't really matter
+		fm_project_name   = sq.Column(sq.String(256), info=_noevents)
+		fm_activity_label = sq.Column(sq.String(256), info=_noevents)
+		fm_activity_ended = sq.Column(sq.Boolean, info=_noevents)
+		fm_category_label = sq.Column(sq.String(256), info=_noevents)
+		fm_project_name   = sq.Column(sq.String(1111), info=_noevents)
+		fm_username       = sq.Column(sq.String(256), info=_noevents)
 
-	# Cached values for gui display. If activities etc are renamed in FileMaker,
-	# this will go out of sync. But doesn't really matter
-	fm_project_name   = sq.Column(sq.String(256), info=_noevents)
-	fm_activity_label = sq.Column(sq.String(256), info=_noevents)
-	fm_activity_ended = sq.Column(sq.Boolean, info=_noevents)
-	fm_category_label = sq.Column(sq.String(256), info=_noevents)
-	fm_project_name   = sq.Column(sq.String(1111), info=_noevents)
-	fm_username       = sq.Column(sq.String(256), info=_noevents)
-
-for i in range2(1, 32):
-	# Ugly hack to be able to query against Sam's shitty schema in FileMaker
-	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
-	setattr(Work, 'sheet_day_%i'%i, column)
+	for i in range2(1, 32):
+		# Ugly hack to be able to query against Sam's shitty schema in FileMaker
+		column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
+		setattr(Work, 'sheet_day_%i'%i, column)
