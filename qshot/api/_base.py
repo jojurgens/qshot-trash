@@ -6,7 +6,7 @@ __all__ = [
     'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
     'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
     'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type',
-    '_return_entitity', 'verbose_name']
+    '_return_entitity', 'verbose_name', 'resolve_one_strict']
 
 import sys
 import re
@@ -204,9 +204,9 @@ def resolve(entity_type, patterns,
             connection = None,
             force_return_list=False):
 	if patterns is None:
-		return None
+		qshot.RAISE_HELL('patterns is None')
 	elif patterns in ([], (), set()):
-		return patterns
+		return []
 	args = locals().copy()
 	del args['force_return_list']
 
@@ -218,7 +218,7 @@ def resolve(entity_type, patterns,
 		if force_return_list:
 			return entities
 		else:
-			#print('Use resolve_one if you want a single entity')
+			print('Use resolve_one if you want a single entity')
 			return entities[0]
 
 	if force_return_list:
@@ -247,6 +247,7 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
 		return patterns
 
 	if patterns in (None, '', -1):
+		qshot.RAISE_HELL('Expected a resolvable object, got None')
 		return patterns
 	elif patterns in ([], (), set()):
 		raise TypeError('Expected a single entity, got list')
@@ -259,7 +260,41 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
 	if len(entities)>1:
 		raise qshot.exc.FindOneError('Found more than one matching entity')
 
-	return entities[0] # type: EntityBase
+	return entities[0]
+
+
+def resolve_one_strict(
+	    entity_type,  # type: str
+	    patterns,  # type: tp.ResolvableEntity | str | tp.table_types
+	    project=None,  # type: Op[tp.ResolvableProject]
+	    records=None,  # type: Op[list[EntityBase]]
+	    errors='strict',
+	    joinedload=None,  # type: list[str] | None
+	    precommit=c.precommit,
+	    connection=None,
+    ):
+	# type: (...) -> tp.table_types
+	"""
+    Stupid fucking Visual Studio Code type checker
+	"""
+	args = locals().copy()
+	from .entitylist_base import EntityList
+
+	# User may actually be passing an SqlAlchemy object in the first place...
+	if isinstance(patterns, m.TABLE_LIST):
+		return patterns
+
+	if patterns in (None, '', -1):
+		raise TypeError('Expected a resolvable object, got None')
+	if isinstance(patterns, (list, tuple, set, EntityList)):
+		raise TypeError('Expected a single entity, got list or list-like object')
+
+	entities = resolve_entities(**args)
+
+	if len(entities) > 1:
+		raise qshot.exc.FindOneError('Found more than one matching entity')
+
+	return entities[0]
 
 
 def resolve_entities_by_id(entity_type, ids, joinedload):
@@ -511,13 +546,13 @@ def _find_one(
 	_typecheck(**locals())
 
 	query = table.query(
-		    joinedload=joinedload,
-		    include_retired=include_retired
-		).filter(key==value)
+	    joinedload=joinedload,
+	    include_retired=include_retired
+	).filter(key==value)
 
 	if project_id:
 		query = query.filter(table.project_id==project_id) # type: ignore
-		result = query.all()  ## sqh.print_query(query)
+	result = query.all()  ## sqh.print_query(query)
 
 	if len(result) != 1:
 		print_clauses = '%s=%s' % (
