@@ -1352,7 +1352,7 @@ class PageHistory(object):
 
 
 def runTest(what, window):
-	from qshot.gui import _qt_tests
+	from qshot.gui import tests as _qt_tests
 	reload(_qt_tests)
 	if what=='main':
 		_qt_tests.cycleAllPages(window)

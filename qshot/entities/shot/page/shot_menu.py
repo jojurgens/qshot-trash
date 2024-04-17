@@ -177,7 +177,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def showScanVersionsDialog(self):
 		import qshot.apps.scan_versions.gui as gui
 		rows = self.selectedEntities()
-		gui.main(self.parentPage.widget, rows[0]['project'], rows)
+		app = gui.main(self.parentPage.widget, rows[0]['project'], rows)
+		return app
 
 	@qshot.catch_errors
 	def setup_path_actions(self):
@@ -196,14 +197,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not MOV_FOLDERS:
 			return
 		self._log.debug('')
-		folders_submenu = QuicktimeMenu(
+		self.quickTimeMenu = QuicktimeMenu(
 			parent, projectpaths, showFolders, showMovies
 		)
-		folders_submenu.setTitle('Movie Folders')
-		folders_submenu.setIcon(
+		self.quickTimeMenu.setTitle('Movie Folders')
+		self.quickTimeMenu.setIcon(
 			qicons.folders.folder_mov.getQIcon()
 			) # (qicons.filetypes.mov.getQIcon())
-		parent.addAction(folders_submenu.menuAction())
+		parent.addAction(self.quickTimeMenu.menuAction())
 
 	def removeFromSlate(self):
 		import qshot.entities.slate.page.slate_actions as slate_actions
@@ -214,7 +215,29 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.signal_command.emit('goToPage', {'page': 'Slate',
 											  'project': self.selectedEntities()[0]['project'],
 											  'textSearch': ' '.join(shotnames)})
+	def _qtTest(self):
+		if self.parentPage.page_type!='Shot':
+			return
+		self.setup_path_actions()
+		self.folderMenu.show()
+		QtGui.qApp.processEvents()
+		time.sleep(0.1)
 
+		editMenu = self.addActions_editShot()
+		editMenu.show()
+		QtGui.qApp.processEvents()
+		time.sleep(0.1)
+		editMenu.close()
+
+		scanApp = self.showScanVersionsDialog()
+		QtGui.qApp.processEvents()
+		time.sleep(0.3)
+		scanApp.window.close()
+
+		self.exportMenu.showPopupMessage('Hey ho!', 500)
+		QtGui.qApp.processEvents()
+		time.sleep(1)
+		self.exportMenu.close()
 
 class FolderMenu(qshot.gui.menus.FolderMenu):
 	# FixME: This menus is used by toolbar bitton as well. We need to have access to grid selection

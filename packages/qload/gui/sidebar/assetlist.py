@@ -235,7 +235,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self._contextMenu.exec_(globalPosition)
 
 	def _runClickTest(self, visibleOnly=True):
-		import qshot.gui._qt_tests as qt_tests
+		import qshot.gui.tests as qt_tests
 		qt_tests.clickXlistWidgetTest(self, visibleOnly)
 
 class QCustomDelegate (QtGui.QItemDelegate):

@@ -1483,6 +1483,7 @@ class EntityPage(object):
 					self.PANELS.centerTabWidget.setCurrentIndex(mainTabIndex)
 
 	def _qtTest_createButton(self):
+		import qshot.gui.tests
 		QTest = _import_qtest()
 		if getattr(self, 'toolBar', None):
 			button = (
@@ -1492,6 +1493,7 @@ class EntityPage(object):
 			if button:
 				QTest.mouseClick(button, Qt.LeftButton)
 				QtGui.QApplication.processEvents() # ok
+				time.sleep(qshot.gui.tests.DIALOG_SLEEP)
 				dlg = self.app18.window.create.dialogs.get(self.page_type.lower())
 				if dlg:
 					dlg.close()

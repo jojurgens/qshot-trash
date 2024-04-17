@@ -3,11 +3,11 @@
 import qshot
 from qshot import Path
 from qshot import constants as c
-from qshot.qt import QtGui
+from qshot.qt import QtGui, Qt
 from qshot.lib.qdebug import widgets as qdebug_widgets
 if not qshot.DEBUGMODE:
-	import time
-	from warnings import warn
+	#import time
+	#from warnings import warn
 	import qshot.config as CONFIG # might be used by modules that import this
 	import qshot.config.tasks as config_tasks # might be used by modules that import this
 import qshot.gui.pages.entity_page
@@ -140,14 +140,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			except Exception as err:
 				self.app18.window.showTraceback(err, raise_exception=True)
 
-		elif what == c.SUBMIT_CACHE_BETA:
-			entities = args.pop('entities', self._pageSelectedEntities())
-			try:
-				import qshot.apps.submit_cache as sub
-				sub.submit_cache_beta(entities, widget=self.widget)
-			except Exception as err:
-				dlg = qdebug_widgets.showTracebackDialog(self.widget)
-
 		elif what == c.EXPORT_EDL:
 			entities = args.pop('entities', self._pageSelectedEntities())
 			try:
@@ -162,5 +154,42 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			super(Page, self)._command_delegator(what, args)
 
 	def _qtTest(self):
+		QTest = qshot.qt._import_qtest()
+
 		dlg = self.app18.window.create.showCreateShot()
 		dlg.close()
+		"""
+		seqlist = self.gui.sidebar.boxes['seqlist'].content
+		seq = seqlist.sequences[0]
+		seqlist.selectByValue2023([seq])
+		QtGui.qApp.processEvents()
+		"""
+		# Display contextMenu by right clicking
+		view = self.pageGrid.VIEW
+		index = view.model().index(0, 0)
+		rect = view.visualRect(index)
+		QTest.mouseClick(view.viewport(), Qt.RightButton, Qt.NoModifier, rect.center())
+
+
+		# Actually clicking on items in the menu seems to be a bit complicated,
+		# since view is exec'ing it an not actually returning anything. Doesn\t
+		# matter - we'll build the menu here and activate some submenus where applicable
+		self.reloadGridFromPage()
+		try:
+			menuClass = self._config_overrides.get(c.PAGE_CLASSES, {}).get(c.QGRID_MENU)
+			menu = menuClass(view)
+			menu.show()
+			QtGui.qApp.processEvents()
+
+			if hasattr(menu, '_qtTest'):
+				if qshot._NAVIGATION_HELPER:
+					from qshot.entities.shot.page.shot_menu import ViewContextMenu
+					ViewContextMenu._qtTest
+				menu._qtTest()
+				menu.close()
+				menu.deleteLater()
+		except AttributeError:
+			# Life's too short
+			pass
+
+

@@ -14,21 +14,6 @@ if __name__=='__main__':
 	sys.exit(1)
 
 
-__all__ = [
-    'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'ColumnSchema', 'Config',
-    'CustomColumn', 'CutItem', 'Cutlist', 'GitLog', 'Media', 'Movie', 'Note', 'PlayItem',
-    'Playlist', 'ProcessedEvent', 'ProjectFile', 'PublishEvent', 'Renderjob', 'Reply',
-    'Retired', 'Scene', 'SchemaColumnDefault', 'Sequence', 'Shot', 'Shotgroup', 'Skattefunn',
-    'Slate', 'SmLightSetup', 'Stuff', 'Take', 'Thumbnail',
-    'commit', 'TABLES', 'TASKABLE_ENTITIES', 'TABLE_LIST',
-
-    'Project', 'User', 'Department', 'Role', 'Position', 'Client', 'Computer', 'ProjectCost',
-    'Software', 'SoftwareAssignment', 'Service', 'UserService', 'ProjectService',
-
-    'Task', 'TaskGroup', 'TaskGroupDefault', 'TaskWork', 'TidsBiffen', 'Work'
-]
-
-
 # -----------------------------------------------------------------------------
 import os, time, sys
 import datetime as dt
