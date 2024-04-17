@@ -51,6 +51,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		)
 		self.addSeparator()
 		self.makeAction(
+			"Copy Names to PDQ",
+			lambda x: actions.pdq_copy_names(self._codes())
+		)
+		self.addSeparator()
+		self.makeAction(
 			"Save Hostinfo",
 			lambda x: actions.ssh(
 				self._codes(),
@@ -77,7 +82,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 		self.makeAction(
 			'Open in Explorer',
-			lambda x: actions.explorer(self._codes(), self),
+			lambda x: actions.explorer(self._codes(), self.parent()),
 			qshot.icons2.folder_open
 		)
 		self.makeAction(
