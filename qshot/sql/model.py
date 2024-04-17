@@ -2805,6 +2805,18 @@ if (
 ):
 	_events._install_table_events(TABLES)
 
+TABLE_LIST = [
+    Activity, Asset, Assetfile, Audiofile, Candidate, Client, ColumnSchema, Computer,
+    Config, CustomColumn, CutItem, Cutlist, Department, GitLog, Movie, Note,
+    PlayItem, Playlist, Position, Project, ProjectCost, ProjectFile, ProjectService,
+    PublishEvent, Renderjob, Reply, Retired, Role, Scene, SchemaColumnDefault, Sequence,
+    Service, Shot, Shotgroup, Skattefunn, Slate, SmLightSetup, Software, SoftwareAssignment,
+    Stuff, Take, Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, User,
+    UserService, Version
+]
+if not qshot.DEBUGMODE:
+	TABLE_LIST.extend([Media, Work, ProcessedEvent, Thumbnail])
+
 del cap, _make_tables_dicts, _add_column_comments, _dbconf
 
 """
