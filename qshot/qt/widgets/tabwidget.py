@@ -24,7 +24,7 @@ class FunkyTabWidget(QtGui.QTabWidget, stateful2.StatefulWidget):
 			tearOffCallback = None, # type: callable | None
 			restoreCallback = None, # type: callable | None
 		):
-		QtGui.QTabWidget.__init__(self, parent)
+		QtGui.QTabWidget.__init__(self, parent) # PyQt5 fail
 		stateful2.StatefulWidget.__init__(self, parent, app, objectName)
 
 		self._enableTearoff = enableTearoff

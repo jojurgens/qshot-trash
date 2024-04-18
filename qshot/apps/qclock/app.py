@@ -3,6 +3,7 @@
 # pyright: reportIncompatibleMethodOverride=false
 # pyright: reportAssignmentType=false
 # pyright: reportArgumentType=false
+
 # TODO:
 # Retire TaskWork when retiring task
 
@@ -25,7 +26,6 @@ qshot._RUNNING_QCLOCK = True
 from qshot.qsix import basestring, range2
 import qshot.api
 import qshot.api.taskwork
-#from qshot.qt import QtGui, QtCore, Qt # type: ignore
 import qshot.lib.helpers as h
 from qshot.core import app_2022
 
@@ -43,7 +43,6 @@ LOG = loggers.getLogger(__name__)
 if qshot.TYPE_CHECKING:
 	from qshot._typing import Optional
 	import qshot._typing as tp
-
 	from .gui import window as qclock_window
 
 FLEXHOURS = 'inject_context'  # refresh_context
@@ -870,7 +869,7 @@ class QClock(app_2022.CoreApp):
 				flex_hours=kwargs['response']['balance'],
 			)
 		elif FLEXHOURS=='inject_context':
-			self.update_context('flex_hours', kwargs['response']['balance'])
+			self.update_context('flex_hours', kwargs['response'].get('balance', 123456789))
 
 	if qshot._NAVIGATION_HELPER:
 		def ____GUI_MESSAGES_____________________________________________(self):
@@ -982,11 +981,11 @@ class CallbackHell(object):
 				events.saved_taskworks, {'params': params, 'taskwork': work}
 			)
 		else:
-			# DISSAPPOINTED
+			# DISAPPOOOOOOINTED
 			LOG.critical('[tw save] Not happy... NOT happy at ALL!')
 			# Show a popup message indicating that something went wrong
 			self.window.showPopup(
-				'Something went wrong...', timeout=3000, parent=self.window.header
+				'Miserable failure', timeout=5000, parent=self.window.header
 			)
 			# Refresh the context - in this case we will actually
 			# reload data to make sure it's in sync with db

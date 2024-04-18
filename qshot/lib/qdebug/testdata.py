@@ -43,3 +43,20 @@ ASSET_CATEGORIES = [
 	'vegetation', 'vehicle', 'weapon'
 ]
 
+
+
+CARTOON_ANIMALS = [
+	{'Name': 'Donald Duck',     'Kingdom': 'Animalia', 'Phylum': 'Chordata', 'Species': 'A. platyrhynchos', 'Family': 'Anatidae', 'Year': 1934, 'Genus': 'Anas', 'Character': 'Duck', 'Class': 'Aves', 'Order': 'Anseriformes'},
+	{'Name': 'Baloo',           'Kingdom': 'Animalia', 'Phylum': 'Chordata', 'Species': 'U. arctos', 'Family': 'Ursidae', 'Year': 1967, 'Genus': 'Ursus', 'Character': 'Bear', 'Class': 'Mammalia', 'Order': 'Carnivora'},
+	{'Name': 'Tigger',          'Kingdom': 'Animalia', 'Phylum': 'Chordata', 'Species': 'P. tigris', 'Family': 'Felidae', 'Year': 1968, 'Genus': 'Panthera', 'Character': 'Tiger', 'Class': 'Mammalia', 'Order': 'Carnivora'},
+	{'Name': 'Jerry',           'Kingdom': 'Animalia', 'Phylum': 'Chordata', 'Species': 'M. musculus', 'Family': 'Muridae', 'Year': 1940, 'Genus': 'Mus', 'Character': 'Mouse', 'Class': 'Mammalia', 'Order': 'Rodentia'},
+	{'Name': 'Mickey Mouse',    'Kingdom': 'Animalia', 'Phylum': 'Chordata', 'Species': 'M. musculus', 'Family': 'Muridae', 'Year': 1928, 'Genus': 'Mus', 'Character': 'Mouse', 'Class': 'Mammalia', 'Order': 'Rodentia'},
+	{'Name': 'Flik',            'Kingdom': 'Animalia', 'Phylum': 'Arthropoda', 'Species': 'F. rufa', 'Family': 'Formicidae', 'Year': 1998, 'Genus': 'Formica', 'Character': 'Ant', 'Class': 'Insecta', 'Order': 'Hymenoptera'},
+	{'Name': 'Winnie the Pooh', 'Kingdom': 'Animalia', 'Phylum': 'Chordata', 'Species': 'U. teddy', 'Family': 'Ursidae', 'Year': 1926, 'Genus': 'Ursus', 'Character': 'Bear', 'Class': 'Mammalia', 'Order': 'Carnivora'},
+	{'Name': 'Jiminy Cricket',  'Kingdom': 'Animalia', 'Phylum': 'Arthropoda', 'Species': 'G. campestris', 'Family': 'Gryllidae', 'Year': 1940, 'Genus': 'Gryllus', 'Character': 'Cricket', 'Class': 'Insecta', 'Order': 'Orthoptera'},
+	{'Name': 'Scooby-Doo',      'Kingdom': 'Animalia', 'Phylum': 'Chordata', 'Species': 'C. lupus', 'Family': 'Canidae', 'Year': 1969, 'Subspecies': 'C. l. familiaris', 'Genus': 'Canis', 'Character': 'Dog', 'Class': 'Mammalia', 'Order': 'Carnivora'},
+	{'Name': 'Nemo',            'Kingdom': 'Animalia', 'Phylum': 'Chordata', 'Species': 'A. ocellaris', 'Family': 'Pomacentridae', 'Year': 2003, 'Genus': 'Amphiprion', 'Character': 'Clownfish', 'Class': 'Actinopterygii', 'Order': 'Perciformes'},
+	{'Name': 'Dory',            'Kingdom': 'Animalia', 'Phylum': 'Chordata', 'Species': 'P. hepatus', 'Family': 'Pomacentridae', 'Year': 2003, 'Genus': 'Paracanthurus', 'Character': 'Regal Blue Tang', 'Class': 'Actinopterygii', 'Order': 'Perciformes'},
+	{'Name': 'SpongeBobs',       'Kingdom': 'Animalia', 'Phylum': 'Porifera', 'Species': 'S. officinalis', 'Family': 'Spongiidae', 'Year': 1999, 'Genus': 'Spongia', 'Character': 'Sea Sponge', 'Class': 'Demospongiae', 'Order': 'Dictyoceratida'},
+	{'Name': 'Simba',           'Kingdom': 'Animalia', 'Phylum': 'Chordata', 'Species': 'P. leo', 'Family': 'Felidae', 'Year': 1994, 'Genus': 'Panthera', 'Character': 'Lion', 'Class': 'Mammalia', 'Order': 'Carnivora'}
+]

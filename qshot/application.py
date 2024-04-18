@@ -428,9 +428,8 @@ class EntityWindow(QtGui.QDialog):
 if __name__=='__main__':
 	import time
 	tm = time.time()
-	EntityWindow.work(sysexit=False)
-	EntityWindow.shot(sysexit=False)
 	EntityWindow.task(sysexit=False)
+	EntityWindow.shot(sysexit=False)
 	#sEntityWindow.user(sysexit=False)
 	EntityWindow.candidate()
 	print('BUILD WINDOW', round(time.time()-tm, 3))

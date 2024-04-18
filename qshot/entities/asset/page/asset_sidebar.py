@@ -1,7 +1,7 @@
 import qshot
 from qshot import constants as c
 import qshot.api as api
-from qshot.qt import QtGui, Qt
+from qshot.qt import QtGui
 import qshot.qt.widgets.accordion as accordion
 import qshot.qt.qtwidgets2 as qtw
 accordion.AccordionWidget.NoDragDrop = True

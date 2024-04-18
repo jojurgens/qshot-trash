@@ -39,13 +39,13 @@ elif sys.version_info.major == 3:
     QT_VERSION = 'PySide2'
 else:
     QT_VERSION = 'PyQt4'
-del _args, _qshot_bootstrap
+del _args
 
 tm = time.time()
 
 
 def _desperately_try_to_import_any_qt_version():
-    if os.getenv('RUNNING_QAPI'):
+    if _qshot_bootstrap.NO_QT:
         return {}, 'N/A', None, None, None
 
     global QT_VERSION
@@ -342,7 +342,6 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH,
             super(Splash, self).hideEvent(event)
             self.__class__.VISIBLE = False
 
-    import _qshot_bootstrap
     splash_pix = None
     if sys.platform == 'darwin':
         if filename == 'qclock':
@@ -428,13 +427,13 @@ def _applyStyle(styleName):
 
 
 def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
-    import _qshot_bootstrap
     SPLASH = None
     if '\\' in filename or '/' in filename:
         splash_pix_path = filename
     else:
         splash_pix_path = r'%s\splashscreens\%s' % (
-            _qshot_bootstrap.SHARED_DIR, filename)
+            _qshot_bootstrap.SHARED_DIR, filename
+        )
 
     if _PYSIDE2:
         from PySide2 import QtGui, QtWidgets

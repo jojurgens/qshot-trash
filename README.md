@@ -2,7 +2,10 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.15.1
+
 * Mac:
+  - Rv playback
   - Mac project paths hacking
   - Add Mac projectdir path to ProjectCache projects
   - Show logfile; logfile path similar to Windows
@@ -21,6 +24,8 @@ qshot
 * Check for settings file on server and warn if unavailable 
 * Added support for REST query to ProjectCache
 * Move STORAGE and storage() to environment.py
+
+
 
 # 3.15.0
 QCLock submit hours to approval

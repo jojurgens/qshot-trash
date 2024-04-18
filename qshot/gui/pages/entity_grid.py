@@ -166,6 +166,7 @@ class PageGrid(qgrid.Controller):
 
 	# replacing with this, just so we can find the usages more easily
 	def view3(self):
+		# type () -> qgrid.view._ViewBase | qgrid.TreeView | qgrid.ListView
 		return self.viewManager.currentView
 
 	# reloadRefactor - deleted scrollToById

@@ -237,3 +237,13 @@ def save_taskworks(
 	})
 	LOG.debug('[tw save] END')
 	return data
+
+if __name__=='__main__':
+	create_missing_studio_tasks(**{
+		'category': 'Ferie, syk, etc',
+		'label': '2 Egen sykdom (sykemelding)',
+		'project_code': 'ferie_fravaer',
+		'project_id': 1630,
+		'taskgroup_id': 1670,
+		'user_id': 1114
+	})

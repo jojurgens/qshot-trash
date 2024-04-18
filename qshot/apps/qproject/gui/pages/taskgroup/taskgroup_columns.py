@@ -76,11 +76,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		        columns = ['label', 'tgdef.label'],
 				hidden = True,
 				separator = ' / '
-		    ),
-
-
-			('errors',             '\nComment',               'str',   EDIT,    {}),
-
+		    )
 		]
 		return columns
 

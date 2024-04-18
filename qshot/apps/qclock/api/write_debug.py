@@ -1,14 +1,7 @@
 # -*- coding: utf-8-*-
-import os
-import datetime as dt
-import pprint
 import qshot
-from qshot.api import resolve
 from qshot import loggers
-from qshot.sql.model import Task, TaskGroup, User
-from qshot.api import taskwork as api_taskwork
-from qshot.api.rest import util as rest_util
-from qshot.sql.helpers import replace_sessions
+from qshot.sql.model import Task, TaskGroup
 
 LOG = loggers.getLogger(__name__)
 
