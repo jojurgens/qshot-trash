@@ -25,7 +25,7 @@ def get_thumbnail_paths(entity_type, projectname, id,
 	else:
 		thumbname = 'thumbnail_%i.{0}'
 
-	data = {'root': qshot.storage(projectname) / 'thumbnails'}
+	data = {'root': qshot.environment.storage(projectname) / 'thumbnails'}
 	if entity_type in ('PublishEvent', 'Version'):
 		# This had to be changed because some folders grew to 50 000 subfolders.
 		# We really don't want to touch this code in too many places, so we're
@@ -63,7 +63,7 @@ def _thumbnail_source_backup_path(entity_type, projectname, entity_id, source, a
 	assert projectname not in m.TABLES.keys()
 	assert isinstance(entity_id, (int,long))
 	assert isinstance(source, basestring)
-	storage = qshot.storage(projectname)
+	storage = qshot.environment.storage(projectname)
 
 	if entity_type in ('Note', 'Assetfile'):
 		if annotated:

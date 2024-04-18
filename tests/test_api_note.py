@@ -26,10 +26,10 @@ _setup_testdata.create_current_user()
 sys.path.pop(0)
 
 THUMBNAIL = """{'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square',
-                'thumbnail_origin': qshot.STORAGE + '/thumbnails/HACK SHIT/User/889/thumbnail_320.png',
-                'thumbnail_path': qshot.STORAGE + '/thumbnails/HACK SHIT/User/906/thumbnail_320.png',
+                'thumbnail_origin': qshot.environment.STORAGE + '/thumbnails/HACK SHIT/User/889/thumbnail_320.png',
+                'thumbnail_path': qshot.environment.STORAGE + '/thumbnails/HACK SHIT/User/906/thumbnail_320.png',
                 'thumbnail_date': '2016-05-26 15:35:22', 'thumbnail_source_date': '2015-11-02 11:41:53',
-                'thumbnail_source': qshot.STORAGE + '/thumbnail_source/User/906/thumbnail_320.png',
+                'thumbnail_source': qshot.environment.STORAGE + '/thumbnail_source/User/906/thumbnail_320.png',
                 'thumbnail_source_dimensions': (320, 320)}"""
 
 

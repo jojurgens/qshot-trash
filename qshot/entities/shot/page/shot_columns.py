@@ -1,6 +1,7 @@
 from __future__ import division
 import qshot
 from qshot import qgrid
+import qshot.icons2	as qicons
 from qshot.qt.color import Color2
 import qshot.qt.style as qtstyle
 import qshot.config as CONFIG
@@ -14,7 +15,11 @@ import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.tooltips as tooltips
 import qshot.gui.columns.entity_columns as entity_columns
+from qshot.entities.shot.page import shot_menu
 
+import qshot.gui.menus
+import logging
+LOG = logging.getLogger(__name__)
 
 _EDIT = qshot.USERNAME.lower() in ('arnfinn.moseng','jo.jurgens')
 _MAYA = False#'maya' in sys.executable
@@ -110,14 +115,19 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		                                                       'wordwrap':  True,
 		                                                       'multiEdit': True}),
 
-		    ('sec_per_day',     'Anim Sec/Day', 'float', True, {'hidden': True,
-		                                                        'headerToolTip': tooltips.ColumnTips.Shot.sec_per_day,
-																'columnGroup': 'Schedule'}),
-			('priority',        '',             'int', False,  {'cellDelegateClass': entity_columns.PriorityDelegate,
-																'columnGroup': 'Schedule'}),
-			('anim_days',       '',             'float', False,  {'hidden': True,
-		                                                          'dataSetter': self.dataSetter_anim_days,
-																  'columnGroup': 'Schedule'}),
+			('sec_per_day_layout', 'Layout Sec/Day', 'float', True,  {'hidden': True,
+																	  'cellContextMenu': shot_menu.SecPerDayContextMenu,
+																	  'headerToolTip': tooltips.ColumnTips.Shot.sec_per_day,
+																	  'columnGroup': 'Schedule'}),
+		    ('sec_per_day',     'Anim Sec/Day',      'float', True,  {'hidden': True,
+																	  'cellContextMenu': shot_menu.SecPerDayContextMenu,
+		                                                              'headerToolTip': tooltips.ColumnTips.Shot.sec_per_day,
+																	  'columnGroup': 'Schedule'}),
+			('priority',        '',                  'int',   False, {'cellDelegateClass': entity_columns.PriorityDelegate,
+																	  'columnGroup': 'Schedule'}),
+			('anim_days',       '',                  'float', False, {'hidden': True,
+		                                                              'dataSetter': self.dataSetter_anim_days,
+																	  'columnGroup': 'Schedule'}),
 
 		    version_cell.VersionColumn('version_latest', 'Latest Version', gridConfig=gridConfig),
 

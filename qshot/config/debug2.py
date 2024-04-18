@@ -94,3 +94,7 @@ class DEBUGTIPS:
 	taskwork_emptycolumns = False
 	qclock_context = _dev
 	qclock_date = _dev
+
+
+class DEPRECATION:
+	old_qenv_environment = _dev

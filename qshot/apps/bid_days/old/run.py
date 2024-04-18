@@ -16,8 +16,9 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # -----------------------------------------------------------------------------
 
+from qshot.qsix import raw_input
 from qshot.sql.model import Project, Sequence
-from qshot.sql.maintenance import sequence_bid_days as seq_bid
+from qshot.apps.bid_days.old import sequence_bid_days_old as seq_bid
 from qshot.sql.maintenance import sequence_task_status_cls_refactor as seq_status
 from qshot.api.sequence import set_length
 
@@ -51,21 +52,17 @@ if __name__=='__main__':
 	if not args.project:
 		while 1:
 			from qshot.sql.helpers import recycle_session
-			seq_flow('bukkene')
 			recycle_session()
-
-			seq_flow('spermageddon')
-			recycle_session()
-
-			seq_flow('pusling')
-			recycle_session()
-
 			seq_flow('sabeltann2')
+
 			recycle_session()
+			seq_flow('fullgass')
 
 			time.sleep(600)
-		#raise Exception('-project arg missing')
 	else:
 		seq_flow(args.project)
 		if args.keep_open:
-			raw_input('\nDone\n')
+			#for i in range(0, args.keep_open):
+			#	print('This window will self destruct in %i seconds' % (args.keep_open-i))
+			#	time.sleep(1)
+			raw_input('Done. You can close this window now')

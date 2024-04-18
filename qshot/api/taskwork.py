@@ -1,8 +1,8 @@
 __all__ = ['find_or_create', 'copy_previous_week']
-import time
+import os, time
 import pprint
 import datetime as dt
-from datetime import datetime, date, timedelta
+from datetime import datetime, date
 
 import qshot
 from qshot.qsix import long
@@ -297,49 +297,70 @@ def _validate_taskgroup(taskgroup, task, entity):
 def _log_find_or_create(wat, loc):
 	try:
 		#LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
+		loc['usr'] = loc.get('user', 'NA')
+		if not isinstance(loc['usr'], (int, long)):
+			try:
+				loc['usr'] = '<%s (%s)>' % (
+					loc['usr'].get('login', loc['usr'].get('shortname')),
+					loc['usr']['id']
+				)
+			except:
+				pass
+
 		if wat == 1:
-			task, entity, user = loc['task'], loc['entity'], loc['user']
+			task, entity = loc['task'], loc['entity']
 			logdata = loc.copy()
 			logdata.update({
 				'date': loc['date'],
 				'task': (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
 				'entity': qshot._entity_hash(entity) if entity else 'NA',
-				'user': (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
+				'user': loc['usr']
 			})
 			msg = (
 				u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
 				u" entity = '{entity},' user = '{user}'".format(**logdata)
 			)
-			LOG._log(loggers.NOTICE, msg.replace('\n', ' ').replace('  ', ' '), None)
+			LOG._log(loggers.DEBUG, msg.replace('\n', ' ').replace('  ', ' '), None)
+			LOG._log(loggers.DEBUG, 'KUKEN I KAKA', None)
+			LOG._log(loggers.DEBUG, 'SPINAT I ANALEN', None)
 
-			msg2 = u'\n'.join((
-				u"def find_or_create(",
-				u"    user = {user}",
-				u"    task = {task},",
-				u"    taskgroup = {taskgroup},",
-				u"    date = '{date},",
-				u"    entity = {entity},",
-				u"    step = '{step}',",
-				u"    return_type = '{return_type}',",
-				u"    add_to_session = True,",
-				u"    commit = True",
-				u")"
-			)).format(**logdata)
-			print(msg2)
+			if not os.getenv('RUNNING_QAPI'):
+				msg2 = u'\n'.join((
+					u"def find_or_create(",
+					u"    user = {usr}",
+					u"    task = {task},",
+					u"    taskgroup = {taskgroup},",
+					u"    date = '{date},",
+					u"    entity = {entity},",
+					u"    step = '{step}',",
+					u"    return_type = '{return_type}',",
+					u"    add_to_session = True,",
+					u"    commit = True",
+					u")"
+				)).format(**logdata)
+				print(msg2)
 		else:
-			LOG._log(
-				loggers.DEBUG,
-				u'[tw save] Creating or fetching TaskWork for...'
-				u'\n                 task: {task}'
-				u'\n           task.users: {task[users]}'
-				u'\n                 user: {user}'
-				u'\n              project: {task[project]}'
-				u'\n            taskgroup: {taskgroup}'
-				u'\n    taskgroup_project: {tg_prj}'
-				u'\n          task_is_new: {task_is_new}'
-				.format(tg_prj=loc['taskgroup'].project if loc['taskgroup'] else None, **loc),
-				None
-			)
+			if os.getenv('RUNNING_QAPI'):
+				LOG._log(
+					loggers.INFO,
+					u'[tw save] Using TaskWork: {taskgroup}/{task} for {usr}'.format(**loc),
+					None
+				)
+			else:
+				LOG._log(
+					loggers.DEBUG,
+					u'[tw save] Creating or fetching TaskWork for...'
+					u'\n                 task: {task}'
+					u'\n           task.users: {task[users]}'
+					u'\n                 user: {usr}'
+					u'\n              project: {task[project]}'
+					u'\n            taskgroup: {taskgroup}'
+					u'\n    taskgroup_project: {tg_prj}'
+					u'\n          task_is_new: {task_is_new}'
+					.format(
+						tg_prj=loc['taskgroup'].project if loc['taskgroup'] else None,  **loc),
+					None
+				)
 	except:
 		if qshot.DEBUGMODE:
 			import six, sys

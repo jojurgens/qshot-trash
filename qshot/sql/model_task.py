@@ -558,6 +558,9 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		    user_id = self.user_id,
 		    add_to_session=True
 		)
+		import logging
+		LOG = logging.getLogger(__name__)
+		LOG.info("Adding TidsBiffen record '%s'" % tb.code)
 		return tb
 
 	@sq.orm.validates('hours')

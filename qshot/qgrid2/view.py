@@ -445,7 +445,7 @@ class _DragDropMixin(QtCore.QObject):
 				pass # Just to avoid as lot of checking
 
 		if not thumbnails:
-			thumbnails = [qshot.STORAGE + '/misc/placeholders/square_163.png']
+			thumbnails = [qshot.environment.STORAGE + '/misc/placeholders/square_163.png']
 		elif '%' in thumbnails[0]:
 			thumbnails = [t % 128 for t in thumbnails if t]
 

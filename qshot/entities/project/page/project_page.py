@@ -14,6 +14,8 @@ import qshot.lib.qtemplates as qtp
 from qshot.qgrid import constants as qgconst
 from qshot import loggers
 import qshot.entities.project.form.project_form as project_form
+import qshot.config.environment as qenv
+
 _debug = loggers.getLogger(__name__).debug
 
 class Page(entity_page.EntityPage):
@@ -152,7 +154,7 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		import qshot.config.environment as qenv
 		import subprocess
-		rv = qenv.get_rv(local_first=True)
+		rv = qenv.get_rv()
 		process = subprocess.Popen('{rv} "{thing}"'.format(**locals()))
 
 	def cmd_play(self, *x):

@@ -1,9 +1,9 @@
-from __future__ import print_function
 from qshot.qsix import basestring
 
 import os, sys, time
 import socket
 from qshot import Path, __version__
+import qshot.config.environment as qenv
 
 if sys.version_info.major==3:
 	print('Deadline not available for Python 3')
@@ -233,7 +233,7 @@ def execute_rvio_job(source, # type: Path
 	# -v -err-to-out -outres 1920 1080 -codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000
 	# -o "N:/heltsuper/FeaTurE/movies/shots/cache_anim/q003.0/dnxhd/q003.0_s001.0_cache_anim_v001.mov"'''
 	source, dest = Path(source), Path(dest)
-	rvio = r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe'
+	rvio = qenv.get_rv('rvio')
 	currdate = source.modified().datetime if source.exists() else None
 
 	cmd_template = (
@@ -421,7 +421,7 @@ def submit_rv_session_job(sessionfile, output, jobname='rvio',
 		extra = ' -resize 1920 1200'
 
 	plugindata = {
-		'Executable': 'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe',
+		'Executable': qenv.get_rv('rvio'),
 		'Arguments': ('{sessionfile}'
 					  ' -codec {codec}'
 					  ' -outparams {outparams}'

@@ -6,7 +6,8 @@ from qshot.lib.qtemplates.resolve.version import get_versiondata
 _STEPS = get_steps_all()
 _PRINT = False
 
-def resolve_versiondata(path, error_callback=None, error_handling='lax'):
+def resolve_versiondata(path, error_callback=None, error_handling='lax', quiet=True):
+	# type: (str, Callable[dict], Literal['ignore', 'lax', 'strict']) -> dict
 	"""
 	Updated to work with 2023 path template - from Sabeltann 2 and onwards.
 	Silently compensates for some common errors in Sabel version paths unless
@@ -15,8 +16,9 @@ def resolve_versiondata(path, error_callback=None, error_handling='lax'):
 	Note that this does NOT resolve what project the version belongs to.
 	There are simply too many variations to what Qvisten project folders look like,
 	so that needs to be handled elsewhere.
+
+	Also, this currently expects a filepath, NOT a folderpath!
 	"""
-	# type: (str, Callable[dict], Literal['ignore', 'lax', 'strict']) -> dict
 
 	# Some folders on Sabeltann2 have wrong or folder structure. For known
 	# cases, we'll just modify that path here to conform to the correct
@@ -120,7 +122,20 @@ def resolve_versiondata(path, error_callback=None, error_handling='lax'):
 	if error_handling=='strict':
 		errors.extend(warnings)
 	if errors:
-		print('\n'.join(errors))
+		if error_handling=='lax':
+			# Once more, with feeling...
+			if all([
+				filename.startswith('v'),
+				filename[1:].isdigit(),
+				len(filename)==4
+			]):
+				# It's possible that the resolve failed bcause we were given a folder path, not a file path
+				result2 = resolve_versiondata(path + '/FOO.xxx', error_handling='lax', quiet=True)
+				if not result2.errors and not result2.warnings:
+					return result2
+
+		if not quiet:
+			print('\n'.join(errors))
 		if error_callback:
 			error_callback(result)
 		elif error_callback != 'ignore':
@@ -342,6 +357,12 @@ if __name__=='__main__':
 		'render/q027.0/q027.0_s003.0/qudini_renderlayer1/v011/q027.0_s003.0-render-qudini_renderlayer1-v011.%05d.%s',
 		step='render', seq='q027.0', shot='q027.0_s003.0', layer='main', version='v011',
 		code='q027.0_s003.0-render-qudini_renderlayer1-v011'
+	) # stupid layer name
+
+	test(
+		'slaprender/q411.0/q411.0_s001.0/main/v001',
+		step='slaprender', seq='q411.0', shot='q411.0_s001.0', layer='main', version='v001',
+		code='q411.0_s001.0-slaprender-main-v001'
 	) # stupid layer name
 
 # from qshot.sql.model import Version

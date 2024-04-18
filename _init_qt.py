@@ -20,7 +20,7 @@ import os, sys, time
 
 _PRINT_TIMING = True
 ##_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\when_a_woman_strikes_2019.jpg"
-_SPLASHSCREEN_PATH = 'qshot_3.0_alpha' if 'beta' in __file__ else 'qshot_3.13'
+_SPLASHSCREEN_PATH = 'qshot_3.0_alpha' if 'beta' in __file__ and os.name=='nt' else 'qshot_3.13'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
@@ -45,6 +45,9 @@ tm = time.time()
 
 
 def _desperately_try_to_import_any_qt_version():
+    if os.getenv('RUNNING_QAPI'):
+        return {}, 'N/A', None, None, None
+
     global QT_VERSION
     binding, QtCore, QtGui, QtWidgets = None, None, None, None
 

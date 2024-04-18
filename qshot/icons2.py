@@ -1,16 +1,15 @@
 from __future__ import print_function
 import time
 import os as _os
-tm = time.time()
+import sys as _sys
 
 import _qshot_bootstrap
-import qshot as _qshot
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path # must use full path here, not `from qshot import Path`!
 
 _ROOT = Path(_qshot_bootstrap.ICONS_DIR+'/')
 
-if _qshot.TYPE_CHECKING:
+if False:
 	from qshot.qt import QtGui
 	from typing import Union
 
@@ -18,15 +17,20 @@ class Icon(Path):
 	__cached_pixmaps__ = {}
 	__cached_icons__ = {}
 	__cached_images__ = {}
-	if _qshot._PY3:
+
+	_maybe_invert = 'maybe'
+
+	if _sys.version_info.major==3:
 		__resourced = []
 	else:
 		__resourced = {}
 
 	def getQPixmap(self, invert=False):
 		# type: (Union[bool, str]) -> QtGui.QPixmap
-		if invert=='maybe' and qshot._GUI_STYLE=='light':
+
+		if invert==self._maybe_invert and qshot._GUI_STYLE=='light':
 			invert = True
+
 		if invert:
 			key = self + '-inverted'
 			if key not in self.__cached_pixmaps__:
@@ -64,7 +68,7 @@ class Icon(Path):
 		return self.__cached_icons__[self]
 
 	@property
-	def url(self):
+	def url(self): # type: () -> str
 		return 'file:///' + str(self.fslash) # py2 str!
 
 	@property

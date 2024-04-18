@@ -1,10 +1,11 @@
-from __future__ import print_function
 import sys
 from qshot import api, Path
+
+import qshot.config.environment as qenv
 import qshot.lib.qtemplates as qtp
-import qshot.filesys.version_path as vp
 import qshot.apps.export_versions_to_mov.deadline_jobtypes as jobtypes
 from qshot.qsix import basestring
+
 
 try:
 	from Deadline.DeadlinesConnect import DeadlineCon
@@ -34,9 +35,8 @@ def undo_aaneruds_stupid_crap(version_id, projectname, seqname, step, source, de
 
 	deststr = dest.replace('FRAMENUMBER',  '%05d')
 	plugindata = {
-		'Executable': r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe",
-		'Arguments': (' "{source}"  -v -err-to-out -o "{deststr}"'
-	                  ).format(**locals())
+		'Executable': qenv.get_rv('rvio'),
+		'Arguments': ' "{source}"  -v -err-to-out -o "{deststr}"'.format(**locals())
 
 	}
 	print('{Executable} {Arguments}'.format(**plugindata))
@@ -54,9 +54,8 @@ def undo_aaneruds_stupid_crap(version_id, projectname, seqname, step, source, de
 	audio_plugindata = plugindata.copy()
 	audio_path = dest.split('FRAMENUMBER')[0].split('.%0')[0] + '.wav'
 	audio_plugindata = {
-		'Executable': r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe",
-		'Arguments': (' "{source}" -v -err-to-out -o "{audio_path}"'
-	                  ).format(**locals())}
+		'Executable': qenv.get_rv('rvio'),
+		'Arguments': ' "{source}" -v -err-to-out -o "{audio_path}"'.format(**locals())}
 	audio_job = con.Jobs.SubmitJob(audio_jobdata, audio_plugindata)
 
 

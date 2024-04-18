@@ -67,7 +67,7 @@ class Page(entity_page.EntityPage):
 		open_projectdir(self.project, self.widget)
 
 	def loadBanner(self, cache=True):
-		banner_path = qshot.storage('project_banners')
+		banner_path = qshot.environment.storage('project_banners')
 		if not banner_path.exists():
 			return
 		images = banner_path.files(types=['jpg', 'png', 'jpeg'])
@@ -163,7 +163,7 @@ class Page(entity_page.EntityPage):
 			filename = Path(filename)
 		self._filebrowser_startdir = filename.parent
 		target = (
-		    qshot.storage('project_banners') / self.config_page['projectname']
+		    qshot.environment.storage('project_banners') / self.config_page['projectname']
 		    + filename.ext
 		)
 		filename.copy(target, overwrite=True)

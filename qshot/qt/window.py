@@ -310,9 +310,13 @@ class FunkyCore(qtw.Base):
 		qsettings.beginGroup("FunkyWindow")
 		geometry = qsettings.value('geometry', None)
 		if geometry:
-			self.restoreGeometry(qsettings.value('geometry', None))
-			if isinstance(self, QtGui.QMainWindow):
-				self.restoreState(qsettings.value('state', 1))
+			try:
+				self.restoreGeometry(qsettings.value('geometry', None))
+				if isinstance(self, QtGui.QMainWindow):
+					self.restoreState(qsettings.value('state', 1))
+			except:
+				# Fuck PyQtSide for storing QSettings as pickles
+				pass
 		qsettings.endGroup()
 
 

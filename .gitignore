@@ -77,3 +77,5 @@ packages/qload/app_gui.py
 /qshot/apps/qproject/_trash
 /qshot/apps/qproject/gui/pages/taskgroup/form/_trash.ui
 /qshot/sql/util/create_db_url.txt
+_trash
+.temp.py

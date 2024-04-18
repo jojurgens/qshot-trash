@@ -188,16 +188,6 @@ def get_playlist_from_shotlist(entities, options):
 
 			if version in (None, 'deferred_load'):
 				continue
-			"""
-
-			if version['blast_version']==66:
-				idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(e, e['version_latest'], OPTIONS)
-				if idiotic_hack:
-					if DEPRECATE_ALL_CRAP:
-						qshot.RAISE_HELL('DEPRECATE_CRAP')
-					playback_shots.append(idiotic_hack)
-					continue
-			"""
 			if 1:
 				# *****************************************************************
 
@@ -338,26 +328,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in'),
 						   _FrameNumber(version['source_out'], 'version.source_out'))
 		no_handles = True
-	"""
-	else:
-		if version['_filetypes'] and not NO_MORE_STUPID_MAYAMOVS:
-			# Ugly temp hack to minimze changes in this release!
-			## A normal version will have the image sequence path in path_base, and
-			## then the alternative mov path in path_movie. Unfortunately, due to
-			## being generally incompetent in the spring of 2021, we put the mov
-			## path on path_base for playblast versions that have no image sequence.
-			if (version['_filetypes'] == 'mov'
-			    and not OPTIONS['prioritize_mov']
-			    and (version['path_base']==''
-			         or version['path_base'].lower().endswith('mov'))):
-				if DEPRECATE_ALL_CRAP:
-					qshot.RAISE_HELL('DEPRECATE_CRAP')
-				cut_in, cut_out = (_FrameNumber(0, 'silly mov hack shit - start'),
-				                   _FrameNumber(version['length'], 'silly mov hack shit - end'))
-			else:
-				cut_in, cut_out = (_FrameNumber(e['cut_in'], 'Shot.cut_in'),
-				                   _FrameNumber(e['cut_out'], 'Shot.cut_out'))
-		"""
+
 	# Another ugly hack, to make Julija happy
 	if (version['projectname'] == 'heltsuper'
 	    and version['step'] in ('anim2d', 'vfx')
@@ -406,63 +377,6 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		                            'shot audio w offset')
 		cut_in, cut_out = (_FrameNumber(e['cut_in'], 'Shot.cut_in'),
 		                   _FrameNumber(e['cut_out'], 'Shot.cut_out'))
-	"""
-		#date_mov = version['movie_date']
-		#date_dnx = version['date_dnxhd']
-		#date_proxy = version['date_proxy']
-		##if ((version['newest'] and version['movie_date'])
-		##    and (version['movie_date'] > version['newest'])):
-		##	if 'maya' in version['path_movie']:
-		##		mov_newer = True
-		##else:
-		#if version['date_dnxhd'] and version['date_proxy']:
-		#	if version['date_dnxhd'] > version['date_proxy']
-		if NO_MORE_STUPID_MAYAMOVS:
-			source, cut_in, cut_out = fuck._replace_stupid_mayamovs(e, version)
-		else:
-			mov_newer = ((version['newest'] and version['movie_date'])
-				         and (version['movie_date'] >= version['newest']))
-			prio_mov = OPTIONS['prioritize_mov'] and mov_newer
-			fucking_mov_after_all = (version['path_base'].endswith('mov')
-				                     or version['path_proxy'].endswith('mov'))
-			if (fucking_mov_after_all
-				or (version['path_movie']
-				    and (prio_mov or not version['path_proxy']))):
-
-				if DEPRECATE_ALL_CRAP and 'animatic' not in version['step']:
-					# ANIMATIC PLAYBACK STILL SUPPORTED, BUT REST OF THIS
-					# SHOULD BE REMOVED OR AT LEAST SIMPLIFIED
-					qshot.RAISE_HELL('DEPRECATE_CRAP')
-
-				#force_imgseq = False
-				if version['path_proxy']:
-					# If both imseq and movie on version, check date on both and use newest.
-					# This is just a temp fix while we're switching from img seq to mov based playback
-					if not version_path._mov_is_newer(version):
-						force_imgseq = True
-
-				#if force_imgseq:
-				#	source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')
-				#else:
-				source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
-				play_movie = True
-				if not ANOTHER_FUCKING_BUG_FUCK_FUCK_FUCK:
-					cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
-						               _FrameNumber(version['length'], 'version length with tail, o my'))
-
-			else:
-				source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
-		"""
-
-	"""
-	if source.endswith('mov'):
-		audio = _AudioOffset(0, 'Deleted fucking audio fuck fuck fuck')
-		audio_offset = _AudioOffset(0, 'Deleted fucking audio offset fuck fuck fuck')
-	elif OPTIONS['audio_offset'] and not play_movie:
-		# Audio offset set in preferences - used at Q when playing on TV where audio goes out of sync
-		audio_offset += _AudioOffset(audio_offset + OPTIONS['audio_offset'],
-									 audio_offset._hello + 'apply offset')
-	"""
 
 	# -------------------------------------------------------------------------
 	# APPLY HANDLES
@@ -516,20 +430,6 @@ def _add_version(playback_shots,  # type: list
                  OPTIONS  # type: dict
                  ):
 	# ToDo: Merge add_shot() and add_version()
-	"""
-		source, audio, audio_offset_frames = None, None, 0
-
-	if version['blast_version']==66:
-		idiotic_hack = fuck.get_rid_of_stupid_aanerud_crap(None, version, OPTIONS)
-		if idiotic_hack:
-			if DEPRECATE_ALL_CRAP:
-				qshot.RAISE_HELL('DEPRECATE_CRAP')
-			playback_shots.append(idiotic_hack)
-			return
-
-	play_movie = False
-	"""
-
 	play_movie = version['path_proxy'].endswith('mov')
 
 	if OPTIONS['format']=='fullres':
@@ -573,47 +473,15 @@ def _add_version(playback_shots,  # type: list
 		# this is used on shot for animatic. Need it here?
 		##	cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
 		##                       _FrameNumber(version['length'], 'version length with tail, o my'))
-		"""
-		if DEPRECATE_ALL_CRAP:
-			qshot.RAISE_HELL('DEPRECATE_CRAP')
-		source = _SourcePath(version['path_movie_resolved'],
-		                     '_add_version > movie')
-		if version['step'] not in ('previz', 'layout', 'block', 'anim'):
-			# Temp hack: Maya blasts already have audio
-			audio = _AudioPath(version['audio'] or '', 'version-audio1')
-			audio_offset = _AudioOffset(version['audio_offset'] or 0, 'version-audio2')
-		cut_in, cut_out = (_FrameNumber(0, 'version:zero with head'),
-		                   _FrameNumber(version['length'], 'version: length with tail, o my'))
-		"""
 
 	else:
 		source = _SourcePath((version['path_fullres']
 								if OPTIONS['format']=='fullres'
 								else version['path_proxy']), '_add_version > ingseq')
-		"""
-		if source[-3:] in ('mp4', 'avi', 'mov'):
-			if DEPRECATE_ALL_CRAP and 'animatic' not in version['step'].lower():
-				qshot.RAISE_HELL('DEPRECATE_CRAP')
-			cut_in, cut_out = (_FrameNumber(0, 'version:zero with head fuck this shits'),
-				               _FrameNumber(version['length'], 'version: length with tail, fuck this shits'))
-			audio = _AudioOffset(0, 'No fucking audio fuck fuck fuck')
-			audio_offset = _AudioOffset(0, 'No fucking audio offset fuck fuck fuck')
-		else:
-		"""
 		audio = _AudioPath(version['audio'] or '', 'version-audio2')
 		audio_offset = _AudioOffset(version['audio_offset'] or 0, 'version-audio2')
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version:source_in'),
 		                   _FrameNumber(version['source_out'], 'version:source_out'))
-
-		"""
-		if source[-3:] in ('mp4', 'avi', 'mov'):
-			if DEPRECATE_ALL_CRAP and 'animatic' not in version['step'].lower():
-				qshot.RAISE_HELL('DEPRECATE_CRAP')
-			cut_in, cut_out = (_FrameNumber(0, 'version:zero with head fuck this shits'),
-							   _FrameNumber(version['length'], 'version: length with tail, fuck this shits'))
-			audio = _AudioOffset(0, 'No fucking audio fuck fuck fuck')
-			audio_offset = _AudioOffset(0, 'No fucking audio offset fuck fuck fuck')
-		"""
 
 	playback_shots.append({
 	    '_entity': version,
@@ -666,19 +534,6 @@ def _add_take(entities, OPTIONS):
 
 def _add_cutitem(e, PAGE_TYPE, playback_shots, OPTIONS):
 	_add_version(playback_shots, e['version'], OPTIONS)
-
-##	playback_shots.append({
-##	    #w'_entity': e,
-##	    #'_version':e['version'],
-##	    'entity_type': PAGE_TYPE,
-##	    'code':    e['code'],
-##	    'cut_in':  e['cut_in'],
-##	    'cut_out': e['cut_out'],
-##	    'source':  _SourcePath(e['version']['path_proxy'], '_add_cutitem'),
-##	    'audio':   e['audio'] or e['audio'],
-##	    'audio_offset_frames': e['audio_offset'],
-##	    'hello-2sd2': '98292e8'
-##	})
 
 
 def _add_placeholder(e):
@@ -913,35 +768,3 @@ def _set_handles(shot, version, options,
 ##	print '      new:', cut_in, cut_out, audio_offset
 ##	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
 	return cut_in, cut_out, audio_offset
-
-# This is just for the Grini movies. Too much hassle - just play the whole range
-"""
-def _set_handles_sm(play_range, single_cut, version, shot, audio_offset):
-	# stop motion playback hack
-	if play_range == 'handles':
-		# screw handles - it's just a 4+4 frame diff with whole range,
-		# and supporting it makes everything much more difficult
-		play_range = 'all'
-
-	if play_range == 'all' or (single_cut and play_range != 'handles'):
-		cut_in, cut_out = (_FrameNumber(version['source_in'], 'slkslkd'),
-						   _FrameNumber(version['source_out'], 'ow3isd'))
-		if audio_offset == 10:
-			audio_offset = _AudioOffset(0, '_set_handles 1')
-
-	elif version['step']!='animatic':
-		##if play_in:
-		##	cut_in = _FrameNumber(play_in, 'wdd2d2d')
-		##else:
-		##	cut_in = _FrameNumber(version['source_in'] + 10, '523y23yy')
-            ##
-		##if play_out:
-		##	cut_out = _FrameNumber(play_out, '930djsl0i8')
-		##else:
-		cut_out = (version['source_in'] + 10) + shot['cut_duration']
-		cut_out -= 1 # carl was right, i was wrong
-		cut_out = _FrameNumber(cut_out, '2309diusd')
-
-	return cut_in, cut_out, audio_offset
-	return play_range, cut_in, audio_offset
-"""

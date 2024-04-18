@@ -24,16 +24,14 @@ Simple example: ::
 
 '''
 from __future__ import print_function
-import os
-from fnmatch import fnmatch
 import qshot
 from qshot import constants as c
 BETA = qshot.__version__.startswith('3')
 OVERLAY = True
-import qshot.config as CONFIG
 from qshot import Path
 import qshot.programs.rv
 import qshot.programs.rv.overlay as overlay_hud
+import qshot.config.environment as qenv
 
 HEADER = """GTOa (4)
 rv : RVSession (4) {{
@@ -147,10 +145,9 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 		else:
 			print('no cut') # breakpoint 2015-08-05
 
-	path = path or _session_path()
-
+	path = path or qenv.rv_session()
 	sessionfile = Path(path)
-	#print sessionfile.str.replace('/','\\')
+
 	header = HEADER.format(fuck='oh yeah')
 
 	if (not rvio
@@ -169,17 +166,6 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 	sessionfile.write(text)
 
 	return sessionfile
-
-def _session_path():
-	import os, uuid, datetime
-	now = datetime.datetime.now()
-	tempdirpath = (qshot.STORAGE + '/rv/rv_%s/%s/%s' \
-	               % (os.getenv('USER', os.getenv('USERNAME')),
-	                  now.strftime('%Y-%m-%d'), now.strftime('%H')))
-
-	filename = str(uuid.uuid1()) + '.rv'
-	path = '%s/%s' % (tempdirpath, filename)
-	return path
 
 # kardemomme animatic hacks
 ##def last_second_hacks(cut):

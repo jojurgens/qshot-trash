@@ -33,8 +33,7 @@ from __future__ import division
 import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.config as QCONFIG
-import qshot.icons2 as qicons
+import qshot.config.environment as qenv
 
 
 def Assetfile_injectValue(self, columnName, entities):
@@ -81,54 +80,6 @@ def copyGalleryRvLinkShitHack(entity, widget):
 			url = 'rvlink://%s' % urllib.quote('-l ' +  path)
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(url)
-
-
-def openFileComand2016(entity, force_external_app=False, rv=False):
-	# Only used by gallery
-	import os
-	import subprocess
-	from qshot import Path
-	import qshot.config.environment as qenv
-	import qshot.lib.qtemplates as qtp
-
-	path = Path(entity['path'])
-
-	if path.ext2.lower()=='rv':
-		cmd = 'start "C:\qvisten_pipeline\programfiles\rv\bin\rv.exe" %s' % path
-		os.system(cmd)
-		return True, path
-
-	elif rv or str(entity['format']) == 'imseq':
-		rv = qenv.get_rv()
-		if str(entity['format']) == 'imseq':
-			path = qtp.join_rootdir(entity['project']['path_root'], entity['path_origin'])
-		if Path(path).exists():
-			if str(entity['format']) == 'imseq':
-				path = Path(path).splitnum('%', join=True)
-			print('"%s" "%s"' % (rv, path))
-			subprocess.Popen('"%s" "%s"' % (rv, path))
-			return True, path
-		else:
-			return 'missing', path
-
-	elif entity['format'] == 'movie':
-		if not path.exists():
-			if not entity['path_origin']:
-				return 'missing', path
-
-			path = Path(qtp.join_rootdir(entity['project']['path_root'], entity['path_origin']))
-			if not path.exists():
-				return 'missing', path
-
-		import qshot.actions.run_script as acrun
-		acrun.play_in_vlc(path)
-		return True, path
-
-	elif force_external_app:
-		os.startfile(path)
-		return True, path
-
-	return False, path
 
 
 if 1:

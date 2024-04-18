@@ -35,10 +35,12 @@ from qshot.qt.QtCore import QThread, Signal
 from qshot import _api_request
 from qshot import loggers
 from qshot.core import credentials
+CREDENTIALS = credentials.rest_credentials()
+
 LOG = loggers.getLogger(__name__)
 
 class RequestThread(QThread):
-	_secondsSleep = 2
+	_secondsSleep = 10
 	sentRequest = Signal(str, object, object, float) # operation, response, params, time
 	failRequest = Signal(str, object, object, object, float) # operation, exception, params, time
 
@@ -72,14 +74,13 @@ class RequestThread(QThread):
 
 	_showedLOcalHOstWarning = 0
 	def doIt(self):
-		API_URLS, API_NAME, API_KEY = credentials.rest_credentials()
 		if len(self._requests) > 0:
 			tm = time.time()
 			try:
 				operation, params = self._requests[0]
 				if operation in (
 					'trigger-tidsbanken-sync', 'refresh_user_flexi_hours'
-					) and 'localhost' in API_URLS[0]: # type: ignore
+					) and 'localhost' in CREDENTIALS.api_url: # type: ignore
 					if self.__class__._showedLOcalHOstWarning < 5:
 						LOG.warn('Tidsbanken stuff disabled while running QApi on localhost')
 					self.__class__._showedLOcalHOstWarning += 1

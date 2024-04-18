@@ -2,7 +2,7 @@ from __future__ import absolute_import
 import os, sys
 
 import _qshot_bootstrap
-_qshot_bootstrap.bootstrap_sqalchemy()
+_qshot_bootstrap.CustomImports.sqalchemy()
 
 from ._sqlalchemy_imports import SQA_1_4, SQA_2, SQA_X
 from . import config

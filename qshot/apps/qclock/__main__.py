@@ -7,6 +7,7 @@ LOG_TO_FILE = '' # r"C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\logs\qclock-
 
 if __name__=='__main__':
 	def _showSplashScreen():
+		# type: () -> (QtGui.QApplication, QtGui.QSplashScreen)
 		from _init_qt import show_qshot_splashscreen
 		qapp, splashscreen = show_qshot_splashscreen(
 			'qclock.jpg' if os.name=='nt' else 'qclock.png',
@@ -30,7 +31,7 @@ if __name__=='__main__':
 	sys.argv.extend([
 		'-log_broadcast',
 		# '-testdb',
-		#'-log_prints',
+		'-log_prints',
 		#'-log_to_stdout',
 		'-loglevel', 'DEBUG',
 		'-logwindow'

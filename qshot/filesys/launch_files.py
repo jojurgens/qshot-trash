@@ -6,6 +6,7 @@ from qshot.qsix import basestring
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib import qtemplates as qtpl
+import qshot.config.environment as qenv
 
 
 def launch_files(projectname, files, program='', parent=None):
@@ -196,7 +197,7 @@ def launch_galleryfile(entity, force_external_app=False, rv=False,
 	path = Path(entity['path'])
 
 	if path.ext2.lower()=='rv':
-		cmd = 'start "C:\qvisten_pipeline\programfiles\rv\bin\rv.exe" %s' % path
+		cmd = 'start "%s" %s' % (qenv.get_rv(), path)
 		os.system(cmd)
 		return 'launched', path
 

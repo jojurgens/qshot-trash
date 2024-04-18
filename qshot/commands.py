@@ -9,9 +9,8 @@ Maybe the logic should be that commands are straightforward functions that
 do just one thing, whereas actions are more complex, do more and support
 threading, gui callbacks and so on.
 """
-from __future__ import print_function
 from qshot.qsix import basestring, reload
-
+import os
 import subprocess
 import qshot
 import _qshot_bootstrap
@@ -133,6 +132,19 @@ def snapshot_history(path=''):
 		return pubpanel.standalone_maya(path)
 	else:
 		return pubpanel.standalone(path)
+
+
+
+def update_bid_days():
+	# C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\apps\bid_days\old\run.py
+	command = os.path.normpath(
+		'{python} {qshot_root}/apps/bid_days/old/run.py'
+		' -project {project} -keep_open {testdb}' .format(
+			python=qshot._PYTHON, qshot_root=qshot.ROOT, project=self.project['code']
+		)
+	)
+	run_script._run(command, start=True)
+
 
 if __name__=='__main__':
 	# STATUS/STEP

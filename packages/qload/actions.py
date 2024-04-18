@@ -596,7 +596,9 @@ class _SnapShot_Register_base(Command):
 					dlg._gui.commit_message.setFocus()
 
 			else:
-				pixmap = QtGui.QPixmap(qshot.STORAGE + '/animando/placeholders/maya_default_thumbnail_16.9')
+				pixmap = QtGui.QPixmap(
+				    qshot.environment.STORAGE + '/animando/placeholders/maya_default_thumbnail_16.9'
+				)
 				dlg._gui.screenGrabButton.setImage(pixmap)
 				dlg.pixmap = ''
 				dlg.show()

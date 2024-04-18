@@ -1,5 +1,24 @@
 import os, sys
-import logging
+
+if os.name=='nt' and not os.path.exists(
+	r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'
+	):
+	message = (
+		"Cannot acces the database settings file, so QShot may not work\n"
+		"Please make sure you're connected to the Qvisten network,"
+		" and contact support if the problem persists."
+	)
+	print(message)
+	if sys.version_info.major==3:
+		from PySide2.QtWidgets import QApplication, QMessageBox  # type: ignore
+	else:
+		import sip  # type: ignore
+		for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream', 'QTime', 'QUrl', 'QVariant'):
+			sip.setapi(thing, 2)
+	from PyQt4.QtGui import QApplication, QMessageBox  # type: ignore
+
+	qapp = QApplication([])
+	msg = QMessageBox.critical(None, 'Fail', message)
 
 # Hack: Logging is inited automatically when _qshot_bootstrap is imported, so
 # force some options by injecting args into sys.argv

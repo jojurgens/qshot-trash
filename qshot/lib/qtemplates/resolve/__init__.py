@@ -3,7 +3,6 @@ from . import project, version, asset, shot
 from .project import resolve_project, split_projectdir
 ##from .version  import resolve_version
 from . import version as _resolve_version_old
-from . import version_2023 as _resolve_version_new
 
 _OLD_PATHS = [x for x in (
 	'2019 2023_aukrust 2023_sovgodt 23 KT3familievogn Kardemommeby Prod. 2a annonser aquafigure_demo_app arctic_aqua arctic_aqua_screen'
@@ -23,6 +22,8 @@ _OLD_PATHS = [x for x in (
 
 
 def resolve_versiondata(path, sqlalchemy=False, template_version=None, error_callback=None, error_handling='lax'):
+	from . import version_2023 as _resolve_version_new # avpid circular import
+
 	path = str(path).replace('\\', '/')
 	if not template_version:
 		if any(['/%s/' % x in path for x in _OLD_PATHS]):
@@ -33,16 +34,17 @@ def resolve_versiondata(path, sqlalchemy=False, template_version=None, error_cal
 	if template_version==2023:
 		try:
 			return _resolve_version_new.resolve_versiondata(
-				path, error_callback, error_handling
+				path, error_callback, error_handling, quiet=True
 			)
 		except:
 			# Oh noes! The most common reason for this is that we were given a
 			# folder path rather than a file path, so try again, with feeling
+			# FixMe: This is kind'a redundant now, since resolve_versiondata() retries as long as error_handling is 'lax'
 			data = _resolve_version_new.resolve_versiondata(
-				path + '/foof^&^^^@!', error_callback, error_handling
+				path + '/placeholder-filename.xxx', error_callback, error_handling
 			)
 			data.filename = ''
-			data.path_base = data.path_base.replace('/foof^&^^^@!', '')
+			data.path_base = data.path_base.replace('/placeholder-filename.xxx', '')
 	else:
 		return _resolve_version_old.get_versiondata(path, sqlalchemy)
 

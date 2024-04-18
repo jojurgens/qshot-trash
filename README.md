@@ -2,6 +2,25 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+* Mac:
+  - Mac project paths hacking
+  - Add Mac projectdir path to ProjectCache projects
+  - Show logfile; logfile path similar to Windows
+  - Fixed sys.path vendor dir (dateutil); splashscreen
+  - Qpath.selectfile()
+* Rv
+  - Rv path cleanup
+  - Mac Rv playback path hacks
+  - Moved rv session path getter to environment.py
+  - Removed DJV option, other old trash, qshot_playlist_legacy.py
+* Improve sys.path setting; works better in Maya and on Mac - works with Maya py3
+* Cleanup Api credentials
+* Fixed Qshot snapshot history dialog
+* Fixed loading Shot Details (incompatibility with new CenterTabWidget)
+* Show Editorial step in taskfilters
+* Check for settings file on server and warn if unavailable 
+* Added support for REST query to ProjectCache
+* Move STORAGE and storage() to environment.py
 
 # 3.15.0
 QCLock submit hours to approval

@@ -1,31 +1,35 @@
 # -*- coding: utf-8-*-
 
-import os, time, sys
-from functools import partial
+import os
 import pprint
+import sys
+import time
+from functools import partial
 
-import qshot
 import _qshot_bootstrap
-import qshot.core
-from qshot.lib import qdebug
-from qshot.lib.qdebug import widgets as qdebug_widgets
-from qshot import loggers
-from qshot import constants as c
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.widgets
-import qshot.icons2 as qicons
-import qshot.qt.spyder.icon_manager as ima
-from qshot.qt import qtawesome
-from qshot import Path
-import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
+import qshot
 import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
+import qshot.config as CONFIG
+import qshot.core
 import qshot.gui.tooltips
+import qshot.icons2 as qicons
+import qshot.qt.qthelpers as qth
+import qshot.qt.spyder.icon_manager as ima
+import qshot.qt.widgets
+from qshot import Path
+from qshot import constants as c
+from qshot import loggers
+from qshot.core import credentials
+from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot.qsix import reload
+from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import qtawesome
 
 LOG = loggers.getLogger(__name__)
 
+CREDENTIALS = credentials.rest_credentials()
 
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.Signal()
@@ -670,10 +674,6 @@ class HelpMenu(qshot.qt.widgets.MenuWithTips):
 		)
 
 class ApiVersionMenu(QtGui.QMenu):
-	_api_prod = 'https://api.qvisten.no/qapi/v1'
-	_api_dev  = 'https://api.qvisten.no/qapi-dev/v1'
-	_api_live = 'https://api.qvisten.no/qapi-livedev/v1'
-	_api_local= 'http://localhost/qapi/v1'
 
 	def __init__(self, parent, qclock=False):
 		super(ApiVersionMenu, self).__init__(parent)
@@ -683,39 +683,41 @@ class ApiVersionMenu(QtGui.QMenu):
 	def _addActions(self, qclock):
 		actions = []
 
+		rest_enabled = qshot.REST or not qclock
 		if qclock:
 			actions.append(qth.makeAction(
 				self, 'Database Connection',
 				self.useDb,
 				checkable = True,
-				checked = not qshot.REST,
-				enabled = not qshot.REST,
+				checked = not rest_enabled,
+				enabled = not rest_enabled,
 			))
 
+		current_url = CREDENTIALS.api_url
 		actions.extend([
 			qth.makeAction(
 				self, 'Api Prod',
-				lambda *x: self.useapi(self._api_prod),
+				lambda *x: self.useapi(CREDENTIALS._prod, 'gui override 1'),
 				checkable = True,
-				checked = (qshot.REST or not qclock) and qshot.REST_URL in (self._api_prod, ''),
+				checked = rest_enabled and current_url==CREDENTIALS._prod,
 			),
 			qth.makeAction(
 				self, 'Api Dev',
-				lambda *x: self.useapi(self._api_dev),
+				lambda *x: self.useapi(CREDENTIALS._dev, 'gui override 2'),
 				checkable = True,
-				checked = (qshot.REST or not qclock) and qshot.REST_URL==self._api_dev,
+				checked = rest_enabled and current_url==CREDENTIALS._dev,
 			),
 			qth.makeAction(
 				self, 'Api Live',
-				lambda *x: self.useapi(self._api_live),
+				lambda *x: self.useapi(CREDENTIALS._live, 'gui override 3'),
 				checkable = True,
-				checked = (qshot.REST or not qclock) and qshot.REST_URL==self._api_live,
+				checked = rest_enabled and current_url==CREDENTIALS._live,
 			),
 			qth.makeAction(
 				self, 'LocalHost',
-				lambda *x: self.useapi(self._api_local),
+				lambda *x: self.useapi(CREDENTIALS._local, 'gui override 4'),
 				checkable = True,
-				checked = (qshot.REST or not qclock) and qshot.REST_URL==self._api_local,
+				checked = rest_enabled and current_url==CREDENTIALS._local,
 			)
 		])
 		grp = QtGui.QActionGroup(self)
@@ -733,16 +735,15 @@ class ApiVersionMenu(QtGui.QMenu):
 	def useDb(self, *x):
 		import qshot
 		qshot.REST = False
-		qshot.REST_URL = ''
 		qshot.REST_NO_SQLA = False
 		from qshot.sql import session, base
 		if not session.SESSION:
 			session.setup_session()
 			base.EntityBase._session = session.SESSION
 
-	def useapi(self, url):
+	def useapi(self, url, from_where):
 		qshot.REST = True
-		qshot.REST_URL = url
+		CREDENTIALS.set_url(url, from_where),
 
 	def test(self):
 		from qshot import request
@@ -1028,8 +1029,6 @@ def test_database_connection(parent):
 	##	    'Something went wrong. Please enter the database password'
 	##	)
 	##	qshot.database_config().set_password(pw)
-	if qshot._POSTGRES:
-		return True
 	from qshot.sql.helpers import _sq_exe
 	if qshot.database_config().sqlite:
 		return True
@@ -1042,6 +1041,8 @@ def test_database_connection(parent):
 		return False
 
 def show_database_error(parent, what, err, message='', which_database='Qshot'):
+	if qshot.REST_NO_SQLA:
+		return
 	LOG.debug('')
 	if isinstance(err, (list, tuple)):
 		err = err[0]

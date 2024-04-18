@@ -1,11 +1,10 @@
-from __future__ import print_function
 import os
 import uuid
-from qshot import Path, Path as Qpath
-from qshot.lib import qpath
+from qshot import Path as Qpath
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.qdead.api import query
 from qshot.qsix import map2
+import qshot.config.environment as qenv
 
 _RVPUSH_TAG = str(uuid.uuid1()).replace('-', '')
 
@@ -96,8 +95,7 @@ def play_deadline_job(jobs, all_jobs, widget):
 		playback_paths.append(path)
 		handled_batches.append(batch)
 
-	#command = r'C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe -tag %s set %s' % (_RVPUSH_TAG, path)
-	command = r'C:\qvisten_pipeline\programfiles\rv\bin\rv.exe "%s"' % '" "'.join(playback_paths)
+	command = '%s "%s"' % (qenv.get_rv(), '" "'.join(playback_paths))
 	import subprocess
 	subprocess.Popen(command)
 

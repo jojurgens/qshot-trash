@@ -22,15 +22,15 @@ if qshot.TYPE_CHECKING:
 	from .. import app # noqa # type: ignore
 
 class DebugMenu(ApiVersionMenu):
-	def _addActions(self, qclock):
-		qth.makeAction(
-			self, 'Try not to crash, please',
-			self.disableFlexHours,
-			#qicons.icons.bug,
-			checkable = True
-		)
-		self.addSeparator()
-		super(DebugMenu, self)._addActions(qclock)
+	#def _addActions(self, qclock):
+	#	qth.makeAction(
+	#		self, 'Try not to crash, please',
+	#		self.disableFlexHours,
+	#		#qicons.icons.bug,
+	#		checkable = True
+	#	)
+	#	self.addSeparator()
+	#	super(DebugMenu, self)._addActions(qclock)
 
 	def disableFlexHours(self, state):
 		app = qshot.get_app(self) # type: app.QClock

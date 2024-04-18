@@ -116,10 +116,15 @@ def get_gpu(hosts, parent=None):
 		)
 
 def explorer(hosts, widget=None):
+	for host in hosts:
+		cmd = (r'start explorer \\%s\qvisten_pipeline' % host)
+		print(cmd)
+		os.system(cmd)
+	"""
 	missing = []
 	for host in hosts:
-		if os.path.exists('\\\\'+host+'\\qvisten_pipeline'):
-			os.startfile('\\\\'+host+'\\qvisten_pipeline')
+		if not os.path.exists('\\\\'+host+'\\qvisten_pipeline'):
+			os.system('start explorer \\%s\qvisten_pipeline' % host)
 		else:
 			missing.append(host)
 	if missing:
@@ -129,3 +134,26 @@ def explorer(hosts, widget=None):
 			QtGui.QMessageBox.warning(widget, 'Missing Puters', msg, QtGui.QMessageBox.Ok)
 		else:
 			raise OSError(msg)
+	"""
+
+
+def pdq_copy_names(hostnames):
+	template = """
+    <Target>
+        <Name>{}</Name>
+        <TargetType>PackageComputer</TargetType>
+    </Target>
+    """
+
+	targets = "\n".join(template.format(hostname) for hostname in hostnames)
+
+	xml_str = """
+		<AdminArsenal.Export Code="PDQDeploy" Name="PDQ Deploy">
+		%s
+		</AdminArsenal.Export>
+		""" % targets
+
+	# Copy to clipboard
+	qapp = QtGui.QApplication.instance()
+	clipboard = qapp.clipboard()
+	clipboard.setText(xml_str)

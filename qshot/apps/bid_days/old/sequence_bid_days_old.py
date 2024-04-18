@@ -1,3 +1,8 @@
+"""
+Revision: 5141b75ac7dcca609b4d55db997b0753d90dd320
+Date: 2023.11.03 15:01:23
+3.12.4b
+"""
 from __future__ import print_function, division
 
 import sys, time, warnings

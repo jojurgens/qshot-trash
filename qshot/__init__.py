@@ -1,15 +1,10 @@
-from __future__ import absolute_import
+# pyright: reportUnusedImport=false
+
 
 import os as _os
 import sys as _sys
 
-##import _qshot_bootstrap
-from qshot.qsix import reload
-##if not _qshot_bootstrap.__started__:
-##	_qshot_bootstrap.set_sys_path()
-
 REST         = _os.getenv('QSHOT_REST')=='1'
-REST_URL     = ''
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 
 from _qshot_bootstrap import (
@@ -18,7 +13,7 @@ from _qshot_bootstrap import (
     DEV, DEV2022, DEBUGMODE,
     EXECUTABLE,
     __id__,  __id2__,
-    ROOT, PACKAGE_ROOT, VENDOR_DIR,
+    ROOT, PACKAGE_ROOT,
     GUI_STYLE as _GUI_STYLE,
     MAC as _MAC,
     FAKE_MAC as _FAKE_MAC,
@@ -29,26 +24,29 @@ from _qshot_bootstrap import (
 
 __detailed_version__ = __version__ # backwards compatibility hack
 
-from . import startup as _startup                                              # type: ignore
-from .startup import LoggedInUser, get_environment                             # type: ignore
-from .core import get_app, connect_app                                         # type: ignore
+from .qsix import basestring
+from . import startup as _startup
+from .startup import LoggedInUser, get_environment
+from .core import get_app, connect_app
 from .core.support import (
-    STORAGE, storage,
     PRINT, _entity_hash,
     _NO_VALUE, NULL
-)                                                                              # type: ignore
-from .lib.qpath import Path, PathStr                                           # type: ignore
+)
+from .config import environment
+from .config.environment import STORAGE
+
+from .lib.qpath import Path, PathStr
 from .lib.qdebug import (
     wing, refresh,
     report_message, report_exception,
     RAISE_HELL, catch_errors
-)                                                                              # type: ignore
+)
 
 if DEBUGMODE:
-	from qshot.lib.daniels_funky_wrapper import request, _api_request          # type: ignore
+	from qshot.lib.daniels_funky_wrapper import request, _api_request
 else:
 	try:
-		from qshot.lib.daniels_funky_wrapper import request, _api_request      # type: ignore
+		from qshot.lib.daniels_funky_wrapper import request, _api_request
 	except Exception as err:
 		#import socket
 		#print('Failed to import daniels_funky_wrapper. HostName: %s, error: %s'
@@ -64,7 +62,7 @@ def database_config():
 	``qshot.sql`` eventually."""
 	global _database_config
 	if not _database_config:
-		from .sql.database import DatabaseConfig                               # type: ignore
+		from .sql.database import DatabaseConfig
 		_database_config = DatabaseConfig()
 	return _database_config
 
@@ -98,7 +96,6 @@ _FILTER_ARG_REACTOR = False
 _ELEMENTS = False #'dev' in __file__.lower()
 _SPAGHETTI = 'fix this ugly crap' # search for this and wheep
 _FEED = False
-_LAST_UGLY_MOV_PLAYBACK_FIX = False
 _SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'
 _CENTER_TABWIDGET = True
 _SHOTS_USE_VERSION_AUDIO = False
@@ -155,6 +152,7 @@ def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 				args=(u', **%s' % kwargs) if kwargs else ''
 		)
 	)
+	from .qsix import reload
 	PRINT(msg, error_text="import qshot;qshot.snapshot()")
 
 	import qsnap.snapshot as snap
