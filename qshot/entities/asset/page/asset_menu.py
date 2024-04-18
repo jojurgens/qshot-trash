@@ -26,12 +26,23 @@ class ViewContextMenu(menus.ViewContextMenu):
 
 		self.addSeparator()
 
-		for step in ('model', 'look', 'rig'):
+		if self.first.sourcedata['project']['code']=='fullgass':
 			qth.makeAction(
-				self, "Open %s Usd" % step.capitalize(),
-				lambda x, st=step: launch_files.asset_usd(st, self.selectedEntities()[0], self),
+				self, "Open SmartAss",
+				lambda: launch_files.asset_usd(
+					'', self.selectedEntities()[0], smartass=True, parent=self
+					),
 				icon = qicons.logos.usd
 			)
+		else:
+			for step in ('model', 'look', 'rig'):
+				qth.makeAction(
+					self, "Open %s Usd" % step.capitalize(),
+					lambda x, st=step: launch_files.asset_usd(
+						st, self.selectedEntities()[0], parent=self
+						),
+					icon = qicons.logos.usd
+				)
 		self.addSeparator()
 
 		qth.makeAction(

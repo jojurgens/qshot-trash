@@ -42,7 +42,7 @@ def mayascene(projectname, filepath, parent=None):
 	qstart_command('maya', projectname, filepath)
 
 
-def asset_usd(step, asset, parent=None):
+def asset_usd(step, asset, smartass=False, parent=None):
 	"""
 	model, rig - 2020 template
 	{projectdir}/assets/{assettype}/{assetname}/{step}/{assetname}_{step}.usd
@@ -57,7 +57,7 @@ def asset_usd(step, asset, parent=None):
 	"""
 	if asset['project']['path_template'] == 2023:
 		path = qtpl._get_value(
-			'asset_pubfile',
+			'asset_smartass' if smartass else 'asset_pubfile',
 			template = 2023,
 			asset = asset['code'],
 			type = asset['type'].lower(),
@@ -147,7 +147,7 @@ def cache_usd(what, entity, parent=None):
 def _launch_usdview(parent, asset, path):
 	parent = qshot.get_app(parent).window
 	if os.path.exists(path):
-		cmd = 'start qstart usdview %s -file %s' % (asset['project']['code'], path)
+		cmd = 'qstart usdview %s -studio dev -file %s' % (asset['project']['code'], path)
 		print(cmd)
 		subprocess.Popen(cmd, shell=True)
 

@@ -166,11 +166,7 @@ class Window(QtGui.QDialog):
 				# Biut will wqork fine on newer movies
 				continue
 			cb = QtGui.QCheckBox(step.capitalize())
-			if self.project['code'] in ('solan2', 'hakkebakke')\
-			   and step in ('animatic','shoot','vfx'):
-				cb.setDisabled(True)
-			elif self.project['code'] == 'solan3'\
-			   and step in ('shoot','vfx'):
+			if step in ('layout', 'block', 'anim'):
 				cb.setDisabled(True)
 			else:
 				cb.setChecked(True)

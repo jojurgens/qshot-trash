@@ -88,6 +88,10 @@ assetdir:
     template: '{projectdir}/@asset_root_name/{type}/{asset}'
     doc: "The root folder for each individual asset. For example 'movie/assets/prop/my_prop'"
 
+asset_smartass:
+    <<: *ASSET_DEFAULTS
+    template: '@assetdir/{asset}.usda'
+
 asset_configdir:
     <<: *ASSET_DEFAULTS
     template: '@assetdir/.config'
