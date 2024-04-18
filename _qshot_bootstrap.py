@@ -10,7 +10,7 @@ if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
 	wing()
 
-_DEBUGPRINT = 'python' not in sys.executable
+_DEBUGPRINT = 'python' not in sys.executable or '-print_imports' in sys.argv
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks
@@ -19,7 +19,7 @@ def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 		print('[QSHOT BOOTSTRAP]: Start loading')
 	global __started__, _STARTED
 	set_sys_path()
-	if 'python' in sys.executable or 'dev' in __file__.lower():
+	if '-print_imports' in sys.argv:
 		sys.path = VerboseSysPath(sys.path)
 	CustomImports.yaml()
 	setup_logging()
@@ -198,52 +198,22 @@ ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys,
 
 # =============================================================================
 
-def global_argparse(groups='all', name='', experimental=False):
+def global_argparse(groups='all', name='', experimental=False, allow_abbrev=False):
 	"""
 	A standardized arg parser with default Qshot arguments that can be reused
-	and expanded on by other scripts.::
+	and expanded on by other scripts. This adds all standard Qshot arguments,
+	and then you can add more on your own.
+	::
 
-	   >>> parser = _qshot_bootstrap.global_argparse()
+	   >>> parser = global_argparse()
 	   >>> parser.add_argument('foo')
 	   >>> parser.add_argument('bar')
 	   >>> parser.add_argument('foobarf')
-
-	::
-
-	    QShot Gui:
-	      -style {dark, light}   Gui only. What Qt style to use.
-	      -qt {pyqt4, pyqt5, pyside, pyside2}
-	                            Gui only, Choose which Qt wrapper to use. Qshot will
-	                            select PySide2 automatically when running in Maya,
-	                            Nuke, Rv, etc. If PyQt4 can't be found, it will fall
-	                            back to PySide2, then PyQt5
-
-	    Database:
-	      -database DATABASE    Specify database url - eg
-	                            mysql://user:password@server:3306/databasename
-	      -testdb               Use the standard test database - currently qshot4_dev
-	      -sqlite               Run Qshot with Sqlite. By default, this uses an in-
-	                            memory database, unless -sqlite_file is passed as
-	                            well.
-	      -sqlite_file SQLITE_FILE
-	                            Path to an Sqlite file to use when -sqlite is passed
-	                            as well.' If '.', use default db file in Qshot root
-	                            folder.'' If file not not exist, it will be created
-	                            and the schema will be initialized.
-	      -create_demo_project
-
-	    Logging:
-	      -log
-	      -log_broadcast
-	      -log_prints
-	      -logwindow
-	      -loglevel {NAG,DEBUG,INFO,WARN}
-		  -log_format_template
-	      -coverage             Run with Coverage. Output is saved to main Qshot
-	                            folder unless -coverage_path is given. Note that this
-	                            must be implemented manually in each script that wants
-	                            to use Coverage.
-
+	   >>> parser.parse_known_args()
+       usage: __test__.py [-h] [-project PROJECT] [-page PAGE] [-entity ENTITY]
+                          ...
+                          foo bar foobarf
+       __test__.py: error: the following arguments are required: foo, bar, foobarf
 	"""
 
 	from qshot.qsix import basestring
@@ -253,7 +223,7 @@ def global_argparse(groups='all', name='', experimental=False):
 		else:
 			groups = [groups]
 
-	parser = _argparse.ArgumentParser()
+	parser = _argparse.ArgumentParser(allow_abbrev=allow_abbrev)
 
 	if groups=='all' or 'gui' in groups:
 		parser.add_argument('-project', type = str.lower) # not in use yet
@@ -341,22 +311,31 @@ def global_argparse(groups='all', name='', experimental=False):
 			# Maya's `-log` flag may interfere with our log flags, so add an empty
 			# placeholder to be on the safe side.
 			# maya.exe: error: ambiguous option: -log could match -log_prints, -logwindow, etc...
+			# FixMe: Probasbly redundant as long as `allow_abbrev` is False
 			gr.add_argument('-log', action='store_true', help='Maya placeholder')
 
-
 	if groups=='all' or 'debug' in groups or 'logging' in groups:
-		gr.add_argument('-print_imports', action='store_true')
-		gr.add_argument('-coverage',
-					help=('Run with Coverage. Output is saved to main Qshot'
-					  ' folder unless -coverage_path is given. Note that this'
-					  ' must be implemented manually in each script that wants'
-					  ' to use Coverage.'),
-					action = 'store_true')
-
+		gr.add_argument(
+			'-print_imports', action = 'store_true',
+			help="Print all changes made to sys.path"
+		)
 
 	if groups=='all' or 'debug' in groups:
+
 		gr.add_argument(
-			'-instances', type=int, default=1, help='Launch n number of Qshot windows simultaneously'
+			'-coverage', action='store_true', help = (
+			'Run with Coverage. Output is saved to main Qshot folder unless'
+			' -coverage_path is given. Note that this must be implemented manually'
+			' in each script that wants  to use Coverage.'
+			)
+		)
+		gr.add_argument(
+			'-coverage_path', default='', help='Where to save coverage.'
+		)
+
+		gr.add_argument(
+			'-instances', type=int, default=1,
+			help='Launch n number of Qshot windows simultaneously'
 		)
 		gr.add_argument(
 			'-mac', action='store_true',
@@ -368,9 +347,6 @@ def global_argparse(groups='all', name='', experimental=False):
 		)
 
 		gr.add_argument('-login', type=str, help=_argparse.SUPPRESS) # boom!
-
-
-		##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
 	return parser
 
@@ -949,6 +925,9 @@ class VerboseSysPath(list):
 				'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
 			)
 		_LOG.debug(self._changes[-1])
+		if '-print_imports' in sys.argv:
+			print(self._changes[-1])
+
 
 	def _print(self):
 		print('\n'.join(self._changes))
