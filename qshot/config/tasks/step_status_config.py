@@ -35,7 +35,7 @@ STEP_STATUS_CONFIG = _(
 		'shoot', 'clean','slap', 'offline', 'color2d', 'anim2d' ,
 		'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',
 		'clothsim', 'fursim', 'hairsim', 'prep', 'prodlight', 'colkey',
-		 'crowdsim', 'animcache', 'slaprender', 'cfxsim'
+		 'crowdsim', 'animcache', 'slaprender', 'cfxsim', 'lightprep'
 	],
 
     playable_steps_2 = _( # @049231
