@@ -235,16 +235,16 @@ class TemplateEntry(object):
 			# FixMe: Should we add all formatting keys to each TemplateEntry,
 			# or just those that actually exist in the template definition?
 			self.__dict__[k] = v
-		
+
 		# At this point in the TemplateEntry's creation process, `template_string`
 		# is still the original raw yaml entry, which may contain links that
-		# need to be resolved once we have loaded the entire template. 
-		
+		# need to be resolved once we have loaded the entire template.
+
 		# This will be done by `template_load.TemplateLoader._resolve_links()`
-		# after all initial TemplateEntry objects have been created. 
+		# after all initial TemplateEntry objects have been created.
 		# Once the template links have been resolved, we'll be able to set
 		# `self._formatting_keys` as well.
-		self._formatting_keys = []		
+		self._formatting_keys = []
 		self.template_raw = self.template_string
 		self.path_raw = None
 
@@ -765,6 +765,7 @@ def get(key, # type: str
 		default_ext = filetypes.get(step, filetypes.get('default'))
 		if default_ext:
 			kwargs['ext'] = default_ext
+
 
 	result.path = result.format(secret_debug_hack='foo-barf', **kwargs)
 
