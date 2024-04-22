@@ -270,11 +270,8 @@ class Page(entity_page.EntityPage):
 		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
 		self._log.debug('load %i images in GalleryViewer' % len(images))
 
-		if  QtGui.QApplication.keyboardModifiers() & Qt.AltModifier:
-			gallery_viewer.showFloaters(self, [images[startAt]])
-		else:
-			viewer = gallery_viewer.load(self, images, startAt, newWindow=newWindow)
-			viewer.signal_command.connect(self._command_delegator)
+		viewer = gallery_viewer.load(self, images, startAt, newWindow=newWindow)
+		viewer.signal_command.connect(self._command_delegator)
 		self.app18.window.saveWindowSettings()
 
 	def _command_delegator(self, what, args):
