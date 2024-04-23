@@ -713,6 +713,7 @@ class QClock(app_2022.CoreApp):
 			'label':        taskgroup.tgrp_label,
 		}
 		def miserableFailure(text):
+			print(text)
 			from qshot.qt.widgets.dialogs import TextDialog2
 			TextDialog2(
 				self.window,

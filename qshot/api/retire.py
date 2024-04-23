@@ -8,7 +8,7 @@ if __name__=='__main__':
 	import qshot.api.retire
 	#from qshot.sql import events
 	#events.NO_EVENTS2 = True
-	qshot.api.retire.retire_task(312891)
+	qshot.api.retire.retire_task(312921)
 	sys.exit(0)
 
 from qshot import loggers
