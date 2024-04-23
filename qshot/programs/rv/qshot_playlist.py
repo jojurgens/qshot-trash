@@ -186,7 +186,7 @@ def get_playlist_from_shotlist(entities, options):
 			version = e['version_latest']
 
 			if version in (None, 'deferred_load'):
-				continue2
+				continue
 
 			if 1:
 				# *****************************************************************
