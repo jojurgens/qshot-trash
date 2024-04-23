@@ -142,7 +142,67 @@ class PathTemplate(object):
 		pth._template_entry
 		return pth
 
-		# ----------------------------------------------------------------------------------
+	# ----------------------------------------------------------------------------------
+	##def shotdir(self, **kwargs):
+	##	"""
+	##	sequencedir:
+	##		template: '{projectdir}/@footage_root_name/{seq}'
+	##	sequence_workdir:
+	##		template: '@sequencedir/{step}'
+	##	shotdir:
+	##		<<: *SHOT
+	##		template: '@sequence_workdir/{shot}'
+	##	"""
+	##	# The `shotdir` entry makes no sense with Qvisten's sequence-based workflows
+	##	# - there is no single main shot folder the way there is with assets.
+	##	# One would expect it to be something like `/movie/footage/seq/shot`, but
+	##	# we use `/movie/footage/seq/step/shot`. Also, it's hard to remember the
+	##	# difference bewteen `shotdir` and `shot_workdir`. So for now, we'll
+	##	# simply return the seqdir instead
+	##	return self.get('seqdir', **kwargs)
+	"""
+	sequencedir:
+        <<: *SEQUENCE
+        template: '{projectdir}/@footage_root_name/{seq}'
+        type: folder
+
+	sequence_workdir:
+		<<: *SEQUENCE
+		template: '@sequencedir/{step}'
+		type: folder
+	"""
+	def sequencedir(self, **kwargs):
+		"""
+		'{projectdir}/@footage_root_name/{seq}'
+		"""
+		return self.get('sequencedir', **kwargs)
+
+	def sequence_workdir(self, **kwargs):
+		"""
+		@sequencedir/{step}
+		"""
+		return self.get('sequence_workdir', **kwargs)
+
+	def shot_workdir(self, **kwargs):
+		"""
+		sequencedir: '{projectdir}/@footage_root_name/{seq}'
+		sequence_workdir: '@sequencedir/{step}'
+		shot_workdir: '@sequence_workdir/{shot}'
+		"""
+		# FixMe: config for whether this is a shot based or sequence based project
+		args = _extract_args(kwargs)
+		step = args['step'] or self._step
+		if step in ('layout', 'block', 'anim'):
+			# thse all share the 'anim' folder
+			pth = self.get('sequence_workdir', **args)
+			return pth + '/anim'
+		elif step=='comp':
+			# Comp is currently the only step that has individual shot folders
+			pth = self.get('shot_workdir', **args)
+		else:
+			pth = self.get('sequence_workdir', **args) + '/' + step
+			return pth
+
 	def cache(
 		    self, step='', shot='', layer='main', version='', # type: str|int
 			ext='', seq='', extra='', rootdir='',

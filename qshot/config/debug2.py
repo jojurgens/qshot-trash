@@ -97,7 +97,7 @@ class DEBUGTIPS:
 
 
 class DEPRECATION:
-	old_qenv_environment = _dev
+	explorer = _dev
 
 def _ignoreDuplicateObjectName(name):
 	return  (

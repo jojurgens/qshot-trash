@@ -23,6 +23,7 @@ from qshot.filesys import constants as ppk
 import qshot.gui.explorer as ex
 _log = loggers.getLogger(__name__+'.scratch')
 
+SHITBALL_REFACTOR = True
 if 1:
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
 		msg = "set_shitfucker('%s', '%s', data[len(%s)], '%s', %s" \
@@ -68,7 +69,7 @@ if 1:
 			# why the hell do we call with LIST of selected shots?
 			# aw yeah, cause we still want sequence
 			if entity_type=='Shot':
-				set_thing = set_shot(self, what, data, **kwargs)
+				set_thing = set_shot(self, what, step, data, **kwargs)
 				#self.show_widgets()
 			elif entity_type=='Version':
 				# Version supports common prefix.Should do this on all types
@@ -94,7 +95,7 @@ if 1:
 		elif entity_type=='Sequence':
 			set_thing = set_sequence(self, what, data, step=-1, **kwargs)
 		elif entity_type=='Shot':
-			set_thing = set_shot(self, what, data, step=step, **kwargs)
+			set_thing = set_shot(self, what, data, **kwargs)
 		elif entity_type=='Take':
 			set_thing = set_take(self, what, data, step=step, **kwargs)
 		elif entity_type==qshot.constants.GALLERY:
@@ -208,14 +209,39 @@ if 1:
 		return self.chdir(Path(path).parent, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def set_shot(self,
-				 what, # type: str
-				 data, # type: list[dict]
-				 projectname='', seqname='', shotname='',
-	             change_shot=True, step='', caller=''
-				 ):
 
-		if projectname in ('solan2','solan3','hakkebakke'): #if data[0]['project']['technique'] == 'Stop Motion':
+	def set_shot(self, what, data, **kwargs):
+		if 'project' in data[0]:
+			project = data[0]['project']
+		else:
+			# tasks dont have project entry. why?
+			project = api.ProjectCache.get(data[0]['projectname'])
+		try:
+			path_template = float(project['path_template'])
+		except:
+			path_template = 2023
+		if path_template >= 2023:
+			from qshot.gui.explorer import explorer_widget_2023
+			return explorer_widget_2023.set_shot(
+				self,
+				what = self.toolbar.selected_buttons['Shot'],
+				project = project,
+				shot = data[0],
+				step = kwargs.get('step'),
+				**kwargs
+			)
+		else:
+			return set_shot_old(self, what, data, **kwargs)
+
+	def set_shot_old(
+		    self,
+		    what, # type: str
+		    data, # type: list[dict]
+		    projectname='', seqname='', shotname='',
+		    change_shot=True, step='', caller=''
+		):
+
+		if projectname in ('solan2','solan3','hakkebakke'):
 			path = set_shot_sm(
 				self, what, projectname, seqname, shotname,
 				data[0]['project']['path_root'], change_shot, step
@@ -481,6 +507,8 @@ class GetShotPath(object):
 ##		self.projectpaths = prpaths
 		self.shotpath = path
 		self.VATT = VATT
+
+
 
 def set_shot_sm(self, VATT='', projectname='', seqname='', shotname='',
 				projectdir='', change_shot=True, step=''):

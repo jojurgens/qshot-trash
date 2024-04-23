@@ -648,9 +648,9 @@ class ToolBar(QtGui.QToolBar):
 		else:
 			names_codes = [
 				('Sequence',    ppk.SEQDIR),
-				('Shot',        ppk.SHOTDIR),
 				('Anim',        ppk.ANIMDIR),
 				('Light',       ppk.LIGHTDIR),
+				('CfxSim',      'cfxsimdir'),
 				('Comp',        ppk.COMPDIR)
 			]
 		return names_codes
