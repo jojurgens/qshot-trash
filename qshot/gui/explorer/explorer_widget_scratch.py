@@ -69,7 +69,7 @@ if 1:
 			# why the hell do we call with LIST of selected shots?
 			# aw yeah, cause we still want sequence
 			if entity_type=='Shot':
-				set_thing = set_shot(self, what, step, data, **kwargs)
+				set_thing = set_shot(self, what, data, **kwargs)
 				#self.show_widgets()
 			elif entity_type=='Version':
 				# Version supports common prefix.Should do this on all types

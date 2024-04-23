@@ -18,12 +18,19 @@ OUTPUT_ANIM2D     = _PREFIX + 'output_anim2d'
 OUTPUT_ASSETSIM   = _PREFIX + 'output_assetsim'
 OUTPUT_SLAPRENDER = _PREFIX + 'output_slaprender'
 OUTPUT_BLOCK      = _PREFIX + 'output_block'
-OUTPUT_CACHE_ANIM = _PREFIX + 'output_cache_anim'
-OUTPUT_ANIMCACHE_FILES  = _PREFIX + 'output_animcache_files'
+
+OUTPUT_CACHE_ANIM        = _PREFIX + 'output_cache_anim'
+OUTPUT_ANIMCACHE_FILES   = _PREFIX + 'output_animcache_files'
 OUTPUT_ANIMCACHE_RENDER  = _PREFIX + 'output_animcache_render'
+OUTPUT_CFXSIM_FILES      = _PREFIX + 'output_cfxsim_files'
+OUTPUT_SLAPRENDER_FILES  = _PREFIX + 'output_slaprender_files'
+OUTPUT_VFX_FILES         = _PREFIX + 'output_vfx_files'
+
 OUTPUT_CROWDSIM   = _PREFIX + 'output_crowdsim'
 OUTPUT_LAYOUT     = _PREFIX + 'output_layout'
 OUTPUT_PREVIZ     = _PREFIX + 'output_previz'
+
+OUTPUT_ANIMCACHE_FILES  = _PREFIX + 'output_animcache_files'
 
 
 IMAGE_SEQ         = _PREFIX + 'image_sequence'

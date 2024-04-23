@@ -484,7 +484,7 @@ class ToolBar(QtGui.QToolBar):
 		self.setIconSize(QtCore.QSize(16, 16))
 		self.setFixedHeight(30)
 		self.selected_buttons = {
-			'Shot': 'shotdir',
+			'Shot': ppk.SEQDIR,
 			'Asset': 'assetdir',
 			'Version': 'imageseq'
 		}
@@ -574,6 +574,8 @@ class ToolBar(QtGui.QToolBar):
 		self.addWidget(QtGui.QLabel('   '))
 
 		def switch_dir(entity_type, what):
+			if what=='dingaDangDong':
+				what = ppk.OUTPUT_CACHE_ANIM
 			self.WHAT_HACK = what
 			self.selected_buttons[entity_type] = what
 			parent = self.parent() # type: qshot.gui.explorer.explorer_widget.ExplorerWidget
@@ -612,15 +614,23 @@ class ToolBar(QtGui.QToolBar):
 				self.buttons2[entity_type][code] = action
 				self.actionGroup.addAction(action)
 				action.setVisible(False)
+				self.actionGroup.addAction(action)
 
-		#if entity_type=='Shot':
-		action = SelectOutputFolderAction('Current Version', self, self.parentPageEvilHack)
-		action.triggered.connect(lambda *x: switch_dir('Shot', action.WHAAAAAAT))
-		action.typeChanged.connect(lambda typ: switch_dir('Shot', typ))
-		self.addAction(action)
-		self.buttons['output'] = action
-		self.buttons2['Shot']['output'] = action
-		self.actionGroup.addAction(action)
+		if self.SUBTAB_ARGS['page_type']=='Shot':
+			for category in ('cache', 'output'):
+				action = SelectOutputFolderAction(
+					'Cache' if category=='cache' else 'Current Version',
+					self, self.parentPageEvilHack, category,
+					self.objectName() + '/category'
+				)
+				action.triggered[bool].connect(
+					lambda x, ac=action: switch_dir('Shot', ac.WHAAAAAAT)
+				)
+				action.typeChanged.connect(lambda typ: switch_dir('Shot', typ))
+				self.addAction(action)
+				self.buttons[category] = action
+				self.buttons2['Shot'][category] = action
+				self.actionGroup.addAction(action)
 
 	def _get_buttons__shot(self):
 		projectname = self.SUBTAB_ARGS['projectname']
@@ -735,7 +745,15 @@ class ToolBar(QtGui.QToolBar):
 		self._setCheckedStateWithCompatibilityFix2024(entity_type, select)
 
 	def _setCheckedStateWithCompatibilityFix2024(self, entity_type, select):
-		if select.startswith('output') or select=='current_version':
+		if select in (
+			'dingaDangDong',
+			ppk.OUTPUT_CACHE_ANIM,
+			ppk.OUTPUT_ASSETSIM,
+			ppk.OUTPUT_RENDER,
+			ppk.OUTPUT_COMP
+		):
+			self.setCheckState(self.buttons2[entity_type]['cache'])
+		elif select.startswith('output') or select=='current_version':
 			self.setCheckState(self.buttons2[entity_type]['output'])
 		elif select in self.buttons2[entity_type]:
 			self.setCheckState(self.buttons2[entity_type][select])
@@ -744,7 +762,6 @@ class ToolBar(QtGui.QToolBar):
 			# new default if shotdir has been saved to preferences
 			self.setCheckState(self.buttons2['Shot']['seqdir'])
 
-
 	def setCheckState(self, checked_button):
 		"""Set check state on all buttons (we have buttons for all entity_types, with
 		the ones for the active type currently visible, so we need to make sure
@@ -752,7 +769,7 @@ class ToolBar(QtGui.QToolBar):
 		self._log.debug('')
 		if not self.buttons:
 			return
-		for butt in self.buttons.values():
+		for name, butt in self.buttons.items():
 			if butt is not checked_button:
 				butt.blockSignals(True)
 				butt.setChecked(False)
@@ -898,18 +915,22 @@ class DirTypeAction(QtGui.QAction):
 	def __repr__(self):
 		return "<DirTypeAction '%s' at %s>" % (self.objectName(), hex(id(self)))
 
+
 class SelectOutputFolderAction(QtGui.QAction):
 	entity_type = 'Shot'
 	typeChanged = QtCore.Signal(str)
 
-	def __init__(self, text, parent, parentPageEvilHack):
+	def __init__(self, text, parent, parentPageEvilHack, category, objectName):
 		super(SelectOutputFolderAction, self).__init__(text, parent)
-		self.parentPageEvilHack = parentPageEvilHack
-		self.menu = SelectOutputFolderMenu(parent, parentPageEvilHack)
-		self.menu.somethingSelected.connect(self.onMenuSelection)
+		self._parentPageEvilHack = parentPageEvilHack
+		self._category = category
+		self.menu = SelectOutputFolderMenu(parent, parentPageEvilHack, category)
+		self.menu.selectedFolderOptioon.connect(self.onMenuSelection)
 		self.setMenu(self.menu)
 		self.setCheckable(True)
-		self.WHAAAAAAT = 'output_current_version'
+		self.setObjectName(objectName)
+		self.WHAAAAAAT = 'output_current_version' if category=='output' else 'dingaDangDong'
+		self._setDebugToolTip()
 
 	def setChecked(self, state):
 		super(SelectOutputFolderAction, self).setChecked(state)
@@ -918,16 +939,26 @@ class SelectOutputFolderAction(QtGui.QAction):
 		self.WHAAAAAAT = what
 		self.setText(label)
 		self.typeChanged.emit(what)
+		self._setDebugToolTip()
+
+	def _setDebugToolTip(self):
+		if qshot.DEBUGMODE:
+			self.setToolTip('<i>what:</i><b>%s</b><br>%s' % (self.WHAAAAAAT, self.objectName()))
 
 	def parent(self):
 		# type: () -> ToolBar
 		return super(SelectOutputFolderAction, self).parent()
 
+	def __repr__(self):
+		return "<SelectOutputFolderAction (%s) '%s' at %s>" % (
+			self._category, self.objectName(), hex(id(self))
+		)
+
 
 import qshot.qt.qthelpers as qth
 class SelectOutputFolderMenu(QtGui.QMenu):
-	somethingSelected = QtCore.Signal(str, str)
-	def __init__(self, parent, parentPageEvilHack):
+	selectedFolderOptioon = QtCore.Signal(str, str)
+	def __init__(self, parent, parentPageEvilHack, category):
 		super(SelectOutputFolderMenu, self).__init__(parent)
 
 		# Evil hacking: This widget needs to know the parent page's project.
@@ -951,33 +982,34 @@ class SelectOutputFolderMenu(QtGui.QMenu):
 		def makeAction(label, what, checked=False):
 			qth.makeAction(
 				self, label,
-				lambda: self.somethingSelected.emit(what, label),
+				lambda: self.selectedFolderOptioon.emit(what, label),
 				checkable = True,
 				checked = checked,
 				objectName = self.parentPageEvilHack.objectName() + '/SelectOutputFolderMenuAction' + what,
 				actionGroup = actionGroup
 			)
 
-		makeAction('Current Version', 'current_version', checked=True)
-
-		if project['path_template'] > 2020:
-			makeAction('Anim Cache files',  ppk.OUTPUT_ANIMCACHE_FILES)
-			makeAction('Anim Cache render', ppk.OUTPUT_ANIMCACHE_RENDER)
-			makeAction('SlapRender Output', ppk.OUTPUT_SLAPRENDER)
-			makeAction('Asset Sim Output',  ppk.OUTPUT_ASSETSIM)
-			makeAction('Crowd Sim Output',  ppk.OUTPUT_CROWDSIM)
-			makeAction('Preview Output',    ppk.OUTPUT_PREVIEW)
-			makeAction('Render Output',     ppk.OUTPUT_RENDER)
-			makeAction('Comp Output',       ppk.OUTPUT_COMP)
+		if category=='cache':
+			makeAction('AnimCache',        ppk.OUTPUT_ANIMCACHE_FILES)
+			makeAction('CfxSim cache',     ppk.OUTPUT_CFXSIM_FILES)
+			makeAction('SlapRender cache', ppk.OUTPUT_SLAPRENDER_FILES)
+			makeAction('Vfx cache',        ppk.OUTPUT_SLAPRENDER_FILES)
 		else:
-			makeAction('Anim Cache',        ppk.OUTPUT_CACHE_ANIM)
-			makeAction('Asset Sim',         ppk.OUTPUT_ASSETSIM)
-			makeAction('Crowd Sim',         ppk.OUTPUT_CROWDSIM)
-			makeAction('Render Output',     ppk.OUTPUT_RENDER)
-			makeAction('Comp Output',       ppk.OUTPUT_COMP)
-
-##	def emit(what):
-##		self.somethingSelected.emit(what)
+			makeAction('Current Version', 'current_version', checked=True)
+			if project['path_template'] > 2020:
+				#makeAction('AnimCache files',   ppk.OUTPUT_ANIMCACHE_FILES)
+				makeAction('AnimCache render',  ppk.OUTPUT_ANIMCACHE_RENDER)
+				makeAction('Slap render',       ppk.OUTPUT_SLAPRENDER)
+				makeAction('AssetSim render',   ppk.OUTPUT_ASSETSIM)
+				makeAction('CrowdSim render',   ppk.OUTPUT_CROWDSIM)
+				makeAction('Preview render',    ppk.OUTPUT_PREVIEW)
+				makeAction('Render render',     ppk.OUTPUT_RENDER)
+				makeAction('Comp render',       ppk.OUTPUT_COMP)
+			else:
+				makeAction('AnimCache',         ppk.OUTPUT_CACHE_ANIM)
+				makeAction('AssetSim',          ppk.OUTPUT_ASSETSIM)
+				makeAction('Render Output',     ppk.OUTPUT_RENDER)
+				makeAction('Comp Output',       ppk.OUTPUT_COMP)
 
 	def parent(self):
 		# type: () -> ToolBar
@@ -1005,3 +1037,4 @@ if __name__=='__main__':
 	w.show()
 	app.window = w
 	qapp.exec_()
+

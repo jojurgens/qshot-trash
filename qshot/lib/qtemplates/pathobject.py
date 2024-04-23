@@ -194,14 +194,13 @@ class PathTemplate(object):
 		step = args['step'] or self._step
 		if step in ('layout', 'block', 'anim'):
 			# thse all share the 'anim' folder
-			pth = self.get('sequence_workdir', **args)
-			return pth + '/anim'
+			pth = self.get('sequence_workdir', **args).parent + '/anim'
 		elif step=='comp':
 			# Comp is currently the only step that has individual shot folders
 			pth = self.get('shot_workdir', **args)
 		else:
 			pth = self.get('sequence_workdir', **args) + '/' + step
-			return pth
+		return pth
 
 	def cache(
 		    self, step='', shot='', layer='main', version='', # type: str|int

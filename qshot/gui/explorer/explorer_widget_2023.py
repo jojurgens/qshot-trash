@@ -88,9 +88,9 @@ if 1:
 		if not step: # @09340
 			if what and what.lower() not in ('asset',):
 				step = what
-				print("Explorer, set step to '%s'" % step)
-		else:
-			print("Explorer, step already set to '%s'" % step)
+##				print("Explorer, set step to '%s'" % step)
+##		else:
+##			print("Explorer, step already set to '%s'" % step)
 
 		if entity_type=='Project':
 			set_thing = set_project(self, what, data)
@@ -333,10 +333,10 @@ if 1:
 						warning_text += u' - <a href="%s">Create Folder</a>'% self.requested_path
 				self.show_message(warning_text, timeout=4000)
 		else:
-			qshot.RAISE_HELL('N:/sabeltann')
 			self.chdir(
-				'N:/sabeltann', showHideWidgets=False, go_up_to_existing_parent=False
+				'N:/', showHideWidgets=False, go_up_to_existing_parent=False
 			)
+			qshot.RAISE_HELL('no path')
 
 		if self.requested_path_exists and select_file:
 			select_file = Path(select_file)
@@ -408,7 +408,7 @@ class SpaghettiHorror(object):
 
 		if VATT in ('current_version', 'output_current_version'):
 			version_path = shot['version_latest']['path_proxy'].parent
-			self.whawhawhat = VATT
+			self.whawhawhat = 'output_current_version'
 			self.shotpath = version_path
 			return
 		"""
@@ -429,8 +429,22 @@ class SpaghettiHorror(object):
 		elif VATT=='seqdir':
 			self.shotpath = tpl.sequencedir()
 
-		if VATT==ppk.OUTPUT_ANIMCACHE_FILES:
-			self.shotpath = tpl.cache(step='animcache', version='latest', folder=True)
+		if VATT=='dingaDangDong':
+			VATT = ppk.OUTPUT_ANIMCACHE_FILES
+		if VATT in (
+			ppk.OUTPUT_ANIMCACHE_FILES,
+			ppk.OUTPUT_CFXSIM_FILES,
+			ppk.OUTPUT_SLAPRENDER_FILES,
+			ppk.OUTPUT_VFX_FILES
+		):
+			self.shotpath = tpl.cache(
+				step=VATT.replace('output_', '').replace('_files', ''),
+				version='latest',
+				folder=True
+			)
+			if not self.shotpath.exists():
+				# Possibly not a main folder
+				self.shotpath = self.shotpath.up(2)
 		elif VATT in ('output_animcache_render',):
 			self.shotpath = tpl.output(step='animcache', version='latest', folder=True)
 		elif VATT.startswith('output_'):
