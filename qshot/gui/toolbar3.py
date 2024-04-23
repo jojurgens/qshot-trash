@@ -189,7 +189,7 @@ class ToolBar(QtGui.QToolBar):
 		# entitytype, project etc and selects which menu to show
 		if force or self.config_page['has_open_dir']:
 			butt = qtw.FlatHoverButt2(self, 'Folders',
-			                          tip = 'Open folder(s) - Control+O',
+			                          tip = 'Open folders - Hotkey: f',
 			                          icon=qicons.actions.nounproject_folder_open.getQIcon())
 			#butt.clicked[bool].connect(self.signal_open_dir)
 

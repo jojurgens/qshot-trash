@@ -20,6 +20,10 @@ _dbconf = database.DatabaseConfig()
 if not _dbconf._inited:
 	_dbconf._init_database()
 
+if qshot.TYPE_CHECKING:
+	from sqlalchemy.orm.attributes import InstrumentedAttribute
+	from datetime import datetime
+
 _no_events = {'info': {'no_events': True}}
 _with_events = {}
 class Version(_base.EntityBase, _base.DeclarativeBase,
@@ -35,54 +39,51 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	CHANGE `_thumbnail2` `_thumbnail2` TEXT CHARSET latin1 COLLATE latin1_swedish_ci NULL;
 	"""
 
-	# todo: why isnt't this unicode
-	name      = sq.Column(sq.VARCHAR(64), **_with_events)
-	shotname  = sq.Column(sq.VARCHAR(64), **_no_events)
-	seqname   = sq.Column(sq.VARCHAR(64), **_no_events)
-	step      = sq.Column(sq.String(16), default='', **_no_events)
-	version_number =sq.Column(sq.Integer, default=0, **_no_events)
-	master    = sq.Column(sq.Boolean, default=False, **_no_events)
-	layer     = sq.Column(sq.String(64), default='', **_no_events)
-	status    = sq.Column(sq.String(16), default='', **_with_events)
-	current   = _DEFERRED(sq.Column(sq.Boolean), **_with_events)
-	source_in = sq.Column(sq.Integer, **_no_events)
-	source_out= sq.Column(sq.Integer, **_no_events)
-	head      = sq.Column(sq.Integer, **_no_events)
-	tail      = sq.Column(sq.Integer, **_no_events)
-	length    = sq.Column(sq.Integer, **_no_events)
-	rotate    = sq.Column(sq.Integer, **_no_events)
-	width     = sq.Column(sq.Integer, default=0, **_no_events)
-	height    = sq.Column(sq.Integer, default=0, **_no_events)
-	deep      = sq.Column(sq.Boolean, default=False, **_no_events)
+	name            = sq.Column(sq.VARCHAR(64), **_with_events)            # type: str      | InstrumentedAttribute
+	shotname        = sq.Column(sq.VARCHAR(64), **_no_events)              # type: str      | InstrumentedAttribute
+	seqname         = sq.Column(sq.VARCHAR(64), **_no_events)              # type: str      | InstrumentedAttribute
+	step            = sq.Column(sq.String(16), default='', **_no_events)   # type: str      | InstrumentedAttribute
+	version_number  = sq.Column(sq.Integer, default=0, **_no_events)       # type: int      | InstrumentedAttribute
+	master          = sq.Column(sq.Boolean, default=False, **_no_events)   # type: bool     | InstrumentedAttribute
+	layer           = sq.Column(sq.String(64), default='', **_no_events)   # type: str      | InstrumentedAttribute
+	status          = sq.Column(sq.String(16), default='', **_with_events) # type: str      | InstrumentedAttribute
+	current         = _DEFERRED(sq.Column(sq.Boolean), **_with_events)     # type: bool     | InstrumentedAttribute
+	source_in       = sq.Column(sq.Integer, **_no_events)                  # type: int      | InstrumentedAttribute
+	source_out      = sq.Column(sq.Integer, **_no_events)                  # type: int      | InstrumentedAttribute
+	head            = sq.Column(sq.Integer, **_no_events)                  # type: int      | InstrumentedAttribute
+	tail            = sq.Column(sq.Integer, **_no_events)                  # type: int      | InstrumentedAttribute
+	length          = sq.Column(sq.Integer, **_no_events)                  # type: int      | InstrumentedAttribute
+	rotate          = sq.Column(sq.Integer, **_no_events)                  # type: int      | InstrumentedAttribute
+	width           = sq.Column(sq.Integer, default=0, **_no_events)       # type: int      | InstrumentedAttribute
+	height          = sq.Column(sq.Integer, default=0, **_no_events)       # type: int      | InstrumentedAttribute
+	deep            = sq.Column(sq.Boolean, default=False, **_no_events)   # type: bool     | InstrumentedAttribute
 
-	path_root = sq.Column(sq.VARCHAR(256), **_with_events)
-	path_base = sq.Column(sq.VARCHAR(256), **_with_events)
-	path_movie = sq.Column(sq.VARCHAR(256), **_no_events)
-	audio        = sq.Column(sq.String(128), **_no_events)
-	audio_offset = sq.Column(sq.Integer, **_no_events)
+	path_root       = sq.Column(sq.VARCHAR(256), **_with_events)           # type: str      | InstrumentedAttribute
+	path_base       = sq.Column(sq.VARCHAR(256), **_with_events)           # type: str      | InstrumentedAttribute
+	path_movie      = sq.Column(sq.VARCHAR(256), **_no_events)             # type: str      | InstrumentedAttribute
+	audio           = sq.Column(sq.String(128), **_no_events)              # type: str      | InstrumentedAttribute
+	audio_offset    = sq.Column(sq.Integer, **_no_events)                  # type: int      | InstrumentedAttribute
 
-	oldest    = sq.Column(sq.DateTime, **_no_events)
-	newest    = sq.Column(sq.DateTime, **_no_events)
-	size      = sq.Column(sq.Integer, **_no_events)# defer
+	oldest          = sq.Column(sq.DateTime, **_no_events)                 # type: datetime | InstrumentedAttribute
+	newest          = sq.Column(sq.DateTime, **_no_events)                 # type: datetime | InstrumentedAttribute
+	size            = sq.Column(sq.Integer, **_no_events)                  # type: int      | InstrumentedAttribute
 
 	# Tooo much of a good thing:
-	date_proxy   = sq.Column(sq.DateTime, **_no_events)
-	date_fullres = sq.Column(sq.DateTime, **_no_events)
-	date_dnxhd   = sq.Column(sq.DateTime, **_no_events)
-	date_h264    = sq.Column(sq.DateTime, **_no_events)
-	movie_date   = sq.Column(sq.DateTime, **_no_events)
-	has_proxy    = sq.Column(sq.Boolean, **_no_events)
-	has_fullres  = sq.Column(sq.Boolean, **_no_events)
-	has_dnxhd    = sq.Column(sq.Boolean, **_no_events)
-	has_h264     = sq.Column(sq.Boolean, **_no_events)
-	blast_version= sq.Column(sq.Integer, **_no_events)
-	movie_outdated = sq.Column(sq.Boolean, **_no_events)
+	date_proxy      = sq.Column(sq.DateTime, **_no_events)                 # type: datetime | InstrumentedAttribute
+	date_fullres    = sq.Column(sq.DateTime, **_no_events)                 # type: datetime | InstrumentedAttribute
+	date_dnxhd      = sq.Column(sq.DateTime, **_no_events)                 # type: datetime | InstrumentedAttribute
+	date_h264       = sq.Column(sq.DateTime, **_no_events)                 # type: datetime | InstrumentedAttribute
+	movie_date      = sq.Column(sq.DateTime, **_no_events)                 # type: datetime | InstrumentedAttribute
+	has_proxy       = sq.Column(sq.Boolean, **_no_events)                  # type: bool     | InstrumentedAttribute
+	has_fullres     = sq.Column(sq.Boolean, **_no_events)                  # type: bool     | InstrumentedAttribute
+	has_dnxhd       = sq.Column(sq.Boolean, **_no_events)                  # type: bool     | InstrumentedAttribute
+	has_h264        = sq.Column(sq.Boolean, **_no_events)                  # type: bool     | InstrumentedAttribute
+	blast_version   = sq.Column(sq.Integer, **_no_events)                  # type: int      | InstrumentedAttribute
+	movie_outdated  = sq.Column(sq.Boolean, **_no_events)                  # type: bool     | InstrumentedAttribute
 
-	#equal_length = _DEFERRED(sq.Column(sq.Boolean))
-	#overshoot    = _DEFERRED(sq.Column(sq.Boolean))
 
 	comment        = sq.Column(sq.Text, **_with_events)
-	tagstr         = sq.Column(sq.Unicode(512), default=u'', **_with_events)
+	tagstr         = sq.Column(sq.Unicode(512), default=u'', **_with_events)  # type: str | InstrumentedAttribute
 	_filetypes     = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
 	_render_passes = sq.Column(sq.Text, info={'join':  ',', 'no_events': True})
 	_errors        = sq.Column(sq.Text, info={'join': ';;', 'no_events': True})

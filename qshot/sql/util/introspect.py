@@ -57,10 +57,7 @@ local_table = mapper.local_table
 ##	if E.__tablename__ != 'Version':
 ##		return _date(attr, comparison, value)
 
-_all_types = [
-	'BigInteger', 'Boolean', 'DECIMAL', 'Date', 'DateTime', 'Float', 'Integer',
-	'PickleType', 'RelationshipProperty', 'String', 'Text', 'Unicode', 'VARCHAR'
-]
+_qs4_compatibility = True
 
 def get_column_metadata(class_, colname, detailed=True):
 	'''Returns dict with various info about a column.

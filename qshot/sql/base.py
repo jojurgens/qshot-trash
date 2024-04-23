@@ -30,7 +30,8 @@ if qshot.TYPE_CHECKING:
 	import sqlalchemy.orm.decl_api
 	import datetime
 	from .model import User, Project, Shot
-	from typing import Dict, Union
+	from typing import Dict, Union, Any
+	import sqlalchemy.orm.query
 	from sqlalchemy.orm.properties import ColumnProperty
 	from sqlalchemy.orm.relationships import RelationshipProperty
 
@@ -403,6 +404,7 @@ class Base(object):
 
 	@classmethod
 	def query(cls, *args, **kwargs):
+		# type: (...) -> sqlalchemy.orm.query.Query
 		"""
 		    :param bool scoped:
 		    :param list/str defer:
@@ -459,9 +461,9 @@ class Base(object):
 
 		# create the query
 		if args: # passing columns or whatever
-			query = cls.session.query(*args)
+			query = cls.session.query(*args) # type: sqlalchemy.orm.query.Query
 		else:
-			query = cls.session.query(cls)
+			query = cls.session.query(cls) # type: sqlalchemy.orm.query.Query
 
 		if not kwargs.get('include_retired') and hasattr(cls, 'retired'):
 			query = query.filter(cls.retired == False)
@@ -505,7 +507,9 @@ class Base(object):
 
 	@classmethod
 	def find(cls, *filters, **query_args):
-		# type: (Any, Any) -> list[EntityBase]
+		# Dont declare type here, as it will just confuse the type checker
+		# Type declarations should be done at the call site
+		# t ype: (Any, Any) -> list[EntityBase|Any]
 		tm = time.time()
 		limit = query_args.pop('limit', None)
 		if 'include_retired' in query_args:
@@ -520,7 +524,7 @@ class Base(object):
 		query = cls.query(
 		    include_retired=include_retired,
 		    **query_args
-		).filter(*filters)
+		).filter(*filters) # type: sq.orm.query.Query # type: ignore
 		query = cls._query_default_order_by(query)
 
 		if limit:

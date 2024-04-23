@@ -90,7 +90,7 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 		projex_multitagedit.XMultiTagEdit.__init__(self, parent) # super
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
-			self.setStyleSheet('background-color: rgb(100, 100, 100')
+			self.setStyleSheet('background-color: rgb(100, 100, 100)')
 			from . import RESTORE_THIS_CRAP
 			if RESTORE_THIS_CRAP:
 				qshot.RAISE_HELL('RESTORE_THIS_CRAP')

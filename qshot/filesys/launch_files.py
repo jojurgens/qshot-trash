@@ -97,6 +97,35 @@ def asset_usd(step, asset, smartass=False, parent=None):
 
 
 def cache_usd(what, entity, parent=None):
+	if not entity['project'].path_template or entity['project'].path_template < 2023:
+		return cache_usd_2020(what, entity, parent=None)
+
+	if entity['entity_type']=='Shot':
+		seqname = entity['seqname']
+		shotname = entity['code']
+	elif entity['entity_type']=='Task':
+		# fiuxme api.find Task join shot blablabla
+		seqname = entity['code'].split('_')[0] # pray
+		shotname = '_'.join(entity['code'].split('_')[:2]) # pray
+	else:
+		raise NotImplemented('cache_usd for entity type %s' % entity['entity_type'])
+
+	from qshot.lib.qtemplates.pathobject import PathTemplate
+	tpl = PathTemplate(entity['project']['path_root'])
+	path = tpl.cache(
+		step='animcache', seq=seqname, shot=shotname, version='latest', ext='usda'
+	)
+	if path.exists():
+		if what == 'open_cachedir':
+			path.parent.startfile()
+		else:
+			_launch_usdview(parent, entity, path)
+	elif parent:
+		qshot._PY3_ERRORS.append('crashes on multiple shows')
+		QtGui.QMessageBox.warning(parent, 'No such luck', 'Could not find ' + path)
+
+
+def cache_usd_2020(what, entity, parent=None):
 	if entity['entity_type']=='Shot':
 		seqname = entity['seqname']
 		shotname = entity['code']

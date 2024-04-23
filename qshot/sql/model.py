@@ -3,6 +3,23 @@
 
 from __future__ import division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
+import qshot
+
+
+__all__ = [
+    'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Client', 'ColumnSchema',
+    'Computer', 'Config', 'CustomColumn', 'CutItem', 'Cutlist', 'Department', 'GitLog',
+    'Movie', 'Note', 'PlayItem', 'Playlist', 'Position', 'Project', 'ProjectCost',
+    'ProjectFile', 'ProjectService', 'PublishEvent', 'Renderjob', 'Reply', 'Retired',
+    'Role', 'Scene', 'SchemaColumnDefault', 'Sequence', 'Service', 'Shot', 'Shotgroup',
+    'Skattefunn', 'Slate', 'SmLightSetup', 'Software', 'SoftwareAssignment', 'Stuff',
+    'TABLES', 'TABLE_LIST', 'TASKABLE_ENTITIES', 'Take', 'Task', 'TaskGroup',
+    'TaskGroupDefault', 'TaskWork', 'TidsBiffen', 'User', 'UserService', 'commit'
+]
+if not qshot.DEBUGMODE:
+	__all__.extend(['Media', 'Work', 'ProcessedEvent', 'Thumbnail'])
+
+
 
 if __name__=='__main__':
 	# testing repr methods
@@ -69,8 +86,8 @@ import warnings as _warnings
 _warnings.filterwarnings('ignore',
                          '^Unicode type received non-unicode bind param value',
                          sqlalchemy.exc.SAWarning)
-
 # -----------------------------------------------------------------------------
+
 from . import database
 _dbconf = database.DatabaseConfig()
 if not _dbconf._inited:
@@ -94,6 +111,7 @@ _DANGER_ZONE = {
 	'User':     ['_read_notes']
 }
 
+# -----------------------------------------------------------------------------
 
 def commit(events=None):
 	_b.EntityBase.commit(events) # type: ignore

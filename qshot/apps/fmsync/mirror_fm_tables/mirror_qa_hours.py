@@ -65,7 +65,7 @@ def sync_table(dry_run=DRY_RUN):
 					if not _ignore_column(k, v)
 			        and v is not None}
 			data['fm'] = fh['id']
- 			changes.append((None, 'insert', data))
+			changes.append((None, 'insert', data))
 
 	if changes:
 		for fm_id, operation, data in changes:

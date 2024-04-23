@@ -14,7 +14,7 @@ from qshot import loggers
 from qshot.config.debug2 import PRINT_CALLS
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
-from qshot.sql.model import AND, OR, NOT
+from qshot.sql._sqlalchemy_imports import OR
 from . import query_debug
 from . import scratch as api_scratch
 from . import query_helpers
@@ -133,7 +133,7 @@ class QuerySet(object):
 		if isinstance(fancyfilters, list) and fancyfilters:
 			if not isinstance(fancyfilters[0], list): # pragma: no cover
 				# fancyfilters should always be passed as a list containing
-				# individual expressions - eg [[id,is,1]]. If user passed a 
+				# individual expressions - eg [[id,is,1]]. If user passed a
 				# single expression - eg ['id','is',1] just change it quietly
 				fancyfilters = [fancyfilters]
 

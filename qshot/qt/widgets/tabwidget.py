@@ -45,7 +45,7 @@ class FunkyTabWidget(QtGui.QTabWidget, stateful2.StatefulWidget):
 			parentSplitter._shittySplitterHackOhNo.connect(
 				self._shittySplitterHackOhNoItHurts)
 			parentSplitter.splitterHandleDoubleClicked.connect(
-			    lambda *x: self.toggleCollapse(collapse=True))
+			    lambda index, button: self.toggleCollapse(collapse=True))
 
 		tabBar = TabBarWithTearoffButton(self, enableTearoff=enableTearoff)
 		self.setTabBar(tabBar)

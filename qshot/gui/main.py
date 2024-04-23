@@ -635,7 +635,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 					'operator': 'and',
 				})
 
-		elif what=='page_selected':
+		elif  what=='page_selected':
 			if self.__dict__.get('BUILDING_WINDOW'):
 				# Don't run this when gui is still being built
 				return # breakpoint 2018-10-15

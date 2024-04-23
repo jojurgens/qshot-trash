@@ -7,8 +7,11 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
-	from qdebug import wing
-	wing()
+	try:
+		from qdebug import wing
+		wing()
+	except:
+		pass
 
 _DEBUGPRINT = 'python' not in sys.executable or '-print_imports' in sys.argv
 
@@ -223,7 +226,10 @@ def global_argparse(groups='all', name='', experimental=False, allow_abbrev=Fals
 		else:
 			groups = [groups]
 
-	parser = _argparse.ArgumentParser(allow_abbrev=allow_abbrev)
+	if sys.version_info.major==3:
+		parser = _argparse.ArgumentParser(allow_abbrev=allow_abbrev)
+	else:
+		parser = _argparse.ArgumentParser()
 
 	if groups=='all' or 'gui' in groups:
 		parser.add_argument('-project', type = str.lower) # not in use yet

@@ -334,8 +334,7 @@ buttonMenu_noIndicator = """
     }"""
 
 # fixme: Gradient doesn't seem to work, and should perhaps be removed in any case
-viewButtons = \
-    """
+viewButtons = """
     QPushButton {{
         border: 1px solid BASE;
         %s
@@ -358,11 +357,12 @@ viewButtons = \
             stop: 0 rgb({buttonCheckedStop0}),
             stop: 1 rgb({buttonCheckedStop1}));
     }}""".format(
-             buttonStop0 = '70, 70, 70',
-                buttonStop1 = '60, 60, 60',
-                buttonCheckedStop0 = '1, 53, 253',
-                buttonCheckedStop1 = '45, 45, 45',
-         )
+             buttonStop0='70, 70, 70',
+             buttonStop1='60, 60, 60',
+             buttonCheckedStop0='1, 53, 253',
+             buttonCheckedStop1='45, 45, 45',
+        )
+
 
 tagListWidget = (
     "QListWidget::item{"

@@ -6,17 +6,18 @@ import qshot.config.tasks as config_tasks
 
 
 STEP_PROGRESS = {
-    'animatic': 5,
-    'layout': 10,
-    'block':  30,
-    'anim':   50,
+    'animatic':  5,
+    'layout':   10,
+    'block':    30,
+    'anim':     50,
     'assetsim': 55,
-    'sim':    55,
-    'vfx':    57,
-    'light':  70,
-    'preview': 785,
-    'render': 85,
-    'comp':	  90
+    'crowdsim': 55,
+    'sim':      55,
+    'vfx':      60,
+    'light':    70,
+    'preview':  75,
+    'render':   85,
+    'comp':	    90
 }
 
 STEP_PROGRESS_SM = {
@@ -178,11 +179,9 @@ class CurrentStepDelegate(qgrid.delegates.BaseDelegate):
 			or qshot.RELX+'tasks' not in seq):
 			return '', 0, ''
 
-		taskStatuses = dict((t['step'],t['status']) for t in seq[qshot.RELX+'tasks'])
-
-		no_status = (None, -1, 'fin', 'omt', 'hld', 'rdy', 'wtg')
+		taskStatuses = {t['step']: t['status'] for t in seq[qshot.RELX+'tasks']}
 		if seq['project']['technique'] == 'Stop Motion':
 			stepProgress = STEP_PROGRESS_SM
 		else:
 			stepProgress = STEP_PROGRESS
-		return step, stepProgress.get(step, 0), taskStatuses[step]
+		return step, stepProgress.get(step, 0), taskStatuses.get(step)
