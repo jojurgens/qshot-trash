@@ -96,6 +96,20 @@ def taskMenu_seqFileFolderCommands(view, menu):
 		)
 		menu.addSeparator()
 
+	elif step == 'animcache':
+		qth.makeAction(
+			menu, "UsdView: Anim Cache",
+			lambda *x: EXECUTE(launch_files.cache_usd, 'animcache', entity, view),
+			icon = qicons.logos.usd
+		)
+		qth.makeAction(
+			menu, "Open Cache Folder",
+			lambda *x: EXECUTE(
+				launch_files.cache_usd, 'open_cachedir', entity, view
+			),
+			icon = qicons.filetypes.folder
+		)
+
 	if step in ('anim2d', 'vfx', 'render', 'comp'):
 		from .projectpaths import get_stupid_outputdir_hack_2022
 		pth = get_stupid_outputdir_hack_2022(entity, step)

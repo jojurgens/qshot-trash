@@ -27,7 +27,7 @@ SHITBALL_REFACTOR = True
 if 1:
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
 		msg = "set_shitfucker('%s', '%s', data[len(%s)], '%s', %s" \
-		      % (entity_type, what, len(data), step, kwargs)
+		      % (entity_type, what, len(data) if data else 0, step, kwargs)
 		_log.debug(msg);
 
 		if entity_type=='Slate':
@@ -282,11 +282,7 @@ if 1:
 			if change_shot:
 				self.toolbar.set_shot_enabled(shotname not in (None,''))
 				if self.toolbar.buttons:
-					if getpaths.whawhawhat.startswith('output'):
-						buttAction = self.toolbar.buttons['output']
-					else:
-						buttAction = self.toolbar.buttons[getpaths.whawhawhat]
-					self.toolbar.setCheckState(buttAction)
+					self.toolbar._setCheckedStateWithCompatibilityFix2024('Shot', getpaths.whawhawhat)
 
 			if (projectname or self.projectname) in ('pelle','pelle2') \
 			   and (seqname or (self.seqname and not change_shot)):

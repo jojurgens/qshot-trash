@@ -379,6 +379,10 @@ class SpaghettiHorror(object):
 		         change_shot=True, step='', caller=''):
 		"""This code is insane. But it's worked sicne 2014, so not cahing it any time soon"""
 		_log.debug(VATT)
+		if VATT=='shotdir':
+			# 2024-04: shotdir removed, so just avoid errors here by selecting
+			# new default if shotdir has been saved to preferences
+			VATT = 'seqdir'
 		shot = data
 		"""
 		if VATT not in HACK_WHAT:

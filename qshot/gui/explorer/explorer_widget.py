@@ -732,10 +732,18 @@ class ToolBar(QtGui.QToolBar):
 			return
 
 		select = self.selected_buttons[entity_type]
+		self._setCheckedStateWithCompatibilityFix2024(entity_type, select)
+
+	def _setCheckedStateWithCompatibilityFix2024(self, entity_type, select):
 		if select.startswith('output') or select=='current_version':
 			self.setCheckState(self.buttons2[entity_type]['output'])
-		else:
+		elif select in self.buttons2[entity_type]:
 			self.setCheckState(self.buttons2[entity_type][select])
+		elif select=='shotdir':
+			# 2024-04: shotdir removed, so just avoid errors here by selecting
+			# new default if shotdir has been saved to preferences
+			self.setCheckState(self.buttons2['Shot']['seqdir'])
+
 
 	def setCheckState(self, checked_button):
 		"""Set check state on all buttons (we have buttons for all entity_types, with

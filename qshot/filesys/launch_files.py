@@ -182,7 +182,8 @@ def _launch_usdview(parent, asset, path):
 
 		app = qshot.core.get_app_from_parent(parent)
 		app.gui.showPopupThing(
-			'Opening %s' % parent, 2000, aboveMouse=True
+			'Opening %s' % path.replace('asset/', 'asset/<br>'),
+			4000, aboveMouse=False
 		)
 	else:
 		QtGui.QMessageBox.warning(
@@ -202,7 +203,7 @@ def assetsim_houdini(which_houdini, shot, parent=None):
 	subprocess.Popen(cmd, shell=True)
 
 	app = qshot.core.get_app_from_parent(parent)
-	app.gui.showPopupThing('Opening Houdini...', 1000, aboveMouse=True)
+	app.gui.showPopupThing('Opening Houdini...', 2000, aboveMouse=False)
 
 	# Delete older houdini py tempfiles - but not the most recent ones,
 	# in case user is launching several Harrys
