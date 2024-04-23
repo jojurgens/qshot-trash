@@ -232,24 +232,35 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 
 	def addExplorerTab(self, TABS):
-		className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
+		if self._pageType=='Shot' and self._project['path_template'] >= 2023:
+			className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
+		else:
+			className = 'qshot.gui.explorer.legacy.oldexpl_tab.OldExploreTab'
 
-		TABS.append([TABNAMES.explore,
-					 {'class': className,
-					  'trf_pageType': TABNAMES.explore,
-					  'code': TABNAMES.explore,
-					  'title': 'File Browser',
-					  'icon': ima.icon2('fa.folder'),
-					  'trf_hello': '322ras'}])
+		TABS.append([
+			TABNAMES.explore,
+			{
+				'class': className,
+				'trf_pageType': TABNAMES.explore,
+				'code': TABNAMES.explore,
+				'title': 'File Browser',
+				'icon': ima.icon2('fa.folder'),
+				'trf_hello': '322ras',
+			}
+		])
 
 	def _addQload(self):
-		self.tabs['bottom'].append(['qload',
-		                            {'class': qshot.gui.pages.tabs.tabpanels.QloadTab,
-		                             'trf_pageType': 'QLoad',
-		                             'code': TABNAMES.qload,
-		                             'title': 'QLoad',
-		                             'icon': qicons.qshot.load4_grey.QIcon,
-		                             'trf_hello': '23e2'}])
+		self.tabs['bottom'].append([
+			'qload',
+			{
+				'class': qshot.gui.pages.tabs.tabpanels.QloadTab,
+				'trf_pageType': 'QLoad',
+				'code': TABNAMES.qload,
+				'title': 'QLoad',
+				'icon': qicons.qshot.load4_grey.QIcon,
+				'trf_hello': '23e2',
+			}]
+		)
 
 	# SidebarRight tabs
 	def _addGitLogTab(self):

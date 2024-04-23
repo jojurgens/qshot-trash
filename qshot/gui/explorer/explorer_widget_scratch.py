@@ -20,7 +20,6 @@ from qshot import loggers
 from qshot import api
 from qshot.filesys import constants as ppk
 
-import qshot.gui.explorer as ex
 _log = loggers.getLogger(__name__+'.scratch')
 
 SHITBALL_REFACTOR = True

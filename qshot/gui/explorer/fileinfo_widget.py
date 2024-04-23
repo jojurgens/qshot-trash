@@ -13,8 +13,8 @@ import qshot.config as CONFIG
 from qshot import loggers
 import qshot.filesys.projectpaths
 
-import qshot.gui.explorer as ex
-import qshot.gui.explorer.explorer_widget_scratch as scratch
+from . import explorer_config as ex
+from . import explorer_widget_scratch as scratch
 
 class FileInfoWidget(QtGui.QWidget):
 	_log = loggers.getLogger(ex._LOGNAME+'.FileInfoWidget')

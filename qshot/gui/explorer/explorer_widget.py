@@ -25,18 +25,18 @@ import qshot.config.tasks as config_tasks
 import qshot.filesys.projectpaths
 from qshot.filesys import constants as ppk
 import qshot.qt.widgets.stateful as stateful
-
-import qshot.gui.explorer as ex
-from qshot.gui.explorer import _x
-import qshot.gui.explorer.explorer_widget_scratch as scratch
-import qshot.gui.explorer.fileinfo_widget as fileinfo_widget
 import qshot.sm
+
+from .explorer_config import _x
+from . import explorer_config as ex
+from . import explorer_widget_scratch as scratch
+from . import fileinfo_widget
 
 from qshot import loggers
 _log = loggers.getLogger(ex._LOGNAME+'.command')
 
 if qshot.TYPE_CHECKING:
-	import qshot.gui.explorer.explorer_tab
+	from . import explorer_tab
 
 
 class AdressBar(QtGui.QToolBar):
@@ -164,7 +164,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.buildWidget(show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS)
 
 	def parent(self):
-		# type: () -> qshot.gui.explorer.explorer_tab.ExploreTab
+		# type: () -> explorer_tab.ExploreTab
 		return super(ExplorerWidget, self).parent()
 
 	def buildWidget(
@@ -525,7 +525,7 @@ class ToolBar(QtGui.QToolBar):
 			self._setup_buttons()
 
 	def parent(self):
-		# type: () -> qshot.gui.explorer.explorer_widget.ExplorerWidget
+		# type: () -> explorer_widget.ExplorerWidget
 		return super(ToolBar, self).parent()
 
 	def _setup_navigation_actions(self):
@@ -578,7 +578,7 @@ class ToolBar(QtGui.QToolBar):
 				what = ppk.OUTPUT_CACHE_ANIM
 			self.WHAT_HACK = what
 			self.selected_buttons[entity_type] = what
-			parent = self.parent() # type: qshot.gui.explorer.explorer_widget.ExplorerWidget
+			parent = self.parent() # type: explorer_widget.ExplorerWidget
 			parent.set_shitfucker(
 				entity_type, what, data=None, change_shot=False, caller='ToolBar'
 			)

@@ -317,7 +317,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	    asset_type        = None,  # type: Opt[str]
 	    custom_task       = None,  # type: Opt[bool]
 	    master_task       = None,  # type: Opt[bool]
-	    comment           = None,  # type: Opt[str]
+	    #comment           = None,  # type: Opt[str]
 	    _note_count       = None,  # type: Opt[str]
 	    tb                = None,  # type: Opt[int]
 	    project           = None,  # type: Opt[Project]

@@ -6,9 +6,9 @@ import qshot.qt.qtwidgets as qtw
 import qshot.gui.pages.tabs as tabs
 from qshot import loggers
 
-import qshot.gui.explorer as ex
-from qshot.gui.explorer import _x
-from qshot.gui.explorer.explorer_widget import ExplorerWidget
+from . import explorer_config as ex
+from .explorer_config import _x
+from .explorer_widget import ExplorerWidget
 
 
 class ExploreTab(tabs.PagePanel):

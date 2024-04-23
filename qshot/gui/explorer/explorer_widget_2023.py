@@ -12,7 +12,6 @@ import os
 import warnings
 import qshot
 from qshot import Path
-from qshot.config import drives
 from qshot import filesys
 import qshot.filesys.path_template
 import qshot.filesys.version_path as vp
@@ -20,11 +19,10 @@ from qshot import loggers
 from qshot import api
 from qshot.filesys import constants as ppk
 
-import qshot.gui.explorer as ex
 _log = loggers.getLogger(__name__+'.scratch')
 
 if qshot.TYPE_CHECKING:
-	from qshot.gui.explorer.explorer_widget import ExplorerWidget
+	from .explorer_widget import ExplorerWidget
 
 
 SHITBALL_REFACTOR = True
@@ -109,7 +107,7 @@ if 1:
 			except:
 				path_template = 2023
 			if path_template >= 2023:
-				from qshot.gui.explorer import explorer_widget_2023
+				from . import explorer_widget_2023
 				set_thing = explorer_widget_2023.set_shot(self, what, data, step=step, **kwargs)
 			else:
 				set_thing = set_shot(self, what, data, step=step, **kwargs)
