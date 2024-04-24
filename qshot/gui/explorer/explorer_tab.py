@@ -83,7 +83,7 @@ class ExploreTab(tabs.PagePanel):
 			qshot.RAISE_HELL('I guess we DO need the what arg then')
 
 		def LOAD(*args, **kwargs): # breakpoint hack
-			self.content.set_shitfucker(*args, **kwargs)
+			self.content.set_path(*args, **kwargs)
 		data = parentPageData
 
 		if page_type=='Task':

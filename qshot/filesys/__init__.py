@@ -18,10 +18,10 @@ if 0: # noqa
 
 	# Helpert  functions that - more or less - use the correct functions to get paths
 	from qshot.gui.pages.tabs.infopanel import getMovie                                 # type: ignore # noqa
-	from qshot.gui.explorer.explorer_widget_scratch import GetShotPath, set_shot_sm     # type: ignore # noqa
+	from qshot.gui.explorer.explorer_paths import GetShotPath, set_shot_sm     # type: ignore # noqa
 
 	# Hard coded crap
-	from qshot.gui.explorer.explorer_widget_scratch import set_sequence                 # type: ignore # noqa
+	from qshot.gui.explorer.explorer_paths import set_sequence                 # type: ignore # noqa
 	from qshot.filesys.create_files import _get_maya_seqfile_paths                      # type: ignore # noqa
 	from qshot.editorial.import_edit.paths import EditPaths; EditPaths.main             # type: ignore # noqa
 

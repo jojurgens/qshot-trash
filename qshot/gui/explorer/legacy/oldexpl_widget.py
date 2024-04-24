@@ -1,6 +1,5 @@
-from __future__ import print_function
-from __future__ import absolute_import
-from __future__ import division
+from __future__ import absolute_import, division
+
 import os, time, sys
 from functools import partial
 # ------------------------------------------------------------------------------
@@ -30,7 +29,6 @@ import qshot.sm
 from .oldexpl_config import _x
 from . import oldexpl_config as ex
 from . import oldexpl_widget_scratch as scratch
-from . import oldexpl_widget
 from . import oldexpl_fileinfo_widget
 
 from qshot import loggers
@@ -526,7 +524,7 @@ class OldToolBar(QtGui.QToolBar):
 			self._setup_buttons()
 
 	def parent(self):
-		# type: () -> oldexpl_widget.OldExplorerWidget
+		# type: () -> OldExplorerWidget
 		return super(OldToolBar, self).parent()
 
 	def _setup_navigation_actions(self):
@@ -577,7 +575,7 @@ class OldToolBar(QtGui.QToolBar):
 		def switch_dir(entity_type, what):
 			self.WHAT_HACK = what
 			self.selected_buttons[entity_type] = what
-			parent = self.parent() # type: oldexpl_widget.OldExplorerWidget
+			parent = self.parent() # type: OldExplorerWidget
 			parent.set_shitfucker(
 				entity_type, what, data=None, change_shot=False, caller='OldToolBar'
 			)

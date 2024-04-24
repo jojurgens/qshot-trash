@@ -18,8 +18,9 @@ import qshot.filesys.version_path as vp
 from qshot import loggers
 from qshot import api
 from qshot.filesys import constants as ppk
+from . import explorer_config as ex
 
-_log = loggers.getLogger(__name__+'.scratch')
+_log = loggers.getLogger(ex._LOGNAME+'.explorer_paths')
 
 if qshot.TYPE_CHECKING:
 	from .explorer_widget import ExplorerWidget
@@ -27,8 +28,8 @@ if qshot.TYPE_CHECKING:
 
 SHITBALL_REFACTOR = True
 if 1:
-	def __set_shitfucker(self, entity_type, what, data, step='', **kwargs):
-		msg = "set_shitfucker('%s', '%s', data[len(%s)], '%s', %s" \
+	def set_path(self, entity_type, what, data, step='', **kwargs):
+		msg = "set_path('%s', '%s', data[len(%s)], '%s', %s" \
 		      % (entity_type, what, len(data), step, kwargs)
 		_log.debug(msg);
 
@@ -59,7 +60,7 @@ if 1:
 
 		if data:
 			# CLEAN UP THIS: toolbar can't know what data is loaded,
-			# but needs to call set_shitfucker
+			# but needs to call set_path
 			self.entities = data
 		else:
 			data = self.entities
@@ -97,20 +98,7 @@ if 1:
 		elif entity_type=='Sequence':
 			set_thing = set_sequence(self, what, data, step=-1, **kwargs)
 		elif entity_type=='Shot':
-			if 'project' in data[0]:
-				project = data[0]['project']
-			else:
-				# tasks dont have project entry. why?
-				project = api.ProjectCache.get(data[0]['projectname'])
-			try:
-				path_template = float(project['path_template'])
-			except:
-				path_template = 2023
-			if path_template >= 2023:
-				from . import explorer_widget_2023
-				set_thing = explorer_widget_2023.set_shot(self, what, data, step=step, **kwargs)
-			else:
-				set_thing = set_shot(self, what, data, step=step, **kwargs)
+			set_thing = set_shot(self, what, data, step=step, **kwargs)
 		elif entity_type=='Take':
 			set_thing = set_take(self, what, data, step=step, **kwargs)
 		elif entity_type==qshot.constants.GALLERY:
@@ -127,7 +115,7 @@ if 1:
 		else:
 			self.hide_widgets()
 
-	def __set_project(self, what, data):
+	def set_project(self, what, data):
 		_log.debug(what)
 		what = what or 'root'
 		if not data[0]['path_root']:
@@ -137,13 +125,13 @@ if 1:
 			                  showHideWidgets=False,
 			                  go_up_to_existing_parent=False)
 
-	def __set_asset(self, what, dev, data, step=''):
+	def set_asset(self, what, dev, data, step=''):
 		_log.debug(what)
 		path = filesys.path_from_entity(data[0], step, db=False)
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def __set_sequence(self, what, data, projectname='', seqname='', shotname='',
+	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 change_shot=True, step='', caller=''):
 		from qshot.filesys import PROJECTPATHS_NEEDFIX
 		_log.debug(what)
@@ -157,7 +145,7 @@ if 1:
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def __set_take(self, what, data, step='', caller='', **swallow):
+	def set_take(self, what, data, step='', caller='', **swallow):
 		_log.debug(what)
 		import qshot.sm.takepaths as take_paths
 		paths = take_paths.get_paths(**data[0])
@@ -170,13 +158,13 @@ if 1:
 		return self.chdir(paths[what], showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def __set_assetfile(self, what, data, step=''):
+	def set_assetfile(self, what, data, step=''):
 		_log.debug(what)
 		path = Path(data[0]['path_origin']).parent
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def __set_version(self, what, data):
+	def set_version(self, what, data):
 		_log.debug(what)
 		if what:
 			movie = what=='movie'
@@ -217,7 +205,7 @@ if 1:
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def __set_movie(self, what, data):# 2.4 only
+	def set_movie(self, what, data):# 2.4 only
 		_log.debug(what)
 		path = data[0]['path_base']
 		self.treewidget.selectionModel()
@@ -228,40 +216,14 @@ if 1:
 		    self, # type: ExplorerWidget
 		    what, # type: str
 		    shot, # type: list[dict]
-		    project, #seqname='', shotname='',
-		    change_shot=True, step='', caller='', **swallow
+		    #project, #seqname='', shotname='',
+		    change_shot=True,
+			step='',
+			caller='',
+			**swallow
 		):
-		if 0:
-			if projectname in ('solan2','solan3','hakkebakke'):
-				path = set_shot_sm(
-					self, what, projectname, seqname, shotname,
-					data[0]['project']['path_root'], change_shot, step
-				)
-				do_set_folder_refactoring(self, path)
-				return path
-			else:
-				if not what:
-					what = self.what
-				elif what != self.what:
-					# ugly legacy stuff - should have spent a bit more time on this back in
-					# the day
-					# I think self.what remembers what folders to select - like if you click
-					# a button in Explorer toolbar, this is called with a specific what,
-					# whereas rest of the time, when called by clikcing shit in grid, we
-					# reuse self.what. Which is probably stupid and we should just query the
-					# gui each time
-					##print("self.what:'%s', what:'%s'" % (self.what, what))
-					self.what = what
-
-				# oh but VATT the fuck - should we pass project/seq/shot at all or always extract from data?
-				if not projectname:
-					projectname = data[0]['projectname']
-				if not seqname:
-					seqname = data[0]['seqname']
-				if not shotname:
-					# oh but VATT the fuck
-					shotname = data[0]['code']
-
+		if isinstance(shot, (list, tuple)):
+			shot = shot[0]
 		getpaths = SpaghettiHorror(
 			'self.what', what, shot, shot['projectname'], shot['seqname'], shot['code'],
 			change_shot, step, caller
@@ -292,7 +254,7 @@ if 1:
 	def do_set_folder_refactoring(self, dirpath, select_file='',
 	                              show_warning=True, show_create_dir=True,
 	                              warning_text = ''):
-		print('do_set_folder_refactoring', dirpath)
+##		print('do_set_folder_refactoring', dirpath)
 		self.requested_path = dirpath = Path(dirpath)
 		self.requested_path_exists = True
 		self.nearest_parent = ''
@@ -372,16 +334,18 @@ projectname/seqname/shotname = {projectname}/{seqname}/{shotname}
 HACK_WHAT = []
 HACK_STEP = []
 """
+from qshot.lib.qtemplates.pathobject import PathTemplate
+
 class SpaghettiHorror(object):
 	def __init__(self, self_what, VATT, data, projectname='', seqname='', shotname='',
 		         change_shot=True, step='', caller=''):
 		"""This code is insane. But it's worked sicne 2014, so not cahing it any time soon"""
-		_log.debug(VATT)
-		if VATT=='shotdir':
+		if VATT in (None, '', 'shotdir'):
 			# 2024-04: shotdir removed, so just avoid errors here by selecting
 			# new default if shotdir has been saved to preferences
 			VATT = 'seqdir'
 		shot = data
+
 		"""
 		if VATT not in HACK_WHAT:
 			HACK_WHAT.append(VATT)
@@ -392,12 +356,12 @@ class SpaghettiHorror(object):
 		_log.debug(str([VATT, projectname, seqname, shotname, change_shot, step, caller]))
 
 
+		"""
 		self.what = self_what
 		self.projectname = projectname
 		self.seqname     = seqname
 		self.shotname    = shotname
 		self.step        = step
-		"""
 		same = False
 		if (projectname, seqname, shotname) == ('','','')\
 		   or all([projectname==self.projectname, seqname==self.seqname, shotname==self.shotname]):
@@ -418,186 +382,149 @@ class SpaghettiHorror(object):
 			project = api.ProjectCache.get(data[0]['projectname'])
 		"""
 		project = shot['project']
-		from qshot.lib.qtemplates.pathobject import PathTemplate
+
 		tpl = PathTemplate(
 			project['path_root'], seq=shot['seqname'], shot=shot['code']
 		)
-		if VATT in ('animdir', 'lightdir', 'cfxsimdir', 'compdir'):# in ('block', 'anim', 'layout'):
-			self.shotpath = tpl.shot_workdir(step=VATT.replace('dir', ''))
-		elif VATT=='seqdir':
-			self.shotpath = tpl.sequencedir()
 
 		if VATT=='dingaDangDong':
 			VATT = ppk.OUTPUT_ANIMCACHE_FILES
-		if VATT in (
-			ppk.OUTPUT_ANIMCACHE_FILES,
-			ppk.OUTPUT_CFXSIM_FILES,
-			ppk.OUTPUT_SLAPRENDER_FILES,
-			ppk.OUTPUT_VFX_FILES
-		):
-			self.shotpath = tpl.cache(
-				step=VATT.replace('output_', '').replace('_files', ''),
-				version='latest',
-				folder=True
-			)
+
+		elif VATT in ('animdir', 'lightdir', 'cfxsimdir', 'compdir'):# in ('block', 'anim', 'layout'):
+			self.shotpath = tpl.shot_workdir(step=VATT.replace('dir', ''))
+
+		elif VATT=='seqdir':
+			self.shotpath = tpl.sequencedir()
+
+		elif 'cache/' in VATT:
+			step = VATT[6:]
+			self.shotpath = tpl.cache(step=step, folder=True)
 			if not self.shotpath.exists():
 				# Possibly not a main folder
 				self.shotpath = self.shotpath.up(2)
+
+		elif 'output/' in VATT:
+			step = VATT[7:]
+			has_latest = [] # ['animcache', 'slaprender']
+			self.shotpath = tpl.output(
+				step=step,
+				version='latest' if step in has_latest else 'FOOBARF',
+				folder=True
+			)
+			self.shotpath = self.shotpath.replace('FOOBARF', '')
+			if not self.shotpath.exists():
+				# Possibly not a main folder
+				self.shotpath = self.shotpath.up(2)
+
 		elif VATT in ('output_animcache_render',):
 			self.shotpath = tpl.output(step='animcache', version='latest', folder=True)
+
 		elif VATT.startswith('output_'):
 			self.shotpath = tpl.output(step=VATT[7:], version='latest', folder=True)
 			if not self.shotpath.exists() and self.shotpath.parent.exists():
 				self.shotpath = self.shotpath.parent
 
-
-		return
-
-		"""
-		_prpaths_args = {
-	        'projectname': self.projectname,
-	        'seqname': self.seqname,
-	        'shotname': self.shotname,
-	        'projectdir': project['path_root']
-		}
-		prpaths = qshot.filesys.path_template.PathTemplate(**_prpaths_args)
-		"""
-		if step:
-			if step in ('layout', 'block', 'anim', 'vfx', 'sim'):
-				self.what = ppk.ANIMDIR
-			elif step in ('light', 'render'):
-				self.what = ppk.LIGHTDIR
-			elif step == 'comp':
-				self.what = ppk.COMPDIR
-			elif step == 'comp':
-				self.what = ppk.COMPDIR
-			else:
-				self.what = ppk.SHOTDIR
-
-		if change_shot:
-			if not shotname:
-				if seqname:
-					# too much trouble for now: maintain anim as selection when selecting new seq
-					# maybe we should always auto select the first row?
-					if self.what=='anim' \
-					   and (projectname or self.projectname) in ('pelle','pelle2'):
-						VATT = 'anim'
-					else:
-						VATT = ppk.SEQDIR
-				else:
-					raise ValueError('seqname/shotname')
-			else:
-				VATT = self.what or ppk.SHOTDIR
-
-			if not VATT:
-				if shotname:
-					VATT = ppk.SHOTDIR
-				elif seqname:
-					if self.what=='anim' and (projectname or self.projectname) in ('pelle','pelle2'):
-						VATT = 'anim'
-					else:
-						VATT = ppk.SEQDIR
-				else:
-					raise ValueError('VATT')
-
 		else:
-			self.what = VATT
-		"""
-		if projectname in ('hakkebakke','solan2','solan3'):
-			# difference between dragon paths and normal paths keys, damnit
-			if VATT == 'shot_dir':
-				VATT = ppk.SHOTDIR
-			if VATT == 'seq_dir':
-				VATT = ppk.SEQDIR
-			if VATT == 'comp_dir':
-				VATT = ppk.COMPDIR
-		"""
+			qshot.RAISE_HELL('Da fok wat: ' + VATT)
 
-		if VATT=='animdir':# and project['project_type']=='Commercial':
-			# use dbconfig for this: Whether shit is seq or shot based
-			path = tpl.sequence_workdir(step='anim')
-			#path = prpaths._ppget(ppk.SHOTDIR)+'/anim'
-			#if not path.exists() and (prpaths._ppget(ppk.SEQDIR)+'/anim').exists():
-			#	path = prpaths._ppget(ppk.SEQDIR)+'/anim'
-		elif VATT=='shotdir':
-			path = tpl.sequencedir()
+		# //////////////////////////////////////////////////////////////////////////////
+		if False:
+
 			"""
-			path = tpl.shotdir()
-			if VATT=='shotdir':
-				try:
-					path = prpaths._ppget('shotdir')
-				except:
-					path = prpaths._ppget('seqdir')
+			_prpaths_args = {
+				'projectname': self.projectname,
+				'seqname': self.seqname,
+				'shotname': self.shotname,
+				'projectdir': project['path_root']
+			}
+			prpaths = qshot.filesys.path_template.PathTemplate(**_prpaths_args)
+			"""
+			if step:
+				if step in ('layout', 'block', 'anim', 'vfx', 'sim'):
+					self.what = ppk.ANIMDIR
+				elif step in ('light', 'render'):
+					self.what = ppk.LIGHTDIR
+				elif step == 'comp':
+					self.what = ppk.COMPDIR
+				elif step == 'comp':
+					self.what = ppk.COMPDIR
+				else:
+					self.what = ppk.SHOTDIR
+
+			if change_shot:
+				if not shotname:
+					if seqname:
+						# too much trouble for now: maintain anim as selection when selecting new seq
+						# maybe we should always auto select the first row?
+						if self.what=='anim' \
+						   and (projectname or self.projectname) in ('pelle','pelle2'):
+							VATT = 'anim'
+						else:
+							VATT = ppk.SEQDIR
+					else:
+						raise ValueError('seqname/shotname')
+				else:
+					VATT = self.what or ppk.SHOTDIR
+
+				if not VATT:
+					if shotname:
+						VATT = ppk.SHOTDIR
+					elif seqname:
+						if self.what=='anim' and (projectname or self.projectname) in ('pelle','pelle2'):
+							VATT = 'anim'
+						else:
+							VATT = ppk.SEQDIR
+					else:
+						raise ValueError('VATT')
+
 			else:
-				path = prpaths._ppget(VATT)
+				self.what = VATT
+			"""
+			if projectname in ('hakkebakke','solan2','solan3'):
+				# difference between dragon paths and normal paths keys, damnit
+				if VATT == 'shot_dir':
+					VATT = ppk.SHOTDIR
+				if VATT == 'seq_dir':
+					VATT = ppk.SEQDIR
+				if VATT == 'comp_dir':
+					VATT = ppk.COMPDIR
+			"""
 
-		if 'solan2' in self.projectname:
-			path = Path(drives.feature+'solan2_animatic2/FooTagE/%s/anim'%shotname)
-			if not path.exists():
-				path = Path(drives.feature+'solan2_animatic2/FooTagE/%s'%shotname)
+			if VATT=='animdir':# and project['project_type']=='Commercial':
+				# use dbconfig for this: Whether shit is seq or shot based
+				path = tpl.sequence_workdir(step='anim')
+				#path = prpaths._ppget(ppk.SHOTDIR)+'/anim'
+				#if not path.exists() and (prpaths._ppget(ppk.SEQDIR)+'/anim').exists():
+				#	path = prpaths._ppget(ppk.SEQDIR)+'/anim'
+			elif VATT=='shotdir':
+				path = tpl.sequencedir()
+				"""
+				path = tpl.shotdir()
+				if VATT=='shotdir':
+					try:
+						path = prpaths._ppget('shotdir')
+					except:
+						path = prpaths._ppget('seqdir')
+				else:
+					path = prpaths._ppget(VATT)
 
-		# more and more hacking shit
-		if step=='plate_root':
-			path = prpaths._ppget(ppk.SHOTDIR)+'/plate'
-		elif step=='sim':
-			path = prpaths._ppget(ppk.ANIMDIR)+'/cache'
-		elif step=='edit':
-			path = prpaths._ppget(ppk.EDITORIAL)
-		elif step=='vfx':
-			path = prpaths._ppget(ppk.SHOTDIR)+'/vfx'
-	"""
+			if 'solan2' in self.projectname:
+				path = Path(drives.feature+'solan2_animatic2/FooTagE/%s/anim'%shotname)
+				if not path.exists():
+					path = Path(drives.feature+'solan2_animatic2/FooTagE/%s'%shotname)
 
-		self.whawhawhat = VATT
-##		self.projectpaths = prpaths
-		self.shotpath = path
-		self.VATT = VATT
+			# more and more hacking shit
+			if step=='plate_root':
+				path = prpaths._ppget(ppk.SHOTDIR)+'/plate'
+			elif step=='sim':
+				path = prpaths._ppget(ppk.ANIMDIR)+'/cache'
+			elif step=='edit':
+				path = prpaths._ppget(ppk.EDITORIAL)
+			elif step=='vfx':
+				path = prpaths._ppget(ppk.SHOTDIR)+'/vfx'
+		"""
 
-
-
-def __set_shot_sm(self, VATT='', projectname='', seqname='', shotname='',
-				projectdir='', change_shot=True, step=''):
-	_log.debug(VATT)
-	import qshot.sm.takepaths
-	VATT = VATT or self.what
-	self.what = VATT or 'shot_dir'
-	paths = qshot.sm.takepaths.get_paths(
-		projectname, seqname, shotname, projectdir=projectdir
-	)
-	path = ''
-	VATT = self.what
-	if step:
-		VATT = step
-
-	if VATT=='shoot':
-		VATT = 'scene_dir'
-	if VATT in ('animatic','editorial','editorial_sequence','editorial_dir'):
-		path = paths['editorial_dir']
-	if VATT=='shoot':
-		path = paths['scene_dir']
-	if VATT=='xsheet':
-		path = paths['xsheet_dir']
-	if VATT == 'denoise':
-		path = paths['plate_dir']
-	if VATT in ('cleanup','comp'):
-		path = paths['comp_dir']
-
-	if VATT == 'shotdir':
-		VATT = 'shot_dir'
-	if VATT in ('denoise','cleanup'):
-		VATT = 'plate_dir'
-	if VATT in ('comp','compdir'):
-		VATT = 'comp_dir'
-	if VATT == 'seqdir':
-		VATT = 'seq_dir'
-	if VATT in ('animatic','editorial','editorial_sequence','editorial_dir'):
-		VATT = 'editorial_dir'
-	if VATT == 'cleanup':
-		VATT = 'plate_root'
-	path = paths.get(VATT)
-	if VATT == 'output_comp':
-		path  = Path(path).parent
-
-	self.whawhawhat = VATT
-	self.shotpath = path
-	self.VATT = VATT
-	return Path(path)
+			self.whawhawhat = VATT
+	##		self.projectpaths = prpaths
+			self.shotpath = path
+			self.VATT = VATT

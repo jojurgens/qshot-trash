@@ -17,6 +17,7 @@ from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
+from qshot import loggers
 from qshot import Path, Path as QPath
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.spyder.explorer as spyder_explorer
@@ -29,10 +30,9 @@ import qshot.sm
 
 from .explorer_config import _x
 from . import explorer_config as ex
-from . import explorer_widget_scratch as scratch
+from . import explorer_paths
 from . import fileinfo_widget
 
-from qshot import loggers
 _log = loggers.getLogger(ex._LOGNAME+'.command')
 
 if qshot.TYPE_CHECKING:
@@ -250,7 +250,9 @@ class ExplorerWidget(QtGui.QWidget):
 	def load_debug_tab(self, text):
 		self.tab_debug.load(text)
 
-	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
+	def set_path(self, entity_type, what, data, set_button=False, **kwargs):
+		if what:
+			qshot.RAISE_HELL('I guess we DO need the what arg then')
 		self._log.debug('')
 		self._shitfuck_args = locals().copy()
 		if not data or data[0].get('projectname') not in ('solan2','solan3','hakkebakke'):
@@ -260,7 +262,7 @@ class ExplorerWidget(QtGui.QWidget):
 		if not data:
 			data = self.entities
 		#else:
-		#	qshot.RAISE_HELL('no data passsed to set_shitfucker')
+		#	qshot.RAISE_HELL('no data passsed to set_path')
 
 		if isinstance(data, dict):
 			qshot.RAISE_HELL('data not dict')
@@ -279,17 +281,17 @@ class ExplorerWidget(QtGui.QWidget):
 			else:
 				self.hide_widgets()
 			return
-
+		what = self.toolbar.selected_buttons[entity_type]
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
 		if set_button and self.toolbar.buttons:
-			if data[0]['projectname']=='big_buck_bunny':
-				self._log.debug('big_buck_bunny setChecked shotdir button')
-				self.toolbar.buttons['shotdir'].setChecked(True)
-				self.what = 'shotdir'
+##			if data[0]['projectname']=='big_buck_bunny':
+##				self._log.debug('big_buck_bunny setChecked shotdir button')
+##				self.toolbar.buttons['shotdir'].setChecked(True)
+##				self.what = 'shotdir'
 
-			elif entity_type in ('Shot','Task'):
-				if what in ('block','anim','light'):
+			if entity_type in ('Shot','Task'):
+				if what in ('block', 'anim', 'light'):
 					self._log.debug('setChecked animdir button')
 					self.toolbar.buttons['animdir'].setChecked(True)
 					self.what = ppk.ANIMDIR
@@ -302,7 +304,7 @@ class ExplorerWidget(QtGui.QWidget):
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = ppk.COMPDIR
 
-		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
+		explorer_paths.set_path(self, entity_type, what, data, **kwargs)
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
@@ -329,10 +331,14 @@ class ExplorerWidget(QtGui.QWidget):
 			self.tab_fileinfo.show()
 		self.spacer.hide()
 
-	def do_set_folder_refactoring(self, filepath, select_file='', show_warning=True,
-	                              show_create_dir=True, warning_text=''):
-		scratch.do_set_folder_refactoring(self, filepath, select_file,
-		                                  show_warning, show_create_dir, warning_text)
+	def do_set_folder_refactoring(
+		    self, filepath, select_file='', show_warning=True,
+		    show_create_dir=True, warning_text=''
+		):
+		explorer_paths.do_set_folder_refactoring(
+			self, filepath, select_file,
+			show_warning, show_create_dir, warning_text
+		)
 
 	def _go_up_to_existing_parent(self, dirpath):
 		self.requested_path = dirpath = Path(dirpath)
@@ -447,7 +453,7 @@ class ExplorerWidget(QtGui.QWidget):
 			args = self._shitfuck_args
 			args.update(args.pop('kwargs'))
 			args.pop('self')
-			self.set_shitfucker(**args)
+			self.set_path(**args)
 
 			if 'solan' in link and 'xsheet' in link:
 				# we could use lots of warnings likethis
@@ -575,12 +581,12 @@ class ToolBar(QtGui.QToolBar):
 
 		def switch_dir(entity_type, what):
 			if what=='dingaDangDong':
-				what = ppk.OUTPUT_CACHE_ANIM
+				what = 'cache/animcache'
 			self.WHAT_HACK = what
 			self.selected_buttons[entity_type] = what
 			parent = self.parent() # type: explorer_widget.ExplorerWidget
-			parent.set_shitfucker(
-				entity_type, what, data=None, change_shot=False, caller='ToolBar'
+			parent.set_path(
+				entity_type, '', data=None, change_shot=False, caller='ToolBar'
 			)
 		self.actionGroup= QtGui.QActionGroup(self)
 
@@ -766,7 +772,7 @@ class ToolBar(QtGui.QToolBar):
 		"""Set check state on all buttons (we have buttons for all entity_types, with
 		the ones for the active type currently visible, so we need to make sure
 		that none of the none-visible ones is selected)"""
-		self._log.debug('')
+		self._log.debug(str(checked_button))
 		if not self.buttons:
 			return
 		for name, butt in self.buttons.items():
@@ -956,6 +962,7 @@ class SelectOutputFolderAction(QtGui.QAction):
 
 
 import qshot.qt.qthelpers as qth
+
 class SelectOutputFolderMenu(QtGui.QMenu):
 	selectedFolderOptioon = QtCore.Signal(str, str)
 	def __init__(self, parent, parentPageEvilHack, category):
@@ -971,13 +978,6 @@ class SelectOutputFolderMenu(QtGui.QMenu):
 		self.parentPageEvilHack = parentPageEvilHack
 		project = self.parentPageEvilHack.project
 		actionGroup= QtGui.QActionGroup(self)
-		#qth.makeAction(
-		#	self, 'Current Version',
-		#	lambda: self.somethingSelected.emit('current_version'),
-		#	checkable = True,
-		#	checked = True,
-		#	actionGroup = actionGroup
-		#)
 
 		def makeAction(label, what, checked=False):
 			qth.makeAction(
@@ -989,27 +989,36 @@ class SelectOutputFolderMenu(QtGui.QMenu):
 				actionGroup = actionGroup
 			)
 
+		stepnames = config_tasks.STEP_STATUS_CONFIG.step_gui_names
 		if category=='cache':
-			makeAction('AnimCache',        ppk.OUTPUT_ANIMCACHE_FILES)
-			makeAction('CfxSim cache',     ppk.OUTPUT_CFXSIM_FILES)
-			makeAction('SlapRender cache', ppk.OUTPUT_SLAPRENDER_FILES)
-			makeAction('Vfx cache',        ppk.OUTPUT_SLAPRENDER_FILES)
+			custom_stepnames = {
+				'animcache': 'AnimCache',
+				'slaprender': 'SlapRender cache',
+				'render': 'Render',
+			}
+			cache_steps = config_tasks.STEP_STATUS_CONFIG.cache_steps['default']
+			for step in cache_steps:
+				if step in custom_stepnames:
+					name = custom_stepnames[step]
+				else:
+					name = stepnames.get(step, step.capitalize()) + ' cache'
+				makeAction(name,  'cache/'+step)
 		else:
 			makeAction('Current Version', 'current_version', checked=True)
-			if project['path_template'] > 2020:
-				#makeAction('AnimCache files',   ppk.OUTPUT_ANIMCACHE_FILES)
-				makeAction('AnimCache render',  ppk.OUTPUT_ANIMCACHE_RENDER)
-				makeAction('Slap render',       ppk.OUTPUT_SLAPRENDER)
-				makeAction('AssetSim render',   ppk.OUTPUT_ASSETSIM)
-				makeAction('CrowdSim render',   ppk.OUTPUT_CROWDSIM)
-				makeAction('Preview render',    ppk.OUTPUT_PREVIEW)
-				makeAction('Render render',     ppk.OUTPUT_RENDER)
-				makeAction('Comp render',       ppk.OUTPUT_COMP)
-			else:
-				makeAction('AnimCache',         ppk.OUTPUT_CACHE_ANIM)
-				makeAction('AssetSim',          ppk.OUTPUT_ASSETSIM)
-				makeAction('Render Output',     ppk.OUTPUT_RENDER)
-				makeAction('Comp Output',       ppk.OUTPUT_COMP)
+			playable_steps = config_tasks.STEPS3.get(
+				'Shot', project['code'], playable=True
+			)
+			for step in playable_steps:
+				if step in ('animatic', 'light'):
+					continue
+				name = stepnames.get(step, step.capitalize())
+				if not name:
+					if name in ('previz', 'layout', 'block', 'amim'):
+						name += ' blast'
+					else:
+						name += ' render'
+
+				makeAction(name,  'output/'+step)
 
 	def parent(self):
 		# type: () -> ToolBar
@@ -1025,14 +1034,17 @@ if __name__=='__main__':
 		id_2018 = ('dsd','sd')
 
 	app = APP()
-	w = ExplorerWidget(None, APPX=app,
-	                   rootdir=os.path.dirname(__file__),
-	                   SUBTAB_ARGS={'page_type':'Shot',
-	                                'app_id': 's;ldkslk',
-	                                'project': {'code':'solan3',
-	                                            'id':1000,
-	                                            'technique':'Stop Motion'},
-	                                'projectname':'solan3'})
+	w = ExplorerWidget(
+		None,
+		APPX=app,
+		rootdir=os.path.dirname(__file__),
+		SUBTAB_ARGS={
+			'page_type': 'Shot',
+			'app_id': 's;ldkslk',
+			'project': {'code': 'sabeltann2', 'id': 1000, 'technique': 'Stop Motion'},
+			'projectname': 'solan3',
+		},
+	)
 	w.resize(800, 600)
 	w.show()
 	app.window = w

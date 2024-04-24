@@ -47,6 +47,16 @@ class QvistenPathConfig(object):
 			project = 'fullgass'
 		return project
 
+	def guess_version(self, project, step):
+		if step in ('layout', 'blast', 'anim', 'comp'):
+			return ''
+		else:
+			return 'latest'
+
+	def guess_layer(self, project, step):
+		#if step in ('layout', 'blast', 'anim', 'comp'):
+		return 'main'
+
 	def guess_filetype(self, project, step, fullres, proxy):
 		# type: (str, str, bool, bool) -> str
 		if fullres and proxy:
@@ -199,13 +209,13 @@ class PathTemplate(object):
 			# Comp is currently the only step that has individual shot folders
 			pth = self.get('shot_workdir', **args)
 		else:
-			pth = self.get('sequence_workdir', **args) + '/' + step
+			pth = self.get('sequence_workdir', **args)
 		return pth
 
 	def cache(
-		    self, step='', shot='', layer='main', version='', # type: str|int
+		    self, step='', shot='', layer='', version='', # type: str|int
 			ext='', seq='', extra='', rootdir='',
-			folder=False, filename=False,
+			folder=False, filename=False, guess_arguments=True
 		):
 		"""::
            'N:/sabeltann2/feature',
@@ -232,6 +242,12 @@ class PathTemplate(object):
                <<: *CACHE
                template: '@cache_versiondir/@cachefile_bare'
 		"""
+		if guess_arguments:
+			if not layer:
+				layer = 'main' if step in ('slaprender',) else 'foo'
+			if not version:
+				version = 'latest' if step in ('slaprender',) else ''
+
 		args = _extract_args(locals())
 
 		if folder:
@@ -288,6 +304,12 @@ class PathTemplate(object):
 		if guess_arguments:
 			project = self.config.guess_project(rootdir or self._rootdir)
 
+			if not version:
+				version = self.config.guess_version(project, step or self._step)
+
+			if not layer:
+				layer = self.config.guess_layer(project, step or self._step)
+
 			if not (self._aov or aov):
 				aov = self.config._stupid_aov(project, step or self._step)
 
@@ -303,8 +325,10 @@ class PathTemplate(object):
 			result = str(self.get('outputfile_bare', **args))
 		else:
 			result = self.get('outputfile_full', **args)
+
 		if not any([proxy, fullres]):
 			result = result.replace('EXTWTF', '%s')
+
 		return result
 
 
