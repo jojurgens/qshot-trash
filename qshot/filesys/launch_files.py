@@ -113,7 +113,12 @@ def cache_usd(what, entity, parent=None):
 	from qshot.lib.qtemplates.pathobject import PathTemplate
 	tpl = PathTemplate(entity['project']['path_root'])
 	path = tpl.cache(
-		step='animcache', seq=seqname, shot=shotname, version='latest', ext='usda'
+		step='animcache',
+		seq=seqname,
+		shot=shotname,
+		layer='main',
+		version='latest',
+		ext='usd'
 	)
 	if path.exists():
 		if what == 'open_cachedir':
@@ -122,7 +127,9 @@ def cache_usd(what, entity, parent=None):
 			_launch_usdview(parent, entity, path)
 	elif parent:
 		qshot._PY3_ERRORS.append('crashes on multiple shows')
-		QtGui.QMessageBox.warning(parent, 'No such luck', 'Could not find ' + path)
+		QtGui.QMessageBox.warning(
+			parent, 'No such luck', 'Could not find ' + path
+		)
 
 
 def cache_usd_2020(what, entity, parent=None):

@@ -110,12 +110,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if hotkey=='F':
 			from qshot.entities.shot.page.shot_menu import FolderMenu
 			menu = FolderMenu(self.widget)
-			menu.setup_folder_actions(self.selectedEntities())
+			menu.setupActions(self.selectedEntities())
+			menu.exec_(QtGui.QCursor.pos())
+
+		elif hotkey=='N':
+			from qshot.entities.shot.page.nuke_menu import buildNukeMenu
+			menu = buildNukeMenu(self.widget, self.selectedEntities())
 			menu.exec_(QtGui.QCursor.pos())
 
 		elif hotkey=='U':
-			from qshot.entities.shot.page.nuke_menu import buildNukeMenu
-			menu = buildNukeMenu(self.widget, self.selectedEntities())
+			from qshot.entities.shot.page.shot_menu import UsdMenu
+			menu = UsdMenu(self.widget)
+			menu.setupActions(self.selectedEntities())
 			menu.exec_(QtGui.QCursor.pos())
 
 		elif hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.gui.detailsTabActive():

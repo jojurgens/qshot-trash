@@ -44,7 +44,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                          'shot_ids': shot_ids,
 		                          'sequences': seq_ids})
 
-	def load_siblings(self, *x):
+	def loadSiblingsCommand(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
 		sidebar = self.parentPage.sidebar
 		sidebar.customSearch.checkBox.setVisible(True)

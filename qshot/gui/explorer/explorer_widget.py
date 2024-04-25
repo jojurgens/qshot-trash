@@ -1025,6 +1025,44 @@ class SelectOutputFolderMenu(QtGui.QMenu):
 		return super(SelectOutputFolderMenu, self).parent()
 
 
+def getShotFolderPaths(project, category):
+	# mostly the same as SelectOutputFolderMenu, just refactoring so that it works with
+	# folder context menu in shot page. Will merge code afterwards
+	things = []
+	stepnames = config_tasks.STEP_STATUS_CONFIG.step_gui_names
+	if category=='cache':
+		custom_stepnames = {
+			'animcache': 'AnimCache',
+			'slaprender': 'SlapRender cache',
+			'render': 'Render',
+		}
+		cache_steps = config_tasks.STEP_STATUS_CONFIG.cache_steps['default']
+		for step in cache_steps:
+			if step in custom_stepnames:
+				name = custom_stepnames[step]
+			else:
+				name = stepnames.get(step, step.capitalize()) + ' cache'
+			things.append((name,  'cache/'+step))
+	else:
+		#makeAction('Current Version', 'current_version', checked=True)
+		playable_steps = config_tasks.STEPS3.get(
+			'Shot', project['code'], playable=True
+		)
+		for step in playable_steps:
+			if step in ('animatic', 'light'):
+				continue
+			name = stepnames.get(step, step.capitalize())
+			if not name:
+				if name in ('previz', 'layout', 'block', 'amim'):
+					name += ' blast'
+				else:
+					name += ' render'
+
+			things.append((name,  'output/'+step))
+	return things
+
+
+
 if __name__=='__main__':
 	import _init_qt
 	qapp = _init_qt.startup()

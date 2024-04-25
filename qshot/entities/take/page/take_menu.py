@@ -43,7 +43,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						    icon = qicons2.arrow.thin_left_12)
 		self.addSeparator()
 
-		self.setup_folder_actions()
+		self.setupActions()
 		self.addSeparator()
 		self.makeAction('Compare Selected', # Compare, not Wipe. Alvaro got nervous
 				        lambda *x: take_actions.rv_compare(self, 'wipe_selected'),
@@ -197,7 +197,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		return dragpaths.get_paths(**self.first.sourcedata)
 
 
-	def setup_folder_actions(self):
+	def setupActions(self):
 		self._log.debug('')
 
 		makeAction(self, 'Open Shot Folder',
