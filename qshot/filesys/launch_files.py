@@ -153,7 +153,7 @@ def _launch_usdview(parent, asset, path):
 
 		app = qshot.core.get_app_from_parent(parent)
 		app.gui.showPopupThing(
-			'Opening %s' % parent, 2000, aboveMouse=True
+			'Opening %s' % path.replace('asset/', 'asset/<br>'), 4000, aboveMouse=True
 		)
 	else:
 		QtGui.QMessageBox.warning(

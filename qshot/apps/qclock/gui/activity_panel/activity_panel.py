@@ -79,8 +79,73 @@ class ActivityApp(app_2022.CoreApp):
 			active_tasks = None,    # type: list[ActivityPanelTask] | None
 			clear_tasks = False
 		):
-		"""Update or refetch data for an existing context. """
 		# type: (...) -> Context
+		"""Update or refetch data for an existing context. """
+		"""
+		# 1. **Checking for Active Project Changes Multiple Times**:
+        #
+		#    - The condition `if active_project and active_project != curr_ctx.active_project:`
+		#    checks if the active project has changed. If this condition is true, it clears
+		#    the relevant project-related  context data and forces a clearing of tasks.
+        #
+		#    - Later, `if refresh_projects` also sets the `force_clear_tasks` flag
+		#    to true unconditionally if projects are being refreshed. This
+		#    redundancy can be streamlined by consolidating task clearing logic
+		#    when either the active project changes or when projects are refreshed
+		#    generally.
+        #
+		# 2. **Setting `refresh_tasks` Inside `refresh_activities`**:
+        #
+		#    - There is a commented out line `## refresh_tasks = True` inside the
+		#    block for `if refresh_activities`. If this line were active, it would
+		#    imply that refreshing tasks should always follow refreshing
+		#    activities. This is a logical decision that might be revisited
+		#    depending on whether tasks always depend on activities. If they do,
+		#    this redundancy could be managed by automatically setting
+		#    `refresh_tasks` to true whenever `refresh_activities` is true outside
+		#    of the commented context, ensuring tasks are always updated following
+		#    an update to activities without requiring an explicit flag set each
+		#    time.
+        #
+		# 3. **Repeated Clearing of Task Data**:
+		#    - The code explicitly clears tasks multiple times under different conditions:
+		# 	 - `force_clear_tasks` is set to true under multiple conditions.
+		# 	 - There is explicit clearing of tasks and activities when projects
+		#      or active projects change.
+		# 	 - `clear_tasks` parameter also independently clears tasks.
+		#    - This could be streamlined by establishing a single point in the
+		#    code where task data is cleared based on the culmination of
+		#    conditions earlier in the method, reducing the need to check and
+		#    clear multiple times.
+        #
+		# 4. **Type Checking for Projects and Activities**:
+        #
+		# 5. **Context Copying and Argument Setting**:
+        #
+		#    - The method copies the current context `curr_ctx =
+		#    self.context.copy()` early in the process but also repeatedly sets
+		#    values based on conditions. It might be more efficient to determine
+		#    all changes first and then apply a single update to the context,
+		#    rather than adjusting `curr_ctx` incrementally.
+        #
+		# To improve these redundancies:
+		# - Consolidate task clearing logic into a single decision point based on flags and
+		#   conditions set throughout the method.
+		# - Automate task refresh when activities are refreshed, if logically appropriate,
+		#   to ensure data consistency.
+		# - Simplify the handling of context updates by collecting all changes first and
+		#   applying them in one go to reduce potential errors and improve clarity.
+		"""
+		#print('\n'.join([
+		#    '\nrefresh_context',
+		#    '    refresh_projects: {refresh_projects}',
+		#    '  refresh_activities: {refresh_activities}',
+		#    '       refresh_tasks: {refresh_tasks}',
+		#    '      active_project: {active_project}',
+		#    '     active_activity: {active_activity}',
+		#    '        active_tasks: {active_tasks}',
+		#]).format(**locals()))
+		#print(refresh_projects, refresh_activities, refresh_tasks, active_project, active_activity, active_tasks)
 		if activities:
 			qshot.RAISE_HELL('activities')
 		if projects and not isinstance(projects[0], ActivityPanelProject):
@@ -272,22 +337,24 @@ class ActivityApp(app_2022.CoreApp):
 			self._log.debug(msg + ' - pass up to parent')
 			self._parent_app.message_from_child(what)
 
-		elif what=='set_project_is_qshot':
-			# hackballz
-			prj = qshot.api.find_one('Project', id=args['project'].pp_id)
-			prj.setattr('qshot', args['yeah'])
-			prj.commit()
-			self.refresh_context(refresh_projects=True)
-
+		#elif what=='set_project_is_qshot':
+		#	# hackballz
+		#	prj = qshot.api.find_one('Project', id=args['project'].pp_id)
+		#	prj.setattr('qshot', args['yeah'])
+		#	prj.commit()
+		#	self.refresh_context(refresh_projects=True, secret='set_project_is_qshot')
 
 		else:
-			raise RuntimeError('No idea what to do about this')
+			raise RuntimeError('Unknown action: %s' % what)
 
 	def add_activity(self):
 		# kick message upstairs to parent app
 		activity = self.context.active_activity or {} # type: ActivityPanelTaskGroup # type: ignore
 		if not activity:
-			self.show_warning('Nothing selected', 'Please select an activity')
+			self.show_warning(
+			    dialog_title='Nothing selected',
+			    text='Please select an activity',
+			)
 			return
 		args = {
 			'taskgroup': activity,
@@ -297,17 +364,18 @@ class ActivityApp(app_2022.CoreApp):
 
 		if not self.context.active_project:
 			self.show_warning(
-			    'Nothing selected', 'Please select a project and an activity'
+			    dialog_title='Nothing selected',
+			    text='Please select a project and an activity',
 			)
 		elif activity.get('_is_qshot') and not self.context.active_tasks:
 			self.show_warning(
-			    'Nothing selected',
-			    'Please select a Qshot task'
+			    dialog_title='Nothing selected',
+			    text='Please select a Qshot task',
 			)
 		elif not activity:
 			self.show_warning(
-			    'Nothing selected',
-			    'Please select an activity'
+			    dialog_title='Nothing selected',
+			    text='Please select an activity',
 			)
 		else:
 			# FixMe: Maybe doing this through parent app is clunky

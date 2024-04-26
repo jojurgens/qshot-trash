@@ -31,7 +31,7 @@ if __name__=='__main__':
 	sys.argv.extend([
 		'-log_broadcast',
 		# '-testdb',
-		'-log_prints',
+		#'-log_prints',
 		#'-log_to_stdout',
 		'-loglevel', 'DEBUG',
 		'-logwindow'
