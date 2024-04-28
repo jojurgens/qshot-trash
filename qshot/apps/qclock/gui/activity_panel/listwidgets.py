@@ -184,17 +184,21 @@ class ItemList(QtGui.QWidget):
 			if collapsed:
 				self.listWidget.collapseItems(collapsed, expandOthers=True)
 
-	def restoreSelection(self):
+	def restoreSelection(self, message_app=True):
 		if self.listWidget._previousSelectionForReal:
 			self.listWidget.selectByValue(
-				self.listWidget._previousSelectionForReal_text)
+				self.listWidget._previousSelectionForReal_text
+			)
 			data = self.listWidget.selectedData()
-			if data and self._singleSelect:
+			if self._singleSelect:
+				if data:
 				data = data[0]
+				else:
+					data = None
 
+			if message_app:
 			self.app.message_from_child(
-				const.ITEM_CLICKED,
-				{
+					const.ITEM_CLICKED, {
 					'what': self._what,
 					'value': data,
 					'called_from': self.__class__.__name__ + '.restoreSelection()'
@@ -248,13 +252,23 @@ class ItemList(QtGui.QWidget):
 			and data[0] in ('Qshot Asset Tasks', 'Qshot Seq Tasks', 'Qore Activities')):
 			return
 
+		# ugly hack, something wrong when selecting top items - child lists should be cleared
+		firstItem = self.listWidget.selectedItems()[0]
+		text = firstItem.text(0)
+		if text in (
+			'Commercial', 'Admin', 'Design', 'Feature Film',  'Illustration',
+			'Short Film', 'Qvisten', 'Promotion', 'Pitch/Development'
+		):
+			self.app.message_from_child(
+				'clear_context', {},
+				called_from = self.__class__.__name__ + '._selectionChanged()'
+			)
+		else:
 		self.app.message_from_child(
 			const.ITEM_CLICKED,
-			{
-				'what': self._what,
-				'value': data,
-				'called_from': self.__class__.__name__ + '._selectionChanged()'
-			})
+				{'what': self._what, 'value': data},
+				called_from = self.__class__.__name__ + '._selectionChanged()'
+			)
 
 	def _itemsExpandedCollapsed(self, indexes):
 		self.guiState['expanded'], self.guiState['collapsed'] = \
