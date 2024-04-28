@@ -231,7 +231,50 @@ class ActivityApp(app_2022.CoreApp):
 
 		self.context = Context(**args)
 		self.push_context(force_clear_tasks)
+		self._verify_no_stupid_stuff()
 		return self.context
+
+	def _verify_no_stupid_stuff(self):
+		selected_projects   = self.window.projectList.listWidget.selectedData()  # type: dt.ActivityPanelProject
+		selected_taskgroups = self.window.activityList.listWidget.selectedData() # type: dt.ActivityPanelTaskGroup
+		selected_tasks      = self.window.taskList.listWidget.selectedData()     # type: dt.ActivityPanelTask
+
+		if not selected_projects:
+			if selected_taskgroups:
+				raise InconsistentData('taskgroup list not cleared')
+			if selected_tasks:
+				raise InconsistentData('task list not cleared')
+
+		if not selected_taskgroups:
+			if selected_tasks:
+				raise InconsistentData('task list not cleared')
+
+		project_id = selected_projects[0].pp_id
+		if selected_projects:
+			from qshot.qt import Qt
+			taskgroup_items = [
+			    item for item in self.window.activityList.listWidget.traverseItems()]
+			taskgroup_data = [
+			    item.data(0, Qt.UserRole) for item in taskgroup_items
+			    if item.data(0, Qt.UserRole)
+			]
+			wrong_taskgroups = [
+			    x.tgrp_project_code for x in taskgroup_data if x.tgrp_project_id != project_id]
+			if wrong_taskgroups:
+				print('Wrong project on taskgroups')
+
+		if selected_taskgroups:
+			task_items = [
+			    item for item in self.window.taskList.listWidget.traverseItems()]
+			task_data = [
+			    item.data(0, Qt.UserRole) for item in task_items
+			    if item.data(0, Qt.UserRole)
+			]
+			wrong_tasks = [
+			    x.tt_project_id for x in task_data if x.tt_project_id != project_id]
+			if wrong_tasks:
+				print('Wrong project on tasks')
+
 
 	def push_context(self, force_clear_tasks=False):
 		if force_clear_tasks:

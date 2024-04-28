@@ -548,6 +548,12 @@ class TaskList(ItemList):
 			not self.guiState.get('activeTasksOnly')
 		)
 
+	def restoreSelection(self, *x):
+		# Avoids forcing app.refreshContext() a second time during context
+		# refresh, as this will set app._previous_context to the CURRENT context
+		# and parts of load may fail
+		super(TaskList, self).restoreSelection(message_app=False)
+
 	def contextChanged(self, context):
 		if context.active_project:
 			self.setVisible(context.active_project['code']!='ferie_fravaer')
