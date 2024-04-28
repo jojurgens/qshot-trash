@@ -31,6 +31,7 @@ LOG = logging.getLogger(__name__)
 
 SHOW_DEBUG_LABEL = False
 SHOW_DEBUG_TOOLTIP = qshot.DEBUGMODE
+SHOW_DEBUG_PROJECT = 'dev' in __file__.lower()
 
 class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
@@ -171,7 +172,7 @@ class ItemList(QtGui.QWidget):
 	def refreshList(self, rows):
 		LOG.debug('Refresh list (%i rows)' % len(rows))
 		collapsed = self.guiState.get('collapsed')
-		with BlockAppSignals():
+		with BlockAppSignals(caller='ItemList.refreshList %s' % self._what):
 			self.clear()
 			for i, entry in enumerate(rows): ## (enumerate is just for debug here)
 				# Filter what rows will be displayed so that we hide inactive or
@@ -192,17 +193,17 @@ class ItemList(QtGui.QWidget):
 			data = self.listWidget.selectedData()
 			if self._singleSelect:
 				if data:
-				data = data[0]
+					data = data[0]
 				else:
 					data = None
 
 			if message_app:
-			self.app.message_from_child(
+				self.app.message_from_child(
 					const.ITEM_CLICKED, {
-					'what': self._what,
-					'value': data,
-					'called_from': self.__class__.__name__ + '.restoreSelection()'
-				})
+						'what': self._what,
+						'value': data,
+						'called_from': self.__class__.__name__ + '.restoreSelection()'
+					})
 
 	def addItem(self, entry):
 		tree = self.listWidget
@@ -264,8 +265,8 @@ class ItemList(QtGui.QWidget):
 				called_from = self.__class__.__name__ + '._selectionChanged()'
 			)
 		else:
-		self.app.message_from_child(
-			const.ITEM_CLICKED,
+			self.app.message_from_child(
+				const.ITEM_CLICKED,
 				{'what': self._what, 'value': data},
 				called_from = self.__class__.__name__ + '._selectionChanged()'
 			)
@@ -478,9 +479,10 @@ class ActivityList(ProjectList):
 	def _displayValue(self, data):
 		# type: (ActivityPanelTaskGroup) -> str
 		if qshot.LoggedInUser._userdata['login'] in qshot.config.SUPERUSERS:
-			return u'{label} ({number})'.format(
+			return u'{prj}{label} ({number})'.format(
 				label = data.tgrp_label,
-				number = data.tgrp_number
+				number = data.tgrp_number,
+				prj = '%s:' % data.tgrp_project_code[:3].upper() if SHOW_DEBUG_PROJECT else ''
 			)
 		else:
 			return data.tgrp_label
@@ -528,7 +530,9 @@ class TaskList(ItemList):
 
 	def _displayValue(self, task):
 		# type: (ActivityPanelTask) -> str
-		return task.tt_link_name # type: str
+		if SHOW_DEBUG_PROJECT:
+			return task.tt_project_code[:3].upper() +':' + task.tt_link_name
+		return task.tt_link_name
 
 	def _getIcon(self, task):
 		# type: (ActivityPanelTask) -> QtGui.QIcon
