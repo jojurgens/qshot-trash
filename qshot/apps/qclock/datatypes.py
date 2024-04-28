@@ -287,6 +287,13 @@ class ActivityPanelTask(sdict):
 		self.tt_status    = data['status'] # type: str
 		self.tt_id        = data['id'] # type: int
 		self.tt_code      = data['code'] # type: str
+		self.tt_project_id= data.get('project_id', -1) # type: int
+		self.tt_project_code= data.get('projectname', 'foo') # type: str
+
+	def __repr__(self):
+		return _encode_str(u"<ActivityPanelTask %s/%s at %s>" % (
+		    self.tt_code, self.tt_id, hex(id(self)),
+		))
 
 class SqlQueryString(unicode):
 	def __repr__(self):
