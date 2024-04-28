@@ -31,7 +31,7 @@ LOG = logging.getLogger(__name__)
 
 SHOW_DEBUG_LABEL = False
 SHOW_DEBUG_TOOLTIP = qshot.DEBUGMODE
-SHOW_DEBUG_PROJECT = False #'dev' in __file__.lower()
+SHOW_DEBUG_PROJECT = 'dev' in __file__.lower()
 
 class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
@@ -172,7 +172,7 @@ class ItemList(QtGui.QWidget):
 	def refreshList(self, rows):
 		LOG.debug('Refresh list (%i rows)' % len(rows))
 		collapsed = self.guiState.get('collapsed')
-		with BlockAppSignals():
+		with BlockAppSignals(caller='ItemList.refreshList %s' % self._what):
 			self.clear()
 			for i, entry in enumerate(rows): ## (enumerate is just for debug here)
 				# Filter what rows will be displayed so that we hide inactive or
@@ -265,8 +265,8 @@ class ItemList(QtGui.QWidget):
 				called_from = self.__class__.__name__ + '._selectionChanged()'
 			)
 		else:
-		self.app.message_from_child(
-			const.ITEM_CLICKED,
+			self.app.message_from_child(
+				const.ITEM_CLICKED,
 				{'what': self._what, 'value': data},
 				called_from = self.__class__.__name__ + '._selectionChanged()'
 			)
