@@ -31,6 +31,7 @@ LOG = logging.getLogger(__name__)
 
 SHOW_DEBUG_LABEL = False
 SHOW_DEBUG_TOOLTIP = qshot.DEBUGMODE
+SHOW_DEBUG_PROJECT = False #'dev' in __file__.lower()
 
 class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
@@ -184,7 +185,7 @@ class ItemList(QtGui.QWidget):
 			if collapsed:
 				self.listWidget.collapseItems(collapsed, expandOthers=True)
 
-	def restoreSelection(self):
+	def restoreSelection(self, message_app=True):
 		if self.listWidget._previousSelectionForReal:
 			self.listWidget.selectByValue(
 				self.listWidget._previousSelectionForReal_text)
@@ -192,13 +193,13 @@ class ItemList(QtGui.QWidget):
 			if data and self._singleSelect:
 				data = data[0]
 
-			self.app.message_from_child(
-				const.ITEM_CLICKED,
-				{
-					'what': self._what,
-					'value': data,
-					'called_from': self.__class__.__name__ + '.restoreSelection()'
-				})
+			if message_app:
+				self.app.message_from_child(
+						const.ITEM_CLICKED, {
+						'what': self._what,
+						'value': data,
+						'called_from': self.__class__.__name__ + '.restoreSelection()'
+					})
 
 	def addItem(self, entry):
 		tree = self.listWidget
@@ -464,9 +465,10 @@ class ActivityList(ProjectList):
 	def _displayValue(self, data):
 		# type: (ActivityPanelTaskGroup) -> str
 		if qshot.LoggedInUser._userdata['login'] in qshot.config.SUPERUSERS:
-			return u'{label} ({number})'.format(
+			return u'{prj}{label} ({number})'.format(
 				label = data.tgrp_label,
-				number = data.tgrp_number
+				number = data.tgrp_number,
+				prj = '%s:' % data.tgrp_project_code[:3].upper() if SHOW_DEBUG_PROJECT else ''
 			)
 		else:
 			return data.tgrp_label
@@ -514,7 +516,9 @@ class TaskList(ItemList):
 
 	def _displayValue(self, task):
 		# type: (ActivityPanelTask) -> str
-		return task.tt_link_name # type: str
+		if SHOW_DEBUG_PROJECT:
+			return task.tt_project_code[:3].upper() +':' + task.tt_link_name
+		return task.tt_link_name
 
 	def _getIcon(self, task):
 		# type: (ActivityPanelTask) -> QtGui.QIcon
@@ -547,6 +551,12 @@ class TaskList(ItemList):
 		self.checkBoxes['hideFinal'].setEnabled(
 			not self.guiState.get('activeTasksOnly')
 		)
+
+	def restoreSelection(self, *x):
+		# Avoids forcing app.refreshContext() a second time during context
+		# refresh, as this will set app._previous_context to the CURRENT context
+		# and parts of load may fail
+		super(TaskList, self).restoreSelection(message_app=False)
 
 	def contextChanged(self, context):
 		if context.active_project:
