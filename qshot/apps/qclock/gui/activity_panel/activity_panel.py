@@ -244,6 +244,12 @@ class ActivityApp(app_2022.CoreApp):
 		self._verify_no_stupid_stuff()
 		return self.context
 
+	def clear_context(self):
+		self.context.clear()
+		self.push_context(force_clear_tasks=True)
+		self.window.activityList.listWidget.clear() # just to be on the safe side!
+		self.window.taskList.listWidget.clear() # just to be on the safe side!
+
 	def _verify_no_stupid_stuff(self):
 		selected_projects   = self.window.projectList.listWidget.selectedData()  # type: dt.ActivityPanelProject
 		selected_taskgroups = self.window.activityList.listWidget.selectedData() # type: dt.ActivityPanelTaskGroup
@@ -322,6 +328,9 @@ class ActivityApp(app_2022.CoreApp):
 			    refresh_tasks = True,
 			)
 			self.push_context()
+
+		elif what=='clear_context':
+			self.clear_context()
 
 		elif what==const.ITEM_CLICKED:
 			self._log.info(msg)
@@ -491,6 +500,15 @@ class Context(qshot.sdict):
 	def __equals__(self, other):
 		# just leaving this as a reminder
 		raise NotImplemented('Context.__equals__')
+
+	def clear(self):
+		#self.projects        = projects or []
+		self.activities      = []
+		self.tasks           = []
+		self.active_project  = None
+		self.active_activity = None
+		self.active_tasks    = []
+
 
 
 
