@@ -27,7 +27,7 @@ else:
 	USERNAME = os.getenv('USER', os.getenv('USERNAME', ''))
 
 
-		
+
 VERBOSITY = 0 #3 if socket.gethostname()=='STASJON109' else 0
 PRINT_SQL = False
 PRINT_ERRORS = True
@@ -78,8 +78,10 @@ if REST:
 	from qshot.lib.daniels_funky_wrapper import request
 else:
 	from qshot.sql.helpers import execute_query
+	from qshot.sql.model import Computer
+	from qshot.sql.helpers import print_query
 
-		
+
 def get_rv_version():
 	if not MAC:
 		versionfile = [
@@ -160,6 +162,20 @@ def get_gpu():
 
 
 def set_value(column, value, sql=False):
+	"""Sets the value of a specified column on the Computer record.
+
+    Parameters:
+    column (str): The name of the column in the Computer table.
+    value (str/int/float): The value to be set for the specified column.
+    sql (bool, optional): Whether to use REST or direct database connection.
+                          If False (default), REST is attempted first,
+                          and if it fails, falls back to direct database connection.
+
+    Returns:
+    None
+    """
+    http_fail = ''
+    # function implementation..."""
 	http_fail = ''
 	if REST and not sql:
 		try:
@@ -177,20 +193,16 @@ def set_value(column, value, sql=False):
 
 	# NOT using rest, or the above failed. Fallback to database connection...
 	now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-	puter = execute_query("SELECT * FROM Computer WHERE code='%s'" % HOSTNAME)
-	statement = (
-		"UPDATE Computer set {column}='{value}',"
-		" updated_by_str='qshot_computerlist_add_info.py ({version})',"
-		" updated_at='{now}'"
-		" WHERE id={puter[0][id]}"
-		.format(version=__version__, **locals())
-	)
+
+	computer = Computer.find(Computer.code==HOSTNAME)
+	computer[column] = value
 	if PRINT_SQL:
-		print(statement)
+		print(
+			"UPDATE Computer set {column}='{value}' WHERE id={puter[0][id]}"
+			.format(version=__version__, **locals())
+		)
 	else:
 		PRINT(2, "%s='%s'" % (column, value))
-
-	execute_query(statement)
 
 	if http_fail:
 		PRINT(1, http_fail)

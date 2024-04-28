@@ -554,7 +554,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		    code = (
 				u'{pname}/{code}/{uname}/{date}/hours'.format(
 				pname = self.projectname or  '<unknown project>',
-		                    uname = self.username or  '<unknown user>',
+				uname = self.username or  '<unknown user>',
 				**self.__dict__
 			)),
 		    column = 'hours',

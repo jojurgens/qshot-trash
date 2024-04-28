@@ -83,26 +83,27 @@ def create_missing_studio_tasks(
 	_taskrecords = Task.find(Task.id.in_([t.id for t in tasks]))
 	_debug_data['tasks'] = qshot._entity_hash(_taskrecords, update_entity=False)
 
-	if tasks:
-		if len(tasks) > 1:
-			main_task = write_debug._handle_dupe_task_errors(
-			    tasks, error_callback, _debug_data
-			)
-			taskdata = {
-			    'entity_type': 'Task',
-			    'id': main_task.id,
-			    'code': main_task.code,
-			    'projectname': main_task.project.code,
-			    'new': False
-			}
-		else:
-			taskdata = {
-			    'entity_type': 'Task',
-			    'id': tasks[0][0],
-			    'code': tasks[0][1],
-			    'projectname': tasks[0][2],
-			    'new': False
-			}
+	if len(tasks) > 1:
+
+		main_task = write_debug._handle_dupe_task_errors(
+			tasks, error_callback, _debug_data
+		)
+		taskdata = {
+			'entity_type': 'Task',
+			'id': main_task.id,
+			'code': main_task.code,
+			'projectname': main_task.project.code,
+			'new': False
+		}
+	elif tasks:
+
+		taskdata = {
+			'entity_type': 'Task',
+			'id': tasks[0][0],
+			'code': tasks[0][1],
+			'projectname': tasks[0][2],
+			'new': False
+		}
 		try:
 			LOG.debug('Found existing task: %s ' % taskdata)
 		except UnicodeDecodeError: # æøå
@@ -241,9 +242,9 @@ def save_taskworks(
 if __name__=='__main__':
 	create_missing_studio_tasks(**{
 		'category': 'Ferie, syk, etc',
-		'label': '2 Egen sykdom (sykemelding)',
+		'label': '6 Godkjent avspasering (hele dager)',
 		'project_code': 'ferie_fravaer',
 		'project_id': 1630,
-		'taskgroup_id': 1670,
-		'user_id': 1114
+		'taskgroup_id': 1674,
+		'user_id': 959
 	})
