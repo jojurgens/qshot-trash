@@ -10,7 +10,7 @@ if __name__=='__main__':
 	#events.NO_EVENTS2 = True
 	#qshot.api.retire.retire_task(312891) # nimesh avspass
 	qshot.api.retire.retire_task(312921) # nimesh avspass
-	
+
 	sys.exit(0)
 
 from qshot import loggers
@@ -585,14 +585,14 @@ class RetireTask(RetireEntity):
 
 		DEBUG = {
 			'before': [
-		        rec.project, rec.asset, rec.shot, 
+		        rec.project, rec.asset, rec.shot,
 		        rec.usernames, rec.users, rec.users[:],
 		        rec.files, rec.taskgroup, rec.taskwork[:]
 		    ]
 		}
 		self._unset_values() #FIXME: Figure out how to deal with notes that are linked to multiple things
 		DEBUG['values_after'] = [
-		    rec.project, rec.asset, rec.shot, 
+		    rec.project, rec.asset, rec.shot,
 		    rec.usernames, rec.users, rec.users,
 		    rec.files, rec.taskgroup, rec.taskwork
 		]
@@ -658,6 +658,8 @@ def restore_task(record, commit=True):
 
 def retire_taskwork(rec, commit=True):
 	rec = resolve_one('TaskWork', rec, precommit=False) # type: m.TaskWork
+	if (rec.hours or 0) > 0:
+		raise Exception('Cannot retire taskwork records that have hours')
 	#if rec.retired:
 	#	# Some things were missing from the retire TaskWork function initially,
 	#	# so keep on retiring it, but don't create a new retire record.
