@@ -224,7 +224,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	@qshot.catch_errors
 	def makeUsdMenu(self):
 		self._log.debug('')
-		self.usdMenu = UsdMenu(self)
+		self.usdMenu = UsdMenu(self, self.selectedEntities())
 		self.addMenu(self.usdMenu)
 		self.usdMenu.setTitle('Usd (u)')
 		self.usdMenu.setIcon(
@@ -542,32 +542,49 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 class UsdMenu(QtGui.QMenu):
 	_log = loggers.getLogger(__name__+'.FolderMenu')
 
-	def setupActions(self, slected=None, shotSelected=True):
+	def __init__(self, parent, selectedEntities):
+		super(UsdMenu, self).__init__(parent)
+		self.selectedEntities = selectedEntities
+
+	def setupActions(self):
 		from qshot.filesys import launch_files
 		parent = qshot.get_app(self).window
+		entity = self.selectedEntities[0]
+
 		def EXECUTE(func, *args, **kwargs):
 			func(*args, **kwargs)
 			self._log.debug(str(func).split(' ')[1])
-		entity = slected[0]
+
 		makeAction(
 			self, "Anim Cache",
-			lambda *x: EXECUTE(launch_files.cache_usd, 'anim', entity, parent),
+			lambda *x: EXECUTE(launch_files.cache_usd, 'launch', entity, 'animcache', parent),
 			icon = qicons.logos.usd
 		)
 		makeAction(
 			self, "SlapRender",
 			lambda *x: EXECUTE(
-				launch_files.cache_usd, 'slaprender', entity, parent
+				launch_files.cache_usd, 'launch', entity, 'slaprender', parent
 			),
 			icon = qicons.logos.usd
 		)
 		makeAction(
-			self, "Open Cache Folder",
+			self, "Open AnimCache Folder",
 			lambda *x: EXECUTE(
-				launch_files.cache_usd, 'open_cachedir', entity, parent
+				launch_files.cache_usd, 'open_cachedir', entity, 'animcache', parent
 			),
 			icon = qicons.filetypes.folder
 		)
+		makeAction(
+			self, "Open SlapRender Folder",
+			lambda *x: EXECUTE(
+				launch_files.cache_usd, 'open_cachedir', entity, 'slaprender', parent
+			),
+			icon = qicons.filetypes.folder
+		)
+
+	def showEvent(self, event):
+		self.setupActions()
+		super(UsdMenu, self).showEvent(event)
 
 class QuicktimeMenu(QtGui.QMenu):
 	def __init__(self, parent, projectpaths, showFolders=True, showMovies=False):

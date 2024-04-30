@@ -15,25 +15,27 @@ def launch_files(projectname, files, program='', parent=None):
 	filepath = Path(files[0])
 
 	if program:
-		qstart_command(program, projectname, filepath)
+		qstart_command(program, projectname, filepath, '', parent)
 	elif filepath.ext2 in ('ma', 'mb'): # , 'nk', 'hip', 'usd'):
-		qstart_command('maya', projectname, filepath)
+		qstart_command('maya', projectname, filepath, '', parent)
 	elif filepath.ext2 == 'hip':
-		qstart_command('houdini', projectname, filepath)
+		qstart_command('houdini', projectname, filepath, '', parent)
 	elif filepath.ext2 == 'nk':
-		qstart_command('nuke', projectname, filepath)
+		qstart_command('nuke', projectname, filepath, '', parent)
 	elif filepath.ext2 in ('usd', 'usda'):
-		qstart_command('usdview', projectname, filepath)
+		qstart_command('usdview', projectname, filepath, '-studio dev', parent)
 	else:
 		filepath.startfile()
 
 
-def qstart_command(app, projectname, filepath, parent=None, show_popup=True):
+def qstart_command(app, projectname, filepath, arguments='', parent=None, show_popup=True):
 	cmd = 'qstart %s %s -file "%s"' % (app, projectname, filepath)
-	print(cmd)
+	if arguments:
+		cmd += ' ' + arguments.strip()
+	print(cmd + ' qshot.filesys.launch_files.qstart_command()')
 	subprocess.Popen(cmd, shell=True)
 	if parent and show_popup:
-		parent.app.gui.showPopupThing(
+		qshot.get_app(parent).window.showPopup(
 		    'Opening %s' % app.capitalize(), 1000, aboveMouse=True
 		)
 
@@ -96,9 +98,13 @@ def asset_usd(step, asset, smartass=False, parent=None):
 	_launch_usdview(parent, asset, path)
 
 
-def cache_usd(what, entity, parent=None):
+def cache_usd(operation, entity, step, parent):
+	"""
+	Launches a file in UsdView if `operation` is *'launch'* or opens the parent folder.
+	If file or folder can't be found, displays a dialog if `parent` is given; otherwise raises error.
+	"""
 	if not entity['project'].path_template or entity['project'].path_template < 2023:
-		return cache_usd_2020(what, entity, parent=None)
+		return cache_usd_2020(operation, entity, parent=None)
 
 	if entity['entity_type']=='Shot':
 		seqname = entity['seqname']
@@ -113,16 +119,20 @@ def cache_usd(what, entity, parent=None):
 	from qshot.lib.qtemplates.pathobject import PathTemplate
 	tpl = PathTemplate(entity['project']['path_root'])
 	path = tpl.cache(
-		step='animcache',
-		seq=seqname,
-		shot=shotname,
-		layer='main',
-		version='latest',
-		ext='usd'
+		step = step,
+		seq = seqname,
+		shot = shotname,
+		layer = 'main',
+		version = 'latest',
+		#ext = 'usda' if step=='slaprender' else 'usda'
 	)
+
+	if operation in ('open_cachedir', 'open_dir'):
+		path = path.parent
+
 	if path.exists():
-		if what == 'open_cachedir':
-			path.parent.startfile()
+		if operation in ('open_cachedir', 'open_dir'):
+			path.startfile()
 		else:
 			_launch_usdview(parent, entity, path)
 	elif parent:
@@ -130,6 +140,8 @@ def cache_usd(what, entity, parent=None):
 		QtGui.QMessageBox.warning(
 			parent, 'No such luck', 'Could not find ' + path
 		)
+	else:
+		raise OSError('Could not find ' + path)
 
 
 def cache_usd_2020(what, entity, parent=None):
@@ -189,8 +201,8 @@ def _launch_usdview(parent, asset, path):
 
 		app = qshot.core.get_app_from_parent(parent)
 		app.gui.showPopupThing(
-			'Opening %s' % path.replace('asset/', 'asset/<br>'),
-			4000, aboveMouse=False
+			'Opening %s...' % path, #.replace('asset/', 'asset/<br>').replace('cache/', 'cache/<br>').replace('output/', 'output/<br>'),
+			4000, aboveMouse=True
 		)
 	else:
 		QtGui.QMessageBox.warning(

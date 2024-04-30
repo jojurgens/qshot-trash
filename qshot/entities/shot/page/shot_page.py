@@ -120,8 +120,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 		elif hotkey=='U':
 			from qshot.entities.shot.page.shot_menu import UsdMenu
-			menu = UsdMenu(self.widget)
-			menu.setupActions(self.selectedEntities())
+			menu = UsdMenu(self.widget, self.selectedEntities())
 			menu.exec_(QtGui.QCursor.pos())
 
 		elif hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.gui.detailsTabActive():

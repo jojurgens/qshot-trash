@@ -77,35 +77,35 @@ def taskMenu_seqFileFolderCommands(view, menu):
 	if step == 'cache_anim':
 		qth.makeAction(
 			menu, "UsdView: Anim Cache",
-			lambda *x: EXECUTE(launch_files.cache_usd, 'anim', entity, view),
+			lambda *x: EXECUTE(launch_files.cache_usd, 'launch', entity, step, view),
 			icon = qicons.logos.usd
 		)
 		qth.makeAction(
 			menu, "UsdView: Render Preview",
 			lambda *x: EXECUTE(
-				launch_files.cache_usd, 'render_preview', entity, view
+				launch_files.cache_usd, 'render_preview', entity, step, view
 			),
 			icon = qicons.logos.usd
 		)
 		qth.makeAction(
 			menu, "Open Cache Folder",
 			lambda *x: EXECUTE(
-				launch_files.cache_usd, 'open_cachedir', entity, view
+				launch_files.cache_usd, 'open_cachedir', entity, step, view
 			),
 			icon = qicons.filetypes.folder
 		)
 		menu.addSeparator()
 
-	elif step == 'animcache':
+	elif step in ('animcache', 'slaprender'):
 		qth.makeAction(
-			menu, "UsdView: Anim Cache",
-			lambda *x: EXECUTE(launch_files.cache_usd, 'animcache', entity, view),
+			menu, "UsdView: %s" % step,
+			lambda *x: EXECUTE(launch_files.cache_usd, 'launch', entity, step, view),
 			icon = qicons.logos.usd
 		)
 		qth.makeAction(
 			menu, "Open Cache Folder",
 			lambda *x: EXECUTE(
-				launch_files.cache_usd, 'open_cachedir', entity, view
+				launch_files.cache_usd, 'open_dir', entity, step, view
 			),
 			icon = qicons.filetypes.folder
 		)
