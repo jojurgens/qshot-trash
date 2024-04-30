@@ -14,6 +14,7 @@ if __name__=='__main__':
 
 from qshot.qsix import unicode, range2
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import all as qt
 tm = time.time()
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -193,12 +194,7 @@ class ExplorerWidget(QtGui.QWidget):
 			self.treewidget.create_context_menu_actions = \
 				lambda: _override__create_context_menu_actions(self.treewidget)
 
-		# Setup toolbar
-		self.toolbar = ToolBar(
-			self, self.treewidget, SUBTAB_ARGS,
-			self.NAME+'/toolbar', self.parentPageEvilHack
-		)
-
+		self.toolbar = self._add_toolbar(SUBTAB_ARGS)
 		vlayout = self.mainLayout = QtGui.QVBoxLayout()
 		self.setLayout(vlayout)
 
@@ -227,6 +223,12 @@ class ExplorerWidget(QtGui.QWidget):
 		vlayout.setContentsMargins(0, 0, 0, 0) # ltrb
 		splitter.setContentsMargins(0, 0, 0, 0)
 		self.setContentsMargins(0, 9, 0, 0)
+
+	def _add_toolbar(self, SUBTAB_ARGS):
+		toolbar = ToolBar(
+			self, self.treewidget, SUBTAB_ARGS,
+			self.NAME+'/toolbar', self.parentPageEvilHack
+		)
 
 	def on_selection_changed(self, paths):
 		self._log.nag('')
@@ -261,12 +263,11 @@ class ExplorerWidget(QtGui.QWidget):
 		# why this happen w data on solan? Does it happen anywhere else?
 		if not data:
 			data = self.entities
-		#else:
-		#	qshot.RAISE_HELL('no data passsed to set_path')
 
 		if isinstance(data, dict):
 			qshot.RAISE_HELL('data not dict')
 			data = [data]
+
 		if entity_type==qshot.constants.DEADLINE_PAGETYPE:
 			path = data[0]['OutDir'].split(',')
 			if path:
@@ -281,6 +282,7 @@ class ExplorerWidget(QtGui.QWidget):
 			else:
 				self.hide_widgets()
 			return
+
 		what = self.toolbar.selected_buttons[entity_type]
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
@@ -303,6 +305,11 @@ class ExplorerWidget(QtGui.QWidget):
 					self._log.debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = ppk.COMPDIR
+
+	#if entity_type == 'Asset':
+	#	kwargs['dev'] = self.toolbar.devdir_checkBox.isChecked()
+	#	kwargs['latest'] = self.toolbar.latest_checkBox.isChecked()
+
 
 		explorer_paths.set_path(self, entity_type, what, data, **kwargs)
 
@@ -472,7 +479,6 @@ class ExplorerWidget(QtGui.QWidget):
 		})
 		return info
 
-
 class ToolBar(QtGui.QToolBar):
 	_log = loggers.getLogger(ex._LOGNAME+'.ToolBar')
 
@@ -574,32 +580,24 @@ class ToolBar(QtGui.QToolBar):
 		)
 		self.addAction(parent_action)
 
+
+	def _switch_dir(self, entity_type, what, **kwargs):
+		if what=='dingaDangDong':
+			what = 'cache/animcache'
+		self.WHAT_HACK = what
+		self.selected_buttons[entity_type] = what
+		parent = self.parent() # type: ExplorerWidget
+		parent.set_path(
+			entity_type, '', data=None, change_shot=False, caller='ToolBar', **kwargs
+		)
+
 	def _setup_buttons(self):
 		self.buttons = {}
 		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}, 'Render': {}, 'Version': {}}
 		self.addWidget(QtGui.QLabel('   '))
-
-		def switch_dir(entity_type, what):
-			if what=='dingaDangDong':
-				what = 'cache/animcache'
-			self.WHAT_HACK = what
-			self.selected_buttons[entity_type] = what
-			parent = self.parent() # type: explorer_widget.ExplorerWidget
-			parent.set_path(
-				entity_type, '', data=None, change_shot=False, caller='ToolBar'
-			)
 		self.actionGroup= QtGui.QActionGroup(self)
 
-		if self.SUBTAB_ARGS['page_type']=='Asset':
-			self.dev_checkBox = QtGui.QCheckBox('dev')
-			self.dev_checkBox.entity_type = 'Asset'
-			self.dev_checkBox.clicked[bool].connect(
-		        lambda *x: switch_dir('Asset', self.selected_buttons['Asset']))
-			#self.dev_checkBox.hide()
-			self.addWidget(self.dev_checkBox)
-
 		for entity_type, category in (
-			['Asset',    self._get_buttons__asset()],
 			['Sequence', self._get_buttons__sequence()],
 			['Shot',     self._get_buttons__shot()],
 			['Render',   self._get_buttons__render()],
@@ -611,7 +609,7 @@ class ToolBar(QtGui.QToolBar):
 					self, text = name,
 					action_class = DirTypeAction,
 					objectname = self.NAME + '/' + code,
-					triggered = partial(switch_dir, entity_type, code)
+					triggered = partial(self._switch_dir, entity_type, code)
 				)
 				action.entity_type = entity_type
 				self.addAction(action)
@@ -630,9 +628,9 @@ class ToolBar(QtGui.QToolBar):
 					self.objectName() + '/category'
 				)
 				action.triggered[bool].connect(
-					lambda x, ac=action: switch_dir('Shot', ac.WHAAAAAAT)
+					lambda x, ac=action: self._switch_dir('Shot', ac.WHAAAAAAT)
 				)
-				action.typeChanged.connect(lambda typ: switch_dir('Shot', typ))
+				action.typeChanged.connect(lambda typ: self._switch_dir('Shot', typ))
 				self.addAction(action)
 				self.buttons[category] = action
 				self.buttons2['Shot'][category] = action
@@ -709,18 +707,6 @@ class ToolBar(QtGui.QToolBar):
 			('Movie', 'movie')
 		)
 
-	def _get_buttons__asset(self):
-		#switch_dir = self.parent().set_shot
-		projectname = self.SUBTAB_ARGS['projectname']
-		names_codes = [('Asset', 'assetdir')]
-		steps = config_tasks.get_steps('Asset', projectname)
-		names_codes.extend([(x.name, x.code) for x in steps
-							if x.code not in ('proxy','setdress')])
-		for i, (code, name) in enumerate(names_codes):
-			if code=='shading':
-				names_codes[i] = ('shading','Look')
-		return names_codes#, switch_dir
-
 	def set_shot_enabled(self, on_off):
 		self._log.debug('set_shot_enabled %s'%on_off)
 		for widget in self.buttons.values():
@@ -733,19 +719,19 @@ class ToolBar(QtGui.QToolBar):
 		for k, thing in self.buttons.items():
 			thing.setVisible(thing.entity_type==entity_type)
 
-		if entity_type == 'Asset':
-			self.dev_checkBox.setEnabled(True)
-			self.dev_checkBox.setText('dev')
-			self.dev_checkBox.setMaximumHeight(22)
-			self.dev_checkBox.setMaximumWidth(222)
-		elif entity_type=='Shot':
-			pass
-			#self.dev_checkBox.setEnabled(False)
-			#self.dev_checkBox.setText('')
-			#self.dev_checkBox.setMaximumHeight(1)
-			#self.dev_checkBox.setMaximumWidth(1)
-		else:
-			return
+##		if entity_type == 'Asset':
+##			self.dev_checkBox.setEnabled(True)
+##			self.dev_checkBox.setText('dev')
+##			self.dev_checkBox.setMaximumHeight(22)
+##			self.dev_checkBox.setMaximumWidth(222)
+##		elif entity_type=='Shot':
+##			pass
+##			#self.dev_checkBox.setEnabled(False)
+##			#self.dev_checkBox.setText('')
+##			#self.dev_checkBox.setMaximumHeight(1)
+##			#self.dev_checkBox.setMaximumWidth(1)
+##		else:
+##			return
 
 		select = self.selected_buttons[entity_type]
 		self._setCheckedStateWithCompatibilityFix2024(entity_type, select)
@@ -786,6 +772,7 @@ class ToolBar(QtGui.QToolBar):
 		checked_button.setChecked(True)
 		checked_button.blockSignals(False)
 		# QtGui.QApplication.instance().processEvents()
+
 
 class SideBar(QtGui.QFrame):
 	_log = loggers.getLogger(ex._LOGNAME+'.SideBar')

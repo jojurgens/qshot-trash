@@ -29,6 +29,7 @@ if qshot.TYPE_CHECKING:
 SHITBALL_REFACTOR = True
 if 1:
 	def set_path(self, entity_type, what, data, step='', **kwargs):
+		self = self # type: ExplorerWidget
 		msg = "set_path('%s', '%s', data[len(%s)], '%s', %s" \
 		      % (entity_type, what, len(data), step, kwargs)
 		_log.debug(msg);
@@ -39,6 +40,7 @@ if 1:
 			return self.chdir(slp.scene_dir,
 			                  showHideWidgets=False,
 			                  go_up_to_existing_parent=False)
+		"""	
 
 		if entity_type=='Asset': # horrible, disgusting mess!
 			if what in ('',None,'root'):
@@ -57,7 +59,7 @@ if 1:
 			    and self.toolbar.dev_checkBox.isChecked()
 			if what=='assetdir':
 				what = 'asset'
-
+		"""
 		if data:
 			# CLEAN UP THIS: toolbar can't know what data is loaded,
 			# but needs to call set_path
@@ -93,8 +95,8 @@ if 1:
 
 		if entity_type=='Project':
 			set_thing = set_project(self, what, data)
-		elif entity_type=='Asset':
-			set_thing = set_asset(self, what, dev, data, step=step)
+		#elif entity_type=='Asset':
+		#	set_thing = set_asset(self, what, kwargs['dev'],  kwargs['latest'], data, step=step)
 		elif entity_type=='Sequence':
 			set_thing = set_sequence(self, what, data, step=-1, **kwargs)
 		elif entity_type=='Shot':
@@ -125,11 +127,13 @@ if 1:
 			                  showHideWidgets=False,
 			                  go_up_to_existing_parent=False)
 
+	"""
 	def set_asset(self, what, dev, data, step=''):
 		_log.debug(what)
 		path = filesys.path_from_entity(data[0], step, db=False)
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
+	"""
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 change_shot=True, step='', caller=''):

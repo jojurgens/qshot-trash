@@ -9,6 +9,7 @@ from qshot import loggers
 from . import explorer_config as ex
 from .explorer_config import _x
 from .explorer_widget import ExplorerWidget
+from .asset_explorer import AssetExplorerWidget
 
 
 class ExploreTab(tabs.PagePanel):
@@ -33,12 +34,21 @@ class ExploreTab(tabs.PagePanel):
 		self.mainLayout.setMargin(0)
 		self.setLayout(self.mainLayout)
 
-		self.content = ExplorerWidget(
-			self, self.app18,
-			SUBTAB_ARGS = self.trf_parentPageConfig,
-			parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
-			objectName = self.objectName()+'/Expl*rerWidget'+_x
-		)
+		if self.trf_parentPageConfig.page_type=='Asset':
+			self.content = AssetExplorerWidget(
+				self, self.app18,
+				SUBTAB_ARGS = self.trf_parentPageConfig,
+				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
+				objectName = self.objectName()+'/Expl*rerWidget'+_x
+			)
+		else:
+			self.content = ExplorerWidget(
+				self, self.app18,
+				SUBTAB_ARGS = self.trf_parentPageConfig,
+				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
+				objectName = self.objectName()+'/Expl*rerWidget'+_x
+			)
+
 		self.content.signal_subtab_to_parent_2019.connect(
 		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
 		self.content.explorerOpen.connect(

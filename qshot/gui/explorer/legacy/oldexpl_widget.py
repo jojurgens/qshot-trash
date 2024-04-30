@@ -29,7 +29,7 @@ import qshot.sm
 from .oldexpl_config import _x
 from . import oldexpl_config as ex
 from . import oldexpl_widget_scratch as scratch
-from . import oldexpl_fileinfo_widget
+from .. import fileinfo_widget
 
 from qshot import loggers
 _log = loggers.getLogger(ex._LOGNAME+'.command')
@@ -213,7 +213,7 @@ class OldExplorerWidget(QtGui.QWidget):
 		self.spacer.setObjectName(self.NAME+'/spacer')
 		self.spacer.setSizePolicy(QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)
 
-		self.tab_fileinfo = oldexpl_fileinfo_widget.OldFileInfoWidget(self, self.appx)
+		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, self.appx)
 		self.sub_panel = None
 		self.tab_debug = None
 		splitter.addWidget(self.treewidget)
