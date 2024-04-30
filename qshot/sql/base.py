@@ -57,21 +57,23 @@ class Base(object):
 	_force_project = None # maya backwards compatibility hack
 	#                     # pretty sure we no longer need this
 
-	if qshot.DEV2022:
-		def __new__(cls, *args, **kwargs):
-			if kwargs.get('id'):
-				if kwargs['id'] == -666:
-					# Invalid id value. used by unittests
-					return object.__new__(cls)
-				return cls.find_one(cls.id==kwargs['id'])
-			else:
+	def __new__(cls, *args, **kwargs):
+		"""When user passes id to constructor, we will fetch the record matching
+		that id from the database rather than creating it."""
+		if kwargs.get('id'):
+			if kwargs['id'] == -666:
+				# Invalid id value. used by unittests
 				return object.__new__(cls)
+			return cls.find_one(cls.id==kwargs['id'])
+		else:
+			return object.__new__(cls)
 
 	def __init__(self, add_to_session=False, **kwargs):
 		# type: (bool, Any) -> None
 		self._log.nag('')
 
-		if qshot.DEV2022 and kwargs.get('id'):
+		if kwargs.get('id'):
+			# Fetcjing existig record, so othing more to do here
 			return
 
 		columns = self.columns()
