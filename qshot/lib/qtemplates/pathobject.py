@@ -213,7 +213,8 @@ class PathTemplate(object):
 		return pth
 
 	def cache(
-		    self, step='', shot='', layer='', version='', # type: str|int
+		    self, step='', shot='', layer='',
+			version='', # type: str|int
 			ext='', seq='', extra='', rootdir='',
 			folder=False, filename=False, guess_arguments=True
 		):
@@ -242,11 +243,20 @@ class PathTemplate(object):
                <<: *CACHE
                template: '@cache_versiondir/@cachefile_bare'
 		"""
+		# Path template things that needs fixing/cleaning:
+		# * slaprender have `extra=preview`
+		# * slaprender have `main`, others do not
+		# * usda not working on animcache
+		# * no .usd - only .usda on slaprender
 		if guess_arguments:
 			if not layer:
-				layer = 'main' if step in ('slaprender',) else 'foo'
+				layer = 'main' if step in ('slaprender',) else ''
 			if not version:
 				version = 'latest' if step in ('slaprender',) else ''
+			if not ext:
+				ext = 'usda' if step=='slaprender' else 'usd'
+			if not extra and step=='slaprender':
+				extra = 'preview'
 
 		args = _extract_args(locals())
 
