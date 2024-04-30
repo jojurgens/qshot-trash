@@ -40,7 +40,7 @@ if 1:
 			return self.chdir(slp.scene_dir,
 			                  showHideWidgets=False,
 			                  go_up_to_existing_parent=False)
-		"""	
+		"""
 
 		if entity_type=='Asset': # horrible, disgusting mess!
 			if what in ('',None,'root'):
@@ -394,7 +394,7 @@ class SpaghettiHorror(object):
 		if VATT=='dingaDangDong':
 			VATT = ppk.OUTPUT_ANIMCACHE_FILES
 
-		elif VATT in ('animdir', 'lightdir', 'cfxsimdir', 'compdir'):# in ('block', 'anim', 'layout'):
+		elif VATT in ('animdir', 'lightdir', 'cfxsimdir', 'compdir', 'vfxdir'):# in ('block', 'anim', 'layout'):
 			self.shotpath = tpl.shot_workdir(step=VATT.replace('dir', ''))
 
 		elif VATT=='seqdir':

@@ -233,7 +233,7 @@ def _validate_taskgroup(taskgroup, task, entity):
 			[tw for tw in taskgroup.taskwork if tw.task.retired] #
 			_handle_error('taskgroup has retired tasks', deathmurderkill=False)
 
-		if task.taskgroup_id != taskgroup.id:
+		if task.taskgroup_id != taskgroup.id: # from qshot.api.retire import retire_taskwork; retire_taskwork(170982)
 			_handle_error('Task/TaskGroup mismatch')
 
 		if taskgroup.project_id != task.project_id:

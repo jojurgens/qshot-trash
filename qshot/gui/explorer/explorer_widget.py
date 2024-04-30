@@ -229,6 +229,7 @@ class ExplorerWidget(QtGui.QWidget):
 			self, self.treewidget, SUBTAB_ARGS,
 			self.NAME+'/toolbar', self.parentPageEvilHack
 		)
+		return toolbar
 
 	def on_selection_changed(self, paths):
 		self._log.nag('')
@@ -665,6 +666,7 @@ class ToolBar(QtGui.QToolBar):
 				('Anim',        ppk.ANIMDIR),
 				('Light',       ppk.LIGHTDIR),
 				('CfxSim',      'cfxsimdir'),
+				('Vfx',         'vfxdir'),
 				('Comp',        ppk.COMPDIR)
 			]
 		return names_codes
