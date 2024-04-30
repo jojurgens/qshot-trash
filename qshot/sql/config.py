@@ -37,10 +37,8 @@ LAZYLOAD = {
     #'Shot.tasks': 'select',
 
     'Shot.media': 'select',
-    'Media.shot': 'select',
 
     'Version.media': 'select',
-    'Media.version': 'select',
 
     'Shot.versions': 'select',
     'Version.shot': 'subquery',
@@ -73,7 +71,6 @@ TABLE_IDS = {
     'Task':                17,
     'Audiofile':           18,
     'Movie':               19,
-    'Media':               20,
     'Version':             21, # 22
     'Retired':             23,
     'Activity':            24,
@@ -86,7 +83,6 @@ TABLE_IDS = {
 	'Cutlist':             31,
 	'PlayItem':            32,
 	'Playlist':            33,
-	'ProcessedEvent':      34,
 	'SchemaColumnDefault': 35,
 	'SmLightSetup':        36,
     'Department':          37,

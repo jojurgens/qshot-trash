@@ -16,9 +16,6 @@ __all__ = [
     'TABLES', 'TABLE_LIST', 'TASKABLE_ENTITIES', 'Take', 'Task', 'TaskGroup',
     'TaskGroupDefault', 'TaskWork', 'TidsBiffen', 'User', 'UserService', 'commit'
 ]
-if not qshot.DEBUGMODE:
-	__all__.extend(['Media', 'Work', 'ProcessedEvent', 'Thumbnail'])
-
 
 
 if __name__=='__main__':
@@ -1725,50 +1722,6 @@ if not TASK_REFACTOR:
 		updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 	sqh.setup_one_to_many(TaskWork, TidsBiffen, backref='taskwork') # sets taskgroup, taskgroup_id
 
-
-
-	class Work(_b.EntityBase, DeclarativeBase):
-		"""
-		This table holds a cached version of normalized data from Filemaker's
-		qa_hours table. It is not actually used for anything in production - it is
-		simply a placeholder to make it possible to build queries that can be used
-		on filemaker.qa_hours. We'll use the standard Qshot api to construct the
-		query, then we extract the clauses from the query string and pad it on to a
-		DIFFERENT query that we'll run with the FileMaker database. This is so hacky
-		that words fail me, but actually it works like a charm. Good luck
-		refactoring it though...
-		"""
-		__tablename__ = 'Work'
-		id           = sq.Column(sq.Integer, primary_key=True, info=_noevents)
-		fm           = sq.Column(sq.Integer, info=_noevents)
-		code         = sq.Column(sq.String(256), info=_noevents)
-		sheet_year   = sq.Column(sq.Integer, info=_noevents)
-		sheet_month  = sq.Column(sq.Integer, info=_noevents)
-		day          = sq.Column(sq.Integer, info=_noevents)
-		date         = sq.Column(sq.Date, info=_noevents)
-		hours        = sq.Column(sq.Float)
-		comment      = sq.Column(sq.Unicode(1024))
-		status       = sq.Column(sq.String(32))
-		user_id      = sq.Column(sq.Integer, info=_noevents)
-		fm_activity_id  = sq.Column(sq.Integer, info=_noevents)
-		fm_employee_id  = sq.Column(sq.Integer, info=_noevents)
-		fm_project_id   = sq.Column(sq.Integer, info=_noevents)
-		qs_meta      = sq.Column(sq.String(1000), info=_noevents)
-
-		# Cached values for gui display. If activities etc are renamed in FileMaker,
-		# this will go out of sync. But doesn't really matter
-		fm_project_name   = sq.Column(sq.String(256), info=_noevents)
-		fm_activity_label = sq.Column(sq.String(256), info=_noevents)
-		fm_activity_ended = sq.Column(sq.Boolean, info=_noevents)
-		fm_category_label = sq.Column(sq.String(256), info=_noevents)
-		fm_project_name   = sq.Column(sq.String(1111), info=_noevents)
-		fm_username       = sq.Column(sq.String(256), info=_noevents)
-
-	for i in range2(1, 32):
-		# Ugly hack to be able to query against Sam's shitty schema in FileMaker
-		column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
-		setattr(Work, 'sheet_day_%i'%i, column)
-
 # =============================================================================
 
 class Movie(_b.EntityBase, DeclarativeBase,
@@ -2152,50 +2105,6 @@ class Renderjob(_b.EntityBase, DeclarativeBase,
 	if qshot.config.debug2.RENDERJOB_PRIORITY:
 		priority = sq.Column(sq.Integer, default=-1)
 
-
-# =============================================================================
-if not qshot.DEBUGMODE:
-	class Media(_b.EntityBase, DeclarativeBase,
-		        _b.ProjectLink_mixin):
-		__tablename__ =  cap('Media')
-
-		path_root  = sq.Column(sq.String(256))
-		path_base = sq.Column(sq.String(256))
-		type      = sq.Column(sq.String(16), nullable=False)
-		start     = sq.Column(sq.Integer)
-		end       = sq.Column(sq.Integer)
-		length    = sq.Column(sq.Integer)
-		padding   = sq.Column(sq.Integer)
-
-		#step      = sq.Column(sq.String(8))
-		status    = sq.Column(sq.String(16))
-
-		oldest    = sq.Column(sq.DateTime)
-		newest    = sq.Column(sq.DateTime)
-		workdays      = sq.Column(sq.Integer)
-		#checked   = sq.Column(sq.DateTime)
-		#changed   = sq.Column(sq.DateTime)
-		age_difference= sq.Column(sq.Integer) # timedelta
-
-		size      = sq.Column(sq.Integer)
-		path_full = sq.Column(sq.String(256))
-
-		missing_frameranges = sq.Column(sq.String(2048))
-		_errors         = sq.Column(sq.Unicode(512), info={'join': '\n'})
-
-	# Shot > MattePaint > Media
-	# Shot.tasks = sq.orm.relationship(cap('Task'), back_populates=cap('Shot'), lazy='subquery')
-	Shot.media = sq.orm.relationship(cap('Media'), back_populates='shot', lazy=_LAZYLOAD['Shot.media'])
-	Media.shot = sq.orm.relationship(cap('Shot'), back_populates='media', lazy=_LAZYLOAD['Media.shot'])
-	Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
-
-	Version.media = sq.orm.relationship(cap('Media'),
-		                                back_populates='version',
-		                                lazy=_LAZYLOAD['Version.media'],
-		                                cascade='delete')
-	Media.version = sq.orm.relationship(cap('Version'), back_populates='media', lazy=_LAZYLOAD['Media.version'])
-	Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
-
 # =============================================================================
 
 class Retired(_b.EntityBase, DeclarativeBase):
@@ -2309,84 +2218,6 @@ if qshot._FEED:
 			except:
 				return value
 	__all__.append('Feed')
-
-# =============================================================================
-
-if not qshot.DEBUGMODE:
-	class ProcessedEvent(_b.EntityBase, DeclarativeBase):
-		__tablename__ = 'ProcessedEvent'
-		entity_type        = sq.Column(sq.String(32), info={'no_events': True}) # This column must be renamed!
-		entity_id          = sq.Column(sq.Integer, info={'no_events': True})
-		project_id         = sq.Column(sq.Integer, info={'no_events': True})
-		action             = sq.Column(sq.Unicode(256), info={'no_events': True})
-		reason             = sq.Column(sq.Unicode(256), info={'no_events': True})
-		data               = sq.Column(sq.PickleType, info={'no_events': True})
-
-
-	class Thumbnail(_b.EntityBase, DeclarativeBase):
-		"""Not in use yet, but should be"""
-		__tablename__ = 'Thumbnail'
-		entity_type          = sq.Column(sq.String(16), default='') # This column must be renamed!
-		ext                  = sq.Column(sq.String(12), default='')
-		moved                = sq.Column(sq.Boolean)
-		ext                  = sq.Column(sq.String(12), default='')
-		movie                = sq.Column(sq.String(256), default='')
-
-		source               = sq.Column(sq.String(256), default='')
-		source_in            = sq.Column(sq.Integer, default=0)
-		source_out           = sq.Column(sq.Integer, default=0)
-
-		t_created_at = sq.Column(sq.DateTime)
-		t_date       = sq.Column(sq.DateTime)
-		t_path       = sq.Column(sq.String(256), default='')
-		t_fit        = sq.Column(sq.String(16), default='')
-		t_origin     = sq.Column(sq.String(256), default='')
-		#t_error      = sq.Column(sq.String(1000), default='')
-		#t_framenums  = sq.Column(sq.String(2048), default='')
-		#t_frames     = sq.Column(sq.Integer, default=0)
-		#t_gapsize    = sq.Column(sq.Integer, default=0)
-		t_sizes       = sq.Column(sq.String(64), default='')
-		t_source      = sq.Column(sq.String(256), default='')
-		t_source_date = sq.Column(sq.DateTime)
-		t_source_dimensions = sq.Column(sq.String(16), default='')
-		t_source_filesize   = sq.Column(sq.Float, default=0)
-		t_sourceframe       = sq.Column(sq.Integer, default=0)
-		t_frames            = sq.Column(sq.Integer, default=0)
-
-		f_created_at = sq.Column(sq.DateTime)
-		f_path       = sq.Column(sq.String(256), default='')
-		f_error      = sq.Column(sq.String(1000), default='')
-		f_framenums  = sq.Column(sq.String(2048), default='')
-		f_frames     = sq.Column(sq.Integer, default=0)
-		f_gapsize    = sq.Column(sq.Integer, default=0)
-		f_sizes      = sq.Column(sq.Integer, default=0)
-
-		data         = sq.Column(sq.PickleType)
-
-		parent_project_id  = sq.Column(sq.Integer)
-		project_id         = sq.Column(sq.Integer, sq.ForeignKey('Project.id'))
-		user_id            = sq.Column(sq.Integer)#, sq.ForeignKey('User.id'))
-		asset_id           = sq.Column(sq.Integer, sq.ForeignKey('Asset.id'))
-		sequence_id        = sq.Column(sq.Integer, sq.ForeignKey('Sequence.id'))
-		shot_id            = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
-		version_id         = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
-		gallery_id         = sq.Column(sq.Integer, sq.ForeignKey('Assetfile.id'))
-
-		##Project._thumbnail_data  = sq.orm.relationship("Thumbnail", uselist=False, backref="project")
-		##User._thumbnail_data     = sq.orm.relationship("Thumbnail", uselist=False, backref="user")
-		Asset._thumbnail_data    = sq.orm.relationship("Thumbnail", uselist=False, backref="asset")
-		Sequence._thumbnail_data = sq.orm.relationship("Thumbnail", uselist=False, backref="sequence")
-		Shot._thumbnail_data     = sq.orm.relationship("Thumbnail", uselist=False, backref="shot")
-		Version._thumbnail_data  = sq.orm.relationship("Thumbnail", uselist=False, backref="version")
-
-		def __init__(self, **kwargs):
-			self.DATA = self.__dict__
-			for k, v in kwargs.items():
-				if hasattr(self, k):
-					setattr(self, k, v)
-
-		def add_to_session(self):
-			self.session.add(self)
 
 # =============================================================================
 
@@ -2817,8 +2648,6 @@ TABLE_LIST = [
     Stuff, Take, Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, User,
     UserService, Version
 ]
-if not qshot.DEBUGMODE:
-	TABLE_LIST.extend([Media, Work, ProcessedEvent, Thumbnail])
 
 del cap, _make_tables_dicts, _add_column_comments, _dbconf
 

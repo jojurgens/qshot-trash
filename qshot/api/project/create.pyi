@@ -51,7 +51,6 @@ def create_project(
     cutitems: Optional[List[CutItem]] = None,
     cutlists: Optional[List[Cutlist]] = None,
     dconfig: Optional[List[Config]] = None,
-    medias: Optional[List[Media]] = None,
     movies: Optional[List[Movie]] = None,
     notes: Optional[List[Note]] = None,
     playitems: Optional[List[PlayItem]] = None,
