@@ -187,7 +187,7 @@ class BlockAppSignals():
 		if BlockAppSignals._state:
 			print('BlockAppSignals enter: _state already set to %s' % BlockAppSignals._state)
 		if self.qapp.signalsBlocked():
-			print('BlockAppSignalss enter: QApp already blocked')
+			print('BlockAppSignals enter: QApp already blocked')
 			#raise RuntimeError('Already blocked')
 		self.qapp.blockSignals(True)
 		BlockAppSignals._state = True

@@ -104,7 +104,8 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			tip=('Dijng dang dong'),
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['grey'],
 			clicked = lambda: self.app.message_from_child(
-				const.SHOW_CREATE_ACTIVITIES_DIALOG, {}
+				const.SHOW_CREATE_ACTIVITIES_DIALOG, {},
+				called_from = 'ActivityDialog createActivityWindow button'
 				),
 			enabled = True,
 			visible = (
@@ -211,7 +212,8 @@ class ActivityDialog(qtwindow.FunkyDialog):
 
 	def accept(self):
 		app = qshot.get_app(self) # type: ActivityApp
-		app.message_from_child(const.ADD_ACTIVITY, {})
+		app.message_from_child(
+			const.ADD_ACTIVITY, {}, called_from='ActivityDialog.accept()')
 
 	def reject(self):
 		pass
@@ -276,7 +278,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 				self.app.message_from_child(
 					const.ITEM_CLICKED,
 					{'what': projectList._what,
-				 'value': actuallySelected[0]})
+					 'value': actuallySelected[0]},
+					called_from='ActivityDialog._restoreListSelections() #1'
+				)
 
 				if selectedActivities:
 					activityList.listWidget.selectByValue(selectedActivities)
@@ -285,7 +289,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 						self.app.message_from_child(
 							const.ITEM_CLICKED,
 							{'what': activityList._what,
-							 'value': actuallySelected[0]})
+							 'value': actuallySelected[0]},
+							called_from='ActivityDialog._restoreListSelections() #2'
+						)
 
 						if selectedTasks:
 							taskList.listWidget.selectByValue(selectedTasks)
@@ -294,7 +300,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 								self.app.message_from_child(
 									const.ITEM_CLICKED,
 									{'what': taskList._what,
-									 'value': actuallySelected})
+									 'value': actuallySelected},
+									called_from='ActivityDialog._restoreListSelections() #3'
+								)
 
 	def toggleDebugPanel(self):
 		if self.debugPanel.isHidden():
@@ -319,7 +327,10 @@ class ActivityDialog(qtwindow.FunkyDialog):
 
 	def _requestAmmefri(self):
 		app = qshot.get_app(self) # type: ActivityApp
-		app.message_from_child(const.REQUEST_AMMEFRI, {})
+		app.message_from_child(
+			const.REQUEST_AMMEFRI, {},
+			called_from='ActivityDialog._requestAmmefri()'
+		)
 
 
 class RecentTasksDialog(qtwindow.FunkyDialog):
@@ -374,8 +385,11 @@ class RecentTasksDialog(qtwindow.FunkyDialog):
 	def heyHoLetsGo(self):
 		app = qshot.get_app(self) # type: ActivityApp
 		selected = self.tree.selectedData()
-		app.message_from_child(self.what,
-							   {'tasks': [x['task_id'] for x in selected]})
+		app.message_from_child(
+			self.what,
+			{'tasks': [x['task_id'] for x in selected]},
+			called_from='RecentTasksDialog.heyHoLetsGo()'
+		)
 
 class UserTasksDialog(RecentTasksDialog):
 	what = const.ADD_USER_TASK
@@ -390,8 +404,11 @@ class UserTasksDialog(RecentTasksDialog):
 	def heyHoLetsGo(self):
 		app = qshot.get_app(self) # type: ActivityApp
 		selected = self.tree.selectedData()
-		app.message_from_child(self.what,
-							   {'tasks': [x['id'] for x in selected]})
+		app.message_from_child(
+			self.what,
+			{'tasks': [x['id'] for x in selected]},
+			called_from='UserTasksDialog.heyHoLetsGo()'
+		)
 
 
 class HelpText(QtGui.QTextEdit):
@@ -488,7 +505,15 @@ class DebugPanel(qtw.Widget):
 
 		callback = self.app.message_from_child
 		with qtw.VBoxLayout():
-			qtw.PushButton(self, 'Refresh Projects',
-						   clicked = lambda *x: callback(const.REFRESH_PROJECTLIST, {}))
-			qtw.PushButton(self, 'Select Activity',
-						   clicked = lambda *x: callback(const.ADD_ACTIVITY, {}))
+			qtw.PushButton(
+				self, 'Refresh Projects',
+				clicked = lambda *x: callback(
+					const.REFRESH_PROJECTLIST, {}, called_from='DebugPanel #1'
+				)
+			)
+			qtw.PushButton(
+				self, 'Select Activity',
+				clicked = lambda *x: callback(
+					const.ADD_ACTIVITY, {}, called_from='DebugPanel #2'
+				)
+			)
