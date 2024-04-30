@@ -57,43 +57,20 @@ def asset_usd(step, asset, smartass=False, parent=None):
 
 
 	"""
-	if asset['project']['path_template'] == 2023:
-		path = qtpl._get_value(
-			'asset_smartass' if smartass else 'asset_pubfile',
-			template = 2023,
-			asset = asset['code'],
-			type = asset['type'].lower(),
-			version = 'latest',
-			step = step,
-			ext = 'usd',
-			projectdir = asset['project']['path_root']
-		)
-	else:
-		from qshot.filesys import PROJECTPATHS_NEEDFIX
-		look_tpl = (
-			'{project[path_root]}/asset/{type}/{code}/look/{variation}/'
-			'{version}/{code}_standin.usd'
-		)
-		model_rig_tpl = '{project[path_root]}/asset/{type}/{code}/{step}/{code}_{step}.usd'
-		path_tpl = look_tpl if step=='look' else model_rig_tpl
+	if asset['project']['path_template'] < 2023:
+		from .launch_files_legacy import asset_usd_2020
+		return asset_usd_2020(step, asset, parent)
 
-		if step=='look':
-			variation = '__default'
-			# cheap hack
-			lookdir = path_tpl.split('{variation}')[0] + '/__default'
-			lookdir = Path(lookdir.format(**asset))
-			if lookdir.exists():
-				subdirs = [p.name for p in lookdir.dirs()]
-				versions = [x for x in subdirs if x.startswith('v')]
-				if versions:
-					version = versions[-1]
-				else:
-					version = 'UNKNOWN'
-			else:
-				version = 'UNKNOWN'
-		else:
-			variation = version = ''
-		path = path_tpl.format(step=step, version=version, variation=variation, **asset)
+	path = qtpl._get_value(
+		'asset_smartass' if smartass else 'asset_pubfile',
+		template = 2023,
+		asset = asset['code'],
+		type = asset['type'].lower(),
+		version = 'latest',
+		step = step,
+		ext = 'usd',
+		projectdir = asset['project']['path_root']
+	)
 
 	_launch_usdview(parent, asset, path)
 
@@ -104,7 +81,8 @@ def cache_usd(operation, entity, step, parent):
 	If file or folder can't be found, displays a dialog if `parent` is given; otherwise raises error.
 	"""
 	if not entity['project'].path_template or entity['project'].path_template < 2023:
-		return cache_usd_2020(operation, entity, parent=None)
+		from .launch_files_legacy import cache_usd_2020
+		return cache_usd_2020(operation, entity, parent)
 
 	if entity['entity_type']=='Shot':
 		seqname = entity['seqname']
@@ -142,6 +120,7 @@ def cache_usd(operation, entity, step, parent):
 		)
 	else:
 		raise OSError('Could not find ' + path)
+	return path
 
 
 def cache_usd_2020(what, entity, parent=None):
@@ -206,8 +185,10 @@ def _launch_usdview(parent, asset, path):
 		)
 	else:
 		QtGui.QMessageBox.warning(
-			parent, 'Damn', 'Could not find file: %s' % path
+			qshot.get_app(parent).window,
+			'No such luck', 'Could not find file: %s' % path
 		)
+	return cmd
 
 
 def assetsim_houdini(which_houdini, shot, parent=None):
