@@ -1,5 +1,3 @@
-from __future__ import print_function
-from __future__ import absolute_import
 from __future__ import division
 import os, time, sys
 from functools import partial
@@ -121,6 +119,25 @@ class AdressBar(QtGui.QToolBar):
 		)
 		self.addAction(parent_action)
 
+class ExplorerTreeWidget(spyder_explorer.ExplorerTreeWidget):
+
+	def open(self, fnames=None):
+		"""Open files with the appropriate application"""
+		self._log.debug('')
+
+		if qshot._NAVIGATION_HELPER:
+			from  qshot.filesys.launch_files import launch_files
+
+			from qshot.gui.pages.entity_page import EntityPage
+			EntityPage._signal_from_subtab_2019
+			#project = self.parent().parent().parentPageEvilHack.project # jadda jadda jadda
+			#qshot.filesys.launch_files.launch_files(project['code'], fnames)
+
+		# OPEN FILE
+		if fnames is None:
+			fnames = self.get_selected_filenames()
+
+		self.explorerOpen.emit({'files': fnames})
 
 class ExplorerWidget(QtGui.QWidget):
 	_log = loggers.getLogger(ex._LOGNAME+'.ExplorerWidget'+_x)
@@ -186,7 +203,7 @@ class ExplorerWidget(QtGui.QWidget):
 		):
 		self._log.debug('')
 
-		with spyder_explorer.ExplorerTreeWidget(
+		with ExplorerTreeWidget(
 			    self, show_cd_only=show_cd_only
 				) as self.treewidget:
 			self.treewidget.setObjectName(self.NAME+'/treewidget')
@@ -295,10 +312,6 @@ class ExplorerWidget(QtGui.QWidget):
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
 		if set_button and self.toolbar.buttons:
-##			if data[0]['projectname']=='big_buck_bunny':
-##				self._log.debug('big_buck_bunny setChecked shotdir button')
-##				self.toolbar.buttons['shotdir'].setChecked(True)
-##				self.what = 'shotdir'
 
 			if entity_type in ('Shot','Task'):
 				if what in ('block', 'anim', 'light'):
@@ -313,11 +326,6 @@ class ExplorerWidget(QtGui.QWidget):
 					self._log.debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = ppk.COMPDIR
-
-	#if entity_type == 'Asset':
-	#	kwargs['dev'] = self.toolbar.devdir_checkBox.isChecked()
-	#	kwargs['latest'] = self.toolbar.latest_checkBox.isChecked()
-
 
 		explorer_paths.set_path(self, entity_type, what, data, **kwargs)
 
@@ -375,9 +383,9 @@ class ExplorerWidget(QtGui.QWidget):
 		return self.nearest_parent
 
 	def chdir(self, path, showHideWidgets=True, go_up_to_existing_parent=None):
-		if self.toolbar.adress_field.hasFocus()\
-		   and not os.path.exists(path):
+		if self.toolbar.adress_field.hasFocus() and not os.path.exists(path):
 			return
+		self,showHideWidgets
 		if not path:
 			self._log.debug('CHDIR abort - no path')
 			return False
@@ -418,6 +426,7 @@ class ExplorerWidget(QtGui.QWidget):
 		try:
 			self.treewidget.chdir(path)
 			#self.show_widgets(showHideWidgets)
+			self.show_widgets(True)
 			return True
 		except Exception as err:
 			self.show_message(u'OS Error: %s'%err)
@@ -430,6 +439,7 @@ class ExplorerWidget(QtGui.QWidget):
 				i += 1
 			try:
 				self.treewidget.chdir(parent)
+				self.show_widgets(True)
 			except Exception as err:
 				self.hide_widgets(showHideWidgets)
 				self.show_message(u'Python error:\n'+unicode(err))
@@ -977,11 +987,11 @@ class SelectOutputFolderMenu(QtGui.QMenu):
 
 		# Evil hacking: This widget needs to know the parent page's project.
 		# Conceivably this may be different project on the SAME page, so should
-		# get it from the current selection *like on main task page) I honestly
+		# get it from the current selection (like on main task page) I honestly
 		# don't remember if one of the widgets between this and the page also
 		# knows the selection, but this is such a fucking mess that hasn't
 		# changed since 2015 that we just do it the evil way rather than piling on
-		# more and more hacks, like passing the page sall the way down here
+		# more and more hacks, like passing the page all the way down here
 		self.parentPageEvilHack = parentPageEvilHack
 		project = self.parentPageEvilHack.project
 		actionGroup= QtGui.QActionGroup(self)
