@@ -12,7 +12,14 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-from qshot.qsix import unicode, range2
+
+if __name__=='__main__':
+	import qshot.gui.explorer.explorer_widget as this
+	this._demo()
+	sys.exit(0)
+
+
+from qshot.qsix import unicode, range2, reload
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import all as qt
 tm = time.time()
@@ -1051,29 +1058,65 @@ def getShotFolderPaths(project, category):
 	return things
 
 
-
-if __name__=='__main__':
+def _demo():
 	import _init_qt
 	qapp = _init_qt.startup()
-	from qshot.core import DemoApplication
 
+	from qshot.qt import all as qt
+	from qshot.lib.qdebug.widgets import make_debug_hotkeys
+	from qshot.core import DemoApplication
+	import qshot.config.projects
+	reload(qshot.config.projects)
+	import qshot.gui.sidebar.sidebar_seqlist2 as seqlist
+	reload(seqlist)
+
+	project = qshot.config.projects.default_projects['sabeltann2']
 	class APP(DemoApplication):
 		id_2018 = ('dsd','sd')
 
 	app = APP()
-	w = ExplorerWidget(
-		None,
+	mainWidget = qt.QWidget()
+	mainLayout = qt.QHBoxLayout()
+	mainWidget.setLayout(mainLayout)
+
+	mainWidget.project = project
+	make_debug_hotkeys(mainWidget)
+
+	explorer = ExplorerWidget(
+		mainWidget,
 		APPX=app,
+		parentPageEvilHack=mainWidget,
 		rootdir=os.path.dirname(__file__),
 		SUBTAB_ARGS={
 			'page_type': 'Shot',
 			'app_id': 's;ldkslk',
-			'project': {'code': 'sabeltann2', 'id': 1000, 'technique': 'Stop Motion'},
-			'projectname': 'solan3',
+			'project': project,
+			'projectname': project['code'],
 		},
 	)
-	w.resize(800, 600)
-	w.show()
-	app.window = w
-	qapp.exec_()
+	seqBrowser = seqlist.SeqBrowser2023(mainWidget, 'poof')
+	seqBrowser.setFixedWidth(255)
+	seqBrowser.setProject(project)
+	seqBrowser.content.loadListWidget()
 
+	def sequencesSelected(x):
+		data = {
+			'seqname': x[0]['code'],
+			'projectname': 'sabeltann2',
+			'entity_type': 'Shot',
+			'code': 'foo',
+			'project': project,
+		}
+		explorer.set_path(
+			'Shot', '', data=[data],
+			projectname='sabeltann2', seqname=x[0]['code'], shotname='foo'
+		)
+	seqBrowser.sequencesSelected.connect(sequencesSelected)
+
+	mainLayout.addWidget(seqBrowser)
+	mainLayout.addWidget(explorer)
+
+	mainWidget.resize(800, 600)
+	mainWidget.show()
+	app.window = mainWidget
+	qapp.exec_()

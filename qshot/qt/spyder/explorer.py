@@ -696,6 +696,15 @@ class DirView(QTreeView):
 	def open(self, fnames=None):
 		"""Open files with the appropriate application"""
 		self._log.debug('')
+
+		if qshot._NAVIGATION_HELPER:
+			from  qshot.filesys.launch_files import launch_files
+
+			from qshot.gui.pages.entity_page import EntityPage
+			EntityPage._signal_from_subtab_2019
+			#project = self.parent().parent().parentPageEvilHack.project # jadda jadda jadda
+			#qshot.filesys.launch_files.launch_files(project['code'], fnames)
+
 		# OPEN FILE
 		if fnames is None:
 			fnames = self.get_selected_filenames()

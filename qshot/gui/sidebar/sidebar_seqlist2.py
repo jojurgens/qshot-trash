@@ -11,8 +11,12 @@ import qshot.lib.helpers as h
 from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.gui.readers as rd
-from . import sidebar_box2
 
+if __name__=='__main__':
+	from qshot.gui.sidebar import sidebar_seqlist2 as this
+	this._demo()
+
+from . import sidebar_box2
 
 class Gui(object):
 	def __getitem__(self, key):
@@ -69,8 +73,10 @@ class Box_SeqList(sidebar_box2.Box2):
 		order_by = settings.get('order_by', 'name') or 'name'
 
 		listWidgetClass = getattr(self, 'listWidgetClass', SeqListWidget)
-		self.content = listWidgetClass(self, config_page=self.config_page,
-		                               show_omit=settings.get('show_omit'))
+		self.content = listWidgetClass(
+		    self, config_page=self.config_page,
+		    show_omit=settings.get('show_omit')
+		) # type: SeqListWidget
 		self.content.entitylist_selectionChanged.connect(self.onChanged)
 		self.content.selectByType.connect(self.selectByType)
 		self.content._previousSelection = settings.get('selected')
@@ -443,8 +449,9 @@ else:
 
 
 class SeqListWidget(_ListBase):
+	sequencesSelected = QtCore.Signal(list) # new goodness emits list of seq objects
 	seqListLoaded = QtCore.pyqtSignal(list)
-	entitylist_selectionChanged = QtCore.pyqtSignal(list)
+	entitylist_selectionChanged = QtCore.pyqtSignal(list) # old pooper emits list of strings
 	selectByType = QtCore.Signal(str)
 	changeLoadPref = QtCore.Signal(str, str)
 	toggleOmit = QtCore.Signal(bool)
@@ -491,6 +498,7 @@ class SeqListWidget(_ListBase):
 		return entities
 
 	def selectionChanged(self, *x):
+
 		self._log.debug('')
 		super(SeqListWidget, self).selectionChanged(*x)
 		if QtGui.QApplication.mouseButtons()==Qt.LeftButton:
@@ -499,34 +507,41 @@ class SeqListWidget(_ListBase):
 			return
 		if QtGui.QApplication.mouseButtons()==Qt.RightButton:
 			return
+
 		slected = self.selectedEntities()
 		if not self.signalsBlocked():
-			self.entitylist_selectionChanged.emit([x['code'] for x in slected])
+			self.entitylist_selectionChanged.emit([x['code'] for x in slected]) # old pooper
+			self.sequencesSelected.emit(slected) # new goodness
 
 	def mousePressEvent(self, event):
 		if event.button()==Qt.RightButton:
 			event.ignore()
 		else:
 			super(SeqListWidget, self).mousePressEvent(event)
+			self.sequencesSelected.emit(self.selectedEntities())
 
 	def mouseReleaseEvent(self, event):
 		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
 		of ``selectionChanged`` to avoid firing while the user is drag selecting
 		multiple rows.'''
+		#qshot.RAISE_HELL('Ah, okay, this is reached after all')
 		if event.button()==Qt.RightButton:
 			return
 		self._log.debug('mouseReleaseEvent - emit entitylist_selectionChanged')
 		super(SeqListWidget, self).mouseReleaseEvent(event)
+
 		slected = self.selectedEntities()
 		self.entitylist_selectionChanged.emit(slected)
+		self.sequencesSelected.emit(slected)
 
 	def clearSelection(self, blockSignals=False):
 		self._log.debug('')
-		self.blockSignals(True) # emit afterwards, if blockSIgnals is False
+		self.blockSignals(True) # emit afterwards, if blockSignals is False
 		self.setCurrentIndex(self.rootIndex())
 		self.blockSignals(False)
 		if not blockSignals:
-			self.entitylist_selectionChanged.emit([])
+			self.entitylist_selectionChanged.emit([]) # old pooper
+			self.sequencesSelected.emit([]) # new goodness
 
 	def fetchEntities(self, seqlistStep='', seqlistOrderBy='', show_omit=None):
 		self._log.debug('call reader.get_seqnames()')
@@ -706,14 +721,17 @@ class SeqListWidget(_ListBase):
 
 
 class SeqListWidget2023(SeqListWidget):
+	_log = loggers.getLogger('SIDEBAR.SeqListWidget2023')
 	pass
 
 class SeqBrowser2023(Box_SeqList):
 	"""Modifying the good old Qshot seqlist so that it works outside Qshot"""
 	listWidgetClass = SeqListWidget2023
+	sequencesSelected = QtCore.Signal(list) # type: list[dict]
 
 	def __init__(self, parent, objectname='SeqListWidget2023'):
 		super(SeqBrowser2023, self).__init__(parent, objectname, config_page=None)
+		#self.buildBox()
 
 	def appPrefs_boxApplyState(self, *args, **kwargs):
 		pass
@@ -721,33 +739,31 @@ class SeqBrowser2023(Box_SeqList):
 	def buildBox(self, *args, **kwargs):
 		super(SeqBrowser2023, self).buildBox(*args, **kwargs)
 		self.gui['bottomButtons'].hide()
+		self.content.sequencesSelected.connect(self.sequencesSelected)
 
 	def setProject(self, project):
 		self.project = project
+		# stupid compatibility hack
+		self.content._config_page = {
+		    'project': project, 'projectname': project['code']
+		}
 		self.content.setProject(project)
 
+def _demo():
+	from qshot.qt.style.apply_style import applyStyle
+	from qshot.config.projects import default_projects
+	project = default_projects['sabeltann2']
 
-
-##if __name__ == '__main__':
-##	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-##	import qshot.gui.sidebar.sidebar as sidebar
-##	from qshot import sdict
-##	conf = sdict(**{'projectname': 'kardemommeby',
-##	                'project': {'code':'kardemommeby',
-##	                            'id':1008,
-##	                            'technique':'Stop Motion'},
-##	                'name':'kardemommeby',
-##	                'page_type':'Shot'})
-##	sidebar._demo(shot_sidebar.SideBar, conf)
-
-if __name__ == '__main__':
-	from qshot.qt.style import applyStyle
-	widget = QtGui.QWidget()
-	lay = QtGui.QHBoxLayout(widget)
-	browser = SeqBrowser2023(widget)
-	browser.setProject({'code':'kardemommeby', 'id':1008})
-	lay.addWidget(browser)
+	qapp = QtGui.QApplication([])
 	applyStyle()
-	widget.show()
-	QAPP.exec_()
 
+	box = SeqBrowser2023(None)
+	box.setProject(project)
+	box.content.loadListWidget()
+
+	def sequencesSelected(x):
+		print('sequencesSelected', x)
+
+	box.sequencesSelected.connect(sequencesSelected)
+	box.show()
+	sys.exit(qapp.exec_())
