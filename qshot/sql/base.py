@@ -103,7 +103,6 @@ class Base(object):
 			self.created_by_str = qshot.LoggedInUser.name
 
 		for k, v in kwargs.items():
-
 			if k not in columns:
 				qshot.RAISE_HELL("'%s' is not a column on %s table" % (k, self.__tablename__))
 			if v is None:

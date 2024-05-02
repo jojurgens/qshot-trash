@@ -116,6 +116,7 @@ class SceneOperation(object):
 	# it's just to make it easier to search for them. They will be changed eventually
 
 	def open_file(self, filepath, context):
+		filepath = Path(filepath)
 		if not filepath.exists():
 			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 

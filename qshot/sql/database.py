@@ -286,9 +286,9 @@ def database_version_warnings(override=''):
 		if database_name[0]['text'] != dbconfig.db_name:
 			title, message =  (
 				'Wrong database',
-				'Looks like Qshot is using an older version of the database.'
-				'\nPlease update Qshot IMMEDIATELY!'
-				'\n\nTell pipe if you still see this warning after updating.'
+				'The database that Qshot uses has been updated, but it looks like this'
+				' version of Qshot is still using the old one.'
+				'\n\nPlease update Qshot IMMEDIATELY!'
 			)
 	if message:
 		LOG.debug('Database warning: %s' % title)

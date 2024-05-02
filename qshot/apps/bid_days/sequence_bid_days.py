@@ -122,10 +122,11 @@ def update_bid_days(
 				ss='' if len(shot_ids)==1 else 's'
 			)))
 
+
 	if update_sequence_length:
 		if not get_calculations:
 			print('Setting the combined length of all shots as length of sequence')
-		set_sequence_length(project.code, sequences)
+		seq_length_changes = set_sequence_length(project.code, sequences)
 
 	changes = []
 	sequence_bids = []
@@ -543,7 +544,7 @@ if __name__=='__main__':
 	parser.add_argument('-dry_run', action='store_true')
 	parser.add_argument('-keep_open', action='store_true')
 	parser.add_argument('-get_calculations', action='store_true',
-						help='Show what changes will be made withott making them')
+						help='Show what changes will be made without making them')
 
 	args = parser.parse_args()
 
@@ -563,7 +564,7 @@ if __name__=='__main__':
 	elif args.project=='all':
 		from qshot.sql.helpers import recycle_session
 		while 1:
-			for project in ('sabeltann', 'fullgass'):
+			for project in ('sabeltann2', 'fullgass'):
 				recycle_session()
 				do_it(project)
 			time.sleep(300)
@@ -573,3 +574,4 @@ if __name__=='__main__':
 	if args.keep_open:
 		input('\nDone. You can close this window now\n')
 
+# -project all   -steps layout   -update_sequence_length

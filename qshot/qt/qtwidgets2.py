@@ -310,7 +310,7 @@ class Combo(QtGui.QComboBox, Base):
 			for item in items:
 				self.addItem(item)
 		self.blockSignals(False)
-
+ComboBox = Combo
 
 class PushButton(QtGui.QPushButton, Base):
 	def __init__(self, parent, text='', flatHover=False, **kwargs):

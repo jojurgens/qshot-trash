@@ -221,7 +221,8 @@ default_projects = {
         'technique': '3d',
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',
-        'status': 'Active'
+        'status': 'Active',
+		'path_root': 'N:/bukkene/feature'
 	},
     'spermageddon': {
         'code': 'spermageddon',
@@ -231,16 +232,18 @@ default_projects = {
         'technique': '3d',
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',
-        'status': 'Active'
+        'status': 'Active',
+		'path_root': 'N:/spermageddon/feature'
 	},
 	'sabeltann2': {
-        'code': 'sanbeltann2',
+        'code': 'sabeltann2',
         'id': 1476,
         'name': 'Sabeltann 2',
         'technique': '3d',
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',
-        'status': 'Active'
+        'status': 'Active',
+		'path_root': 'N:/sabeltann2/feature'
 	},
     'qvisten_assets': {
         'code':'qvisten_assets',

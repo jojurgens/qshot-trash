@@ -12,7 +12,7 @@ Can switch user in Qshot gui
 
 PRODUCERS = [
 	'stian.tveiten', 'cecilie.tidemann', 'arnt.scheele',
-	'emilie.hansen', 'rebecca.padoin', 'ove.heiborg'
+	'emilie.hansen', 'rebecca.padoin', 'ove.heiborg', 'elisabeth.opdal'
 ]
 LINE_PRODUCERS = [
 	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'ase.royset'

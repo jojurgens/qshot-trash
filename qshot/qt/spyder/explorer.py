@@ -185,8 +185,6 @@ class DirView(QTreeView):
 ##	def mouseEvent(self, event):
 ##		prinxt event.type()
 
-
-
 	def _startDragging(self):
 		indexes = self.selectionModel().selectedRows()
 		if not indexes:
@@ -843,7 +841,8 @@ Do you really want to delete <b>%s</b>?'''
 					return
 			try:
 				misc.rename_file(fname, path)
-				self.parent_widget.renamed.emit(fname, path)
+				if hasattr(self.parent_widget, 'renamed'):
+					self.parent_widget.renamed.emit(fname, path)
 				return path
 			except EnvironmentError as error:
 				QMessageBox.critical(self, _("Rename"),
@@ -1164,7 +1163,7 @@ class ExplorerTreeWidget(DirView):
 	set_previous_enabled = Signal(bool)
 	set_next_enabled = Signal(bool)
 
-	def __init__(self, parent, show_cd_only=None):
+	def __init__(self, parent, show_cd_only=False):
 		assert parent is not None
 		super(ExplorerTreeWidget, self).__init__(parent)
 

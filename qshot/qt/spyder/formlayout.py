@@ -331,7 +331,12 @@ class FormWidget(QWidget):
             elif isinstance(value, int):
                 field = QSpinBox(self)
                 field.setRange(-1e9, 1e9)
-                field.setValue(value)
+                try:
+                    field.setValue(value)
+                except:
+                    # happened in Maya with value -6498101830
+                    field.setValue(333666999)
+                    field.setDisabled(True)
             elif isinstance(value, datetime.datetime):
                 field = QDateTimeEdit(self)
                 field.setDateTime(value)

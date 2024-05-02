@@ -192,6 +192,7 @@ def getValue(widget, combo2=False):#, setGetHack=False):
 def setValue2(widget, value, blockSignals=True, useSetValueMethod=True):
 	"""Same as ``setValue()``, but with ``blockSignals`` default False, and ``useSetValueMethod`` default True"""
 	setValue(widget, value, blockSignals, useSetValueMethod)
+setValueBlocked = setValue2
 
 def setValue(widget, value, blockSignals=False, useSetValueMethod=False):
 	# type: (QtGui.QWidget, object, bool|None, bool|None) -> None

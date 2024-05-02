@@ -289,7 +289,7 @@ class QloadApp(object):
 
 		elif operation in self._commands \
 		   or operation.startswith('register'):
-			if not self.context:
+			if not self.context:# and not args.get('ignoreStupidContext'):
 				self.show_warning('Nothing selected')
 				return
 

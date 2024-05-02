@@ -103,12 +103,17 @@ class MaintenanceApp(qshot.core.Application):
 			sqh.replace_sessions()
 
 	def sequence_bid_days(self):
-		print('Disabled sequence_bid_days')
-		return
 		import qshot.apps.bid_days.old.sequence_bid_days_old as bid
 		for prj in self.projectnames:
-			bid.update_bid_days(prj)
-			sqh.replace_sessions()
+			if prj in ('spermageddon', 'bukkene'):
+				continue
+			for step in ('layout', 'anim'):
+				sqh.replace_sessions()
+				bid.update_bid_days(
+					project = prj,
+					step = step,
+					update_sequence_length = True
+				)
 
 	def task_set_notecount(self, events=False):
 		return task_set_notecount(events=events)
