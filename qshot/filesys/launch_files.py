@@ -2,6 +2,7 @@ import os
 from datetime import datetime
 import subprocess
 import qshot
+import _qshot_bootstrap
 from qshot.qsix import basestring
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
@@ -9,7 +10,13 @@ from qshot.lib import qtemplates as qtpl
 import qshot.config.environment as qenv
 
 
-def launch_files(projectname, files, program='', parent=None):
+def launch_files(projectname, files, program='', parent=None, operationFixLater='open'):
+	if _qshot_bootstrap._IS_MAYA:
+		from qload.integrator import SceneOperation
+		scn = SceneOperation()
+		if operationFixLater=='open':
+			scn.open_file(files[0], None)
+		return
 	if isinstance(files, basestring):
 		files = [files] # we're meant to support opening multiple files here
 	filepath = Path(files[0])

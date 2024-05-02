@@ -379,7 +379,6 @@ class Application(object):
 					self.raise_exception(err)
 
 	def _execute_qload_command(self, operation, args):
-		qshot.HODET_OPP_I_ARSLET
 		args = args or {}
 		if not hasattr(self, 'qload'):
 			import qload.application as qload_app
@@ -658,14 +657,14 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 	#	app = get_app_from_parent(widget)
 	if not app:
 		raise TypeError('app is None')
-	
+
 	# Checking for exact type of app is a bit of a drag, because just using
-	# `isinstance` stops us from using `qdebug.refresh()` as much as we want to.	
+	# `isinstance` stops us from using `qdebug.refresh()` as much as we want to.
 	# We could test for the base class and so on, but for now, we'll simply
 	# check that the app isn't of an obviously wrong type, which may happen
 	# if people get their argument order mixed up.
 	if (
-		any([isinstance(app, x) for x in (str, int, float, list, tuple, dict)]) 
+		any([isinstance(app, x) for x in (str, int, float, list, tuple, dict)])
 		or 'qt' in str(app)
 	):
 		raise TypeError('app')

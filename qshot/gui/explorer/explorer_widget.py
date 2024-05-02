@@ -839,6 +839,8 @@ def _override__create_context_menu_actions(self):
 		actions.append(None)
 	return actions
 
+# @qshot.core.override is some completely forgotten refactor, I think.
+# Only used by QLoad's Explorer context menu
 @qshot.core.override
 def _override_create_file_manage_actions(self, fnames, actions=None):
 	"""Return file management actions"""
@@ -862,16 +864,25 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 		callback_args = {
 			'context': None,
 			'filepath': fnames[0],
-			'pass_filepath_to_integrator': True}
-		action_args = {'parent': self, 'enabled': isMayaFile, 'icon': icon}
+			'pass_filepath_to_integrator': True,
+			'ignoreStupidContext': True
+		}
 
-		for integrator, label in [(c.HOOKS.open_file, 'Open in this Maya'),
-		                          (c.HOOKS.import_file, 'Import'),
-		                          (c.HOOKS.reference_file, 'Create Reference'),\
-		                          (c.HOOKS.launch_file, 'Open in New Maya')]:
-
-			callback = lambda *x: self.app.execute_command(integrator, callback_args)
-			action = spy.create_action(text=label, triggered=callback, **action_args)
+		for integrator, label, icon in [
+			(c.OPEN_FILE,      'Load',               qicons.qshot.maya3_open.QIcon),
+			(c.IMPORT_FILE,    'Import',             qicons.qshot.maya3_import.QIcon),
+			(c.REFERENCE_FILE, 'Create Reference',   qicons.qshot.maya3_reference.QIcon),
+			(c.LAUNCH_FILE,    'Launch in New Maya', qicons.qshot.maya_launch_20.QIcon)
+		]:
+			callback = lambda *x: self.app._execute_qload_command(
+				integrator, callback_args, ignoreStupidContext=True
+			)
+			action = spy.create_action(
+				self, label, "self.app._execute_qload_command('%s')" % integrator, icon,
+				triggered = lambda *x: self.app._execute_qload_command(
+					integrator, callback_args
+				)
+			)
 			actions.append(action)
 
 	if Path(fnames[0]).ext2=='nk':
