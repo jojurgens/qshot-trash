@@ -884,9 +884,6 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 			(c.REFERENCE_FILE, 'Create Reference',   qicons.qshot.maya3_reference.QIcon),
 			(c.LAUNCH_FILE,    'Launch in New Maya', qicons.qshot.maya_launch_20.QIcon)
 		]:
-			callback = lambda *x: self.app._execute_qload_command(
-				integrator, callback_args, ignoreStupidContext=True
-			)
 			action = spy.create_action(
 				self, label, "self.app._execute_qload_command('%s')" % integrator, icon,
 				triggered = lambda *x: self.app._execute_qload_command(

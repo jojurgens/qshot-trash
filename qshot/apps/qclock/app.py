@@ -448,22 +448,22 @@ class QClock(app_2022.CoreApp):
 			'subTabs_lazyWidgetBuilt',
 		):
 			_assert_running_gui(self)
-
-		dingdangdong = {
-			const.RETIRED_WORK:          lambda: self.refresh_context(why=action, tasks=True),
-			const.COPY_PREVIOUS_WEEK:    lambda: self.copy_previous_week(),
-			const.ADD_WEEKVIEW_ACTIVITY: lambda: self.add_weekview_activity(**kwargs),
-			'subTabs_lazyWidgetBuilt':   lambda: self.window._formBuilt(**args[0]), # type: ignore
-			const.SET_TASK_STATUS:       lambda: self.set_task_status(**kwargs),
-			'refresh_user_flexi_hours':  lambda: self._show_flex_hours(self.context.user, self.context.week),
-			'failRequest':               lambda: self._log.warning('failRequest: %s' % kwargs),
-			const.SHOW_ADD_ACTIVITIES_DIALOG: lambda: self.window.showAddActivitiesDialog(), # type: ignore
-		}
-		if 'dev' in __file__.lower():
-			if action in dingdangdong:
-				dingdangdong[action]()
-				return
-
+			"""
+					dingdangdong = {
+						const.RETIRED_WORK:          lambda: self.refresh_context(why=action, tasks=True),
+						const.COPY_PREVIOUS_WEEK:    lambda: self.copy_previous_week(),
+						const.ADD_WEEKVIEW_ACTIVITY: lambda: self.add_weekview_activity(**kwargs),
+						'subTabs_lazyWidgetBuilt':   lambda: self.window._formBuilt(**args[0]), # type: ignore
+						const.SET_TASK_STATUS:       lambda: self.set_task_status(**kwargs),
+						'refresh_user_flexi_hours':  lambda: self._show_flex_hours(self.context.user, self.context.week),
+						'failRequest':               lambda: self._log.warning('failRequest: %s' % kwargs),
+						const.SHOW_ADD_ACTIVITIES_DIALOG: lambda: self.window.showAddActivitiesDialog(), # type: ignore
+					}
+					if 'dev' in __file__.lower():
+						if action in dingdangdong:
+							dingdangdong[action]()
+							return
+			"""
 		if action in (
 			const.POPUP_COMMENT_CHANGED,
 			const.EDIT_WEEKVIEW,

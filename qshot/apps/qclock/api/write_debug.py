@@ -33,7 +33,7 @@ def _handle_dupe_task_errors(tasks, error_callback, _debug_data):
 
 	msg = (
 	    "Found {taskcount} duplicate tasks for user {users}.\n"
-	    "I'll try to add the activity, but please paste the following in a mail to pipe:\n\n"
+	    "Trying to add the activity, but please paste the following in a mail to pipe:\n\n"
 	    ' taskgroup: {taskgroup_str}\n\n{wrongnesses}\n'
 	    '{command}'
 	    .format(
@@ -63,7 +63,10 @@ def _handle_dupe_task_errors(tasks, error_callback, _debug_data):
 		raise RuntimeError(msg)
 	except:
 		for t_id, tws in taskworks_by_task.items():
-			taskworks_by_task[t_id] = ','.join([str(tw['id']) for tw in tws])
+			if tws:
+				taskworks_by_task[t_id] = ','.join([str(tw['id']) for tw in tws])
+			else:
+				taskworks_by_task[t_id] = 'NONE'
 		qshot.report_exception(level='critical', force=True)
 	return main_task
 
@@ -76,7 +79,7 @@ def _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT):
 	more_debug_cokeri = []
 	for task in taskrecords: # taskrecords = [taskrecords[1]]
 		more_debug_cokeri.append(u'%s' % task)
-		taskrecords[0].taskwork[1].hours
+		#taskrecords[0].taskwork[1].hours
 		taskworks = sorted(task.taskwork, key=lambda x: x.id)
 		for ohMyGod in taskworks:
 			ohMyGod.task, ohMyGod.taskgroup
@@ -88,12 +91,13 @@ def _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT):
 			)
 		wrongnesses.append(
 		    'task: {task_created}: {task[code]} ({task[id]})'
-		    '\n   {count} taskworks from {start} to {end}'
-		    .format(task_created = task.created_at.strftime('%b %d, %y'),
-		            count = len(taskworks),
-		            start = taskworks[0].created_at.strftime('%b %d, %y'),
-		            end = taskworks[-1].created_at.strftime('%b %d, %y'),
-		            **locals())
+		    '\n   {count} taskworks from {start} to {end}'.format(
+				task_created = task.created_at.strftime('%b %d, %y'),
+				count = len(taskworks),
+				start = taskworks[0].created_at.strftime('%b %d, %y') if taskworks else '<NO TASKWORK>',
+				end  = taskworks[-1].created_at.strftime('%b %d, %y') if taskworks else '<NO TASKWORK>',
+				**locals()
+			)
 		)
 		task_w_taskworks.append((task.taskwork, task))
 		# 314358  309974
@@ -111,8 +115,8 @@ def _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT):
 	# [t.project for t in taskrecords]
 	# [len(t.taskwork) for t in taskrecords]
 
-	if 'dev' in __file__:
-		FORCE=1; DO_IT=1
+	#if 'dev' in __file__:
+	#	FORCE=1; DO_IT=1
 	if DO_IT:
 		for t in taskrecords: # t = taskrecords[1]
 			if t.id == main_task.id:
