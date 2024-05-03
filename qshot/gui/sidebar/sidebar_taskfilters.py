@@ -15,6 +15,8 @@ from qshot.gui.widgets import combo as combo3
 from  qshot.gui.sidebar import sidebar_comborow
 from qshot.config.tasks import step_status_config
 from qshot.qsix import basestring
+from qshot.api._base import Operators as op
+from qshot import constants as c
 
 class UsersPerStepThread(NoCrashThread):
 	gotit = QtCore.pyqtSignal(dict)
@@ -172,7 +174,7 @@ class TaskFilters(QtGui.QWidget):
 				    ['link_type',  'is', self.entity_type]
 				])
 				conditions.append({
-				    'operator': 'and',
+			        'operator': 'all',
 				    'conditions': condition})
 
 		result = {}
@@ -184,7 +186,7 @@ class TaskFilters(QtGui.QWidget):
 			# operator is OR, since we're looking for entities whose tasks
 			# have value A or B or C etc
 			result = {
-			    'join_path': 'tasks.Task',
+			    c.JOIN_PATH: 'tasks.Task',
 			    'operator': operator,
 			    'conditions': conditions
 			}

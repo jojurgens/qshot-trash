@@ -11,7 +11,7 @@ from qshot.sql.helpers import execute_query
 from . import queries
 from .. import config
 from ..config import columnkeys as _
-from . import project as api_project
+from qshot.api import project as api_project
 
 try:
 	from ..datatypes import (

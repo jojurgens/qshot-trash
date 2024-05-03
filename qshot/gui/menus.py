@@ -1236,7 +1236,7 @@ class CopyMenu(QtGui.QMenu):
 		else:
 			QtGui.QMessageBox.information(
 			    qshot.get_app(self).window,
-			    'Fuck No', 'Blaaaarrgghhmmppfft'\
+			    'Oh No', 'Blaaaarrgghhmmppfft'
 			)
 
 	def copyThumbnails(self):

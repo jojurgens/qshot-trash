@@ -1,6 +1,6 @@
 import sys
 from qshot import api
-import qshot.api.sm_setup as sm_setup
+from qshot.api import sm_setup
 from qshot.qt import QtGui, QtCore
 import qshot.gui.toolbar3 as tb3
 import qshot.icons2 as qicons

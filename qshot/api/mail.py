@@ -4,7 +4,10 @@ from qshot.qsix import basestring
 __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_reply_mail', 'send_note_mail']
 
 if __name__ == '__main__':
-	import qshot.api.mail as elektronisk_brev
+	if 'api2' in __file__:
+		import qshot.api2.mail as elektronisk_brev
+	else:
+		import qshot.api.mail as elektronisk_brev
 
 	elektronisk_brev.send_mail({
         'attachments': [{
@@ -46,8 +49,8 @@ class Email(object):
 		if not self._users:
 			import qshot.entities.user.find as find_user
 			self.__class__._users = dict(
-                (usr['shortname'], usr) for usr in find_user.CachedQueries().users
-            )
+				(usr['shortname'], usr) for usr in find_user.CachedQueries().users
+			)
 		return self._users
 
 	def get_recipients(self, recipients):

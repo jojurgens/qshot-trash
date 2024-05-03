@@ -253,8 +253,9 @@ class Application(object):
 				prj = default_projects['default']
 				project = self.cache.projects.get(prj['id'])
 		else:
-			from qshot.api import Entity, cache
-			if isinstance(project, (Entity, cache.CachedEntity)):
+			from qshot.api import Entity, cacheCORRECTVERSIONOHMAN
+			from qshot.api import ProjectCache
+			if hasattr(project, 'id'):
 				self.project = project
 			elif isinstance(project, (dict, basestring, int, long)):
 				##import qshot.api.cache as api_cache
@@ -264,7 +265,10 @@ class Application(object):
 				##if not project:
 				##	# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
 				##	project = 'kutoppen'
-				self.project = cache.ProjectCache.get(project)
+				self.project = ProjectCache.get(project)
+			else:
+				self.project = project
+				qshot.RAISE_HELL('whats this then')
 
 			self.set_context(project=self.project, secret_argument=666)
 			self.preferences2018.set_preference_value(prefconst.PROJECT,
@@ -633,8 +637,8 @@ class Cache(object):
 	@property
 	def projects(self):
 		if not self._projectcache:
-			from qshot.api import import cache
-			self._projectcache = cache.ProjectCache
+			from qshot.api import ProjectCache
+			self._projectcache = ProjectCache
 		return self._projectcache
 
 

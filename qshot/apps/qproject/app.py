@@ -1,7 +1,8 @@
+import sys
 import qshot
 from qshot.core import app_2022
 from qshot.api import project as api_project
-if qshot.api.USE_API2:
+if '-api2' in sys.argv:
 	from qshot.api2.project import validate
 else:
 	from qshot.api.project import validate

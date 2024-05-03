@@ -4,7 +4,7 @@ import time
 import sys, os
 import qshot
 from qshot import Path
-if qshot.api.USE_API2:
+if '-api2' in sys.argv:
 	from qshot.api2.gallery import folder_hierarchy
 else:
 	from qshot.api.gallery import folder_hierarchy

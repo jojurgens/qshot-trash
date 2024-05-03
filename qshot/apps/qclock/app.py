@@ -25,7 +25,6 @@ qshot._RUNNING_QCLOCK = True
 
 from qshot.qsix import basestring, range2
 import qshot.api
-import qshot.api.taskwork
 import qshot.lib.helpers as h
 from qshot.core import app_2022
 

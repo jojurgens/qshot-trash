@@ -12,6 +12,8 @@ LOG = loggers.getLogger(__name__)
 
 
 def open_dir(app, window, page, entities, selected_task_step=''): # app/gui dependent
+	from qshot import api # avoid circular import
+
 	LOG.debug('Open folders for %i %s' % (len(entities), entities[0]['entity_type'].lower()))
 	import qshot
 	from qshot import api

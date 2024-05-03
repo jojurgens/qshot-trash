@@ -9,6 +9,7 @@ _qshot_bootstrap.setup_test_environment(username='auto created by _setup_testdat
 
 import qshot.sql.model as m
 from qshot.qsix import range2
+from qshot.api import taskgroup as api_taskgroup
 
 def create_current_user(username='unittest-user'):
 	"""
@@ -341,7 +342,6 @@ def taskgroups(data):
 		taskgroups.append(tg)
 	taskgroups[0].commit()
 
-	import qshot.api.taskwork as api_taskwork
 	import datetime as dt
 
 

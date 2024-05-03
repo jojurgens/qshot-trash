@@ -2,7 +2,7 @@ from __future__ import print_function
 import six
 
 from qshot import api, Path
-import qshot.api.sm_setup as sm_setup
+from qshot.api import sm_setup as sm_setup
 from qshot.qt import QtGui, QtCore
 import qshot.qt.qtwidgets2 as qtw
 

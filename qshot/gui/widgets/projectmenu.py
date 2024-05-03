@@ -34,6 +34,7 @@ class NicelySortedProjects(object):
 	def __init__(self):
 		# Get list of all Project entities
 		from qshot.api import cache as api_cache
+		self.projects = api.cache.ProjectCache()._all
 
 		self.alphabetized_active = {}
 		self.alphabetized_inactive = {}
@@ -212,7 +213,6 @@ class NicelySortedProjects(object):
 
 		return projects_sorted
 
-
 	def active_inactive_sort(self, projects):
 		"""Sort projects alphabetically by name or code"""
 		projects = sorted(projects, key=lambda x: (x.name or x.code).lower())
@@ -225,6 +225,7 @@ class NicelySortedProjects(object):
 			else:
 				inactive.append(p)
 		return active + [None] + inactive
+
 
 class ProjectMenu(QtGui.QMenu):
 	"""
@@ -615,5 +616,7 @@ def _demo():
 		mainWidget.show()
 	print('Built ProjectMenu in {:.1f} seconds'.format(time.time()-tm))
 	qapp.exec_()
+
+
 if __name__=='__main__':
 	_demo()

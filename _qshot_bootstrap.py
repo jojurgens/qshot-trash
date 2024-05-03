@@ -358,7 +358,7 @@ def global_argparse(groups='all', name='', experimental=False, allow_abbrev=Fals
 def simple_argstring():
 	argstring = ''
 	args = simple_argparse()
-	for flag in ('database', 'sqlite_file', 'loglevel', 'log_format_template', 'login'):
+	for flag in ('database', 'sqlite_file', 'loglevel', 'log_format_template', 'login', 'api2'):
 		if flag in args:
 			argstring += ' -%s %s' % (flag, args[flag])
 	for flag in (
@@ -422,7 +422,7 @@ def set_sys_path():
 	# Check if the function has been called before
 	if __started__:
 		from qshot import RAISE_HELL
-		raise('How did this get called?')
+		raise RunTimeError('How did this get called?')
 		return
 
 	global _SYS_PATH_ORIG

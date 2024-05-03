@@ -223,7 +223,7 @@ def merge_shots(project, shots, new_shotname, versions=None, commit=True):
 ##	           versions = [62543])
 
 if __name__=='__main__':
-	import qshot.api._base as base
+	from qshot.api import _base as base
 	shot = base.resolve_one('Shot', 28945)
 	from qshot.qt import QtGui, QtCore, Qt
 	qapp = QtGui.QApplication([])
