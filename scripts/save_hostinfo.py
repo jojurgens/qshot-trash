@@ -174,8 +174,6 @@ def set_value(column, value, sql=False):
     Returns:
     None
     """
-    http_fail = ''
-    # function implementation..."""
 	http_fail = ''
 	if REST and not sql:
 		try:
@@ -195,6 +193,10 @@ def set_value(column, value, sql=False):
 	now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
 	computer = Computer.find(Computer.code==HOSTNAME)
+	if computer:
+		computer = computer[0]
+	else:
+		qshot.report_message('Unregistered computer: %s' % computer, 'warn')
 	computer[column] = value
 	if PRINT_SQL:
 		print(

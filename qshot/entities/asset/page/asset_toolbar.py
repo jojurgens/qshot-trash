@@ -26,10 +26,10 @@ class ToolBar(tb3.ToolBar):
 	def goToProject(self):
 		# hack schmac
 		qshot.get_app(self).window.setPage(
-			'Asset',
-			{
+			'Asset', {
 				'code': 'qvisten_assets',
 				'name': 'Qvisten Assets',
 				'entity_type': 'Project',
+				'path_template': 1938
 			},
 		)
