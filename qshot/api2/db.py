@@ -1,4 +1,3 @@
-from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 from qshot.qsix import map2
 
@@ -10,7 +9,7 @@ import MySQLdb
 import qshot
 _dbconfig = qshot.database_config()
 import qshot.sql.helpers as sqh
-import qshot.core._timing as _timing
+import qshot._timing as _timing
 from qshot import loggers
 from .update import *
 LOG = loggers.getLogger('qshot.api.db')

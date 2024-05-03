@@ -7,7 +7,7 @@ from qshot.sql.users_projects import (
         Software, SoftwareAssignment, Service, UserService, ProjectService
     ) # type: ignore
 from qshot.sql.model_task import Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, Work
-from qshot.api2 import ProjectEntity
+from qshot.api import ProjectEntity
 
 def create_project(
     code: str,                         # The unique identifier or code for the project.
@@ -51,7 +51,6 @@ def create_project(
     cutitems: Optional[List[CutItem]] = None,
     cutlists: Optional[List[Cutlist]] = None,
     dconfig: Optional[List[Config]] = None,
-    medias: Optional[List[Media]] = None,
     movies: Optional[List[Movie]] = None,
     notes: Optional[List[Note]] = None,
     playitems: Optional[List[PlayItem]] = None,

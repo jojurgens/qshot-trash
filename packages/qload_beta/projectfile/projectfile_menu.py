@@ -106,6 +106,9 @@ class _BaseMenu(object):
 			[c.SAVE_AS,  None, 'Save As...'],
             ['','','']
 		])
+		if data['project']['code']=='fullgass' or os.getenv('USD_PIP_VERSION')=='3':
+			actionList.insert(4, [c.LOAD_USD,  True, 'Load USD'])
+
 
 		for entry in actionList:
 			entry[1] = entry[0] in enabledActions

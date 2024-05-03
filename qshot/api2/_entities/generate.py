@@ -4,7 +4,16 @@ entities.py, which are then iherited by the Entity classes. We could of course a
 the same result with som magic factory stuff, but writigthe methods to a file has the
 advantage of giving us syntax completion out of the box.
 """
-from __future__ import print_function
+
+if __name__ == '__main__':
+    import os, sys, imp
+    _here = os.path.dirname(__file__)
+    if _here == '': _here = os.getcwd()
+    _x = os.path.dirname(_here)
+    while os.path.basename(_x) != 'qshot':
+        _x = os.path.dirname(_x)
+    imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
+
 import qshot
 from qshot.lib.helpers import str_plural
 from qshot.sql.schema import SCHEMA

@@ -1,3 +1,41 @@
+"""
+
+
+# qshot3
+
+find('User', [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	]
+)
+
+find('User', {
+	'conditions': [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	],
+	'operator': 'any'
+	}
+)
+# .....................................................
+
+# qshot4
+find('User', [
+	['or', [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	]]]
+)
+
+
+find('User', [
+	['or', [
+		'status is active',
+		'info is_not "Service User"'
+	]]]
+)
+"""
+
 from qshot.qsix import basestring, long, unicode
 
 __all__ = ['find', '_fnd', 'find_one']
@@ -32,6 +70,7 @@ from ._base import Operators as op
 ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
 	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
 )
+_QSHOT_VERSION = _qshot.__version__
 
 def find_one(entity_type, *args, **kwargs):
 	# type: (Any) -> entitylist.Entity
@@ -87,57 +126,50 @@ def find(entity_type,
 	"""
     Search for and return records of the specified entity type.
 
-    entity_type (str):
-	    The type of entity to search for - Shot, Asset, etc
-    magic (mixed):
-	    Deprecating - we will have a single first argument which may either be
-		a list of simple filters, or a dict of conditions.
-    fancyfilters (mixed):
-	    Deprecating - we will have a single first argument which may either be
-		a list of simple filters, or a dict of conditions.
-    conditions (mixed):
-	    Deprecating - we will have a single first argument which may either be
-		a list of simple filters, or a dict of conditions.
-    text_search (str):
-	    A string to search for within specific columns - usually `code`.
-    linked (dict):
-	    A dict representing relational search conditions. Deprecating...
-    expressions (list):
-	    A list of SqlAlchemy expressions to use as search conditions.
-    include_ids_2021 (list of ints):
-	    A list of IDs to include in the search results.
-    columns (list of str):
-	    A list of columns to include in the search results.
-		Default is to return *all* columns on the table in question.
-    group_by (str):
-	    A column to group the search results by.
-    order_by (list of str):
-	    A list of columns to order the search results by.
-    project (str or Project):
-	    The project to which the entities being searched belong. This will
-		probably be deprecated.
-    include_retired (bool):
-	    If True, include retired records in the search results.
-    add_custom_columns (bool):
-	    If True, add custom columns to the search results.
-    caller (str):
-	    The name of the function calling this method. Used for debugging purposes.
-    query_name (str):
-	    The name of the search query. Used for debugging purposes.
-    secret (str):
-	    Used for debugging purposes.
-    map_entity (bool):
-	    Blablabla
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| Name                | Type           | Description                                                                            |
+	+=====================+================+========================================================================================+
+	| entity_type         | str            | The type of entity to search for - Shot, Asset, etc                                    |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| filters             | dict or list   | Either a list of simple filters, or a dict of conditions.                              |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| text_search         | str            | A string to search for within specific columns - usually `code`.                       |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| linked              | dict           | A dict representing relational search conditions. Deprecating...                       |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| expressions         | list           | A list of SqlAlchemy expressions to use as search conditions.                          |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| include_ids_2021    | list of ints   | A list of IDs to include in the search results.                                        |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| columns             | list of str    | A list of columns to include in the search results. Default is to return all columns.  |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| group_by            | str            | A column to group the search results by.                                               |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| order_by            | list of str    | A list of columns to order the search results by.                                      |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| project             | str or Project | The project to which the entities being searched belong. Probably deprecating.         |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| include_retired     | bool           | Include retired records in the search results. Default False.                          |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| add_custom_columns  | bool           | Add custom columns to the search results. Default False.                               |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| caller              | str            | The name of the function calling this method. Used for debugging purposes.             |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| query_name          | str            | The name of the search query. Used for debugging purposes.                             |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| secret              | str            | Used for debugging purposes.                                                           |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
+	| map_entity          | bool           | Blablabla                                                                              |
+	+---------------------+----------------+----------------------------------------------------------------------------------------+
 
-    Returns:
-    A list-like `EntityList` object (`ShotList`,  `AssetList`, etc) containing records
-	matching the search criteria. If `map_emntity` is True, these are `Entity` instances,
+    Returns a list-like `EntityList` object (`ShotList`,  `AssetList`, etc) containing records
+	matching the search criteria. If `map_entity` is True, these are `Entity` instances,
 	otherwise, they're dicts.
     """
 	#
-	"""
+	
 	if (
-		qshot.__version__.startswith('3')
+		_QSHOT_VERSION.startswith('3')
 		and 'api2' not in __file__
 		and (use_api2 or (use_api2 is not False and config.USE_API2))
 		):
@@ -150,11 +182,11 @@ def find(entity_type,
 		#ARGS['map_entity'] = False
 		from qshot.api2.find import find2
 		return find2(**ARGS)
-	"""
+
 	if not fancyfilters and 'filters' in kwargs:
 		fancyfilters = kwargs.pop('filters')
 
-	_loggers.maybeLog(
+	_loggers.shortenedLog(
 		_log, _loggers.DEBUG, 'FIND %s, %s, %s, %s',
 		(entity_type, magic, fancyfilters, conditions),
 	)
@@ -435,7 +467,11 @@ def _gui_find(*args, **kwargs):
 		##raise _qshot.ArgumentError('Cannot pass map_entity to _gui_find')
 		kwargs.pop('map_entity', None)
 	return _fnd(map_entity = False,
-				add_custom_columns = kwargs.pop('add_custom_columns', True),
+				add_custom_columns = (
+					kwargs.pop('add_custom_columns', True)
+					and not kwargs.get('columns')
+					and not kwargs.get('qq_group_by') and not kwargs.get('group_by')
+				),
 				*args, **kwargs)
 
 def _gui_find_one(*args, **kwargs):
@@ -512,8 +548,7 @@ def _inject_project_clause(table, project, conditions, fancyfilters):
 
 	from .entitylist import Entity
 	if not isinstance(project, Entity):
-		projectcache = _api_cache.ProjectCache()
-		project = projectcache.get(project)
+		project = _api_cache.ProjectCache.get(project)
 	if not project:
 		raise FilterError('project')
 

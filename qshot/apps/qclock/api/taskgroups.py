@@ -11,7 +11,6 @@ from qshot.sql.helpers import execute_query
 from . import queries
 from .. import config
 from ..config import columnkeys as _
-from . import project as api_project
 
 try:
 	from ..datatypes import (
@@ -257,6 +256,7 @@ def get_user_tasks(user_id):
 
 @qshot.catch_errors
 def _get_project_icon(project):
+	from qshot.api import project as api_project
 	if qshot.REST:
 		# fix later...
 		return

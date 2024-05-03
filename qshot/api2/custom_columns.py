@@ -1,8 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-from qshot.qsix import long
-from qshot.qsix import map2
+from qshot.qsix import basestring, long, map2
 
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
            'get_schema', 'fetch_custom_columns']
@@ -353,6 +350,12 @@ def fetch(entitylist, inject=True, all_entities=False):
 		# Get schemas for given project and entity type
 		# This fails if entitylist contains shots from different projects,
 		# but that's very rare, so don't care
+		project_id = entitylist[0]['project_id']
+		if not project_id:
+			qshot.report_message(
+				'No project id on {entity_type} {code} {id}'.format(**entitylist[0])
+			)
+			return
 		schemas = ColumnSchemaCache.get(enttype, entitylist[0]['project_id'])
 
 	# Set primary key column to enttype with '_id' appended - for example `asset_id`
@@ -362,25 +365,25 @@ def fetch(entitylist, inject=True, all_entities=False):
 	# otherwise fetch only for those in given entitylist
 	if all_entities:
 		if enttype=='Project':
-			ids = [[sch.id for sch in schemas]]
-			fancyfilters = [['schema_id', 'is', ids]]
+			ids = [int(sch.id) for sch in schemas if sch.id]
+			filters = [['schema_id', 'is', ids]]
 		else:
-			entity_ids = [x['id'] for x in entitylist]
-			fancyfilters = [[pk, 'is_not', None]]
+			#entity_ids = [int(x['id']) for x in entitylist if x['id']] # py2 long fix
+			filters = [[pk, 'is_not', None]]
 	else:
 		if enttype=='Project':
-			ids = [[sch.id for sch in schemas]]
-			fancyfilters = [['schema_id', 'is', ids]]
+			ids = [sch.id for sch in schemas]
+			filters = [['schema_id', 'is', ids]]
 		else:
 			entity_ids = [x['id'] for x in entitylist]
-			fancyfilters = [[pk, 'is', entity_ids]]
+			filters = [[pk, 'is', entity_ids]]
 
 	# Fetch CustomColumn objects with specified columns and filters
-	coldata = _gui_find('CustomColumn',
-                        qq_columns = ['code', 'value', 'date_value', 'id', pk],
-                        fancyfilters = fancyfilters,
-                        map_entity=False,
-                        query_name = 'q::fetchCustomColumns')
+	coldata = _gui_find(
+		'CustomColumn', filters,
+		qq_columns = ['code', 'value', 'date_value', 'id', pk],
+		map_entity=False, query_name='q::fetchCustomColumns'
+	)
 	coldata.execute()
 
 	# Print  fetching took more than 0.2 seconds - that's too long

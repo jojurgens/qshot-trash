@@ -18,12 +18,12 @@ from . import _base as base
 from . import _base
 from . import entitylist as api_entitylist
 from .update import _set_record_value
-
-
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 _AUTO_ADD_TO_SESSION = False
 
+if qshot.TYPE_CHECKING:
+	from .typehint_helpers import *
 
 def create(entity,
 		   step       = NULL,
@@ -41,27 +41,27 @@ def create(entity,
     Create a new task.
 
     :param entity entity:
-	    The entity (shot, asset, sequence) that this task will be linked to.
+        The entity (shot, asset, sequence) that this task will be linked to.
     :param entity project: (optional)
-	    The project that the task will be linked to. If not given, the project is
-		taken from the passed entity.
+        The project that the task will be linked to. If not given, the project is
+        taken from the passed entity.
     :param entity artist:
-	    The artist that the task will be assigned to.
+        The artist that the task will be assigned to.
     :param str code:
-	    The name of the task. Not required for default pipeline tasks.
+        The name of the task. Not required for default pipeline tasks.
     :param str step:
-	    The task's pipeline step. Not required for custom tasks.
+        The task's pipeline step. Not required for custom tasks.
     :param bool pipeline_task:
-	   The task is a standard pipeline task. Default true.
+       The task is a standard pipeline task. Default true.
     :param bool add_to_session:
-	   Automatically add the task to the current ``SqlAlchemy`` session. Default True.
+       Automatically add the task to the current ``SqlAlchemy`` session. Default True.
     :param bool commit:
-	    Commit the new task to the database immediately. Default True.
+        Commit the new task to the database immediately. Default True.
 
     * While more than one user can be assigned to a task, this is not supported in
-	  the Qshot gui yet.
+      the Qshot gui yet.
     * When code isn't given, this is set to the entity's code + step -
-	  for example ``bobby_model``.
+      for example ``bobby_model``.
     * Custom tasks must be linked to an entity, but do not require to have a step.
 
     Full example: ::
@@ -90,12 +90,12 @@ def create(entity,
       <AssetEntity thing (my_movie/7464)>
       >>> api_asset.tasks[0]
       <TaskEntity thing_model (my_movie/79927)>
-	"""
+    """
 	# TODO 2017-12-30:
 	"""
-	* is link_type set correctly? By model?
-	* cleanup checking that no args are None,'',-1,qshot._NO_VALUE -
-	  `_check_input_arguments()` does this, but not for all args
+    * is link_type set correctly? By model?
+    * cleanup checking that no args are None,'',-1,qshot._NO_VALUE -
+      `_check_input_arguments()` does this, but not for all args
 	"""
 	LOG.info('create task')
 
@@ -419,6 +419,7 @@ def find_or_create(entity, step, **kwargs):
 	""" Transparently fetch existing task for given entity/step, or create it if
 	it doesn't exist. Then update it with any data passed in kwargs.
 	"""
+	# type: (Entity, str, **Any) -> Task
 	# 	Refactor of _deprecated_create_update(). Less lame
 	debug = kwargs.pop('debug', {})
 	entity = base.resolve(entity['entity_type'], entity,

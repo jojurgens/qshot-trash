@@ -616,7 +616,7 @@ class Cache(object):
 	@property
 	def projects(self):
 		if not self._projectcache:
-			from qshot.api import import cache
+			from qshot.api import cache
 			self._projectcache = cache.ProjectCache
 		return self._projectcache
 

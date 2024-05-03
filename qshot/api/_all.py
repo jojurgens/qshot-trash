@@ -61,8 +61,8 @@ if __prnt__: tm = _print_time('sql.model', tm)
 
 
 # ......................................................................................
-from .config import USE_API2
-if USE_API2:
+import qshot as _qshot
+if _qshot._API2:
 	from ..api2._all import *
 	from ..api2._all import _gui_find, _gui_find_one, _fnd
 	from ..api2.task import _create_task
@@ -157,11 +157,12 @@ else:
 	from . import task
 	from . import taskgroup
 	from . import taskwork
+	from . import taskwork_approval
 	from . import update
 	from . import user
 	from . import validators
 	from . import version
-
+	from .create import create
 	from .project import create_project
 	from .asset import create_asset
 	from .gallery import create_galleryitem

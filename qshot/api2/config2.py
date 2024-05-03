@@ -11,14 +11,13 @@ from . import db
 # This is an attempt at refactoring configs that are stored in the database
 # Still thinking about this, so it's pretty rough and not production ready
 
-
-if 0:
-	# Here are most of the config modules spread out trough qshot:
-	from qshot.api.config import Config2
-	from qshot.api.project import ProjectConfig # Uses old db Config table
-	from qshot.api.project import ProjectProperties # Just parses text column in Project table
-	import qshot.config.dbconfig
-	import qshot.config.projects
+if qshot._NAVIGATION_HELPER:
+	# here are most of the config modules spread out trough qshot:
+	from qshot.api.config import Config2            # type: ignore # noqa
+	from qshot.api.project import ProjectConfig     # type: ignore # noqa  # Uses old db Config table
+	from qshot.api.project import ProjectProperties # type: ignore # noqa  # Just parses text column in Project table
+	import qshot.config.dbconfig                    # type: ignore # noqa
+	import qshot.config.projects                    # type: ignore # noqa
 
 class DbConfigs(object):
 	def __init__(self, ids=None):

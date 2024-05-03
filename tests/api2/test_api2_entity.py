@@ -16,7 +16,7 @@ from qshot.lib.qdebug import assert_raises, run_test
 if 'api2' in __file__:
 	import qshot.api2 as api
 else:
-	import qshot.api2 as api
+	import qshot.api as api
 
 
 class test_Api_MapEntity(unittest.TestCase):

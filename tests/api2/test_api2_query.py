@@ -18,6 +18,7 @@ from qshot.lib.qdebug.helpers import assert_raises, run_test
 if 'api2' in __file__:
 	import qshot.api2 as api
 	import qshot.api2.query_condition as query_condition
+	import qshot.sql.session
 	import qshot.api2.query_helpers as query_helpers
 else:
 	import qshot.api as api
@@ -244,11 +245,42 @@ class Test_OrderBy(unittest.TestCase):
 		# stupid input:
 		assert_raises(qshot.exc.FilterError, api.find,
 					  'Shot', project_id=self.project.id,
-					  qq_order_by=(m.Shot.title.desc(), 'asc'))
+					  qq_order_by=[(m.Shot.title.desc(), 'asc')])
 
 		assert_raises(qshot.exc.FilterError, api.find,
 					  'Shot', project_id=self.project.id,
 					  qq_order_by=('', None, 'title'))
+
+class Test_GroupBy(unittest.TestCase):
+
+	def test_assetInfo(self):
+		project = m.Project(
+			'prjA',
+			assets = [
+				m.Asset(code='ass1a', type='a1', subtype='bar'),
+				m.Asset(code='ass1b', type='a2', subtype='foo'),
+				m.Asset(code='ass1c', type='a3', subtype= None),
+			]
+		)
+		project.add_to_session(True)
+
+		from qshot.entities.asset.page.asset_columns import _get_asset_columnvalues
+		assert _get_asset_columnvalues('subtype', project.id) == ['bar', 'foo']
+
+class Test_query_helpers(unittest.TestCase):
+
+	def test__searchstring_is_digits(self):
+		if 'api2' in __file__:
+			from qshot.api2.scratch import _searchstring_is_digits
+		else:
+			from qshot.api.scratch import _searchstring_is_digits
+		assert _searchstring_is_digits('1')     == [1]
+		assert _searchstring_is_digits('1,2')   == [1,2]
+		assert _searchstring_is_digits('[1,2 ]')   == [1,2]
+		assert _searchstring_is_digits('1 2')   == [] # too much magic otherwise
+		assert _searchstring_is_digits('1\n2')  == [1,2]
+		assert _searchstring_is_digits('1,\n2') == [1,2]
+		assert _searchstring_is_digits('a,b')   == []
 
 if __name__=='__main__':
 	unittest.main()

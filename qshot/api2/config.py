@@ -1,16 +1,16 @@
-from __future__ import print_function, absolute_import
-from qshot.qsix import map2
 __all__ = ['Config2']
 
 import os
 import _qshot_bootstrap
 import qshot
 import qshot.sql.model as m
+import qshot.startup
 
-USE_API2 = _qshot_bootstrap.simple_argparse().get('api2', False) # type: bool
+USE_API2 = _qshot_bootstrap.simple_argparse().get('api2', False) # type: bool # type: ignore
 
 class Config(object):
 	def __init__(self, ids=None):
+		qshot.RAISE_HELL('Well, HELLO there!')
 		self.all = {}
 		self.projects = {}
 		self.config = {}
@@ -89,9 +89,7 @@ class Config(object):
 		return entries
 
 	def get_userprefs(self, username='', values_only=False):
-		import os
-		import qshot
-		username = username or qshot.LoggedInUser._USERNAME
+		username = username or qshot.startup.LoggedInUser._USERNAME
 		if username=='joju':
 			username = 'jo'
 
@@ -104,7 +102,7 @@ class Config(object):
 		             if x['type']=='user' and x['username']==username)
 
 		if values_only:
-			return map2(self._do_ding_dong, [x['code'] for x in prefs])
+			return list(map(self._do_ding_dong, [x['code'] for x in prefs]))
 
 	def _do_ding_dong(self, res):
 		if res['datatype'] == 'int':
@@ -136,8 +134,30 @@ class Config(object):
 			self.config[res['code']] = res
 
 
+from qshot.config import projects
 class Config2(Config):
 	HACK = object()
+	defaults = {
+		'asset_types': ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle'],
+		'project_statuses':   [x['code'] for x in projects.project_statuses()],
+		'project_types':      [x['code'] for x in projects.project_types()],
+		'project_techniques': [x['code'] for x in projects.techniques()]
+	}
+	def __init__(self, ids=None):
+		from . import db
+
+		self.all = {}
+		self.projects = {}
+		self.config = {}
+		self.qshot = {}
+
+		result = db.execute_query(
+			"SELECT * FROM config WHERE retired=0",
+			query_name = 'q::api.config.Config #98789'
+		)
+		for res in result:
+			self._do_ding_dong(res)
+		self.all = result
 
 	def get_projects_with(self, code, value=qshot.NULL):
 		found = []
@@ -158,17 +178,17 @@ class Config2(Config):
 		If projectname is given, then the second argument must be the code.
 		The remaining arguments must be passed as keyword arguments for this to work. """
 		if third_argument_hack is not self.HACK:
-			raise qshot.exc.ArgumentError('Only the first two arguments can be passed'
-			                          ' as positional arguments. Use keyword'
-			                          ' arguments for the rest')
+			raise qshot.exc.ArgumentError(
+				'Only the first two arguments can be passed as positional arguments.'
+				' Use keyword arguments for the rest'
+			)
 		if projectname_or_code and not code:
 			code = projectname_or_code
 			projectname = None
 		else:
 			projectname = projectname_or_code
-
+		"""
 		if qshot.database_config().sqlite:
-			from qshot.config import projects
 			if code == 'project_statuses':
 				return [x['code'] for x in projects.project_statuses()]
 			if code == 'project_types':
@@ -177,22 +197,21 @@ class Config2(Config):
 				return [x['code'] for x in projects.techniques()]
 			if code == 'asset_types':
 				return ('Char,Prop,Set').split(',')
-
-		value = qshot.NULL
+		"""
+		value = None
 		if projectname:
 			value = self.projects[projectname].get(code, default)
 		elif code in self.config:
 			value = self.config.get(code)
-		elif code in self.projects['-default']:
+		elif code in self.projects.get('-default', {}):
 			value = self.projects['-default'].get(code)
+		elif code in self.defaults:
+			return self.defaults[code]
 		else:
 			if default is not qshot.NULL:
 				return default
 
-		if value==qshot.NULL:
-			raise KeyError(code)
-
-		if value_only:
+		if value_only and value is not None:
 			return value['value']
 		return value
 

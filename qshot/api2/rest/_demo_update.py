@@ -9,7 +9,7 @@ if __name__=='__main__': # Python 3 can go to Hell
 	if 'api2' in __file__:
 		from qshot.api.rest import update, util
 	else:
-		from qshot.api.rest import update, util
+		from qshot.api.rest import update, util # api2 ok
 
 	CHANGES = [
 		{"entity_type": "Asset", "id": 12888, "description": str(uuid.uuid1())},

@@ -179,8 +179,9 @@ def _standalone(filepath, parent=None, config_global=None):
 
 def standalone(filepath, parent=None, splashscreen=_SPLASHSCREEN, config_global=None):
 	import qshot.qt
+	from qshot.qt.style import applyStyle
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-
+	applyStyle()
 	page = _standalone(filepath, parent, config_global)
 	page.pageGrid.view3().show()
 	page.widget.show()

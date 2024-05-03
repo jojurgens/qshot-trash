@@ -1,8 +1,13 @@
 from __future__ import division, print_function as _print_function
 import qshot
 import qshot.sql.model as m
-from qshot import api
 from qshot import loggers
+
+import qshot.config
+if qshot.config.USE_API2:
+	from qshot import api2 as api
+else:
+	from qshot import api
 
 LOG = loggers.getLogger(__name__)
 

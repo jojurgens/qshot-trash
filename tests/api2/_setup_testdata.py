@@ -1,5 +1,5 @@
 from __future__ import print_function
-
+from qshot.qsix import range2
 import os, sys, time
 
 def start_session(create_stuff=True):
@@ -44,10 +44,12 @@ def create_current_user(username='unittest-user'):
 	startup.LoggedInUser._USERNAME = username
 
 	if not m.User.find(m.User.login==username, precommit=False):
-		user = m.User(code=username,
-			          shortname=username,
-			          email=username+'@qvisten.no',
-			          login=username)
+		user = m.User(
+			code = username,
+			shortname = username,
+			email = username+'@qvisten.no',
+			login = username
+		)
 		user.add_to_session()
 		startup.LoggedInUser._USER = user
 	del os.environ['DONT_SET_USER']
@@ -57,21 +59,29 @@ def two_projects_with_assets(commit=True):
 	import qshot.sql.model as m
 
 	##print 'setupData1', m.Project.session
-	projectA, projectB = (m.Project('projectA', status='active'),
-	                      m.Project('projectB', status='active'))
+	projectA, projectB = (
+		m.Project('projectA', status='active'),
+		m.Project('projectB', status='active')
+	)
 	def ass(project, code, subtype=None, description=None):
-		a = m.Asset(code,
-			            project=project,
-			            subtype=subtype,
-			            description=description)
+		a = m.Asset(
+			code,
+			project=project,
+			subtype=subtype,
+			description=description
+		)
 		a.add_to_session()
 		return a
-	projectA.assets = [ass(projectA, 'a1','x'),
-	                   ass(projectA, 'a2','y'),
-	                   ass(projectA, 'a3','z')]
-	projectB.assets = [ass(projectB, 'b1',None,'x'),
-	                   ass(projectB, 'b2',None,'y'),
-	                   ass(projectB, 'b3',None,'z')]
+	projectA.assets = [
+		ass(projectA, 'a1','x'),
+		ass(projectA, 'a2','y'),
+		ass(projectA, 'a3','z')
+	]
+	projectB.assets = [
+		ass(projectB, 'b1',None,'x'),
+		ass(projectB, 'b2',None,'y'),
+		ass(projectB, 'b3',None,'z')
+	]
 	projectA.assets[0].technique = 'pinscreen'
 	projectA.assets[1].technique = 'pinscreen'
 	projectB.assets[1].technique = 'knitting'
@@ -81,26 +91,44 @@ def two_projects_with_assets(commit=True):
 	return projectA, projectB
 
 def project_seq_shots(commit=True, num_shots=5, project_args=None):
+	# type# (bool, int, dict) -> dict[str: list[m.EntityBase]]
 	import qshot.sql.model as m
-
 	project_args = project_args or {}
+
 	#for k, v in [('path_root','c:/project')]:
 	#	if k not in project_args:
 	#		project_args[k] = v
-	project = m.Project(project_args.pop('code', 'project'),
-						status='Active', **project_args)
+
+	project = m.Project(
+		project_args.pop('code', 'project'),
+		status='Active', **project_args
+	)
 	project.add_to_session()
 
 	seq1 = m.Sequence('q001.0', project=project)
 	seq2 = m.Sequence('q002.0', project=project)
 
-	shots1 = [m.Shot('q001.0_s%03d.0' % (i+1),
-	                 cut_in=1 + (100*i+1), cut_out=48 + (100*i+1),
-	                 project=project, sequence=seq1) for i in range(num_shots)]
+	shots1 = [
+		m.Shot(
+			'q001.0_s%03d.0' % (i + 1),
+			cut_in = 1  +  (100 * i + 1),
+			cut_out = 48  +  (100 * i + 1),
+			project = project,
+			sequence = seq1
+		)
+		for i in range2(num_shots)
+	]
 
-	shots2 = [m.Shot('q002.0_s%03d.0' % (i+1),
-	                 cut_in=1 + (100*i+1), cut_out=48 + (100*i+1),
-	                 project=project, sequence=seq2) for i in range(num_shots)]
+	shots2 = [
+		m.Shot(
+			'q002.0_s%03d.0' % (i + 1),
+			cut_in = 1  +  (100 * i + 1),
+			cut_out = 48  +  (100 * i + 1),
+			project = project,
+			sequence = seq2
+		)
+		for i in range2(num_shots)
+	]
 	if commit:
 		project.commit()
 
@@ -109,7 +137,8 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	    'seq1': seq1,
 	    'seq2': seq2,
 	    'shots1': shots1,
-	    'shots2': shots2}
+	    'shots2': shots2
+	}
 	create_users(data)
 	return data
 
@@ -132,29 +161,32 @@ def shots_with_tasks(data, commit=True):
 	data = data or project_seq_shots(commit=False)
 	data['tasks'] = {}
 	frank, ollie = data['users']['frank'], data['users']['ollie']
-	for shot, step, status, user in [(data['shots1'][0], 'anim',   'fin', frank),
-	                                 (data['shots1'][0], 'light',  'fin', frank),
-	                                 (data['shots1'][0], 'comp',   'ip',  ollie),
+	for shot, step, status, user in [
+		(data['shots1'][0], 'anim',   'fin', frank),
+		(data['shots1'][0], 'light',  'fin', frank),
+		(data['shots1'][0], 'comp',   'ip',  ollie),
 
-	                                 (data['shots1'][1], 'layout', 'fin', frank),
-	                                 (data['shots1'][1], 'anim',   'fin', frank),
-	                                 (data['shots1'][1], 'light',  'rdy', frank),
-	                                 (data['shots1'][1], 'comp',   'wtg', frank),
+		(data['shots1'][1], 'layout', 'fin', frank),
+		(data['shots1'][1], 'anim',   'fin', frank),
+		(data['shots1'][1], 'light',  'rdy', frank),
+		(data['shots1'][1], 'comp',   'wtg', frank),
 
-	                                 (data['shots1'][1], 'layout', 'fin', ollie),
-	                                 (data['shots1'][2], 'anim',   'ip',  ollie),
-	                                 (data['shots1'][2], 'light',  'wtg', ollie),
-	                                 (data['shots1'][2], 'comp',   'wtg', frank)]:
+		(data['shots1'][1], 'layout', 'fin', ollie),
+		(data['shots1'][2], 'anim',   'ip',  ollie),
+		(data['shots1'][2], 'light',  'wtg', ollie),
+		(data['shots1'][2], 'comp',   'wtg', frank)
+	]:
 		# data['shots1'][3/4] has no tasks!
 		taskname = shot.code+'_'+step
-		data['tasks'][taskname] = m.Task(taskname, step=step, status=status,
-		                                 shot=shot, project=data['project'],
-		                                 users = [user],
-		                                 usernames=user.shortname)
+		data['tasks'][taskname] = m.Task(
+			taskname, step=step, status=status,
+			shot=shot, project=data['project'],
+			users = [user],
+			usernames=user.shortname
+		)
 	if commit:
 		m.Project.commit()
 	return data
-
 def assets_with_tasks(data, commit=True):
 	import qshot.sql.model as m
 
@@ -172,23 +204,26 @@ def assets_with_tasks(data, commit=True):
 	    'house'  : m.Asset('house'  ,type='prop', project=data['project']),
 	    'kitchen': m.Asset('kitchen',type='prop', project=data['project'])}
 
-	data.setdefault('tasks', {})
-	for ass, step, status, user in [(data['assets']['billy'], 'design', 'fin', frank),
-	                                (data['assets']['billy'], 'model',  'fin', frank),
-	                                (data['assets']['billy'], 'rig',    'ip',  ollie),
+	for ass, step, status, user in [
+		(data['assets']['billy'], 'design', 'fin', frank),
+		(data['assets']['billy'], 'model',  'fin', frank),
+		(data['assets']['billy'], 'rig',    'ip',  ollie),
 
-	                                (data['assets']['bobby'], 'design', 'fin', frank),
-	                                (data['assets']['bobby'], 'model',  'fin', frank),
-	                                (data['assets']['billy'], 'rig',    'ip',  ollie),
+		(data['assets']['bobby'], 'design', 'fin', frank),
+		(data['assets']['bobby'], 'model',  'fin', frank),
+		(data['assets']['billy'], 'rig',    'ip',  ollie),
 
-	                                (data['assets']['house'], 'design', 'fin', ollie),
-	                                (data['assets']['house'], 'model',  'ip',  ollie),
-	                                (data['assets']['house'], 'rig',    'omt', frank)]:
+		(data['assets']['house'], 'design', 'fin', ollie),
+		(data['assets']['house'], 'model',  'ip',  ollie),
+		(data['assets']['house'], 'rig',    'omt', frank)
+	]:
 		taskname = ass.code+'_'+step
-		data['tasks'][taskname] = m.Task(taskname, step=step, status=status,
-		                                 asset=ass, project=data['project'],
-		                                 users = [user],
-		                                 usernames=user.shortname)
+		data['tasks'][taskname] = m.Task(
+			taskname, step=step, status=status,
+			asset=ass, project=data['project'],
+			users = [user],
+			usernames=user.shortname
+		)
 
 	if commit:
 		m.Asset.commit()
@@ -216,11 +251,13 @@ def takes_with_versions(data, commit=False):
 			                                  layer=layer, takenum=takenum)
 			TITS.append(data['takes'][take_code])
 		take = data['takes'][take_code]
-		return m.Version(shot.code+'_%s_t%i_%s' % (layer, takenum, step),
-			             take = take,
-			             shot = shot,
-			             project = project,
-			             **kwargs)
+		return m.Version(
+			shot.code+'_%s_t%i_%s' % (layer, takenum, step),
+			take = take,
+			shot = shot,
+			project = project,
+			**kwargs
+		)
 
 	data = data or project_seq_shots(commit=False)
 	p,s1,s2 = data['project'],data['shots1'][0],data['shots1'][1]
@@ -273,6 +310,86 @@ def seq2_shot_with_versions(data, commit=False):
 	if commit:
 		m.Take.commit()
 
+def taskgroups(data):
+	tgdefs = {}
+	tgdef_data = [
+			# num, cat num, category,     label,          qshot_type,  version,
+			(1,    1,       'Animasjon',  'Director',     '',          2),
+			(2,    1,       'Animasjon',  'Asset Artist', 'Asset',     2),
+			(3,    1,       'Animasjon',  'Animator',     'Sequence',  2),
+			(4,    2,       'Studio',     'FoozBall',     '',          2),
+			(5,    2,       'Studio',     'ShitHead',     '',          2),
+		]
+	for number, category_number, category, label, qshot_type, version in tgdef_data:
+		tgd = m.TaskGroupDefault(
+				code = '{number} {category} {label}'.format(**locals()),
+				number = number,
+				category_number = category_number,
+				category = '{category_number} - {category}'.format(**locals()), # some gui silliness
+				category_label = category, # some gui silliness
+				label = label,
+				qshot_type = qshot_type,
+				version = version
+			)
+		tgd.add_to_session()
+		tgdefs[number] = tgd
+
+
+	taskgroups = []
+	if 'api2' in __file__:
+		from qshot.api2.taskgroup import _create_taskgroup
+	else:
+		from qshot.api2.taskgroup import _create_taskgroup
+	for tgd in tgdefs.values():
+		tg = _create_taskgroup(
+				taskgroupdefault_id = tgd, # resolve id fails somehow in sqlite
+				project_id = data['project'].id,
+				category = tgd.category_label,
+				label = tgd.label,
+				qshot_type = tgd.qshot_type,
+				asset_type = tgd.asset_type,
+				step = '',
+				commit = False
+				#start_date = start_date,
+				#end_date = end_date,
+				#ended = ended,
+				#billable = billable,
+			)
+		taskgroups.append(tg)
+	taskgroups[0].commit()
+
+	import datetime as dt
+
+
+
+	#tw = find_or_create(
+	#	user = data['users']['frank'],
+	#	task = None,
+	#	taskgroup = taskgroups[0],
+	#	date = dt.date.today(),
+	#	entity = None,
+	#	step = 'foo',
+	#	return_type = 'declarative',
+	#	debug = None,
+	#	add_to_session = True,
+	#	commit = True
+	#)
+	import qshot.apps.qclock.api.write as qclock_write
+
+	task = api_taskgroup.create_studio_task(
+	    user = data['users']['frank'],
+	    taskgroup = taskgroups[0],
+	    project = data['project'],
+	    error_callback = None
+	)
+
+	qclock_write.find_or_create_taskwork(
+		user = data['users']['frank'],
+		task = None,
+		date = dt.date.today(),
+		taskgroup = taskgroups[0]
+	)
+	return tgdefs, taskgroups
 
 ##def make_ass(self, project, code, subtype=None, description=None):
 ##	a = m.Asset(code,
@@ -352,7 +469,10 @@ class LotsOfTasks(object):
 		return assets
 
 	def setup_tasks(self, project, users, seqs, shots, assets):
-		from qshot.api2 import _create_task as create
+		if 'api2' in __file__:
+			from qshot.api2 import _create_task as create
+		else:
+			from qshot.api import _create_task as create
 		tasks = {
 	            's1_anim':     create(shots['s1'],    step='anim',    status='rej',  artist=users['frank'], start_date='2016-12-22', due_date='2016-12-29', commit=False),
 	            's1_light':    create(shots['s1'],    step='light',   status='ip',   artist=users['billy'], start_date='2016-12-29', due_date='2014-06-01', commit=False),

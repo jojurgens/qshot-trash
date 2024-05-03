@@ -3,10 +3,11 @@
 # If you've made changes to the database schema, first run qshot.sql.util.write_schema,
 # then run qshot.api._entities.generate in order to update this file.
 
-__all__ = ['GalleryList', 'GalleryEntity', 'ActivityList', 'ActivityEntity', 'AssetList', 'AssetEntity', 'AssetfileList', 'AssetfileEntity', 'AudiofileList', 'AudiofileEntity', 'CandidateList', 'CandidateEntity', 'ClientList', 'ClientEntity', 'ColumnSchemaList', 'ColumnSchemaEntity', 'ComputerList', 'ComputerEntity', 'ConfigList', 'ConfigEntity', 'CustomColumnList', 'CustomColumnEntity', 'CutItemList', 'CutItemEntity', 'CutlistList', 'CutlistEntity', 'DepartmentList', 'DepartmentEntity', 'GitLogList', 'GitLogEntity', 'MediaList', 'MediaEntity', 'MovieList', 'MovieEntity', 'NoteList', 'NoteEntity', 'PlayItemList', 'PlayItemEntity', 'PlaylistList', 'PlaylistEntity', 'PositionList', 'PositionEntity', 'ProcessedEventList', 'ProcessedEventEntity', 'ProjectList', 'ProjectEntity', 'ProjectCostList', 'ProjectCostEntity', 'ProjectFileList', 'ProjectFileEntity', 'ProjectServiceList', 'ProjectServiceEntity', 'PublishEventList', 'PublishEventEntity', 'RenderjobList', 'RenderjobEntity', 'ReplyList', 'ReplyEntity', 'RetiredList', 'RetiredEntity', 'RoleList', 'RoleEntity', 'SceneList', 'SceneEntity', 'SchemaColumnDefaultList', 'SchemaColumnDefaultEntity', 'SequenceList', 'SequenceEntity', 'ServiceList', 'ServiceEntity', 'ShotList', 'ShotEntity', 'ShotgroupList', 'ShotgroupEntity', 'SkattefunnList', 'SkattefunnEntity', 'SlateList', 'SlateEntity', 'SmLightSetupList', 'SmLightSetupEntity', 'SoftwareList', 'SoftwareEntity', 'SoftwareAssignmentList', 'SoftwareAssignmentEntity', 'StuffList', 'StuffEntity', 'TakeList', 'TakeEntity', 'TaskList', 'TaskEntity', 'TaskGroupList', 'TaskGroupEntity', 'TaskGroupDefaultList', 'TaskGroupDefaultEntity', 'TaskWorkList', 'TaskWorkEntity', 'ThumbnailList', 'ThumbnailEntity', 'TidsBiffenList', 'TidsBiffenEntity', 'UserList', 'UserEntity', 'UserServiceList', 'UserServiceEntity', 'VersionList', 'VersionEntity']
+__all__ = ['GalleryList', 'GalleryEntity', 'ActivityList', 'ActivityEntity', 'AssetList', 'AssetEntity', 'AssetfileList', 'AssetfileEntity', 'AudiofileList', 'AudiofileEntity', 'CandidateList', 'CandidateEntity', 'ClientList', 'ClientEntity', 'ColumnSchemaList', 'ColumnSchemaEntity', 'ComputerList', 'ComputerEntity', 'ConfigList', 'ConfigEntity', 'CustomColumnList', 'CustomColumnEntity', 'CutItemList', 'CutItemEntity', 'CutlistList', 'CutlistEntity', 'DepartmentList', 'DepartmentEntity', 'GitLogList', 'GitLogEntity', 'MovieList', 'MovieEntity', 'NoteList', 'NoteEntity', 'PlayItemList', 'PlayItemEntity', 'PlaylistList', 'PlaylistEntity', 'PositionList', 'PositionEntity', 'ProjectList', 'ProjectEntity', 'ProjectCostList', 'ProjectCostEntity', 'ProjectFileList', 'ProjectFileEntity', 'ProjectServiceList', 'ProjectServiceEntity', 'PublishEventList', 'PublishEventEntity', 'RenderjobList', 'RenderjobEntity', 'ReplyList', 'ReplyEntity', 'RetiredList', 'RetiredEntity', 'RoleList', 'RoleEntity', 'SceneList', 'SceneEntity', 'SchemaColumnDefaultList', 'SchemaColumnDefaultEntity', 'SequenceList', 'SequenceEntity', 'ServiceList', 'ServiceEntity', 'ShotList', 'ShotEntity', 'ShotgroupList', 'ShotgroupEntity', 'SkattefunnList', 'SkattefunnEntity', 'SlateList', 'SlateEntity', 'SmLightSetupList', 'SmLightSetupEntity', 'SoftwareList', 'SoftwareEntity', 'SoftwareAssignmentList', 'SoftwareAssignmentEntity', 'StuffList', 'StuffEntity', 'TakeList', 'TakeEntity', 'TaskList', 'TaskEntity', 'TaskGroupList', 'TaskGroupEntity', 'TaskGroupDefaultList', 'TaskGroupDefaultEntity', 'TaskWorkList', 'TaskWorkEntity', 'TidsBiffenList', 'TidsBiffenEntity', 'UserList', 'UserEntity', 'UserServiceList', 'UserServiceEntity', 'VersionList', 'VersionEntity']
 
 from ..entity_relations import TaskMixin as _TaskMixin, FetchOneToMany
 from ..entitylist_base import Entity, EntityList
+
 
 
 class ActivityList(EntityList):
@@ -327,8 +328,6 @@ class AssetList(EntityList, _TaskMixin):
     _entity_type_ = 'Asset' # stupid
     entity_type = 'Asset'
 
-    # NOTIMPLEMENTED Asset._thumbnail_data - o2o entitylist_method -------------------------------------------
-
     @property
     def customcolumns(self):
         """
@@ -495,8 +494,6 @@ class AssetEntity(Entity, _TaskMixin):
     def _thumbnail(self, value):
         self.setattr('_thumbnail', value)
 
-    # NOTIMPLEMENTED Asset._thumbnail_data - o2o entity_method -------------------------------------------
-
     @property
     def code(self):
         return self.DATA['code']
@@ -620,22 +617,6 @@ class AssetEntity(Entity, _TaskMixin):
         self.setattr('notes', value)
 
     @property
-    def path_ref(self):
-        return self.DATA['path_ref']
-
-    @path_ref.setter
-    def path_ref(self, value):
-        self.setattr('path_ref', value)
-
-    @property
-    def path_root(self):
-        return self.DATA['path_root']
-
-    @path_root.setter
-    def path_root(self, value):
-        self.setattr('path_root', value)
-
-    @property
     def priority(self):
         return self.DATA['priority']
 
@@ -722,30 +703,6 @@ class AssetEntity(Entity, _TaskMixin):
     @retired.setter
     def retired(self, value):
         self.setattr('retired', value)
-
-    @property
-    def rig_default(self):
-        return self.DATA['rig_default']
-
-    @rig_default.setter
-    def rig_default(self, value):
-        self.setattr('rig_default', value)
-
-    @property
-    def rig_exists(self):
-        return self.DATA['rig_exists']
-
-    @rig_exists.setter
-    def rig_exists(self, value):
-        self.setattr('rig_exists', value)
-
-    @property
-    def root_default(self):
-        return self.DATA['root_default']
-
-    @root_default.setter
-    def root_default(self, value):
-        self.setattr('root_default', value)
 
     @property
     def root_exists(self):
@@ -2783,20 +2740,20 @@ class ComputerEntity(Entity):
         self.setattr('device_type', value)
 
     @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
-
-    @property
     def gpu(self):
         return self.DATA['gpu']
 
     @gpu.setter
     def gpu(self, value):
         self.setattr('gpu', value)
+
+    @property
+    def http_error(self):
+        return self.DATA['http_error']
+
+    @http_error.setter
+    def http_error(self, value):
+        self.setattr('http_error', value)
 
     @property
     def human_readable_memory(self):
@@ -2927,6 +2884,22 @@ class ComputerEntity(Entity):
         self.setattr('python_deploy', value)
 
     @property
+    def qclock_last_launch(self):
+        return self.DATA['qclock_last_launch']
+
+    @qclock_last_launch.setter
+    def qclock_last_launch(self, value):
+        self.setattr('qclock_last_launch', value)
+
+    @property
+    def qclock_last_launchtime(self):
+        return self.DATA['qclock_last_launchtime']
+
+    @qclock_last_launchtime.setter
+    def qclock_last_launchtime(self, value):
+        self.setattr('qclock_last_launchtime', value)
+
+    @property
     def qshot(self):
         return self.DATA['qshot']
 
@@ -3013,6 +2986,14 @@ class ComputerEntity(Entity):
     @rv.setter
     def rv(self, value):
         self.setattr('rv', value)
+
+    @property
+    def ssh(self):
+        return self.DATA['ssh']
+
+    @ssh.setter
+    def ssh(self, value):
+        self.setattr('ssh', value)
 
     @property
     def tagstr(self):
@@ -4895,358 +4876,6 @@ class GitLogEntity(Entity):
     @year.setter
     def year(self, value):
         self.setattr('year', value)
-
-
-class MediaList(EntityList):
-    _entity_type_ = 'Media' # stupid
-    entity_type = 'Media'
-
-    @property
-    def projects(self):
-        """
-         Media.project / Project.medias
-
-         * Relationship Type: m2o
-         * Primary Join:      Media.project_id > Project.id
-         * Back Populates:    medias """
-        return self._fetch_child_links_m2o('Project', 'project_id')
-
-    @property
-    def shots(self):
-        """
-         Media.shot / Shot.media
-
-         * Relationship Type: m2o
-         * Primary Join:      Media.shot_id > Shot.id
-         * Back Populates:    media """
-        return self._fetch_child_links_m2o('Shot', 'shot_id')
-
-    @property
-    def versions(self):
-        """
-         Media.version / Version.media
-
-         * Relationship Type: m2o
-         * Primary Join:      Media.version_id > Version.id
-         * Back Populates:    media """
-        return self._fetch_child_links_m2o('Version', 'version_id')
-
-
-class MediaEntity(Entity):
-    _entity_type_ = 'Media' # stupid
-    entity_type = 'Media'
-
-    @property
-    def _errors(self):
-        return self.DATA['_errors']
-
-    @_errors.setter
-    def _errors(self, value):
-        self.setattr('_errors', value)
-
-    @property
-    def age_difference(self):
-        return self.DATA['age_difference']
-
-    @age_difference.setter
-    def age_difference(self, value):
-        self.setattr('age_difference', value)
-
-    @property
-    def code(self):
-        return self.DATA['code']
-
-    @code.setter
-    def code(self, value):
-        self.setattr('code', value)
-
-    @property
-    def created_at(self):
-        return self.DATA['created_at']
-
-    @created_at.setter
-    def created_at(self, value):
-        self.setattr('created_at', value)
-
-    @property
-    def created_by(self):
-        """
-         Media.created_by / User.None
-
-         * Relationship Type: one_sided
-         * Primary Join:      Media.created_by_id > User.id
-         * Back Populates:    None """
-        if 'created_by' not in self.DATA:
-            self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
-        return self.DATA['created_by']
-
-    @created_by.setter
-    def created_by(self, value):
-        self.setattr('created_by', value)
-
-    @property
-    def created_by_id(self):
-        return self.DATA['created_by_id']
-
-    @created_by_id.setter
-    def created_by_id(self, value):
-        self.setattr('created_by_id', value)
-
-    @property
-    def created_by_str(self):
-        return self.DATA['created_by_str']
-
-    @created_by_str.setter
-    def created_by_str(self, value):
-        self.setattr('created_by_str', value)
-
-    @property
-    def end(self):
-        return self.DATA['end']
-
-    @end.setter
-    def end(self, value):
-        self.setattr('end', value)
-
-    @property
-    def id(self):
-        return self.DATA['id']
-
-    @id.setter
-    def id(self, value):
-        self.setattr('id', value)
-
-    @property
-    def length(self):
-        return self.DATA['length']
-
-    @length.setter
-    def length(self, value):
-        self.setattr('length', value)
-
-    @property
-    def missing_frameranges(self):
-        return self.DATA['missing_frameranges']
-
-    @missing_frameranges.setter
-    def missing_frameranges(self, value):
-        self.setattr('missing_frameranges', value)
-
-    @property
-    def newest(self):
-        return self.DATA['newest']
-
-    @newest.setter
-    def newest(self, value):
-        self.setattr('newest', value)
-
-    @property
-    def oldest(self):
-        return self.DATA['oldest']
-
-    @oldest.setter
-    def oldest(self, value):
-        self.setattr('oldest', value)
-
-    @property
-    def padding(self):
-        return self.DATA['padding']
-
-    @padding.setter
-    def padding(self, value):
-        self.setattr('padding', value)
-
-    @property
-    def path_base(self):
-        return self.DATA['path_base']
-
-    @path_base.setter
-    def path_base(self, value):
-        self.setattr('path_base', value)
-
-    @property
-    def path_full(self):
-        return self.DATA['path_full']
-
-    @path_full.setter
-    def path_full(self, value):
-        self.setattr('path_full', value)
-
-    @property
-    def path_root(self):
-        return self.DATA['path_root']
-
-    @path_root.setter
-    def path_root(self, value):
-        self.setattr('path_root', value)
-
-    @property
-    def project(self):
-        """
-         Media.project / Project.medias
-
-         * Relationship Type: m2o
-         * Primary Join:      Media.project_id > Project.id
-         * Back Populates:    medias """
-        if 'project' not in self.DATA:
-            self.DATA['project'] = self.fetch_m2o_single('Project')
-        return self.DATA['project']
-
-    @project.setter
-    def project(self, value):
-        self.setattr('project', value)
-
-    @property
-    def project_id(self):
-        return self.DATA['project_id']
-
-    @project_id.setter
-    def project_id(self, value):
-        self.setattr('project_id', value)
-
-    @property
-    def projectname(self):
-        return self.DATA['projectname']
-
-    @projectname.setter
-    def projectname(self, value):
-        self.setattr('projectname', value)
-
-    @property
-    def retired(self):
-        return self.DATA['retired']
-
-    @retired.setter
-    def retired(self, value):
-        self.setattr('retired', value)
-
-    @property
-    def shot(self):
-        """
-         Media.shot / Shot.media
-
-         * Relationship Type: m2o
-         * Primary Join:      Media.shot_id > Shot.id
-         * Back Populates:    media """
-        if 'shot' not in self.DATA:
-            self.DATA['shot'] = self.fetch_m2o_single('Shot')
-        return self.DATA['shot']
-
-    @shot.setter
-    def shot(self, value):
-        self.setattr('shot', value)
-
-    @property
-    def shot_id(self):
-        return self.DATA['shot_id']
-
-    @shot_id.setter
-    def shot_id(self, value):
-        self.setattr('shot_id', value)
-
-    @property
-    def size(self):
-        return self.DATA['size']
-
-    @size.setter
-    def size(self, value):
-        self.setattr('size', value)
-
-    @property
-    def start(self):
-        return self.DATA['start']
-
-    @start.setter
-    def start(self, value):
-        self.setattr('start', value)
-
-    @property
-    def status(self):
-        return self.DATA['status']
-
-    @status.setter
-    def status(self, value):
-        self.setattr('status', value)
-
-    @property
-    def type(self):
-        return self.DATA['type']
-
-    @type.setter
-    def type(self, value):
-        self.setattr('type', value)
-
-    @property
-    def updated_at(self):
-        return self.DATA['updated_at']
-
-    @updated_at.setter
-    def updated_at(self, value):
-        self.setattr('updated_at', value)
-
-    @property
-    def updated_by(self):
-        """
-         Media.updated_by / User.None
-
-         * Relationship Type: one_sided
-         * Primary Join:      Media.updated_by_id > User.id
-         * Back Populates:    None """
-        if 'updated_by' not in self.DATA:
-            self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
-        return self.DATA['updated_by']
-
-    @updated_by.setter
-    def updated_by(self, value):
-        self.setattr('updated_by', value)
-
-    @property
-    def updated_by_id(self):
-        return self.DATA['updated_by_id']
-
-    @updated_by_id.setter
-    def updated_by_id(self, value):
-        self.setattr('updated_by_id', value)
-
-    @property
-    def updated_by_str(self):
-        return self.DATA['updated_by_str']
-
-    @updated_by_str.setter
-    def updated_by_str(self, value):
-        self.setattr('updated_by_str', value)
-
-    @property
-    def version(self):
-        """
-         Media.version / Version.media
-
-         * Relationship Type: m2o
-         * Primary Join:      Media.version_id > Version.id
-         * Back Populates:    media """
-        if 'version' not in self.DATA:
-            self.DATA['version'] = self.fetch_m2o_single('Version')
-        return self.DATA['version']
-
-    @version.setter
-    def version(self, value):
-        self.setattr('version', value)
-
-    @property
-    def version_id(self):
-        return self.DATA['version_id']
-
-    @version_id.setter
-    def version_id(self, value):
-        self.setattr('version_id', value)
-
-    @property
-    def workdays(self):
-        return self.DATA['workdays']
-
-    @workdays.setter
-    def workdays(self, value):
-        self.setattr('workdays', value)
 
 
 class MovieList(EntityList):
@@ -7575,168 +7204,6 @@ class PositionEntity(Entity):
         self.setattr('workload', value)
 
 
-class ProcessedEventList(EntityList):
-    _entity_type_ = 'ProcessedEvent' # stupid
-    entity_type = 'ProcessedEvent'
-
-
-class ProcessedEventEntity(Entity):
-    _entity_type_ = 'ProcessedEvent' # stupid
-    entity_type = 'ProcessedEvent'
-
-    @property
-    def action(self):
-        return self.DATA['action']
-
-    @action.setter
-    def action(self, value):
-        self.setattr('action', value)
-
-    @property
-    def code(self):
-        return self.DATA['code']
-
-    @code.setter
-    def code(self, value):
-        self.setattr('code', value)
-
-    @property
-    def created_at(self):
-        return self.DATA['created_at']
-
-    @created_at.setter
-    def created_at(self, value):
-        self.setattr('created_at', value)
-
-    @property
-    def created_by(self):
-        """
-         ProcessedEvent.created_by / User.None
-
-         * Relationship Type: one_sided
-         * Primary Join:      ProcessedEvent.created_by_id > User.id
-         * Back Populates:    None """
-        if 'created_by' not in self.DATA:
-            self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
-        return self.DATA['created_by']
-
-    @created_by.setter
-    def created_by(self, value):
-        self.setattr('created_by', value)
-
-    @property
-    def created_by_id(self):
-        return self.DATA['created_by_id']
-
-    @created_by_id.setter
-    def created_by_id(self, value):
-        self.setattr('created_by_id', value)
-
-    @property
-    def created_by_str(self):
-        return self.DATA['created_by_str']
-
-    @created_by_str.setter
-    def created_by_str(self, value):
-        self.setattr('created_by_str', value)
-
-    @property
-    def data(self):
-        return self.DATA['data']
-
-    @data.setter
-    def data(self, value):
-        self.setattr('data', value)
-
-    @property
-    def entity_id(self):
-        return self.DATA['entity_id']
-
-    @entity_id.setter
-    def entity_id(self, value):
-        self.setattr('entity_id', value)
-
-    @property
-    def entity_type(self):
-        return self.DATA['entity_type']
-
-    @entity_type.setter
-    def entity_type(self, value):
-        self.setattr('entity_type', value)
-
-    @property
-    def id(self):
-        return self.DATA['id']
-
-    @id.setter
-    def id(self, value):
-        self.setattr('id', value)
-
-    @property
-    def project_id(self):
-        return self.DATA['project_id']
-
-    @project_id.setter
-    def project_id(self, value):
-        self.setattr('project_id', value)
-
-    @property
-    def reason(self):
-        return self.DATA['reason']
-
-    @reason.setter
-    def reason(self, value):
-        self.setattr('reason', value)
-
-    @property
-    def retired(self):
-        return self.DATA['retired']
-
-    @retired.setter
-    def retired(self, value):
-        self.setattr('retired', value)
-
-    @property
-    def updated_at(self):
-        return self.DATA['updated_at']
-
-    @updated_at.setter
-    def updated_at(self, value):
-        self.setattr('updated_at', value)
-
-    @property
-    def updated_by(self):
-        """
-         ProcessedEvent.updated_by / User.None
-
-         * Relationship Type: one_sided
-         * Primary Join:      ProcessedEvent.updated_by_id > User.id
-         * Back Populates:    None """
-        if 'updated_by' not in self.DATA:
-            self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
-        return self.DATA['updated_by']
-
-    @updated_by.setter
-    def updated_by(self, value):
-        self.setattr('updated_by', value)
-
-    @property
-    def updated_by_id(self):
-        return self.DATA['updated_by_id']
-
-    @updated_by_id.setter
-    def updated_by_id(self, value):
-        self.setattr('updated_by_id', value)
-
-    @property
-    def updated_by_str(self):
-        return self.DATA['updated_by_str']
-
-    @updated_by_str.setter
-    def updated_by_str(self, value):
-        self.setattr('updated_by_str', value)
-
-
 class ProjectList(EntityList, _TaskMixin):
     _entity_type_ = 'Project' # stupid
     entity_type = 'Project'
@@ -7845,21 +7312,6 @@ class ProjectList(EntityList, _TaskMixin):
 		    relation_column = 'project_id',
 		    backref_attr_on_parent = 'dconfig'
         ).RESULT # type: ConfigList
-
-    @property
-    def medias(self):
-        """
-         Project.medias / Media.project
-
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Media.project_id
-         * Back Populates:    project """
-        return FetchOneToMany(
-		    entity = self,
-		    link_type = 'Media',
-		    relation_column = 'project_id',
-		    backref_attr_on_parent = 'medias'
-        ).RESULT # type: MediaList
 
     @property
     def movies(self):
@@ -8466,23 +7918,12 @@ class ProjectEntity(Entity, _TaskMixin):
         self.setattr('id', value)
 
     @property
-    def medias(self):
-        """
-         Project.medias / Media.project
+    def ik_cost(self):
+        return self.DATA['ik_cost']
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Media.project_id
-         * Back Populates:    project """
-        if 'medias' not in self.DATA:
-            x = self._fetch_one_to_many('Media',
-                                     relation_column='project_id',
-                                     backref_attr_on_parent='medias')
-            self.DATA['medias'] = x
-        return self.DATA['medias']
-
-    @medias.setter
-    def medias(self, value):
-        self.setattr('medias', value)
+    @ik_cost.setter
+    def ik_cost(self, value):
+        self.setattr('ik_cost', value)
 
     @property
     def movies(self):
@@ -8931,6 +8372,14 @@ class ProjectEntity(Entity, _TaskMixin):
     @status.setter
     def status(self, value):
         self.setattr('status', value)
+
+    @property
+    def storage_tb(self):
+        return self.DATA['storage_tb']
+
+    @storage_tb.setter
+    def storage_tb(self, value):
+        self.setattr('storage_tb', value)
 
     @property
     def stuffs(self):
@@ -12309,8 +11758,6 @@ class SequenceList(EntityList, _TaskMixin):
     _entity_type_ = 'Sequence' # stupid
     entity_type = 'Sequence'
 
-    # NOTIMPLEMENTED Sequence._thumbnail_data - o2o entitylist_method -------------------------------------------
-
     @property
     def assets(self):
         """
@@ -12589,8 +12036,6 @@ class SequenceEntity(Entity, _TaskMixin):
     @_thumbnail.setter
     def _thumbnail(self, value):
         self.setattr('_thumbnail', value)
-
-    # NOTIMPLEMENTED Sequence._thumbnail_data - o2o entity_method -------------------------------------------
 
     @property
     def assets(self):
@@ -13437,8 +12882,6 @@ class ShotList(EntityList, _TaskMixin):
     _entity_type_ = 'Shot' # stupid
     entity_type = 'Shot'
 
-    # NOTIMPLEMENTED Shot._thumbnail_data - o2o entitylist_method -------------------------------------------
-
     @property
     def assets(self):
         """
@@ -13513,21 +12956,6 @@ class ShotList(EntityList, _TaskMixin):
 		    relation_column = 'shot_id',
 		    backref_attr_on_parent = 'files'
         ).RESULT # type: AssetfileList
-
-    @property
-    def media(self):
-        """
-         Shot.media / Media.shot
-
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Media.shot_id
-         * Back Populates:    shot """
-        return FetchOneToMany(
-		    entity = self,
-		    link_type = 'Media',
-		    relation_column = 'shot_id',
-		    backref_attr_on_parent = 'media'
-        ).RESULT # type: MediaList
 
     @property
     def movies(self):
@@ -13740,8 +13168,6 @@ class ShotEntity(Entity, _TaskMixin):
     @_thumbnail.setter
     def _thumbnail(self, value):
         self.setattr('_thumbnail', value)
-
-    # NOTIMPLEMENTED Shot._thumbnail_data - o2o entity_method -------------------------------------------
 
     @property
     def assets(self):
@@ -14011,25 +13437,6 @@ class ShotEntity(Entity, _TaskMixin):
         self.setattr('location', value)
 
     @property
-    def media(self):
-        """
-         Shot.media / Media.shot
-
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Media.shot_id
-         * Back Populates:    shot """
-        if 'media' not in self.DATA:
-            x = self._fetch_one_to_many('Media',
-                                     relation_column='shot_id',
-                                     backref_attr_on_parent='media')
-            self.DATA['media'] = x
-        return self.DATA['media']
-
-    @media.setter
-    def media(self, value):
-        self.setattr('media', value)
-
-    @property
     def movies(self):
         """
          Shot.movies / Movie.shot
@@ -14269,6 +13676,14 @@ class ShotEntity(Entity, _TaskMixin):
     @sec_per_day.setter
     def sec_per_day(self, value):
         self.setattr('sec_per_day', value)
+
+    @property
+    def sec_per_day_layout(self):
+        return self.DATA['sec_per_day_layout']
+
+    @sec_per_day_layout.setter
+    def sec_per_day_layout(self, value):
+        self.setattr('sec_per_day_layout', value)
 
     @property
     def seqname(self):
@@ -16515,6 +15930,14 @@ class SoftwareAssignmentEntity(Entity):
         self.setattr('software_id', value)
 
     @property
+    def status(self):
+        return self.DATA['status']
+
+    @status.setter
+    def status(self, value):
+        self.setattr('status', value)
+
+    @property
     def updated_at(self):
         return self.DATA['updated_at']
 
@@ -17655,14 +17078,6 @@ class TaskEntity(Entity):
         self.setattr('code', value)
 
     @property
-    def comment(self):
-        return self.DATA['comment']
-
-    @comment.setter
-    def comment(self, value):
-        self.setattr('comment', value)
-
-    @property
     def created_at(self):
         return self.DATA['created_at']
 
@@ -18233,14 +17648,6 @@ class TaskGroupEntity(Entity, _TaskMixin):
         self.setattr('code2', value)
 
     @property
-    def comment(self):
-        return self.DATA['comment']
-
-    @comment.setter
-    def comment(self, value):
-        self.setattr('comment', value)
-
-    @property
     def created_at(self):
         return self.DATA['created_at']
 
@@ -18295,14 +17702,6 @@ class TaskGroupEntity(Entity, _TaskMixin):
     @ended.setter
     def ended(self, value):
         self.setattr('ended', value)
-
-    @property
-    def errors(self):
-        return self.DATA['errors']
-
-    @errors.setter
-    def errors(self, value):
-        self.setattr('errors', value)
 
     @property
     def fm(self):
@@ -18568,6 +17967,14 @@ class TaskGroupDefaultEntity(Entity):
     entity_type = 'TaskGroupDefault'
 
     @property
+    def _thumbnail(self):
+        return self.DATA['_thumbnail']
+
+    @_thumbnail.setter
+    def _thumbnail(self, value):
+        self.setattr('_thumbnail', value)
+
+    @property
     def asset_type(self):
         return self.DATA['asset_type']
 
@@ -18664,20 +18071,20 @@ class TaskGroupDefaultEntity(Entity):
         self.setattr('fm', value)
 
     @property
+    def hidden(self):
+        return self.DATA['hidden']
+
+    @hidden.setter
+    def hidden(self, value):
+        self.setattr('hidden', value)
+
+    @property
     def id(self):
         return self.DATA['id']
 
     @id.setter
     def id(self, value):
         self.setattr('id', value)
-
-    @property
-    def important(self):
-        return self.DATA['important']
-
-    @important.setter
-    def important(self, value):
-        self.setattr('important', value)
 
     @property
     def label(self):
@@ -18956,6 +18363,14 @@ class TaskWorkEntity(Entity):
         self.setattr('debug', value)
 
     @property
+    def debug_status(self):
+        return self.DATA['debug_status']
+
+    @debug_status.setter
+    def debug_status(self, value):
+        self.setattr('debug_status', value)
+
+    @property
     def fm(self):
         return self.DATA['fm']
 
@@ -19205,416 +18620,6 @@ class TaskWorkEntity(Entity):
     @username.setter
     def username(self, value):
         self.setattr('username', value)
-
-
-class ThumbnailList(EntityList):
-    _entity_type_ = 'Thumbnail' # stupid
-    entity_type = 'Thumbnail'
-
-    # NOTIMPLEMENTED Thumbnail.asset - o2o entitylist_method -------------------------------------------
-
-    # NOTIMPLEMENTED Thumbnail.sequence - o2o entitylist_method -------------------------------------------
-
-    # NOTIMPLEMENTED Thumbnail.shot - o2o entitylist_method -------------------------------------------
-
-    # NOTIMPLEMENTED Thumbnail.version - o2o entitylist_method -------------------------------------------
-
-
-class ThumbnailEntity(Entity):
-    _entity_type_ = 'Thumbnail' # stupid
-    entity_type = 'Thumbnail'
-
-    # NOTIMPLEMENTED Thumbnail.asset - o2o entity_method -------------------------------------------
-
-    @property
-    def asset_id(self):
-        return self.DATA['asset_id']
-
-    @asset_id.setter
-    def asset_id(self, value):
-        self.setattr('asset_id', value)
-
-    @property
-    def code(self):
-        return self.DATA['code']
-
-    @code.setter
-    def code(self, value):
-        self.setattr('code', value)
-
-    @property
-    def created_at(self):
-        return self.DATA['created_at']
-
-    @created_at.setter
-    def created_at(self, value):
-        self.setattr('created_at', value)
-
-    @property
-    def created_by(self):
-        """
-         Thumbnail.created_by / User.None
-
-         * Relationship Type: one_sided
-         * Primary Join:      Thumbnail.created_by_id > User.id
-         * Back Populates:    None """
-        if 'created_by' not in self.DATA:
-            self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
-        return self.DATA['created_by']
-
-    @created_by.setter
-    def created_by(self, value):
-        self.setattr('created_by', value)
-
-    @property
-    def created_by_id(self):
-        return self.DATA['created_by_id']
-
-    @created_by_id.setter
-    def created_by_id(self, value):
-        self.setattr('created_by_id', value)
-
-    @property
-    def created_by_str(self):
-        return self.DATA['created_by_str']
-
-    @created_by_str.setter
-    def created_by_str(self, value):
-        self.setattr('created_by_str', value)
-
-    @property
-    def data(self):
-        return self.DATA['data']
-
-    @data.setter
-    def data(self, value):
-        self.setattr('data', value)
-
-    @property
-    def entity_type(self):
-        return self.DATA['entity_type']
-
-    @entity_type.setter
-    def entity_type(self, value):
-        self.setattr('entity_type', value)
-
-    @property
-    def ext(self):
-        return self.DATA['ext']
-
-    @ext.setter
-    def ext(self, value):
-        self.setattr('ext', value)
-
-    @property
-    def f_created_at(self):
-        return self.DATA['f_created_at']
-
-    @f_created_at.setter
-    def f_created_at(self, value):
-        self.setattr('f_created_at', value)
-
-    @property
-    def f_error(self):
-        return self.DATA['f_error']
-
-    @f_error.setter
-    def f_error(self, value):
-        self.setattr('f_error', value)
-
-    @property
-    def f_framenums(self):
-        return self.DATA['f_framenums']
-
-    @f_framenums.setter
-    def f_framenums(self, value):
-        self.setattr('f_framenums', value)
-
-    @property
-    def f_frames(self):
-        return self.DATA['f_frames']
-
-    @f_frames.setter
-    def f_frames(self, value):
-        self.setattr('f_frames', value)
-
-    @property
-    def f_gapsize(self):
-        return self.DATA['f_gapsize']
-
-    @f_gapsize.setter
-    def f_gapsize(self, value):
-        self.setattr('f_gapsize', value)
-
-    @property
-    def f_path(self):
-        return self.DATA['f_path']
-
-    @f_path.setter
-    def f_path(self, value):
-        self.setattr('f_path', value)
-
-    @property
-    def f_sizes(self):
-        return self.DATA['f_sizes']
-
-    @f_sizes.setter
-    def f_sizes(self, value):
-        self.setattr('f_sizes', value)
-
-    @property
-    def gallery_id(self):
-        return self.DATA['gallery_id']
-
-    @gallery_id.setter
-    def gallery_id(self, value):
-        self.setattr('gallery_id', value)
-
-    @property
-    def id(self):
-        return self.DATA['id']
-
-    @id.setter
-    def id(self, value):
-        self.setattr('id', value)
-
-    @property
-    def moved(self):
-        return self.DATA['moved']
-
-    @moved.setter
-    def moved(self, value):
-        self.setattr('moved', value)
-
-    @property
-    def movie(self):
-        return self.DATA['movie']
-
-    @movie.setter
-    def movie(self, value):
-        self.setattr('movie', value)
-
-    @property
-    def parent_project_id(self):
-        return self.DATA['parent_project_id']
-
-    @parent_project_id.setter
-    def parent_project_id(self, value):
-        self.setattr('parent_project_id', value)
-
-    @property
-    def project_id(self):
-        return self.DATA['project_id']
-
-    @project_id.setter
-    def project_id(self, value):
-        self.setattr('project_id', value)
-
-    @property
-    def retired(self):
-        return self.DATA['retired']
-
-    @retired.setter
-    def retired(self, value):
-        self.setattr('retired', value)
-
-    # NOTIMPLEMENTED Thumbnail.sequence - o2o entity_method -------------------------------------------
-
-    @property
-    def sequence_id(self):
-        return self.DATA['sequence_id']
-
-    @sequence_id.setter
-    def sequence_id(self, value):
-        self.setattr('sequence_id', value)
-
-    # NOTIMPLEMENTED Thumbnail.shot - o2o entity_method -------------------------------------------
-
-    @property
-    def shot_id(self):
-        return self.DATA['shot_id']
-
-    @shot_id.setter
-    def shot_id(self, value):
-        self.setattr('shot_id', value)
-
-    @property
-    def source(self):
-        return self.DATA['source']
-
-    @source.setter
-    def source(self, value):
-        self.setattr('source', value)
-
-    @property
-    def source_in(self):
-        return self.DATA['source_in']
-
-    @source_in.setter
-    def source_in(self, value):
-        self.setattr('source_in', value)
-
-    @property
-    def source_out(self):
-        return self.DATA['source_out']
-
-    @source_out.setter
-    def source_out(self, value):
-        self.setattr('source_out', value)
-
-    @property
-    def t_created_at(self):
-        return self.DATA['t_created_at']
-
-    @t_created_at.setter
-    def t_created_at(self, value):
-        self.setattr('t_created_at', value)
-
-    @property
-    def t_date(self):
-        return self.DATA['t_date']
-
-    @t_date.setter
-    def t_date(self, value):
-        self.setattr('t_date', value)
-
-    @property
-    def t_fit(self):
-        return self.DATA['t_fit']
-
-    @t_fit.setter
-    def t_fit(self, value):
-        self.setattr('t_fit', value)
-
-    @property
-    def t_frames(self):
-        return self.DATA['t_frames']
-
-    @t_frames.setter
-    def t_frames(self, value):
-        self.setattr('t_frames', value)
-
-    @property
-    def t_origin(self):
-        return self.DATA['t_origin']
-
-    @t_origin.setter
-    def t_origin(self, value):
-        self.setattr('t_origin', value)
-
-    @property
-    def t_path(self):
-        return self.DATA['t_path']
-
-    @t_path.setter
-    def t_path(self, value):
-        self.setattr('t_path', value)
-
-    @property
-    def t_sizes(self):
-        return self.DATA['t_sizes']
-
-    @t_sizes.setter
-    def t_sizes(self, value):
-        self.setattr('t_sizes', value)
-
-    @property
-    def t_source(self):
-        return self.DATA['t_source']
-
-    @t_source.setter
-    def t_source(self, value):
-        self.setattr('t_source', value)
-
-    @property
-    def t_source_date(self):
-        return self.DATA['t_source_date']
-
-    @t_source_date.setter
-    def t_source_date(self, value):
-        self.setattr('t_source_date', value)
-
-    @property
-    def t_source_dimensions(self):
-        return self.DATA['t_source_dimensions']
-
-    @t_source_dimensions.setter
-    def t_source_dimensions(self, value):
-        self.setattr('t_source_dimensions', value)
-
-    @property
-    def t_source_filesize(self):
-        return self.DATA['t_source_filesize']
-
-    @t_source_filesize.setter
-    def t_source_filesize(self, value):
-        self.setattr('t_source_filesize', value)
-
-    @property
-    def t_sourceframe(self):
-        return self.DATA['t_sourceframe']
-
-    @t_sourceframe.setter
-    def t_sourceframe(self, value):
-        self.setattr('t_sourceframe', value)
-
-    @property
-    def updated_at(self):
-        return self.DATA['updated_at']
-
-    @updated_at.setter
-    def updated_at(self, value):
-        self.setattr('updated_at', value)
-
-    @property
-    def updated_by(self):
-        """
-         Thumbnail.updated_by / User.None
-
-         * Relationship Type: one_sided
-         * Primary Join:      Thumbnail.updated_by_id > User.id
-         * Back Populates:    None """
-        if 'updated_by' not in self.DATA:
-            self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
-        return self.DATA['updated_by']
-
-    @updated_by.setter
-    def updated_by(self, value):
-        self.setattr('updated_by', value)
-
-    @property
-    def updated_by_id(self):
-        return self.DATA['updated_by_id']
-
-    @updated_by_id.setter
-    def updated_by_id(self, value):
-        self.setattr('updated_by_id', value)
-
-    @property
-    def updated_by_str(self):
-        return self.DATA['updated_by_str']
-
-    @updated_by_str.setter
-    def updated_by_str(self, value):
-        self.setattr('updated_by_str', value)
-
-    @property
-    def user_id(self):
-        return self.DATA['user_id']
-
-    @user_id.setter
-    def user_id(self, value):
-        self.setattr('user_id', value)
-
-    # NOTIMPLEMENTED Thumbnail.version - o2o entity_method -------------------------------------------
-
-    @property
-    def version_id(self):
-        return self.DATA['version_id']
-
-    @version_id.setter
-    def version_id(self, value):
-        self.setattr('version_id', value)
 
 
 class TidsBiffenList(EntityList):
@@ -20695,8 +19700,6 @@ class VersionList(EntityList):
     _entity_type_ = 'Version' # stupid
     entity_type = 'Version'
 
-    # NOTIMPLEMENTED Version._thumbnail_data - o2o entitylist_method -------------------------------------------
-
     @property
     def customcolumns(self):
         """
@@ -20740,21 +19743,6 @@ class VersionList(EntityList):
                                      there_backref='versions',
                                      jointable='x_Version_Cutlist')
         return x
-
-    @property
-    def media(self):
-        """
-         Version.media / Media.version
-
-         * Relationship Type: o2m
-         * Primary Join:      Version.id > Media.version_id
-         * Back Populates:    version """
-        return FetchOneToMany(
-		    entity = self,
-		    link_type = 'Media',
-		    relation_column = 'version_id',
-		    backref_attr_on_parent = 'media'
-        ).RESULT # type: MediaList
 
     # NOTIMPLEMENTED Version.movie - o2o entitylist_method -------------------------------------------
 
@@ -20900,8 +19888,6 @@ class VersionEntity(Entity):
     @_thumbnail.setter
     def _thumbnail(self, value):
         self.setattr('_thumbnail', value)
-
-    # NOTIMPLEMENTED Version._thumbnail_data - o2o entity_method -------------------------------------------
 
     @property
     def audio(self):
@@ -21168,25 +20154,6 @@ class VersionEntity(Entity):
     @master.setter
     def master(self, value):
         self.setattr('master', value)
-
-    @property
-    def media(self):
-        """
-         Version.media / Media.version
-
-         * Relationship Type: o2m
-         * Primary Join:      Version.id > Media.version_id
-         * Back Populates:    version """
-        if 'media' not in self.DATA:
-            x = self._fetch_one_to_many('Media',
-                                     relation_column='version_id',
-                                     backref_attr_on_parent='media')
-            self.DATA['media'] = x
-        return self.DATA['media']
-
-    @media.setter
-    def media(self, value):
-        self.setattr('media', value)
 
     @property
     def missing_frameranges(self):

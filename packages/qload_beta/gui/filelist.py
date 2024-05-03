@@ -1,5 +1,5 @@
 from __future__ import absolute_import
-
+import os
 import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot.qt.qtwidgets as qtw
@@ -236,11 +236,22 @@ class MainWidget(_mainWidgetBase):
 		snapshotPanel = self.getTab('publishEvents')
 		if snapshotPanel is None:
 			return
-		if self.currentIndex()==1:
-			rows = rows['selectedRowsData']
 
-		if rows:
-			publishEvents = load_publishevents(rows[0])
+
+		# fucking mess:
+		#  getting {'page': <qload...Page>, 'selectedRowsData': [AssetVariant]} OR just list of assetvars
+		try:
+			rows['selectedRowsData']
+			selectedData = rows['selectedRowsData']
+		except:
+			selectedData = rows
+		##if self.currentIndex()==1:
+		##	selectedData = rows['selectedRowsData']
+		##selectedData = rows['selectedRowsData']
+
+
+		if selectedData:
+			publishEvents = load_publishevents(selectedData[0])
 
 			if self.currentIndex()==0:
 				self.groupedViewWidget.publishEvents.load(publishEvents)
@@ -306,7 +317,7 @@ class MyFunkyExplorerWidget(ExplorerWidget):
 				while True:
 					if '/' in path:
 						path = path.parent
-						if path.exists():
+						if os.path.exists(path):
 							# Show folder missing message...
 							self.treewidget.chdir(path)
 							break

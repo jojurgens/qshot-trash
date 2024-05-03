@@ -19,6 +19,7 @@ def create_light_setup(project, code='', location='', time_of_day='',
 
 	project = base.resolve('Project', project)
 	if slates:
+		_slates_initial_value = slates
 		slates = base.resolve('Slate', slates, force_return_list=True)
 
 	if not code:
@@ -38,6 +39,7 @@ def create_light_setup(project, code='', location='', time_of_day='',
 	if slates:
 		add_entities(setup, slates)
 		setup.seqnames = slates[0].shots[0].seqname
+
 	if auto_set_path:
 		setup.hdri_path = 'N:/kardemommeby/FeaTurE/element/hdri/%s' % code
 	if add_to_session or commit:

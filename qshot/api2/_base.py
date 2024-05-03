@@ -2,12 +2,17 @@ from __future__ import print_function
 import six
 from qshot.qsix import basestring, long, map2
 
-__all__ = ['DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS',
-           'Keywords', 'Operators', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
-           'resolve', 'resolve_columns', 'resolve_entities',
-           'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type']
+__all__ = [
+    'DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS',
+    'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
+    'resolve', 'resolve_columns', 'resolve_entities',
+    'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type',
+    '_return_entitity', 'verbose_name', 'resolve_one_strict',  'schema',
+    'Operators', 'ReturnTypes', 'Result',
+]
 
 import sys
+import re
 import six
 import sqlalchemy
 from sqlalchemy.orm.base import instance_state
@@ -16,8 +21,12 @@ import qshot
 import qshot.constants as c
 import qshot.sql
 from qshot.lib.qdebug import typecheck
+
 if qshot.TYPE_CHECKING:
-    from qshot.sql.model import EntityBase
+	from typing import Optional as Op
+	from . import typehint_helpers as tp
+	from qshot._typing import filterable_type
+	from qshot.sql.model import EntityBase
 
 DEFAULT_PROJECT_COLUMNS = (
     'Project.id', 'Project.code', 'Project.status',
@@ -25,30 +34,14 @@ DEFAULT_PROJECT_COLUMNS = (
     'Project.name', 'Project.project_type',
     'Project.technique', 'Project.fps', 'Project.department',
     'Project.properties', 'Project.fm', 'Project.tb',
-    'Project._thumbnail', 'Project.resolution'
+    'Project._thumbnail', 'Project.resolution', 'Project.url'
 )
 
 DEFAULT_USER_COLUMNS = (
-    "id", "fm", "tb",
+    "id",  "tb",
     "code", "name", "shortname", "login", "email",
-    "active", "assign_tasks", "location"
+    "active", "assign_tasks", "location", "payment_type"
 )
-if qshot.DEBUGMODE:
-	# Skip `fm`
-	DEFAULT_PROJECT_COLUMNS = (
-		'Project.id', 'Project.code', 'Project.status',
-		'Project.path_root', 'Project.path_unc', 'Project.path_template',
-		'Project.name', 'Project.project_type',
-		'Project.technique', 'Project.fps',
-		'Project.properties', 'Project.tb', 'Project.department',
-		'Project._thumbnail', 'Project.resolution'
-	)
-
-	DEFAULT_USER_COLUMNS = (
-		"id", "tb",
-		"code", "name", "shortname", "login", "email",
-		"active", "assign_tasks", "location"
-	)
 
 
 class Keywords:
@@ -134,9 +127,11 @@ class Operators: # refactor of above KeyWords class
 	_size_operators = (SMALLER, LARGER, SMALLER_OR_EQUAL, LARGER_OR_EQUAL)
 	_operators = [] # stupid PyLance
 
-Operators._operators = [getattr(Operators, _x)
-                        for _x in dir(Operators)
-                        if not _x.startswith('_') or _x in ('ALL', 'ANY')] # type: ignore
+Operators._operators = [
+	getattr(Operators, _x)
+	for _x in dir(Operators)
+	if not _x.startswith('_') or _x in ('ALL', 'ANY')
+]  # type: ignore
 
 
 
@@ -197,8 +192,6 @@ import qshot
 import qshot.sql
 import qshot.sql.base as _base
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
-_RESOLVE_DECLARATIVE = True # Don't think this curently makes any difference
 
 
 def resolve_table(table):
@@ -220,7 +213,7 @@ def resolve_table(table):
 		if table in m.TABLES:
 			return m.TABLES[table]
 		else:
-			raise KeyError("No database table named '%s' exists")
+			raise KeyError("No database table named '%s' exists" % table)
 	else:
 		raise TypeError('could not resolve %s' % table)
 
@@ -268,11 +261,13 @@ def resolve(entity_type, patterns,
             errors='strict',
             joinedload=None,
             precommit = c.precommit,
-            declarative=_RESOLVE_DECLARATIVE,
             connection = None,
             force_return_list=False):
-	if patterns in (None, [], (), set()):
-		return patterns
+	if patterns is None:
+		qshot.RAISE_HELL('patterns is None')
+		return []
+	elif patterns in ([], (), set()):
+		return []
 	args = locals().copy()
 	del args['force_return_list']
 
@@ -285,6 +280,7 @@ def resolve(entity_type, patterns,
 		if force_return_list:
 			return entities
 		else:
+			print('Use resolve_one if you want a single entity')
 			return entities[0]
 	elif force_return_list:
 		return []
@@ -293,8 +289,7 @@ def resolve(entity_type, patterns,
 resolve_db = resolve
 
 def resolve_one(entity_type, patterns, project=None, records=None, errors='strict',
-                joinedload=None, precommit=c.precommit, declarative=True,
-                connection=None):
+                joinedload=None, precommit=c.precommit, connection=None, **swallow):
 	"""
     Resolve a single entity.
 
@@ -304,17 +299,63 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
        multiple shots from different projects with the same name, whereas asking
        a shot of that name on *'MyMovie'* will result in just one shot.
 	"""
+	args = locals().copy()
+	args.pop('swallow','')
+	from qshot.sql.model import Base
+	from .entitylist_base import Entity, EntityList
+	if isinstance(patterns, Base):
+		assert patterns.__tablename__ == entity_type
+		return patterns
+
 	if patterns in (None, '', -1):
+		qshot.RAISE_HELL('Expected a resolvable object, got None')
 		return patterns
 	elif patterns in ([], (), set()):
 		raise TypeError('Expected a single entity, got list')
+	elif isinstance(patterns, list):
+		if all([isinstance(p, (Base, Entity, EntityList)) for p in patterns]):
+			raise TypeError('`resolve_one` can only take a single entity/record as argument')
 
-	entities = resolve_entities(**locals())
+	entities = resolve_entities(**args)
 
 	if len(entities)>1:
 		raise qshot.exc.FindOneError('Found more than one matching entity')
 
-	return entities[0] # type: EntityBase
+	return entities[0]
+
+
+def resolve_one_strict(
+	    entity_type,  # type: str
+	    patterns,  # type: tp.ResolvableEntity | str | tp.table_types
+	    project=None,  # type: Op[tp.ResolvableProject]
+	    records=None,  # type: Op[list[EntityBase]]
+	    errors='strict',
+	    joinedload=None,  # type: list[str] | None
+	    precommit=c.precommit,
+	    connection=None,
+    ):
+	# type: (...) -> tp.table_types
+	"""
+    Stupid fucking Visual Studio Code type checker
+	"""
+	args = locals().copy()
+	from .entitylist_base import EntityList
+
+	# User may actually be passing an SqlAlchemy object in the first place...
+	if isinstance(patterns, m.TABLE_LIST):
+		return patterns
+
+	if patterns in (None, '', -1):
+		raise TypeError('Expected a resolvable object, got None')
+	if isinstance(patterns, (list, tuple, set, EntityList)):
+		raise TypeError('Expected a single entity, got list or list-like object')
+
+	entities = resolve_entities(**args)
+
+	if len(entities) > 1:
+		raise qshot.exc.FindOneError('Found more than one matching entity')
+
+	return entities[0]
 
 
 def resolve_entities_by_id(entity_type, ids, joinedload):
@@ -335,7 +376,7 @@ def resolve_entity(*args, **kwargs):
 
 def resolve_entities(entity_type, patterns, project=None, records=None,
                      errors='strict', joinedload=None, precommit=c.precommit,
-                     declarative=True, connection=None):
+                     connection=None):
 	"""
     Get database records for a list of entities, by record instance, name, or id.
 
@@ -422,9 +463,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		if isinstance(project, (int, long)):
 			project_id = project
 		else:
-			project = resolve_entity('Project', project,
-			                         declarative=declarative,
-			                         connection=connection)
+			project = resolve_entity('Project', project, connection=connection)
 			project_id = project['id']
 
 	for pattern in patterns:
@@ -467,7 +506,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 				pattern = pattern.id
 			# assuming that pattern is an actual database id
 			ent = _find_one(table, table.id, pattern, project_id,
-			                errors, joinedload, precommit, declarative, connection)
+			                errors, joinedload, precommit, connection)
 			resolved.append(ent)
 
 		elif isinstance(pattern, (dict, qshot.odict, qshot.sdict)):
@@ -477,7 +516,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle qshot.exc.NothingFoundError, FindOneError
 			ent = _find_one(table, table.id, pattern['id'], project_id,
-			                errors, joinedload, precommit, declarative, connection)
+			                errors, joinedload, precommit, connection)
 			resolved.append(ent)
 
 		elif isinstance(pattern, basestring):
@@ -485,15 +524,19 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 				usr = resolve_user(pattern, records, errors)
 				resolved.append(usr)
 			else:
-				ent = _find_one(table, table.code, pattern, project_id,
-				                errors, joinedload, precommit, declarative, connection)
+				ent = _find_one(
+				    table, table.code, pattern, project_id,
+				    errors, joinedload, precommit, connection
+				)
 				resolved.append(ent)
 
 		else:
 			try:
 				# maybe CachedEntity - handle later
-				ent = _find_one(table, table.id, pattern['id'], project_id,
-				                errors, joinedload, precommit, declarative, connection)
+				ent = _find_one(
+				    table, table.id, pattern['id'], project_id,
+				    errors, joinedload, precommit, connection
+				)
 				resolved.append(ent)
 			except:
 				raise TypeError('pattern')
@@ -544,53 +587,18 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 	resolved = table.find(table.id.in_(ids))
 	return resolved
 
-	resolved = []
-
-	project_id = None
-	if project:
-		if isinstance(project, (int, long)):
-			project_id = project
-		else:
-			project = resolve_entity('Project', project)
-			project_id = project.id
-
-	# todo: do one query to get everything, not for each pattern
-	for pattern in patterns:
-		if isinstance(pattern, _base.Base):
-			# argument already is record
-			if pattern.__tablename__ != entity_type:
-				raise TypeError('Wrong table type - expected %s; got %s' % (entity_type, pattern.__tablename__))
-			resolved.append(pattern)
-
-		elif isinstance(pattern, (int, long)):
-			# assuming that pattern is an actual database id
-			resolved.append( _find_one(table, table.id, pattern, project_id,
-			                           errors, joinedload, precommit) )
-
-		elif isinstance(pattern, dict):
-			if pattern.get('entity_type') not in (None, entity_type):
-				raise ValueError("pattern['entity_type'] != entity_type")
-			# handle FindNothing, FindOneError
-			resolved.append( _find_one(table, table.id, pattern['id'], project_id,
-			                           errors, joinedload, precommit) )
-
-		elif isinstance(pattern, basestring):
-			if table.__tablename__=='User':
-				usr = resolve_user(pattern, records, errors)
-				resolved.append(usr)
-			else:
-				resolved.append(_find_one(table, table.code, pattern, project_id,
-				                          errors, joinedload, precommit) )
-
-		else:
-			raise TypeError('pattern')
-
-	return resolved
-
-
-def _find_one(table, key, value, project_id=None,
-              errors=None, joinedload=None, precommit=c.precommit,
-			  declarative=_RESOLVE_DECLARATIVE, connection=None):
+def _find_one(
+        table, # type: m.EntityBase
+        key, # type: str
+        value, # type: filterable_type
+        project_id = None, # type: int | None
+        errors = '', # type: str # strict, warn
+        joinedload = None,  # type: list[str] | None
+        precommit = c.precommit, # type: bool
+        connection = None, # type: sqlalchemy.engine.base.Connection | None
+        include_retired = False
+    ):
+	# type: (...) -> EntityBase
 	if qshot.sql.SQA_1_4:
 		if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.Mapped:
 			# not sure about this
@@ -600,27 +608,23 @@ def _find_one(table, key, value, project_id=None,
 			raise TypeError('key must be QueryableAttribute')
 	_typecheck(**locals())
 
-	if declarative:
-		query = table.query(joinedload=joinedload).filter(key==value)
-		if project_id:
-			query = query.filter(table.project_id==project_id)
-		result = query.all() # sqh.print_query(query)
-	else:
-		qshot.RAISE_HELL('None-declarative find_one')
-		from . import db
-		connection = connection or db.ConnectionWrapper()
-		querystr = "SELECT * FROM %s WHERE %s='%s'" % (table.__tablename__, key, value)
-		if project_id:
-			querystr += ' AND project_id=%i' % project_id
-		result = connection._execute_query(querystr, inject={'entity_type': table.__tablename__})
+	query = table.query(
+	    joinedload=joinedload,
+	    include_retired=include_retired
+	).filter(key==value)
+
+	if project_id:
+		query = query.filter(table.project_id==project_id) # type: ignore
+	result = query.all()  ## sqh.print_query(query)
 
 	if len(result) != 1:
-		equals = ['=','=='][declarative]
-		print_clauses = '%s%s%s' % (key, equals,
-		                      "'%s'"%value if isinstance(value, basestring) else value)
+		print_clauses = '%s=%s' % (
+		    key, "'%s'"%value if isinstance(value, basestring) else value
+		)
 		if project_id:
-			print_clauses = '%s, %s.project_id%s%s' % (print_clauses, table.__tablename__,
-			                                           equals, project_id)
+			print_clauses = '%s, %s.project_id=%s' % (
+			    print_clauses, table.__tablename__, project_id
+			)
 		if len(result) == 0:
 			if errors=='strict':
 				raise qshot.exc.NothingFoundError('Found no records matching clause ' + print_clauses)
@@ -680,34 +684,6 @@ def resolve_user(pattern, records=None, errors='strict'):
 		else:
 			return None
 
-	##if records:
-	##	records_by_name = dict((r.name, r) for r in records)
-	##	records_by_code = dict((r.code, r) for r in records)
-	##	records_by_shortname = dict((r.shortname, r) for r in records)
-    ##
-	##	# qvisten hacks
-	##	if 'Martin Skarb' in pattern:
-	##		pattern = 'Martin Skarbo'
-	##	if 'verlie' in pattern:
-	##		pattern = 'Morten Overlie'
-    ##
-	##	if pattern in records_by_code:
-	##		user = records_by_code[pattern]
-	##	elif pattern in records_by_shortname:
-	##		user = records_by_shortname[pattern]
-	##	elif pattern in records_by_name:
-	##		user = records_by_name[pattern]
-	##	else:
-	##		raise Exception("User %s not found in given list of records"%pattern)
-	##else:
-	##	for col in (table.name, table.shortname, table.email):#, table.login):
-	##		try:
-	##			user = _find_one(table, col, pattern, errors=errors)
-	##			return user
-	##		except:
-	##			pass
-	##	raise FindOneError("No user matching pattern '%s' could be found"%pattern)
-	##return user
 
 
 def check_unique_code(entities):
@@ -733,22 +709,74 @@ def get_entity_type(entities): # only used once
 		raise qshot.exc.ArgumentError('More than one entity type in list')
 	return typ[0]
 
+def schema(entity_type, simplified=True, python_types=True, names_only=False):
+	from qshot.sql.util.introspect import get_table_metadata, cleanup, DATA_TYPES
+	schema = get_table_metadata(entity_type)
+	if names_only:
+		return list(sorted(schema.keys()))
+	cleanup(schema)
+	for entry in schema.values():
+		if simplified:
+			for k in ('nullable', 'relationship', 'relationship_type'):
+				if entry.get(k, -1) is None:
+					entry.pop(k, None)
+			if entry.get('relationship'):
+				entry['relationship'].pop('primaryjoin_str')
+		if python_types:
+			entry['type'] = DATA_TYPES.get(entry['type'], entry['type'])
+	schema.pop('_thumbnail2', None)
+	return schema
+
 def _return_entitity(entity, return_type='record'):
 	if not return_type:
-		raise qshot.exc.ArgumentError('return_type not specified')
+		qshot.RAISE_HELL('return_type not specified')
 		return_type = 'record'
 	if isinstance(entity, m.Base):
 		if return_type=='record':
 			return entity
 		elif return_type=='entity':
 			from .find import find_one
-			return find_one(entity.entity_type, id=entity.id)
+			return find_one(entity.__tablename__, id=entity.id)
 		elif return_type=='dict':
 			return entity.extract()
 		else:
 			raise NotImplemented('return type: %s' % return_type)
 	else:
 		raise NotImplemented('return type: %s' % return_type)
+
+def verbose_name(entity_type, plural=False, default='row', spaces=False):
+	from qshot.lib.helpers import str_plural
+	try:
+		table = resolve_table(entity_type)
+
+		if hasattr(table, 'Meta'):
+			if plural:
+				if hasattr(table.Meta, 'verbose_name_plural'):
+					return table.Meta.verbose_name_plural
+				elif hasattr(table.Meta, 'verbose_name'):
+					return str_plural(table.Meta.verbose_name)
+			elif hasattr(table.Meta, 'verbose_name'):
+				return table.Meta.verbose_name
+
+		if plural:
+			text = str_plural(entity_type)
+		else:
+			text = entity_type
+	except:
+		text = str_plural(default) if plural else default
+
+	if spaces:
+		try:
+			def camel_case_split(identifier):
+				matches = re.finditer('.+?(?:(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|$)', identifier)
+				return ' ' .join([m.group(0) for m in matches])
+			text = camel_case_split(text)
+		except:
+			pass
+	return text
+
+
+
 
 
 from qshot.sql.model import TABLES as _TABLES

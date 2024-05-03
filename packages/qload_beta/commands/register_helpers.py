@@ -126,7 +126,7 @@ def register_snapshot(filepath, snapshot_file, variation, message='', thumbnail=
 
 	workfile = api.resolve_one('ProjectFile', filepath, project=variation.project)
 
-	pub_record = api.publish.register_publish(
+	pub_record = api_publish.register_publish(
 	    workfile,
 	    snapshot_file = snapshot_file,
 	    release_files = None,

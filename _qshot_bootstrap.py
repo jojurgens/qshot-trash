@@ -327,6 +327,7 @@ def global_argparse(groups='all', name='', experimental=False, allow_abbrev=Fals
 
 	if groups=='all' or 'debug' in groups:
 
+		gr.add_argument('-login', type=str, help=_argparse.SUPPRESS) # boom!
 		gr.add_argument(
 			'-coverage', action='store_true', help = (
 			'Run with Coverage. Output is saved to main Qshot folder unless'
@@ -353,12 +354,7 @@ def global_argparse(groups='all', name='', experimental=False, allow_abbrev=Fals
 			'-linux', action='store_true',
 			help=("Pretend that Qshot is running on Linux, even when it's not")
 		)
-	gr.add_argument(
-		'-api2', action='store_true',
-		help=("Use Qshot 4 api")
-	)
 
-		gr.add_argument('-login', type=str, help=_argparse.SUPPRESS) # boom!
 
 	return parser
 

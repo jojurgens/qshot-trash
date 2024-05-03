@@ -2,6 +2,7 @@
 
 import os, sys
 import unittest
+import qshot
 
 sys.path.insert(0, os.path.dirname(__file__))
 import _setup_testdata, _bootstrap
@@ -13,9 +14,11 @@ import qshot.core.exceptions as exc
 import qshot.sql.session
 import qshot.sql.model as m
 if 'api2' in __file__:
+	from qshot import api2 as api
 	import qshot.api2._base as base
 	import qshot.api2.db as db
 else:
+	from qshot import api
 	import qshot.api._base as base
 	import qshot.api.db as db
 from qshot.lib.qdebug import assert_raises, run_test
@@ -41,9 +44,10 @@ class test_Api_Resolve(unittest.TestCase):
 
 		assert prj1 is prj2 is prj2
 
-		assert_raises(exc.NothingFoundError, base.resolve_one, 'Asset', 'rabbitXXX')
-		assert_raises(exc.FindOneError, base.resolve_one, 'Asset', 'rabbit')
-		base.resolve_one('Asset', 'rabbit', 'big_buck_bunny')
+		assert_raises(qshot.exc.NothingFoundError, base.resolve_one, 'Asset', 'booger')
+		assert_raises(qshot.exc.FindOneError, base.resolve_one, 'Asset', 'rabbit')
+		assert base.resolve_one('Asset', 'rabbit', 'big_buck_bunny') == rabbit
+		assert base.resolve_one('Asset', 'rabbit', 'some_movie') == rabbit2
 
 
 	def test_resolve_user(self):
@@ -113,6 +117,75 @@ class test_Api_db(unittest.TestCase):
 		result2 = db.execute_query('SELECT * FROM project', return_cursor=True)
 		assert 'sqlite3.Cursor' in str(result2)
 
+
+
+from qshot import api
+from qshot.api._base import Result
+
+class Test_Result(unittest.TestCase):
+
+	def setUp(self):
+		self.project = m.Project(code='hobo')
+		self.project.add_to_session(commit=True)
+		self.id = self.project.id
+		self.projectdict = {'id': self.id, 'entity_type': 'Project'}
+
+	def test_dict_from_list(self):
+		result = Result('dict', [self.projectdict])
+		self.assertEqual(result.result, [self.projectdict])
+
+	def test_dict_from_entity(self):
+		entity = api.find_one('Project', id=self.id)
+		result = Result('dict', entity)
+		self.assertIsInstance(result.result, dict)
+		self.assertEqual(result.result['id'], self.id)
+
+	def test_dict_from_entitylist(self):
+		entitylist = api.find('Project', id=self.id)
+		result = Result('dict', entitylist)
+		self.assertIsInstance(result.result, list)
+		self.assertIsInstance(result.result[0], dict)
+		self.assertEqual(result.result[0]['id'], self.id)
+
+	def test_record(self):
+		from qshot.sql.model import Project
+		result = Result('record', Project.find_one(Project.id==self.id))
+		self.assertEqual(result.result, self.project)
+
+		result = Result('record', self.projectdict)
+		self.assertEqual(result.result, self.project)
+
+		result = Result('record', [self.projectdict])
+		self.assertEqual(result.result, [self.project])
+
+		result = Result('dict', [self.project])
+		self.assertIsInstance(result.result[0], dict)
+		self.assertEqual(result.result[0]['id'], self.id)
+
+	def test_entity(self):
+		result = Result('entity', self.projectdict)
+		self.assertEqual(result.result, api.find_one('Project', id=self.id))
+
+		result = Result('entity', self.project)
+		self.assertIsInstance(result.result, api.ProjectEntity)
+
+	def test_entitylist_from_dict(self):
+		result = Result('entitylist', [self.projectdict])
+		entitylist = api.find('Project', id=self.id).execute()
+		self.assertEqual(
+			[x.id for x in result.result],
+			[x.id for x in entitylist]
+		)
+		result = Result('entitylist', self.projectdict)
+		entitylist = api.find('Project', id=self.id).execute()
+		self.assertEqual(
+			[x.id for x in result.result],
+			[x.id for x in entitylist]
+		)
+
+	def test_dict(self):
+		result = Result('dict', {'id': 123, 'entity_type': 'Project'})
+		self.assertEqual(result.result, {'id': 123, 'entity_type': 'Project'})
 
 
 if __name__=='__main__':

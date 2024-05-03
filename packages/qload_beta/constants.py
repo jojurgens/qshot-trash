@@ -9,6 +9,7 @@ LOAD_REFERENCE          = 'load_reference'
 REFERENCE_DEFAULT       = 'reference_default'
 UNLOAD_REFERENCE        = 'unload_reference'
 REFERENCE_WORKFILE      = 'reference_workfile'
+LOAD_USD                = 'load_usd'
 OPEN_FILE               = 'open_file'
 REFERENCE_FILE          = 'reference_file'
 REGISTER_EXISTING_FILE  = 'register_existing_file'
@@ -61,9 +62,9 @@ _DEFAULT_THUMBNAIL = {
 	'thumbnail_date': '2016-04-26 17:12:24',
 	'thumbnail_fit': '16:9',
 	'thumbnail_origin': 'bofaa_boffa.png',
-	'thumbnail_path': _qshot.environment.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+	'thumbnail_path': _qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
 	'thumbnail_sizes': [(320, 180)],
-	'thumbnail_source': _qshot.environment.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_1680.png',
+	'thumbnail_source': _qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_1680.png',
 	'thumbnail_source_date': '2016-04-26 17:12:19',
 	'thumbnail_source_dimensions': (1679, 944),
 	'thumbnail_source_filesize': 126.8
@@ -76,5 +77,5 @@ _DEFAULT_THUMBNAIL['filmstrip'] = {}
 MISSING_FILES_THUMBNAIL = _deepcopy(_DEFAULT_THUMBNAIL)
 MISSING_FILES_THUMBNAIL['thumbnail'].update(
     {'imageHeight': 135,
-     'path': _qshot.environment.STORAGE + '/animando/misc/placeholders/x.png',
+     'path': _qshot.STORAGE + '/animando/misc/placeholders/x.png',
      'sizes': [64, 128, 240, 320, 512, 720]})

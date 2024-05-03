@@ -68,7 +68,7 @@ def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')
 	return create_sequence(*args, **kwargs)
 
-def set_length(projectname, seqs=None, commit=True,
+def set_length(projectname='', seqs=None, commit=True,
 			   precommit=False, dry_run=False, randomize=False,  **kwargs): # fixme: Move this to maintenance?
 	"""Set the combined length of all shots as lengh of sequence"""
 	# FixMe: Make this a maintenance script
@@ -131,3 +131,4 @@ def set_length(projectname, seqs=None, commit=True,
 			m.Sequence.commit()
 	else:
 		_log.debug('No changes to sequence lengths')
+	return changes

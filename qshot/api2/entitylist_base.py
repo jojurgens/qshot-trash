@@ -15,23 +15,18 @@ import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA as _SCHEMA
 import qshot.config.tasks as config_tasks
 from qshot.core.exceptions import QueryError
-from .find import _fnd
-from .find import find_one as _find_one
-from .query import QuerySet
-from . import _base
+##from .find import _fnd
+##from .find import find_one as _find_one
+##from .query import QuerySet
+##from . import _base
 from . import db as _db
 from . import cache as _api_cache
 from ._base import _REFACTOR, Operators as op
 from . import entity_relations
-
-_DEFAULT_EXPIRE = False
 _AUTO_EXECUTE = True
 _DISABLE_MAGIC_METHODS = False
 _WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE') # avoid grief with Wing debugger when calling len on EntityList
 RELX = _qshot.RELX
-
-RELX2 = ''
-PROJECTCACHE = None
 
 
 class Entity(entity_relations.EntityRelations):
@@ -45,9 +40,10 @@ class Entity(entity_relations.EntityRelations):
 
 		# self.NAME is just a helper property
 
-		self.__dict__['NAME'] = ('{code} ({projectname}/{id})'
-		                         if 'projectname' in data.keys()
-		                         else '{code}/{id}').format(**data)
+		self.__dict__['NAME'] = (
+		    u'{code} ({projectname}/{id})'
+		    if 'projectname' in data.keys() else u'{code}/{id}'
+		    ).format(**data)
 		self.__dict__['_HASH'] = _qshot._entity_hash(data)
 
 		# Compatibility hack so we don't have to check if something is
@@ -69,7 +65,7 @@ class Entity(entity_relations.EntityRelations):
 			return getattr(self, key)
 
 	if not _DISABLE_MAGIC_METHODS:
-		def __repr__(self, short=False, debug_print=_qshot.debug.MM_PRINT):
+		def __repr__(self, short=False, debug_print=False):
 			if debug_print:
 				print('\nEntity.__repr__',)
 			if short:

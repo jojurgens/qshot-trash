@@ -99,3 +99,40 @@ def cleanup_columns_argument(table, columns):
 								if qshot.sql.SQA_1_4 else required)
 
 		return columns2  # list[UnaryExpression | InstrumentedAttribute]
+
+
+
+def equality(attr, operator, value):
+	if isinstance(value, (list, tuple)):
+		if len(value) == 1:
+			return(
+				attr == value[0]
+				if operator=='is'
+				else attr != value[0]
+			)
+		else:
+			if None in value:
+				value2 = [x for x in value if x is not None]
+				if len(value2)==1:
+					if operator=='is':
+						return or_(attr==value2[0], attr==None)
+					else:
+						return and_(attr!=value2[0], attr!=None)
+				else:
+					if operator=='is':
+						return or_(attr.in_(value2), attr==None)
+					else:
+						return and_(attr.notin_(value2), attr!=None)
+
+					return or_(
+						attr==value if operator=='is'  else attr!=value,
+						attr==None
+					)
+
+				if operator=='is':
+					return
+			return(
+				attr.in_(value)
+				if operator=='is'
+				else attr.notin_(value)
+			)

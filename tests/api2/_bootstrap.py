@@ -1,7 +1,6 @@
 import os, sys
 
 def unittesting_bootstrap(username='unittest-user', sqlite=True):
-	sys.argv = list(sys.argv) + ['-api2']
 	dirname = os.path.dirname
 
 	# fixme: Move fake pymel to test folder
@@ -18,9 +17,10 @@ def unittesting_bootstrap(username='unittest-user', sqlite=True):
 		sys.path.insert(2, root)
 
 	import _qshot_bootstrap
-	_qshot_bootstrap.global_argparse()
-##	import qshot.config.debug2
 	_qshot_bootstrap.setup_test_environment(sqlite=sqlite)
+
+	from qshot.api2.cache import ProjectCache
+	ProjectCache.clear()
 
 	import qshot.sql.events as e
 	e.NO_EVENTS2 = True

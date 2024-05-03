@@ -7,7 +7,7 @@ if __name__=='__main__':
 	if 'api2' in __file__:
 		import qshot.api2.computer as this
 	else:
-		import qshot.api.computer as this
+		import qshot.api.computer as this # api2 ok
 	this._maintenance()
 	#users = User.find(User.login.in_([
 	#	'raymond.kreppene', 'didrik.sorensen', 'Kristian.karijord'
@@ -21,8 +21,6 @@ if __name__=='__main__':
 	this.assign_user_software(19, 15, False, True)
 	import sys
 	sys.exit(0)
-
-from .rest import util as rest_util
 
 
 

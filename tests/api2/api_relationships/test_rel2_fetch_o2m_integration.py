@@ -1,11 +1,14 @@
-# -*- coding: utf-8-*-
+"""
+* test_rel_fetch_o2m_integration.py contains integration tests that use SqlLite and perform real database queries
+* test_rel_fetch_o2m_unit.py mocks everything else (mostly) and tests FetchOneToMany in isolation
+"""
 from __future__ import print_function
 
-import os, sys, time
+import os, sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
 sys.path.pop(0)
 

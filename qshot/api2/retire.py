@@ -3,59 +3,16 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
 if __name__=='__main__':
+	import sys
 	import qshot
-	import qshot.api.retire
-	from qshot.sql import events
-	events.NO_EVENTS2 = True
-	from qshot.sql.helpers import _sq_exe, replace_sessions
-	_sq_exe("select id from shot where id=0")
-	taskwoeks = _sq_exe('''
-	        select code,`taskgroup_name`,`taskgroup_id`,`task_id`,hours,comment,`debug`,`id`,retired, date,
-            DATE_FORMAT(date, '%W') AS day_name
-	        from taskwork
-	        where retired=0
-	           and (hours = 0 or hours is null)
-	           and `date` < '2023-08-01'
-	           and (comment is null or comment in ('grrr', '', '-', 'qclock trigger', 'x', 'grrr'))'''
-	)# in ('grrr', '', '-', 'qclock trigger', 'x', 'grrr'))
-	for tw in taskwoeks:
-		assert not tw['hours'], 'hours'
-		assert not tw['retired'], 'retired'
-##		assert not (tw['comment'] or '').strip(), ('comment', tw['comment'])
-		qshot.api.retire.retire_taskwork(tw['id'], commit=True)
+	if 'api2' in __file__:
+		import qshot.api2.retire
+	else:
+		import qshot.api.retire # api2 ok
+	#from qshot.sql import events
+	#events.NO_EVENTS2 = True
 
-	#import sys, qshot.api.retire, qshot.sql.model
-	#result = []
-	#for id in [127569, 127570, 127744, 131466, 131469, 131470]:
-	#	result.append(
-	#	    qshot.api.retire.retire_taskwork(id, commit=False)
-	#	)
-	##qshot.api.retire.retire_task(334382, raise_if_retired=1)
-	##qshot.api.retire.retire_task(334382, raise_if_retired=1)
 	sys.exit(0)
-"""
-[<TaskEntity q016.0_comp (sabeltann2/335299)>, <TaskEntity q016.0_comp (sabeltann2/335300)>]
-[<TaskEntity q016.0_light (sabeltann2/335301)>, <TaskEntity q016.0_light (sabeltann2/335302)>]
-[<TaskEntity q016.0_render (sabeltann2/335303)>, <TaskEntity q016.0_render (sabeltann2/335304)>]
-[<TaskEntity q016.0_vfx (sabeltann2/335305)>, <TaskEntity q016.0_vfx (sabeltann2/335306)>]
-[<TaskEntity q025.0_assetsim (sabeltann2/335307)>, <TaskEntity q025.0_assetsim (sabeltann2/335308)>]
-[<TaskEntity q025.0_cache_anim (sabeltann2/335309)>, <TaskEntity q025.0_cache_anim (sabeltann2/335310)>]
-[<TaskEntity q025.0_comp (sabeltann2/335311)>, <TaskEntity q025.0_comp (sabeltann2/335312)>]
-[<TaskEntity q025.0_light (sabeltann2/335313)>, <TaskEntity q025.0_light (sabeltann2/335314)>]
-[<TaskEntity q025.0_render (sabeltann2/335315)>, <TaskEntity q025.0_render (sabeltann2/335316)>]
-[<TaskEntity q025.0_vfx (sabeltann2/335317)>, <TaskEntity q025.0_vfx (sabeltann2/335318)>]
-[<TaskEntity q026.0_assetsim (sabeltann2/335319)>, <TaskEntity q026.0_assetsim (sabeltann2/335320)>]
-[<TaskEntity q026.0_cache_anim (sabeltann2/335321)>, <TaskEntity q026.0_cache_anim (sabeltann2/335322)>]
-[<TaskEntity q026.0_comp (sabeltann2/335323)>, <TaskEntity q026.0_comp (sabeltann2/335324)>]
-[<TaskEntity q026.0_light (sabeltann2/335325)>, <TaskEntity q026.0_light (sabeltann2/335326)>]
-[<TaskEntity q026.0_render (sabeltann2/335327)>, <TaskEntity q026.0_render (sabeltann2/335328)>]
-[<TaskEntity q026.0_vfx (sabeltann2/335329)>, <TaskEntity q026.0_vfx (sabeltann2/335330)>]
-
-[<TaskEntity skull_model (sabeltann2/334455)>, <TaskEntity skull_model (sabeltann2/334456)>]
-[<TaskEntity q411.0_s002.0_light (sabeltann2/333034)>, <TaskEntity q411.0_s002.0_light (sabeltann2/333035)>]
-[<TaskEntity q061.5_s020.5_editorial (spermageddon/334382)>, <TaskEntity q061.5_s020.5_editorial (spermageddon/334383)>]
-"""
-
 
 from qshot import loggers
 import qshot
@@ -63,7 +20,8 @@ from qshot.sql.model import *
 import qshot.sql.model as m
 from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
-from ._base import resolve_entity, resolve_entities
+from ._base import resolve_one, resolve_entities
+from qshot.sql.schema import SCHEMA
 from qshot.qsix import unicode
 
 LOG = loggers.getLogger(__name__)
@@ -166,7 +124,7 @@ def _unlink_parents(rec):
 		if rec.entity_type=='Take':
 			slate = rec.slate
 			rec.slate = None
-			from qshot.api.slate import _set_name_and_count_columns
+			from .slate import _set_name_and_count_columns
 			_set_name_and_count_columns(slate, 'takes', commit=False)
 		else:
 			raise NotImplemented('Dont know how to disconnect %s on takes' % rec.entity_type)
@@ -219,9 +177,7 @@ def _retire_children(rec):
 		qshot.RAISE_HELL('Cant retire unknown child type: %s' % children)
 
 
-def retire(entity_type, records, force=False):
-	#if entity_type=='Taskwork':
-	#	entity_type = 'TaskWork' # Oh my GODD
+def retire(entity_type, records, force=False, error_callback=None):
 	if not isinstance(records, list):
 		records = [records]
 	records = resolve_entities(entity_type, records)
@@ -247,43 +203,54 @@ def retire(entity_type, records, force=False):
 			retire_version(rec, commit=False)
 		elif entity_type=='TaskWork':
 			retire_taskwork(rec, commit=False)
+		elif entity_type=='TaskGroup':
+			retire_taskgroup(rec, commit=False, error_callback=error_callback)
 		elif entity_type=='ColumnSchema':
 			retire_columnschema(rec, commit=False)
-		else:
-			raise NotImplementedError(entity_type)
+		elif entity_type in ('Config', 'Computer'):
+			retire_something(rec, commit=False)
 
 	records[0].commit(catch_errors=False)
 	return records
 
-def retire_taskwork(rec, commit=True):
-	rec = resolve_entity('TaskWork', rec) # type: m.TaskWork
 
-	retire = Retired(
+def retire_something(rec, commit=True):
+	rec = resolve_one(rec.__tablename__, rec)
+
+	retiree = Retired(
 	    entity_type = rec.__tablename__,
-	    entity_id   = rec.id,
-	    code        = rec.code,
-	    projectname = rec.projectname,
+	    entity_id = rec.id,
+	    code = rec.code,
+	    projectname = getattr(rec, 'projectname', None),
 	    data = {
-	        'project_id':  rec.project_id,
-	        'task_id':     rec.task_id,
-	        'user_id':     rec.user_id,
-	        'taskgroup_id': rec.taskgroup_id,
+	        #'project_id': getattr(rec, 'project_id')
 	        'environment': qshot.get_environment(minimal=True)
-	    })
-	retire.add_to_session()
+	    }
+	)
+	from qshot.sql.util.introspect import get_relationship_type
+	relationships = rec.columns(relationships=True, columns=False)
 
-	rec.project = None
-	rec.task = None
-	rec.taskgroup = None
-	rec.user = None
-	rec.retired = 1
+	for name, col in relationships.items():
+		value = getattr(rec, name)
+		if value is not None:
+			if isinstance(value, list):
+				retiree['data'][name] = [x.id for x in value]
+				rec[name] = []
+			else:
+				retiree['data'][name] = value.id
+				rec[name] = None
+	retiree.add_to_session()
+	_prnt(rec)
+
 	rec.code =  rec.code+'(RETIRED)'
+	rec.retired = True
 	if commit:
 		rec.commit(catch_errors=False)
-	return retire
+	return rec
+
 
 def retire_asset(rec, commit=True):
-	rec = resolve_entity('Asset', rec)
+	rec = resolve_one('Asset', rec)
 
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,
@@ -320,7 +287,7 @@ def retire_asset(rec, commit=True):
 
 
 def retire_assetfile(rec, commit=True):
-	rec = resolve_entity(qshot.constants.GALLERY, rec)
+	rec = resolve_one(qshot.constants.GALLERY, rec)
 
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,
@@ -341,7 +308,7 @@ def retire_assetfile(rec, commit=True):
 
 def retire_sequence(rec, commit=True):
 	# Fixme: Use retire_children()
-	rec = resolve_entity('Sequence', rec)
+	rec = resolve_one('Sequence', rec)
 
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,
@@ -387,7 +354,7 @@ def restore_version(version_id, commit=True):
 
 
 def retire_shot(rec, commit=True):
-	rec = resolve_entity('Shot', rec)
+	rec = resolve_one('Shot', rec)
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
@@ -403,7 +370,6 @@ def retire_shot(rec, commit=True):
 	retire.add_to_session()
 	_prnt(rec)
 
-	seqname = rec.seqname
 	seq = rec.sequence
 	if seq:
 		assert rec in seq.shots
@@ -462,7 +428,7 @@ def restore_shot(shot_id):
 	record.commit()
 
 def purge_shots(shots, purgeproject='solan3_purgatory'):
-	purgeproject = resolve_entity('Project', purgeproject)
+	purgeproject = resolve_one('Project', purgeproject)
 	shots = resolve('Shot', shots, joinedload=['versions','tasks','sequence'])
 	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
 	if not isinstance(shots, list):
@@ -493,7 +459,7 @@ def purge_shots(shots, purgeproject='solan3_purgatory'):
 
 class RetireEntity(object):
 	def __init__(self, id):
-		#self.record = resolve_entity(self.entity_type, record)
+		#self.record = resolve_one(self.entity_type, record)
 		self.table = m.TABLES[self.entity_type]
 		if isinstance(id, self.table):
 			self.record = id
@@ -542,11 +508,13 @@ class RetireEntity(object):
 
 	def _create_retiree(self, add_to_session=True, **kwargs):
 		rec = self.record
-		retiree = Retired(entity_type=self.entity_type,
-		                  entity_id = rec.id,
-		                  code = rec.code,
-		                  projectname = rec.projectname,
-		                  data = kwargs)
+		retiree = Retired(
+		    entity_type = self.entity_type,
+		    entity_id   = rec.id,
+		    code        = rec.code,
+		    projectname = rec.projectname,
+		    data        = kwargs
+		)
 		if add_to_session:
 			retiree.add_to_session()
 		return retiree
@@ -571,54 +539,65 @@ class RetireTask(RetireEntity):
 	retire_notes = False
 
 	def _columns(self):
-		columns = [('usernames',   ''  , {}),
-			       ('asset',       None, {'o2m': True, 'link_type': 'Asset'}),
-			       ('shot',        None, {'o2m': True, 'link_type': 'Shot'}),
-			       ('scene',       None, {'o2m': True, 'link_type': 'Scene'}),
-			       ('sequence',    None, {'o2m': True, 'link_type': 'Sequence'}),
-			       ('project',     None, {'o2m': True, 'link_type': 'Project'}),
-			       ('files',       []  , {'m2m': True, 'link_type': 'Assetfile'}),
-			       #('users',       []  , {'m2m': True, 'link_type': 'User'}),
-
-		           # FixMe 2022: Should we retire notes when retiring tasks?
-		           # Or keep the note linked to the entity...
-			       ##('notes',       []  , {'m2m': True, 'link_type': 'Note',
-		           ##                       'retire_children': retire_note})
-		           ]
+		columns = [
+		    ('taskgroup',   None, {'o2m': True, 'link_type': 'TaskGroup'}),
+		    #('taskwork',    None, {'m2o': True, 'link_type': 'TaskWork'}),
+		    ('usernames',   ''  , {}),
+		    ('asset',       None, {'o2m': True, 'link_type': 'Asset'}),
+		    ('shot',        None, {'o2m': True, 'link_type': 'Shot'}),
+		    ('scene',       None, {'o2m': True, 'link_type': 'Scene'}),
+		    ('sequence',    None, {'o2m': True, 'link_type': 'Sequence'}),
+		    ('project',     None, {'o2m': True, 'link_type': 'Project'}),
+		    ('files',       []  , {'m2m': True, 'link_type': 'Assetfile'})
+		]
 		if self.retire_notes:
-			columns.append(('notes', [], {'m2m': True, 'link_type': 'Note',
-			                              'retire_children': retire_note}))
+		    # FixMe 2022: Should we retire notes when retiring tasks?
+		    # Or keep the note linked to the entity...
+			columns.append((
+			    'notes', [], { 'm2m': True, 'link_type': 'Note','retire_children': retire_note}
+			))
 		return columns
 
 	def retire(self, commit=True, raise_if_retired=True):
 		rec = self.record
-		if self.record.retired:
-			msg = 'Record %s is retired already'
-			if raise_if_retired:
-				raise qshot.exc.QshotError(msg)
-			else:
-				print(msg)
-			return
 
-		# disconnect users first, some weird stuff hapopening otherwise
-		#sqlalchemy.exc.OperationalError: (raised as a result of Query-invoked autoflush; consider using a session.no_autoflush block if this flush is occurring prematurely)
-		usernames = self.record.usernames
-		self.record.users = []
-		self.record.commit()
+		if self.record.retired:
+			msg = 'Record %s is retired already' % rec
+			try:
+				raise qshot.exc.QshotError(msg)
+			except:
+				print(msg)
+				qshot.report_exception()
+			# Do the rest to get it properkly retired, since apperantly it's still connected to something
+
+		# disconnect users first, some weird stuff happening otherwise
+		# sqlalchemy.exc.OperationalError: (raised as a result of Query-invoked autoflush;
+		#     consider using a session.no_autoflush block if this flush is occurring prematurely)
+		if rec.taskgroup:
+			if rec.taskwork:
+				raise qshot.exc.QshotError('Task has timelog entries')
+		usernames = rec.usernames
+		rec.users = []
+		rec.commit()
 
 		self.data = self._get_data()
 		self.data['usernames'] = usernames
 		retiree = self._create_retiree(**self.data)
 
 		DEBUG = {
-			'before': [rec.project, rec.asset, rec.shot, rec.usernames, rec.users,
-		               rec.users, rec.files]
+			'before': [
+		        rec.project, rec.asset, rec.shot,
+		        rec.usernames, rec.users, rec.users[:],
+		        rec.files, rec.taskgroup, rec.taskwork[:]
+		    ]
 		}
 		self._unset_values() #FIXME: Figure out how to deal with notes that are linked to multiple things
-		DEBUG['values_after'] = [rec.usernames, rec.project, rec.projectname,
-	                             rec.asset, rec.shot, rec.scene, rec.sequence,
-	                             rec.users, rec.files]
-		assert DEBUG['values_after'] == ['', None, None, None, None, None, None, [], []]
+		DEBUG['values_after'] = [
+		    rec.project, rec.asset, rec.shot,
+		    rec.usernames, rec.users, rec.users,
+		    rec.files, rec.taskgroup, rec.taskwork
+		]
+		assert not any(DEBUG['values_after'])
 
 		if commit:
 			rec.commit(catch_errors=False)
@@ -677,12 +656,124 @@ def restore_task(record, commit=True):
 	ret.restore(commit)
 	return ret
 
+
+def retire_taskwork(rec, commit=True):
+	rec = resolve_one('TaskWork', rec, precommit=False) # type: m.TaskWork
+	if (rec.hours or 0) > 0:
+		raise Exception('Cannot retire taskwork records that have hours')
+	#if rec.retired:
+	#	# Some things were missing from the retire TaskWork function initially,
+	#	# so keep on retiring it, but don't create a new retire record.
+	#	# Oh no, never mind. Ran into problems with picke protocols here. Not worth the hassle
+	#	retiree = Retired.find(Retired.entity_id==rec.id, Retired.entity_type=='TaskWork')
+	#	if retiree:
+	#		data = retiree.data
+	#		for k in ('project_id', 'task_id', 'user_id', 'taskgroup_id'):
+	#			if rec[k]:
+	#				data[k] = rec[k]
+	#		retiree.data = data
+	#else:
+	retiree = Retired(
+        entity_type = rec.__tablename__,
+        entity_id   = rec.id,
+        code        = rec.code,
+        projectname = rec.projectname,
+        data = {
+            'project_id':  rec.project_id,
+            'task_id':     rec.task_id,
+            'user_id':     rec.user_id,
+            'taskgroup_id': rec.taskgroup_id,
+            'environment': qshot.get_environment(minimal=True)
+        },
+        add_to_session = True
+    )
+	rec.project = None
+	rec.task = None
+	rec.taskgroup = None
+	rec.user = None
+	rec.retired = True
+	if '(RETIRED)' not in rec.code:
+		rec.code =  rec.code+'(RETIRED)'
+	if commit:
+		rec.commit(catch_errors=False)
+	return retiree
+
+def retire_taskgroup(rec, commit=True, force=False, error_callback=None):
+	rec = resolve_one('TaskGroup', rec) # type: m.TaskGroup
+
+	errors = []
+	has_hours = [tw for tw in rec.taskwork if tw.hours and not tw.retired]
+	if has_hours and not force:
+		errors.append(
+		    u'Activity %s cannot be deleted, as it has hour entries.' % rec.label
+		)
+	if rec.tasks:
+		errors.append(
+		    u'Activity %s cannot be deleted as it is connected to a task.' % rec.label
+		)
+
+	if errors:
+		if error_callback:
+			error_callback('\n'.join(errors))
+			return
+		elif not force:
+			raise Exception('\n'.join(errors))
+
+	retiree = Retired(
+	    entity_type = rec.__tablename__,
+	    entity_id   = rec.id,
+	    code        = rec.code,
+	    projectname = rec.projectname,
+	    data = {
+	        'project_id':  rec.project_id,
+	        'taskgroupdefault_id': rec.taskgroupdefault_id,
+	        'taskwork_ids': [tw.id for tw in rec.taskwork],
+	        'taskgroupdefault_id': rec.taskgroupdefault_id,
+	        'environment': qshot.get_environment(minimal=True)
+	    }
+	)
+	retiree.add_to_session()
+
+	for tw in rec.taskwork:
+		retire_taskwork(tw, commit=False)
+	rec.project = None
+	rec.taskgroupdefault = None
+	rec.tasks = []
+	rec.retired = True
+	if commit:
+		rec.commit()
+	return retiree
+
+
+def retire_empty_taskworks():
+	import qshot
+	import qshot.api.retire
+	from qshot.sql import events
+	events.NO_EVENTS2 = True
+	from qshot.sql.helpers import _sq_exe, replace_sessions
+	_sq_exe("select id from shot where id=0")
+	taskwoeks = _sq_exe('''
+	        select code,`taskgroup_name`,`taskgroup_id`,`task_id`,hours,comment,`debug`,`id`,retired, date,
+            DATE_FORMAT(date, '%W') AS day_name
+	        from taskwork
+	        where retired=0
+	           and (hours = 0 or hours is null)
+	           and `date` < '2023-09-01'
+	           and (comment is null or comment in ('grrr', '', '-', 'qclock trigger', 'x', 'grrr'))'''
+	)# in ('grrr', '', '-', 'qclock trigger', 'x', 'grrr'))
+	for tw in taskwoeks:
+		assert not tw['hours'], 'hours'
+		assert not tw['retired'], 'retired'
+##		assert not (tw['comment'] or '').strip(), ('comment', tw['comment'])
+		qshot.api.retire.retire_taskwork(tw['id'], commit=True)
+
+
 def retire_note(rec, commit=True):
 	# TODO: If retiring a parent entity - how to deal with retiring notes that
 	# may be linked to more than one entity. For example, what if we're retiring
 	# a shot, and a note is linked to it, but also to a sequence? Liekwise with
 	# notes on shots/versions, assets/assetfiles etc
-	rec = resolve_entity('Note', rec)
+	rec = resolve_one('Note', rec)
 	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
@@ -728,7 +819,7 @@ def retire_note(rec, commit=True):
 
 
 def retire_version(rec, commit=True):
-	rec = resolve_entity('Version', rec)
+	rec = resolve_one('Version', rec)
 	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
@@ -754,7 +845,7 @@ def retire_version(rec, commit=True):
 
 def retire_take(rec, commit=True, totally=True):
 	# todo 2015-10-19: retire versions?
-	rec = resolve_entity('Take', rec)
+	rec = resolve_one('Take', rec)
 	if totally:
 		retire = Retired(entity_type = rec.__tablename__,
 		                 entity_id = rec.id,
@@ -784,7 +875,7 @@ def retire_take(rec, commit=True, totally=True):
 
 
 def retire_slate(rec, commit=True, force=False):
-	rec = resolve_entity('Slate', rec)
+	rec = resolve_one('Slate', rec)
 	if rec.takes and not force:
 		if not all([t.retired for t in rec.takes]):
 			raise Exception('Cannot retire a slate that has takes')
@@ -857,12 +948,10 @@ def	retire_columnschema(rec, commit=True):
 		rec.commit()
 
 def retire_message(entity_type, code, operation='delete', wrap_length=79):
+	from ._base import verbose_name
 	from qshot.lib.helpers import wordwrap
 	if isinstance(code, basestring):
 		code = [code]
-	#s = ['','s'][len(code)>1]
-	#this_these = ['this','these'][len(code)>1]
-	#names = ', '.join(code)
 
 	children = {
 	    'Asset':    'tasks and notes',
@@ -870,11 +959,12 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	    'Shot':     'versions, tasks and notes',
 	    'Take':     'versions',
 	    'Slate':    'takes and shoot versions',
+	    'TaskGroup':  'time logs',
 	    'TaskWork':  ''
 	}
 
 	string_formatting = {
-	    'type':       entity_type.lower(),
+	    'type':       verbose_name(entity_type, len(code)!=1).lower(),
 	    'this_these': ['this', 'these'][len(code)>1],
 	    'it_them':    ['it', 'them'][len(code)>1],
 	    's':          ['', 's'][len(code)>1],
@@ -883,6 +973,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	    'code':       code,
 	    'children': children.get(entity_type,'')
 	}
+
 	if entity_type=='ColumnSchema':
 		return (
 		    'Are you sure you want to delete {this_these} column{s}?'
@@ -895,7 +986,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 		)
 	if operation=='delete':
 		message = (
-			"Are you sure you want to delete the {type}{s} <b>{names}</b>? "
+			"Are you sure you want to delete the {type} <b>{names}</b>? "
 			"<br>This can NOT be undone. "
 			"<br><br>"
 			"Any {children} linked to {this_these} {type} will be deleted as well."
@@ -904,7 +995,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 		)
 	else:
 		message = (
-			"Are you sure you want to move the {type}{s} <b>{names}</b>? "
+			"Are you sure you want to move the {type} <b>{names}</b>? "
 			"<br><br>"
 			"Any {children} linked to {this_these} {type} will be moved as well."
 		)
@@ -1028,6 +1119,9 @@ def fix_retired_tasks(entities):
 	return dirty
 """
 
-__all__ = sorted([x for x in globals().copy() if x.startswith('retire')
-                  or x.startswith('purge')
-                  or x.startswith('restore')])
+__all__ = sorted([
+    x for x in globals().copy()
+    if x.startswith('retire')
+    or x.startswith('purge')
+    or x.startswith('restore')
+])

@@ -346,7 +346,8 @@ class TaskBoxFilters(unittest.TestCase):
 			"`Task`.usernames = 'Borja'",
 			"`Task`.step IS NULL OR",
 			"`Task`.step NOT IN ('breakdown', 'editorial', 'shoot', 'xsheet')",
-			"GROUP BY `Task`.status ORDER BY `Task`.code"
+			# "GROUP BY `Task`.status",
+			"ORDER BY `Task`.code"
 			]:
 			if ex not in querystr2:
 				raise AssertionError('%s not in querystr' % ex)

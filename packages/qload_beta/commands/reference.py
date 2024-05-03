@@ -7,11 +7,11 @@ import qshot.core.support
 from qshot import Path
 from qshot import loggers
 
-from ..load import AssetVariation
 from .. import constants as c
 from .. import lib
 from . import bolla as core
 from . import command_manager
+from ..datatypes import AssetVariant
 
 if c.MAYA:
 	from qscripts.apps.maya import qload_commands as qcm  # type: ignore

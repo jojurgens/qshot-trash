@@ -32,13 +32,15 @@ def _log(level, text, verbosity, start_time=0):
 		pass # screw it
 
 
-OVERWRITE = True
-LATEST_SHITBANG_VERSION = True
 _GALLERY = qshot.constants.GALLERY
 
 
-def find_galleryitems(fancyfilters=None, conditions=None,
-                      query_name='q::api.gallery.find', **swallow):
+def find_galleryitems(
+        fancyfilters=None,
+        conditions=None,
+        query_name='q::api.gallery.find',
+        **swallow
+    ):
 	##tm = time.time() # fixme: Belongs to reader, not api
 
 	find = _fnd(_GALLERY,
@@ -60,18 +62,19 @@ def find(*args, **kwargs):
 	return find_galleryitems(*args, **kwargs)
 
 def create_galleryitem(
-           entity, dropped,
-           type = None,
-           version = '',
-           single_frame = '',
-           framenumber = None,
-           qube_label = None,
-           errors = 'warn',
-           verbosity = 3,
-           start_time = None,
-           refresh = False,
-           caller = '',
-           **kwargs):
+        entity, dropped,
+        type = None,
+        version = '',
+        single_frame = '',
+        framenumber = None,
+        qube_label = None,
+        errors = 'warn',
+        verbosity = 3,
+        start_time = None,
+        refresh = False,
+        caller = '',
+        **kwargs
+    ):
 	##LOG(dropped)
 	 # avoid circular imports:
 	import qshot.filesys.projectpaths.hacks as prp_hacks
@@ -417,7 +420,7 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 	#if ext in ('calc pdf doc xls csv odf txt rtf ma mb').split(' '):
 	#	# no-thumbnail file type
 	#	_log(2, 'Use filetype icon as thumbnail', verbosity, start_time)
-	#	thumbnail_source = qshot.storage('filetypes') + '/%s.png' % ext
+	#	thumbnail_source = qshot.environment.storage('filetypes') + '/%s.png' % ext
     #
 	if filetype == 'movie':
 		_log(2, 'extract_video_thumbnail()', verbosity, start_time)
@@ -438,7 +441,7 @@ def extract_video_thumbnail(f):
 	                                     overwrite=True)
 	if not movie_image.exists()\
 	   or movie_image.size_kb()==0:
-		movie_image = Path(qshot.storage('filetypes') + '/movie.png')
+		movie_image = Path(qshot.environment.storage('filetypes') + '/movie.png')
 	return movie_image
 
 
