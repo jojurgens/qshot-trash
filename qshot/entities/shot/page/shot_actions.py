@@ -114,7 +114,7 @@ def create_subshots(parent, shot):
 
 	def do_it(parent, shot, childnames):
 		LOG.info('')
-		import qshot.api.shot
+		import qshot.api
 		try:
 			qshot.api.shot.create_subshots(shot, childnames)
 		except Exception as err:

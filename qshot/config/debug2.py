@@ -4,7 +4,9 @@ import _qshot_bootstrap
 AUTO_LINK_NOTE_TASKS = 'validator' # duplicate_method, validator, event, False
 
 RENDERJOB_PRIORITY = True
-
+API_ITER_FIX = True
+API_GETITEM_FIX = False
+MM_PRINT = False
 
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
@@ -31,6 +33,11 @@ class PRINTING(object):
 
 PYSIDE_CRASH = False
 PYSIDE_KEEP_ALIVE = False
+
+# Not sure where these went:
+MM_PRINT = False
+API_ITER_FIX = True
+
 if PYSIDE_CRASH:
 	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 	import gc

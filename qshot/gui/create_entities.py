@@ -69,7 +69,7 @@ class CreateEntity(qtwindow.FunkyWindow):
 			self.setDisabled(True)
 
 	def get_config(self, code):
-		import qshot.api.config as config
+		from qshot.api import config
 		self._dbconfig = config.Config2()
 		return self._dbconfig.get(code)
 
@@ -409,11 +409,11 @@ class CreateColumnSchema(CreateEntity):
 	def saveEntities(self):
 		if not self.validate():
 			return
-		import qshot.api.custom_columns as custcol
+		from qshot.api import custom_columns
 		values = self._beforeSave()
 		project = api.resolve_one('Project', values['project'])
 
-		entity = custcol.ColumnSchemaCache.get(
+		entity = custom_columns.ColumnSchemaCache.get(
 			values['link_type'], project, column_name=values['code'], refresh=True
 		)
 		if entity:
@@ -437,7 +437,7 @@ class CreateColumnSchema(CreateEntity):
 		    'gui_visible':     not values.pop('gui_hidden'),
 		})
 		try:
-			entity = custcol.get_schema(create_missing=True, commit=True, **args)
+			entity = custom_columns.get_schema(create_missing=True, commit=True, **args)
 		except Exception as err:
 			QtGui.QMessageBox.critical(self, 'Create Column Error', str(err))
 			qshot.lib.qdebug.raise_exception(err)

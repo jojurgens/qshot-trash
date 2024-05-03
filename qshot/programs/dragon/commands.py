@@ -13,16 +13,13 @@ if __name__ == '__main__':
 import qshot
 from qshot.qsix import basestring, map2, range2
 from qshot import Path
-import qshot.config as CONFIG
-import qshot.sm.takepaths as take_paths
-from qshot.sql.model import Shot
-import qshot.api._base as api
+from qshot import api
+from qshot.api import task as api_task
 
 
 class FinishShoot(object):
 
 	def __init__(self, shot, callback=None, widget=None, lazy=False, error_callback=None):
-		from qshot.qt import QtGui
 		self.callback = callback
 		self.error_callback = error_callback
 		self.widget = widget
@@ -157,7 +154,6 @@ class FinishShoot(object):
 
 
 	def create_task(self):
-		from qshot.api import task as api_task
 		self.shoot_tasks = [api_task.create_task(self.shot, 'shoot')]
 
 

@@ -108,6 +108,6 @@ def STEP_MENU_GRID_refresh(menu, notes):
 def set_step_multi(menu, notes, step):
 	menu._log.debug(step)
 	assert isinstance(notes, (list,tuple))
-	import qshot.api.note as note_api
+	from qshot.api import note as note_api
 	note_api.set_step(notes, step)
 	menu.signal_entitymenu_saved.emit(notes)

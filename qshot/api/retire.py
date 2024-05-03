@@ -1,15 +1,14 @@
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
-from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
 if __name__=='__main__':
 	import sys
-	import qshot
-	import qshot.api.retire
+	if 'api2' in __file__:
+		import qshot.api2.retire as this
+	else:
+		import qshot.api.retire as this
 	#from qshot.sql import events
 	#events.NO_EVENTS2 = True
-	#qshot.api.retire.retire_task(312891) # nimesh avspass
-	qshot.api.retire.retire_task(312921) # nimesh avspass
 
 	sys.exit(0)
 
@@ -746,7 +745,6 @@ def retire_taskgroup(rec, commit=True, force=False, error_callback=None):
 
 def retire_empty_taskworks():
 	import qshot
-	import qshot.api.retire
 	from qshot.sql import events
 	events.NO_EVENTS2 = True
 	from qshot.sql.helpers import _sq_exe, replace_sessions
@@ -764,7 +762,7 @@ def retire_empty_taskworks():
 		assert not tw['hours'], 'hours'
 		assert not tw['retired'], 'retired'
 ##		assert not (tw['comment'] or '').strip(), ('comment', tw['comment'])
-		qshot.api.retire.retire_taskwork(tw['id'], commit=True)
+		retire_taskwork(tw['id'], commit=True)
 
 
 def retire_note(rec, commit=True):

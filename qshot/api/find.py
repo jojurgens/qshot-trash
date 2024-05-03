@@ -151,6 +151,10 @@ def _fnd(entity_type,
 	matching the search criteria. If `map_entity` is True, these are `Entity` instances,
 	otherwise, they're dicts.
 	"""
+	if kwargs.get('qq_order_by'):
+		assert not order_by
+		order_by = kwargs.pop('qq_order_by')
+
 	if use_api2 or (use_api2 is not False and config.USE_API2):
 		api2_strip_args = (
 			'include_ids', 'custom_filters', 'precommit', 'kwargs', 'use_api2',

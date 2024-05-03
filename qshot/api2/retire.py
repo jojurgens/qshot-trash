@@ -1,14 +1,12 @@
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
-from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
 if __name__=='__main__':
 	import sys
-	import qshot
 	if 'api2' in __file__:
-		import qshot.api2.retire
+		import qshot.api2.retire as this
 	else:
-		import qshot.api.retire # api2 ok
+		import qshot.api.retire as this
 	#from qshot.sql import events
 	#events.NO_EVENTS2 = True
 
@@ -746,13 +744,12 @@ def retire_taskgroup(rec, commit=True, force=False, error_callback=None):
 
 
 def retire_empty_taskworks():
-	import qshot
-	import qshot.api.retire
 	from qshot.sql import events
+	events_disabled =  events.NO_EVENTS2
 	events.NO_EVENTS2 = True
 	from qshot.sql.helpers import _sq_exe, replace_sessions
 	_sq_exe("select id from shot where id=0")
-	taskwoeks = _sq_exe('''
+	taskworks = _sq_exe('''
 	        select code,`taskgroup_name`,`taskgroup_id`,`task_id`,hours,comment,`debug`,`id`,retired, date,
             DATE_FORMAT(date, '%W') AS day_name
 	        from taskwork
@@ -761,11 +758,12 @@ def retire_empty_taskworks():
 	           and `date` < '2023-09-01'
 	           and (comment is null or comment in ('grrr', '', '-', 'qclock trigger', 'x', 'grrr'))'''
 	)# in ('grrr', '', '-', 'qclock trigger', 'x', 'grrr'))
-	for tw in taskwoeks:
+	for tw in taskworks:
 		assert not tw['hours'], 'hours'
 		assert not tw['retired'], 'retired'
 ##		assert not (tw['comment'] or '').strip(), ('comment', tw['comment'])
-		qshot.api.retire.retire_taskwork(tw['id'], commit=True)
+		retire_taskwork(tw['id'], commit=True)
+	events.NO_EVENTS2 = events_disabled
 
 
 def retire_note(rec, commit=True):

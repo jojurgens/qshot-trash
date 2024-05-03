@@ -1,13 +1,13 @@
-
 from .config import USE_API2
-if USE_API2:
+
+if USE_API2 and 'api2' not in __file__:
 	from ..api2._all import *
 	from ..api2._all import _gui_find, _gui_find_one, _fnd, _create_note, _create_task
 else:
 	from ._all import *
 	from ._all import _gui_find, _gui_find_one, _fnd, _create_note, _create_task
 
-
+foober = find
 def repr_(entity):
 	text = u"%s(code='%s', id=%s)" \
 			  % (entity['entity_type'], entity['code'][:20], entity['id'])

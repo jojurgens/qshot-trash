@@ -92,7 +92,7 @@ def create_missing_thumbnails(projectname, check_exists=False):
 			['projectname', 'is', projectname],
 			# ['id', 'is', 191317L]
 		],
-		order_by=('id', 'desc'),
+		qq_order_by=('id', 'desc'),
 	)
 
 	# Initialize dictionaries to store versions that are missing a thumbnail

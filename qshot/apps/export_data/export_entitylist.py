@@ -1,6 +1,11 @@
 """
 Funky new csv exporter. This provides data in the same format as when
 exporting CSV from gui, and is compatible with Kenneth's Google Sheets setup
+
+Note that this overlaps signficantlywith the older
+...
+older what? Never finished that comment,
+Anyway, this is completely different in Qshot 3 and 4 - not sure which one is more up to date...
 """
 
 if __name__=='__main__':

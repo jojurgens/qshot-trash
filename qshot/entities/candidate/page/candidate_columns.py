@@ -3,7 +3,7 @@ from qshot import qgrid
 from qshot import loggers
 from qshot.gui.widgets import tagEditor
 from qshot.gui.columns.misc_columns import InterestDelegate
-from qshot.api.cache import GigaCache
+from qshot.api import GigaCache
 import qshot.entities.candidate
 
 

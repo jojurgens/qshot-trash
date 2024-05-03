@@ -1,8 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-from qshot.qsix import long
-from qshot.qsix import map2
+from qshot.qsix import basestring, long, map2
 
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
            'get_schema', 'fetch_custom_columns']
@@ -353,6 +350,12 @@ def fetch(entitylist, inject=True, all_entities=False):
 		# Get schemas for given project and entity type
 		# This fails if entitylist contains shots from different projects,
 		# but that's very rare, so don't care
+		project_id = entitylist[0]['project_id']
+		if not project_id:
+			qshot.report_message(
+				'No project id on {entity_type} {code} {id}'.format(**entitylist[0])
+			)
+			return
 		schemas = ColumnSchemaCache.get(enttype, entitylist[0]['project_id'])
 
 	# Set primary key column to enttype with '_id' appended - for example `asset_id`

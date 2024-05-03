@@ -197,9 +197,14 @@ def _entity_hash(
 		else:
 			if isinstance(entity, dict):
 				data = entity
+				entity_type = data['entity_type']
 			else:
-				data = entity.__dict__
-			entity_type = data['entity_type']
+				# stupid api2 compatibility fix
+				data = entity.__dict__.copy()
+				if data.get('DATA'):
+					data.update(entity.DATA)
+				#entity_type = getattr(entity, 'entity_type', data.get('entity_type'])
+				entity_type = data['entity_type']
 
 		#if '_HASH' in data and not extra_columns:
 		#	hashes.append(data['_HASH'])

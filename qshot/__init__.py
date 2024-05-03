@@ -72,6 +72,7 @@ def database_config():
 
 # ==============================================================================
 
+_API2 = '-api2' in _sys.argv
 _PY3 = _sys.version_info.major == 3
 _PY3_ERRORS = []
 _PY3_SQA_ERRORS = []

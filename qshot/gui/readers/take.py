@@ -9,14 +9,16 @@ def load_takes(self, projectname, filters, step, load_id):
 		# hmm, ShotDetails fancyfilters are wrongly formatted
 		filters['fancyfilters'].append(['status','is_not', 'planned'])
 
-	result_takes = api._fnd('Take', filters, load_id = load_id,
-							map_entity=False,
-							query_name='q::load_takes')
+	result_takes = api._fnd(
+		'Take', filters, load_id = load_id,
+		map_entity=False, query_name='q::load_takes'
+	)
 	if not result_takes:
 		self.parent._clearGrid()
 		return
-
-	for take in result_takes.data:
+	if _QSHOT_3:
+		result_takes = result_takes['data']
+	for take in result_takes:
 		if projectname != 'knerten4': # dbconfig
 			take['_thumbnail'] = 'deferred'
 		if take.get('shots', None):
@@ -33,11 +35,9 @@ def load_takes(self, projectname, filters, step, load_id):
 					if k in take['shots'][0]:
 						take['Shot>'+k] = take['shots'][0][k]
 
-	__tm_load_shot = time.time()
 	self.fillGrid(result_takes,
 				  emit_selection_changed=False,
 				  caller='TATATATTATATA.load_takes')
-	__tm_load_shot = time.time()-tm
 
 	columns = [
 		'Version.id', 'Version.code', 'Version.projectname', 'Version.project_id',
@@ -48,30 +48,36 @@ def load_takes(self, projectname, filters, step, load_id):
 
 	if projectname != 'knerten4': # Can't remember why we have this exception 2019-04-25
 		# todo 2.4 - fetching both shoot and denoise here
-		result_versions = api._fnd('Version',
-			                       fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes]],
-			                                       ['step', 'is', ['shoot', 'denoise']]],
-			                       columns = columns,
-		                           map_entity = False,
-		                           query_name = 'q::readers.load_takes>versions')
+		result_versions = api._fnd(
+			'Version',
+			fancyfilters = [
+				['take_id', 'is',  [x['id'] for x in result_takes]],
+				['step', 'is', ['shoot', 'denoise']]],
+			columns = columns,
+			map_entity = False,
+			query_name = 'q::readers.load_takes>versions'
+		)
+
+		if _QSHOT_3:
+			result_versions = result_versions['data']
 
 		versions = {}
-		for v in result_versions.data:
+		for v in result_versions:
 			versions.setdefault(v['take_id'], [])
 			versions[v['take_id']].append(v)
 		for take_id, take_versions in versions.items():
 			take_versions = sorted(take_versions, key=lambda x: x['newest'])
 			versions[take_id] = take_versions[-1]
 
-		self.parent.gridUpdater.injectColumn2017('version_latest', versions,
-		                                         'reader.load_takes')
+		self.parent.gridUpdater.injectColumn2017(
+			'version_latest', versions, 'reader.load_takes'
+		)
 
 		# inject version thumbnails
-		__tm_inject = time.time()
 		thumbnails = {}
 		for take_id, v in versions.items():
 			if v and v['_thumbnail']:
 				thumbnails[take_id] = v['_thumbnail']
-		self.parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
-		                                         'reader.load_takes')
-		__tm_inject = time.time()-__tm_inject
+		self.parent.gridUpdater.injectColumn2017(
+			'_thumbnail', thumbnails, 'reader.load_takes'
+		)

@@ -1,4 +1,3 @@
-from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, UserList, long, unicode
 __all__ = ['Entity','EntityList']
 

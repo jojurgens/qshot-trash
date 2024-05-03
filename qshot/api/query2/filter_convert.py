@@ -1,5 +1,4 @@
-import os, sys
-from copy import deepcopy
+import sys
 
 if __name__=='__main__':
     import time
@@ -11,8 +10,7 @@ if __name__=='__main__':
 ##    from lib.qdebug import black_print  # type: ignore
     import _testdata as testdata # type: ignore
     import helpers as qh # type: ignore
-else:
-    import qshot.api.query2._testdata as testdata
+from .._base import Operators
 
 
 ##from qshot.api._base import Operators

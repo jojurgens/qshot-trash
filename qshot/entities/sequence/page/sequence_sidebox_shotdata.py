@@ -5,7 +5,7 @@ from qshot import api
 import qshot.qt.qthelpers as qth
 from  qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.QtGui as q
-import qshot.api.query_custom as query_custom
+from qshot.api import query_custom
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.qt.widgets import lineEdit2 as lineEdit
 from qshot.qt.widgets.separator import Separator

@@ -1,3 +1,4 @@
+# pyright: reportGeneralTypeIssues=false
 __all__ = ['find_or_create', 'copy_previous_week']
 import os, time
 import pprint

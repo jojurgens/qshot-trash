@@ -7,7 +7,7 @@ if __name__=='__main__':
 	if 'api2' in __file__:
 		import qshot.api2.computer as this
 	else:
-		import qshot.api.computer as this # api2 ok
+		import qshot.api.computer as this
 	this._maintenance()
 	#users = User.find(User.login.in_([
 	#	'raymond.kreppene', 'didrik.sorensen', 'Kristian.karijord'

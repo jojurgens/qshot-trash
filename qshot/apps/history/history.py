@@ -233,7 +233,11 @@ class TaskHistoryContextMenu(qgrid_menus.ViewContextMenu):
 
 	def restore(self):
 		events = [x.sourcedata['id'] for x in self.selected]
-		import qshot.api.util.restore as restore
+		if qshot._API2:
+			from qshot.api2.util import restore
+		else:
+			from qshot.api.util import restore
+
 		restore.eventlog_restore(events)
 
 

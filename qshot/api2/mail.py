@@ -1,15 +1,14 @@
-from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
 __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_reply_mail', 'send_note_mail']
 
 if __name__ == '__main__':
-	if qshot.config.USE_API2:
-		import qshot.api2.mail as elektronisk_brev
+	if 'api2' in __file__:
+		import qshot.api2.mail as this
 	else:
-		import qshot.api.mail as elektronisk_brev # api2 ok
+		import qshot.api.mail as this
 
-	elektronisk_brev.send_mail({
+	this.send_mail({
         'attachments': [{
                 'name': 'Asset thumbnail',
                 'path': 'S:/pipeline/qshot_storage2/thumbnails/pipepath/Asset/12888/thumbnail_320.png'

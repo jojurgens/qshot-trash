@@ -6,7 +6,6 @@ from qshot import constants as c
 from qshot import qgrid
 import qshot.qt as qt
 import qshot.api as api
-from qshot.api.asset import AssetInfo
 import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.status as stepstatus_columns

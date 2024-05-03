@@ -31,6 +31,11 @@ def _make_column(key, coltype, conf, no_events=False, **kwargs):
 	"""
 	Create column on a table using various default configs.
 	Makes the actual column declarations cleaner, and is more efficient to maintain.
+
+	2024-0> This is now an aborted attempt at being fancy schmancy. There
+	will be a lot of changes when we upgrade to SqlAlchemy2. Leaving this as is
+	for now.
+
 	"""
 	# Check if a column with the same name has already been created
 	conf.setdefault('created', [])
@@ -451,8 +456,16 @@ class Task(_b.EntityBase, DeclarativeBase,
 			return None
 
 		if key.startswith('shot') and (self.asset_id or self.sequence_id):
-			from qshot.core.exceptions import SchemaError
-			raise SchemaError('This task is already connected to an asset or a sequence')
+			if (self.asset, self.sequence) == (None, None):
+				# Most likely, user just removed either Task.asset or Task.sequence
+				# and is now trying to set Task.shot. The corresponding
+				# seq_id/asset_id columns will still be set until session has been
+				# committed, so just assume that this is okay
+				# FIXME: Check session.dirty - eg `IdentitySet([Asset(id=1), Task('/task1//wtg', id=1)])`
+				pass
+			else:
+				from qshot.core.exceptions import SchemaError
+				raise SchemaError('This task is already connected to an asset or a sequence')
 
 		self.asset_type = ''
 		if value:

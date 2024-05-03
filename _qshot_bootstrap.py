@@ -419,7 +419,7 @@ def set_sys_path():
 	# Check if the function has been called before
 	if __started__:
 		from qshot import RAISE_HELL
-		raise('How did this get called?')
+		raise RunTimeError('How did this get called?')
 		return
 
 	global _SYS_PATH_ORIG
