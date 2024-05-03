@@ -1,64 +1,51 @@
-"""
-from qshot.sql.model import TidsBiffen
-for e in self._entities:
-	tb_args = dict(
-		code='Change Activity on TaskWork %s' % e['id'],
-		column='taskgroup_id',
-		value=value.get('id'),
-		taskwork_id=e['id'],
-		user_id=e['user_id'],
-	)
-	tbrecord = TidsBiffen(**tb_args)
-	tbrecord.add_to_session(commit=True)
-
-elif action=='force_tidsbanken_sync':
-	day = kwargs['day']
-	from qshot.sql.model import TidsBiffen
-	tb = TidsBiffen(
-			code = u'{pname}/{code}/{uname}/{date}/FORCE'.format(
-			pname = day.__dict__.get('tw_project_code') or '<unknown project>',
-			code = day.tw_code,
-			uname = self.context.user['shortname'] or '<unknown user>',
-			date=kwargs['day'].tw_date,
-		),
-		column = 'FORCE SYNC',
-		value = "FORCE SYNC",
-		taskwork_id = day.tw_id,
-		user_id = self.context.user['id'],
-	)
-	tb.add_to_session(commit=True)
-"""
+import os
+import pprint
+from qshot import request
 from qshot.sql.model import TidsBiffen, TaskWork
-works = (
-	TaskWork.query()
-	.filter(TaskWork.date >= '2024-03-10')
-	.group_by(TaskWork.user_id, TaskWork.date)
-	.all()
-)
-syncbiffer = [
-	x[0] for x in (
-		TidsBiffen.query(TidsBiffen.code)
-		.filter(TidsBiffen.code.like('%Force sync on%'))
-		.all()
-	)
-]
-for i, work in enumerate(works):
-	code = u'Force sync on {user}/{date}'.format(user=work.user.shortname, date=work.date)
-	if code in syncbiffer:
-		continue
 
-	tb_args = dict(
-		code=code,
-		column='hours',
-		value=123,
-		taskwork_id=work.id,
-		user_id=work.user_id,
-	)
-	tbrecord = TidsBiffen(**tb_args)
-	tbrecord.add_to_session(commit=True)
-	print(tb_args['code'])
-	if i % 10 == 0 and i!=0:
-		TidsBiffen.commit()
-	if i % 100 == 0 and i!=0:
-		TidsBiffen.commit()
 
+def force_sync(date, force=False):
+	poof = request('qsync/tidsbanken/compare-qclock', date=date)
+	if not poof['incorrect_records']:
+		print("No differences found on " + date)
+		return
+
+	failwhales = poof['incorrect_records'][date]
+
+	# erite fails to file
+	failwhalefile = r'C:\qvisten_pipeline\qshot_dump\tidsbiff_sync_errors_%s.txt' % date
+	if os.path.exists(failwhalefile):
+		if not force:
+			print(f"Skip {date}")
+			return
+	else:
+		with open(failwhalefile, 'w') as f:
+			f.write(pprint.pformat(failwhales))
+
+	# Failwhales looks look this:
+	# key is made up of values from user's SqlAlchemy record -  '{user.id.}: {user.name} [TB {user.tb}]'
+
+	for user_key, user_data in failwhales.items():
+		user_id = int(user_key.split(':')[0])
+		user_name = user_key.split(':')[1].split('[')[0].strip()
+		# The Tidsbiffen record must be connected to a Taskwork in order for sync to work,
+		#so just connect it to any taskwork on the user/date in question
+		taskworks = TaskWork.find(TaskWork.date==date, TaskWork.user_id==user_id)
+		if not taskworks:
+			print(f"No TaskWork found for {user_name} on date {date}")
+			continue
+
+		tb = TidsBiffen(
+			code = f'Force sync on {user_name}/{date}',
+			column = 'FORCE SYNC',
+			value = "Qshot: {total_hours_qclock}, TisseTanten: {total_hours_tidsbanken}".format(**user_data),
+			taskwork_id = taskworks[0].id,
+			user_id = user_id,
+		)
+		tb.add_to_session(commit=True)
+		print(f'Added {tb.code}/{tb.id}')
+
+if __name__ == '__main__':
+	# Do all of April
+	for i in range(1, 31):
+		force_sync('2024-04-%02d' % i, force=1)

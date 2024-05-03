@@ -266,7 +266,7 @@ class ActivityPanelTaskGroup(QClockData):
 ##		self.tgrp_icon = _get_activity_type_icon(data) # type: qicons.Icon
 
 	def __getattr__(self, key):
-		if not key.startswith('tgrp_'):
+		if not key.startswith('tgrp_') and key!='_debug_info':
 			# this is so fucking stupid
 			qshot.RAISE_HELL(key)
 			key = 'tgrp_' + key
