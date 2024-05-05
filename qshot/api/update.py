@@ -38,7 +38,8 @@ class constants: # hack, haha
 from qshot import constants as qc
 
 
-def batch_update(entity_type,
+def batch_update(
+        entity_type,
                  changes,
                  activity = None,
                  precommit = qc.precommit,

@@ -197,17 +197,6 @@ def execute_query(statement,
      * INSERT: Last row id
      * UPDATE: Number of rows affected
 	"""
-	#
-	"""
-	if (
-		qshot.__version__.startswith('3')
-		and 'api2' not in __file__
-		and (use_api2 or (use_api2 is not False and config.USE_API2))
-		):
-		ARGS = {k: v for k, v in locals().copy().items() if k != 'use_api2'}
-		import qshot.api2.db
-		return qshot.api2.db.execute_query(**ARGS)
-	"""
 	# todo: Do we need to support precommit with existing connections?
 	# todo: Passing connection not working, we dont get cursor
 	# test with c:\qvisten_pipeline\qshit-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
@@ -228,6 +217,7 @@ def execute_query(statement,
 			return resultproxy
 		else:
 			if qshot._POSTGRES:
+				import psycopg2
 				cursor = cursor or connection.cursor(cursor_factory=psycopg2.extras.DictCursor)
 			else:
 				cursor = cursor or connection.cursor()

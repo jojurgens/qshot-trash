@@ -1,3 +1,10 @@
+##try:
+##    import api.query2._testdata as testdata # type: ignore
+##    import api.query2.helpers as qh # type: ignore
+##except:
+##    import qshot.api.query2._testdata as testdata # type: ignore
+##    import qshot.api.query2.helpers as qh # type: ignore
+
 OPERATORS = [
     'between', 'conditions', 'contains', 'custom_search', 'endswith',
     'operator', 'is', 'is_not', 'larger', 'larger_or_equal', 'not_between', 'not_contains',

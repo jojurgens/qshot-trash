@@ -64,7 +64,7 @@ class Entity(entity_relations.EntityRelations):
 			return getattr(self, key)
 
 	if not _DISABLE_MAGIC_METHODS:
-		def __repr__(self, short=False, debug_print=False):
+		def __repr__(self, short=False, debug_print=_qshot.debug.MM_PRINT):
 			if debug_print:
 				print('\nEntity.__repr__',)
 			if short:

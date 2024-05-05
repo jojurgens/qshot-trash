@@ -290,8 +290,8 @@ def ugly_args__order_by(order_by, kwargs):
 	if qshot.__version__.startswith('4'):
 		if order_by and kwargs.get('qq_order_by'):
 			raise Exception('order_by/qq_order_by')
-		if order_by and getattr(qshot, '_RUNNING_GUI', None):
-			qshot.RAISE_HELL('order_by')
+		#if order_by and getattr(qshot, '_RUNNING_GUI', None):
+		#	qshot.RAISE_HELL('order_by')
 	return kwargs.pop('qq_order_by', None) or order_by
 
 def ugly_args__group_by(group_by, kwargs):

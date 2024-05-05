@@ -1,6 +1,3 @@
-from __future__ import print_function
-from __future__ import absolute_import
-
 import os, sys
 
 import qshot
@@ -195,14 +192,22 @@ def _entity_hash(
 			data = entity.__dict__
 			entity_type = entity.__tablename__
 		else:
+			# Absolute qshot3/4 api2/api2 horror show:
 			if isinstance(entity, dict):
 				data = entity
 				entity_type = data['entity_type']
-			else:
+			elif qshot.__version__.startswith('4'):
+				data = entity.__dict__.get('DATA') or entity.__dict__
+				entity_type = data['entity_type']
+			elif qshot._API2:
 				# stupid api2 compatibility fix
 				data = entity.__dict__.copy()
 				if data.get('DATA'):
 					data.update(entity.DATA)
+				#entity_type = getattr(entity, 'entity_type', data.get('entity_type'])
+				entity_type = data['entity_type']
+			else:
+				qshot.RAISE_HELL('this is so incompetent')
 				#entity_type = getattr(entity, 'entity_type', data.get('entity_type'])
 				entity_type = data['entity_type']
 
