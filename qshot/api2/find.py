@@ -166,22 +166,6 @@ def find(entity_type,
 	matching the search criteria. If `map_entity` is True, these are `Entity` instances,
 	otherwise, they're dicts.
     """
-	#
-	
-	if (
-		_QSHOT_VERSION.startswith('3')
-		and 'api2' not in __file__
-		and (use_api2 or (use_api2 is not False and config.USE_API2))
-		):
-		api2_strip_args = (
-			'include_ids', 'custom_filters', 'precommit', 'kwargs', 'use_api2',
-			'joinedload', 'extract_thumbnails', 'column_names', 'api2_strip_args'
-		)
-		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
-		ARGS.update({k: v for k, v in kwargs.items() if k not in api2_strip_args})
-		#ARGS['map_entity'] = False
-		from qshot.api2.find import find2
-		return find2(**ARGS)
 
 	if not fancyfilters and 'filters' in kwargs:
 		fancyfilters = kwargs.pop('filters')

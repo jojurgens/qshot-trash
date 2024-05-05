@@ -104,7 +104,6 @@ def _fnd(entity_type,
          map_entity     = None,
          include_retired= False,
          add_custom_columns = False,
-         use_api2       = None,
          **kwargs
          ):
 	# type: (Any) -> entitylist.EntityList
@@ -151,20 +150,10 @@ def _fnd(entity_type,
 	matching the search criteria. If `map_entity` is True, these are `Entity` instances,
 	otherwise, they're dicts.
 	"""
+
 	if kwargs.get('qq_order_by'):
 		assert not order_by
 		order_by = kwargs.pop('qq_order_by')
-
-	if use_api2 or (use_api2 is not False and config.USE_API2):
-		api2_strip_args = (
-			'include_ids', 'custom_filters', 'precommit', 'kwargs', 'use_api2',
-			'joinedload', 'extract_thumbnails', 'column_names', 'api2_strip_args'
-		)
-		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
-		ARGS.update({k: v for k, v in kwargs.items() if k not in api2_strip_args})
-		#ARGS['map_entity'] = False
-		from qshot.api2.find import find2
-		return find2(**ARGS)
 
 	_loggers.shortenedLog(
 		_log, _loggers.DEBUG, 'FIND %s, %s, %s, %s',
@@ -270,7 +259,7 @@ def _fnd(entity_type,
 
 	ARGS = {}
 	for k, v in initial_args.items():
-		if k in ('entity_type', 'kwargs', 'use_api2'):
+		if k in ('entity_type', 'kwargs'):
 			continue
 		elif v == NULL: # 2014-06-22 exclude NULL args immediately
 			continue

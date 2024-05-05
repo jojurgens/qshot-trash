@@ -73,14 +73,6 @@ def _update_entities(entity_type,
             commit_for_real = True
 		)
 	"""
-	if (use_api2 or (use_api2 is not False and config.USE_API2)) and 'api2' not in __file__:
-		api2_strip_args = (
-			'commit_for_real', 'use_api2', 'batch_update_activity'
-		)
-		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
-		#ARGS['map_entity'] = False
-		from qshot.api2.update import _update_entities
-		return _update_entities(**ARGS)
 
 	# Currenty we ONLY use ``batch_update()``, which can update entities of different
 	# types in one go, rather than requiring entity type to be specified, as
@@ -191,13 +183,6 @@ def batch_update(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
-	if (use_api2 or (use_api2 is not False and config.USE_API2)) and 'api2' not in __file__:
-		api2_strip_args = (
-			'commit_for_real', 'use_api2', 'batch_update_activity', 'swallow'
-		)
-		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
-		from qshot.api2.update import _api2_batch_update
-		return _api2_batch_update(**ARGS)
 
 	typecheck(changes, (list, tuple))
 	typecheck(activity, dict)
