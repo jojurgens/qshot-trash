@@ -29,7 +29,7 @@ else:
 
 
 VERBOSITY = 0 #3 if socket.gethostname()=='STASJON109' else 0
-PRINT_SQL = False
+PRINT_SQL = 1
 PRINT_ERRORS = True
 RAISE_ERRORS = True
 
@@ -142,8 +142,8 @@ def get_logged_in_user():
 
 def get_maya_version():
 	if not MAC:
-		set_value('maya2018', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2018\bin\maya.exe") else 'no')
-		set_value('maya2019', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2019\bin\maya.exe") else 'no')
+		#set_value('maya2018', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2018\bin\maya.exe") else 'no')
+		#set_value('maya2019', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2019\bin\maya.exe") else 'no')
 		set_value('maya2020', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2020\bin\maya.exe") else 'no')
 		set_value('maya2022', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2022\bin\maya.exe") else 'no')
 
@@ -197,14 +197,19 @@ def set_value(column, value, sql=False):
 		computer = computer[0]
 	else:
 		qshot.report_message('Unregistered computer: %s' % computer, 'warn')
-	computer[column] = value
+		return
+
 	if PRINT_SQL:
 		print(
-			"UPDATE Computer set {column}='{value}' WHERE id={puter[0][id]}"
+			"UPDATE Computer set {column}='{value}' WHERE id={computer[id]}"
 			.format(version=__version__, **locals())
 		)
 	else:
 		PRINT(2, "%s='%s'" % (column, value))
+
+	# Set value on db record
+	computer[column] = value
+	computer.commit()
 
 	if http_fail:
 		PRINT(1, http_fail)
@@ -250,13 +255,13 @@ def run():
 
 	failed = False
 	for func in (
-		get_qshot_version,
+			get_qshot_version,
 			get_rv_version,
 			get_python_deploy,
 			get_maya_version,
 			get_logged_in_user,
 			get_gpu
-			):
+		):
 		if DEV or MAC:
 			func()
 		else:
