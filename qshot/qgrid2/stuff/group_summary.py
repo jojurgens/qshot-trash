@@ -64,7 +64,7 @@ def doGroupColSummary(columnNames, ROWDATA):
 					result[k] = -1
 			else:
 				if k == 'remain_total_days' and (
-					qshot.__version__.startswith('4') or qshot.api.config.USE_API2
+					qshot.__version__.startswith('4') or qshot._API2
 				):
 					# fails in 4x on qshot.constants.TASK_REMAIN ('remain_total_days')
 					try:

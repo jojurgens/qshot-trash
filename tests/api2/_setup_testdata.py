@@ -144,14 +144,12 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 
 def create_users(data, commit=False):
 	import qshot.sql.model as m
-
 	if 'users' not in data:
 		usr1 = m.User('Frank', firstname='Frank', lastname='Thomas',  shortname='frank', login='frank.thomas')
 		usr2 = m.User('Ollie', firstname='Ollie', lastname='Johnston', shortname='ollie', login='ollie.johnston')
 		usr1.add_to_session()
 		usr2.add_to_session()
-		data['users'] = {'frank': usr1,
-		                 'ollie': usr2}
+		data['users'] = {'frank': usr1, 'ollie': usr2}
 	return data
 
 

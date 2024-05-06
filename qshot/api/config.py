@@ -8,8 +8,6 @@ import qshot
 import qshot.sql.model as m
 import qshot.startup
 
-USE_API2 = _qshot_bootstrap.simple_argparse().get('api2', False) # type: bool
-
 class Config(object):
 	def __init__(self, ids=None):
 		qshot.RAISE_HELL('Well, HELLO there!')
@@ -146,6 +144,7 @@ class Config2(Config):
 		'project_techniques': [x['code'] for x in projects.techniques()]
 	}
 	def __init__(self, ids=None):
+		from . import db
 		self.all = {}
 		self.projects = {}
 		self.config = {}

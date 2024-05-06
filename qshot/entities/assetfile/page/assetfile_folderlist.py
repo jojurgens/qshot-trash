@@ -1,21 +1,19 @@
 from __future__ import print_function
 
-import time
-import sys, os
 import qshot
 from qshot import Path
-if qshot.api.USE_API2:
+
+if qshot._API2:
 	from qshot.api2.gallery import folder_hierarchy
 else:
 	from qshot.api.gallery import folder_hierarchy
+
 from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.projexui
-import qshot.config.tasks.status as cnf_status
 import qshot.qt.projexui.widgets.xtreewidget as xtree
 from qshot import loggers
-import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 from qshot.qsix import unicode
 from qshot.qsix import basestring

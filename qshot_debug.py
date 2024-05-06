@@ -16,13 +16,24 @@ QSHOT_ERRORS = LOGDIR + '/%s_QSHOT_ERRORS.txt' % NOW
 QSHOT_LOG    = LOGDIR + '/%s_QSHOT_LOG.txt' % NOW
 
 def main():
-	from qshot import loggers2, VENDOR_DIR, _PYTHONW
-	loggers2.setLevel(loggers2.NAG)
-	loggers2.addSocketHandler()
-	loggers2.addStdoutHandler()
-	loggers2.addFileHandler(None, QSHOT_LOG)
-	loggers2.QSHOT_LOGGER.info('dingdongdang')
-	print('FuckParty')
+	sys.argv.extend(['-log_prints', '-loglevel', 'NAG', '-log_to_stdout'])
+	from qshot import loggers
+	import _qshot_bootstrap
+	_qshot_bootstrap.setup_logging(
+		loglevel = loggers.DEBUG,
+	    log_broadcast = False,
+	    log_prints = True,
+	    log_to_stdout = True,
+	    logwindow = False,
+	    format_template = ''
+	)
+	
+	#from qshot import loggers
+	#loggers.addSocketHandler()
+	#loggers.addStdoutHandler()
+	#loggers.addFileHandler(None, QSHOT_LOG)
+	#loggers.QSHOT_LOGGER.info('dingdongdang')
+	#loggers.QSHOT_LOGGER.setLevel(loggers.NAG)
 	qapp, splashscreen = _init_qt.show_qshot_splashscreen(qshot_version=bootstrap.__version__)
 	import qshot.gui.manage
 	app, gui = qshot.gui.manage.launch(parent=None, splashscreen=splashscreen, errorlogger='')

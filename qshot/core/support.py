@@ -192,24 +192,11 @@ def _entity_hash(
 			data = entity.__dict__
 			entity_type = entity.__tablename__
 		else:
-			# Absolute qshot3/4 api2/api2 horror show:
 			if isinstance(entity, dict):
 				data = entity
-				entity_type = data['entity_type']
-			elif qshot.__version__.startswith('4'):
-				data = entity.__dict__.get('DATA') or entity.__dict__
-				entity_type = data['entity_type']
-			elif qshot._API2:
-				# stupid api2 compatibility fix
-				data = entity.__dict__.copy()
-				if data.get('DATA'):
-					data.update(entity.DATA)
-				#entity_type = getattr(entity, 'entity_type', data.get('entity_type'])
-				entity_type = data['entity_type']
 			else:
-				qshot.RAISE_HELL('this is so incompetent')
-				#entity_type = getattr(entity, 'entity_type', data.get('entity_type'])
-				entity_type = data['entity_type']
+				data = entity.__dict__
+			entity_type = data['entity_type']
 
 		#if '_HASH' in data and not extra_columns:
 		#	hashes.append(data['_HASH'])
@@ -243,7 +230,43 @@ def _entity_hash(
 					else:
 						hush[k] = data[k]
 			hashes.append(hush)
-
+	"""
+		# QS4 SHITSHOW:
+		for entity in entities:
+			if hasattr(entity, '_sa_instance_state'): # sqlalchemy
+				data = entity.__dict__
+				entity_type = entity.__tablename__
+			else:
+				# Absolute qshot3/4 api2/api2 horror show:
+				if isinstance(entity, dict):
+					data = entity
+					entity_type = data['entity_type']
+				elif qshot.__version__.startswith('4'):
+					data = entity.__dict__.get('DATA') or entity.__dict__
+					entity_type = data['entity_type']
+				#elif qshot._API2:
+				#	# stupid api2 compatibility fix
+				#	data = entity.__dict__.copy()
+				#	if data.get('DATA'):
+				#		data.update(entity.DATA)
+				#	#entity_type = getattr(entity, 'entity_type', data.get('entity_type'])
+				#	entity_type = data['entity_type']
+				else:
+					data = entity.__dict__.copy()
+					if data.get('DATA'):
+						data.update(entity.DATA)
+					entity_type = data['entity_type']
+					oh_my_god = str(entity.__class__)
+					if not any([
+						x in oh_my_god for x in (
+							'_LoggedInUserData',
+							'qshot.api.entitylist',
+							'qshot.api.cache'
+							)
+						]):
+						qshot.RAISE_HELL('this is so FUCKING incompetent')
+					#entity_type = getattr(entity, 'entity_type', data.get('entity_type'])
+	"""
 	if minimal:
 		for i, woof in enumerate(hashes):
 			hashes[i] = {'type': woof['entity_type'], 'id': woof['id']}

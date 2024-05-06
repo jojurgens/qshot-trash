@@ -3,8 +3,7 @@ import qshot
 import qshot.sql.model as m
 from qshot import loggers
 
-import qshot.config
-if qshot.config.USE_API2:
+if qshot._API2:
 	from qshot import api2 as api
 else:
 	from qshot import api

@@ -1,6 +1,7 @@
 import time
-from qshot import api
+from qshot import api, __version__
 import qshot.config as QCONFIG
+_QSHOT_3 = __version__.startswith('3')
 
 def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()

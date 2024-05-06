@@ -16,7 +16,7 @@ from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
 
-if qshot.config.USE_API2:
+if qshot._API2:
 	from qshot import api2 as api
 else:
 	from qshot import api

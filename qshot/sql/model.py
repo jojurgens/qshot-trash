@@ -59,8 +59,6 @@ from .users_projects import (
 TASK_REFACTOR = True #'dev' in __file__.lower()
 if TASK_REFACTOR:
 	from .model_task import Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen
-	if not qshot.DEBUGMODE:
-		from .model_task import Work
 
 from .helpers import _capitalize as cap
 from .base import DeclarativeBase, Base, EntityBase

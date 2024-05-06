@@ -11,6 +11,9 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb.cursors
 
 import qshot
+if qshot._API2:
+	qshot.RAISE_HELL('Shouldnt have made it here')
+
 from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
 import qshot.sql.events
@@ -40,13 +43,13 @@ from qshot import constants as qc
 
 def batch_update(
         entity_type,
-                 changes,
-                 activity = None,
-                 precommit = qc.precommit,
-                 declarative = True,
-                 events = None,
-                 callback = None,
-                 commit_for_real = None,
+        changes,
+        activity = None,
+        precommit = qc.precommit,
+        declarative = True,
+        events = None,
+        callback = None,
+        commit_for_real = None,
         batch_update_activity = None
     ):
 	"""

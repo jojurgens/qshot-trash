@@ -76,7 +76,6 @@ class Preferences(object):
 					entry['columnsHidden'] = []
 					entry['columnsVisible'] = []
 
-
 	def _apply_defaults(self, prefs, defaults):
 		for k, v in defaults.items():
 			if isinstance(v, dict):
@@ -158,7 +157,6 @@ class Preferences(object):
 				name = self._validate_widget(item)
 
 				if name in children:
-					# unless objectName is unique
 					if qshot.DEBUGMODE and not qshot.debug._ignoreDuplicateObjectName(name):
 						print('Duplicate objectName: %s' % name)
 					continue

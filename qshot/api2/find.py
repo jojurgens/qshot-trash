@@ -166,6 +166,9 @@ def find(entity_type,
 	matching the search criteria. If `map_entity` is True, these are `Entity` instances,
 	otherwise, they're dicts.
     """
+	if kwargs.get('qq_order_by'):
+		assert not order_by
+		order_by = kwargs.pop('qq_order_by')
 
 	if not fancyfilters and 'filters' in kwargs:
 		fancyfilters = kwargs.pop('filters')

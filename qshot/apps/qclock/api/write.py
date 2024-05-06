@@ -7,7 +7,8 @@ from qshot.api import resolve
 from qshot import loggers
 from qshot.sql.model import Task, TaskGroup, User
 from qshot.api import taskwork as api_taskwork
-if qshot.api.USE_API2:
+from qshot.lib import qdebug
+if qshot._API2:
 	from qshot.api2.rest import util as rest_util
 else:
 	from qshot.api.rest import util as rest_util
