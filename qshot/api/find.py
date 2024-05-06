@@ -13,6 +13,9 @@ from qshot.core.exceptions import (
 )
 
 import qshot as _qshot
+if _qshot._API2:
+	_qshot.RAISE_HELL('Shouldnt have made it here')
+
 from qshot import loggers as _loggers
 from qshot import constants as c
 import qshot.sql.model as m

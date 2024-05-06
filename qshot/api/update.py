@@ -1,10 +1,10 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import
 from qshot.qsix import basestring, long
 
 __all__ = ['batch_update', 'batch_update2', 'set_column_value']
 
-import os, time
+import os, time, sys
 import datetime as dt
 
 if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
@@ -12,6 +12,9 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb.cursors
 
 import qshot
+if '-api2' in sys.argv:
+	qshot.RAISE_HELL('Shouldnt have made it here')
+
 from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
 import qshot.sql.events

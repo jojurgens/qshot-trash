@@ -20,9 +20,9 @@ DEBUG = False
 def resolve_entity_arg(arg):
 	if isinstance(arg, (long, int)):
 		return arg
-	elif isinstance(arg, (dict, api.Entity)):
+	elif isinstance(arg, (dict, api.Entity)) or api._is_entity(arg):
 		return arg['id']
-	elif isinstance(arg, (list, tuple, set, api.EntityList)):
+	elif isinstance(arg, (list, tuple, set)) or api._is_entitylist(arg):
 		return [resolve_entity_arg(x) for x in arg]
 	else:
 		raise TypeError('arg is %s' % type(arg))

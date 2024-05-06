@@ -2,6 +2,7 @@ import time
 import qshot
 from qshot import api
 import qshot.config as QCONFIG
+_QSHOT_3 = __version__.startswith('3')
 
 def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
@@ -59,6 +60,8 @@ def load_takes(self, projectname, filters, step, load_id):
 			query_name = 'q::readers.load_takes>versions'
 		)
 
+		if _QSHOT_3:
+			result_versions = result_versions['data']
 		versions = {}
 		for v in result_versions:
 			versions.setdefault(v['take_id'], [])

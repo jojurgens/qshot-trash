@@ -85,7 +85,6 @@ class Permissions:
 		return _os.getenv('USERNAME', _os.getenv('USER')) in cls.show_myspace
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
-USE_API2 = False
 
 # **************************************************************************************
 

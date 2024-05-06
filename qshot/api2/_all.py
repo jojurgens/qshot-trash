@@ -29,6 +29,12 @@ import _qshot_bootstrap
 _qshot_bootstrap.CustomImports.sqalchemy()
 if __prnt__: _tm = _print_time('import sqlalchemy', _tm)
 
+if os.getenv('QSHOT_SQLITE'):
+	# When creating an SqLite session, the model must be imported BEFORE the
+	# session, or tables won't be created correctly
+	# 2023-04: Not sure if this is still true, at least it isnt in qshot 4
+	import qshot.sql.model_sqlite as m
+	import qshot.sql.model_sqlite as model
 import qshot.sql.events as events
 if __prnt__: _tm = _print_time('sql.events', _tm)
 
@@ -62,8 +68,10 @@ if __prnt__: _tm = _print_time('qshot.config.tasks', _tm)
 
 
 from .find import *
-from .find import _gui_find, _gui_find_one, _fnd
-
+if 'api2' in __file__:
+	from .find import _gui_find, _gui_find_one, _fnd, find2
+else:
+	from .find import _gui_find, _gui_find_one, _fnd
 if __prnt__: _tm = _print_time('find', _tm)
 
 from .entitylist_base import Entity, EntityList

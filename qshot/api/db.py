@@ -4,20 +4,22 @@ from qshot.lib.helpers import wordwrap
 
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
-import time
-##import datetime as dt
-##import warnings
-import MySQLdb
+import sys, time
 
 import qshot
+if '-api2' in sys.argv:
+	qshot.RAISE_HELL('Shouldnt have made it here')
+
 if qshot._POSTGRES:
-	import psycopg2
+	import psycopg2 # type: ignore
+else:
+	import MySQLdb
+
 _dbconfig = qshot.database_config()
 import qshot.sql.helpers as sqh
 import qshot.core._timing as _timing
 from qshot import loggers
 from .update import *
-from . import config
 LOG = loggers.getLogger('qshot.api.db')
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
@@ -148,7 +150,6 @@ def connect(dictcursor=True, database_type='postgres' if qshot._POSTGRES else 'm
 		dbconfig.init('api.db.connect')
 
 	if database_type == 'mysql':
-		import MySQLdb
 		kwargs = {
 		    'host': dbconfig.hostname,
 		    'port': dbconfig.port,
@@ -165,7 +166,6 @@ def connect(dictcursor=True, database_type='postgres' if qshot._POSTGRES else 'm
 		connection = MySQLdb.connect(**kwargs)
 		return connection
 	elif database_type == 'postgres':
-		import psycopg2
 		kwargs = {
 		    'host': dbconfig.hostname,
 		    'port': dbconfig.port,

@@ -18,6 +18,20 @@ def _is_entitylist(arg):
 	except:
 		return False
 
+def _is_entity(arg):
+	try:
+		classname = str(arg.__class__)
+		return 'entitylist' in classname and 'List' not in classname
+	except:
+		return False
+
+def _is_entitylist(arg):
+	try:
+		classname = str(arg.__class__)
+		return 'entitylist' in classname and 'List' in classname
+	except:
+		return False
+
 def repr_(entity):
 	text = u"%s(code='%s', id=%s)" % (
 		entity['entity_type'], entity['code'][:20], entity['id']
