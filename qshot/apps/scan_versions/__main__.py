@@ -98,8 +98,6 @@ def str_to_list(value):
 	return value
 
 
-ERRORS = []
-
 
 def run(
 	    project,  # type: int | str | dict | ProjectEntity | Project
@@ -149,6 +147,8 @@ def run(
 	Raises:
 	RuntimeError: If scanning versions failed.
 	"""
+	from qshot.apps.scan_versions import SCAN_ERRORS
+
 	# Resolve project to an SqlAlchemy record
 	project = api.resolve('Project', args.project)
 
@@ -212,18 +212,21 @@ def run(
 					result = scan.scan_shot(**scan_args)
 					found_versions.extend(result)
 				except ExtractAovError as err:
-					ERRORS.append((err, scan_args))
+					SCAN_ERRORS.append((err, scan_args))
 				except qshot.exc.NothingFoundError as err:
-					ERRORS.append((unicode(err), scan_args))
+					SCAN_ERRORS.append((unicode(err), scan_args))
 
 		# Reconnect to the database for each shot, as the `scan_shot` function may run for a long time
 		qshot.sql.helpers.replace_sessions()
 
 	# If there were any errors during scanning, print them and raise a `RuntimeError`
-	if ERRORS:
-		for err in ERRORS:
+	if SCAN_ERRORS:
+		print('*'*100)
+		print('ERRORS:')
+		for err in SCAN_ERRORS:
 			print(err[0])
-		raise RuntimeError('Scanning versions failed')
+		print('*'*100)
+		raise RuntimeError('Finished scanning, but some errors occurrred. See details above')
 
 
 if __name__ == '__main__':
