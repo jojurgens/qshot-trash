@@ -296,6 +296,52 @@ def layerValidator(widget, rowData, value):
 	return True, value, ''
 
 def dataSetter_code(item, rowObject, colConfig, rowData):
+	#if rowData['']
+	if (rowData['project']['path_template'] or 0) < 2023:
+		return dataSetter_code_legacy(item, rowObject, colConfig, rowData)
+
+	data = rowData
+	result = {'value': data['code'], 'sort': data['code']}
+	value = data['code']
+	if 'animatic' in data['code']:
+		shotname, step, version = data['code'].split('-')
+		layer = ''
+	else:
+		shotname, step, layer, version = data['code'].split('-')
+
+
+	# highlight shot number -only the none-padding part
+	if 's00' in shotname:
+		a, b, c = shotname[:10], shotname[10:12], shotname[12:]
+	elif 's0' in shotname:
+		a, b, c = shotname[:9], shotname[9:12], shotname[12:]
+	else:
+		a, b, c = shotname[:8], shotname[8:12], shotname[12:]
+
+	shotname_formatted = (
+			'<font color=lightblue>{a}<b>{b}</b>'
+			'<font color=lightblue>{c}</font>'
+		).format(**locals())
+
+	if 'animatic' in data['code']:
+		result['display'] =  (
+			'{shotname_formatted}'
+			'-<font color=lightgreen>{step}</font>'
+			'-<font color=#cf6>{version}</font>'
+			.format(**locals())
+		)
+	else:
+		result['display'] =  (
+			'{shotname_formatted}'
+			'-<font color=lightgreen>{step}</font>'
+			'-<font color=#fc6>{layer}</font>'
+			'-<font color=#cf6>{version}</font>'
+			.format(**locals())
+		)
+	return result
+
+
+def dataSetter_code_legacy(item, rowObject, colConfig, rowData):
 	data = rowData
 	result = {'value': data['code'],
 	          'sort': data['code']}
