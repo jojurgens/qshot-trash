@@ -42,13 +42,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		]
 		if 'dev' in __file__.lower():
 			i = 12
-			columns.insert(i+0, ('qshot_branch',              '\nBranch',             'str',    True,    {'columnGroup': 'Pipeline', 'hidden': True}))
-			columns.insert(i+1, ('qshot_master',              '\nMaster',             'str',    True,    {'columnGroup': 'Pipeline', 'hidden': True}))
-			columns.insert(i+2, ('qshot_35',                  '\nAlpha',              'str',    True,    {'columnGroup': 'Pipeline', 'hidden': True}))
-			columns.insert(i+3, ('qshot_last_launch',         'Qs Last\nUsed',           'str',    True,    {'columnGroup': 'Pipeline'}))
-			columns.insert(i+4, ('qshot_last_launchtime',     'Qs Launch\nTime',         'date',   True,    {'columnGroup': 'Pipeline'}))
-			columns.insert(i+5, ('qshot_last_launch_maya',    'Qs Maya\nLast Used',           'str',    True,    {'columnGroup': 'Pipeline'})) # , 'headerIconPath': qicons.apps.maya
-			columns.insert(i+6, ('qshot_last_launchtime_maya', 'Maya Last\nLaunch Time', 'date',True,    {'columnGroup': 'Pipeline'}))
+			columns.insert(i+0, ('qshot_branch',              '\nBranch',             'str',    True, {'columnGroup': 'Pipeline', 'hidden': True}))
+			columns.insert(i+1, ('qshot_master',              '\nMaster',             'str',    True, {'columnGroup': 'Pipeline', 'hidden': True}))
+			columns.insert(i+2, ('qshot_35',                  '\nAlpha',              'str',    True, {'columnGroup': 'Pipeline', 'hidden': True}))
+			columns.insert(i+3, ('qshot_last_launch',         'Qs Last\nUsed',        'str',    True, {'columnGroup': 'Pipeline'}))
+			columns.insert(i+4, ('qshot_last_launchtime',     'Qs Launch\nTime',      'date',   True, {'columnGroup': 'Pipeline'}))
+			columns.insert(i+5, ('qshot_last_launch_maya',    'Qs Maya\nLast Used',   'str',    True, {'columnGroup': 'Pipeline'})) # , 'headerIconPath': qicons.apps.maya
+			columns.insert(i+6, ('qshot_last_launchtime_maya', 'Maya Last\nLaunch Time','date', True, {'columnGroup': 'Pipeline'}))
 			columns.insert(i+7, ('qclock_last_launch',         'QCl Last\nUsed',   'str',    EDIT,    {'columnGroup': 'Pipeline'})) # 'headerIconPath': qicons.launcher.clock16
 			columns.insert(i+8, ('qclock_last_launchtime',     'QCl Launch\nTime', 'date',   EDIT,    {'columnGroup': 'Pipeline'}))
 

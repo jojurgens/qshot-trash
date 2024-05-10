@@ -307,8 +307,15 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 		shotname, step, version = data['code'].split('-')
 		layer = ''
 	else:
-		shotname, step, layer, version = data['code'].split('-')
-
+		try:
+			shotname, step, layer, version = data['code'].split('-')
+		except:
+			try:
+				shotname, step, layer = data['code'].split('-')
+				version = 'foo'
+			except:
+				shotname = data['code']
+				step, layer, version = ''
 
 	# highlight shot number -only the none-padding part
 	if 's00' in shotname:
@@ -331,13 +338,16 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 			.format(**locals())
 		)
 	else:
-		result['display'] =  (
-			'{shotname_formatted}'
-			'-<font color=lightgreen>{step}</font>'
-			'-<font color=#fc6>{layer}</font>'
-			'-<font color=#cf6>{version}</font>'
-			.format(**locals())
-		)
+		if step and layer:
+			result['display'] =  (
+				'{shotname_formatted}'
+				'-<font color=lightgreen>{step}</font>'
+				'-<font color=#fc6>{layer}</font>'
+				'-<font color=#cf6>{version}</font>'
+				.format(**locals())
+			)
+		else:
+			result['display'] = shotname_formatted
 	return result
 
 
