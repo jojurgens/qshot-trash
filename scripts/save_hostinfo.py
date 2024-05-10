@@ -231,7 +231,7 @@ def set_tag(host, value):
 		execute_query(statement)
 		_SAVED_TAGS.append((host, value))
 
-def _report_exception(message):
+def _report_exception(message, local_values):
 	# FixMe: Problems with importing RollBar
 	from qshot import report_exception
 	try:
@@ -250,7 +250,7 @@ def _report_exception(message):
 	PRINT(2, barf)
 
 ERRORS = []
-def run():
+def run(qshot_launch=False, qclock_launch=False):
 	PRINT(1, '')
 
 	failed = False
@@ -269,17 +269,17 @@ def run():
 				PRINT(1, 'Executing %s' % func.__name__)
 				func()
 			except Exception as err:
-				_report_exception(u'%s() failed:\n%s' % (func.__name__, repr(err)))
+				_report_exception(u'%s() failed:\n%s' % (func.__name__, repr(err)), locals())
 				failed = True
 
 	try:
 		set_value('python', sys.version)
 	except Exception as err:
-		_report_exception('set_value(sys.version) failed:\n%s' % err)
+		_report_exception('set_value(sys.version) failed:\n%s' % err, locals())
 		failed = True
 
 	import qshot
-	if '-qshot_gui' in sys.argv:
+	if qshot_launch or '-qshot_gui' in sys.argv:
 		# Update info about which QShot version was last used.
 		# Usually True when this is called from qshot.startup.save_hostinfo()
 		try:
@@ -289,10 +289,10 @@ def run():
 			)
 			set_value('qshot_last_launch', qshot.__version__)
 		except Exception as err:
-			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err)
+			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err, locals())
 			failed = True
 
-	if '-qclock_gui' in sys.argv:
+	if qclock_launch or '-qclock_gui' in sys.argv:
 		# Update info about which QShot version was last used.
 		# Usually True when this is called from qshot.startup.save_hostinfo()
 		try:
@@ -303,7 +303,7 @@ def run():
 			)
 			set_value('qclock_last_launch', qshot.__version__, sql=True)
 		except Exception as err:
-			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err)
+			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err, locals())
 			failed = True
 
 	if '-ssh' in sys.argv:
