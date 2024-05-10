@@ -1,4 +1,4 @@
-__version__ = '3.15.2-beta7'
+__version__ = '3.15.2-beta8'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
@@ -355,20 +355,32 @@ def global_argparse(groups='all', name='', experimental=False, allow_abbrev=Fals
 
 	return parser
 
+def simple_argstring():
+	argstring = ''
+	args = simple_argparse()
+	for flag in ('database', 'sqlite_file', 'loglevel', 'log_format_template', 'login'):
+		if flag in args:
+			argstring += ' -%s %s' % (flag, args[flag])
+	for flag in (
+		'testdb', 'sqlite', 'log_broadcast', 'log_prints', 'log_all',
+		'log_to_stdout', 'print_imports', 'mac', 'linux'):
+		if flag in args:
+			argstring += ' -' + flag
+	return argstring.strip()
+
 def simple_argparse(echo=False):
 	"""
 	Returns ``sys.argv`` as a dict, and optionally pretty prints args. We
 	use this in a few places to avoid problems when calling a script with
 	``-h``, which may lead to help being printed too early if argparse
-	arguments are defined in multiple places.
-
-	FixMe: Don't think we need this any longer.
-	"""""
+	arguments are defined in multiple places. (This can be avoided in Python 3 by passing
+	`allow_abbrev=False` to argparse)
+	"""
 	text = []
 	args = sys.argv[1:]
 	dct = {}
 
-	y = -1
+	y = 0
 	for i in args:
 		if y > len(args)-1:
 			break
@@ -396,14 +408,6 @@ def simple_argparse(echo=False):
 	if echo:
 		print('python %s %s' % (sys.argv[0], ' '.join(text)))
 	return dct
-
-def simple_argstring():
-	argstring = ''
-	args = simple_argparse()
-	for flag in 'database testdb logging log_broadcast log_prints loglevel'.split(' '):
-		if flag in args:
-			argstring += ' -%s %s' % (flag, args[flag])
-	return argstring
 
 # =============================================================================
 
