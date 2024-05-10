@@ -11,7 +11,7 @@ Calculates bid days for layout or anim tasks
 
 from __future__ import annotations, division
 
-import sys, time
+import sys, time, os
 import warnings
 from random import randint
 
@@ -24,15 +24,13 @@ from random import randint
 ##	RED = CYAN = YELLOW = RESET = ''
 RED = CYAN = YELLOW = RESET = ''
 
-# -----------------------------------------------------------------------------
+# --------------------------------------------------
 if __name__=='__main__':
-	# set sys.path
-	import os, imp
-	x = os.path.dirname(__file__)
+	x = os.path.dirname(os.path.abspath(__file__))
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup() # type: ignore
-# -----------------------------------------------------------------------------
+	sys.path.insert(1, os.path.dirname(x))
+# --------------------------------------------------
 
 import qshot
 from qshot.lib.prettytable import PrettyTable
@@ -344,10 +342,11 @@ class SeqBidDays(object):
 				f' from {self.seq_task.bid_days or 0:.2f} to {self.seq_bid_days:.2f} days'
 			)
 		else:
-			text.append(
-				f'No change to bid days on {self.seq_task.code}'
-				f' ({{self.seq_task.bid_days or 0:.2f}})'
-			)
+			#text.append(
+			#	f'No change to bid days on {self.seq_task.code}'
+			#	f' - current value: ({self.seq_task.bid_days or 0:.2f} sec/day)'
+			#)
+			text.append('No changes')
 
 		return '\n'.join(text)
 

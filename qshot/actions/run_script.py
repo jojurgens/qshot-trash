@@ -4,29 +4,32 @@ import os, sys
 import subprocess
 
 import qshot
+import _qshot_bootstrap
 from qshot import Path
 NOTEBOOK_PATH = "C:/Python27/Scripts/jupyter-notebook.exe"
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-
-
-def update_bid_days(projectcode, sequences='', steps='layout,anim'):
-	# qshot\apps\bid_days\old\run.py
-	command = os.path.normpath(
-		'C:\Python37\python.exe'
-		' {qshot_root}/apps/bid_days/sequence_bid_days.py'
-		' -project {projectcode} {seq} -steps {steps}'
-		' -keep_open {sysargvs_str}'.format(
-			python=qshot._PYTHON,
-			qshot_root=qshot.ROOT,
-			seq = '-sequences %s' % sequences if sequences else '',
-			sysargvs_str = ' '.join(sys.argv[1:]),
-			**locals()
-		)
+def bid_days_command(projectcode, sequences='', steps='layout,anim', get_calculations=False):
+	command = (
+		'C:\Python37\python.exe {script}'
+		' -project {projectcode} {sequences_flag}'
+		' -steps {steps}'
+		' -keep_open'
+		'{get_calculations_str}'
+		' {standard_args}'
+	).format(
+		python = qshot._PYTHON,
+		qshot_root = qshot.ROOT,
+		script = os.path.normpath(qshot.ROOT + '/apps/bid_days/sequence_bid_days.py'),
+		sequences_flag = '-sequences %s' % sequences if sequences else '',
+		standard_args = _qshot_bootstrap.simple_argstring(),
+		get_calculations_str = ' -get_calculations' if get_calculations else '',
+		**locals()
 	)
 	_run(command, start=True)
+
 
 
 def omniplan_dump(entity_type, projectname):
