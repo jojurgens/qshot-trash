@@ -188,7 +188,7 @@ class CreateActivityApp(app_2022.CoreApp):
 			widgets that also need to work with the Qshot version of this class"""
 			self._app_connect(widget)
 
-	def message_from_child(self, what, args):
+	def message_from_child(self, what, args, called_from=''):
 		"""
 		Lazy ass alternative to passing signals from a widget all the way
 		up to the app, so that we don't have to chain a million QSignals.
@@ -197,8 +197,9 @@ class CreateActivityApp(app_2022.CoreApp):
 		"""
 		# type: (str, dict) -> None
 		msg = ("App received message: '%s'" % what)
-		if 'called_from' in args:
-			msg += ' from %s' % args.pop('called_from')
+		called_from = args.pop('called_from', called_from)
+		if called_from:
+			msg += ' from %s' % called_from
 
 		if what==const.ITEM_CLICKED:
 			self._log.info(msg)

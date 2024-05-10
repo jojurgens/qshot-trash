@@ -483,6 +483,21 @@ class TabConfig(splitTabManager.SplitTabManager):
 			for name, tabConfig in entries:
 				TABS.append([name, tabConfig])
 
+		if self._pageType in ('Asset', 'Shot') and 'dev' in __file__.lower():
+			className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
+			TABS.append([
+				TABNAMES.explore,
+				{
+					'class': className,
+					'trf_pageType': TABNAMES.explore,
+					'code': TABNAMES.explore,
+					'title': 'File Browser 2',
+					'icon': ima.icon2('fa.folder'),
+					'trf_hello': '322ras',
+				}
+			])
+
+
 	def _addInfoTab(self):
 		def lazyLoadMoviePanel(parent, app, config_page, **kwargs):
 			from .infopanel import InfoPanel

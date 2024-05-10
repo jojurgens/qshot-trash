@@ -276,7 +276,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	# SELECT MAX(CHAR_LENGTH(`comment`)) FROM task WHERE `comment`>'' # 1599
 	# SELECT id,`code`,projectname,`comment`,created_at FROM task WHERE CHAR_LENGTH(`comment`) > 400;
-	comment           = _column('comment',           sq.Text),                      # type: str
+	comment           = _column('comment',           sq.Text)                       # type: str
 
 	_note_count       = _column('_note_count',       sq.String(256), no_events=True)# type: str
 	tb                = _column('tb',                sq.Integer, no_events=True)    # type: int
