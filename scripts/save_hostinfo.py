@@ -29,7 +29,7 @@ else:
 
 
 VERBOSITY = 0 #3 if socket.gethostname()=='STASJON109' else 0
-PRINT_SQL = 1
+PRINT_SQL = False
 PRINT_ERRORS = True
 RAISE_ERRORS = True
 
