@@ -551,6 +551,7 @@ class ToolBar(QtGui.QToolBar):
 			self.addWidget(self.adress_field)
 
 		self.addWidget(qtw.Label(' '))
+		self.addHelpButton()
 
 		if self.SUBTAB_ARGS['page_type'] == 'Task':
 			self.buttons = {}
@@ -794,6 +795,18 @@ class ToolBar(QtGui.QToolBar):
 		checked_button.setChecked(True)
 		checked_button.blockSignals(False)
 		# QtGui.QApplication.instance().processEvents()
+
+	def addHelpButton(self):
+		def foo():
+			import webbrowser
+			webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/Qshot-FileBrowser_su8y2#_lu-2z')
+		butt = qtw.PushButton(
+			self,
+			icon=qicons.icons.kukmerke.QIcon,
+			clicked=foo, fixedSize=(20,20),
+			flat=True
+		)
+		self.addWidget(butt)
 
 
 class SideBar(QtGui.QFrame):
