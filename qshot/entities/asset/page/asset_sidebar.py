@@ -178,7 +178,10 @@ class SideBar(sidebar.SideBar):
 		try:
 			if self.hideOmit.isChecked():
 				if filters2:
-					filters2['conditions']['conditions'][0]['conditions'].append(['status', 'is_not', 'omt'])
+					if filters2['conditions']=={'conditions': []}:
+						filters2['conditions']['conditions'].append(['status', 'is_not', 'omt'])
+					else:
+						filters2['conditions']['conditions'][0]['conditions'].append(['status', 'is_not', 'omt'])
 				else:
 					filters2 = {'conditions': [['status', 'is_not', 'omt']]}
 		except:

@@ -2,7 +2,68 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+
+# 3.15.2
+Mega refactor FileBrowser on Aset and Shot pages
+  Mega fixing Explorer - updating for 2023 template, added cache folders, stuff
+  Mega upgrading Explorer to use qtemplates for 2023 paths; added PathObject methods, tests and stuff
+  Exolorer: Separate Explorer and Toolbar for assets (kind'a works); use same FileInfo widget for old and new explorer
+  Moved old launch files commands (sperm, bukkene and older) to launch_files_legacy.py
+  QTemplates: Snazzy new PathObject, supporting cache and output
+  UsdView launch animcache/slaprender; SmartAss
+  ShotMenu: Updated FolderMenu for qtemplates/2023 paths; added Usd menu; cleaning and formatting
+QClock:
+  Activity Panel: Avoid evil bugs with taskgroup and task widgets not clearing properly when switching projects (long story, but the restoreSelection function was initiating another context load in the middle of the previous ones, so widgets weren\t populated corrrectly)
+  - Clear context when top level items selected in project list (commercial, feature film, etc)
+  - Better api.taskwork errors 
+  Don't retire taskwork records that have hours
+    Disconnect TaskGrouo when retiring tasks
+
+  SQL: When user passes id to constructor, we will fetch the record matching that id from the database rather than creating it
+  SQL: Deprecated Media, Work, ProcessedEvent, Thumbnail tables
+  API: Added resolve_one_strict()
+  SQL: Clean database.py; warnings; logging; deprecated old config file for running with test_database
+  SQL: Added table list for type hinting
+  SQL: Starting to clean up and deprecate columns
+  SQL: Set too long VarChar columns to Text
+Api:
+  Avoid error on EntityCache by skipping query if no project id or entity ids passed
+  Deprecated `declarative` argument to resolve functions
+
+Gui: 
+Hide Omitted filter on asset page
+  Moved Qt gui/page tests, added menu tests, some cleaning
+  TextDialog fixes & cleaning
+  Avoid too many warnings about duplicate objectNames
+  TaskSummaryDelegate: Only show icon and user initials when task column very narrow
+
+Versions
+  Removed layout, block, anim, light options from version scanner gui
+  Version code colors
+  Scan versions: Better error message when duplicate versions
+  Added LightPrep step to playable steps on Sabel2; disabled Search for New Versions on layout,block,anim
+
+Fixes
+  Separating new ExplorerWidget that works with QTemplates 2023+ paths, and old legacy version.
+  AssetFile page cleaning
+  Clean qclock/__main__.py
+  Removed lots old trash from environment.py
+  ArgParse: Added -print_imports, disallow abbreviations
+  Less stupid app type checking
+  Added -log_all argument (enable all logging options)
+  Clean loggers.py; deprecate QshotLogger.RAISE(); deprecate loggers2.py
+  
+  
+
 # 3.15.1
+* 3.15.1e - Activity Panel: Avoid evil bugs with taskgroup and task widgets not clearing
+  properly when switching projects (long story, but the restoreSelection function was 
+  initiating another context load in the middle of the previous ones, so widgets weren't
+  populated corrrectly)
+* QClock create_missing_studio_tasks() - error reporter had errors when finding tasks 
+  with no taskworks
+* 3.15.1c - UsdView fix load SmartAss; Added LightPrep step to playable steps on Sabel2; 
+  disabled Search for New Versions on layout, block, anim
 
 * Mac:
   - Rv playback

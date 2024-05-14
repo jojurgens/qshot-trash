@@ -29,7 +29,7 @@ else:
 
 
 VERBOSITY = 0 #3 if socket.gethostname()=='STASJON109' else 0
-PRINT_SQL = False
+PRINT_SQL = 1
 PRINT_ERRORS = True
 RAISE_ERRORS = True
 
@@ -142,8 +142,8 @@ def get_logged_in_user():
 
 def get_maya_version():
 	if not MAC:
-		set_value('maya2018', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2018\bin\maya.exe") else 'no')
-		set_value('maya2019', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2019\bin\maya.exe") else 'no')
+		#set_value('maya2018', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2018\bin\maya.exe") else 'no')
+		#set_value('maya2019', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2019\bin\maya.exe") else 'no')
 		set_value('maya2020', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2020\bin\maya.exe") else 'no')
 		set_value('maya2022', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2022\bin\maya.exe") else 'no')
 
@@ -175,8 +175,6 @@ def set_value(column, value, sql=False):
     None
     """
 	http_fail = ''
-	# function implementation..."""
-	http_fail = ''
 	if REST and not sql:
 		try:
 			request(
@@ -198,15 +196,21 @@ def set_value(column, value, sql=False):
 	if computer:
 		computer = computer[0]
 	else:
+		import qshot
 		qshot.report_message('Unregistered computer: %s' % computer, 'warn')
-	computer[column] = value
+		return
+
 	if PRINT_SQL:
 		print(
-			"UPDATE Computer set {column}='{value}' WHERE id={puter[0][id]}"
+			"UPDATE Computer set {column}='{value}' WHERE id={computer[id]}"
 			.format(version=__version__, **locals())
 		)
 	else:
 		PRINT(2, "%s='%s'" % (column, value))
+
+	# Set value on db record
+	computer[column] = value
+	computer.commit()
 
 	if http_fail:
 		PRINT(1, http_fail)
@@ -228,7 +232,7 @@ def set_tag(host, value):
 		execute_query(statement)
 		_SAVED_TAGS.append((host, value))
 
-def _report_exception(message):
+def _report_exception(message, local_values):
 	# FixMe: Problems with importing RollBar
 	from qshot import report_exception
 	try:
@@ -247,18 +251,18 @@ def _report_exception(message):
 	PRINT(2, barf)
 
 ERRORS = []
-def run():
+def run(qshot_launch=False, qclock_launch=False):
 	PRINT(1, '')
 
 	failed = False
 	for func in (
-		get_qshot_version,
+			get_qshot_version,
 			get_rv_version,
 			get_python_deploy,
 			get_maya_version,
 			get_logged_in_user,
 			get_gpu
-			):
+		):
 		if DEV or MAC:
 			func()
 		else:
@@ -266,17 +270,17 @@ def run():
 				PRINT(1, 'Executing %s' % func.__name__)
 				func()
 			except Exception as err:
-				_report_exception(u'%s() failed:\n%s' % (func.__name__, repr(err)))
+				_report_exception(u'%s() failed:\n%s' % (func.__name__, repr(err)), locals())
 				failed = True
 
 	try:
 		set_value('python', sys.version)
 	except Exception as err:
-		_report_exception('set_value(sys.version) failed:\n%s' % err)
+		_report_exception('set_value(sys.version) failed:\n%s' % err, locals())
 		failed = True
 
 	import qshot
-	if '-qshot_gui' in sys.argv:
+	if qshot_launch or '-qshot_gui' in sys.argv:
 		# Update info about which QShot version was last used.
 		# Usually True when this is called from qshot.startup.save_hostinfo()
 		try:
@@ -286,10 +290,10 @@ def run():
 			)
 			set_value('qshot_last_launch', qshot.__version__)
 		except Exception as err:
-			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err)
+			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err, locals())
 			failed = True
 
-	if '-qclock_gui' in sys.argv:
+	if qclock_launch or '-qclock_gui' in sys.argv:
 		# Update info about which QShot version was last used.
 		# Usually True when this is called from qshot.startup.save_hostinfo()
 		try:
@@ -300,7 +304,7 @@ def run():
 			)
 			set_value('qclock_last_launch', qshot.__version__, sql=True)
 		except Exception as err:
-			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err)
+			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err, locals())
 			failed = True
 
 	if '-ssh' in sys.argv:

@@ -1,18 +1,9 @@
-from __future__ import print_function
 import os, time, sys
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qsix import basestring
-from qshot.qsix import unicode
-from qshot.qsix import map2
-tm = time.time()
-
+from qshot.qsix import basestring, unicode, map2
 from qshot import Path
-##import qshot.icons2 as qicons
-##import qshot.icons2 as qicons2
-##import qshot.config as CONFIG
 from qshot import loggers
 import qshot.filesys.projectpaths
-
 from . import explorer_config as ex
 
 class FileInfoWidget(QtGui.QWidget):
@@ -38,9 +29,7 @@ class FileInfoWidget(QtGui.QWidget):
 		self.text.setWordWrapMode(QtGui.QTextOption.NoWrap)
 		self.text.setTabStopWidth(30)
 
-		tm = time.time()
 		import qshot.qt.mediaviewer as mediaviewer
-##		if not QtGui.qt5:
 
 		# TODO: Each FileInfo widget has its own MediaViewer. We're reusing the
 		# same MediaViewer for the Gallery - maybe we want to do that here as well?

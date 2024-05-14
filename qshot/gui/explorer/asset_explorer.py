@@ -136,6 +136,7 @@ class AssetToolBar(explorer_widget.ToolBar):
 			buttonGroup = self.radioCollection2
 		)
 		self.setButtonsEnabled()
+		self.addHelpButton()
 
 	def selectionChanged(self, *x, **xx):
 		self.guiState.asset_root = self.assetRootRadioButton.isChecked()

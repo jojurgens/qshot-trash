@@ -429,7 +429,18 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 		if not value:
 			self.seconds = 0
 		else:
-			self.seconds = round(value / (self.project.fps or qshot.constants.FPS_DEFAULT), 2)
+			if not self.project:
+				# Most likely the sequence is still being created, so there is no way
+				# to tell what the framerate will be yet. Just use default
+				self.seconds = round(value / qshot.constants.FPS_DEFAULT, 2)
+			else:
+				self.seconds = round(value / (self.project.fps or qshot.constants.FPS_DEFAULT), 2)
+		return value
+
+	@sq.orm.validates('project')
+	def _validate_project(self, key, value):
+		if value and value.fps and self.cut_duration:
+			self.seconds = round(self.cut_duration / value.fps, 2)
 		return value
 
 	@sq.orm.validates('_note_count')

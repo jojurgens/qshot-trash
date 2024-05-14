@@ -159,17 +159,19 @@ class Window(QtGui.QDialog):
 	def _addStepCheckBoxes(self, lay2):
 		for step in self.steps:
 			step = step['code']
-			if step.startswith('animatic'):
-				# or step in ('layout', 'block', 'anim', 'light'): # dbconfig
+			if step.startswith('animatic') or step in ('layout', 'block', 'anim', 'light'): # dbconfig
 				# Scanner doesnt work with older movies where we blasted to footage folder.
 				# Not sure when we changed this... on Knutsen 2/Kutoppen 2?
 				# Biut will wqork fine on newer movies
 				continue
 			cb = QtGui.QCheckBox(step.capitalize())
+
 			if step in ('layout', 'block', 'anim'):
 				cb.setDisabled(True)
+				cb.setChecked(False)
 			else:
 				cb.setChecked(True)
+
 			lay2.addWidget(cb)
 			self.checkBoxes[step] = cb
 			cb.clicked.connect(self.valueChanged) # PySide OK

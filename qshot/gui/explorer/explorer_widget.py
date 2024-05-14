@@ -33,6 +33,7 @@ import qshot.filesys.projectpaths
 from qshot.filesys import constants as ppk
 import qshot.qt.widgets.stateful as stateful
 import qshot.sm
+from qshot.qt import qtwidgets2 as qtw
 
 from .explorer_config import _x
 from . import explorer_config as ex
@@ -549,6 +550,9 @@ class ToolBar(QtGui.QToolBar):
 			self.adress_field.setMinimumWidth(180)
 			self.addWidget(self.adress_field)
 
+		self.addWidget(qtw.Label(' '))
+		self.addHelpButton()
+
 		if self.SUBTAB_ARGS['page_type'] == 'Task':
 			self.buttons = {}
 		else:
@@ -791,6 +795,18 @@ class ToolBar(QtGui.QToolBar):
 		checked_button.setChecked(True)
 		checked_button.blockSignals(False)
 		# QtGui.QApplication.instance().processEvents()
+
+	def addHelpButton(self):
+		def foo():
+			import webbrowser
+			webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/Qshot-FileBrowser_su8y2#_lu-2z')
+		butt = qtw.PushButton(
+			self,
+			icon=qicons.icons.kukmerke.QIcon,
+			clicked=foo, fixedSize=(20,20),
+			flat=True
+		)
+		self.addWidget(butt)
 
 
 class SideBar(QtGui.QFrame):

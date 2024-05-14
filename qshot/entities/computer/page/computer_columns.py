@@ -26,29 +26,32 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('user_id',                '',                       'int',    False,    {'hidden': True}),
 			('monthly_price',          '',                       'int',    False,    {}),
 
-			('qshot',                     '\nDeploy',            'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
-			('qshot_branch',              '\nBranch',            'str',    True,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
-			#('qshot_master',              '\nMaster',            'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
-			#('qshot_35',                  '\nAlpha',             'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
-			('qshot_last_launch',         'Last\nUsed',           'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
-			('qshot_last_launchtime',     'Launch\nTime',         'date',   EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
-			('qshot_last_launch_maya',    'Last\nUsed',           'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.apps.maya}),
-			('qshot_last_launchtime_maya','Launch\nTime',         'date',   EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.apps.maya}),
-			('qclock_last_launch',         'QClock Last\nUsed',   'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.launcher.clock16}),
-			('qclock_last_launchtime',     'QClock Launch\nTime', 'date',   EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.launcher.clock16}),
-			('location',                   '',                    'str',    EDIT,    {}),
-			('os',                         '',                    'str',    True,    {}),
+			('qshot',                     'Qshot\nDeploy',        'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
+			('location',                   '',                    'str',    True,    {}),
+			#('os',                         '',                    'str',    True,    {}),
 			('ssh',                        '',                    'bool',   True,    {'hidden': True}),
-			('http_error',                  '',                   'str',   True,     {'hidden': True}),
+			('http_error',                  '',                   'str',    True,     {'hidden': True}),
 
 			('device_type',                'Type',                'str',    EDIT,   {'columnGroup': 'Hardware', 'hidden': True}),
 			('ip_address',                  '',                   'str',    EDIT,   {'columnGroup': 'Hardware', 'hidden': True}),
 			('manufacturer',                '',                   'str',    EDIT,   {'columnGroup': 'Hardware'}),
-			('processor_type',              'CPU type',           'str',    EDIT,   {'columnGroup': 'Hardware', 'hidden': True}),
+			('processor_type',              'CPU type',           'str',    EDIT,   {'columnGroup': 'Hardware'}),
 			('gpu',                         'GPU',                'str',    EDIT,   {'columnGroup': 'Hardware'}),
 			('raw_model',                   '',                   'str',    EDIT,   {'columnGroup': 'Hardware', 'hidden': True}),
 			('human_readable_memory',       'RAM',                'int',    EDIT,   {'columnGroup': 'Hardware'}),
 		]
+		if 'dev' in __file__.lower():
+			i = 12
+			columns.insert(i+0, ('qshot_branch',              '\nBranch',             'str',    True, {'columnGroup': 'Pipeline', 'hidden': True}))
+			columns.insert(i+1, ('qshot_master',              '\nMaster',             'str',    True, {'columnGroup': 'Pipeline', 'hidden': True}))
+			columns.insert(i+2, ('qshot_35',                  '\nAlpha',              'str',    True, {'columnGroup': 'Pipeline', 'hidden': True}))
+			columns.insert(i+3, ('qshot_last_launch',         'Qs Last\nUsed',        'str',    True, {'columnGroup': 'Pipeline'}))
+			columns.insert(i+4, ('qshot_last_launchtime',     'Qs Launch\nTime',      'date',   True, {'columnGroup': 'Pipeline'}))
+			columns.insert(i+5, ('qshot_last_launch_maya',    'Qs Maya\nLast Used',   'str',    True, {'columnGroup': 'Pipeline'})) # , 'headerIconPath': qicons.apps.maya
+			columns.insert(i+6, ('qshot_last_launchtime_maya', 'Maya Last\nLaunch Time','date', True, {'columnGroup': 'Pipeline'}))
+			columns.insert(i+7, ('qclock_last_launch',         'QCl Last\nUsed',   'str',    EDIT,    {'columnGroup': 'Pipeline'})) # 'headerIconPath': qicons.launcher.clock16
+			columns.insert(i+8, ('qclock_last_launchtime',     'QCl Launch\nTime', 'date',   EDIT,    {'columnGroup': 'Pipeline'}))
+
 		#('python_benchmark',       'Python\nBenchmark','int',   EDIT,      {'columnGroup': 'Hardware'}),
 		#('qshot_maya',            'Qshot\nMaya',      'str',   EDIT,       {'columnGroup': 'Pipeline', 'hidden': True}),
 		#('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),

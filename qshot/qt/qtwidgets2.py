@@ -194,7 +194,21 @@ class Base(object):
 				self.setContentsMargins(*v)
 				return -1, -1 # hack
 		else:
-			raise AttributeError(k)
+			try:
+				import inspect
+				mro = inspect.getmro(self.__class__)
+				if 'Qt' in str(mro[0]):
+					qt_class = str(mro[0])
+				elif 'Qt' in str(mro[1]):
+					qt_class = str(mro[1])
+				else:
+					qt_class = str(self.__class__)
+			except:
+				qt_class = str(self.__class__)
+			qt_class = qt_class.split("'")[1]
+			raise AttributeError(
+				"Could not resolve argument to any matching method on `%s`" % qt_class
+			)
 
 	def _print(self, text='', prefix='  '):
 		if PRINT_SETATTR:

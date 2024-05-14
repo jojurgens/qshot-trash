@@ -15,8 +15,15 @@ class ToolBar(shot_toolbar.ToolBar):
 			text = ' Update bid/status',
 			icon = qicons.icons.command_prompt_16.getQIcon(),
 			clicked = self.updateBid,
-			parentLayout = self.mainLayout
+			parentLayout = self.mainLayout,
+			toolTip = 'Update Layout & Anim bid days on selected sequences'
 		)
 
 	def updateBid(self):
-		run_script.update_bid_days(self.project['code'])
+		if not self.page.selectedEntities():
+			self.page.showAppMessage('warning', 'No', 'Nothing selected')
+		else:
+			run_script.bid_days_command(
+				projectcode = self.project['code'],
+				sequences = ','.join([q['code'] for q in self.page.selectedEntities()])
+			)

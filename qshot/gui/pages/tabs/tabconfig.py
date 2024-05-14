@@ -232,7 +232,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 
 	def addExplorerTab(self, TABS):
-		if self._pageType in ('Shot', 'Asset') and self._project['path_template'] >= 2023:
+		if self._pageType=='Task' or (self._pageType in ('Shot', 'Asset') and self._project['path_template'] >= 2023):
 			className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
 		else:
 			className = 'qshot.gui.explorer.legacy.oldexpl_tab.OldExploreTab'
@@ -482,6 +482,21 @@ class TabConfig(splitTabManager.SplitTabManager):
 				entries = pageConfig.rightTabs2023
 			for name, tabConfig in entries:
 				TABS.append([name, tabConfig])
+
+		if self._pageType in ('Asset', 'Shot') and 'dev' in __file__.lower():
+			className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
+			TABS.append([
+				TABNAMES.explore,
+				{
+					'class': className,
+					'trf_pageType': TABNAMES.explore,
+					'code': TABNAMES.explore,
+					'title': 'File Browser 2',
+					'icon': ima.icon2('fa.folder'),
+					'trf_hello': '322ras',
+				}
+			])
+
 
 	def _addInfoTab(self):
 		def lazyLoadMoviePanel(parent, app, config_page, **kwargs):

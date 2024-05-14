@@ -936,7 +936,8 @@ class HotKeys(object):
 			('Ctrl+Alt+Shift+U',  lambda: window.setProject('big_buck_bunny'), 'Big Buck Bunny'),
 
 			('F',  lambda: self.hotkeyPressed('F'), 'Show open folder menu, where applicable'),
-			('U',  lambda: self.hotkeyPressed('U'), 'Open Nuke menu, where applicable'),
+			('N',  lambda: self.hotkeyPressed('N'), 'Open Nuke menu, where applicable'),
+			('U',  lambda: self.hotkeyPressed('U'), 'Open Usd menu, where applicable'),
 		]
 		if qshot.config.Permissions.show_taskwork_page:
 			c._nav.QPROJECT # adding TaskWork page hotkey

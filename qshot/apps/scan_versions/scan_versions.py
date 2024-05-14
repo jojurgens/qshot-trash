@@ -21,6 +21,7 @@ LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
+
 if qshot.TYPE_CHECKING:
 	from qshot._typing import *
 

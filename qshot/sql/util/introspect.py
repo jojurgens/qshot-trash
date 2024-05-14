@@ -1,14 +1,12 @@
 # MERGE MESS
 from __future__ import print_function
-import os, sys, time, imp
+import os, sys, time
 
 if __name__ == '__main__':
-	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	_x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot':
-		_x = os.path.dirname(_x)
-	imp.load_module('startup', *imp.find_module('startup', [_x])).startup() # type: ignore
+	x = os.path.dirname(os.path.abspath(__file__))
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
 
 from qshot.core.exceptions import SchemaError
 import qshot.sql.model as m
