@@ -24,7 +24,7 @@ class FunkyTabWidget(QtGui.QTabWidget, stateful2.StatefulWidget):
 			tearOffCallback = None, # type: callable | None
 			restoreCallback = None, # type: callable | None
 		):
-		QtGui.QTabWidget.__init__(self, parent)
+		QtGui.QTabWidget.__init__(self, parent) # PyQt5 fail
 		stateful2.StatefulWidget.__init__(self, parent, app, objectName)
 
 		self._enableTearoff = enableTearoff
@@ -45,7 +45,7 @@ class FunkyTabWidget(QtGui.QTabWidget, stateful2.StatefulWidget):
 			parentSplitter._shittySplitterHackOhNo.connect(
 				self._shittySplitterHackOhNoItHurts)
 			parentSplitter.splitterHandleDoubleClicked.connect(
-			    lambda *x: self.toggleCollapse(collapse=True))
+			    lambda index, button: self.toggleCollapse(collapse=True))
 
 		tabBar = TabBarWithTearoffButton(self, enableTearoff=enableTearoff)
 		self.setTabBar(tabBar)

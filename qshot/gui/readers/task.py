@@ -141,7 +141,7 @@ def fetch_linked_tasks(link_type,
 	elif not columns:
 		columns = (
 			'id, code, step, status, usernames, %s, status_changed,'
-			' status_changed_by, _note_count, projectname,'
+			' status_changed_by, _note_count, projectname, project_id,'
 			' bid_days, days_adjust, %s, %s'
 			% (link_id_column, c.TASK_OLDREMAIN, c.TASK_OLDWORKED)
 		)

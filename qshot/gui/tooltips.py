@@ -312,10 +312,15 @@ class ColumnTips:
 			return ''
 
 	class Shot(_tip):
-		sec_per_day = """Estimate the number of seconds per day for animating this shot (including block).
-		This number is used to alculate the number of bid days for the shot/sequence."""
+		sec_per_day = """Estimate the number of seconds per day for animating
+		this shot. This number is used to alculate the number of bid days for
+		the shot/sequence."""
 
-		anim_days = 'Automatically calculated number that shows how long one would expect it to take to animate this shot - based on estimated seconds per day divided by shot length'
+		sec_per_day_layout = sec_per_day.replace('animating', 'doing layout on')
+
+		anim_days = """Automatically calculated number that shows how long one
+		would expect it to take to animate this shot - based on estimated
+		seconds per day divided by shot length"""
 
 		_editorial = """
 			The in/out points of the shot.

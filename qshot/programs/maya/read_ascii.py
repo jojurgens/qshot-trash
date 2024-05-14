@@ -134,7 +134,10 @@ def readRange(path):
 
 #@mayaFileErrors
 def readReferences(path, max_lines=1000):
-	import scene # avoid circular import
+	try:
+		import scene # avoid circular import
+	except:
+		from . import scene
 	refs = {}
 	FILE = open(path, 'r')
 	line = FILE.readline()

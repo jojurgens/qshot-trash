@@ -6,7 +6,7 @@ import qshot.qt.all as qt
 from qshot.qt.all import Qt
 import qshot.qt.all as qt
 from qshot import icons2 as qicons
-from qshot import loggers2 as loggers
+from qshot import loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 from qshot import loggers

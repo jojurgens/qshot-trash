@@ -564,18 +564,27 @@ def create_demo_project(
 
 
 def save_hostinfo(parent=None, set_qshot=False, set_qclock=False):
-	from qshot.qt.QtCore import QProcess
-
-	args = [_qshot_bootstrap.PACKAGE_ROOT + '/scripts/save_hostinfo.py']
-	if set_qshot:
-		args.append('-qshot_gui')
-	if set_qclock:
-		args.append('-qclock_gui')
-
-	print(_qshot_bootstrap.PYTHON + ' ' + ' '.join(args))
-	process = QProcess(parent)
-	process.start(_qshot_bootstrap.PYTHON, args)
-
+	#from qshot.qt.QtCore import QProcess
+    #
+	#args = [_qshot_bootstrap.PACKAGE_ROOT + '/scripts/save_hostinfo.py']
+	#if set_qshot:
+	#	args.append('-qshot_gui')
+	#if set_qclock:
+	#	args.append('-qclock_gui')
+    #
+	#print(_qshot_bootstrap.PYTHON + ' ' + ' '.join(args))
+	#process = QProcess(parent)
+	#process.start(_qshot_bootstrap.PYTHON, args)
+	try:
+		from qshot.lib.helpers import import_file
+		save_hostinfo = import_file(
+			'save_hostinfo', _qshot_bootstrap.PACKAGE_ROOT + '/scripts/save_hostinfo.py'
+		)
+		save_hostinfo.run(qshot_launch=set_qshot, qclock_launch=set_qclock)
+	except Exception as err:
+		print('save_hostinfo failed:', repr(err))
+		from qshot import report_exception
+		report_exception(force=True)
 
 def _set_last_used_qshot():
 	"""

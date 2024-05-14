@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-from qshot.lib.dicts import sdict, odict
+from qshot.lib.dicts import sdict
 _ = sdict
 from qshot.config.tasks import step_status_config_2017 as conf2017
 from qshot.config.tasks.projects import odd as conf_odd
@@ -43,6 +43,9 @@ STEP_STATUS_CONFIG = _(
         knerten4 = conf_k4.K4_PIPELINE_STEPS.steps.Shot_playable,
         knerten5 = conf_k4.K4_PIPELINE_STEPS.steps.Shot_playable,
     ),
+	cache_steps = {
+		'default': ['animcache', 'cfxsim', 'slaprender', 'vfx'],
+	},
 
 	step_gui_names = {
 		# gui display names used in asset/shot/seq columns and task filters box

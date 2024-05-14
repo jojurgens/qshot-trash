@@ -1,7 +1,3 @@
-# https://stackoverflow.com/questions/39492471/how-to-extend-the-logger-logging-class
-# https://github.com/symbolix/xlog_example
-from __future__ import print_function, absolute_import
-
 import os, sys, time
 import traceback
 from copy import deepcopy
@@ -14,20 +10,19 @@ from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_T
 from qshot.qsix import basestring, unicode
 
 
+# Custom log levels
 DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
 NAG2 = 4
 PRINT = 100
 
+# Add custom level names
 logging.addLevelName(NAG, "NAG")
 logging.addLevelName(NAG2, "NAG2")
 logging.addLevelName(NOTICE, "NOTICE")
 logging.addLevelName(PRINT, "PRINT")
 logging.addLevelName(DEBUG2, "DEBUG2")
-
-## CRITICAL ERROR WARNING NOTICE INFO DEBUG NAG NAG2
-## re.findall(r'\b(CRITICAL|ERROR|WARNING|NOTICE|INFO|DEBUG|NAG|NAG2)\b', text)
 
 if sys.version_info.major==3:
 	_levelNames = logging._nameToLevel # type: ignore
@@ -36,8 +31,6 @@ else:
 	from logging import _levelNames # type: ignore
 
 _NULLHANDLER = logging.NullHandler
-#_FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(filename)s:%(lineno)s - %(funcName)s - %(message)s'# (%(levelname)s)
-#_FORMATTING_TEMPLATE = '%(name)s - %(lineno)s : %(funcName)s - %(message)s # %(levelname)5s %(asctime)s'# (%(levelname)s)
 _FORMATTING_TEMPLATE = '%(message)s  //  %(funcName)s() - %(filename)s, line %(lineno)s  //  %(levelname)s,  %(asctime)s '
 
 EXTRA_LOGGERS_NAMES = {
@@ -63,9 +56,13 @@ class QshotLogger(logging.getLoggerClass()):
 		self.manager.emittedNoHandlerWarning = 1
 
 	def __repr__(self):
-		return "<%s (%s) at %s>" % (str(self.__class__).split("'")[1],
-									self.name,
-									hex(id(self)).upper().replace('X', 'x'))
+		return "<%s (%s) at %s>" % (
+			str(self.__class__).split("'")[1],
+			self.name,
+			hex(id(self)).upper().replace('X', 'x')
+		)
+	def setLevel(self, level):
+		super(QshotLogger, self).setLevel(level)
 
 	def _log(self, level, msg, args, exc_info=None, extra=None, frame=None, **kwargs):
 		"""
@@ -108,11 +105,6 @@ class QshotLogger(logging.getLoggerClass()):
 
 		# ---------------------------------------------------------------------
 
-		# DEPRECATEDISH: Add name of class to function name where applicable.
-		##if 'classname' in kwargs:
-		##	# Class name passed by caller. This is useful when caller is a classmethod, for example
-		##	func = '%s.%s' % (kwargs['classname'], func)
-		##else:
 		locals_ = sys._getframe(2).f_locals
 		if 'self' in locals_:
 			func = '%s.%s' % (locals_['self'].__class__.__name__, func)
@@ -202,22 +194,6 @@ class QshotLogger(logging.getLoggerClass()):
 				return
 			logger = logger.parent
 
-	def RAISE(self, msg, *args, **kwargs):
-		"""
-		Raise ``qshot.exc.DebugError`` if debug mode is on, otherwise log an
-		Exception message. This is for catching none-critical errors that are
-		allowed to happen when running in production mode
-		"""
-		# Probably deprecate this. Too much of a good thing
-		import qshot.core.support
-		if qshot.core.support._DIE_ON_ALL:
-			raise qshot.exc.DebugError(msg)
-		else:
-			try:
-				raise qshot.exc.DebugError(msg)
-			except exception as err:
-				self.exception(err)
-
 	# A few extra methods for use when redirecting print statements to the logger
 	def close(self):
 		pass
@@ -228,9 +204,6 @@ class QshotLogger(logging.getLoggerClass()):
 			return
 		self._log(NOTICE, u' '.join(args), [])
 
-
-##logging.setLoggerClass(QshotLogger) # NO NO NO!
-
 QSHOT_LOGGER = logging.getLogger('qshot')
 QLOAD_LOGGER = logging.getLogger('qload')
 
@@ -240,18 +213,6 @@ QLOAD_LOGGER = logging.getLogger('qload')
 # https://docs.python.org/2/library/logging.html#logging.Logger.propagate
 QSHOT_LOGGER.propagate = False
 QLOAD_LOGGER.propagate = False
-
-def _getDefaultLevel():
-	if os.getenv('LOGLEVEL') not in ('', '0'):
-		logLevel = os.getenv('LOGLEVEL')
-		if all([x.isdigit() for x in str(logLevel)]):
-			logLevel = int(logLevel)
-		elif logLevel in _levelNames:
-			logLevel = _levelNames[logLevel]
-	else:
-		logLevel = WARN
-	return logLevel
-
 
 def getLogger(name, level=0, loggerClass=QshotLogger):
 	# type: (str, int, object) -> QshotLogger
@@ -308,8 +269,6 @@ class StdoutLogger(QshotLogger):
 		self._log(PRINT, u' '.join(args), [])
 
 STDOUT_LOGGER = getLogger('qshot.stdout', PRINT, StdoutLogger) # type: StdoutLogger # type: ignore
-##STDOUT_LOGGER.propagate = False
-##STDOUT_LOGGER.setLevel(100)
 
 # Various loggers that are disabled by default, to avoid insane amounts of
 # logging on things we usually don't need to see
@@ -579,51 +538,55 @@ def logLevelMenu(parent):
 
 	return LogLevelMenu(parent)
 """
-_loggy = getLogger('qshot.loggers', level=NAG)
+if __name__=='__main__':
 
-_loggy.critical('loggg: Something really bad happened')
-time.sleep(0.1)
-_loggy.error('loggg: Shit got sick')
-time.sleep(0.1)
-_loggy.warn('loggg: Look behind you!')
-time.sleep(0.1)
-_loggy.notice('loggg: Note this notice')
-time.sleep(0.1)
-_loggy.info('loggg: Here\'s some info for ya')
-time.sleep(0.1)
-_loggy.debug('loggg: Debug my ass')
-time.sleep(0.1)
-_loggy.nag('loggg: Naggy nanny')
-time.sleep(0.1)
-_loggy.nag('loggg: Naggety nag nag nag')
+	_loggy = getLogger('qshot.loggers', level=NAG)
 
-def _demo(log, prefix='', echo=True):
-	def log_stuff(log):
-		log.debug('debug message (%i)' %  DEBUG)
-		log.info('info message (%i)' %  INFO)
-		log.warn('warning message (%i)' %  WARN)
-		log.error('error message (%i)' %  ERROR)
-		log.critical('error message (%i)' %  CRITICAL)
-	assert isinstance(log, QshotLogger)
-	default_level = log.level
+	_loggy.critical('loggg: Something really bad happened')
+	time.sleep(0.1)
+	_loggy.error('loggg: Shit got sick')
+	time.sleep(0.1)
+	_loggy.warn('loggg: Look behind you!')
+	time.sleep(0.1)
+	_loggy.notice('loggg: Note this notice')
+	time.sleep(0.1)
+	_loggy.info('loggg: Here\'s some info for ya')
+	time.sleep(0.1)
+	_loggy.debug('loggg: Debug my ass')
+	time.sleep(0.1)
+	_loggy.nag('loggg: Naggy nanny')
+	time.sleep(0.1)
+	_loggy.nag('loggg: Naggety nag nag nag')
 
-	if echo:
-		print('\nWith default level')
-	log_stuff(log)
+	def _demo(log, prefix='', echo=True):
+		def log_stuff(log):
+			log.debug('debug message (%i)' %  DEBUG)
+			log.info('info message (%i)' %  INFO)
+			log.warn('warning message (%i)' %  WARN)
+			log.error('error message (%i)' %  ERROR)
+			log.critical('error message (%i)' %  CRITICAL)
 
-	if echo:
-		print('\nLog instance set to level ERROR')
-	log.setLevel(ERROR)
-	log_stuff(log)
-	log.setLevel(default_level)
+		default_level = log.level
 
-	if echo:
-		print('\nWith global level set to CRITICAL')
-	QSHOT_LOGGER.setLevel(CRITICAL)
-	log_stuff(log)
-	QSHOT_LOGGER.setLevel(DEBUG)
+		if echo:
+			print('\nWith default level')
+		log_stuff(log)
 
-if __name__ == '__main__':
+		if echo:
+			print('\nLog instance set to level ERROR')
+		log.setLevel(ERROR)
+		log_stuff(log)
+		log.setLevel(default_level)
+
+		if echo:
+			print('\nWith global level set to CRITICAL')
+		QSHOT_LOGGER.setLevel(CRITICAL)
+		log_stuff(log)
+		QSHOT_LOGGER.setLevel(DEBUG)
+
+	# -----------------------------------------------------------------------
+
+
 	import time
 	tm = time.time()
 	QSHOT_LOGGER.setLevel(DEBUG)
@@ -658,5 +621,4 @@ if __name__ == '__main__':
 	_logger1.warn( '_logger1 warn')
 	_logger0.critical( '_logger0 critical')
 	_logger1.critical( '_logger1 critical')
-
 """

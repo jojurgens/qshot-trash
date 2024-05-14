@@ -245,6 +245,6 @@ if __name__=='__main__':
 		'label': '6 Godkjent avspasering (hele dager)',
 		'project_code': 'ferie_fravaer',
 		'project_id': 1630,
-		'taskgroup_id': 1674L,
+		'taskgroup_id': 1674,
 		'user_id': 959
 	})

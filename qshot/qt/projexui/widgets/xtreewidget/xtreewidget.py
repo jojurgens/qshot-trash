@@ -1752,7 +1752,8 @@ class XTreeWidget2(XTreeWidget):
     Refactoring stuff, but keeping it in a separate class so we
     don't break existing widgets while working on this. Parts of this is staken from
     """
-
+    # fixme: Need some data getter methods.
+    # See qshot.apps.qclock.gui.activity_panel.activity_panel for how to use self.traverseItems
     def clear(self):
         """
         Removes all the items from this tree widget.  This will go through

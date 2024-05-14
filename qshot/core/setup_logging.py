@@ -39,7 +39,7 @@ from qshot import loggers
 from qshot.loggers import QSHOT_LOGGER
 
 LOGFILE_FORMATTING = '%(levelname)8s %(asctime)s - "%(funcName)35s" %(message)-120s - %(name)-45s - %(pathname)s:%(lineno)s'
-STDOUT_FORMATTING = LOGFILE_FORMATTING #'%(funcName)35s %(message)-120s - %(name)-45s - %(pathname)s:%(lineno)s'
+STDOUT_FORMATTING  = '%(funcName)35s %(message)-120s - %(name)-45s - %(pathname)s:%(lineno)s'
 
 def add_file_handler(
     logger=None, logfile='', format_template=LOGFILE_FORMATTING, error_handling='warn'

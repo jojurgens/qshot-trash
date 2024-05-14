@@ -237,10 +237,10 @@ class Reporter(object):
 			import qshot
 			extra_data = extra_data or {}
 			extra_data.update({
-				'qshot': qshot.__version__,
-				'session': qshot._SESSION_NAME,
-				'user': qshot.USERNAME,
-				'python': sys.version.split(' ')[0]
+				'_QSHOT': qshot.__version__,
+				'_SESSION': qshot._SESSION_NAME,
+				'_USER': qshot.USERNAME,
+				'_PYTHON': sys.version.split(' ')[0]
 			})
 			if 'maya' in sys.executable.lower():
 				import pymel.all as p

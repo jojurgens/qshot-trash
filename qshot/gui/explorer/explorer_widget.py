@@ -1,5 +1,3 @@
-from __future__ import print_function
-from __future__ import absolute_import
 from __future__ import division
 import os, time, sys
 from functools import partial
@@ -12,11 +10,20 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-from qshot.qsix import unicode, range2
+
+if __name__=='__main__':
+	import qshot.gui.explorer.explorer_widget as this
+	this._demo()
+	sys.exit(0)
+
+
+from qshot.qsix import unicode, range2, reload
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import all as qt
 tm = time.time()
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
+from qshot import loggers
 from qshot import Path, Path as QPath
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.spyder.explorer as spyder_explorer
@@ -25,18 +32,18 @@ import qshot.config.tasks as config_tasks
 import qshot.filesys.projectpaths
 from qshot.filesys import constants as ppk
 import qshot.qt.widgets.stateful as stateful
-
-import qshot.gui.explorer as ex
-from qshot.gui.explorer import _x
-import qshot.gui.explorer.explorer_widget_scratch as scratch
-import qshot.gui.explorer.fileinfo_widget as fileinfo_widget
 import qshot.sm
+from qshot.qt import qtwidgets2 as qtw
 
-from qshot import loggers
+from .explorer_config import _x
+from . import explorer_config as ex
+from . import explorer_paths
+from . import fileinfo_widget
+
 _log = loggers.getLogger(ex._LOGNAME+'.command')
 
 if qshot.TYPE_CHECKING:
-	import qshot.gui.explorer.explorer_tab
+	from . import explorer_tab
 
 
 class AdressBar(QtGui.QToolBar):
@@ -113,6 +120,25 @@ class AdressBar(QtGui.QToolBar):
 		)
 		self.addAction(parent_action)
 
+class ExplorerTreeWidget(spyder_explorer.ExplorerTreeWidget):
+
+	def open(self, fnames=None):
+		"""Open files with the appropriate application"""
+		self._log.debug('')
+
+		if qshot._NAVIGATION_HELPER:
+			from  qshot.filesys.launch_files import launch_files
+
+			from qshot.gui.pages.entity_page import EntityPage
+			EntityPage._signal_from_subtab_2019
+			#project = self.parent().parent().parentPageEvilHack.project # jadda jadda jadda
+			#qshot.filesys.launch_files.launch_files(project['code'], fnames)
+
+		# OPEN FILE
+		if fnames is None:
+			fnames = self.get_selected_filenames()
+
+		self.explorerOpen.emit({'files': fnames})
 
 class ExplorerWidget(QtGui.QWidget):
 	_log = loggers.getLogger(ex._LOGNAME+'.ExplorerWidget'+_x)
@@ -164,7 +190,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.buildWidget(show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS)
 
 	def parent(self):
-		# type: () -> qshot.gui.explorer.explorer_tab.ExploreTab
+		# type: () -> explorer_tab.ExploreTab
 		return super(ExplorerWidget, self).parent()
 
 	def buildWidget(
@@ -178,7 +204,7 @@ class ExplorerWidget(QtGui.QWidget):
 		):
 		self._log.debug('')
 
-		with spyder_explorer.ExplorerTreeWidget(
+		with ExplorerTreeWidget(
 			    self, show_cd_only=show_cd_only
 				) as self.treewidget:
 			self.treewidget.setObjectName(self.NAME+'/treewidget')
@@ -193,12 +219,7 @@ class ExplorerWidget(QtGui.QWidget):
 			self.treewidget.create_context_menu_actions = \
 				lambda: _override__create_context_menu_actions(self.treewidget)
 
-		# Setup toolbar
-		self.toolbar = ToolBar(
-			self, self.treewidget, SUBTAB_ARGS,
-			self.NAME+'/toolbar', self.parentPageEvilHack
-		)
-
+		self.toolbar = self._add_toolbar(SUBTAB_ARGS)
 		vlayout = self.mainLayout = QtGui.QVBoxLayout()
 		self.setLayout(vlayout)
 
@@ -228,6 +249,13 @@ class ExplorerWidget(QtGui.QWidget):
 		splitter.setContentsMargins(0, 0, 0, 0)
 		self.setContentsMargins(0, 9, 0, 0)
 
+	def _add_toolbar(self, SUBTAB_ARGS):
+		toolbar = ToolBar(
+			self, self.treewidget, SUBTAB_ARGS,
+			self.NAME+'/toolbar', self.parentPageEvilHack
+		)
+		return toolbar
+
 	def on_selection_changed(self, paths):
 		self._log.nag('')
 		if paths:
@@ -250,7 +278,9 @@ class ExplorerWidget(QtGui.QWidget):
 	def load_debug_tab(self, text):
 		self.tab_debug.load(text)
 
-	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
+	def set_path(self, entity_type, what, data, set_button=False, **kwargs):
+		if what:
+			qshot.RAISE_HELL('I guess we DO need the what arg then')
 		self._log.debug('')
 		self._shitfuck_args = locals().copy()
 		if not data or data[0].get('projectname') not in ('solan2','solan3','hakkebakke'):
@@ -259,12 +289,11 @@ class ExplorerWidget(QtGui.QWidget):
 		# why this happen w data on solan? Does it happen anywhere else?
 		if not data:
 			data = self.entities
-		#else:
-		#	qshot.RAISE_HELL('no data passsed to set_shitfucker')
 
 		if isinstance(data, dict):
 			qshot.RAISE_HELL('data not dict')
 			data = [data]
+
 		if entity_type==qshot.constants.DEADLINE_PAGETYPE:
 			path = data[0]['OutDir'].split(',')
 			if path:
@@ -280,16 +309,13 @@ class ExplorerWidget(QtGui.QWidget):
 				self.hide_widgets()
 			return
 
+		what = self.toolbar.selected_buttons[entity_type]
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
 		if set_button and self.toolbar.buttons:
-			if data[0]['projectname']=='big_buck_bunny':
-				self._log.debug('big_buck_bunny setChecked shotdir button')
-				self.toolbar.buttons['shotdir'].setChecked(True)
-				self.what = 'shotdir'
 
-			elif entity_type in ('Shot','Task'):
-				if what in ('block','anim','light'):
+			if entity_type in ('Shot','Task'):
+				if what in ('block', 'anim', 'light'):
 					self._log.debug('setChecked animdir button')
 					self.toolbar.buttons['animdir'].setChecked(True)
 					self.what = ppk.ANIMDIR
@@ -302,7 +328,7 @@ class ExplorerWidget(QtGui.QWidget):
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = ppk.COMPDIR
 
-		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
+		explorer_paths.set_path(self, entity_type, what, data, **kwargs)
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
@@ -329,10 +355,14 @@ class ExplorerWidget(QtGui.QWidget):
 			self.tab_fileinfo.show()
 		self.spacer.hide()
 
-	def do_set_folder_refactoring(self, filepath, select_file='', show_warning=True,
-	                              show_create_dir=True, warning_text=''):
-		scratch.do_set_folder_refactoring(self, filepath, select_file,
-		                                  show_warning, show_create_dir, warning_text)
+	def do_set_folder_refactoring(
+		    self, filepath, select_file='', show_warning=True,
+		    show_create_dir=True, warning_text=''
+		):
+		explorer_paths.do_set_folder_refactoring(
+			self, filepath, select_file,
+			show_warning, show_create_dir, warning_text
+		)
 
 	def _go_up_to_existing_parent(self, dirpath):
 		self.requested_path = dirpath = Path(dirpath)
@@ -354,9 +384,9 @@ class ExplorerWidget(QtGui.QWidget):
 		return self.nearest_parent
 
 	def chdir(self, path, showHideWidgets=True, go_up_to_existing_parent=None):
-		if self.toolbar.adress_field.hasFocus()\
-		   and not os.path.exists(path):
+		if self.toolbar.adress_field.hasFocus() and not os.path.exists(path):
 			return
+		self,showHideWidgets
 		if not path:
 			self._log.debug('CHDIR abort - no path')
 			return False
@@ -397,6 +427,7 @@ class ExplorerWidget(QtGui.QWidget):
 		try:
 			self.treewidget.chdir(path)
 			#self.show_widgets(showHideWidgets)
+			self.show_widgets(True)
 			return True
 		except Exception as err:
 			self.show_message(u'OS Error: %s'%err)
@@ -409,6 +440,7 @@ class ExplorerWidget(QtGui.QWidget):
 				i += 1
 			try:
 				self.treewidget.chdir(parent)
+				self.show_widgets(True)
 			except Exception as err:
 				self.hide_widgets(showHideWidgets)
 				self.show_message(u'Python error:\n'+unicode(err))
@@ -447,7 +479,7 @@ class ExplorerWidget(QtGui.QWidget):
 			args = self._shitfuck_args
 			args.update(args.pop('kwargs'))
 			args.pop('self')
-			self.set_shitfucker(**args)
+			self.set_path(**args)
 
 			if 'solan' in link and 'xsheet' in link:
 				# we could use lots of warnings likethis
@@ -466,7 +498,6 @@ class ExplorerWidget(QtGui.QWidget):
 		})
 		return info
 
-
 class ToolBar(QtGui.QToolBar):
 	_log = loggers.getLogger(ex._LOGNAME+'.ToolBar')
 
@@ -484,7 +515,7 @@ class ToolBar(QtGui.QToolBar):
 		self.setIconSize(QtCore.QSize(16, 16))
 		self.setFixedHeight(30)
 		self.selected_buttons = {
-			'Shot': 'shotdir',
+			'Shot': ppk.SEQDIR,
 			'Asset': 'assetdir',
 			'Version': 'imageseq'
 		}
@@ -519,13 +550,15 @@ class ToolBar(QtGui.QToolBar):
 			self.adress_field.setMinimumWidth(180)
 			self.addWidget(self.adress_field)
 
+		self.addWidget(qtw.Label(' '))
+
 		if self.SUBTAB_ARGS['page_type'] == 'Task':
 			self.buttons = {}
 		else:
 			self._setup_buttons()
 
 	def parent(self):
-		# type: () -> qshot.gui.explorer.explorer_widget.ExplorerWidget
+		# type: () -> explorer_widget.ExplorerWidget
 		return super(ToolBar, self).parent()
 
 	def _setup_navigation_actions(self):
@@ -568,30 +601,24 @@ class ToolBar(QtGui.QToolBar):
 		)
 		self.addAction(parent_action)
 
+
+	def _switch_dir(self, entity_type, what, **kwargs):
+		if what=='dingaDangDong':
+			what = 'cache/animcache'
+		self.WHAT_HACK = what
+		self.selected_buttons[entity_type] = what
+		parent = self.parent() # type: ExplorerWidget
+		parent.set_path(
+			entity_type, '', data=None, change_shot=False, caller='ToolBar', **kwargs
+		)
+
 	def _setup_buttons(self):
 		self.buttons = {}
 		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}, 'Render': {}, 'Version': {}}
 		self.addWidget(QtGui.QLabel('   '))
-
-		def switch_dir(entity_type, what):
-			self.WHAT_HACK = what
-			self.selected_buttons[entity_type] = what
-			parent = self.parent() # type: qshot.gui.explorer.explorer_widget.ExplorerWidget
-			parent.set_shitfucker(
-				entity_type, what, data=None, change_shot=False, caller='ToolBar'
-			)
 		self.actionGroup= QtGui.QActionGroup(self)
 
-		if self.SUBTAB_ARGS['page_type']=='Asset':
-			self.dev_checkBox = QtGui.QCheckBox('dev')
-			self.dev_checkBox.entity_type = 'Asset'
-			self.dev_checkBox.clicked[bool].connect(
-		        lambda *x: switch_dir('Asset', self.selected_buttons['Asset']))
-			#self.dev_checkBox.hide()
-			self.addWidget(self.dev_checkBox)
-
 		for entity_type, category in (
-			['Asset',    self._get_buttons__asset()],
 			['Sequence', self._get_buttons__sequence()],
 			['Shot',     self._get_buttons__shot()],
 			['Render',   self._get_buttons__render()],
@@ -603,7 +630,7 @@ class ToolBar(QtGui.QToolBar):
 					self, text = name,
 					action_class = DirTypeAction,
 					objectname = self.NAME + '/' + code,
-					triggered = partial(switch_dir, entity_type, code)
+					triggered = partial(self._switch_dir, entity_type, code)
 				)
 				action.entity_type = entity_type
 				self.addAction(action)
@@ -612,15 +639,23 @@ class ToolBar(QtGui.QToolBar):
 				self.buttons2[entity_type][code] = action
 				self.actionGroup.addAction(action)
 				action.setVisible(False)
+				self.actionGroup.addAction(action)
 
-		#if entity_type=='Shot':
-		action = SelectOutputFolderAction('Current Version', self, self.parentPageEvilHack)
-		action.triggered.connect(lambda *x: switch_dir('Shot', action.WHAAAAAAT))
-		action.typeChanged.connect(lambda typ: switch_dir('Shot', typ))
-		self.addAction(action)
-		self.buttons['output'] = action
-		self.buttons2['Shot']['output'] = action
-		self.actionGroup.addAction(action)
+		if self.SUBTAB_ARGS['page_type']=='Shot':
+			for category in ('cache', 'output'):
+				action = SelectOutputFolderAction(
+					'Cache' if category=='cache' else 'Current Version',
+					self, self.parentPageEvilHack, category,
+					self.objectName() + '/category'
+				)
+				action.triggered[bool].connect(
+					lambda x, ac=action: self._switch_dir('Shot', ac.WHAAAAAAT)
+				)
+				action.typeChanged.connect(lambda typ: self._switch_dir('Shot', typ))
+				self.addAction(action)
+				self.buttons[category] = action
+				self.buttons2['Shot'][category] = action
+				self.actionGroup.addAction(action)
 
 	def _get_buttons__shot(self):
 		projectname = self.SUBTAB_ARGS['projectname']
@@ -648,9 +683,10 @@ class ToolBar(QtGui.QToolBar):
 		else:
 			names_codes = [
 				('Sequence',    ppk.SEQDIR),
-				('Shot',        ppk.SHOTDIR),
 				('Anim',        ppk.ANIMDIR),
 				('Light',       ppk.LIGHTDIR),
+				('CfxSim',      'cfxsimdir'),
+				('Vfx',         'vfxdir'),
 				('Comp',        ppk.COMPDIR)
 			]
 		return names_codes
@@ -693,18 +729,6 @@ class ToolBar(QtGui.QToolBar):
 			('Movie', 'movie')
 		)
 
-	def _get_buttons__asset(self):
-		#switch_dir = self.parent().set_shot
-		projectname = self.SUBTAB_ARGS['projectname']
-		names_codes = [('Asset', 'assetdir')]
-		steps = config_tasks.get_steps('Asset', projectname)
-		names_codes.extend([(x.name, x.code) for x in steps
-							if x.code not in ('proxy','setdress')])
-		for i, (code, name) in enumerate(names_codes):
-			if code=='shading':
-				names_codes[i] = ('shading','Look')
-		return names_codes#, switch_dir
-
 	def set_shot_enabled(self, on_off):
 		self._log.debug('set_shot_enabled %s'%on_off)
 		for widget in self.buttons.values():
@@ -717,34 +741,49 @@ class ToolBar(QtGui.QToolBar):
 		for k, thing in self.buttons.items():
 			thing.setVisible(thing.entity_type==entity_type)
 
-		if entity_type == 'Asset':
-			self.dev_checkBox.setEnabled(True)
-			self.dev_checkBox.setText('dev')
-			self.dev_checkBox.setMaximumHeight(22)
-			self.dev_checkBox.setMaximumWidth(222)
-		elif entity_type=='Shot':
-			pass
-			#self.dev_checkBox.setEnabled(False)
-			#self.dev_checkBox.setText('')
-			#self.dev_checkBox.setMaximumHeight(1)
-			#self.dev_checkBox.setMaximumWidth(1)
-		else:
-			return
+##		if entity_type == 'Asset':
+##			self.dev_checkBox.setEnabled(True)
+##			self.dev_checkBox.setText('dev')
+##			self.dev_checkBox.setMaximumHeight(22)
+##			self.dev_checkBox.setMaximumWidth(222)
+##		elif entity_type=='Shot':
+##			pass
+##			#self.dev_checkBox.setEnabled(False)
+##			#self.dev_checkBox.setText('')
+##			#self.dev_checkBox.setMaximumHeight(1)
+##			#self.dev_checkBox.setMaximumWidth(1)
+##		else:
+##			return
 
 		select = self.selected_buttons[entity_type]
-		if select.startswith('output') or select=='current_version':
+		self._setCheckedStateWithCompatibilityFix2024(entity_type, select)
+
+	def _setCheckedStateWithCompatibilityFix2024(self, entity_type, select):
+		if select in (
+			'dingaDangDong',
+			ppk.OUTPUT_CACHE_ANIM,
+			ppk.OUTPUT_ASSETSIM,
+			ppk.OUTPUT_RENDER,
+			ppk.OUTPUT_COMP
+		):
+			self.setCheckState(self.buttons2[entity_type]['cache'])
+		elif select.startswith('output') or select=='current_version':
 			self.setCheckState(self.buttons2[entity_type]['output'])
-		else:
+		elif select in self.buttons2[entity_type]:
 			self.setCheckState(self.buttons2[entity_type][select])
+		elif select=='shotdir':
+			# 2024-04: shotdir removed, so just avoid errors here by selecting
+			# new default if shotdir has been saved to preferences
+			self.setCheckState(self.buttons2['Shot']['seqdir'])
 
 	def setCheckState(self, checked_button):
 		"""Set check state on all buttons (we have buttons for all entity_types, with
 		the ones for the active type currently visible, so we need to make sure
 		that none of the none-visible ones is selected)"""
-		self._log.debug('')
+		self._log.debug(str(checked_button))
 		if not self.buttons:
 			return
-		for butt in self.buttons.values():
+		for name, butt in self.buttons.items():
 			if butt is not checked_button:
 				butt.blockSignals(True)
 				butt.setChecked(False)
@@ -755,6 +794,7 @@ class ToolBar(QtGui.QToolBar):
 		checked_button.setChecked(True)
 		checked_button.blockSignals(False)
 		# QtGui.QApplication.instance().processEvents()
+
 
 class SideBar(QtGui.QFrame):
 	_log = loggers.getLogger(ex._LOGNAME+'.SideBar')
@@ -812,6 +852,8 @@ def _override__create_context_menu_actions(self):
 		actions.append(None)
 	return actions
 
+# @qshot.core.override is some completely forgotten refactor, I think.
+# Only used by QLoad's Explorer context menu
 @qshot.core.override
 def _override_create_file_manage_actions(self, fnames, actions=None):
 	"""Return file management actions"""
@@ -835,16 +877,22 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 		callback_args = {
 			'context': None,
 			'filepath': fnames[0],
-			'pass_filepath_to_integrator': True}
-		action_args = {'parent': self, 'enabled': isMayaFile, 'icon': icon}
+			'pass_filepath_to_integrator': True,
+			'ignoreStupidContext': True
+		}
 
-		for integrator, label in [(c.HOOKS.open_file, 'Open in this Maya'),
-		                          (c.HOOKS.import_file, 'Import'),
-		                          (c.HOOKS.reference_file, 'Create Reference'),\
-		                          (c.HOOKS.launch_file, 'Open in New Maya')]:
-
-			callback = lambda *x: self.app.execute_command(integrator, callback_args)
-			action = spy.create_action(text=label, triggered=callback, **action_args)
+		for integrator, label, icon in [
+			(c.OPEN_FILE,      'Load',               qicons.qshot.maya3_open.QIcon),
+			(c.IMPORT_FILE,    'Import',             qicons.qshot.maya3_import.QIcon),
+			(c.REFERENCE_FILE, 'Create Reference',   qicons.qshot.maya3_reference.QIcon),
+			(c.LAUNCH_FILE,    'Launch in New Maya', qicons.qshot.maya_launch_20.QIcon)
+		]:
+			action = spy.create_action(
+				self, label, "self.app._execute_qload_command('%s')" % integrator, icon,
+				triggered = lambda *x: self.app._execute_qload_command(
+					integrator, callback_args
+				)
+			)
 			actions.append(action)
 
 	if Path(fnames[0]).ext2=='nk':
@@ -890,18 +938,22 @@ class DirTypeAction(QtGui.QAction):
 	def __repr__(self):
 		return "<DirTypeAction '%s' at %s>" % (self.objectName(), hex(id(self)))
 
+
 class SelectOutputFolderAction(QtGui.QAction):
 	entity_type = 'Shot'
 	typeChanged = QtCore.Signal(str)
 
-	def __init__(self, text, parent, parentPageEvilHack):
+	def __init__(self, text, parent, parentPageEvilHack, category, objectName):
 		super(SelectOutputFolderAction, self).__init__(text, parent)
-		self.parentPageEvilHack = parentPageEvilHack
-		self.menu = SelectOutputFolderMenu(parent, parentPageEvilHack)
-		self.menu.somethingSelected.connect(self.onMenuSelection)
+		self._parentPageEvilHack = parentPageEvilHack
+		self._category = category
+		self.menu = SelectOutputFolderMenu(parent, parentPageEvilHack, category)
+		self.menu.selectedFolderOptioon.connect(self.onMenuSelection)
 		self.setMenu(self.menu)
 		self.setCheckable(True)
-		self.WHAAAAAAT = 'output_current_version'
+		self.setObjectName(objectName)
+		self.WHAAAAAAT = 'output_current_version' if category=='output' else 'dingaDangDong'
+		self._setDebugToolTip()
 
 	def setChecked(self, state):
 		super(SelectOutputFolderAction, self).setChecked(state)
@@ -910,90 +962,182 @@ class SelectOutputFolderAction(QtGui.QAction):
 		self.WHAAAAAAT = what
 		self.setText(label)
 		self.typeChanged.emit(what)
+		self._setDebugToolTip()
+
+	def _setDebugToolTip(self):
+		if qshot.DEBUGMODE:
+			self.setToolTip('<i>what:</i><b>%s</b><br>%s' % (self.WHAAAAAAT, self.objectName()))
 
 	def parent(self):
 		# type: () -> ToolBar
 		return super(SelectOutputFolderAction, self).parent()
 
+	def __repr__(self):
+		return "<SelectOutputFolderAction (%s) '%s' at %s>" % (
+			self._category, self.objectName(), hex(id(self))
+		)
+
 
 import qshot.qt.qthelpers as qth
+
 class SelectOutputFolderMenu(QtGui.QMenu):
-	somethingSelected = QtCore.Signal(str, str)
-	def __init__(self, parent, parentPageEvilHack):
+	selectedFolderOptioon = QtCore.Signal(str, str)
+	def __init__(self, parent, parentPageEvilHack, category):
 		super(SelectOutputFolderMenu, self).__init__(parent)
 
 		# Evil hacking: This widget needs to know the parent page's project.
 		# Conceivably this may be different project on the SAME page, so should
-		# get it from the current selection *like on main task page) I honestly
+		# get it from the current selection (like on main task page) I honestly
 		# don't remember if one of the widgets between this and the page also
 		# knows the selection, but this is such a fucking mess that hasn't
 		# changed since 2015 that we just do it the evil way rather than piling on
-		# more and more hacks, like passing the page sall the way down here
+		# more and more hacks, like passing the page all the way down here
 		self.parentPageEvilHack = parentPageEvilHack
 		project = self.parentPageEvilHack.project
 		actionGroup= QtGui.QActionGroup(self)
-		#qth.makeAction(
-		#	self, 'Current Version',
-		#	lambda: self.somethingSelected.emit('current_version'),
-		#	checkable = True,
-		#	checked = True,
-		#	actionGroup = actionGroup
-		#)
 
 		def makeAction(label, what, checked=False):
 			qth.makeAction(
 				self, label,
-				lambda: self.somethingSelected.emit(what, label),
+				lambda: self.selectedFolderOptioon.emit(what, label),
 				checkable = True,
 				checked = checked,
 				objectName = self.parentPageEvilHack.objectName() + '/SelectOutputFolderMenuAction' + what,
 				actionGroup = actionGroup
 			)
 
-		makeAction('Current Version', 'current_version', checked=True)
-
-		if project['path_template'] > 2020:
-			makeAction('Anim Cache files',  ppk.OUTPUT_ANIMCACHE_FILES)
-			makeAction('Anim Cache render', ppk.OUTPUT_ANIMCACHE_RENDER)
-			makeAction('SlapRender Output', ppk.OUTPUT_SLAPRENDER)
-			makeAction('Asset Sim Output',  ppk.OUTPUT_ASSETSIM)
-			makeAction('Crowd Sim Output',  ppk.OUTPUT_CROWDSIM)
-			makeAction('Preview Output',    ppk.OUTPUT_PREVIEW)
-			makeAction('Render Output',     ppk.OUTPUT_RENDER)
-			makeAction('Comp Output',       ppk.OUTPUT_COMP)
+		stepnames = config_tasks.STEP_STATUS_CONFIG.step_gui_names
+		if category=='cache':
+			custom_stepnames = {
+				'animcache': 'AnimCache',
+				'slaprender': 'SlapRender cache',
+				'render': 'Render',
+			}
+			cache_steps = config_tasks.STEP_STATUS_CONFIG.cache_steps['default']
+			for step in cache_steps:
+				if step in custom_stepnames:
+					name = custom_stepnames[step]
+				else:
+					name = stepnames.get(step, step.capitalize()) + ' cache'
+				makeAction(name,  'cache/'+step)
 		else:
-			makeAction('Anim Cache',        ppk.OUTPUT_CACHE_ANIM)
-			makeAction('Asset Sim',         ppk.OUTPUT_ASSETSIM)
-			makeAction('Crowd Sim',         ppk.OUTPUT_CROWDSIM)
-			makeAction('Render Output',     ppk.OUTPUT_RENDER)
-			makeAction('Comp Output',       ppk.OUTPUT_COMP)
+			makeAction('Current Version', 'current_version', checked=True)
+			playable_steps = config_tasks.STEPS3.get(
+				'Shot', project['code'], playable=True
+			)
+			for step in playable_steps:
+				if step in ('animatic', 'light'):
+					continue
+				name = stepnames.get(step, step.capitalize())
+				if not name:
+					if name in ('previz', 'layout', 'block', 'amim'):
+						name += ' blast'
+					else:
+						name += ' render'
 
-##	def emit(what):
-##		self.somethingSelected.emit(what)
+				makeAction(name,  'output/'+step)
 
 	def parent(self):
 		# type: () -> ToolBar
 		return super(SelectOutputFolderMenu, self).parent()
 
 
-if __name__=='__main__':
+def getShotFolderPaths(project, category):
+	# mostly the same as SelectOutputFolderMenu, just refactoring so that it works with
+	# folder context menu in shot page. Will merge code afterwards
+	things = []
+	stepnames = config_tasks.STEP_STATUS_CONFIG.step_gui_names
+	if category=='cache':
+		custom_stepnames = {
+			'animcache': 'AnimCache',
+			'slaprender': 'SlapRender cache',
+			'render': 'Render',
+		}
+		cache_steps = config_tasks.STEP_STATUS_CONFIG.cache_steps['default']
+		for step in cache_steps:
+			if step in custom_stepnames:
+				name = custom_stepnames[step]
+			else:
+				name = stepnames.get(step, step.capitalize()) + ' cache'
+			things.append((name,  'cache/'+step))
+	else:
+		#makeAction('Current Version', 'current_version', checked=True)
+		playable_steps = config_tasks.STEPS3.get(
+			'Shot', project['code'], playable=True
+		)
+		for step in playable_steps:
+			if step in ('animatic', 'light'):
+				continue
+			name = stepnames.get(step, step.capitalize())
+			if not name:
+				if name in ('previz', 'layout', 'block', 'amim'):
+					name += ' blast'
+				else:
+					name += ' render'
+
+			things.append((name,  'output/'+step))
+	return things
+
+
+def _demo():
 	import _init_qt
 	qapp = _init_qt.startup()
-	from qshot.core import DemoApplication
 
+	from qshot.qt import all as qt
+	from qshot.lib.qdebug.widgets import make_debug_hotkeys
+	from qshot.core import DemoApplication
+	import qshot.config.projects
+	reload(qshot.config.projects)
+	import qshot.gui.sidebar.sidebar_seqlist2 as seqlist
+	reload(seqlist)
+
+	project = qshot.config.projects.default_projects['sabeltann2']
 	class APP(DemoApplication):
 		id_2018 = ('dsd','sd')
 
 	app = APP()
-	w = ExplorerWidget(None, APPX=app,
-	                   rootdir=os.path.dirname(__file__),
-	                   SUBTAB_ARGS={'page_type':'Shot',
-	                                'app_id': 's;ldkslk',
-	                                'project': {'code':'solan3',
-	                                            'id':1000,
-	                                            'technique':'Stop Motion'},
-	                                'projectname':'solan3'})
-	w.resize(800, 600)
-	w.show()
-	app.window = w
+	mainWidget = qt.QWidget()
+	mainLayout = qt.QHBoxLayout()
+	mainWidget.setLayout(mainLayout)
+
+	mainWidget.project = project
+	make_debug_hotkeys(mainWidget)
+
+	explorer = ExplorerWidget(
+		mainWidget,
+		APPX=app,
+		parentPageEvilHack=mainWidget,
+		rootdir=os.path.dirname(__file__),
+		SUBTAB_ARGS={
+			'page_type': 'Shot',
+			'app_id': 's;ldkslk',
+			'project': project,
+			'projectname': project['code'],
+		},
+	)
+	seqBrowser = seqlist.SeqBrowser2023(mainWidget, 'poof')
+	seqBrowser.setFixedWidth(255)
+	seqBrowser.setProject(project)
+	seqBrowser.content.loadListWidget()
+
+	def sequencesSelected(x):
+		data = {
+			'seqname': x[0]['code'],
+			'projectname': 'sabeltann2',
+			'entity_type': 'Shot',
+			'code': 'foo',
+			'project': project,
+		}
+		explorer.set_path(
+			'Shot', '', data=[data],
+			projectname='sabeltann2', seqname=x[0]['code'], shotname='foo'
+		)
+	seqBrowser.sequencesSelected.connect(sequencesSelected)
+
+	mainLayout.addWidget(seqBrowser)
+	mainLayout.addWidget(explorer)
+
+	mainWidget.resize(800, 600)
+	mainWidget.show()
+	app.window = mainWidget
 	qapp.exec_()

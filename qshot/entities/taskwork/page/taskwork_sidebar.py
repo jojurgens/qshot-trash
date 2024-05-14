@@ -1,7 +1,6 @@
 import qshot
 from qshot import odict, loggers, api
 from qshot.qt import QtGui
-from qshot.api import Keywords as op
 import qshot.config.tasks as config_tasks
 import qshot.qt.qtwidgets2 as qtw
 import qshot.gui.sidebar.sidebar as sidebar

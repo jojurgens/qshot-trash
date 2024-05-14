@@ -13,11 +13,11 @@ from .entitylist import *
 from .entitylist_base import EntityList, Entity
 
 ResolvableEntity   = Union[Base, EntityBase, Entity, sdict, dict, int]
-ResolvableAsset    = Union[Asset, AssetEntity, Asset, sdict, dict, int]
 ResolvableProject  = Union[Project, ProjectEntity, sdict, dict, int, str]
 REsolvableUser     = Union[User, UserEntity, sdict, dict, int, str]
+ResolvableAsset    = Union[Asset, AssetEntity, Asset, sdict, dict, int]
 ResolvableUser     = REsolvableUser # oops, typo above
-ResolvableSequence = Union[Sequence, SequenceEntity, sdict, dict, int, str]
+ResolvableSequence = Union[Sequence, SequenceEntity, sdict, dict, int]
 ResolvableVersion  = Union[Version, VersionEntity, sdict, dict, int]
 ResolvableTask     = Union[Task, TaskEntity , sdict, dict, int]
 ResolvableTaskGroup= Union[TaskGroup, Entity , sdict, dict, int]
@@ -27,6 +27,8 @@ ProjectObject = Union[Project, ProjectEntity, sdict, dict] # NOT int!
 
 # All data types in Sql columns that we may use in filters:
 filterable_type = Union[str, int, float, bool, dt.datetime]
+
+table_types = Union(*TABLE_LIST)
 
 if 0:
 	# Some code for testing in IDE

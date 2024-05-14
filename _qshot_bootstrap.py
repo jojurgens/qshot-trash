@@ -1,4 +1,4 @@
-__version__ = '3.15.1g'
+__version__ = '3.15.2'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
@@ -6,10 +6,13 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
-	from qdebug import wing
-	wing()
+	try:
+		from qdebug import wing
+		wing()
+	except:
+		pass
 
-_DEBUGPRINT = 'python' not in sys.executable
+_DEBUGPRINT = 'python' not in sys.executable or '-print_imports' in sys.argv
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks
@@ -18,7 +21,7 @@ def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 		print('[QSHOT BOOTSTRAP]: Start loading')
 	global __started__, _STARTED
 	set_sys_path()
-	if 'python' in sys.executable or 'dev' in __file__.lower():
+	if '-print_imports' in sys.argv:
 		sys.path = VerboseSysPath(sys.path)
 	CustomImports.yaml()
 	setup_logging()
@@ -187,9 +190,9 @@ def __dev():
 DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Enable stuff that may fail
-DEV2022 = 'dev' in __file__.lower() and 'master' not in __file__
+DEV2022 = False # 'dev' in __file__.lower() and 'master' not in __file__
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = USERNAME == 'jo.jurgens' and 'dev' in __file__
+DEBUGMODE = False # USERNAME == 'jo.jurgens' and 'master' not in __file__
 
 GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 
@@ -197,51 +200,22 @@ ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys,
 
 # =============================================================================
 
-def global_argparse(groups='all', name='', experimental=False):
+def global_argparse(groups='all', name='', experimental=False, allow_abbrev=False):
 	"""
 	A standardized arg parser with default Qshot arguments that can be reused
-	and expanded on by other scripts.::
+	and expanded on by other scripts. This adds all standard Qshot arguments,
+	and then you can add more on your own.
+	::
 
-	   >>> parser = _qshot_bootstrap.global_argparse()
+	   >>> parser = global_argparse()
 	   >>> parser.add_argument('foo')
 	   >>> parser.add_argument('bar')
 	   >>> parser.add_argument('foobarf')
-
-	::
-
-	    QShot Gui:
-	      -style {dark, light}   Gui only. What Qt style to use.
-	      -qt {pyqt4, pyqt5, pyside, pyside2}
-	                            Gui only, Choose which Qt wrapper to use. Qshot will
-	                            select PySide2 automatically when running in Maya,
-	                            Nuke, Rv, etc. If PyQt4 can't be found, it will fall
-	                            back to PySide2, then PyQt5
-
-	    Database:
-	      -database DATABASE    Specify database url - eg
-	                            mysql://user:password@server:3306/databasename
-	      -testdb               Use the standard test database - currently qshot4_dev
-	      -sqlite               Run Qshot with Sqlite. By default, this uses an in-
-	                            memory database, unless -sqlite_file is passed as
-	                            well.
-	      -sqlite_file SQLITE_FILE
-	                            Path to an Sqlite file to use when -sqlite is passed
-	                            as well.' If '.', use default db file in Qshot root
-	                            folder.'' If file not not exist, it will be created
-	                            and the schema will be initialized.
-	      -create_demo_project
-
-	    Logging:
-	      -log_broadcast
-	      -log_prints
-	      -logwindow
-	      -loglevel {NAG,DEBUG,INFO,WARN}
-		  -log_format_template
-	      -coverage             Run with Coverage. Output is saved to main Qshot
-	                            folder unless -coverage_path is given. Note that this
-	                            must be implemented manually in each script that wants
-	                            to use Coverage.
-
+	   >>> parser.parse_known_args()
+       usage: __test__.py [-h] [-project PROJECT] [-page PAGE] [-entity ENTITY]
+                          ...
+                          foo bar foobarf
+       __test__.py: error: the following arguments are required: foo, bar, foobarf
 	"""
 
 	from qshot.qsix import basestring
@@ -251,7 +225,10 @@ def global_argparse(groups='all', name='', experimental=False):
 		else:
 			groups = [groups]
 
-	parser = _argparse.ArgumentParser()
+	if sys.version_info.major==3:
+		parser = _argparse.ArgumentParser(allow_abbrev=allow_abbrev)
+	else:
+		parser = _argparse.ArgumentParser()
 
 	if groups=='all' or 'gui' in groups:
 		parser.add_argument('-project', type = str.lower) # not in use yet
@@ -315,6 +292,10 @@ def global_argparse(groups='all', name='', experimental=False):
 			'-log_broadcast', action='store_true', help='Emit log statements over TCP/IP'
 		)
 		gr.add_argument(
+			'-log_all', action='store_true',
+			help='Log a lot, including print statements. Print to stdout AND broadcast over TCP/IP'
+		)
+		gr.add_argument(
 			'-log_prints', action='store_true',
 			help = 'Print log statements'
 		)
@@ -322,7 +303,7 @@ def global_argparse(groups='all', name='', experimental=False):
 			'-log_to_stdout', action='store_true',
 			help = 'Redirect prints to logging'
 		)
-		gr.add_argument('-logwindow', action='store_true')
+		gr.add_argument('-logwindow', action='store_true', help='Enable all logging options')
 		gr.add_argument('-log_format_template', type=str, default='')
 		gr.add_argument('-loglevel',
 			            default = 'WARN',
@@ -335,22 +316,31 @@ def global_argparse(groups='all', name='', experimental=False):
 			# Maya's `-log` flag may interfere with our log flags, so add an empty
 			# placeholder to be on the safe side.
 			# maya.exe: error: ambiguous option: -log could match -log_prints, -logwindow, etc...
+			# FixMe: Probasbly redundant as long as `allow_abbrev` is False
 			gr.add_argument('-log', action='store_true', help='Maya placeholder')
 
-
 	if groups=='all' or 'debug' in groups or 'logging' in groups:
-		gr.add_argument('-print_imports', action='store_true')
-		gr.add_argument('-coverage',
-					help=('Run with Coverage. Output is saved to main Qshot'
-					  ' folder unless -coverage_path is given. Note that this'
-					  ' must be implemented manually in each script that wants'
-					  ' to use Coverage.'),
-					action = 'store_true')
-
+		gr.add_argument(
+			'-print_imports', action = 'store_true',
+			help="Print all changes made to sys.path"
+		)
 
 	if groups=='all' or 'debug' in groups:
+
 		gr.add_argument(
-			'-instances', type=int, default=1, help='Launch n number of Qshot windows simultaneously'
+			'-coverage', action='store_true', help = (
+			'Run with Coverage. Output is saved to main Qshot folder unless'
+			' -coverage_path is given. Note that this must be implemented manually'
+			' in each script that wants  to use Coverage.'
+			)
+		)
+		gr.add_argument(
+			'-coverage_path', default='', help='Where to save coverage.'
+		)
+
+		gr.add_argument(
+			'-instances', type=int, default=1,
+			help='Launch n number of Qshot windows simultaneously'
 		)
 		gr.add_argument(
 			'-mac', action='store_true',
@@ -363,25 +353,34 @@ def global_argparse(groups='all', name='', experimental=False):
 
 		gr.add_argument('-login', type=str, help=_argparse.SUPPRESS) # boom!
 
-
-		##parser.add_argument('-coverage_path', default='', doc='Not implemented')
-
 	return parser
+
+def simple_argstring():
+	argstring = ''
+	args = simple_argparse()
+	for flag in ('database', 'sqlite_file', 'loglevel', 'log_format_template', 'login'):
+		if flag in args:
+			argstring += ' -%s %s' % (flag, args[flag])
+	for flag in (
+		'testdb', 'sqlite', 'log_broadcast', 'log_prints', 'log_all',
+		'log_to_stdout', 'print_imports', 'mac', 'linux'):
+		if flag in args:
+			argstring += ' -' + flag
+	return argstring.strip()
 
 def simple_argparse(echo=False):
 	"""
 	Returns ``sys.argv`` as a dict, and optionally pretty prints args. We
 	use this in a few places to avoid problems when calling a script with
 	``-h``, which may lead to help being printed too early if argparse
-	arguments are defined in multiple places.
-
-	FixMe: Don't think we need this any longer.
-	"""""
+	arguments are defined in multiple places. (This can be avoided in Python 3 by passing
+	`allow_abbrev=False` to argparse)
+	"""
 	text = []
 	args = sys.argv[1:]
 	dct = {}
 
-	y = -1
+	y = 0
 	for i in args:
 		if y > len(args)-1:
 			break
@@ -409,14 +408,6 @@ def simple_argparse(echo=False):
 	if echo:
 		print('python %s %s' % (sys.argv[0], ' '.join(text)))
 	return dct
-
-def simple_argstring():
-	argstring = ''
-	args = simple_argparse()
-	for flag in 'database testdb logging log_broadcast log_prints loglevel'.split(' '):
-		if flag in args:
-			argstring += ' -%s %s' % (flag, args[flag])
-	return argstring
 
 # =============================================================================
 
@@ -756,12 +747,21 @@ def setup_logging(
 	):
 
 	sysargv = simple_argparse()
-	loglevel        = sysargv.get('loglevel', loglevel)
-	log_broadcast   = sysargv.get('log_broadcast', log_broadcast)
-	log_prints      = sysargv.get('log_prints', log_prints)
-	log_to_stdout   = sysargv.get('log_to_stdout', log_to_stdout)
-	logwindow       = sysargv.get('logwindow', logwindow)
-	format_template = sysargv.get('log_format_template', '')
+	log_all = sysargv.get('log_all')
+	if loglevel == 0:
+		if log_all:
+			loglevel = 'DEBUG'
+		else:
+			loglevel = sysargv.get('loglevel', loglevel) or 'DEBUG'
+	if not log_broadcast:
+		log_broadcast = log_all or sysargv.get('log_broadcast', log_broadcast)
+	if not log_prints:
+		log_prints = log_all or sysargv.get('log_prints', log_prints)
+	if not log_to_stdout:
+		log_to_stdout = log_all or sysargv.get('log_to_stdout', log_to_stdout)
+	if not logwindow:
+		logwindow = log_all or sysargv.get('logwindow', logwindow)
+	format_template = sysargv.get('log_format_template', format_template)
 
 	from qshot.core.setup_logging import setup_logging
 	setup_logging(**locals())
@@ -934,6 +934,9 @@ class VerboseSysPath(list):
 				'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
 			)
 		_LOG.debug(self._changes[-1])
+		if '-print_imports' in sys.argv:
+			print(self._changes[-1])
+
 
 	def _print(self):
 		print('\n'.join(self._changes))

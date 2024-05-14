@@ -123,7 +123,7 @@ def compare_path_to_template(path, template_key, template_version=None, proj=Non
 		require_ext=ResolveKeys.ext in relative_template
 	)
 
-	if not is_valid:
+	if strict and not is_valid:
 		raise ResolveAssetError('Unable to completely resolve the target path {}. What we got was: {}'.format(relative_path, result))
 
 	return result

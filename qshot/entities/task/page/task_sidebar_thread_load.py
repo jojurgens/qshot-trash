@@ -6,9 +6,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.api as api
 import qshot.icons2 as qicons
 import qshot.config.tasks as config_tasks
-from qshot.entities.task.page import BOXNAMES
 from qshot import loggers
-from qshot import loggers as _loggers2
 from . import task_sidebar_load
 
 class QueryThread(QtCore.QThread):
@@ -24,7 +22,7 @@ class QueryThread(QtCore.QThread):
 		result = api.execute_query(self._query_string,
 		                           query_name='BoxLoader', scoped_session=True)
 		tm = time.time()-tm
-		#log = _loggers2.chooseLevel(self._log, tm)
+		#log = loggers.chooseLevel(self._log, tm)
 		self._log.debug('Executed TaskBox query in {0:.2f}'.format(tm))
 		self.gotResult.emit(result)
 
@@ -97,7 +95,7 @@ class BoxLoader(QtCore.QObject):
 		query_time = time.time()-tm
 		#pr int self._QuErY.format_query()
 		#pr int('Got TaskBox result {0:.2f} sec'.format(time.time()-tm))
-		log = _loggers2.chooseLevel(self._log, query_time)
+		log = loggers.chooseLevel(self._log, query_time)
 		log('Got TaskBox {0} result in {1:.2f} sec'.format(self._what, query_time))
 		result = self._cleanup_results(result)
 		##self._log.nag('Cleanup TaskBox {0} result in {1:.2f} sec'.format(self._what, query_time))

@@ -40,10 +40,10 @@ def filepath_unicode_check(widget, path):
 
 		if widget:
 			QtGui.QMessageBox.critical(
-				widget, "You KNOW that's not allowed!"
+				widget, "Unicode Unicorn", u"ÆØÅ!"
 			)
 		else:
-			raise ValueError('Illegal characters inb path')
+			raise ValueError('Illegal characters in path')
 		return False
 	return True
 
@@ -578,13 +578,35 @@ def showMessageBox(parent, level, title='', message='',
 
 if __name__ == "__main__":
 	app = QtGui.QApplication([])
+	dlg = MegaDialog(
+		None,
+		title='MegaDialog',
+		message="I'm Angry Now",
+		text='asdsadasdasd',
+		message2="Do you want to restart Qshot?",
+		offerRestart=False,
+		buttons=None,
+		showOk=False,
+		showYes=True,
+		showCancel=True,
+		width=400,
+		height=130,
+		exitOnClose=False,
+		showDetails=False,
+	)
+	dlg.move(300,300)
+	dlg.show()
 
-	quest = showMessageBox2022(None, 'question', 'Riddle me this', '',
-							   'TEXT',
-							   'infomativeText'
-							   '\ndetailedText',
-							   defaultButton='Apply',
-							   buttons=['Apply', 'No'])
+	quest = showMessageBox2022(
+		None,
+		level='question',
+		title='Riddle me this',
+		text='text',
+		infomativeText='infomativeText',
+		detailedText='\ndetailedText',
+		defaultButton='Apply',
+		buttons=['Apply', 'No']
+	)
 
 
 
@@ -595,5 +617,6 @@ if __name__ == "__main__":
 	mainWidget = QtGui.QWidget()
 	mainWidget.show()
 	filepath_unicode_check(mainWidget, u'c:/MyMovie/abc_æøå_ÆØÅ_xyz.ma')
-	app.exec_()
+	mainWidget.hide()
+	#app.exec_()
 

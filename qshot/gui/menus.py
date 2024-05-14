@@ -430,26 +430,24 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		    actionName='show_column_history'
 		)
 
-		"""
-        self.addSeparator()
-        if 'beta' in __file__:
-            self.makeAction(
-                'Show Info Message',
-                lambda: self.showAppMessage(
-                    'info', 'Hey!', 'A pregnant goldfish is called a twit'
-                ),
-            )
-            self.makeAction(
-                'Show Warning Message',
-                lambda: self.showAppMessage('warn', 'Warny warn', 'Look behind you!'),
-            )
-            self.makeAction(
-                'Show Error Message',
-                lambda: self.showAppMessage(
-                    'error', 'Painful Wrongness', 'Miserable FailWhale. The server is on fire.'
-                ),
-            )
-        """
+		self.addSeparator()
+		if 'master' not in __file__:
+			self.makeAction(
+				'Show Info Message',
+				lambda: self.showAppMessage(
+					'info', 'Hey!', 'A pregnant goldfish is called a twit'
+				),
+			)
+			self.makeAction(
+				'Show Warning Message',
+				lambda: self.showAppMessage('warn', 'Warny warn', 'Look behind you!'),
+			)
+			self.makeAction(
+				'Show Error Message',
+				lambda: self.showAppMessage(
+					'error', 'Painful Wrongness', 'Miserable FailWhale. The server is on fire.'
+				),
+			)
 
 	def parent_is_subtab(self):
 		pageconf = self.parentPage.config_page # type: qshot.gui.pages.page_config.PageConfig
@@ -1404,12 +1402,6 @@ class ExportMenuController(QtCore.QObject):
 		        'icon':     qicons.apps.deadline,
 		        'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
 
-		    c.SUBMIT_CACHE_BETA: {
-		        'label':    'Submit Cache Beta',
-		        'callback': self.submitCacheBeta,
-		        'icon':     qicons.apps.deadline,
-		        'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
-
 		    c.EXPORT_CSV: {
 		        'label':    'Export to Excel/CSV (Ctrl+E)',
 		        'callback': lambda: self.exportExcel2019(),
@@ -1444,10 +1436,6 @@ class ExportMenuController(QtCore.QObject):
 		self._log.debug('')
 		self.signal_command.emit(c.SUBMIT_CACHE, {})#{'headers': headers, 'data': data})
 
-	def submitCacheBeta(self):
-		self._log.debug('')
-		self.signal_command.emit(c.SUBMIT_CACHE_BETA, {})#{'headers': headers, 'data': data})
-
 	def exportAnnotatedThumbnails(self):
 		self._log.debug('')
 		app = qshot.get_app(self)
@@ -1457,12 +1445,14 @@ class ExportMenuController(QtCore.QObject):
 		carlos._showInQshot(app.window, shots)
 		app.gui.setArrowCursor()
 
-	def showPopupMessage(self, message):
+	def showPopupMessage(self, message, timeout=4000):
 		if self.where == 'contextMenu':
 			menu, view = self.parent(),self.parent().parent()
 			view = self.parent().parent()
 			pos = menu.mapTo(view, menu.pos())
-			view.showPopupMessage(message, showWhileMouseDown=False, timeout=4000)
+			view.showPopupMessage(message, showWhileMouseDown=False, timeout=timeout)
+
+
 
 
 class ExportMenu(QtGui.QMenu):
@@ -1484,7 +1474,6 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, **actions[c.EXPORT_EDL])
 			self.addSeparator()
 			makeAction(self, **actions[c.SUBMIT_CACHE])
-			#makeAction(self, **actions[c.SUBMIT_CACHE_BETA])
 
 		if entity_type in ('Shot', 'Version'):
 			makeAction(self, **actions[c.EXPORT_EDITORIAL_MOV])

@@ -1,3 +1,4 @@
+from qshot.sql.model import TABLE_LIST
 from qshot.sql.helpers import _sq_exe as exquery
 
 def get_tables():
@@ -10,8 +11,9 @@ def get_tables():
     Returns:
         tables (list): List of table names.
     """
-    return exquery('SHOW TABLES from qshot4')
-
+    #result =  exquery('SHOW TABLES from qshot4')
+    #return [list(x.values())[0] for x in result]
+    return [x.__tablename__ for x in TABLE_LIST]
 
 def filter_tables(tables):
     """
@@ -50,29 +52,31 @@ def get_columns_with_only_null_or_zero(table):
 
     return exclusive_columns
 
-####tables = get_tables()
-####tables = filter_tables(tables)
-####
-####for table in tables:
-####    exclusive_columns = get_columns_with_only_null_or_zero(table)
-####    if exclusive_columns:
-####        print(f"For table {table}, the columns with only NULL, '' or 0 values are: {exclusive_columns}")
-##
-##tables = get_tables(cursor)
-##lines = ['table\tcolname\tcount\tlatest\tmaxlen\tsqa']
-##print('{table:<15}{colname:<20}{count:<12}{latest:<25}{maxlen:<10}{sqa}'
-##      .format(table='table', colname='colname', latest='latest',
-##              count='count', maxlen='maxlen', sqa='sqa'))
+##tables = get_tables()
+##tables = filter_tables(tables)
 ##
 ##for table in tables:
 ##    exclusive_columns = get_columns_with_only_null_or_zero(table)
 ##    if exclusive_columns:
-##        for col in exclusive_columns:
-##            print('{table:<15}{colname:<20}{count:<12}{latest:<25}{maxlen:<10}{sqa}'
-##                  .format(table=table, colname=col, count=0, latest='', maxlen=0, sqa='x'))
-##            lines.append('{table}\t{colname}\t{count}\t{latest}\t{maxlen}\t{sqa}'
-##                         .format(table=table, colname=col, count=0, latest='', maxlen=0, sqa='x'))
-##
-### Write to file
-##with open('count_column_use.csv', 'w') as f:
-##    f.write('\n'.join(lines))
+##        print(f"For table {table}, the columns with only NULL, '' or 0 values are: {exclusive_columns}")
+
+if __name__=='__main__':
+
+    tables = get_tables()
+    lines = ['table\tcolname\tcount\tlatest\tmaxlen\tsqa']
+    print('{table:<15}{colname:<20}{count:<12}{latest:<25}{maxlen:<10}{sqa}'
+          .format(table='table', colname='colname', latest='latest',
+                  count='count', maxlen='maxlen', sqa='sqa'))
+
+    for table in tables:
+        exclusive_columns = get_columns_with_only_null_or_zero(table)
+        if exclusive_columns:
+            for col in exclusive_columns:
+                print('{table:<15}{colname:<20}{count:<12}{latest:<25}{maxlen:<10}{sqa}'
+                      .format(table=table, colname=col, count=0, latest='', maxlen=0, sqa='x'))
+                lines.append('{table}\t{colname}\t{count}\t{latest}\t{maxlen}\t{sqa}'
+                             .format(table=table, colname=col, count=0, latest='', maxlen=0, sqa='x'))
+
+    # Write to file
+    with open('count_column_use.csv', 'w') as f:
+        f.write('\n'.join(lines))

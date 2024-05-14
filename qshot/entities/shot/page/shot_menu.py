@@ -24,7 +24,7 @@ import qshot.gui.tooltips as qhelp
 from qshot.filesys import path_template
 from qshot.filesys import constants as ppk
 
-MOV_FOLDERS = qshot.DEBUGMODE
+MOV_FOLDERS = False
 CHECK_EXISTS = True
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -33,203 +33,280 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items_first(self, showColumnName=True):
 
 		if self.first.sourcedata['entity_type'] in ('Shot', 'Version'):
-			self.makeAction("QuickPlay (q)",
-			                lambda: self.signal_command.emit('_showPlayerPopup',
-															 {'entities': self.selectedEntities()}),
-			                icon = qicons.film.play_smallArrow_darktheme,
-			                enabled = len(self.selectedEntities())==1)
+			self.makeAction(
+				"QuickPlay (q)",
+				lambda: self.signal_command.emit('_showPlayerPopup',
+												 {'entities': self.selectedEntities()}),
+				icon = qicons.film.play_smallArrow_darktheme,
+				enabled = len(self.selectedEntities())==1
+			)
 
 		if self.first.sourcedata['entity_type'] == 'Shot':
 			playbackMenu = QtGui.QMenu(self)
 			playbackMenu.setTitle('Playback')
 			self.addMenu(playbackMenu)
 
-			self.makeAction("Play Sequence",
-							lambda: self.signal_command.emit('play', {'play_all_shots_in_sequence': True}),
-			                icon = qicons.film.play_smallArrow_darktheme,
-			                enabled = len(self.selectedEntities())==1,
-							parent = playbackMenu)
+			self.makeAction(
+				"Play Sequence",
+				lambda: self.signal_command.emit('play', {'play_all_shots_in_sequence': True}),
+				icon = qicons.film.play_smallArrow_darktheme,
+				enabled = len(self.selectedEntities())==1,
+				parent = playbackMenu
+			)
 
-			self.makeAction("Play with Neighbor Shots",
-							lambda: self.signal_command.emit('play', {'play_neighbors': True}),
-							icon = qicons.film.play_smallArrow_darktheme,
-							tooltip = qhelp.play_neighbors,
-							enabled = len(self.selectedEntities())==1,
-							parent = playbackMenu)
+			self.makeAction(
+				"Play with Neighbor Shots",
+				lambda: self.signal_command.emit('play', {'play_neighbors': True}),
+				icon = qicons.film.play_smallArrow_darktheme,
+				tooltip = qhelp.play_neighbors,
+				enabled = len(self.selectedEntities())==1,
+				parent = playbackMenu
+			)
 
 			if self.first.sourcedata['projectname'] in ('kardemommeby', 'heltsuper', 'kutoppen3'):
-				self.makeAction("Play Animatic",
-					            lambda: self.signal_command.emit('play', {'play_animatic_hack': True}),
-					            icon = qicons.apps.vlc,
-								parent = playbackMenu)
+				self.makeAction(
+					"Play Animatic",
+					lambda: self.signal_command.emit('play', {'play_animatic_hack': True}),
+					icon = qicons.apps.vlc,
+					parent = playbackMenu
+				)
 		super(ViewContextMenu, self).add_items_first(showColumnName=False)
 
 
 	def add_items(self):
 		self._log.debug('')
 		project = self.first.sourcedata['project']
-		is_shot = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
-		isSubTab = self.parentPage.gui.isSubTab()
-		isInSlatePage = (is_shot and isSubTab
-		                 and (hasattr(self.parentPage, 'HACKSHIT_EntityTabWidget_Page')
-							  and self.parentPage.HACKSHIT_EntityTabWidget_Page.page_type=='Slate'))
+
+		parentIsShotPage = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
+		parentIsSubTab = self.parentPage.gui.isSubTab()
+
 		self.addSeparator()
-		if is_shot:
+		griniMovies = (
+			project.get('technique').lower() == 'stop motion'
+			and project['code'] != qshot.KARDEMOMMEBY
+		)
+		if parentIsShotPage:
 			if project['code']==qshot.KARDEMOMMEBY:
-				self.makeAction("Show Slate%s" % ('s' if len(self.selected)>1 else ''),
-								self.jumpToSlate,
-								icon = qicons.arrow.thin_left_12)
-			if not isSubTab:
-				self.makeAction("Load All Shots in Sequence",
-								self.load_siblings,
-								icon = qicons.shotgun.Shot,
-								tooltip = qhelp.shot_load_all_shots_in_seq)
+				self.makeAction(
+					"Show Slate%s" % ('s' if len(self.selected)>1 else ''),
+					self.jumpToSlateCommand,
+					icon = qicons.arrow.thin_left_12
+				)
+			if not parentIsSubTab:
+				self.makeAction(
+					"Load All Shots in Sequence",
+					self.loadSiblingsCommand,
+					icon = qicons.shotgun.Shot,
+					tooltip = qhelp.shot_load_all_shots_in_seq
+				)
 				self.addSeparator()
 
-		stopMotion = (project.get('technique').lower()=='stop motion'
-					  and project['code']!=qshot.KARDEMOMMEBY)
-		if (stopMotion or project['code']==qshot.KARDEMOMMEBY) and self.parentPage.page_type=='Shot':
+		if (griniMovies or project['code']==qshot.KARDEMOMMEBY) and self.parentPage.page_type=='Shot':
 			self.addSeparator()
 			shot_actions._create_take_action(self)
 
 		self.addSeparator()
 
-		self.setup_version_actions()
+		self.makeAction(
+			'Search for new versions', self.showScanVersionsDialog,
+			qicons.actions.search
+		)
 		self.addSeparator()
-		self.setup_path_actions()
+		self.makeFolderMenu()
 		self.addSeparator()
+		self.makeUsdMenu()
+		self.makeNukeMenu()
 
-		if not stopMotion:
-			from qshot.entities.shot.page.nuke_menu import buildNukeMenu
-			nukeMenu = buildNukeMenu(
-				self, [x.sourcedata for x in self.selected])
-			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
-
-		if is_shot:
+		if parentIsShotPage:
 			self.addSeparator()
-			editMenu = self.addActions_editShot()
+			editMenu = self.makeEditShotMenu()
 			editMenu.addSeparator()
 
-			makeAction(editMenu, "Delete Shot",
-				       self.retire,
-				       qicons.actions.kill,
-				       tooltip = qhelp.delete_shot)
+			makeAction(
+				editMenu, "Delete Shot",
+				self.retire,
+				qicons.actions.kill,
+				tooltip = qhelp.delete_shot
+			)
 
+			# If this is the shot subtab in the Slate page, show some additional commands
+			isInSlatePage = (
+				parentIsShotPage and parentIsSubTab and (
+					hasattr(self.parentPage, 'HACKSHIT_EntityTabWidget_Page')
+					and self.parentPage.HACKSHIT_EntityTabWidget_Page.page_type == 'Slate'
+				)
+			)
 			if isInSlatePage:
-				self.makeAction("Remove Shot From Slate",
-								self.removeFromSlate,
-								icon = qicons.actions.link_break,
-								tooltip = ('Remove the selected shot from the current slate. '
-										   'The shot itself will remain in Qshot, but may no longer be linked to any slate'))
+				self.makeAction(
+					"Remove Shot From Slate",
+					self.removeFromSlateCommand,
+					icon = qicons.actions.link_break,
+					tooltip = ('Remove the selected shot from the current slate. '
+							   'The shot itself will remain in Qshot, but may no longer be linked to any slate')
+				)
 				self.addSeparator()
 
-	def setup_version_actions(self):
-		self.makeAction('Search for new versions',
-	                    self.showScanVersionsDialog,
-	                    qicons.actions.search)
+	def makeNukeMenu(self):
+		from qshot.entities.shot.page.nuke_menu import buildNukeMenu
+		nukeMenu = buildNukeMenu(
+			self, [x.sourcedata for x in self.selected])
+		nukeMenu._nukeActions.signal_command.connect(self.signal_command)
+		return nukeMenu
 
-	def addActions_editShot(self):
+	def makeEditShotMenu(self):
 		editMenu = QtGui.QMenu(self)
 		editMenu.setTitle('Edit Shots')
 		editMenu.setIcon(ima.icon2('fa.pencil'))
 
 		self.addAction(editMenu.menuAction())
-		makeAction(editMenu, 'Move Selected to Sequence...',
-				   lambda : shot_actions.move_to_sequence(self),
-				   qicons.view.stack_123.getQIcon())
-		makeAction(editMenu, 'Set Sequence Prefix...',
-				   lambda: shot_actions.set_sequence_prefix(self),
-				   qicons.view.stack_123.getQIcon())
+		makeAction(
+			editMenu, 'Move Selected to Sequence...',
+			lambda : shot_actions.move_to_sequence(self),
+			qicons.view.stack_123.getQIcon()
+		)
+		makeAction(
+			editMenu, 'Set Sequence Prefix...',
+			lambda: shot_actions.set_sequence_prefix(self),
+			qicons.view.stack_123.getQIcon()
+		)
 		#makeAction(editMenu, 'Renumber Shots...',
 		#           lambda: shot_actions.rename_shots(self),
 		#           qicons.view.stack_123.getQIcon())
 		editMenu.addSeparator()
 
 		def apply_shot_lengths(*x):
-			shot_actions.apply_shot_lengths(self, self.selectedEntities(),
-			                                self.signal_reloadData.emit)
+			shot_actions.apply_shot_lengths(
+				self, self.selectedEntities(),
+				self.signal_reloadData.emit
+			)
 
-		makeAction(editMenu, 'Apply Shot Lengths...',
-				   lambda: apply_shot_lengths(self),
-				   tooltip = (
-					   "This will set new in/out points on the shots\n"
-					   "in the current sequence, based on the 'Frames'\n"
-					   "value on each selected shot."
-				   ),
-				   icon = qicons.qshot.shot_length_change.getQIcon())
+		makeAction(
+			editMenu, 'Apply Shot Lengths...',
+			lambda: apply_shot_lengths(self),
+			tooltip = (
+				"This will set new in/out points on the shots\n"
+				"in the current sequence, based on the 'Frames'\n"
+				"value on each selected shot."
+			),
+			icon = qicons.qshot.shot_length_change.getQIcon()
+		)
 
-		makeAction(editMenu, 'Split Shot...',
+		makeAction(
+			editMenu, 'Split Shot...',
 	               lambda: shot_actions.split_shot(self, self.firstEntity),
-	               qicons.qshot.shot_split.getQIcon())
+	               qicons.qshot.shot_split.getQIcon()
+		)
 
-		makeAction(editMenu, 'Apply Audio...',
-	               lambda: shot_actions.apply_audio(self),
-	               qicons.filetypes.wav.getQIcon(),
-		           tooltip = ("Apply a single audio file to selected shots,\n"
-		                      "and set 'Audio offset' to match 'Edit In'"))
+		makeAction(
+			editMenu, 'Apply Audio...',
+			lambda: shot_actions.apply_audio(self),
+			qicons.filetypes.wav.getQIcon(),
+			tooltip = ("Apply a single audio file to selected shots,\n"
+					   "and set 'Audio offset' to match 'Edit In'")
+		)
 
 		return editMenu
 
-	def load_siblings(self, *x):
-		seqs = [s.sourcedata['seqname'] for s in self.selected]
-		self.signal_command.emit('setSelectedSequences', {'what': 'Shot', 'sequences': seqs})
-
-	def showScanVersionsDialog(self):
-		import qshot.apps.scan_versions.gui as gui
-		rows = self.selectedEntities()
-		gui.main(self.parentPage.widget, rows[0]['project'], rows)
-
 	@qshot.catch_errors
-	def setup_path_actions(self):
+	def makeFolderMenu(self):
 		self._log.debug('')
 		projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
 
 		self.folderMenu = FolderMenu(self, projectpaths)
 		self.addMenu(self.folderMenu)
 
-		self.setup_quicktime_actions(
-			self, projectpaths, showFolders=True, showMovies=True
-		)
+		if MOV_FOLDERS:
+			self.makeMovMenu(
+				self, projectpaths, showFolders=True, showMovies=True
+			)
 		self.addSeparator()
 
-	def setup_quicktime_actions(self, parent, projectpaths, showMovies, showFolders):
+	@qshot.catch_errors
+	def makeUsdMenu(self):
+		self._log.debug('')
+		self.usdMenu = UsdMenu(self, self.selectedEntities())
+		self.addMenu(self.usdMenu)
+		self.usdMenu.setTitle('Usd (u)')
+		self.usdMenu.setIcon(
+			qicons.logos.usd.getQIcon()
+			)
+
+	def makeMovMenu(self, parent, projectpaths, showMovies, showFolders):
 		if not MOV_FOLDERS:
 			return
 		self._log.debug('')
-		folders_submenu = QuicktimeMenu(
+		self.quickTimeMenu = QuicktimeMenu(
 			parent, projectpaths, showFolders, showMovies
 		)
-		folders_submenu.setTitle('Movie Folders')
-		folders_submenu.setIcon(
+		self.quickTimeMenu.setTitle('Movie Folders')
+		self.quickTimeMenu.setIcon(
 			qicons.folders.folder_mov.getQIcon()
-			) # (qicons.filetypes.mov.getQIcon())
-		parent.addAction(folders_submenu.menuAction())
+			)
+		parent.addAction(self.quickTimeMenu.menuAction())
 
-	def removeFromSlate(self):
+	def showScanVersionsDialog(self):
+		import qshot.apps.scan_versions.gui as gui
+		rows = self.selectedEntities()
+		app = gui.main(self.parentPage.widget, rows[0]['project'], rows)
+		return app
+
+	def loadSiblingsCommand(self, *x):
+		seqs = [s.sourcedata['seqname'] for s in self.selected]
+		self.signal_command.emit(
+			'setSelectedSequences', {'what': 'Shot', 'sequences': seqs}
+		)
+
+	def removeFromSlateCommand(self):
 		import qshot.entities.slate.page.slate_actions as slate_actions
 		slate_actions.remove_shot(self.parentPage, self.selectedEntities())
 
-	def jumpToSlate(self):
+	def jumpToSlateCommand(self):
 		shotnames = [s['code'] for s in self.selectedEntities()]
-		self.signal_command.emit('goToPage', {'page': 'Slate',
-											  'project': self.selectedEntities()[0]['project'],
-											  'textSearch': ' '.join(shotnames)})
+		self.signal_command.emit(
+			'goToPage', {'page': 'Slate',
+						 'project': self.selectedEntities()[0]['project'],
+						 'textSearch': ' '.join(shotnames)}
+		)
 
+	def _qtTest(self):
+		if self.parentPage.page_type!='Shot':
+			return
+		self.makeFolderMenu()
+		self.folderMenu.show()
+		QtGui.qApp.processEvents()
+		time.sleep(0.1)
+
+		editMenu = self.makeEditShotMenu()
+		editMenu.show()
+		QtGui.qApp.processEvents()
+		time.sleep(0.1)
+		editMenu.close()
+
+		scanApp = self.showScanVersionsDialog()
+		QtGui.qApp.processEvents()
+		time.sleep(0.3)
+		scanApp.window.close()
+
+		self.exportMenu.showPopupMessage('Hey ho!', 500)
+		QtGui.qApp.processEvents()
+		time.sleep(1)
+		self.exportMenu.close()
+
+import qshot.gui.explorer.explorer_widget
+from qshot.gui.explorer import explorer_widget, explorer_paths
 
 class FolderMenu(qshot.gui.menus.FolderMenu):
-	# FixME: This menus is used by toolbar bitton as well. We need to have access to grid selection
+	# FixME: This menus is used by toolbar button as well. We need to have access to grid selection
 	_icons = {
 	    'current_version': qicons.folders.folder_imseq,
-	    'output':     qicons.folders.folder_imseq,
-	    #'output_render':   qicons.folders.folder_imseq,
-	    #'output_comp':     qicons.folders.folder_imseq,
+	    'output':          qicons.folders.folder_imseq,
 	    'platedir':        qicons.folders.folder_imseq,
 	    'animdir':         qicons.folders.folder_maya,
 	    'lightdir':        qicons.folders.folder_maya,
+	    'cfxsimdir':       qicons.folders.folder_maya,
 	    'compdir':         qicons.folders.folder_nuke,
 	    'takedir':         qicons.apps.dragon_framefolder_16,
 	    'default':         qicons.filetype_folder_open,
-
         'outdir_animatic': qicons.qshot.cut,
 		'outdir_editorial': qicons.qshot.cut
 	}
@@ -239,8 +316,6 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		self.setTitle('Folders (f)')
 		self.setIcon(qicons.filetype_folder_open.getQIcon())
 		self.projectpaths = projectpaths
-		#else:
-		#	self.projectpaths = _projectpaths_from_selected(entities[0])
 
 	def _open_shotfolder_action(self):
 		shotfolder = (
@@ -254,17 +329,92 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			enabled = (Path(shotfolder).exists() if CHECK_EXISTS else True)
 		)
 
-	def setup_folder_actions(self, slected=None, shotSelected=True):
+	def setupActions(self, slected=None, shotSelected=True):
+		slected = slected or self.selectedEntities()
+
+		if slected[0]['project']['path_template'] < 2023:
+			return self.setupActions_legacy(slected, shotSelected)
+
+		[self.removeAction(ac) for ac in self.actions()]
+
+		actions = [
+			# name,             key,               path,  enable
+		    ('Sequence Folder', 'seqdir',          '',  True),
+		    ('Current Version', 'current_version', '',  shotSelected),
+		    ('', '', '', ''),
+			('Anim Folder',     'animdir',         '', shotSelected),
+			('CfxSim Folder',   'cfxsimdir',       '', shotSelected),
+			('Light Folder',    'lightdir',        '', shotSelected),
+			('Comp Folder',     'compdir',         '', shotSelected)
+		]
+
+		actions2 = explorer_widget.getShotFolderPaths(slected[0]['project'], 'output')
+		actions.append([['Render output'], '','',''])
+		for name, key in actions2:
+			actions.append((name + ' output', key, {}, shotSelected))
+
+		actions3 = explorer_widget.getShotFolderPaths(slected[0]['project'], 'cache')
+		actions.append([['Cache output'], '','',''])
+		for name, key in actions3:
+			actions.append((name, key, {}, shotSelected))
+
+		for name, key, path, enable in actions:
+			if isinstance(name, list):
+				if hasattr(self, 'addSection'):
+					self.addSection(name[0])
+				else:
+					self.addSeparator()
+				continue
+			elif not name:
+				self.addSeparator()
+				continue
+
+			if key=='current_version':
+				if shotSelected:
+					opdir.makeVersionFolderActions(self, slected)
+					self.addSeparator()
+			else:
+				path = explorer_paths.SpaghettiHorror(
+					'self.what', key, slected[0],
+					slected[0]['projectname'], slected[0]['seqname'], slected[0]['code'],
+				).shotpath
+
+				icon = self._icons.get(key)
+				if not icon:
+					if 'output' in key:
+						icon = self._icons['output']
+					else:
+						icon = self._icons['default']
+
+				self.makeFolderAction(
+					parent = self,
+					label = name,
+					path = path,
+					icon = icon,
+					enabled = enable and (Path(path).exists() if CHECK_EXISTS else 1),
+					#callbackArgs = options
+				)
+
+		#if MOV_FOLDERS:
+		#	editorialMenu = QuicktimeMenu(
+		#		self, self.projectpaths, showFolders=True, showMovies=False
+		#	          )
+		#	editorialMenu.setTitle('Editorial')
+		#	editorialMenu.setIcon(qicons.qshot.cut.getQIcon())
+		#	self.addAction(editorialMenu.menuAction())
+
+
+	def setupActions_legacy(self, slected=None, shotSelected=True):
+		"""Spermageddon, BUkkene and older - 2020 path template"""
 		[self.removeAction(ac) for ac in self.actions()]
 		slected = slected or self.selectedEntities()
-		stop_motion = slected[0]['project']['technique']=='Stop Motion'
+		#stop_motion = slected[0]['project']['technique']=='Stop Motion'
 		if not self.projectpaths:
 			self.projectpaths = _projectpaths_from_selected(slected[0])
 
 		actions = [
 			# name,             key,             path,  enable
 		    ('Sequence Folder', ppk.SEQDIR,         '',  True),
-		    ('Shot Folder',     ppk.SHOTDIR,        '',  shotSelected),
 		    ('Current Version', 'current_version',  '',  shotSelected),
 		    ('','','',''),]
 
@@ -272,21 +422,11 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			('Anim Folder',     ppk.ANIMDIR,         '', True),
 			('Light Folder',    ppk.LIGHTDIR,        '', shotSelected),
 			('Comp Folder',     ppk.COMPDIR,         '', shotSelected),
-			('','','',''),
-			('Anim Output',     ppk.OUTPUT_ANIM,     '', shotSelected)])
+			#('','','',''),
+			#('Anim Output',     ppk.OUTPUT_ANIM,     '', shotSelected)]
+		])
 
-		if slected[0]['project']['path_template'] > 2020:
-			actions.extend([
-				('Anim Cache files',  ppk.OUTPUT_ANIMCACHE_FILES,  {'foo': 123}, shotSelected),
-				('Anim Cache render', ppk.OUTPUT_ANIMCACHE_RENDER, {'foo': 123}, shotSelected),
-				('SlapRender Output', ppk.OUTPUT_SLAPRENDER,       {'foo': 123}, shotSelected),
-				('Asset Sim Output',  ppk.OUTPUT_ASSETSIM,         {'foo': 123}, shotSelected),
-				('Crowd Sim Output',  ppk.OUTPUT_CROWDSIM,         {'foo': 123}, shotSelected),
-				('Preview Output',    ppk.OUTPUT_PREVIEW,          {'foo': 123}, shotSelected),
-				('Render Output',     ppk.OUTPUT_RENDER,           {'foo': 123}, shotSelected),
-				('Comp Output',       ppk.OUTPUT_COMP,             {'foo': 123}, shotSelected)
-			])
-		else:
+		"""
 			actions.extend([
 				('Anim Cache',       ppk.OUTPUT_CACHE_ANIM, '', shotSelected),
 				('Asset Sim',        ppk.OUTPUT_ASSETSIM,   '', shotSelected),
@@ -302,11 +442,12 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 					('Take Folder',     'takedir',         '', shotSelected),
 					('Plate Folder',    'platedir',        '', shotSelected)
 				])
-			else:
-				actions.extend([
-					('Slate Folder',    'slatedir',         '', shotSelected),
-					('Plate Folder',    'platedir',        '', shotSelected),
-				])
+			else:"""
+		if slected[0]['projectname'] == 'kardemommeby':
+			actions.extend([
+				('Slate Folder',    'slatedir',         '', shotSelected),
+				('Plate Folder',    'platedir',        '', shotSelected),
+			])
 
 		for name, key, path, enable in actions:
 			options = {}
@@ -322,7 +463,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 				if shotSelected:
 					opdir.makeVersionFolderActions(self, slected)
 					self.addSeparator()
-
+				"""
 			elif key=='takedir':
 				def open_takedir_command():
 					opdir.open_takefolder(self, shots=slected)
@@ -331,6 +472,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 					callback = lambda: open_takedir_command(),
 					icon = self._icons.get('takedir', self._icons['default'])
 				)
+				"""
 			elif key=='slatedir':
 				def open_slatedir_command():
 					opdir.open_slatefolder(self, shots=slected)
@@ -381,7 +523,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			makeAction(self, 'm-98986')
 
 	def showEvent(self, event):
-		self.setup_folder_actions()
+		self.setupActions()
 		super(FolderMenu, self).showEvent(event)
 
 	def _debug_info(self):
@@ -397,6 +539,52 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			return self.parent()._menuSelectedEntities()
 
 
+class UsdMenu(QtGui.QMenu):
+	_log = loggers.getLogger(__name__+'.FolderMenu')
+
+	def __init__(self, parent, selectedEntities):
+		super(UsdMenu, self).__init__(parent)
+		self.selectedEntities = selectedEntities
+
+	def setupActions(self):
+		from qshot.filesys import launch_files
+		parent = qshot.get_app(self).window
+		entity = self.selectedEntities[0]
+
+		def EXECUTE(func, *args, **kwargs):
+			func(*args, **kwargs)
+			self._log.debug(str(func).split(' ')[1])
+
+		makeAction(
+			self, "Anim Cache",
+			lambda *x: EXECUTE(launch_files.cache_usd, 'launch', entity, 'animcache', parent),
+			icon = qicons.logos.usd
+		)
+		makeAction(
+			self, "SlapRender",
+			lambda *x: EXECUTE(
+				launch_files.cache_usd, 'launch', entity, 'slaprender', parent
+			),
+			icon = qicons.logos.usd
+		)
+		makeAction(
+			self, "Open AnimCache Folder",
+			lambda *x: EXECUTE(
+				launch_files.cache_usd, 'open_cachedir', entity, 'animcache', parent
+			),
+			icon = qicons.filetypes.folder
+		)
+		makeAction(
+			self, "Open SlapRender Folder",
+			lambda *x: EXECUTE(
+				launch_files.cache_usd, 'open_cachedir', entity, 'slaprender', parent
+			),
+			icon = qicons.filetypes.folder
+		)
+
+	def showEvent(self, event):
+		self.setupActions()
+		super(UsdMenu, self).showEvent(event)
 
 class QuicktimeMenu(QtGui.QMenu):
 	def __init__(self, parent, projectpaths, showFolders=True, showMovies=False):
@@ -522,7 +710,7 @@ class FolderButtonMenu(FolderMenu):
 			if not slected:
 				return
 		self.projectpaths = _projectpaths_from_selected(slected[0])
-		self.setup_folder_actions(slected, shotSelected)
+		self.setupActions(slected, shotSelected)
 
 		self.addSeparator()
 ##		self.quickTimeMenu.projectpaths = self.projectpaths

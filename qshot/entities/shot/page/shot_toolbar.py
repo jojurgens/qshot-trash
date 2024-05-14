@@ -52,8 +52,6 @@ class ToolBar(tb3.ToolBar,
 
 			self.shotCommandsMenu = ShotCommandsMenu(self, stop_motion)
 			self.shotCommandsMenu.runCommandSignal.connect(self.runCommandSignal)
-			def fuck(*args):
-				self.signal_command.emit(*args)
 			self.shotCommandsMenu.signal_command_from_ShotCommandsMenu.connect(self.signal_command)
 			self.toolbutton.setMenu(self.shotCommandsMenu)
 			self._add_open_dir_button()

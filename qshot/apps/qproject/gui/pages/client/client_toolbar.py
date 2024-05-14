@@ -9,7 +9,7 @@ import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
-from qshot import loggers2 as loggers
+from qshot import loggers
 from qshot.gui import toolbar3
 import qshot.apps.qclock.config as qcl
 

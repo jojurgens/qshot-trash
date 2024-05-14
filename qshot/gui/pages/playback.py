@@ -110,12 +110,14 @@ class PlaybackMixin(object):
 	         quickPreview = False,
 	         play_animatic_hack = False,
 	     ):
+		self = self # type: qshot.gui.pages.entity_page.EntityPage | PlaybackMixin # type hint hack
 		if quickPreview:
 			self.widget.signal_command.emit(
 				'_showPlayerPopup',
 				{'entities': self.entities(), 'selected': self.selectedEntities()},
 			)
 			return
+		
 		if play_animatic_hack:
 			self._play_animatic_hack()
 			return

@@ -39,7 +39,8 @@ TASK_DISPLAY = {
 PAINT_DATES = False
 PAINT_DAYS_REMAINING = True
 PAINT_EMPTY = False
-
+NARROW_COLUMN_SHOW_USERNAME = True
+NARROW_COLUMN_MAX = 40
 
 class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 	_log = loggers.getLogger(__name__+'.TaskSummaryDelegate')
@@ -101,13 +102,15 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 
 		# ---------------------------------------------------------------------
 		# PAINT USERNAME
-		if r.width() > 30:
-			# Only paint icon - not name - in very narrow columns (less than 30 pixels)
-			bold = self._paintUserName(task.get('status'), painter,
-			                           None, task, r, name_offset, notes_new_line)
-			if bold: # restore none-bold font
-				font = QtGui.QFont()
-				painter.setFont(font)
+		##if r.width() > NARROW_COLUMN_MAX:
+		#	# Only paint icon - not name - in very narrow columns (less than 30 pixels)
+		bold = self._paintUserName(
+			task.get('status'), painter,
+			None, task, r, name_offset, notes_new_line
+		)
+		if bold: # restore none-bold font
+			font = QtGui.QFont()
+			painter.setFont(font)
 
 		# PAINT DAYS (bid, adjust, etc)
 		if (TASK_DISPLAY['always_show_days']
@@ -134,13 +137,16 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 
 	def _paintStatusIcon(self, pixmap, r, option, painter):
 		if pixmap:
-			if r.width() > 30:
-				painter.drawPixmap((option.rect.left() + 2),
-								   option.rect.y()+2, pixmap)
-			else:
-				# draw icon centered
-				painter.drawPixmap((option.rect.left() + 6),
-								   option.rect.y()+2, pixmap)
+			##if r.width() > 30:
+			painter.drawPixmap(
+				option.rect.left() + 2,
+				option.rect.y() + 2,
+				pixmap
+			)
+			##else:
+			##	# draw icon centered
+			##	painter.drawPixmap((option.rect.left() + 6),
+			##					   option.rect.y()+2, pixmap)
 
 	def _paint_notes_icon(self, task, r, notes_new_line, option, painter, name_offset):
 		if task['note_count']['open']:
@@ -178,7 +184,9 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 
 	def _paintUserName(self, status, painter, due, task, r, name_offset, notes_new_line):
 		bold = False
-		if status in ('fin','omt'):
+		w, h = r.width(), r.height()
+
+		if status in ('fin','omt') or w < 30:
 			painter.setPen(self.textColors['greyPen'])
 		else:
 			GREY_WTG = False
@@ -191,7 +199,7 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 			       and due >= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()):
 					GREY_WTG = True
 
-			if not GREY_WTG:
+			if not GREY_WTG and w > 30:
 				font = QtGui.QFont()
 				font.setBold(True)
 				painter.setFont(font)
@@ -200,7 +208,6 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 
 		has_notes = True if task.get('note_count') else False
 
-		h = r.height()
 		if task['step'] == 'shoot' and task['usernames'] and h > 30:
 			# on Shoot tasks, draw animator and dop on separate lines
 			splat = task['usernames'].split(', ')
@@ -215,6 +222,51 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 			                     r.width() - 2,
 			                     r.y() + 40,
 			                     Qt.AlignLeft|Qt.AlignTop, splat[1])
+		elif w <= NARROW_COLUMN_MAX:
+			if not NARROW_COLUMN_SHOW_USERNAME:
+				return
+			_x = r.x() + 2
+			_y = r.y() + 18
+			_w = r.width() - 2
+			_h = h - 2
+			#if h < notes_new_line and has_notes:
+			#	_w = r.width() - 30
+			if task['usernames']:
+				whatever = {
+					'Johan b.': 'jb',
+					'Joachim B.': 'jch',
+					'Johannes': 'jgu',
+					'Jo': 'jju',
+					'Emil.n': 'emln',
+					'Emilie.h': 'emih',
+					'Kristian.k': 'kari',
+					'Kristina.k': 'kama',
+				}
+				if task['usernames'] in whatever:
+					name = whatever[task['usernames']]
+				else:
+					if task['usernames'].endswith('.'):
+						name = task['usernames'][:-1]
+					else:
+						name = task['usernames']
+
+					if '.' in name:
+						name = name.split('.')
+					else:
+						name = name.split(' ')
+					name = [x for x in name if x]
+
+					if len(name)>1:
+						name = (name[0][0] + name[1][0]).lower()
+					else:
+						name = name[0].lower()
+
+
+				painter.drawText(
+					_x, _y, _w, _h,
+					Qt.AlignLeft|Qt.AlignTop, name
+				)
+
 		else:
 			_x = r.x() + name_offset
 			_y = r.y() + 2
@@ -233,6 +285,8 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 		older projects, from Triplete AND Qore on Kardemommeby, and then from
 		Qore only on newer projects.
 		"""
+		if r.width() <= NARROW_COLUMN_MAX:
+			return
 		pen = TEXTCOLORS['bidDaysPen']
 		for k in ('bid_days','days_adjust',
 				  c.TASK_OLDWORKED, c.TASK_OLDREMAIN,

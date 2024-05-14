@@ -3,6 +3,7 @@
 # pyright: reportIncompatibleMethodOverride=false
 # pyright: reportAssignmentType=false
 # pyright: reportArgumentType=false
+
 # TODO:
 # Retire TaskWork when retiring task
 
@@ -25,7 +26,6 @@ qshot._RUNNING_QCLOCK = True
 from qshot.qsix import basestring, range2
 import qshot.api
 import qshot.api.taskwork
-#from qshot.qt import QtGui, QtCore, Qt # type: ignore
 import qshot.lib.helpers as h
 from qshot.core import app_2022
 
@@ -43,7 +43,6 @@ LOG = loggers.getLogger(__name__)
 if qshot.TYPE_CHECKING:
 	from qshot._typing import Optional
 	import qshot._typing as tp
-
 	from .gui import window as qclock_window
 
 FLEXHOURS = 'inject_context'  # refresh_context
@@ -449,22 +448,22 @@ class QClock(app_2022.CoreApp):
 			'subTabs_lazyWidgetBuilt',
 		):
 			_assert_running_gui(self)
-
-		dingdangdong = {
-			const.RETIRED_WORK:          lambda: self.refresh_context(why=action, tasks=True),
-			const.COPY_PREVIOUS_WEEK:    lambda: self.copy_previous_week(),
-			const.ADD_WEEKVIEW_ACTIVITY: lambda: self.add_weekview_activity(**kwargs),
-			'subTabs_lazyWidgetBuilt':   lambda: self.window._formBuilt(**args[0]), # type: ignore
-			const.SET_TASK_STATUS:       lambda: self.set_task_status(**kwargs),
-			'refresh_user_flexi_hours':  lambda: self._show_flex_hours(self.context.user, self.context.week),
-			'failRequest':               lambda: self._log.warning('failRequest: %s' % kwargs),
-			const.SHOW_ADD_ACTIVITIES_DIALOG: lambda: self.window.showAddActivitiesDialog(), # type: ignore
-		}
-		if 'dev' in __file__.lower():
-			if action in dingdangdong:
-				dingdangdong[action]()
-				return
-
+			"""
+					dingdangdong = {
+						const.RETIRED_WORK:          lambda: self.refresh_context(why=action, tasks=True),
+						const.COPY_PREVIOUS_WEEK:    lambda: self.copy_previous_week(),
+						const.ADD_WEEKVIEW_ACTIVITY: lambda: self.add_weekview_activity(**kwargs),
+						'subTabs_lazyWidgetBuilt':   lambda: self.window._formBuilt(**args[0]), # type: ignore
+						const.SET_TASK_STATUS:       lambda: self.set_task_status(**kwargs),
+						'refresh_user_flexi_hours':  lambda: self._show_flex_hours(self.context.user, self.context.week),
+						'failRequest':               lambda: self._log.warning('failRequest: %s' % kwargs),
+						const.SHOW_ADD_ACTIVITIES_DIALOG: lambda: self.window.showAddActivitiesDialog(), # type: ignore
+					}
+					if 'dev' in __file__.lower():
+						if action in dingdangdong:
+							dingdangdong[action]()
+							return
+			"""
 		if action in (
 			const.POPUP_COMMENT_CHANGED,
 			const.EDIT_WEEKVIEW,
@@ -871,7 +870,7 @@ class QClock(app_2022.CoreApp):
 				flex_hours=kwargs['response']['balance'],
 			)
 		elif FLEXHOURS=='inject_context':
-			self.update_context('flex_hours', kwargs['response']['balance'])
+			self.update_context('flex_hours', kwargs['response'].get('balance', 123456789))
 
 	if qshot._NAVIGATION_HELPER:
 		def ____GUI_MESSAGES_____________________________________________(self):
@@ -983,11 +982,11 @@ class CallbackHell(object):
 				events.saved_taskworks, {'params': params, 'taskwork': work}
 			)
 		else:
-			# DISSAPPOINTED
+			# DISAPPOOOOOOINTED
 			LOG.critical('[tw save] Not happy... NOT happy at ALL!')
 			# Show a popup message indicating that something went wrong
 			self.window.showPopup(
-				'Something went wrong...', timeout=3000, parent=self.window.header
+				'Miserable failure', timeout=5000, parent=self.window.header
 			)
 			# Refresh the context - in this case we will actually
 			# reload data to make sure it's in sync with db

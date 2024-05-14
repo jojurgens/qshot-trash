@@ -103,12 +103,17 @@ class MaintenanceApp(qshot.core.Application):
 			sqh.replace_sessions()
 
 	def sequence_bid_days(self):
-		print('Disabled sequence_bid_days')
-		return
 		import qshot.apps.bid_days.old.sequence_bid_days_old as bid
 		for prj in self.projectnames:
-			bid.update_bid_days(prj)
-			sqh.replace_sessions()
+			if prj in ('spermageddon', 'bukkene'):
+				continue
+			for step in ('layout', 'anim'):
+				sqh.replace_sessions()
+				bid.update_bid_days(
+					project = prj,
+					step = step,
+					update_sequence_length = True
+				)
 
 	def task_set_notecount(self, events=False):
 		return task_set_notecount(events=events)
@@ -644,6 +649,8 @@ def find_dupe_tasks(app=None, project_ids=None):
 		312872,312883,312824,312816,312821,312815, # kajsa
 		312934,312910,312853, # lystig
 		314370,314352, # dykkervideo
+		312856, 312935, 312851, 312936, 312829, 312852, 312903, 312949, 312819, 312906, 312912, 312862, 312828, 312854, 312826, 312938, 312822,
+		312855, 312902, 312950, 314114, 314117, 317729, 317174, 317178, 312841, 313391, 312882, 312900, 312916
 
 	)
 
@@ -673,7 +680,7 @@ def find_dupe_tasks(app=None, project_ids=None):
 				continue
 
 			if not t.custom_task:
-				key = (t['sequence_id'], t['shot_id'], t['asset_id'], t['step'])
+				key = (t['taskgroup_id'], t['sequence_id'], t['shot_id'], t['asset_id'], t['step'])
 				tasks.setdefault(key, [])
 				tasks[key].append(t)
 

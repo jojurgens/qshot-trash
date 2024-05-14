@@ -242,9 +242,11 @@ class StatefulSplitter(_super[0], _super[1]):
 	def createHandle(self):
 		handle = SplitterHandle(self.orientation(), self)
 		handle.splitterHandleClicked.connect(
-		    lambda *x: self.splitterHandleClicked.emit(*x))
+		    lambda index, button: self.splitterHandleClicked.emit(index, button)
+		)
 		handle.splitterHandleDoubleClicked.connect(
-		    lambda *x: self.splitterHandleDoubleClicked.emit(*x))
+		    lambda index, button: self.splitterHandleDoubleClicked.emit(index, button)
+		)
 		handle.movingSplitterHandle.connect(self._shittySplitterHackOhNo)
 		return handle
 

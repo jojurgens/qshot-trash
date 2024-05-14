@@ -239,15 +239,15 @@ def _join_rootdir_old(projectdir, path):
 
 
 def expand(projectdir, path):
-	# Sorry Daniel, but this is a stupid function name - not clear at all what it does
+	# Sorry, but this is a stupid function name - not clear at all what it does.
+	# os.path.expanduser, os.path.expandvars are used for expanding env vars; this one isnt
 	if 'dev' in __file__:
 		import warnings
-		warnings.warn('expand is deprecated, use join_rootdir instead')
+		warnings.warn('expand() is deprecated, use join_rootdir() instead')
 	return join_rootdir(projectdir, path)
 
 def contains_none(_iterable): # type: (list|tuple) -> bool
 	'''Check if any element in a given iterable is NoneType'''
-
 	for x in _iterable:
 		if x is None:
 			return True

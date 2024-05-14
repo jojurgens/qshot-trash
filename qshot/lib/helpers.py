@@ -323,6 +323,8 @@ def plural(value, word, plural=None):
         >>> plural(2, 'wordWithStrangePluralForm', 'wordWithStrangePluralFormyeses')
         '2 wordWithStrangePluralFormyeses'
     """
+	if isinstance(value, (list, tuple, dict)):
+		value = len(value)
 	if value==1:
 		return str(value)+' '+word
 	else:

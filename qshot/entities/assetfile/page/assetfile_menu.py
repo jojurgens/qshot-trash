@@ -23,21 +23,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	showInNewWindow = QtCore.Signal(object)
 
 	def add_items_first(self):
-		filetype = Path(self.first.sourcedata['path']).filetype
-
-		qth.makeAction(self, 'Show in New Window',
-		               lambda: self.showInNewWindow.emit(self._menuSelectedEntities()),
-		               icon = ima.icon2('fa.window-restore'))
-		# Disabled. Never did this properly. Was a waste of time
-		##self.makeAction("Floaters (beta)", self.showFloaters,
-		##                icon = qicons.icons.gallery_grey,
-		##                enabled = filetype=='image')
+		qth.makeAction(
+			self, 'Show in New Window',
+			lambda: self.showInNewWindow.emit(self._menuSelectedEntities()),
+			icon = ima.icon2('fa.window-restore')
+		)
 		super(ViewContextMenu, self).add_items_first()
 
 	def add_items(self):
 		self._log.debug('')
 		self.addSeparator()
-		filetype = Path(self.first.sourcedata['path']).filetype
 		entities = self._menuSelectedEntities()
 
 		self.status_menu = QtGui.QMenu(self)
@@ -48,9 +43,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		statuses = [x[0] for x in config_tasks.GALLERY_STATUSES._statuses]
 		for status in statuses:
 			status = config_tasks.STATUSES[status]
-			qth.makeAction(self.status_menu, status.name,
-				           lambda x, t=status: self.setValue('status', t),
-				           status.icon)
+			qth.makeAction(
+				self.status_menu, status.name,
+				lambda x, t=status: self.setValue('status', t),
+				status.icon
+			)
 		# ---------------------------------------------------------------------
 
 		self.taskStatus_menu = TaskStatusMenu(self, self.first.sourcedata)
@@ -63,7 +60,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.step_menu = assetfile_types.GalleryStepMenu(self, entities)
 		self.step_menu.signal_entitymenu_changed.connect(
-		                                lambda v: self.setValue('step', v))
+			lambda v: self.setValue('step', v)
+		)
 
 		self.step_menu.setTitle('Set Task Step')
 		self.step_menu.setIcon(qicons.shotgun.Task.getQIcon())
@@ -74,7 +72,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.type_menu = assetfile_types.TypeMenu(self, entities[0]['projectname'])
 
 		self.type_menu.signal_typemenu_set_type.connect(
-		                                lambda v: self.setValue('type', v))
+			lambda v: self.setValue('type', v)
+		)
 
 
 		self.type_menu.setTitle('Set Type')
@@ -83,34 +82,34 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# ---------------------------------------------------------------------
 		self.addSeparator()
 
-		##self.makeAction('Create Photoshop Note (beta)',
-	    ##                callback=self.editInPhotoshop,
-	    ##                enabled=os.path.exists(r"C:\Program Files (x86)\Common Files\Adobe\CEP\extensions"
-	    ##                                       r"\com.qvisten.qshotphotoshop\js\main.js"),
-	    ##                icon=qicons.apps.photoshop.QIcon)
-		##self.addSeparator()
-
 		if not all([x['format'] =='movie' for x in entities]):
 			if not all([x['format'] in ('imseq','movie') for x in entities]):
-				self.makeAction("Show as Image Sequence",
-					        lambda x: self.setValue('format', 'imseq'),
-					        icon = qicons.apps.rv)
+				self.makeAction(
+					"Show as Image Sequence",
+					lambda x: self.setValue('format', 'imseq'),
+					icon = qicons.apps.rv
+				)
 			if not all([x['format'] in ('image','movie') for x in entities]):
-				self.makeAction("Show as Image",
-					        lambda x: self.setValue('format', 'image'),
-				                icon = qicons.fileicons.image)
+				self.makeAction(
+					"Show as Image",
+					lambda x: self.setValue('format', 'image'),
+					icon=qicons.fileicons.image,
+				)
 
 		self._addThumbnailMenu()
 		self.addSeparator()
 
-		self.makeAction("Open Parent Folder", self.openParentFolder,
-		                icon=qicons.filetypes.folder)
+		self.makeAction(
+			"Open Parent Folder", self.openParentFolder, icon=qicons.filetypes.folder
+		)
 
-		self.makeAction("Open Original File", self.openSourceFile,
-		                icon=qicons.fileicons.image)
+		self.makeAction(
+			"Open Original File", self.openSourceFile, icon=qicons.fileicons.image
+		)
 
-		self.makeAction("Open Cache Folder", self.openCacheDir,
-		                icon=qicons.filetypes.folder)
+		self.makeAction(
+			"Open Cache Folder", self.openCacheDir, icon=qicons.filetypes.folder
+		)
 
 ##		qth.makeAction(self, 'Search/Replace Paths',
 ##		               self.fixPaths,
@@ -122,11 +121,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 		if any([x['show_in_project_gallery'] for x in entities]):
-			self.makeAction("Remove From Project Gallery",
-				            lambda: self.add_remove_project_gallery(False))
+			self.makeAction(
+				"Remove From Project Gallery",
+				lambda: self.add_remove_project_gallery(False),
+			)
 		elif pageType != 'Overview':
-			self.makeAction("Add to Main Project Gallery",
-				            lambda: self.add_remove_project_gallery(True))
+			self.makeAction(
+				"Add to Main Project Gallery",
+				lambda: self.add_remove_project_gallery(True),
+			)
 
 		self.makeAction("Remove from Qshot", self.retire)
 		self.addSeparator()
@@ -149,9 +152,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		index = self.parent().getSelectedIndexes('gallery ViewContextMenu _emit_doubleClicked')[0]
 		self.sig_emitDoubleClicked.emit(index)
 
+	"""
 	def __fixPaths(self):
 		from qshot.gui.widgets.filepath_widgets import fixPaths_guiCommand
 		fixPaths_guiCommand(self, 'Assetfile', self._menuSelectedEntities())
+	"""
 
 	def add_remove_project_gallery(self, state):
 		entities = self._menuSelectedEntities()
@@ -160,49 +165,42 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if app.page().page_type=='Overview':
 			self.signal_reloadData.emit()
 		else:
-			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE, # this no workie
-			                         {'entities': entities,
-			                          'columnName': 'show_in_project_gallery'})
+			self.signal_command.emit(
+				c.MEDIAVIEWER_INJECT_VALUE,  # this no workie
+				{'entities': entities, 'columnName': 'show_in_project_gallery'},
+			)
 			# This is broken:
-			self.signal_command.emit('setDirtyPage',
-		                               {'page_type': 'Overview',
-		                                'projectname': entities[0]['projectname']})
+			self.signal_command.emit(
+				'setDirtyPage',
+				{'page_type': 'Overview', 'projectname': entities[0]['projectname']},
+			)
 
 	def openSourceFile(self):
-		ass_action.open_sourcefile(widget=self,
-								   entities=self._menuSelectedEntities())
+		ass_action.open_sourcefile(
+			widget=self, entities=self._menuSelectedEntities()
+		)
 
 	def openParentFolder(self):
-		ass_action.open_sourcefile(widget=self,
-								   entities=self._menuSelectedEntities(),
-								   parentdir=True)
+		ass_action.open_sourcefile(
+			widget=self, entities=self._menuSelectedEntities(), parentdir=True
+		)
 	def openCacheDir(self):
-		ass_action.open_cachedir(widget=self,
-		                      entities=self._menuSelectedEntities())
+		ass_action.open_cachedir(widget=self, entities=self._menuSelectedEntities())
 
 	def setValue(self, columnName, value):
-		entities = ass_action.set_value(self._menuSelectedEntities(),
-										columnName, value)
+		entities = ass_action.set_value(self._menuSelectedEntities(), columnName, value)
 		if entities:
-			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE,
-			                         {'entities': entities,
-			                          'columnName': columnName})
+			self.signal_command.emit(
+				c.MEDIAVIEWER_INJECT_VALUE,
+				{'entities': entities, 'columnName': columnName},
+			)
 
 	def retire(self):
-		result = ass_action.retire(self._menuSelectedEntities(), self)
+		result = ass_action.retire(
+		    self._menuSelectedEntities(), qshot.get_app(self).window
+		)
 		if result:
 			self.signal_reloadData.emit()
-
-	def showFloaters(self):
-		entities = self._menuSelectedEntities()
-		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
-		gallery_viewer.showFloaters(self._menuApp.window, entities)
-		self.signal_reloadData.emit()
-
-	def editInPhotoshop(self):
-		import qshot.entities.assetfile.page.assetfile_actions as ac
-		ac.edit_in_photoshop(self._menuSelectedEntities()[0], self)
-
 
 
 class TaskStatusMenu(QtGui.QMenu):
@@ -230,13 +228,14 @@ class TaskStatusMenu(QtGui.QMenu):
 
 			statuses = config_tasks.get_statuses('Task', ent['projectname'], step.code)
 			for status in statuses:
-				qth.makeAction(men, status.name,
-				               #lambda x, status=status: self.setStatus(st),
-				               partial(self.setStatus, step=step, status=status),
-				               icon = status.icon.QIcon)
+				qth.makeAction(
+					men,
+					status.name,
+					partial(self.setStatus, step=step, status=status),
+					icon=status.icon.QIcon,
+				)
 
 	def setStatus(self, step, status):
-		ent = self._selected
-		self.signal_viewerSetTaskStatus.emit({'step': step,
-		                                 'status': status,
-		                                 'entity': self._selected})
+		self.signal_viewerSetTaskStatus.emit({
+		    'step': step, 'status': status, 'entity': self._selected
+		})

@@ -408,7 +408,7 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
 
 
 if __name__ == '__main__':
-    #sys.path insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-3.5-source\packages\qload\gui')
+
     #import qload.gui._grouped_view_testdata as testdata
     import _grouped_view_testdata as testdata
     for x in testdata.TESTDATA:

@@ -15,8 +15,14 @@ from .config import columnkeys as _
 if qshot.TYPE_CHECKING:
 	from qshot._typing import *
 
+class QClockData(sdict):
+	pass
+	##def _debug_info(self):
+	##	data = self.__dict__.copy()
+	##	[data.pop(k, None) for k in ('_thumbnail', 'thumbnail', '_data')]
+	##	return {'# %s DATA' % self.__class__.__name__ : data}
 
-class TaskWorkEntry(sdict):
+class TaskWorkEntry(QClockData):
 	def __init__(self, data):
 		# type: (dict) -> None # or actually sqlalchemy.engine.row.Row
 		self._db_row = data.copy()
@@ -100,7 +106,7 @@ class TaskWorkEntry(sdict):
 	def getattr(self):
 		raise ArithmeticError('No way, Jose!')
 
-class QClockRow(sdict): # qr
+class QClockRow(QClockData): # qr
 	def __init__(self, data):
 		self._thumbnail = data['tw_thumbnail'] # type: str
 		self.qr_taskgroup_category = data['tw_taskgroup_category'] # type: str
@@ -163,7 +169,7 @@ class QClockRow(sdict): # qr
 	def __repr__(self):
 		return _encode_str(u"<QClockRow '%s'>" % self.qr_name)
 
-class ActivityPanelProject(sdict):
+class ActivityPanelProject(QClockData):
 	"""Dict-like class that holds data for project entities fetched from
 	database. All keys are prefixed with `pp_` for debug purposes. The prefix will
 	eventually be removed`"""
@@ -189,10 +195,15 @@ class ActivityPanelProject(sdict):
 		elif key.startswith('pp_'):
 			return self.__dict__[key]
 		return self.pisseskunk[key]
-
 	__getitem__ = __getattr__
 
-class ActivityPanelTaskGroup(sdict):
+	def __repr__(self):
+		return _encode_str(u"<ActivityPanelProject %s/%s at %s>" % (
+		    self.pp_code, self.pp_id, hex(id(self)),
+		))
+
+
+class ActivityPanelTaskGroup(QClockData):
 	"""Dict-like class that holds data for taskgroup entitity fetched from database.
 
 	All keys are prefixed with `tgrp_` for debug purposes. This prefix will eventually be removed
@@ -255,11 +266,11 @@ class ActivityPanelTaskGroup(sdict):
 ##		self.tgrp_icon = _get_activity_type_icon(data) # type: qicons.Icon
 
 	def __getattr__(self, key):
-		if not key.startswith('tgrp_'):
-			print(key)
+		if not key.startswith('tgrp_') and key!='_debug_info':
+			# this is so fucking stupid
+			qshot.RAISE_HELL(key)
 			key = 'tgrp_' + key
 		return self.__dict__[key]
-
 	__getitem__ = __getattr__
 
 	def __repr__(self):
@@ -268,22 +279,20 @@ class ActivityPanelTaskGroup(sdict):
 		    .format(**self._data)
 		)
 
-class TaskGroupDefaultCategory(sdict):
+class TaskGroupDefaultCategory(QClockData):
 	pass
 
-class TaskGroupDefault(sdict):
+class TaskGroupDefault(QClockData):
 	pass
 
 
-class ActivityPanelTask(sdict):
+class ActivityPanelTask(QClockData):
 	"""Dict-like class that holds data for task entitity fetched from
 	database. All keys are prefixed with `tt_` for debug purposes. This will
 	eventually be removed`"""
 	def __init__(self, data):
-		seq, asset = data.get('sequence'), data.get('asset')
 		self.tt_link_type = data['link_type'] # type: str
 		self.tt_link_name = data['link_name']
-		#self.tt_sequence  = EntityData(seq) if seq else None # type: EntityData | None
 		self.tt_status    = data['status'] # type: str
 		self.tt_id        = data['id'] # type: int
 		self.tt_code      = data['code'] # type: str
@@ -307,5 +316,5 @@ class SqlQueryString(unicode):
 		return _encode_str(u'< ... %s>' % brarrfggghjh)
 
 
-class DayPlaceHolder(sdict):
+class DayPlaceHolder(QClockData):
 	pass

@@ -311,9 +311,6 @@ def setup_many_to_many(First, Second,
 	lazy_first = lazy_first or lazy
 	lazy_second = lazy_second or lazy
 
-	#if x['second_plural']=='medias':
-	#	x['second_plural'] = 'media'
-
 	secondary_table_name = secondary_table_name or 'x_%s_%s' % (x['first_name'], x['second_name'])
 
 	doc = ('Relationship between ``{first_name}.{second_attr}``'

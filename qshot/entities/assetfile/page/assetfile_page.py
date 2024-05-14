@@ -131,7 +131,7 @@ class Page(entity_page.EntityPage):
 		try:
 			self._log.info('Handle drop of %s' % dropped)
 		except Exception as err:# FIXME UnicodeError
-			self._log.RAISE(err)
+			qshot.RAISE_HELL(err)
 
 		# FIXME: Complete chaos with how the different dragdrop methods are called
 		if isinstance(dropped, dict):
@@ -270,11 +270,8 @@ class Page(entity_page.EntityPage):
 		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
 		self._log.debug('load %i images in GalleryViewer' % len(images))
 
-		if  QtGui.QApplication.keyboardModifiers() & Qt.AltModifier:
-			gallery_viewer.showFloaters(self, [images[startAt]])
-		else:
-			viewer = gallery_viewer.load(self, images, startAt, newWindow=newWindow)
-			viewer.signal_command.connect(self._command_delegator)
+		viewer = gallery_viewer.load(self, images, startAt, newWindow=newWindow)
+		viewer.signal_command.connect(self._command_delegator)
 		self.app18.window.saveWindowSettings()
 
 	def _command_delegator(self, what, args):

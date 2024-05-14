@@ -50,7 +50,6 @@ class _SetProjectRoot(object):
 		self._update_children(prj.shots,     ('path_root', 'audio'))
 		self._update_children(prj.takes,     ('path_root',))
 		self._update_children(prj.movies,    ('path_root','path_base'))
-		self._update_children(prj.medias,    ('path_root','path_base', 'path_full'))
 		self._update_children(prj.versions,  ('path_root','path_base', 'movie_path', 'audio'))
 
 		self.commit()

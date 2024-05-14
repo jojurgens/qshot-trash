@@ -1,7 +1,7 @@
 import qshot
 from qshot import constants as c
 import qshot.api as api
-from qshot.qt import QtGui, Qt
+from qshot.qt import QtGui
 import qshot.qt.widgets.accordion as accordion
 import qshot.qt.qtwidgets2 as qtw
 accordion.AccordionWidget.NoDragDrop = True
@@ -178,7 +178,10 @@ class SideBar(sidebar.SideBar):
 		try:
 			if self.hideOmit.isChecked():
 				if filters2:
-					filters2['conditions']['conditions'][0]['conditions'].append(['status', 'is_not', 'omt'])
+					if filters2['conditions']=={'conditions': []}:
+						filters2['conditions']['conditions'].append(['status', 'is_not', 'omt'])
+					else:
+						filters2['conditions']['conditions'][0]['conditions'].append(['status', 'is_not', 'omt'])
 				else:
 					filters2 = {'conditions': [['status', 'is_not', 'omt']]}
 		except:

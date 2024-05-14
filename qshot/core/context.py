@@ -1,5 +1,5 @@
 from __future__ import print_function
-from qshot.qsix import basestring, long, reload, raw_input
+from qshot.qsix import basestring, long
 
 import os
 import time

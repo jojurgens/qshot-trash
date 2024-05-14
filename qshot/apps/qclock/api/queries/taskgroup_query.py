@@ -91,6 +91,7 @@ def get_activity_tasks(project_id, # type: int
 	querystr = [
 		'SELECT Task.id,',
 		'       Task.projectname,',
+		'       Task.project_id,',
 		'       Task.code,',
 		'       Task.step,',
 		'       Task.status,',

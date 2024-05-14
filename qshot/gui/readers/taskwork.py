@@ -146,13 +146,10 @@ def get_seqshot_taskworks(tasks, use_seq_id=True):
 	# hook up the seq taskworks to the corresponding shot tasks.
 
 	steps = list(set(t['step'] for t in tasks))
-	"""
+
 	shot_ids = list(set(t['shot_id'] for t in tasks if t['shot_id']))
 	if not shot_ids:
 		return {}, {}
-	"""
-
-	shot_ids = list(set(t['shot_id'] for t in tasks))
 
 	# I'm too busy and lazy to do this with a join query at the moment
 	# so first get the seqs that these shots

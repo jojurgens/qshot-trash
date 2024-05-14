@@ -71,6 +71,8 @@ def save_versions(
 		        },
 		    db_version_dict = db_version_dict
 		)
+		if not db_version:
+			continue
 		if db_version.__NEW__:
 			db_versions_new.append(db_version)
 		else:
@@ -127,17 +129,23 @@ def save_version(
 	parentdir2 = _make_path_relative_HACK(parentdir) #2022-08 fix
 
 	# Retrieve the corresponding database version for the relative parent directory
-	db_version = db_version_dict.get(parentdir2)                                   #
+	db_version = db_version_dict.get(parentdir2)
 
 	# Check if there are duplicate versions for the same parent directory
-	if db_version and len(db_version)>1:                                          #
+	from qshot.apps.scan_versions import SCAN_ERRORS
+	if db_version and len(db_version)>1:
 		LOG.critical('Duplicate version: %s' % fv.path_full)
-		qshot.report_message('Duplicate version: %s' % fv.path_full)              #
+		qshot.report_message('Duplicate version: %s' % fv.path_full, level='error')
+		msg = (
+			'Found duplicate versions: %s - delete all but one in Qshot, then try again'
+			% ', '.join([v.code for v in db_version])
+		)
+		SCAN_ERRORS.append((msg, qshot._entity_hash(db_version)))
 		return
-	elif db_version:                                                              #
-		db_version = db_version[0]                                                #
-                                                                                  #
-	if 1:                                                                         #
+	elif db_version:
+		db_version = db_version[0]
+
+	if 1:
 		BEFORE = {}
 		# List to store updates to the version
 

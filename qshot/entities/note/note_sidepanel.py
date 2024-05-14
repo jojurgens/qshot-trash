@@ -336,11 +336,13 @@ class NoteWidget(crap_widgets._NoteWidget):
 		if hotkey=='Ctrl+G':
 			self.set_focus_to_grid()
 		if hotkey=='Ctrl+D' and qshot.DEBUGMODE:
-			reply = QtGui.QMessageBox.question(self,
-						                       'Did  you mean to press Control-S',
-						                       'Do you want to duplicate the selected note? NOT IMPLEMENTED!',
-						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-						                       QtGui.QMessageBox.No)
+			QtGui.QMessageBox.question(
+				self,
+				'Did  you mean to press Control-S',
+				'Do you want to duplicate the selected note? NOT IMPLEMENTED!',
+				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				QtGui.QMessageBox.No
+			)
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		if hasattr(self, 'loadingGrid_blockSignals'):

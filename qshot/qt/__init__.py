@@ -187,7 +187,7 @@ class BlockAppSignals():
 		if BlockAppSignals._state:
 			print('BlockAppSignals enter: _state already set to %s' % BlockAppSignals._state)
 		if self.qapp.signalsBlocked():
-			print('BlockAppSignalss enter: QApp already blocked')
+			print('BlockAppSignals enter: QApp already blocked')
 			#raise RuntimeError('Already blocked')
 		self.qapp.blockSignals(True)
 		BlockAppSignals._state = True
@@ -315,8 +315,12 @@ def setStrictObjectName(widget, name):
 	"""
 	if not name:
 		_qshot.RAISE_HELL('objectName2018 missing')
+
 	if name in _OBJECTNAMES and _qshot.DEBUGMODE:
-		print("Duplicate objectName: '%s'" % name)
+		# Potentially bad, since we can't save and reapply prefs correctly
+		# unless objectName is unique
+		if _qshot.DEBUGMODE and not _qshot.debug._ignoreDuplicateObjectName(name):
+			print("Duplicate objectName: '%s'" % name)
 	_OBJECTNAMES.append(name)
 
 	if not _qshot.DEBUGMODE:

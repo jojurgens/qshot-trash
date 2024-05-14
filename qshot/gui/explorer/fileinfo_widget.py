@@ -1,20 +1,10 @@
-from __future__ import print_function
 import os, time, sys
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qsix import basestring
-from qshot.qsix import unicode
-from qshot.qsix import map2
-tm = time.time()
-
-import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
+from qshot.qsix import basestring, unicode, map2
 from qshot import Path
-import qshot.config as CONFIG
 from qshot import loggers
 import qshot.filesys.projectpaths
-
-import qshot.gui.explorer as ex
-import qshot.gui.explorer.explorer_widget_scratch as scratch
+from . import explorer_config as ex
 
 class FileInfoWidget(QtGui.QWidget):
 	_log = loggers.getLogger(ex._LOGNAME+'.FileInfoWidget')
@@ -39,9 +29,7 @@ class FileInfoWidget(QtGui.QWidget):
 		self.text.setWordWrapMode(QtGui.QTextOption.NoWrap)
 		self.text.setTabStopWidth(30)
 
-		tm = time.time()
 		import qshot.qt.mediaviewer as mediaviewer
-##		if not QtGui.qt5:
 
 		# TODO: Each FileInfo widget has its own MediaViewer. We're reusing the
 		# same MediaViewer for the Gallery - maybe we want to do that here as well?
@@ -79,6 +67,13 @@ class FileInfoWidget(QtGui.QWidget):
 		ext = path.ext
 		self.mediaViewer.pausePlayback()
 
+		if ext in ('.dpx', '.exr', '.cr2', '.cr3', '.nef'):
+			for alternativeExt in ('.jpg', '.png'):
+				alternativeFile = path.replace(ext, alternativeExt)
+				if alternativeFile.exists():
+					path = alternativeFile
+					break
+
 		if pth.endswith('take.xml'):
 			import qshot.sm.dragonframe.xml_read as xml_read
 			data = xml_read.read(pth)
@@ -87,13 +82,9 @@ class FileInfoWidget(QtGui.QWidget):
 			self.text.setText(text)
 			self.showWidget('text')
 
-		elif ext in ['.py','.pyw'] or any([pth.endswith(x) for x in ex.TEXTFILES]):
+		elif ext in ex.TEXTFILES:
 			self.codePanel.openFile(path)
 			self.showWidget('codePanel')
-
-##		elif any([pth.endswith(x) for x in ex.TEXTFILES]):
-##			self.text.setText(path.read())
-##			self.showWidget('text')
 
 		elif any([pth.endswith(x) for x in ex.IMGFILES])\
 		     or any([pth.endswith(x) for x in ex.MOVIES]):
@@ -111,10 +102,6 @@ class FileInfoWidget(QtGui.QWidget):
 		elif pth.endswith('.nk') or pth.endswith('.nk~'):
 			self.showWidget('treewidget')
 			self.set_nuke_info(pth)
-
-##		elif any ([pth.endswith(x) for x in ex.MOVIES]):
-##			#self.showWidget('movie')
-##			self.set_movie_info(pth)
 
 		elif pth.split('/')[-2] == 'output_render':
 			files = path.files('*beauty*', fast=True, guess=True)

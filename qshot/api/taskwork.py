@@ -194,32 +194,29 @@ def find_or_create(
 		else:
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
-_BE_EXTRA_PARANOID = False
-# TaskWork('sabeltann2 / uniFemaleA_model - Jo (2024-01-15)', hours=0.0, id=159566)
-# Task('sabeltann2/bella_model/Julian/wish', id=308965)
-#   TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
-#   TaskGroup('sabeltann2/46: Animasjon / Char model (462033))', number=462033, id=1957)
+##_BE_EXTRA_PARANOID = 'dev' in __file__.lower()
+
 def _validate_taskgroup(taskgroup, task, entity):
 	"""Do some extensive checking for an error that has kept appearing -
 	probably due to a gui bug with the Add Activity panel"""
 	# type: (TaskGroup, Task, Asset | Sequence) -> None
-	def _handle_error(msg, deathmurderkill=True):
-		if qshot.DEBUGMODE and deathmurderkill:
+
+	"""
+	def _handle_error(msg, deathmurderkill=True, local_values=None):
+		if 0:#qshot.DEBUGMODE and deathmurderkill:
 			raise TaskWorkError(msg)
 		else:
 			try:
 				raise TaskWorkError(msg)
 			except:
-				qshot.report_exception()
+				qshot.report_exception(force=True)
+	"""
 
-	_debug = {
-		'taskgroup': qshot._entity_hash(taskgroup),
-		'task':  qshot._entity_hash(task),
-		'entity':  qshot._entity_hash(entity)
-		} # type: ignore
 	if not taskgroup:
 		raise TaskWorkError('TaskGroup is None')
 
+	warnings = {'retired': []}
+	errors = {'taskgroup_mismatch': [], 'project_mismatch': [], 'step': []}
 	for tw in taskgroup.taskwork:
 		if tw.retired:
 			continue
@@ -227,23 +224,40 @@ def _validate_taskgroup(taskgroup, task, entity):
 			qshot.RAISE_HELL('No task on %s' % tw)
 		elif tw.task.retired:
 			# tw,tw.task
-			#(TaskWork('sabeltann2 / parrotSabeltann_model - Svein.Otto (2023-02-28) False', hours=0.5, id=22786),
+			# (TaskWork('sabeltann2 / parrotSabeltann_model - Svein.Otto (2023-02-28) False', hours=0.5, id=22786),
 			# Task(id=304558))
 			death = [tw for tw in taskgroup.taskwork if not tw.task] # print([int(tw.id) for tw in taskgroup.taskwork if not tw.task])
 			[tw for tw in taskgroup.taskwork if tw.task.retired] #
-			_handle_error('taskgroup has retired tasks', deathmurderkill=False)
+			warnings['retired'].append({
+				'taskwork': entyhash(tw), 'task': entyhash(tw.task)
+			})
 
-		if task.taskgroup_id != taskgroup.id:
-			_handle_error('Task/TaskGroup mismatch')
+		if task.taskgroup_id and (task.taskgroup_id != taskgroup.id): # from qshot.api.retire import retire_taskwork; retire_taskwork(170982)
+			errors['taskgroup_mismatch'].append({
+				'taskwork': entyhash(tw),
+				'taskgroup': entyhash(taskgroup),
+				'task': entyhash(task),
+				'task.taskgroup':  entyhash(task.taskgroup)
+			})
 
 		if taskgroup.project_id != task.project_id:
-			_handle_error('TaskGroup/Task project mismatch (%s/%s)' % (taskgroup.project_id, task.project_id))
+			errors['project_mismatch'].append({
+				'taskwork': entyhash(tw),
+				'taskgroup': entyhash(taskgroup),
+				'task': entyhash(task),
+				'taskgroup.project': entyhash(taskgroup.project),
+				'task.project': entyhash(task.project)
+			})
 
 		if (taskgroup.step or '') != (task.step or ''):
-			_handle_error('TaskGroup/Task step mismatch (%s/%s)' % (taskgroup.step, task.step))
-
+			errors['step'].append({
+				'taskgroup.step': taskgroup.step,
+				'taskgroup': entyhash(taskgroup),
+				'task': entyhash(task),
+				'task.step': task.step,
+			})
 		# Some extra assertions to safeguard us from evil bugs
-		if entity and _BE_EXTRA_PARANOID:
+		'''if entity and _BE_EXTRA_PARANOID:
 			if entity.entity_type=='Asset':
 				# Slightly inefficient way of writing this - casting ids to a list
 				#  first and then checking them, but we want to ensure
@@ -288,10 +302,16 @@ def _validate_taskgroup(taskgroup, task, entity):
 						errors.append(qshot._entity_hash(tw.task))
 				if errors:
 					_handle_error('asset or sequence set on task that shouldnt have any')
-
-		##LOG.info(u'[tw save] Set taskgroup on task: %s/%s > %s/%s' % (
-		##	task.code, task.id, taskgroup.code, taskgroup.id
-		##))
+		'''
+		for k, entries in errors.items():
+			if entries:
+				raise TaskWorkError('Validate taskgroup fucking failed: ' + k)
+		for k, entries in warnings.items():
+			if entries:
+				try:
+					raise TaskWorkError('Validate taskgroup warning: ' + k)
+				except:
+					qshot.report_exception(force=True, level='warn')
 
 
 def _log_find_or_create(wat, loc):

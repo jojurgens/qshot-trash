@@ -11,7 +11,7 @@ Calculates bid days for layout or anim tasks
 
 from __future__ import annotations, division
 
-import sys, time
+import sys, time, os
 import warnings
 from random import randint
 
@@ -24,15 +24,13 @@ from random import randint
 ##	RED = CYAN = YELLOW = RESET = ''
 RED = CYAN = YELLOW = RESET = ''
 
-# -----------------------------------------------------------------------------
+# --------------------------------------------------
 if __name__=='__main__':
-	# set sys.path
-	import os, imp
-	x = os.path.dirname(__file__)
+	x = os.path.dirname(os.path.abspath(__file__))
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup() # type: ignore
-# -----------------------------------------------------------------------------
+	sys.path.insert(1, os.path.dirname(x))
+# --------------------------------------------------
 
 import qshot
 from qshot.lib.prettytable import PrettyTable
@@ -122,10 +120,11 @@ def update_bid_days(
 				ss='' if len(shot_ids)==1 else 's'
 			)))
 
+
 	if update_sequence_length:
 		if not get_calculations:
 			print('Setting the combined length of all shots as length of sequence')
-		set_sequence_length(project.code, sequences)
+		seq_length_changes = set_sequence_length(project.code, sequences)
 
 	changes = []
 	sequence_bids = []
@@ -343,10 +342,11 @@ class SeqBidDays(object):
 				f' from {self.seq_task.bid_days or 0:.2f} to {self.seq_bid_days:.2f} days'
 			)
 		else:
-			text.append(
-				f'No change to bid days on {self.seq_task.code}'
-				f' ({{self.seq_task.bid_days or 0:.2f}})'
-			)
+			#text.append(
+			#	f'No change to bid days on {self.seq_task.code}'
+			#	f' - current value: ({self.seq_task.bid_days or 0:.2f} sec/day)'
+			#)
+			text.append('No changes')
 
 		return '\n'.join(text)
 
@@ -543,7 +543,7 @@ if __name__=='__main__':
 	parser.add_argument('-dry_run', action='store_true')
 	parser.add_argument('-keep_open', action='store_true')
 	parser.add_argument('-get_calculations', action='store_true',
-						help='Show what changes will be made withott making them')
+						help='Show what changes will be made without making them')
 
 	args = parser.parse_args()
 
@@ -563,7 +563,7 @@ if __name__=='__main__':
 	elif args.project=='all':
 		from qshot.sql.helpers import recycle_session
 		while 1:
-			for project in ('sabeltann', 'fullgass'):
+			for project in ('sabeltann2', 'fullgass'):
 				recycle_session()
 				do_it(project)
 			time.sleep(300)
@@ -573,3 +573,4 @@ if __name__=='__main__':
 	if args.keep_open:
 		input('\nDone. You can close this window now\n')
 
+# -project all   -steps layout   -update_sequence_length

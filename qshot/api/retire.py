@@ -8,7 +8,9 @@ if __name__=='__main__':
 	import qshot.api.retire
 	#from qshot.sql import events
 	#events.NO_EVENTS2 = True
-	qshot.api.retire.retire_task(312921)
+	#qshot.api.retire.retire_task(312891) # nimesh avspass
+	qshot.api.retire.retire_task(312921) # nimesh avspass
+
 	sys.exit(0)
 
 from qshot import loggers
@@ -537,6 +539,8 @@ class RetireTask(RetireEntity):
 
 	def _columns(self):
 		columns = [
+		    ('taskgroup',   None, {'o2m': True, 'link_type': 'TaskGroup'}),
+		    #('taskwork',    None, {'m2o': True, 'link_type': 'TaskWork'}),
 		    ('usernames',   ''  , {}),
 		    ('asset',       None, {'o2m': True, 'link_type': 'Asset'}),
 		    ('shot',        None, {'o2m': True, 'link_type': 'Shot'}),
@@ -570,7 +574,7 @@ class RetireTask(RetireEntity):
 		#     consider using a session.no_autoflush block if this flush is occurring prematurely)
 		if rec.taskgroup:
 			if rec.taskwork:
-				raise ArithmeticError('Task has hours logged')
+				raise qshot.exc.QshotError('Task has timelog entries')
 		usernames = rec.usernames
 		rec.users = []
 		rec.commit()
@@ -581,13 +585,16 @@ class RetireTask(RetireEntity):
 
 		DEBUG = {
 			'before': [
-		        rec.project, rec.asset, rec.shot, rec.usernames, rec.users, rec.users, rec.files
+		        rec.project, rec.asset, rec.shot,
+		        rec.usernames, rec.users, rec.users[:],
+		        rec.files, rec.taskgroup, rec.taskwork[:]
 		    ]
 		}
 		self._unset_values() #FIXME: Figure out how to deal with notes that are linked to multiple things
 		DEBUG['values_after'] = [
-		    rec.usernames, rec.project, rec.projectname, rec.asset, rec.shot, rec.scene,
-		    rec.sequence,rec.users, rec.files
+		    rec.project, rec.asset, rec.shot,
+		    rec.usernames, rec.users, rec.users,
+		    rec.files, rec.taskgroup, rec.taskwork
 		]
 		assert not any(DEBUG['values_after'])
 
@@ -651,6 +658,8 @@ def restore_task(record, commit=True):
 
 def retire_taskwork(rec, commit=True):
 	rec = resolve_one('TaskWork', rec, precommit=False) # type: m.TaskWork
+	if (rec.hours or 0) > 0:
+		raise Exception('Cannot retire taskwork records that have hours')
 	#if rec.retired:
 	#	# Some things were missing from the retire TaskWork function initially,
 	#	# so keep on retiring it, but don't create a new retire record.

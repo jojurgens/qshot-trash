@@ -185,6 +185,17 @@ def rest_credentials(verbosity=1):
 	global _url_override_warnings
 
 	url = name = key = from_where = ''
+	"""
+		if any([url, name, key]):
+		if _url_override_warnings % 5 == 0:
+			# Don't show this warning all the time. It gets rather annoying...
+			print(
+				'Using QApi credentials specified in environment variables'
+				' QAPI_URL, QAPI_API_NAME, QAPI_API_KEY'
+			)
+			_url_override_warnings += 1
+	"""
+
 	if os.name=='nt':
 		if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 			# Import the credentials from the database settings file

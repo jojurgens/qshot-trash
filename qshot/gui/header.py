@@ -112,6 +112,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		super(Header, self).setupUi(parent)
 		self.noteCountLabel.hide()
 		self.restartWarningWidget.hide()
+		#self.restartWarningWidget.setStyleSheet('background-color: rgb(255, 255, 127)')
 
 		# Disabled release notes popup. Need to figure out a better way
 		self.releaseNotesWidget.hide()

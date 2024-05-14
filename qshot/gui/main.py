@@ -14,6 +14,7 @@
 # extract: shotfolder menus
 # extract: stateful2 > tabWidget
 #          step_status_config,
+# extract: shotMenu >> folderMenu
 
 import os, sys, time
 import warnings
@@ -577,7 +578,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			else:
 				print('%s pages do not support playback' % page.page_type)
 
-	def _command_delegator(self, what, args):
+	def _command_delegator(self, what, args, testyBallz=None):
 		self._log.debug2(what)
 		try:
 			page = self.pageManager.currentPage()
@@ -638,7 +639,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		elif what=='page_selected':
 			if self.__dict__.get('BUILDING_WINDOW'):
 				# Don't run this when gui is still being built
-				return # breakpoint 2018-10-15
+				return
 			# todo: How does this work w page being built
 			projectname = ''
 			if page not in ('Project','Task','Note','People'):
@@ -682,16 +683,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 			page.reloadGridFromPage(emit_selection_changed=True)
 
 		elif what in (
-			'runAllPageTests',
-			'runPageTests',
-			'runClickTest',
-			'runGalleryTest',
-			'runEditTest'
+			'runAllPageTests', 'runPageTests',
+			'runClickTest', 'runGalleryTest', 'runEditTest',
+			'stopRunningTests'
 			):
 			self.runTest(what, True)
-
-		elif what=='stopRunningTests':
-			self.runTest('', False)
 
 		elif what=='setProjectFromSelection':
 			if args['selected']:
@@ -759,11 +755,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 		    toggle=False,
 		    show=True,
 		    showAddActivity=False,
-			dateConnectHackBallz=None
+			dateConnectHackBallz=None,
+			test = False
 		):
 		from qshot.apps.qclock import app, config
 
-		if not hasattr(self, '_qclock') or qshot.DEBUGMODE:
+		if not hasattr(self, '_qclock') or qshot.DEBUGMODE or test:
 			qclock_app, window = app.show_qclock_window(
 				parent = self,
 				attach_errorlogger = False,
@@ -772,12 +769,13 @@ class QshotWindow(qtwindow.FunkyWindow):
 				exec_ = False,
 				show = False
 			)
-			# Ugly initial positioning hack (doesn't really work)
-			#pos = moveTo.pos(); pos2 = QtCore.QPoint(pos.x() - (window.width() // 2) + 13, pos.y() + 20)
-			self._qclock = (qclock_app, window)
-			def close(slf):
-				slf.hide()
-			window.close = close
+			if not test:
+				# Ugly initial positioning hack (doesn't really work)
+				#pos = moveTo.pos(); pos2 = QtCore.QPoint(pos.x() - (window.width() // 2) + 13, pos.y() + 20)
+				self._qclock = (qclock_app, window)
+				def close(slf):
+					slf.hide()
+				window.close = close
 		else:
 			qclock_app, window = self._qclock
 
@@ -811,46 +809,17 @@ class QshotWindow(qtwindow.FunkyWindow):
 				self.currentPage().loadManager.gigaLoad(select_rows=[args['task']['id']])
 				self.currentPage().reloadGridFromPage()
 		window.somethingHappened.connect(somethingHappened)
+		return window
 
 	def runTest(self, what, state=None):
-		from qshot.gui import _qt_tests
-		#reload(_qt_tests)
-		what = what.lower()
-		self.gui.testRunningWIdget.setVisible(state)
-		self.gui.testInfoLabel.setText('')
-		self.gui.clickalotLabel.setText("Running Tests")
-		if state:
-			if 'allpage' in what:
-				def cb(text):
-					self.gui.testInfoLabel.setText(text)
-				qshot.qt._RUNNING_QTEST = 'page'
-				_qt_tests.runAllPageTests(self, callback=cb)
-				self.showInfo('Finished page tests')
+		if what=='runAllPageTests':
+			clock = self.showQClock(test=True)
+			QtGui.qApp.processEvents()
+			time.sleep(0.2)
+			clock.close()
 
-			elif 'page' in what:
-				qshot.qt._RUNNING_QTEST = 'singlePage'
-				_qt_tests.doPageTest(self.currentPage())
-
-			elif 'edit' in what: # old and broken
-				qshot.qt._RUNNING_QTEST = 'edit'
-				self.gui.clickalotLabel.setText('Running Edit Tests')
-				_qt_tests.editColumnTest(self)
-
-			elif 'click' in what: # hidden from user
-				qshot.qt._RUNNING_QTEST = 'click'
-				self.gui.clickalotLabel.setText("Sir Click'a Lot")
-				_qt_tests.clickGridTest(self, 9999999)
-
-			elif 'gallery' in what: # hidden from user
-				qshot.qt._RUNNING_QTEST = 'click'
-				self.gui.clickalotLabel.setText("Gallery Test")
-				_qt_tests.runGalleryTest(self)
-
-
-			# Call this method again to remove test gui
-			self.runTest('', False)
-		else:
-			qshot.qt._RUNNING_QTEST = False
+		from qshot.gui import tests as qt_tests
+		qt_tests.run(self, what)
 
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()

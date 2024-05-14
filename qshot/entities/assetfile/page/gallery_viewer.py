@@ -55,8 +55,8 @@ class GalleryViewer(mediaviewer.MediaViewer):
 			self.currentEntity,
 			rv=rv,
 			force_external_app=True,
-			parent_widget=self.widget,
-			show_warning=True
+			parent_widget=self,
+			show_gui_warning=True
 		)
 
 	def _debug_info(self):
@@ -200,36 +200,6 @@ class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
 		self._selected = window.currentEntity
 		super(TaskStatusMenu, self).showEvent(event)
 
-"""
-def showFloaters(parent, mediaItems):
-	if not hasattr(parent, 'floaterWindow'):
-		viewer = mediaviewer.FloatersWindow(None, fuckLayout=False)
-		viewer._parent = parent
-		viewer.setAttribute(Qt.WA_TranslucentBackground, True);
-		viewer.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
-		viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
-		parent.floaterWindow = viewer
-	else:
-		viewer = parent.floaterWindow
-		# Hack to make new image show up, jkust close the FloaterWindow,
-		# then show it again after loading
-		viewer.close(deleteViewers=False)
-
-	for item in mediaItems:
-		viewer.addImage(item['path'])
-	parent.floaterWindow.show()
-	parent.floaterWindow.raise_()
-	return parent.floaterWindow
-"""
-##def loadStandaloneFloaters(mediaItems):
-##	images = [x['path'] for x in mediaItems]
-##	command = '{python} "{pyw}" "{images}"'\
-##	    .format(python=qshot._PYTHONW,
-##	            pyw = qshot.ROOT+'/qt/mediaviewer/floaters.pyw',
-##	            images = '" "'.join(images))
-##	from qshot.lib.helpers import subprocess
-##	subprocess(command)
-##	print command
 
 def load(parent, mediaItems, startAt=0,
          closeOnEscapePressed=True, newWindow=False,
@@ -345,8 +315,11 @@ class GalleryWindow(QtGui.QDialog):
 
 	def reject(self):
 		# FixMe: Don't hide window when it is fullscreen - only restore
-		self._viewer.destroyPlayer()
-		super(GalleryWindow, self).reject()
+		if self.isFullScreen():
+			self.showNormal()
+		else:
+			self._viewer.destroyPlayer()
+			super(GalleryWindow, self).reject()
 
 	def setWindowTitle(self, path):
 		name = os.path.basename(path)

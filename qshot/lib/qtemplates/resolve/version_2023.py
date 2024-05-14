@@ -1,8 +1,7 @@
 from qshot.config import naming
 from qshot.config.tasks import get_steps_all
-from qshot.lib.qtemplates.resolve.version import is_versionnumber
-from qshot.lib.qtemplates.resolve.version import get_versiondata
-
+##from qshot.lib.qtemplates.resolve.version import is_versionnumber
+##from qshot.lib.qtemplates.resolve.version import get_versiondata
 _STEPS = get_steps_all()
 _PRINT = False
 

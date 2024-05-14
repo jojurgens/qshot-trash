@@ -86,7 +86,7 @@ class QshotApp(_base):
 		return typ[0]
 
 	def set_task_value(self, link_type, link_id, step, callback=None, **kwargs):
-		qshot.RAISE_HELL('old app set_task_value()')
+		## qshot.RAISE_HELL('old app set_task_value()')
 		result = self.api.set_task_value(link_type, link_id, step, **kwargs)
 		if callback:
 			callback(result, link_type=link_type, link_id=link_id, step=step, **kwargs)
@@ -428,9 +428,8 @@ class EntityWindow(QtGui.QDialog):
 if __name__=='__main__':
 	import time
 	tm = time.time()
-	EntityWindow.work(sysexit=False)
-	EntityWindow.shot(sysexit=False)
 	EntityWindow.task(sysexit=False)
+	EntityWindow.shot(sysexit=False)
 	#sEntityWindow.user(sysexit=False)
 	EntityWindow.candidate()
 	print('BUILD WINDOW', round(time.time()-tm, 3))

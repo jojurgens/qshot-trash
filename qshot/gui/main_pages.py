@@ -298,7 +298,6 @@ class PageManager(QtGui.QWidget):
 		self._log.debug(
 		    'Added {0} page in {1:.2f}'.format(entity_type, time.time() - tm)
 		)
-		assert isinstance(page, entity_page.EntityPage)
 		return page
 
 	def setPage(self,
