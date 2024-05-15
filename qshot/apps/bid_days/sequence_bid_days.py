@@ -101,7 +101,7 @@ def update_bid_days(
 			joinedload=['shots'],
 		)
 	shot_ids = []
-	for seq in sequences:
+	for seq in sequences: # seq = sequences[0]
 		shot_ids.extend([s.id for s in seq.shots])
 	"""
 	if dry_run and '-testdb' in sys.argv:
@@ -132,13 +132,10 @@ def update_bid_days(
 		seq_bid = SeqBidDays(seq, step, echo, get_calculations)
 		sequence_bids.append(seq_bid)
 		changes.extend(seq_bid.changes)
-		if get_calculations:
-			if seq_bid.changes:
-				seq
 
 	if get_calculations:
 		#return '\n\n\n\n'.join(anim_bids)
-		return
+		return sequence_bids
 
 	if changes:
 		LOG.info('set_layout_anim_bid...\n\t%s' % '\n\t'.join(sorted(changes)))
@@ -162,6 +159,7 @@ def update_bid_days(
 	assert msg==msg2
 	LOG.debug(msg)
 	print(msg)
+	return changes
 
 class SeqBidDays(object):
 	def __init__(
@@ -199,7 +197,10 @@ class SeqBidDays(object):
 	def main(self):
 		self.seq_bid_days = self.get_bid_days()
 		if self.seq_bid_days==0:
-			print(f'{self._prefix} Sec per Day has not been set for {self.step} on {self.sequence.code} - skipping...')
+			print(
+				f'{self._prefix} Sec per Day has not been set for {self.step}'
+				f' on {self.sequence.code} - skipping...'
+			)
 			return
 		if self._dry_run or self._print_table or self._get_calculations:
 			text = self.make_meganice_table()
@@ -289,7 +290,7 @@ class SeqBidDays(object):
 
 	def make_meganice_table(self):#, task, skip_nolength, skip_omitted, fps, self.seq_bid_days):
 		"""Constructs a text-based table with shot details and bid day calculations."""
-		table_columns = ['name', 'step', 'length', 'seconds', 'sec/day', 'adjust', 'calculation', 'result'] # , 'current', 'same', 'diff'
+		table_columns = ['name', 'step', 'length', 'seconds', 'sec/day', 'calculation', 'result'] # , 'current', 'same', 'diff'
 		TABLE = PrettyTable(table_columns)
 		for c in table_columns:
 			TABLE.align[c] = 'r'
@@ -318,10 +319,13 @@ class SeqBidDays(object):
 			TABLE.add_row([booger[c] for c in table_columns])
 
 		row = [
-			'', '',
+			'', # name
+			'', # step
 			f'{sum([s.cut_duration for s in self.seq_shots])} fr',  # length
-			f'{sum([s.cut_duration / self.fps for s in self.seq_shots]):.3f} sec',  # length / fps
-			'', '', '',
+			f'{sum([s.cut_duration / self.fps for s in self.seq_shots]):.3f} sec',  # seconds
+			'',  # sec/day
+			#'',  # adjust
+			'(frames/fps)/sec per day', # calculation
 			f'{self.seq_bid_days:.3f} days'
 		]
 		TABLE.add_row(row)

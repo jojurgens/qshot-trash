@@ -11,7 +11,7 @@ NOTEBOOK_PATH = "C:/Python27/Scripts/jupyter-notebook.exe"
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-def bid_days_command(projectcode, sequences='', steps='layout,anim', get_calculations=False):
+def bid_days_command(projectcode, sequences='', steps='layout,anim', get_calculations=False, start=True):
 	command = (
 		'C:\Python37\python.exe {script}'
 		' -project {projectcode} {sequences_flag}'
@@ -28,9 +28,21 @@ def bid_days_command(projectcode, sequences='', steps='layout,anim', get_calcula
 		get_calculations_str = ' -get_calculations' if get_calculations else '',
 		**locals()
 	)
+	if start:
+		_run(command, start=start)
+	return command
+
+def apply_bid_days_command(projectcode, sequence, step, value, sequence_code_oh_for_fucks_sake):
+	command = (
+		'C:\Python37\python.exe {script}'
+		' -step {step} -sequence {sequence} -value {value}'
+		' -keep_open {standard_args}'.format(
+			script = os.path.normpath(qshot.ROOT + '/apps/bid_days/apply_bid.py'),
+			standard_args = _qshot_bootstrap.simple_argstring(),
+			**locals()
+		)
+	)
 	_run(command, start=True)
-
-
 
 def omniplan_dump(entity_type, projectname):
 	command = os.path.normpath(

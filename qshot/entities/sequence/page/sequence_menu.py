@@ -1,4 +1,6 @@
+import sys
 from qshot import loggers
+import qshot.qt.all as qt
 from qshot.qt.qthelpers import makeAction
 import qshot.icons2 as qicons2
 import qshot.gui.menus
@@ -19,20 +21,108 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		makeAction(
 			self, 'Show Bid Calculations',
 			callback = lambda: self.bid_days_command(get_calculations=True),
-			icon = qta2.icon('ph.plus-minus-bold')
+			icon = qta2.icon('ph.plus-minus-bold'),
+			tooltip = 'Update Layout & Anim bid days on selected sequences'
 		)
 		makeAction(
-			self, 'Update Bid',
+			self, 'Update Sequence Bids',
 			callback = lambda: self.bid_days_command(get_calculations=False),
-			icon = qta2.icon('ph.plus-minus-bold')
+			icon = qta2.icon('ph.plus-minus-bold'),
+			tooltip = (
+				'Preview calculations that will be made when updating Layout & Anim'
+				' bid days on selected sequences'
+			)
 		)
 		self.addSeparator()
 
-	def _jump_to_shotlist(self, *x):
-		self.signal_command.emit(
-			'setSelectedSequences',
-			{'jumpToPage': 'Shot', 'sequences': [q.sourcedata for q in self.selected]},
+		makeAction(
+			self, 'Set Layout Bid Days',
+			callback = lambda: self._applyBid('layout'),
+			icon = qta2.icon('ph.plus-minus-bold'),
+			tooltip = (
+				'Update the sec per day values on shots in order to reach a specific'
+				' Bid Days value for the whole sequence'
+			)
 		)
+		makeAction(
+			self, 'Set Anim Bid Days',
+			callback = lambda: self._applyBid('anim'),
+			icon = qta2.icon('ph.plus-minus-bold'),
+			tooltip = (
+				'Update the sec per day values on shots in order to reach a specific'
+				' Bid Days value for the whole sequence'
+			)
+		)
+		self.addSeparator()
+
+		makeAction(
+			self, 'Transfer Bid Days',
+			callback = lambda: self._transferBid(),
+			icon = qta2.icon('ph.plus-minus-bold'),
+			tooltip = 'Move bid days from one sequence to another'
+		)
+
+
+	def _transferBid(self):
+		from qshot.apps.bid_days.gui import TransferBidDialog
+		dlg = TransferBidDialog(
+			parent = qshot.get_app(self).window,
+			project_id = self.entities()[0]['project_id'],
+			test_db = '-testdb' in sys.argv
+		)
+		dlg.show()
+
+	def _applyBid(self, step):
+		value, ok = qt.QInputDialog.getDouble(
+			self, 'Bidarooni', (
+				'Enter the total number of bid days gfor selected sequence.'
+				'\nThis will update the `sec per day` values on all shots.'
+			), 0, 0, 666, 0.1
+		)
+		if ok is True:
+			"""from qshot.apps.bid_days import apply_bid
+			new_bids = apply_bid.set_sec_per_day(
+				self.selectedEntities()[0], step, value, apply=False
+			)
+			text = apply_bid.print_table(new_bids, step)
+
+			from qshot.qt.widgets.dialogs import MegaDialog
+			font = qt.QFont('courier')
+			font.setPointSize(10)
+			dlg = MegaDialog(
+				parent = qshot.get_app(self).window,
+				title = 'Updating Bid Days...',
+				text='%s' % text,
+				message = (
+					'Enter the total number of days that work on this step should take.'
+					'This will update the `sec per day` values on all shots in the sequence'
+				),
+				message2 = 'Apply changes?',
+				showDetails=True,
+				width = 600,
+				height = 450,
+				font = font,
+				readOnly=True
+
+			)
+			def balls():
+			"""
+			if 1:
+				seq = self.selectedEntities()[0]
+				#self.setCursor(qt.Qt.BusyCursor)
+				#qt.QApplication.processEvents()
+				from qshot.actions.run_script import apply_bid_days_command
+				apply_bid_days_command(
+					projectcode = seq['project']['code'],
+					sequence = seq['id'],
+					sequence_code_oh_for_fucks_sake = seq['code'],
+					step = step,
+					value = value
+				)
+				#self.setCursor(qt.Qt.ArrowCursor)
+				#qt.QApplication.processEvents()
+				#self.parentPage.reloadGridFromPage()
+			#dlg.gui.buttonBox.accepted.connect(balls)
 
 	def bid_days_command(self, get_calculations):
 		seqs = self.selectedEntities()
@@ -58,3 +148,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		)
 		dlg.exec_()
 		"""
+
+	def _jump_to_shotlist(self, *x):
+		self.signal_command.emit(
+			'setSelectedSequences',
+			{'jumpToPage': 'Shot', 'sequences': [q.sourcedata for q in self.selected]},
+		)
+
