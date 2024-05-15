@@ -153,10 +153,11 @@ class MegaDialog(QtGui.QDialog):
 	buttonClicked = QtCore.Signal(str)
 
 	def __init__(self, parent,
-	             title = 'Error',
-	             message ="I'm Angry Now",
-	             text = 'asdsadasdasd',
-	             message2 = "Do you want to restart Qshot?",
+	             title = 'title',
+	             message ="message",
+	             text = 'text',
+	             message2 = "message2",
+				 readOnly = False,
 	             offerRestart = False,
 	             buttons = None,
 	             showOk = False,
@@ -165,8 +166,13 @@ class MegaDialog(QtGui.QDialog):
 	             width = 400,
 	             height = 130,
 	             exitOnClose = False,
-	             showDetails= False
+	             showDetails= False,
+				 font = None
 	             ):
+		# FIXME:
+		# use rich text edit
+		# rename message=inforantiveText, text=detailedText, message2=finalText/bottomText/something:
+		# accepted, reject, pass callbacks
 		super(MegaDialog, self).__init__(parent)
 
 		self.setWindowModality(QtCore.Qt.ApplicationModal)
@@ -190,6 +196,8 @@ class MegaDialog(QtGui.QDialog):
 		import qshot.icons2 as qicons2
 		self.setWindowIcon(qicons2.stupid.rails_unicorn.getQIcon())
 		self.gui.plainTextEdit.setVisible(showDetails)
+		if font:
+			self.gui.plainTextEdit.setFont(font)
 		self.gui.showDetails.hide()
 		self.gui.showDetails.setChecked(showDetails)
 		self.gui.unicorn.hide()
@@ -201,6 +209,9 @@ class MegaDialog(QtGui.QDialog):
 		if text:
 			self.gui.plainTextEdit.setPlainText(text)
 			self.gui.showDetails.show()
+
+		if readOnly:
+			self.gui.plainTextEdit.setReadOnly(True)
 
 		if offerRestart:
 			self.gui.message2.setText(message2)
@@ -355,6 +366,7 @@ def showQuestion(parent, # type QtGui.QWidget
 				 moveToCursor = True,
 				 moveToWidget = None, # type QtGui.QWidget
 				 returnBool = True,
+				 showDetails = True,
 				 exec_ = True
 				 ):
 	""" ::
@@ -394,6 +406,10 @@ def showQuestion(parent, # type QtGui.QWidget
 		msg.setInformativeText(informativeText)
 	if detailedText:
 		msg.setDetailedText(detailedText)
+		if showDetails:
+			for button in msg.buttons():
+				if msg.buttonRole(button) == QMessageBox.ActionRole:
+					button.click()
 	if title:
 		msg.setWindowTitle(title)
 

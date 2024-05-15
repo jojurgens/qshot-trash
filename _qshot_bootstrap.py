@@ -366,7 +366,9 @@ def simple_argstring():
 		'log_to_stdout', 'print_imports', 'mac', 'linux'):
 		if flag in args:
 			argstring += ' -' + flag
-	return argstring.strip()
+	text = argstring.strip()
+	text = text.replace(' True ', ' ').replace(' False ', ' ') # incompetent hack
+	return text
 
 def simple_argparse(echo=False):
 	"""

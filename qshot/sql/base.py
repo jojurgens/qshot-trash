@@ -213,6 +213,7 @@ class Base(object):
 		return data
 
 	def extract(self, extract_thumbnails=True, simplified=False, custom_columns=False):
+		# type: (...) -> dict
 		"""
 		Attempt to extract all data to a dict containing no SqlAlchemy classes.
 		This should be safe for pickling and deepcopy. This method will be deprecated,

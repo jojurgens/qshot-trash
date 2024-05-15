@@ -2386,6 +2386,11 @@ class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	number = sq.Column(sq.Float)
 	entity_type = sq.Column(sq.String(32))
 
+	def set_data(self, data):
+		import json
+		text = json.dumps(data)
+		self.data = text
+
 """
 sqlalchemy.orm.exc.UnmappedClassError: Class 'qshot.sql.model.z_test' is not mapped
 if os.getenv('RUNNING_UNITTEST'):

@@ -94,7 +94,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		# the seconds column is kind'a redundant, since we can just calculate based on cut_duration
 		# And it's varchar in database or some bizarre reason...
 		seconds = rowData['seconds']
-		seconds = int(seconds) if seconds else 0
+		seconds = int(float(seconds)) if seconds else 0
 		return {
 		    'value': seconds,
-		    'display': str(seconds)}
+		    'display': str(seconds)
+		}

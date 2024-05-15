@@ -34,8 +34,8 @@ def swallow_stdout():
 
 def wing(ignore_errors=True, quiet=True):
 	"""Connect to WingIDE's debugger."""
-	if _os.getenv('WINGDB_ACTIVE'):
-		return
+	#if _os.getenv('WINGDB_ACTIVE'):
+	#	return
 	def do_IT(pth):
 		try:
 			_sys.path.insert(0, pth)

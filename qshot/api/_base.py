@@ -243,7 +243,11 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
 	from qshot.sql.model import Base
 	from .entitylist_base import Entity, EntityList
 	if isinstance(patterns, Base):
-		assert patterns.__tablename__ == entity_type
+		if patterns.__tablename__ != entity_type:
+			raise AssertionError(
+			    "%s.__tablename__ != entity_type ('%s'/%s')"
+			    % (patterns.__class__.__name__, patterns.__tablename__, entity_type)
+			)
 		return patterns
 
 	if patterns in (None, '', -1):
