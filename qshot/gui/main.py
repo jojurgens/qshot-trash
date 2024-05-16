@@ -605,7 +605,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				                    after_switch_args = {'cancel_initial_load': True})
 				page.setTextSearch(text=args.pop('textSearch'), **args)
 
-		elif what in ('jump_to2', 'setSelectedSequences'):
+		elif what in ('jump_to2', 'jumpToPage', 'setSelectedSequences'):
 			if 'project' not in args:
 				args['project'] = self.project
 			self.pageLoader.jumpTo(what, args)
@@ -1083,7 +1083,6 @@ class PageLoader(object):
 				page.setCustomSearch(ids)
 
 		QtGui.QApplication.processEvents() # ok
-
 
 class CreateEntityDialogs(object):
 	def __init__(self, window):
