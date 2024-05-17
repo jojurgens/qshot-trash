@@ -18,19 +18,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			icon = qicons2.arrow.thin_right_12,
 		)
 		self.addSeparator()
-		makeAction(
-			self, 'Show Bid Calculations',
-			callback = lambda: self.bid_days_command(get_calculations=True),
-			icon = qta2.icon('ph.plus-minus-bold'),
-			tooltip = 'Update Layout & Anim bid days on selected sequences'
-		)
+
 		makeAction(
 			self, 'Update Sequence Bids',
 			callback = lambda: self.bid_days_command(get_calculations=False),
 			icon = qta2.icon('ph.plus-minus-bold'),
+			tooltip = 'Update Layout & Anim bid days on selected sequences'
+		)
+		makeAction(
+			self, 'Show Bid Calculations',
+			callback = lambda: self.bid_days_command(get_calculations=True),
+			icon = qta2.icon('ph.plus-minus-bold'),
 			tooltip = (
-				'Preview calculations that will be made when updating Layout & Anim'
-				' bid days on selected sequences'
+				'Preview calculations that will be made when updating'
+				'\nLayout & Anim bid days on selected sequences'
 			)
 		)
 		self.addSeparator()
@@ -39,10 +40,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self, 'Set Layout Bid Days',
 			callback = lambda: self._applyBid('layout'),
 			icon = qta2.icon('ph.plus-minus-bold'),
-			tooltip = (
-				'Update the sec per day values on shots in order to reach a specific'
-				' Bid Days value for the whole sequence'
-			)
+			tooltip = '\n'.join([
+				'Set a specific bid days value on the sequence.'
+				'This will update the sec per day values on shots',
+				'in order to reach the desired Bid Days value for',
+				'the whole sequence'
+			])
 		)
 		makeAction(
 			self, 'Set Anim Bid Days',
@@ -53,7 +56,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				' Bid Days value for the whole sequence'
 			)
 		)
-		self.addSeparator()
 
 		makeAction(
 			self, 'Transfer Bid Days',
@@ -61,6 +63,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			icon = qta2.icon('ph.plus-minus-bold'),
 			tooltip = 'Move bid days from one sequence to another'
 		)
+		self.addSeparator()
 
 
 	def _transferBid(self):

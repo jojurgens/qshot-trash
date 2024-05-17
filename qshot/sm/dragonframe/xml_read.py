@@ -22,7 +22,7 @@ def read(xmlfile):
 
     data = _extract_node(tree.children[0], {}, NOTES, xmlfile)
     data['scene'] = {}
-    for k, v in data.items():
+    for k, v in data.copy().items():
         if isinstance(v, basestring):
             data['scene'][k] = data.pop(k)
 
@@ -37,6 +37,12 @@ def read(xmlfile):
             qshot._BREAKPOINT
 
     data['camera'] = _extract_camera(data)
+
+    if isinstance(text, bytes):
+        try:
+            text = text.decode('utf8')
+        except:
+            pass
 
     data['xml'] = {
         'path': xmlfile.str,
@@ -152,7 +158,7 @@ def _extract_node(node, data, NOTES, xmlfile=''):
 
 
 def _cleanup(item):
-    for k, v in item.items():
+    for k, v in item.copy().items():
         try:
             k = str(k)
         except UnicodeEncodeError:
@@ -164,6 +170,8 @@ def _cleanup(item):
         elif isinstance(v, dict):
             item[k] = _cleanup(v)
         elif isinstance(v, list):
+            item[k] = v
+        elif isinstance(v, bytes):
             item[k] = v
         elif v and isinstance(v, basestring):
             if all([x.isdigit() for x in v])\

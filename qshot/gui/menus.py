@@ -1312,6 +1312,7 @@ class FolderMenu(QtGui.QMenu):
 		    enabled = enabled
 		)
 		action.setStatusTip(unicode(path))
+		action.setToolTip(unicode(path))
 		return action
 
 	def open_dir(self, pth, callbackArgs):

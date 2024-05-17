@@ -378,6 +378,13 @@ def _dump_all():
 	poof2 = JsonSettings('qshot-3.0', 'OLD_CONFIG').save()
 	return poof1, poof2
 
+
+def getSetting(key):
+	from qshot.gui.main_config import GuiConfig
+	if key=='mediaviewer':
+		settings = QtCore.QSettings(*GuiConfig._QSETTINGS_ID)
+		return settings.value(key)
+
 """
 import pickle
 _pickleDumpOrig = pickle.dump
