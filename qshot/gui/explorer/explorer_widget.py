@@ -28,6 +28,7 @@ from qshot import Path, Path as QPath
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.spyder.explorer as spyder_explorer
 import qshot.qt.spyder.icon_manager as ima
+import qshot.qt.gpl.message as popup_message
 import qshot.config.tasks as config_tasks
 import qshot.filesys.projectpaths
 from qshot.filesys import constants as ppk
@@ -280,8 +281,6 @@ class ExplorerWidget(QtGui.QWidget):
 		if not os.path.exists(path):
 			if go_up_to_existing_parent:
 				path = self._go_up_to_existing_parent(path)
-				if not path:
-					self.appx.gui.hidePopupThing()
 				self.set_url_field(path, blockSignals=True)
 				self.show_message(
 					'  Missing folder: <b>%s</b><br>'
@@ -298,10 +297,7 @@ class ExplorerWidget(QtGui.QWidget):
 				self.set_url_field(path)
 				return False
 		else:
-			if hasattr(self.appx.gui, 'hidePopupThing'):
-				self.appx.gui.hidePopupThing()
-			else:
-				self.appx.gui.hidePopup()
+			popup_message.hidePopup(self)
 
 		try:
 			self.treewidget.chdir(path)
@@ -327,23 +323,22 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def show_message(self, text='', timeout=1000, closable=True):
 		self._log.debug(text)
-		self.appx.gui.hidePopup()
+		popup_message.hidePopup(self)
 
-		popup = self.appx.gui.showPopupThing(text,
-		                                     point=QtCore.QPoint(0,0),
-		                                     closable=True)
-		popup.linkClicked.connect(self._on_link_clicked)
+		pop = popup_message.showPopup(self, text, closable=True)
+		pop.linkClicked.connect(self._on_link_clicked)
 
 		# goddamnit, this was hard:
-		pos_x = (self.width()//2)-(popup.width()//2)
+		pos_x = (self.width()//2)-(pop.width()//2)
 		globalPoint = self.mapToGlobal(QtCore.QPoint(pos_x, 30))
 		windowPoint = self.window().mapFromGlobal(globalPoint)
-		popup.updatePosition(windowPoint)
-		popup.show()
+		pop.updatePosition(windowPoint)
+		pop.show()
 
 	def _on_link_clicked(self, link):
 		self._log.debug(link)
-		self.appx.gui.hidePopupThing()
+		popup_message.hidePopup(self)
+
 		if link=='x':
 			return
 
