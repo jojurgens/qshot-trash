@@ -105,68 +105,6 @@ class Gui(object):
 		x = msg.exec_()
 		return x
 
-	def hidePopupThing(self):
-		if self.app.registry.things['popupThing']:
-			from qshot.qt import isdeleted
-			if not isdeleted(self.app.registry.things['popupThing']):
-				self.app.registry.things['popupThing'].hide()
-				self.app.registry.things['popupThing'].deleteLater()
-				self.app.registry.things['popupThing'] = None
-	hidePopup = hidePopupThing
-
-	def showPopupThing(self, message, timeout=4000, parent=None,
-	                   underMouse=False, aboveMouse=False, point=None, dev=False,
-	                   closable=False, undoable=False, undo_callback=None):
-		# Moved from Qshot MainWindow
-		import qshot.qt.gpl.message as pop
-		window = self.app.window
-		self.hidePopupThing()
-
-		if not message:
-			# just keep popup hidden
-			return None
-
-		if timeout<100:
-			warnings.warn('popup timeout is in microseconds')
-
-		if isinstance(message, (list,tuple)):
-			message = '<br>'.join(message)
-
-		if closable or undoable:
-			message += ' <img src=":/icons/transparent.png"> '
-			if undoable:
-				message += '<a href="Undo">Undo</a> <img src=":/icons/transparent.png"> '
-			if closable:
-				message += '<a href="X"><img src=":/icons/close.png"></a>'
-
-		if (underMouse or aboveMouse) or point not in (None,False):
-			parent = parent or window
-			popup = pop.PopupMessageWidget(parent)
-			popup.showMessage(message, timeout=timeout)
-			if point is not None:
-				point = parent.mapFromGlobal(point)
-				popup.updatePosition(point=point)
-			else:
-				popup.updatePosition(underMouse=underMouse, aboveMouse=aboveMouse)
-			self.app.registry.things['popupThing'] = popup
-
-		else:
-			from qshot.qt import QtGui, QtCore, Qt
-			# Fix later: this will only work with Qshot mainWindow
-			parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
-			popup = pop.PopupMessageWidget(parent)
-			popup.showMessage(message, timeout=timeout)
-			left_pos = (parent.width()//2) - (popup.width()//2)
-			popup.updatePosition(QtCore.QPoint(left_pos, 10))
-
-		self.app.registry.things['popupThing'] = popup
-
-		if undoable and undo_callback:
-			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
-			popup.linkActivated.connect(undo_callback)
-		return popup
-	showPopup = showPopupThing
-
 	def __misc_gui(self): pass
 
 	def setBusyCursor(self, restore=1000, widget=None):
