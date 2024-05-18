@@ -47,11 +47,10 @@ class PlayerWidget(QtGui.QWidget):
 
 	log = loggers.getLogger(__name__+'.PlayerWidget')
 
-	def __init__(self, parent=None, app=None, embedded=True):
+	def __init__(self, parent=None, embedded=True):
 		super(PlayerWidget, self).__init__(parent)
 		self.log.info(str(self))
 		self.DICT = self.__dict__
-		self.app18 = qshot.connect_app2018(self, app)
 		self.setWindowTitle("Media Player")
 
 		self.vlcInstance = None
@@ -67,7 +66,8 @@ class PlayerWidget(QtGui.QWidget):
 		self.toggledPlay.connect(self.setIcons)
 
 	def settings(self):
-		return self.app18.global_config.mediaviewer
+		return {'auto_play': True}
+		#return self.app18.global_config.mediaviewer
 
 	def buildWidget(self):
 		"""Set up the user interface, signals & slots
@@ -221,7 +221,7 @@ class PlayerWidget(QtGui.QWidget):
 		if sys.version < '3':
 			filename = unicode(filename)
 		self.media = self.vlcInstance.media_new(filename)
-		from . import vlc
+		from qshot.qt.mediaviewer.vlc import vlc
 		isinstance(self.media, vlc.Media)
 
 		# put the media in the media player
@@ -370,8 +370,8 @@ def _sliderMousePress(parent, slider, event):
 class PlayerWithFilmstrip(PlayerWidget):
 	log = loggers.getLogger(__name__+'.PlayerWithFilmstrip')
 
-	def __init__(self, parent=None, app=None, embedded=True):
-		super(PlayerWithFilmstrip, self).__init__(parent, app, embedded)
+	def __init__(self, parent=None, embedded=True):
+		super(PlayerWithFilmstrip, self).__init__(parent, embedded)
 		self._deferredMovie = None
 		self._built = False
 
@@ -436,27 +436,19 @@ class PlayerWithFilmstrip(PlayerWidget):
 			self.showFilmStrip()
 
 
-'''
+
 if __name__ == "__main__":
 	qapp = QtGui.QApplication([])
-	from qshot.core import DemoApplication
-	import qshot.gui.main_config as main_config
-	app = DemoApplication(app_id_2018='MediaPlayerDemo')
-	conf = main_config.GuiConfig(None, app)
-	app.global_config = conf
-
-	#app.installEventFilter(SomeFilter(app))
-	#from qshot.qt.darkscheme import applyScheme
 
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 
-	player = PlayerWithFilmstrip(app=app, embedded=False)
+	player = PlayerWithFilmstrip(embedded=False)
 	layout.addWidget(player)
 	mainWidget.show()
 	mainWidget.resize(640, 480)
 
-	player.setDeferredMovie(r"N:\kutoppen\editorial\sequences\q031.0\shots\comp\q031.0_s039.0_comp.mov")
+	player.setDeferredMovie(r"S:\pipeline\resources\filetypes\travel-00060.mp4")
 
 	_thumbnail = """{'filmstrip_sizes': '320', 'f-rev': '2.6.10g',
 	                 'thumbnail_sizes': '128,320,720',
@@ -476,4 +468,3 @@ if __name__ == "__main__":
 	applyScheme(player)
 
 	sys.exit(qapp.exec_())
-'''

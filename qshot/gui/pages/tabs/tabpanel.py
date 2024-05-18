@@ -141,11 +141,6 @@ class PagePanel(stateful2.StatefulSplitter):
 		return self._trf_pageType
 
 	@property
-	def appx(self):
-		qshot.RAISE_HELL('PagePanel.appx')
-		return self.app18
-
-	@property
 	def _widget_namex(self):
 		qshot.RAISE_HELL('PagePanel._widget_namex')
 		return self.objectName()

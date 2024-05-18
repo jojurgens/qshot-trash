@@ -28,13 +28,13 @@ from qshot import Path, Path as QPath
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.spyder.explorer as spyder_explorer
 import qshot.qt.spyder.icon_manager as ima
+from qshot.qt import qtwidgets2 as qtw
 import qshot.qt.gpl.message as popup_message
 import qshot.config.tasks as config_tasks
 import qshot.filesys.projectpaths
 from qshot.filesys import constants as ppk
 import qshot.qt.widgets.stateful as stateful
 import qshot.sm
-from qshot.qt import qtwidgets2 as qtw
 
 from .explorer_config import _x
 from . import explorer_config as ex
@@ -74,7 +74,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 	def __init__(
-		    self, parent, APPX,
+		    self, parent,
 			rootdir = '',
 			name_filters = None, # type: list[str] | None
 			valid_types = None, # type: list[str] | None
@@ -156,7 +156,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.spacer.setObjectName(self.NAME+'/spacer')
 		self.spacer.setSizePolicy(QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)
 
-		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, None)# self.appx)
+		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self)
 		self.sub_panel = None
 		self.tab_debug = None
 		splitter.addWidget(self.treewidget)
@@ -731,10 +731,7 @@ def _demo():
 	reload(seqlist)
 
 	project = qshot.config.projects.default_projects['sabeltann2']
-	class APP(DemoApplication):
-		id_2018 = ('dsd','sd')
 
-	app = APP()
 ##	mainWidget = qt.QWidget()
 ##	mainLayout = qt.QHBoxLayout()
 ##	mainWidget.setLayout(mainLayout)
@@ -743,9 +740,8 @@ def _demo():
 
 	mainWidget = ExplorerWidget(
 		None,
-		APPX=None,
 		parentPageEvilHack=None,
-		rootdir=os.path.dirname(__file__),
+		rootdir=r'S:\pipeline\resources\filetypes',
 		SUBTAB_ARGS={
 			'page_type': 'Shot',
 			'app_id': 's;ldkslk',
@@ -779,7 +775,6 @@ def _demo():
 	mainWidget.resize(800, 600)
 	mainWidget.show()
 ##	explorer.show()
-	app.window = mainWidget
 	qapp.exec_()
 
 # See top of this file for running demo

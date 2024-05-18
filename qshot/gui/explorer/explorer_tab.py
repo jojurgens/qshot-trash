@@ -43,7 +43,7 @@ class ExploreTab(tabs.PagePanel):
 			)
 		else:
 			self.content = ExplorerWidget(
-				self, self.app18,
+				self,
 				SUBTAB_ARGS = self.trf_parentPageConfig,
 				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
 				objectName = self.objectName()+'/Expl*rerWidget'+_x

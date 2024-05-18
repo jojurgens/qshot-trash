@@ -85,7 +85,6 @@ class MediaViewer(QtGui.QWidget):
 	             parentWindow = None,
 	             closeOnEscapePressed=False,
 	             launchNewOnDoubleClick=False,
-	             app=None,
 	             setMedia=False,
 	             tip = None,
 	             objectname2018 = '', **kwargs):
@@ -106,7 +105,6 @@ class MediaViewer(QtGui.QWidget):
 
 		#self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
 		self.setObjectName(objectname2018)
-		self.app18 = qshot.connect_app2018(self, app, 'MediaViewer')
 
 		layout = QtGui.QVBoxLayout(self)
 		layout.setContentsMargins(0,0,0,0)
@@ -147,12 +145,12 @@ class MediaViewer(QtGui.QWidget):
 	# ------------------------------------------------------------------
 
 	def _addToolBar(self):
-		tb = ToolBar(self, self._imageViewer, self._parentWindow, self.app18)
+		tb = ToolBar(self, self._imageViewer, self._parentWindow)
 		tb.toggleFullscreen.connect(self.toggleFullscreen)
 		return tb
 
 	def buildPlayer(self):
-		self.vlcPlayer = vlc.PlayerWidget(self, self.app18)
+		self.vlcPlayer = vlc.PlayerWidget(self)
 		self.vlcPlayer.toggledFullScreen.connect(lambda x: self.toggleFullscreen())
 		if hasattr(self, 'stackedLayout'):
 			self.stackedLayout.addWidget(self.vlcPlayer)
@@ -329,7 +327,9 @@ class MediaViewer(QtGui.QWidget):
 		if 'GalleryWindow' in str(self.parent()):
 			return self.parent()
 		elif self._parentWindow is not None:
-			return self.app.window
+			app = qshot.get_app(self)
+			if app:
+				return app.window
 		else:
 			return self
 
@@ -384,8 +384,7 @@ class ToolBar(QtGui.QToolBar):
 	toggleFullscreen = QtCore.Signal()
 	_returnToParentText = 'Back to Parent Window (esc)'
 
-	def __init__(self, parent, viewer, parentWindow=None,
-	             app=None, separateWindow=False):
+	def __init__(self, parent, viewer, parentWindow=None, separateWindow=False):
 		super(ToolBar, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._parentWindow = parentWindow

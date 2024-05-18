@@ -9,7 +9,7 @@ from . import explorer_config as ex
 class FileInfoWidget(QtGui.QWidget):
 	_log = loggers.getLogger(ex._LOGNAME+'.FileInfoWidget')
 
-	def __init__(self, parent, app):
+	def __init__(self, parent):
 		super(FileInfoWidget, self).__init__(parent)
 		self.setObjectName(parent.objectName()+'/FileInfoWidget')
 
@@ -36,8 +36,9 @@ class FileInfoWidget(QtGui.QWidget):
 		# Otherwise, we'll risk ending up with lot of VLC instances all over the
 		# place
 		name = self.objectName()+'/mediaViewer'
-		self.mediaViewer = mediaviewer.MediaViewer(self, ['x','y'], app=app,
-		                                           objectname2018=name, tip = '')
+		self.mediaViewer = mediaviewer.MediaViewer(
+			self, ['x','y'], objectname2018=name
+		)
 		self.mediaViewer.setContentsMargins(0,0,0,0)
 		self.mediaViewer.toolbar.hide()
 		self.mediaViewer.layout().setContentsMargins(0,0,0,0)
@@ -420,10 +421,9 @@ def _demo(path=''):
 	if not QtGui.QApplication.instance():
 		qapp = QtGui.QApplication([])
 		standalone = True
-	app = qshot.core.DemoApplication(id_2018=['qshot', 'FileInfoWidgetDemo'])
 
 	parentWidget = QtGui.QWidget()
-	widget = FileInfoWidget(parentWidget, app)
+	widget = FileInfoWidget(parentWidget)
 	if path:
 		widget.set_maya_info(path)
 
