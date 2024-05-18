@@ -66,7 +66,8 @@ class FileInfoWidget(QtGui.QWidget):
 		pth = path.lower()
 		path = Path(path)
 		ext = path.ext
-		self.mediaViewer.pausePlayback()
+		if not any([pth.endswith(x) for x in ex.MOVIES]) and self.mediaViewer.vlcPlayer:
+			self.mediaViewer.destroyPlayer()
 
 		if ext in ('.dpx', '.exr', '.cr2', '.cr3', '.nef'):
 			for alternativeExt in ('.jpg', '.png'):
