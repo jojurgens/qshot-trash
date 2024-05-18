@@ -779,13 +779,13 @@ class AttachmentManager(object):
 		if filepath.split('.')[-1].lower() in DROP_FILETYPES:
 			api_note.attach_image(note = self.app.context.current_note,
 				                  filepath = filepath,
-				                  error_callback = self.app.gui.show_error,
+				                  error_callback = self.app.show_error,
 				                  photoshop_annotated = False,
 				                  metadata = None)
 		else:
 			api_note.attach_file(note = self.app.context.current_note,
 			                     filepath = filepath,
-			                     error_callback = self.app.gui.show_error,
+			                     error_callback = self.app.show_error,
 			                     metadata = None)
 		self.app.force_reload_damnit()
 		self.app.gui.setArrowCursor()
@@ -861,7 +861,7 @@ class AttachmentManager(object):
 			imagepaths = [url.toLocalFile() for url in mimedata.urls()]
 		else:
 			if not silent:
-				self.app.gui.show_warning('No image found in memory')
+				self.app.show_warning('No image found in memory')
 			return
 
 		self.app.gui.setBusyCursor(10000)
@@ -891,7 +891,7 @@ class AttachmentManager(object):
 		rv = playback.do_rv(entity_type = 'Version',
 		                    entities = [version],
 		                    playback_settings = self.app._parent_app.preferences2018.playPrefs,
-		                    error_callback = self.app.gui.show_error)
+		                    error_callback = self.app.show_error)
 		if rv:
 			rv.play()
 

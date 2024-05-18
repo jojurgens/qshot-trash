@@ -445,7 +445,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			self.makeAction(
 				'Show Error Message',
 				lambda: self.showAppMessage(
-					'error', 'Painful Wrongness', 'Miserable FailWhale. The server is on fire.'
+					'error', 'Painful Wrongness', 'The server is on fire.'
 				),
 			)
 

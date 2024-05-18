@@ -602,7 +602,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		Purposely do something that will invalidate the session.
 		This is to test Qshot's automatic reconnect functionality."""
 		from qshot.sql.session import SESSION
-		SESSION.SHOW_DIALOG_HACK = self.appx.gui.show_info
+		SESSION.SHOW_DIALOG_HACK = self.appx.show_info
 		from qshot.sql.model import Shot
 		try:
 			shot = Shot(code=[1,2,3])

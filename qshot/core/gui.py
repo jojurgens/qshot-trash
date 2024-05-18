@@ -105,67 +105,6 @@ class Gui(object):
 		x = msg.exec_()
 		return x
 
-	def _show_messagebox(self, level, message, title=''):
-		import qshot.qt.widgets.dialogs as dialogs
-		dialogs.showMessageBox2022(self.window, level, title, message)
-
-	def show_info(self, message, title=''):
-		self._show_messagebox('info', message, title)
-
-	def show_warning(self, message, title=''):
-		self._show_messagebox('warn', message, title)
-
-	def show_error(self, message, title='', raise_exception=False, report_exception=True):
-		if isinstance(message, Exception):
-			if not title:
-				self._show_messagebox('critical', unicode(message),
-				                      message.__class__.__name__)
-			else:
-				self._show_messagebox('critical', repr(message), title)
-		else:
-			self._show_messagebox('critical', message, title)
-
-		if isinstance(message, Exception):
-			if raise_exception:
-				six.reraise(*sys.exc_info())
-			elif report_exception:
-				self.app.report_exception()
-		else:
-			if raise_exception:
-				raise Exception(message)
-			elif report_exception:
-				if message and title and len(title)>len(message):
-					# damnit - stupid backw compatibility
-					message = title
-				self.app.report_message(message, level='warn')
-
-	def show_traceback(self, exception, raise_exception=False):
-		"""
-		Show a big and scary dialog to the user displaying a complete traceback
-		and the exception text. Then re-raise the actual exception.
-		"""
-		qshot.RAISE_HELL('use qshot.lib.qdebug.widgets.showTracebackDialog')
-		"""
-		# todo: Show a slightly more friendly gui, with traceback text hidden by default.
-		exception_message = unicode(exception)
-		message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
-
-		from qshot.lib.qdebug import format_traceback
-		stack = format_traceback(exception)
-
-		if 'stacktrace_window' not in self.app.registry.things:
-			from qshot.lib.qdebug.widgets import showTracebackDialog
-			dlg = showTracebackDialog(self.window, exception, raise_exception)
-			dlg.resize(700, 350)
-			self.app.registry.things['stacktrace_window'] = dlg
-
-		dlg = self.app.registry.things['stacktrace_window']
-		dlg.update(exception.__class__.__name__, exception_message, '\n'.join(stack))
-		dlg.show()
-
-		self.app.raise_exception(exception)
-		"""
-
 	def hidePopupThing(self):
 		if self.app.registry.things['popupThing']:
 			from qshot.qt import isdeleted

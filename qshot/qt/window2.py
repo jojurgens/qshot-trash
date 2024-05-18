@@ -310,13 +310,6 @@ class FunkyCore(qtw.Base):
 		args = {k: v for k, v in locals().copy().items() if k!='self'}
 		return dialogs.showMessageBox2022(self, **args)
 
-	def _showMessagebox(self, level, message, title='',
-						buttons=None, defaultButton=None):
-		qshot.RAISE_HELL('old _showMessagebox')
-		import qshot.qt.widgets.dialogs as dialogs
-		dialogs.showMessageBox(self, level, title=title, message=message,
-							   buttons=buttons, defaultButton=defaultButton)
-
 	def showInfo(self, message, title=''):
 		self.showMessageBox2022('info', message, title)
 
