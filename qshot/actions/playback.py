@@ -9,15 +9,17 @@ def play_asset_shots(page, asset):
     rd.add_latest_version_to_shots(shots, inject=True)
     kaka = playback.do_rv('Shot',  [s for s in shots],
                           page.app18.preferences2018.playPrefs,
-                          error_callback = page.app18.gui.show_error)
+                          error_callback = page.app18.show_error)
     kaka.play()
     return kaka
 
 def play_shots_in_sequence(page, shot):
-    kaka = playback.do_rv('Sequence',
-                          {'id': shot['sequence_id'],
-                           'projectname': shot['projectname']},
-                          page.app18.preferences2018.playPrefs,
-                          error_callback = page.app18.gui.show_error)
+    kaka = playback.do_rv(
+        'Sequence',
+        {'id': shot['sequence_id'],
+         'projectname': shot['projectname']},
+        page.app18.preferences2018.playPrefs,
+        error_callback = page.app18.show_error
+    )
     kaka.play()
     return kaka

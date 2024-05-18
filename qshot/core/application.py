@@ -284,7 +284,9 @@ class Application(object):
 		from qshot import C
 		if operation == C.signal_showAppMessage:
 			[args.pop(x, None) for x in ('caller','page','hello')]
-			self.gui._show_messagebox(**args)
+			if 'message' in args:
+				args['text'] = args.pop('message')
+			self.window.showMessagebox(**args)
 
 	def execute_command(self, operation, args=None):
 		self._log.debug(operation)
@@ -368,14 +370,14 @@ class Application(object):
 			try:
 				func(*args, **kwargs)
 			except UserWarning as err:
-				self.gui.show_warning(str(err))
+				self.show_warning(str(err))
 			except Exception as err:
 				err_name = err.__class__.__name__
 				if 'IntegratorFileMissingError' in err_name\
 				   or 'IntegratorFolderMissingError' in err_name:
-					self.gui.show_warning(str(err))
+					self.show_warning(str(err))
 				else:
-					self.gui.show_error(str(err), err_name)
+					self.show_error(str(err), err_name)
 					self.raise_exception(err)
 
 	def _execute_qload_command(self, operation, args):
@@ -402,20 +404,21 @@ class Application(object):
 
 	def show_warning(self, message, title=''):
 		if self.gui:
-			self.gui._show_messagebox('error', message=message, title=title)
+			self.window.showMessagebox('warn', title, message)
 		else:
 			warnings.warn(message)
 
 	def show_info(self, message, title=''):
-		if self.gui:
-			self.gui._show_messagebox('info', message=message, title=title)
+		if self.window:
+			self.window.showMessagebox('info', title, message)
 		else:
 			print(message)
 
-	def show_error(self, message, title='',
-	               raise_exception=False, report_exception=True):
-		if self.gui:
-			self.gui.show_error(message, title, raise_exception, report_exception)
+	def show_error(
+		    self, message, title='', raise_exception=False, report_exception=True
+		):
+		if self.window:
+			self.window.showError(message, title, raise_exception, report_exception)
 		else:
 			raise Exception(message) # not implemented properly
 

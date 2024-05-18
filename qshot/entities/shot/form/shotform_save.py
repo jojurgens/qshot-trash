@@ -81,14 +81,14 @@ def save(self, widget, colname, value):
 
 		# Call grid._onDataChanged()
 		if not self.gui.f_id.text():
-			self.app18.gui.show_error('No shot selected')
+			self.app18.show_error('No shot selected')
 			return
 
 		if int(self.gui.f_id.text()) != self.current_entity['id']:
 			raise Exception('id widget doesnt match current_entity')
 
 		if not self.current_entity:
-			self.app18.gui.show_warning('No shot loaded')
+			self.app18.show_warning('No shot loaded')
 
 		# Do the actual saving and injects the updated data in the grid
 		dataChangedArgs = dict(column = colname,
@@ -188,7 +188,7 @@ def copyPasteClear(self, operation, args=None):
 	slectedShots = self.formGrid.selectedData()
 
 	if not slectedShots:
-		self.app18.gui.show_warning('No shot loaded')
+		self.app18.show_warning('No shot loaded')
 		return
 
 	elif operation in (ac.PASTE_SHOTDATA,

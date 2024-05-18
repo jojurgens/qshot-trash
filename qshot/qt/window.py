@@ -366,26 +366,40 @@ class FunkyCore(qtw.Base):
 		args = qdebug.locals_to_dict(locals())
 		return dialogs.showQuestion(parent=self, **args)
 
-	def _showMessagebox(self, level, text, title=''):
-		import qshot.qt.widgets.dialogs as dialogs
-		dialogs.showMessageBox2022(self, level, title=title, text=text)
+	def showMessagebox(
+		    self,
+	        level = 'info',
+	        title = '',
+	        text = '',
+	        infomativeText = '',
+	        detailedText = '',
+		    showDetailedText = True,
+		    detailedTextFont = '', # type: str | qt.QFont
+ 	        defaultButton = None, # type: QMessageBox.StandardButton | str
+	        buttons = None,
+	        moveToCursor = False,
+	        moveToWidget = False,
+	        exec_ = True
+		):
+		args = qdebug.locals_to_dict(locals(), exclude=[None, ''])
+		dialogs.showMessageBox(self, **args)
 
 	def showInfo(self, message, title=''):
-		self._showMessagebox('info', message, title)
+		self.showMessagebox('info', title, message)
 
 	def showWarning(self, message, title=''):
-		self._showMessagebox('warn', message, title)
+		self.showMessagebox('warn', title, message)
 
 	def showError(self, message, title='', raise_exception=False, report_exception=True):
 		if isinstance(message, Exception):
 			if not title:
-				self._showMessagebox(
-					'critical', unicode(message), message.__class__.__name__
+				self.showMessagebox(
+					'critical', message.__class__.__name__, unicode(message)
 				)
 			else:
-				self._showMessagebox('critical', repr(message), title)
+				self.showMessagebox('critical', title, repr(message))
 		else:
-			self._showMessagebox('critical', message, title)
+			self.showMessagebox('critical', title, message)
 
 		if isinstance(message, Exception):
 			if raise_exception:

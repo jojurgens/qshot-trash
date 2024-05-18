@@ -887,13 +887,13 @@ class QClock(app_2022.CoreApp):
 
 	def show_error(self, text, dialog_title=''):
 		if self._running_gui:
-			self.window._showMessagebox('error', dialog_title, text)
+			self.window.showMessageBox('error', dialog_title, text)
 		else:
 			raise Exception(text)
 
 	def show_warning(self, text='', dialog_title='', none_gui='warn'):
 		if self._running_gui:
-			self.window._showMessagebox('warn', dialog_title, text)
+			self.window.showMessageBox('warn', dialog_title, text)
 			print('WARNING: ' + text)
 		else:
 			if none_gui=='raise':
