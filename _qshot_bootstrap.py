@@ -193,6 +193,9 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 DEV2022 = False # 'dev' in __file__.lower() and 'master' not in __file__
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = False # USERNAME == 'jo.jurgens' and 'master' not in __file__
+_DEBUG24 = USERNAME == 'jo.jurgens' and 'master' not in __file__
+_DEBUG_TOOLTIPS = _DEBUG24
+_DEBUG_CLASS_DICTS = _DEBUG24
 
 GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 

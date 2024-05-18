@@ -105,7 +105,7 @@ class AssetToolBar(explorer_widget.ToolBar):
 		)
 		self.stepCombo = qtw.ComboBox(
 			self,
-			items = [''] + config_tasks.get_steps('Asset', self.SUBTAB_ARGS['projectname']),
+			items = [''] + config_tasks.get_steps('Asset', self.SUBTAB_ARGS.get('projectname')),
 			parentLayout = self,
 			currentIndexChanged = self._stepSelected
 		)

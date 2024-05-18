@@ -6,15 +6,17 @@
 # qstart maya heltsuper -skip_usersetup -studio dev
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
-# extract: model.py -> model.task
-# extract: misc.py -> debugmenu
-# extract: bootstrap.py -> argparse
-# extract: qt_init -> spashscreen
-# extract: apir.retire
-# extract: shotfolder menus
-# extract: stateful2 > tabWidget
-#          step_status_config,
-# extract: shotMenu >> folderMenu
+# EXTRACT:
+#     model.py -> model.task
+#     misc.py -> debugmenu
+#     bootstrap.py -> argparse
+#     qt_init -> spashscreen
+#     apir.retire
+#     shotfolder menus
+#     stateful2 > tabWidget
+#     step_status_config,
+#     shotMenu >> folderMenu
+#     explorer >> toolbar
 
 import os, sys, time
 import warnings

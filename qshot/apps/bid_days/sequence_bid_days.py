@@ -120,7 +120,6 @@ def update_bid_days(
 				ss='' if len(shot_ids)==1 else 's'
 			)))
 
-
 	if update_sequence_length:
 		if not get_calculations:
 			print('Setting the combined length of all shots as length of sequence')
@@ -185,11 +184,12 @@ class SeqBidDays(object):
 		self.seq_bid_days = None
 
 		foo = self.get_all_the_stuff()
-		self.seq_task: Task = foo['seq_task']
-		self.seq_shots: list[Shot] = foo['seq_shots']
-		self.shot_tasks: list[Task] = foo['shot_tasks']
-		self.skip_omitted: list[Shot] = foo['skip_omitted']
-		self.skip_nolength: list[Shot] = foo['skip_nolength']
+		self.seq_task:       Task       = foo['seq_task']
+		self.seq_shots:      list[Shot] = foo['seq_shots']
+		self.shot_tasks:     list[Task] = foo['shot_tasks']
+		self.skip_omitted:   list[Shot] = foo['skip_omitted']
+		self.skip_nolength:  list[Shot] = foo['skip_nolength']
+		self.seq_bid_days: float = 0
 
 		if run:
 			self.main()
@@ -202,6 +202,7 @@ class SeqBidDays(object):
 				f' on {self.sequence.code} - skipping...'
 			)
 			return
+
 		if self._dry_run or self._print_table or self._get_calculations:
 			text = self.make_meganice_table()
 			if self._print_table:
@@ -233,14 +234,17 @@ class SeqBidDays(object):
 		else:
 			seq_task = api._create_task(self.sequence, 'anim', commit=False)
 
-		tasklist: list[Task] = Task.find(
-				Task.step==self.step,
-				Task.shot_id.in_([s.id for s in seq_shots])
-			)
-		shot_tasks = {t.shot_id: t for t in tasklist}
+		shots_tasklist: list[Task] = Task.find(
+			Task.step==self.step,
+			Task.shot_id.in_([s.id for s in seq_shots])
+		)
+		shot_tasks = {t.shot_id: t for t in shots_tasklist}
 		return {
-			'seq_task': seq_task, 'seq_shots': seq_shots, 'shot_tasks': shot_tasks,
-			'skip_omitted': skip_omitted, 'skip_nolength': skip_nolength,
+			'seq_task': seq_task,
+			'seq_shots': seq_shots,
+			'shot_tasks': shot_tasks,
+			'skip_omitted': skip_omitted,
+			'skip_nolength': skip_nolength,
 		}
 
 	def _get_fps(self):
@@ -258,6 +262,7 @@ class SeqBidDays(object):
 		return fps
 
 	def get_bid_days(self):
+		# type: () -> float
 		"""
 		Calculates the bid days for each shot individuual shots by dividing the length
 		in seconds by the shot's `sec_per_day` attribute (or a default value if not set).
@@ -279,8 +284,7 @@ class SeqBidDays(object):
 			]
 
 		# The combined value gives us the bid day value that we'll set on the self.sequence
-		self.seq_bid_days: float = sum(shot_bid_days)
-		return self.seq_bid_days
+		return sum(shot_bid_days)
 
 	def _sec_per_day(self, shot):
 		if self.step=='layout':
@@ -477,7 +481,7 @@ def set_sequence_length(
         randomize=False,
         **kwargs,
 	):
-	"""Set the combined length of all shots as length of sequence"""
+	"""Set the combined length of all shots as length of sequence - as well as shot_count and seconds"""
 
 	changes = []
 	if not seqs:

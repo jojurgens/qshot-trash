@@ -3,6 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.qsix import basestring, unicode, map2
 from qshot import Path
 from qshot import loggers
+from qshot.lib.qdebug import black_format
 import qshot.filesys.projectpaths
 from . import explorer_config as ex
 
@@ -74,17 +75,23 @@ class FileInfoWidget(QtGui.QWidget):
 				alternativeFile = path.replace(ext, alternativeExt)
 				if alternativeFile.exists():
 					path = alternativeFile
-					break
+					return True
 
-		if pth.endswith('take.xml'):
+		elif pth.endswith('take.xml'):
 			import qshot.sm.dragonframe.xml_read as xml_read
 			data = xml_read.read(pth)
-			import pprint
-			text = pprint.pformat(data)
+			try:
+				data['xml'].pop('text')
+			except:
+				pass
+			text = black_format(data)
 			self.text.setText(text)
 			self.showWidget('text')
 
 		elif ext in ex.TEXTFILES:
+			if qshot._NAVIGATION_HELPER:
+				from qshot.qt.pyqode import CodePanel
+				CodePanel.openFile
 			self.codePanel.openFile(path)
 			self.showWidget('codePanel')
 
@@ -267,7 +274,6 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 		self.clear()
 
 		root.pop('userKnobs','')
-		d_writenodes, d_readnodes = {}, {}
 		for entries, killkeys in [
 		    (writenodes, ('xpos', 'ypos', 'version', 'checkHashOnRead')),
 		    (readnodes, ('gl_color', 'label', 'xpos', 'ypos'))]:

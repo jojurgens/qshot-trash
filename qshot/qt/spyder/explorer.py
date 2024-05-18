@@ -446,17 +446,17 @@ class DirView(QTreeView):
 	def setup_common_actions(self):
 		"""Setup context menu common actions"""
 		# Filters
-		return []
-##		filters_action = create_action(self, _("Edit filename filters..."),
-##		                               None, get_icon('filter.png'),
-##		                               triggered=self.edit_filter)
-##		# Show all files
-##		all_action = create_action(self, _("Show all files"),
-##		                           toggled=self.toggle_all)
-##		all_action.setChecked(self.show_all)
-##		self.toggle_all(self.show_all)
-##
-##		return [filters_action, all_action]
+		#return []
+		filters_action = create_action(self, _("Edit filename filters..."),
+		                               None, get_icon('filter.png'),
+		                               triggered=self.edit_filter)
+		# Show all files
+		all_action = create_action(self, _("Show all files"),
+		                           toggled=self.toggle_all)
+		all_action.setChecked(self.show_all)
+		self.toggle_all(self.show_all)
+
+		return [filters_action, all_action]
 
 	def edit_filter(self):
 		"""Edit name filters"""
@@ -936,9 +936,9 @@ Do you really want to delete <b>%s</b>?'''
 			current_path = ''
 		if osp.isfile(current_path):
 			current_path = osp.dirname(current_path)
-		self.parent_widget.redirect_stdio.emit(False)
+		#self.parent_widget.redirect_stdio.emit(False)
 		fname, _selfilter = getsavefilename(self, title, current_path, filters)
-		self.parent_widget.redirect_stdio.emit(True)
+		#self.parent_widget.redirect_stdio.emit(True)
 		if fname:
 			try:
 				create_func(fname)
@@ -963,7 +963,7 @@ Do you really want to delete <b>%s</b>?'''
 		fname = self.create_new_file(basedir, title, filters, create_func)
 		if fname is not None:
 			self.open([fname])
-
+	'''
 	def new_module(self, basedir):
 		"""New module"""
 		title = _("New module")
@@ -984,7 +984,7 @@ Do you really want to delete <b>%s</b>?'''
 			QMessageBox.critical(self, _("Error"),
 						         _("""<b>Unable to find external program.</b><br><br>%s""")
 						         % to_text_string(msg))
-
+	'''
 	#----- Settings
 	def get_scrollbar_position(self):
 		"""Return scrollbar positions"""

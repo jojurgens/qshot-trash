@@ -18,7 +18,8 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
 #
-from __future__ import division, absolute_import
+from __future__ import division
+from qshot.qsix import unicode
 import os.path
 import sys
 
@@ -31,7 +32,7 @@ from qshot.qt.QtCore import QTimer
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
 from qshot import loggers
-from qshot.qsix import unicode
+from . import vlc
 LOG = loggers.getLogger(__name__)
 
 # https://wiki.videolan.org/VLC_command-line_help/
@@ -205,7 +206,7 @@ class PlayerWidget(QtGui.QWidget):
 			if self._embedded:
 				self.destroyInstance()
 
-	def openFile(self, filename):
+	def openFile(self, filename, autoPlay=None):
 		"""Open a media file in a MediaPlayer
 		"""
 		if self.vlcInstance is None:
@@ -220,9 +221,8 @@ class PlayerWidget(QtGui.QWidget):
 		# create the media
 		if sys.version < '3':
 			filename = unicode(filename)
-		self.media = self.vlcInstance.media_new(filename)
-		from qshot.qt.mediaviewer.vlc import vlc
-		isinstance(self.media, vlc.Media)
+		self.media = self.vlcInstance.media_new(filename) # type: vlc.Media
+
 
 		# put the media in the media player
 		self.mediaPlayer.set_media(self.media)
@@ -235,7 +235,7 @@ class PlayerWidget(QtGui.QWidget):
 		# set the title of the track as window title
 		self.setWindowTitle(self.media.get_meta(0))
 
-		if self.settings()['auto_play']:
+		if autoPlay or (autoPlay is not False and self.mediaPlayer.play()):
 			self.mediaPlayer.play()
 
 	# Attempting to get playlist to work. This will have to wait

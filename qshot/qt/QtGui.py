@@ -125,7 +125,7 @@ _qmsg_info     = QMessageBox.information
 _qmsg_warn     = QMessageBox.warning
 _qmsg_critical = QMessageBox.critical
 _qmsg_question = QMessageBox.question
-
+"""
 class QMessageBox(QMessageBox):
 
 	@classmethod
@@ -150,7 +150,7 @@ class QMessageBox(QMessageBox):
 	@classmethod
 	def question(cls, parent, *args, **kwargs):
 		return cls._doDingDong(parent, _qmsg_question, *args, **kwargs)
-"""
+
 if 'dev' in __file__.lower():
 	class QWidget(QWidget):
 		def __repr__(self):

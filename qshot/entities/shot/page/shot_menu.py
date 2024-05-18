@@ -293,7 +293,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.exportMenu.close()
 
 import qshot.gui.explorer.explorer_widget
-from qshot.gui.explorer import explorer_widget, explorer_paths
+from qshot.gui.explorer import explorer_widget, explorer_paths, shot_explorer
 
 class FolderMenu(qshot.gui.menus.FolderMenu):
 	# FixME: This menus is used by toolbar button as well. We need to have access to grid selection
@@ -374,10 +374,13 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 					opdir.makeVersionFolderActions(self, slected)
 					self.addSeparator()
 			else:
-				path = explorer_paths.SpaghettiHorror(
-					'self.what', key, slected[0],
-					slected[0]['projectname'], slected[0]['seqname'], slected[0]['code'],
-				).shotpath
+				#path = explorer_paths.SpaghettiHorror(
+				#	'self.what', key, slected[0],
+				#	slected[0]['projectname'], slected[0]['seqname'], slected[0]['code'],
+				#).shotpath
+				path = shot_explorer._get_menu_shotpath_compatibility_hack(
+					key, slected[0]
+				)
 
 				icon = self._icons.get(key)
 				if not icon:

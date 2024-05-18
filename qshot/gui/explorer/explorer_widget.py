@@ -1,4 +1,5 @@
 from __future__ import division
+from qshot.qsix import basestring
 import os, time, sys
 from functools import partial
 # ------------------------------------------------------------------------------
@@ -8,10 +9,7 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
 
-
-if __name__=='__main__':
 	import qshot.gui.explorer.explorer_widget as this
 	this._demo()
 	sys.exit(0)
@@ -32,8 +30,8 @@ from qshot.qt import qtwidgets2 as qtw
 import qshot.qt.gpl.message as popup_message
 import qshot.config.tasks as config_tasks
 import qshot.filesys.projectpaths
-from qshot.filesys import constants as ppk
 import qshot.qt.widgets.stateful as stateful
+from qshot.lib.qdebug import typecheck
 import qshot.sm
 
 from .explorer_config import _x
@@ -80,22 +78,27 @@ class ExplorerWidget(QtGui.QWidget):
 			valid_types = None, # type: list[str] | None
 			show_all = False,
 			show_cd_only = None, # type: bool | None  # show current directory only
-			show_toolbar = True,
-			show_icontext = True,
-			projectname_HACK = '',
-			SUBTAB_ARGS = None,  # type: qshot.gui.pages.page_config.PageConfig
+			SUBTAB_ARGS = None,  # type: qshot.gui.pages.page_config.PageConfig | dict
 			parentPageEvilHack = None, # type: qshot.gui.pages.entity_page.EntityPage
 			objectName = ''
 		):
+		typecheck(rootdir, basestring)
+		typecheck(name_filters, list)
+		typecheck(valid_types, list)
+		typecheck(show_all, bool)
+		typecheck(show_cd_only, bool)
+
 		super(ExplorerWidget, self).__init__(parent)
 		self._log.debug('')
-		self.DICT = self.__dict__
+		if qshot._DEBUG_CLASS_DICTS:
+			self.DICT = self.__dict__
 
 		self.setWindowTitle('suppestua')
 		if objectName:
 			objectName += '/ExplorerW*dget'+_x
 		else:
 			objectName += 'ExplorerW*dget'+_x
+
 		self.NAME = objectName
 		self.setObjectName(objectName)
 
@@ -117,7 +120,7 @@ class ExplorerWidget(QtGui.QWidget):
 			name_filters, # type: list[str]
 			valid_types,  # type: list[str]
 			rootdir, # type: str
-			SUBTAB_ARGS # type: qshot.gui.pages.page_config.PageConfig
+			SUBTAB_ARGS # type: qshot.gui.pages.page_config.PageConfig | dict
 		):
 		self._log.debug('')
 
@@ -145,9 +148,9 @@ class ExplorerWidget(QtGui.QWidget):
 		splitter = stateful.StatefulSplitter(self, self.NAME+'/splitter')
 		vlayout.addWidget(splitter)
 
-		self.spacer = QtGui.QWidget(self)
-		self.spacer.setObjectName(self.NAME+'/spacer')
-		self.spacer.setSizePolicy(QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)
+		self._spacer = QtGui.QWidget(self)
+		self._spacer.setObjectName(self.NAME+'/spacer')
+		self._spacer.setSizePolicy(QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)
 
 		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self)
 		self.sub_panel = None
@@ -213,7 +216,7 @@ class ExplorerWidget(QtGui.QWidget):
 			self.sub_panel.hide()
 		else:
 			self.tab_fileinfo.hide()
-		self.spacer.show()
+		self._spacer.show()
 
 	def show_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
@@ -226,7 +229,7 @@ class ExplorerWidget(QtGui.QWidget):
 			self.sub_panel.show()
 		else:
 			self.tab_fileinfo.show()
-		self.spacer.hide()
+		self._spacer.hide()
 
 	def do_set_folder_refactoring(
 		    self, filepath, select_file='', show_warning=True,
@@ -323,8 +326,10 @@ class ExplorerWidget(QtGui.QWidget):
 		pop.linkClicked.connect(self._on_link_clicked)
 
 		# goddamnit, this was hard:
-		pos_x = (self.width()//2)-(pop.width()//2)
-		globalPoint = self.mapToGlobal(QtCore.QPoint(pos_x, 30))
+		pos_x = (self.width() // 2) - (pop.width() // 2)
+		#pos_y = self.height() - 20 - pop.height()
+		pos_y = 40
+		globalPoint = self.mapToGlobal(QtCore.QPoint(pos_x, pos_y))
 		windowPoint = self.window().mapFromGlobal(globalPoint)
 		pop.updatePosition(windowPoint)
 		pop.show()
@@ -370,14 +375,13 @@ class ToolBar(QtGui.QToolBar):
 		self._log.debug('')
 		self.DICT = self.__dict__
 		self.treewidget = treeWidget # hack
-		self.SUBTAB_ARGS = SUBTAB_ARGS
+		self.SUBTAB_ARGS = SUBTAB_ARGS or {}
 
 		self.setIconSize(QtCore.QSize(16, 16))
 		self.setFixedHeight(30)
 
 		self._setup_navigation_actions()
 
-		# jj: added open folder action
 		self.addWidget(QtGui.QLabel(' '))
 		def open_dir(*x):
 			path = Path(self.adress_field.text())
@@ -404,7 +408,7 @@ class ToolBar(QtGui.QToolBar):
 		self.addWidget(qtw.Label(' '))
 		self.addHelpButton()
 
-		if self.SUBTAB_ARGS['page_type'] == 'Task':
+		if self.SUBTAB_ARGS.get('page_type') == 'Task':
 			self.buttons = {}
 		else:
 			self._setup_buttons()
@@ -423,10 +427,10 @@ class ToolBar(QtGui.QToolBar):
 			changed_dir = slot()
 			if changed_dir:
 				self.parent().treewidget.show()
-				self.parent().spacer.hide()
+				self.parent()._spacer.hide()
 			else:
 				self.parent().treewidget.hide()
-				self.parent().spacer.show()
+				self.parent()._spacer.show()
 
 		self.previous_action = spy.create_action(
 			self, text='',
