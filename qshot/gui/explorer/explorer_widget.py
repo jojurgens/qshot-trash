@@ -90,8 +90,6 @@ class ExplorerWidget(QtGui.QWidget):
 		super(ExplorerWidget, self).__init__(parent)
 		self._log.debug('')
 		self.DICT = self.__dict__
-		#assert isinstance(APPX, (qshot.core.Application, qshot.core.Application2))
-		#self.appx = qshot.core.connect_to_app2(self, APPX, 'ExplorerWidget'+_x) # only needed for popup, should fix
 
 		self.setWindowTitle('suppestua')
 		if objectName:
@@ -101,11 +99,6 @@ class ExplorerWidget(QtGui.QWidget):
 		self.NAME = objectName
 		self.setObjectName(objectName)
 
-		self.projectname, self.seqname, self.shotname, self.what = '','','',''
-		self.projectpaths = None
-		self.entities = None
-##		self.WHAT_HACK = None
-##		self.WHAT_HACK_2 = None # solan tasks hack
 		self.parentPageEvilHack = parentPageEvilHack
 
 		# jj: make valid_types optional
@@ -380,11 +373,6 @@ class ToolBar(QtGui.QToolBar):
 
 		self.setIconSize(QtCore.QSize(16, 16))
 		self.setFixedHeight(30)
-		self.selected_buttons = {
-			'Shot': ppk.SEQDIR,
-			'Asset': 'assetdir',
-			'Version': 'imageseq'
-		}
 
 		self._setup_navigation_actions()
 
@@ -464,66 +452,8 @@ class ToolBar(QtGui.QToolBar):
 		)
 		self.addAction(parent_action)
 
-
-	def _switch_dir(self, entity_type, what, **kwargs):
-		if what=='dingaDangDong':
-			what = 'cache/animcache'
-##		self.WHAT_HACK = what
-##		self.selected_buttons[entity_type] = what
-		parent = self.parent() # type: ExplorerWidget
-		parent.set_path(
-			entity_type, '', data=None, change_shot=False, caller='ToolBar', **kwargs
-		)
-
 	def _setup_buttons(self):
 		pass
-
-	def set_button_visibility(self, entity_type):
-		if not self.buttons:
-			return
-		self._log.nag('set_button_visibility %s'%entity_type)
-		for k, thing in self.buttons.items():
-			thing.setVisible(thing.entity_type==entity_type)
-
-		select = self.selected_buttons[entity_type]
-		self._setCheckedStateWithCompatibilityFix2024(entity_type, select)
-
-	def _setCheckedStateWithCompatibilityFix2024(self, entity_type, select):
-		if select in (
-			'dingaDangDong',
-			ppk.OUTPUT_CACHE_ANIM,
-			ppk.OUTPUT_ASSETSIM,
-			ppk.OUTPUT_RENDER,
-			ppk.OUTPUT_COMP
-		):
-			self.setCheckState(self.buttons2[entity_type]['cache'])
-		elif select.startswith('output') or select=='current_version':
-			self.setCheckState(self.buttons2[entity_type]['output'])
-		elif select in self.buttons2[entity_type]:
-			self.setCheckState(self.buttons2[entity_type][select])
-		elif select=='shotdir':
-			# 2024-04: shotdir removed, so just avoid errors here by selecting
-			# new default if shotdir has been saved to preferences
-			self.setCheckState(self.buttons2['Shot']['seqdir'])
-
-	def setCheckState(self, checked_button):
-		"""Set check state on all buttons (we have buttons for all entity_types, with
-		the ones for the active type currently visible, so we need to make sure
-		that none of the none-visible ones is selected)"""
-		self._log.debug(str(checked_button))
-		if not self.buttons:
-			return
-		for name, butt in self.buttons.items():
-			if butt is not checked_button:
-				butt.blockSignals(True)
-				butt.setChecked(False)
-				butt.blockSignals(False)
-##			else:
-##				butt
-		checked_button.blockSignals(True)
-		checked_button.setChecked(True)
-		checked_button.blockSignals(False)
-		# QtGui.QApplication.instance().processEvents()
 
 	def addHelpButton(self):
 		def foo():
@@ -536,39 +466,6 @@ class ToolBar(QtGui.QToolBar):
 			flat=True
 		)
 		self.addWidget(butt)
-
-
-class SideBar(QtGui.QFrame):
-	_log = loggers.getLogger(ex._LOGNAME+'.SideBar')
-
-	def __init__(self, parent, objectName):
-		super(SideBar, self).__init__(parent)
-		self.NAME = objectName
-		self.setObjectname(objectName)
-
-		sidebar = self
-		sidebar.setFixedWidth(20)
-		sidebar.setContentsMargins(0,0,0,0)
-
-		sidebarLayout = QtGui.QVBoxLayout()
-		sidebarLayout.setMargin(0)
-		sidebar.setLayout(sidebarLayout)
-
-		butt1 = QtGui.QPushButton(self)
-		butt2 = QtGui.QPushButton(self)
-		butt1.setIcon(QtGui.QIcon(r"S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\applications\maya.png"))
-		butt2.setIcon(QtGui.QIcon(r"S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\applications\maya_new.png"))
-
-		for butt in (butt1, butt2):
-			butt.setFlat(True)
-			sidebarLayout.addWidget(butt)
-			butt.setFixedWidth(16)
-		self.hide()
-
-		spacer = QtGui.QWidget(self)
-		spacer.setObjectName(self.NAME+'/spacer')
-		spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
-		sidebarLayout.addWidget(spacer)
 
 def _override__create_context_menu_actions(self):
 	"""Create context menu actions"""
@@ -724,19 +621,12 @@ def _demo():
 
 	from qshot.qt import all as qt
 	from qshot.lib.qdebug.widgets import make_debug_hotkeys
-	from qshot.core import DemoApplication
 	import qshot.config.projects
 	reload(qshot.config.projects)
 	import qshot.gui.sidebar.sidebar_seqlist2 as seqlist
 	reload(seqlist)
 
 	project = qshot.config.projects.default_projects['sabeltann2']
-
-##	mainWidget = qt.QWidget()
-##	mainLayout = qt.QHBoxLayout()
-##	mainWidget.setLayout(mainLayout)
-##
-##	mainWidget.project = project
 
 	mainWidget = ExplorerWidget(
 		None,
@@ -750,31 +640,9 @@ def _demo():
 		},
 	)
 	make_debug_hotkeys(mainWidget)
-##	seqBrowser = seqlist.SeqBrowser2023(mainWidget, 'poof')
-##	seqBrowser.setFixedWidth(255)
-##	seqBrowser.setProject(project)
-##	seqBrowser.content.loadListWidget()
-##
-##	def sequencesSelected(x):
-##		data = {
-##			'seqname': x[0]['code'],
-##			'projectname': 'sabeltann2',
-##			'entity_type': 'Shot',
-##			'code': 'foo',
-##			'project': project,
-##		}
-##		explorer.set_path(
-##			'Shot', '', data=[data],
-##			projectname='sabeltann2', seqname=x[0]['code'], shotname='foo'
-##		)
-##	seqBrowser.sequencesSelected.connect(sequencesSelected)
-##
-##	mainLayout.addWidget(seqBrowser)
-##	mainLayout.addWidget(explorer)
 
 	mainWidget.resize(800, 600)
 	mainWidget.show()
-##	explorer.show()
 	qapp.exec_()
 
 # See top of this file for running demo

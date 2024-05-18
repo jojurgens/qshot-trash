@@ -104,45 +104,8 @@ class FileInfoWidget(QtGui.QWidget):
 		elif pth.endswith('.nk') or pth.endswith('.nk~'):
 			self.showWidget('treewidget')
 			self.set_nuke_info(pth)
-
-		elif pth.split('/')[-2] == 'output_render':
-			files = path.files('*beauty*', fast=True, guess=True)
-			files = [f for f in files \
-			         if '.exr' not in f and '.dpx' not in f \
-			         and f.split('.')[-2].isdigit()]
-			if len(files)>24:
-				previewframe = files[24]
-			elif files:
-				previewframe = files[0]
-			else:
-				previewframe = ''
-			if previewframe:
-				self.showWidget('mediaViewer')
-				self.mediaViewer._imageViewer.pixmap = QtGui.QPixmap(previewframe)
-			else:
-				self.showWidget('nada')
-				return False
-
-		elif pth.split('/')[-2] == 'output_comp':
-			files = path.files(fast=True, guess=True)
-			files = [f for f in files \
-			         if '.exr' not in f and '.dpx' not in f \
-			         and f.split('.')[-2].isdigit()]
-			if len(files)>24:
-				previewframe = files[24]
-			elif files:
-				previewframe = files[0]
-			else:
-				previewframe = ''
-			if previewframe:
-				self.showWidget('mediaViewer')
-				self.mediaViewer._imageViewer.pixmap = QtGui.QPixmap(previewframe)
-			else:
-				self.showWidget('nada')
-				return False
-
 		else:
-			# cheap solan hack
+			# cheap DragonFrame hack
 			if '/takes/' in pth:
 				if Path(path, 'take.xml').exists():
 					return self.load(path/'take.xml')
