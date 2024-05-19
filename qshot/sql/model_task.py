@@ -115,7 +115,7 @@ class TaskGroupDefault(EntityBase, DeclarativeBase, _b.Thumbnail_mixin):
 	category_label      = _column('category_label',  sq.String(128))  # type: str # type: ignore
 	number              = _column('number',          sq.Integer)      # type: int # type: ignore
 	version             = _column('version',         sq.Integer)      # type: int # type: ignore
-	fm                  = _column('fm',              sq.Integer)      # type: int # type: ignore
+	#fm                 = _column('fm',              sq.Integer)      # type: int # type: ignore
 	description         = _column('description',     sq.String(1024)) # type: str # type: ignore
 	qshot_type          = _column('qshot_type',      sq.String(32))   # type: str # type: ignore
 	asset_type          = _column('asset_type',      sq.String(64))   # type: str # type: ignore
@@ -176,7 +176,7 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_column = lambda k, t, cnf=_column_config, **kwargs: _make_column(k, t, cnf, **kwargs)
 
 
-	fm               = _column('fm',               sq.Integer)         # type: int   # type: ignore
+	#fm              = _column('fm',               sq.Integer)         # type: int   # type: ignore
 	tb               = _column('tb',               sq.Integer)         # type: int   # type: ignore
 	category         = _column('category',         sq.String(128))     # type: str   # type: ignore
 	code             = _column('code',             sq.String(128))     # type: str   # type: ignore
@@ -205,8 +205,6 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	updated_at       = _column('updated_at',       sq.DateTime)        # type: dt.datetime  # type: ignore
 	order            = _column('order',            sq.Integer)         # type: int   # type: ignore
 	billable         = _column('billable',         sq.Integer)         # type: int   # type: ignore
-
-	# SELECT id,`code`,`errors`,created_at FROM taskgroup WHERE `errors`>''
 	## errors           = _column('errors', sq.String(2222))    # type: str   # type: ignore
 	##comment = _column('comment', sq.String(2222)) not used!
 	#category_override=_column('category_override',sq.Boolean)         # type: bool  # type: ignore
@@ -274,8 +272,8 @@ class Task(_b.EntityBase, DeclarativeBase,
 	custom_task       = _column('custom_task',       sq.Boolean)                    # type: bool
 	master_task       = _column('master_task',       sq.Boolean)                    # type: bool
 
-	# SELECT MAX(CHAR_LENGTH(`comment`)) FROM task WHERE `comment`>'' # 1599
-	# SELECT id,`code`,projectname,`comment`,created_at FROM task WHERE CHAR_LENGTH(`comment`) > 400;
+	# SELECT id,`code`, projectname,`comment`,created_at FROM task WHERE CHAR_LENGTH(`comment`) > 5
+	#  and `comment` not like 'Status set by%' and `comment` not like 'Status set to%'  and `comment` not like '%qdead%'
 	comment           = _column('comment',           sq.Text)                       # type: str
 
 	_note_count       = _column('_note_count',       sq.String(256), no_events=True)# type: str
@@ -299,38 +297,38 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 
 	def __init__(
-	    self,
-	    code              = None,  # type str
-	    step              = None,  # type: Opt[str]
-	    status            = 'wtg', # type: str
-	    status_changed    = None,  # type: Opt[datetime]
-	    status_changed_by = None,  # type: Opt[str]
-	    usernames         = None,  # type: Opt[str]
-	    start_date        = None,  # type: Opt[datetime]
-	    due_date          = None,  # type: Opt[datetime]
-	    bid_days          = None,  # type: Opt[float]
-	    days_adjust       = None,  # type: Opt[float]
-	    worked            = None,  # type: Opt[float]
-	    remaining         = None,  # type: Opt[float]
-	    priority          = None,  # type: Opt[int]
-	    link_type         = None,  # type: Opt[str]
-	    asset_type        = None,  # type: Opt[str]
-	    custom_task       = None,  # type: Opt[bool]
-	    master_task       = None,  # type: Opt[bool]
-	    #comment           = None,  # type: Opt[str]
-	    _note_count       = None,  # type: Opt[str]
-	    tb                = None,  # type: Opt[int]
-	    project           = None,  # type: Opt[Project]
-	    asset             = None,  # type: Opt[Asset]
-	    sequence          = None,  # type: Opt[Sequence]
-	    shot              = None,  # type: Opt[Shot]
-	    slate             = None,  # type: Opt[Shot]
-	    notes             = None,  # type: Opt[list[Note]]
-	    taskgroup         = None,  # type: Opt[TaskGroup]
-	    taskwork          = None,  # type: Opt[TaskWork]
-	    users             = None,  # type: Opt[list[User]]
-	    _metadata         = None,  # type: Opt[list[str]]
-	    **kwargs
+	        self,
+	        code              = None,  # type str
+	        step              = None,  # type: Opt[str]
+	        status            = 'wtg', # type: str
+	        status_changed    = None,  # type: Opt[datetime]
+	        status_changed_by = None,  # type: Opt[str]
+	        usernames         = None,  # type: Opt[str]
+	        start_date        = None,  # type: Opt[datetime]
+	        due_date          = None,  # type: Opt[datetime]
+	        bid_days          = None,  # type: Opt[float]
+	        days_adjust       = None,  # type: Opt[float]
+	        worked            = None,  # type: Opt[float]
+	        remaining         = None,  # type: Opt[float]
+	        priority          = None,  # type: Opt[int]
+	        link_type         = None,  # type: Opt[str]
+	        asset_type        = None,  # type: Opt[str]
+	        custom_task       = None,  # type: Opt[bool]
+	        master_task       = None,  # type: Opt[bool]
+	        #comment           = None,  # type: Opt[str]
+	        _note_count       = None,  # type: Opt[str]
+	        tb                = None,  # type: Opt[int]
+	        project           = None,  # type: Opt[Project]
+	        asset             = None,  # type: Opt[Asset]
+	        sequence          = None,  # type: Opt[Sequence]
+	        shot              = None,  # type: Opt[Shot]
+	        slate             = None,  # type: Opt[Shot]
+	        notes             = None,  # type: Opt[list[Note]]
+	        taskgroup         = None,  # type: Opt[TaskGroup]
+	        taskwork          = None,  # type: Opt[TaskWork]
+	        users             = None,  # type: Opt[list[User]]
+	        _metadata         = None,  # type: Opt[list[str]]
+	        **kwargs
 	    ):
 		if not users:
 			# Looks like default value isnt being set
@@ -524,7 +522,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	step            = _column('step',            sq.String(32),   no_events=True)   # type: str
 	hours           = _column('hours',           sq.Float)                          # type: float
 	comment         = _column('comment',         sq.Unicode(1024))                  # type: str
-	fm              = _column('fm',              sq.Integer,     no_events=True)    # type: int
+	#fm              = _column('fm',              sq.Integer,     no_events=True)    # type: int
 	status          = _column('status',          sq.String(32),  no_events=True)   # DEPRECATE 2023.10.12
 	groupname       = _column('groupname',       sq.String(128), no_events=True)    # Deprecate?
 	_metadata       = _column('_metadata',       sq.Text)                           # type: str
@@ -617,48 +615,6 @@ sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup,
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task_id
 sqh.setup_one_to_many(User, TaskWork, backref='taskwork')      # sets user, user_id
 
-
-# unused tidsbaken table/page
-"""
-class TidsBanken(_b.Base, DeclarativeBase):
-	__tablename__ = 'TidsBanken'
-
-	id                 = sq.Column(sq.Integer, primary_key=True, autoincrement=True)
-	code               = sq.Column(sq.String(512))
-	date               = sq.Column(sq.Date)
-	prosjekt_id        = sq.Column(sq.Integer)
-	prosjekt_navn      = sq.Column(sq.String(512))
-	prosjektlinje_id   = sq.Column(sq.Integer)
-	prosjektlinje_navn = sq.Column(sq.String(512))
-	aktivitet_id       = sq.Column(sq.Integer)
-	aktivitet_navn     = sq.Column(sq.String(512))
-	ansatt_id          = sq.Column(sq.Integer)
-	ansatt_navn        = sq.Column(sq.String(512))
-	timer              = sq.Column(sq.Float)
-	tillegg            = sq.Column(sq.Float)
-	updated_at         = sq.Column(sq.DateTime)
-	key                = sq.Column(sq.String(512))
-	complete_key       = sq.Column(sq.Boolean)
-	_qs_user           = sq.Column(sq.String(512))
-	_qs_project        = sq.Column(sq.String(512))
-	_qs_taskgroup      = sq.Column(sq.String(512))
-	_qs_taskwork       = sq.Column(sq.String(512))
-
-	def __repr__(self):
-		try:
-			code = str(self.code)
-		except:
-			code = self.code.encode(errors='replace') # py2 pain
-		return (
-			"{cls}(code='{code}', id={id})"
-			.format(cls=self.__class__.__name__, code=code, id =self.id)
-		)
-
-sqh.setup_one_to_many(TaskWork, TidsBanken, backref='tidsbanken')
-sqh.setup_one_to_many(TaskGroup, TidsBanken, backref='tidsbanken')
-sqh.setup_one_to_many(Task, TidsBanken, backref='tidsbanken')
-sqh.setup_one_to_many(User, TidsBanken, backref='tidsbanken')
-"""
 
 class TidsBiffen(_b.Base, DeclarativeBase):
 	__tablename__ = 'TidsBiffen'

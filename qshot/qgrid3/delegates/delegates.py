@@ -25,6 +25,7 @@ from qshot import loggers
 from .delegates_base import BaseDelegate
 from .. import config as qgridconfig
 
+
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 
@@ -433,7 +434,7 @@ class ProgressBarDelegate(BaseDelegate):
 		painter.save()
 		painter.translate(option.rect.topLeft())
 		qshot._PY3_ERRORS.append('pyside paint')
-		bar.render(painter) # PySide 2 error
+		bar.render(painter, QtCore.QPoint(r.x(), r.y())) # PySide 2 error
 		painter.restore()
 
 		self.paintText2019(painter, option, index, colConfigX, rowDataX, cellDataX,
@@ -730,11 +731,9 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 
 	def __init__(self, parent, **kwargs):
 		super(__LinkDelegate, self).__init__(parent)
+		if not isinstance(parent, QtGui.QAbstractItemView):
+			raise TypeError("The first argument must be the view")
 
-		assert (
-			isinstance(parent, QtGui.QAbstractItemView),
-			"The first argument must be the view"
-		)
 		# We need that to receive mouse move events in editorEvent
 		# parent.setMouseTracking(True)
 

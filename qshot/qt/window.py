@@ -455,8 +455,6 @@ class FunkyCore(qtw.Base):
 			pop.hidePopup(self)
 			return
 
-		if parent:
-			qshot.RAISE_HELL('skjdwsijdiwejd')
 		if not parent:
 			try:
 				parent = self.gui.top_navBar_scrollAreaWidgetContents
@@ -464,7 +462,6 @@ class FunkyCore(qtw.Base):
 				parent = self
 		args = qdebug.locals_to_dict(locals(), exclude=[None, 'pop', 'parent'])
 		return pop.showPopup(parent, **args)
-	showPopupThing =  showPopup
 
 	if qshot._NAVIGATION_HELPER:
 		def _MISC__________________________________________________(self): self

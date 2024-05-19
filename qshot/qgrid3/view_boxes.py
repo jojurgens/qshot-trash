@@ -199,9 +199,11 @@ class AllTheDragNdropSuff(object):
 						   self.gridConfig['htmlHeaders'].get('highlight'),
 						   colConfigX.htmlHeaders.get('highlighgt')))
 
-				if (_qgrid_config.HTML_HEADERS['default']
+				if (
+					_qgrid_config.HTML_HEADERS['default']
 					or colConfigX.htmlHeaders
-					or self.gridConfig['htmlHeaders']):
+					or self.gridConfig['htmlHeaders']
+					) and hasattr(self, 'header'):
 					#cellUncerCursorChanged =  (
 					#   previousUnderCursor
 					#    and self._underCursor
@@ -343,7 +345,7 @@ class AllTheDragNdropSuff(object):
 				pass # Just to avoid as lot of checking
 
 		if not thumbnails:
-			thumbnails = [qshot.STORAGE + '/misc/placeholders/square_163.png']
+			thumbnails = [qshot.environment.STORAGE + '/misc/placeholders/square_163.png']
 		elif '%' in thumbnails[0]:
 			thumbnails = [t % 128 for t in thumbnails if t]
 
@@ -619,6 +621,11 @@ class AllTheDragNdropSuff(object):
 
 
 class ListView(QtGui.QListView, AllTheDragNdropSuff):
+##class _ViewBase(_DragDropMixin):
+
+	def _ORIG__VIEWBASE__________________________________________________________(self):
+		pass
+
 	_last_under_mouse = [None]
 
 	if 'dark' in qshot._GUI_STYLE:
@@ -716,7 +723,7 @@ class ListView(QtGui.QListView, AllTheDragNdropSuff):
 
 		if event.button() == Qt.LeftButton:
 			# CheckBox stuff
-			if _qgrid_config.INSTACLICK_CHECKBOX and  not self._isListView:
+			if _qgrid_config.INSTACLICK_CHECKBOX and not self._isListView:
 				# Just act immediately when clicking checkboxes, rather than waiting
 				# for second click. Requiring another click was done to avoid accidental
 				# value changes when focusing the grid, but it's just bloody annoying
@@ -737,7 +744,7 @@ class ListView(QtGui.QListView, AllTheDragNdropSuff):
 															   'value':  not cellDataX['value'],
 															   'caller': 'Model.setData'})
 							self.model()._emitLayoutChanged()
-			elif self._focused==2 and  not self._isListView:
+			elif self._focused==2 and not self._isListView:
 				# Possible bug: What happens if releasing a drop
 				# self._focused==2 means that this is the second time user clicks the grid.
 				# This is to avoid accidentally setting vakues when focusing the grid.
@@ -1108,25 +1115,23 @@ class ListView(QtGui.QListView, AllTheDragNdropSuff):
 				if 'values' not in cellContextMenuArgs:
 					cellContextMenuArgs['values'] = None
 				try:
+					if qshot.TYPE_CHECKING:
+						# navigation helpers
+						from qshot.entities.taskwork.page.activity_column import ActivityMenu       # type: ignore
+						from qshot.gui.widgets.value_widgets import SimpleCellValueMenu             # type: ignore
+						from qshot.entities.taskworkpivot.page.activity_column import ActivityMenu  # type: ignore
 					menu = menuClass(
 						parent = self,
 						column = first.kolumnConfig,
 						entities = [x.sourcedata for x in selected],
 						**cellContextMenuArgs
 					)
-					if str(menuClass) not in (
-						"<class 'qshot.entities.taskwork.page.taskwork_cell.ActivityMenu'>",
-						):
-						qshot.RAISE_HELL('Marvellous!')
 				except TypeError:
 					# stupid debugging:
 					if qshot.TYPE_CHECKING:
 						# navigation helpers
 						from qshot.gui.widgets.value_widgets2 import SimpleCellValueMenu # type: ignore
-					if str(menuClass) not in (
-						"<class 'qshot.gui.widgets.value_widgets2.SimpleCellValueMenu'>",
-						):
-						qshot.RAISE_HELL('Splendid!')
+						from qshot.gui.widgets.value_widgets import CustomListMenu # type: ignore
 
 					menu = menuClass(
 						parent = self,
@@ -1343,7 +1348,7 @@ class ListView(QtGui.QListView, AllTheDragNdropSuff):
 
 	# oh god, guck me
 
-
+	
 
 	def isInDragArea(self, indexAt, itemAt=None):#, event):
 		"""

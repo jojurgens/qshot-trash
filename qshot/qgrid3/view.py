@@ -463,7 +463,7 @@ class TreeView(QtGui.QTreeView):
 				pass # Just to avoid as lot of checking
 
 		if not thumbnails:
-			thumbnails = [qshot.STORAGE + '/misc/placeholders/square_163.png']
+			thumbnails = [qshot.environment.STORAGE + '/misc/placeholders/square_163.png']
 		elif '%' in thumbnails[0]:
 			thumbnails = [t % 128 for t in thumbnails if t]
 
@@ -1346,8 +1346,8 @@ class TreeView(QtGui.QTreeView):
 				if 'values' not in cellContextMenuArgs:
 					cellContextMenuArgs['values'] = None
 				try:
-					if qshot.TYPE_CHECKING:			
-						# navigation helpers			
+					if qshot.TYPE_CHECKING:
+						# navigation helpers
 						from qshot.entities.taskwork.page.activity_column import ActivityMenu       # type: ignore
 						from qshot.gui.widgets.value_widgets import SimpleCellValueMenu             # type: ignore
 						from qshot.entities.taskworkpivot.page.activity_column import ActivityMenu  # type: ignore
@@ -1488,6 +1488,8 @@ class TreeView(QtGui.QTreeView):
 	mousePressed = QtCore.pyqtSignal(object)
 	focused = QtCore.Signal()
 	focusLost = QtCore.Signal()
+
+	_isListView = False
 
 	def __init__(self,
 		         parent = None,
@@ -2182,6 +2184,7 @@ ListView.focusOutEvent = TreeView._focusOutEvent
 
 
 _DOUBLE_HEADER = False
+
 
 class _TreeViewHeader(QtGui.QHeaderView):
 	signal_clickedSection = QtCore.pyqtSignal(int, str)

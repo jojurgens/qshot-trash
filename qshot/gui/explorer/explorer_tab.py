@@ -44,7 +44,7 @@ class ExploreTab(tabs.PagePanel):
 			)
 		elif self.trf_parentPageConfig.page_type=='Shot':
 			self.content = ShotExplorerWidget(
-				self, self.app18,
+				self,
 				SUBTAB_ARGS = self.trf_parentPageConfig,
 				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
 				objectName = self.objectName()+'/Expl*rerWidget'+_x

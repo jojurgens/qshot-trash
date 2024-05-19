@@ -272,9 +272,7 @@ class MyFunkyExplorerWidget(asset_explorer.AssetExplorerWidget):
 				 app=None, # type: QloadGuiApp
 				 name_filters=['*.py', '*.pyw'],
 				 show_all=False, show_cd_only=None, show_icontext=True):
-		super(MyFunkyExplorerWidget, self).__init__(
-		    parent, name_filters, show_all, show_cd_only, show_icontext
-		)
+		super(MyFunkyExplorerWidget, self).__init__(parent)
 		app.subscribe(
 		    self, ['current_variations', 'current_entities', 'steps', 'variations']
 		)

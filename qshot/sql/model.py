@@ -310,7 +310,7 @@ class Config(_b.EntityBase, DeclarativeBase):
 	                              lazy='select')
 
 
-
+"""
 if CONFIG2:
 	class Config2(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):#, _b.ProjectLink_mixin):
 		__tablename__ =  'Config2'
@@ -354,7 +354,7 @@ if CONFIG2:
 				#else:
 				#	raise qshot.exc.ArgumentError('Missing datatype')
 			super(Config2, self).__init__(code, project, value=value, datatype=datatype, **kwargs)
-
+"""
 # =============================================================================
 
 class Sequence(_b.EntityBase, DeclarativeBase,
@@ -377,7 +377,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	cut_duration = sq.Column(sq.Integer, nullable=True)
 	seconds     = sq.Column(sq.String(64)) # it's varchar in database. should be deprecated anyway
 	audio          = sq.Column(sq.String(256), default='')
-	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
+	#seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	production_order = sq.Column(sq.Integer, default=0)
 	sequence_type = sq.Column(sq.String(32), default=True)
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
@@ -2246,7 +2246,7 @@ class Skattefunn(Base, DeclarativeBase):
 	username      = sq.Column(sq.Unicode(128))
 	date          = sq.Column(sq.Date)
 	hours         = sq.Column(sq.Float)
-	fm            = sq.Column(sq.Integer)
+	#fm           = sq.Column(sq.Integer)
 	tt            = sq.Column(sq.Integer)
 	key           = sq.Column(sq.String(32))
 	code          = sq.Column(sq.String(512))
