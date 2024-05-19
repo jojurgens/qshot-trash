@@ -170,6 +170,7 @@ class ExplorerWidget(QtGui.QWidget):
 			self, self.treewidget, SUBTAB_ARGS,
 			self.NAME+'/toolbar', self.parentPageEvilHack
 		)
+		toolbar.bookmarkSelected.connect(self.chdir)
 		return toolbar
 
 	def on_selection_changed(self, paths):
@@ -317,12 +318,12 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def show_message(self, text='', timeout=1000, closable=True):
 		self._log.debug(text)
-		popup_message.hidePopup(self)
-		window = qshot.get_app(self).window
+		from qshot.qt.gpl.message import showPopup, hidePopup
 		if not text:
-			popup_message.hidePopup(window)
+			hidePopup(self)
 			return
-		pop = popup_message.showPopup(window, text, closable=True, centered=True)
+
+		pop = showPopup(self, text, timeout, closable=True)
 		pop.linkClicked.connect(self._on_link_clicked)
 
 		# goddamnit, this was hard:
@@ -364,6 +365,7 @@ class ExplorerWidget(QtGui.QWidget):
 		return info
 
 class ToolBar(QtGui.QToolBar):
+	bookmarkSelected = QtCore.Signal(str)
 	_log = loggers.getLogger(ex._LOGNAME+'.ToolBar')
 
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS, objectName, parentPageEvilHack):
@@ -405,8 +407,9 @@ class ToolBar(QtGui.QToolBar):
 		self.adress_field.setMinimumWidth(180)
 		self.addWidget(self.adress_field)
 
-		self.addWidget(qtw.Label(' '))
+		self.addWidget(qtw.Label('  '))
 		self.addHelpButton()
+		self.addBookmarkButton()
 
 		if self.SUBTAB_ARGS.get('page_type') == 'Task':
 			self.buttons = {}
@@ -471,6 +474,22 @@ class ToolBar(QtGui.QToolBar):
 			flat=True
 		)
 		self.addWidget(butt)
+
+	def addBookmarkButton(self):
+		#self._log.debug('')
+		butt = qtw.PushButton(
+			self,
+			icon=qicons.icons.bookmark.QIcon,
+			fixedSize=(20,20),
+			flat=True
+		)
+		self.addWidget(butt)
+		def get_current_path():
+			return self.adress_field.text()
+		from qshot.gui.explorer.bookmarks import BookmarkMenu
+		bookmarkMenu = BookmarkMenu(self, get_current_path)
+		bookmarkMenu.bookmarkSelected.connect(self.bookmarkSelected)
+		butt.setMenu(bookmarkMenu)
 
 def _override__create_context_menu_actions(self):
 	"""Create context menu actions"""
