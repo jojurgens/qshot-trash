@@ -198,7 +198,7 @@ def showPopup(
     self._popupWidget = popup
 
     if undoable and undo_callback:
-        popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
+        popup.linkActivated.connect(lambda *x: hidePopup(self))
         popup.linkActivated.connect(undo_callback)
     return popup
 

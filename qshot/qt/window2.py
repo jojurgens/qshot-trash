@@ -420,7 +420,7 @@ class FunkyCore(qtw.Base):
 		self.things['popupThing'] = popup
 
 		if undoable and undo_callback:
-			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
+			popup.linkActivated.connect(lambda *x: self.showPopup(''))
 			popup.linkActivated.connect(undo_callback)
 		return popup
 

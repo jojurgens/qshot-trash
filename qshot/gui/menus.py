@@ -828,7 +828,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 			if not pth or not os.path.exists(pth):
 				DADDY.signal_command.emit(
-				    'showPopupThing', {
+				    'showPopup', {
 				        'message': 'Could not find folder',
 				        'timeout': 1000,
 				        'point': self._mouseClickPosition

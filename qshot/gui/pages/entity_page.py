@@ -1246,7 +1246,7 @@ class EntityPage(object):
 	def showAppMessage(self, what, title, message):
 		"""what = info, warning, critical - or popup"""
 		if what=='popup':
-			self.app18.window.showPopupThing(message)
+			self.app18.window.showPopup(message)
 		else:
 			self.app18.app_command(
 				c.signal_showAppMessage,
