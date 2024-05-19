@@ -85,7 +85,7 @@ _NAVIGATION_HELPER = False
 """Used for code that will never be reached that is simply there to make navigation around the ide easier"""
 
 _PPATHS_REFACTOR = True
-_QGRID = 2 if 'dev' in __file__.lower() else 2
+_QGRID = 3 if 'dev' in __file__.lower() else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
