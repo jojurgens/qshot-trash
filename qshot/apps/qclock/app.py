@@ -878,6 +878,13 @@ class QClock(app_2022.CoreApp):
 				self._log.warn(text)
 				print('WARNING: ' + text)
 
+	def _take_a_big_dump(self):
+		from qshot.qt.QtCore import QSettings
+		qsettings = QSettings('qshot-3.0', 'qclock')
+		qsettings.setValue('foo', str(dt.datetime.now()))
+		from qshot.qt.qsettings import dump_py2_settings
+		dump_py2_settings('qclock')
+
 
 class CallbackHell(object):
 	"""

@@ -198,6 +198,8 @@ class DEV2024:
 
 	qsettings_json = _dev
 	qsettings_json_write = _dev and not qsettings_json
+	qsettings_py2_dump_command = sys.version_info.major==2
+	qsettings_py2_dump_on_quit = sys.version_info.major==2
 
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = False # USERNAME == 'jo.jurgens' and 'master' not in __file__

@@ -157,7 +157,18 @@ class ConfigMenu(QtGui.QMenu):
 		    lambda *x: self.signal_restore_settings.emit(),
 		    qtawesome.icon('fa.mail-reply')
 		)
-		"""
+		if qshot._DEV24.qsettings_py2_dump_command:
+			def dumpPrefs():
+				from qshot.qt.qsettings import dump_py2_settings
+				dump_py2_settings()
+
+			qth.makeAction(
+				self, 'Backup Settings', dumpPrefs, qtawesome.icon('fa.save'),
+				tooltip = (
+					"Backup Qshot preferences to Json. This is mainly for"
+					"importing Python 2 settings into Python 3"
+				)
+			)
 
 		self.addSeparator()
 

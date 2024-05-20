@@ -50,7 +50,7 @@ if MAC or FAKE_MAC:
 
 def run(splashscreen=_SPLASHSCREEN):
 	import qshot
-	from qshot.qt import QtGui, _patch_qt_logging
+	from qshot.qt import QtGui, _patch_qt_logging, _patch_qsettings
 	_patch_qt_logging()
 
 	if MAC:
@@ -77,6 +77,19 @@ def run(splashscreen=_SPLASHSCREEN):
 		#attach_errorlogger = True,
 		report_exceptions = False,
 	)
+
+	if qshot.DEV2024.qsettings_py2_dump_on_quit:
+		from qshot.qt.QtGui import QApplication
+
+		QApplication.instance().aboutToQuit.connect(
+			lambda: qclock_app._take_a_big_dump()
+		)
+	elif qshot.DEV2024.qsettings_json:
+		_patch_qsettings(
+			autoSave=True, keys=(
+				('qshot-3.0-py3', 'qclock'),
+				('qshot-3.0-py3', 'ActivityDialog'))
+		)
 
 	if _SPLASHSCREEN:
 		_SPLASHSCREEN.hide()
