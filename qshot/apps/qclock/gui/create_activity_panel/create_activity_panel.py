@@ -80,9 +80,9 @@ class CreateActivityApp(app_2022.CoreApp):
 
 		if _ACTIVITY_PAGE:
 			# Compatibility hacks
-			self.app_id = self._id
+			self.app_id = self.app_id_2024
 			self.preferences2018 = {}
-			self.global_config = qshot.sdict(app_id=self._id,
+			self.global_config = qshot.sdict(app_id=self.app_id_2024,
 											 preferences2018 = None,
 											 savedQsettings = {'qgrid': {}})
 
