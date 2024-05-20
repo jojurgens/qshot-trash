@@ -445,7 +445,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			self.makeAction(
 				'Show Error Message',
 				lambda: self.showAppMessage(
-					'error', 'Painful Wrongness', 'Miserable FailWhale. The server is on fire.'
+					'error', 'Painful Wrongness', 'The server is on fire.'
 				),
 			)
 
@@ -828,7 +828,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 			if not pth or not os.path.exists(pth):
 				DADDY.signal_command.emit(
-				    'showPopupThing', {
+				    'showPopup', {
 				        'message': 'Could not find folder',
 				        'timeout': 1000,
 				        'point': self._mouseClickPosition
@@ -1312,6 +1312,7 @@ class FolderMenu(QtGui.QMenu):
 		    enabled = enabled
 		)
 		action.setStatusTip(unicode(path))
+		action.setToolTip(unicode(path))
 		return action
 
 	def open_dir(self, pth, callbackArgs):

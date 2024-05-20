@@ -130,7 +130,7 @@ class OldExploreTab(tabs.PagePanel):
 				self.current_sequence = seqname
 
 				LOAD('Shot', what, data,
-					 projectname=self.SUBTAB_ARGS['projectname'],
+					 projectname=self.SUBTAB_ARGS.get('projectname'),
 					 seqname=seqname)
 			else:
 				self.current_sequence  = data[0]['seqname']

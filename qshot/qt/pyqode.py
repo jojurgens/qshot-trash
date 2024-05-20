@@ -1,7 +1,9 @@
 from __future__ import print_function, absolute_import
 
-import sys
+
+import os
 import qshot
+from qshot import Path as QPath
 from . import QtGui, QtCore, QtGui
 
 try:
@@ -14,7 +16,6 @@ except ImportError:
 	print('Importing PyQode failed')
 	PYQODE = False
 
-import os, sys
 
 class _EditorPanelBase(QtGui.QWidget):
 	def __init__(self, parent):
@@ -23,6 +24,9 @@ class _EditorPanelBase(QtGui.QWidget):
 		self.startupHack()
 		self.pathLineEdit = QtGui.QLineEdit(self)
 		self.openDirButton = QtGui.QPushButton('Open Parent Folder')
+		def opDir():
+			QPath(self.pathLineEdit.text()).selectfile()
+		self.openDirButton.clicked.connect(opDir)
 
 		toolbarLayout = QtGui.QHBoxLayout()
 		toolbarLayout.addWidget(self.pathLineEdit)

@@ -168,7 +168,7 @@ class Page(entity_page.EntityPage):
 			message =  ('No %s' % ent) if len(self._parentEntities)==1 else ('Multiple %ss'%ent)
 			message += (' selected.\n'
 			            'Select a single %s before adding files') % ent
-			self.app18.gui.show_error(message, 'Can\'t add item')
+			self.app18.show_error(message, 'Can\'t add item')
 			return
 
 		if link_type=='Project':

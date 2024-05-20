@@ -247,7 +247,19 @@ default_projects = {
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',
         'status': 'Active',
-		'path_root': 'N:/sabeltann2/feature'
+		'path_root': 'N:/sabeltann2/feature',
+		'path_template': 2023
+	},
+	'fullgass': {
+        'code': 'fullgass',
+        'id': 1476,
+        'name': 'Klypa',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active',
+		'path_root': 'N:/fullgass/feature',
+		'path_template': 2023
 	},
     'qvisten_assets': {
         'code':'qvisten_assets',

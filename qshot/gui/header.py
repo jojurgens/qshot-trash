@@ -246,7 +246,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 		if self._note_count != (None, None) \
 		   and count_new > self._note_count[1]:
-			self.signal_command('showPopupThing', {'message': 'You have received a new note',
+			self.signal_command('showPopup', {'message': 'You have received a new note',
 						                           'timeout': 6000,
 						                           'closable': True})
 			if self._parent.currentPage().page_type == 'Note':
@@ -271,7 +271,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 	def _setupLoginButton(self):
 		def onUserSelected(user, blockSignals=False):
 			LOG.debug(unicode(user))
-			#self.signal_command.emit('showPopupThing',
+			#self.signal_command.emit('showPopup',
 			#		                 {'message': 'You have received a new note',
 			#		                  'timeout': 6000,
 			#		                  'closable': True})

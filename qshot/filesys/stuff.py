@@ -13,7 +13,7 @@ def open_projectdir(project, widget):
 
 	root = Path(project['path_root'])
 	if not root:
-		dialogs.showMessageBox2022(
+		dialogs.showMessageBox(
 			widget, 'error',
 			'Someone hasn\'t done their job here!',
 			'No root folder has been registered for this project'
@@ -21,7 +21,7 @@ def open_projectdir(project, widget):
 	elif root.exists():
 		root.startfile()
 	else:
-		dialogs.showMessageBox2022(
+		dialogs.showMessageBox(
 			widget, 'error', 'Lost in space',
 			("The registered project root folder could not be found:\n%s"
 			 "\nIt may have been archived and the project path hasn't"

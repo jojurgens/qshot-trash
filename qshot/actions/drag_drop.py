@@ -52,7 +52,7 @@ class DragDropToAsset(qshot.Command):
 			    % (asset.path_ref, asset.code)
 
 		self.asset.commit()
-		self.showPopupThing(self.popArgs)
+		qshot.get_app(self).window.showPopup(self.popArgs)
 		self.reloadGrid('receivedDrop', select_rows=[self.asset_id])
 		return True
 
@@ -70,6 +70,3 @@ class DragDropToAsset(qshot.Command):
 
 	def reloadGrid(self, message, **kwargs): # move to new Command
 		self.parent.reloadGrid(message, **kwargs)
-
-	def showPopupThing(self, args): # move to new Command
-		self.parent.widget.signal_command.emit('showPopupThing', args)

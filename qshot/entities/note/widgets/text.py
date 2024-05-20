@@ -118,7 +118,8 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 
 	def onTextChanged(self, text):
 		"""Checks subject text length. Sets widget border"""
-
+		from qshot.entities.note.widgets import show_popup_message
+		noteWidget = self.parent().parent().parent().parent().parent().parent().parent() # oh, you jerk
 		if len(text) > note_init.SUBJECT_MAX_LENGTH:
 			self._nag(text)
 			self.setStyleSheet(note_init.CSS['subjectEdit']['textTooLong'])
@@ -127,16 +128,18 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 			   and self._noteLengthWarning.isVisible():
 				return
 			else:
-				from qshot.entities.note.widgets import show_popup_message
-				noteWidget = self.parent().parent().parent().parent().parent().parent().parent() # oh, you jerk
-				pop = show_popup_message(noteWidget, 'subject_length_warning',
-					                     ("Subject line shouldn't be more than %i "
-					                      "characters") % (note_init.SUBJECT_MAX_LENGTH),
-					                     timeout = 1000)
+				pop = show_popup_message(
+					noteWidget, 'subject_length_warning',
+					("Subject line shouldn't be more than %i "
+					 "characters") % (note_init.SUBJECT_MAX_LENGTH),
+					timeout = 1000
+				)
 				self.i += 1
 				self._noteLengthWarning = pop
 		else:
-			self._hidePopup()
+			#self._hidePopup()
+			show_popup_message(noteWidget, '', '')
+
 			self.setStyleSheet(note_init.CSS['subjectEdit']['textChanged'])
 
 	def focusInEvent(self, event):
@@ -156,8 +159,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 
 	def _hidePopup(self):
 		self._nag('')
-		if self._noteLengthWarning \
-	       and not qshot.qt.isdeleted(self._noteLengthWarning):
+		if self._noteLengthWarning and not qshot.qt.isdeleted(self._noteLengthWarning):
 			self._nag('')
 			self._noteLengthWarning.hide()
 			self._noteLengthWarning.deleteLater()

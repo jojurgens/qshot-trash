@@ -63,33 +63,33 @@ def doGroupColSummary(columnNames, ROWDATA):
 					print('worked_total_days error')
 					result[k] = -1
 			else:
-				result[k] = sum([x[k] for x in ROWDATA if x[k]])
-				result[k] = round(result[k], 1)
+				if k == 'remain_total_days' and (
+					qshot.__version__.startswith('4') or qshot._API2
+				):
+					# fails in 4x on qshot.constants.TASK_REMAIN ('remain_total_days')
+					try:
+						result[k] = sum([x[k] for x in ROWDATA if x[k]])
+						result[k] = round(result[k], 1)
+					except:
+						print('remain_total_days error')
+						result[k] = -1
 
 	elif entity_type=='TaskWork':
 		hours = sum([x['hours'] for x in ROWDATA if x['hours']])
-		result['hours'] = '{:.1f}'.format(hours / 7.5).replace('.0 d', 'd')
+		result['hours'] = '{:.1f}'.format(round(hours, 1)).replace('.0', '')
 
 	elif entity_type=='TaskWorkPivot':
-		if len(ROWDATA)>1:
-			for i in days:
-				hours = [x[i] for x in ROWDATA if x[i]]
-				num = sum(hours)
-				if num > 30:
-					result[i] = '{:.1f}d'.format(num / 7.5).replace('.0', '')
-				elif num:
-					result[i] = str(num).replace('.0', '')
-				else:
-					result[i] = ''
-##				if num > 100:
-##					num = int(num)
-##				else:
-##					num = round(num, 1)
-##					#if num == 0:
-##					#	num = ''
-##					if str(num).endswith('.0'):
-##						num = int(num)
-##				result[i] = num
+		total = 0
+		for i in days:
+			hours = [x[i] for x in ROWDATA if x[i]]
+			num = sum(hours)
+			total += num
+			if num:#
+				result[i] = '{:.1f}'.format(num).replace('.0', '')
+			else:
+				result[i] = ''
+		result['total_days']  = ('%sd' % round(total / 7.5, 1)).replace('.0', '')
+		result['total'] = ('%sh' % round(total, 1)).replace('.0', '')
 
 	elif entity_type==qshot.constants.QCLOCK_DATA:
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
@@ -97,7 +97,6 @@ def doGroupColSummary(columnNames, ROWDATA):
 			result[day] = sum([
 				x[key][day].get('tw_hours') or 0 for x in ROWDATA
 			])
-
 
 	elif entity_type=='Skattefunn':
 		result['skattehours'] = sum([x['skattehours'] for x in ROWDATA if x['skattehours']])

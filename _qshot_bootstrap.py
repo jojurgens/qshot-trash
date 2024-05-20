@@ -190,9 +190,12 @@ def __dev():
 DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Enable stuff that may fail
-DEV2022 = 'dev' in __file__.lower() and 'master' not in __file__
+DEV2022 = False # 'dev' in __file__.lower() and 'master' not in __file__
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = False #USERNAME == 'jo.jurgens' and 'master' not in __file__
+DEBUGMODE = False # USERNAME == 'jo.jurgens' and 'master' not in __file__
+_DEBUG24 = USERNAME == 'jo.jurgens' and 'master' not in __file__
+_DEBUG_TOOLTIPS = _DEBUG24
+_DEBUG_CLASS_DICTS = _DEBUG24
 
 GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 
@@ -369,7 +372,9 @@ def simple_argstring():
 		'log_to_stdout', 'print_imports', 'mac', 'linux'):
 		if flag in args:
 			argstring += ' -' + flag
-	return argstring.strip()
+	text = argstring.strip()
+	text = text.replace(' True ', ' ').replace(' False ', ' ') # incompetent hack
+	return text
 
 def simple_argparse(echo=False):
 	"""

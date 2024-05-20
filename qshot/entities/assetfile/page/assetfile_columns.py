@@ -59,25 +59,26 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			self._thumbnailDataColumn(returnConfig=True)
 
 		]
-		if qshot.DEBUGMODE:
+		if qshot._DEBUG24:
+			_debugColumn = {'columnGroup': 'Debug'}
 			_columns_config.extend([
-			    ('projectname',    'Project',   'str',      False, _audit_column),
-			    ('created_by_id',  '',          'str',      False, _audit_column),
-			    ('updated_at',     '',          'date',     False, _audit_column),
-			    ('updated_by_id',  '',          'str',      False, _audit_column),
-			    ('updated_by_str', '',          'str',      False, _audit_column),
-			    ('project_id',     '',          'int',      False, _audit_column),
-			    ('asset_id',       '',          'int',      False, _audit_column),
-			    ('sequence_id',    '',          'int',      False, _audit_column),
-			    ('shot_id',        '',          'int',      False, _audit_column),
-			    ('take_id',        '',          'int',      False, _audit_column),
-			    ('task_id',        '',          'int',      False, _audit_column),
-			    ('file_created',   '',          'date',     False, _audit_column),
-			    ('frame',          '',          'str',      False, _audit_column),
-			    ('link_code',      '',          'str',      False, _audit_column),
-			    ('link_type',      '',          'str',      False, _audit_column),
-			    ('file_size',      '',          'int',      False, _audit_column),
-			    ('show_in_project_gallery','',  'bool',     True , _audit_column),
+			    ('projectname',    'Project',   'str',      False, _debugColumn),
+			    ('created_by_id',  '',          'str',      False, _debugColumn),
+			    ('updated_at',     '',          'date',     False, _debugColumn),
+			    ('updated_by_id',  '',          'str',      False, _debugColumn),
+			    ('updated_by_str', '',          'str',      False, _debugColumn),
+			    ('project_id',     '',          'int',      False, _debugColumn),
+			    ('asset_id',       '',          'int',      False, _debugColumn),
+			    ('sequence_id',    '',          'int',      False, _debugColumn),
+			    ('shot_id',        '',          'int',      False, _debugColumn),
+			    ('take_id',        '',          'int',      False, _debugColumn),
+			    ('task_id',        '',          'int',      False, _debugColumn),
+			    ('file_created',   '',          'date',     False, _debugColumn),
+			    ('frame',          '',          'str',      False, _debugColumn),
+			    ('link_code',      '',          'str',      False, _debugColumn),
+			    ('link_type',      '',          'str',      False, _debugColumn),
+			    ('file_size',      '',          'int',      False, _debugColumn),
+			    ('show_in_project_gallery','',  'bool',     True , _debugColumn),
 			])
 		_widths = {'code': 244,
 		           'comment': 278,

@@ -138,7 +138,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	##def _loadSnapshot(self):
 	##	msg = 'This has not been implemented yet. Please extract the 7zip file in the snapshot folder and load that'
-	##	self.APP_ HACK.gui.show_info(msg, title='Nope, sorry')
+	##	self.APP_ HACK.show_info(msg, title='Nope, sorry')
 	##	self._openDir()
 
 	def _assignThumbnail(self):

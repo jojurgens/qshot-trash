@@ -47,7 +47,8 @@ import sys
 import functools
 import qshot
 # Used by EventManager in override.py
-from inspect import getargspec
+if sys.version_info.minor < 12:
+    from inspect import getargspec
 
 __version__ = "N/A"
 build_date  = "Mon Feb  1 16:15:29 2016"
@@ -1425,7 +1426,7 @@ class EventManager(_Ctype):
         if not hasattr(callback, '__call__'):  # callable()
             raise VLCException("%s required: %r" % ('callable', callback))
          # check that the callback expects arguments
-        if not any(getargspec(callback)[:2]):  # list(...)
+        if sys.version_info.minor < 12 and not any(getargspec(callback)[:2]):  # list(...)
             raise VLCException("%s required: %r" % ('argument', callback))
 
         if self._callback_handler is None:

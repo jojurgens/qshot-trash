@@ -37,23 +37,8 @@ if qshot.TYPE_CHECKING:
 	from . import model as qgrid_model
 
 # ==============================================================================
-class TreeView(QtGui.QTreeView):
-	# The TreeView class used to be split up in multiple classes, to make
-	# code separation and navigation easier. However, that doesn't work AT
-	# ALL with syntax completion and linting, so we have combined everything
-	# back to one absoluely gigantic class - and have moved the ListView
-	# class to a separate module that's pretty much an exact copy of this one
 
-	# Unfortunately, the methods in this class appear in a fairly strange
-	# order, with mixin stuff like thumbnail, drag'n drop and grouping
-	# first, followed by the core functionality. We do it this way in order
-	# to preserve Git blame and diff, which is pretty important with a class as big
-	# and old as this one. We'll most likely fixd this within a couple of
-	# years, promise
-	_isListView = False
-
-	def _GROUPING________________________________________________________________(self):
-		pass
+class _GroupingMixin(object):
 
 	def _viewSetGrouping(self, columns):#, refreshModel=True):
 		"""
@@ -177,12 +162,9 @@ class TreeView(QtGui.QTreeView):
 			for index in indexes: # [idx.internalPointer().isGroupingRow for idx in indexes]
 				self.collapse(index)
 
-	# ==============================================================================
+# ==============================================================================
 
-##class _DragDropMixin(QtGui.QAbstractItemView):
-
-	def __DRAGDROP_______________________________________________________________(self):
-		pass
+class _DragDropMixin(QtCore.QObject):
 
 	def _mousePressEvent(self, event):
 		"""Start drag and drop operation."""
@@ -431,7 +413,7 @@ class TreeView(QtGui.QTreeView):
 			mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, paths))
 
 		elif entity_type == 'Assetfile':
-			import qshot.api.gallery as api_gallery
+			from qshot.api import gallery as api_gallery
 			paths = api_gallery.get_paths(slected)
 			paths = map2(os.path.normpath, paths)
 			mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, paths))
@@ -463,7 +445,7 @@ class TreeView(QtGui.QTreeView):
 				pass # Just to avoid as lot of checking
 
 		if not thumbnails:
-			thumbnails = [qshot.STORAGE + '/misc/placeholders/square_163.png']
+			thumbnails = [qshot.environment.STORAGE + '/misc/placeholders/square_163.png']
 		elif '%' in thumbnails[0]:
 			thumbnails = [t % 128 for t in thumbnails if t]
 
@@ -738,13 +720,10 @@ class TreeView(QtGui.QTreeView):
 		return tempdir+'/'+filename
 
 
-	# ==============================================================================
+# ==============================================================================
 
-	'''
-##class _ResizeImage_mixin(QtGui.QAbstractItemView):
-
-	def __RESIZE_THUMBNAIL_______________________________________________________(self):
-		pass
+'''
+class _ResizeImage_mixin(object):
 
 	def onColumnResized(self, colnum, width, *x):
 		# {x: v for x, v in self.getColumnWidths().items() if v not in (0, 50)}
@@ -851,12 +830,10 @@ class TreeView(QtGui.QTreeView):
 			if c.datatype in ('thumbnail', 'filmstrip'):
 				return c
 
-	'''
-##class _ViewBase(_DragDropMixin):
+'''
+# ==============================================================================
 
-	def _ORIG__VIEWBASE__________________________________________________________(self):
-		pass
-
+class _ViewBase(_DragDropMixin):
 	_last_under_mouse = [None]
 
 	if 'dark' in qshot._GUI_STYLE:
@@ -880,7 +857,7 @@ class TreeView(QtGui.QTreeView):
 	    'header': 'QTreeView QHeaderView:section{}'
 	}
 
-	def _ViewBase__init__(self, controller, gridConfig, classes,
+	def __init__(self, controller, gridConfig, classes,
 	             groupBy, sortBy, objectName2018=''): # , **swallow
 
 		self.DICT = self.__dict__
@@ -1346,8 +1323,8 @@ class TreeView(QtGui.QTreeView):
 				if 'values' not in cellContextMenuArgs:
 					cellContextMenuArgs['values'] = None
 				try:
-					if qshot.TYPE_CHECKING:			
-						# navigation helpers			
+					if qshot.TYPE_CHECKING:
+						# navigation helpers
 						from qshot.entities.taskwork.page.activity_column import ActivityMenu       # type: ignore
 						from qshot.gui.widgets.value_widgets import SimpleCellValueMenu             # type: ignore
 						from qshot.entities.taskworkpivot.page.activity_column import ActivityMenu  # type: ignore
@@ -1459,14 +1436,102 @@ class TreeView(QtGui.QTreeView):
 		data = self.CONTROLLER.parent().page._debug_info()
 		return data
 
-### ==============================================================================
-##
-##
-##class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
+class _TreeViewHeader(QtGui.QHeaderView):
+	signal_clickedSection = QtCore.pyqtSignal(int, str)
 
-	def _ORIG__TREEVIEW__________________________________________________________(self):
-		pass
+	def __init__(self, *x):
+		super(_TreeViewHeader, self).__init__(*x)
+		self.setMovable(True) # Qt5: setSectionsMovable
+		self.setStretchLastSection(True)
+		self._styleSheet = None
+		self._defaultFont = self.font()
+		self._underMouse = None
+		self._fuckHack = {}
 
+	def setDisabledStyleSHeet(self, state):
+		if self._styleSheet is None:
+			self._styleSheet = self.styleSheet()
+		if state:
+			self.setStyleSheet('QHeaderView::section {'
+			                   '    background-color: rgb(70, 70, 70);'
+			                   '    color: rgb(115, 115, 115);}')
+		else:
+			self.setStyleSheet(self._styleSheet)
+
+	def mousePressEvent(self, event):
+		"""Hide column if holding Control+Alt while clicking it. Fails in PySide"""
+		modifiers = int(event.modifiers())# QApplication.keyboardModifiers()
+		if modifiers != Qt.ControlModifier \
+		   and modifiers != int(Qt.ControlModifier) + int(Qt.AltModifier):# Pyside need int
+			super(_TreeViewHeader, self).mousePressEvent(event)
+		indexAt = self.logicalIndexAt(event.pos())
+		if _qgrid_config.SIGNALS:
+			self.signal_clickedSection.emit(indexAt,
+			                                self.model().headerData(indexAt, Qt.Horizontal))
+
+
+	def paintSection(self, painter, rect, logicalIndex):
+		"""Paint header - with icon if ``gridConfig['htmlHeaders']`` is True"""
+		model = self.parent().model()
+		columnConfig = model.headerData(logicalIndex, None, 'columnConfig')
+		if view_header.ENABLE:
+
+			if not view_header.paintSection(self, painter, rect, logicalIndex):
+				return super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
+		else:
+			v = self.parent()
+			if v.gridConfig['htmlHeaders'] or columnConfig.htmlHeaders:
+				# Paint icon in header. Original version of this method with some
+				# alternative attempts can befound in d217f333ba1a64dfd25b6db98cd0dd5a7196439d
+				# https://stackoverflow.com/questions/32035251/displaying-latex-in-pyqt-pyside-qtablewidget
+				text = model.headerData(logicalIndex, Qt.DisplayRole)
+				icon = model.headerData(logicalIndex, None, Qt.DecorationRole)
+
+				if not rect.isValid():
+					return
+
+				#------------------------------ paint section (without the label) ----
+				opt = QtGui.QStyleOptionHeader()
+				self.initStyleOption(opt)
+
+				opt.rect = rect
+				opt.section = logicalIndex
+				opt.text = ""
+
+				#---- mouse over highlight ----
+				mouse_pos = self.mapFromGlobal(QtGui.QCursor.pos())
+				if rect.contains(mouse_pos):
+					opt.state |= QtGui.QStyle.State_MouseOver
+
+				#---- paint ----
+				painter.save()
+				self.style().drawControl(QtGui.QStyle.CE_Header, opt, painter, self)
+
+				doc = QtGui.QTextDocument(self)
+				doc.setTextWidth(rect.width()+100)
+
+				if icon:
+					doc.addResource(QtGui.QTextDocument.ImageResource,
+									icon.QUrl, icon.QPixmap)
+					html = '<img src="file:///{icon}"> {text}'.format(icon=icon.fslash, text=text)
+				else:
+					html = text.replace('\n', ' ')
+				doc.setHtml(html)
+
+				painter.translate(rect.topLeft())
+				doc.drawContents(painter, QtCore.QRectF(rect.translated(-rect.topLeft())))
+				painter.restore()
+			else:
+				super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
+
+	if view_header.ENABLE and view_header.DOUBLE_HEADER:
+		def sizeHint(self):
+			return QtCore.QSize(1, 37)
+
+# ==============================================================================
+
+
+class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 	_log = loggers.getLogger('qshot.qgrid.store..TreeView')
 	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])
 
@@ -1489,6 +1554,8 @@ class TreeView(QtGui.QTreeView):
 	focused = QtCore.Signal()
 	focusLost = QtCore.Signal()
 
+	_isListView = False
+
 	def __init__(self,
 		         parent = None,
 		         controller = None,
@@ -1503,8 +1570,8 @@ class TreeView(QtGui.QTreeView):
 		self.__all_instances.append(self)
 
 		QtGui.QTreeView.__init__(self, parent)
-		self._ViewBase__init__(controller, gridConfig, classes,
-							   groupBy, sortBy, objectName2018)
+		_ViewBase.__init__(self, controller, gridConfig, classes,
+						  groupBy, sortBy, objectName2018)
 
 		self._resizeHelper = view_plugins.ResizeThumbnails(self)
 
@@ -1593,6 +1660,7 @@ class TreeView(QtGui.QTreeView):
 		header = _TreeViewHeader(Qt.Horizontal, self)
 		self.setHeader(header)
 		header.signal_clickedSection.connect(self._onHeaderClicked)
+		header.setMinimumSectionSize(20)
 		self._setupHeaderMenu()
 
 		# should be connected by controller?
@@ -1843,7 +1911,6 @@ class TreeView(QtGui.QTreeView):
 		self.sort(colname, direction)
 
 	def _sortTaskColumnHack(self, step, what): # hack - obviously this belongs to controller
-		model = self.model()
 		for colConfig in self.columns()._columns_:
 			if colConfig.code.startswith('task:'):
 				colConfig._sortTaskColumnHack = what
@@ -1868,12 +1935,12 @@ class TreeView(QtGui.QTreeView):
 		self.header().customContextMenuRequested.connect(headerMenu)
 
 	def columns(self):
-		columnList = self.CONTROLLER.COLUMNS
-		isinstance(columnList, qgrid_columns.ColumnList)
-		return columnList
+		# type: () -> qgrid_columns.ColumnList
+		return self.CONTROLLER.COLUMNS
 
 	def data(self):
-		return self.CONTROLLER.COLUMNS
+		qshot.RAISE_HELL('view.data()')
+		return self.CONTROLLER.DATA
 
 	def __columns(): pass
 
@@ -1919,6 +1986,7 @@ class TreeView(QtGui.QTreeView):
 		return columns
 
 	def setColumnWidths(self, widths=None, resizeTheRest=True):
+		# type: (list[tuple[int, str, int]], bool) -> None
 		self._log.debug('')
 		widths = widths or self.columns().getColumnWidths()
 
@@ -2054,7 +2122,7 @@ TreeView.focusOutEvent = TreeView._focusOutEvent
 # ==============================================================================
 
 
-class ___THIS_SUCKER_HAS_BEEN_MOVED____ListView:
+class ListView(QtGui.QListView, _ViewBase):
 	_isListView = True
 	signal_gridSelectionChanged__view = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged__view = QtCore.Signal(dict)
@@ -2168,7 +2236,6 @@ class ___THIS_SUCKER_HAS_BEEN_MOVED____ListView:
 # _ViewBase or DragDrop_mixin, but we still have to override the actual slots
 # on the QTreeView/QList View classes, as PySide doesn't notice overriden methods
 # in inherited classes.
-"""
 ListView.selectionChanged = TreeView._selectionChanged
 ListView.mousePressEvent = TreeView._mousePressEvent
 ListView.mouseReleaseEvent = TreeView._mouseReleaseEvent
@@ -2178,102 +2245,7 @@ ListView.dragMoveEvent = TreeView._dragEvent
 ListView.dropEvent = TreeView._dropEvent
 ListView.focusInEvent = TreeView._focusInEvent
 ListView.focusOutEvent = TreeView._focusOutEvent
-"""
 
-
-_DOUBLE_HEADER = False
-
-class _TreeViewHeader(QtGui.QHeaderView):
-	signal_clickedSection = QtCore.pyqtSignal(int, str)
-
-	def __init__(self, *x):
-		super(_TreeViewHeader, self).__init__(*x)
-		self.setMovable(True) # Qt5: setSectionsMovable
-		self.setStretchLastSection(True)
-		self._styleSheet = None
-		self._defaultFont = self.font()
-		self._underMouse = None
-		self._fuckHack = {}
-
-	def setDisabledStyleSHeet(self, state):
-		if self._styleSheet is None:
-			self._styleSheet = self.styleSheet()
-		if state:
-			self.setStyleSheet('QHeaderView::section {'
-			                   '    background-color: rgb(70, 70, 70);'
-			                   '    color: rgb(115, 115, 115);}')
-		else:
-			self.setStyleSheet(self._styleSheet)
-
-	def mousePressEvent(self, event):
-		"""Hide column if holding Control+Alt while clicking it. Fails in PySide"""
-		modifiers = int(event.modifiers())# QApplication.keyboardModifiers()
-		if modifiers != Qt.ControlModifier \
-		   and modifiers != int(Qt.ControlModifier) + int(Qt.AltModifier):# Pyside need int
-			super(_TreeViewHeader, self).mousePressEvent(event)
-		indexAt = self.logicalIndexAt(event.pos())
-		if _qgrid_config.SIGNALS:
-			self.signal_clickedSection.emit(indexAt,
-			                                self.model().headerData(indexAt, Qt.Horizontal))
-
-
-	def paintSection(self, painter, rect, logicalIndex):
-		"""Paint header - with icon if ``gridConfig['htmlHeaders']`` is True"""
-		model = self.parent().model()
-		columnConfig = model.headerData(logicalIndex, None, 'columnConfig')
-		if view_header.ENABLE:
-
-			if not view_header.paintSection(self, painter, rect, logicalIndex):
-				return super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
-		else:
-			v = self.parent()
-			if v.gridConfig['htmlHeaders'] or columnConfig.htmlHeaders:
-				# Paint icon in header. Original version of this method with some
-				# alternative attempts can befound in d217f333ba1a64dfd25b6db98cd0dd5a7196439d
-				# https://stackoverflow.com/questions/32035251/displaying-latex-in-pyqt-pyside-qtablewidget
-				text = model.headerData(logicalIndex, Qt.DisplayRole)
-				icon = model.headerData(logicalIndex, None, Qt.DecorationRole)
-
-				if not rect.isValid():
-					return
-
-				#------------------------------ paint section (without the label) ----
-				opt = QtGui.QStyleOptionHeader()
-				self.initStyleOption(opt)
-
-				opt.rect = rect
-				opt.section = logicalIndex
-				opt.text = ""
-
-				#---- mouse over highlight ----
-				mouse_pos = self.mapFromGlobal(QtGui.QCursor.pos())
-				if rect.contains(mouse_pos):
-					opt.state |= QtGui.QStyle.State_MouseOver
-
-				#---- paint ----
-				painter.save()
-				self.style().drawControl(QtGui.QStyle.CE_Header, opt, painter, self)
-
-				doc = QtGui.QTextDocument(self)
-				doc.setTextWidth(rect.width()+100)
-
-				if icon:
-					doc.addResource(QtGui.QTextDocument.ImageResource,
-									icon.QUrl, icon.QPixmap)
-					html = '<img src="file:///{icon}"> {text}'.format(icon=icon.fslash, text=text)
-				else:
-					html = text.replace('\n', ' ')
-				doc.setHtml(html)
-
-				painter.translate(rect.topLeft())
-				doc.drawContents(painter, QtCore.QRectF(rect.translated(-rect.topLeft())))
-				painter.restore()
-			else:
-				super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
-
-	if view_header.ENABLE and view_header.DOUBLE_HEADER:
-		def sizeHint(self):
-			return QtCore.QSize(1, 37)
 
 # Same as above, but better way of doing it
 def _selectAll(self, class_):
@@ -2281,7 +2253,7 @@ def _selectAll(self, class_):
 	self._emitSelectionChange('emitSelectionChanged', 'selectAll')
 	self._emitSelectionChange('afterSelectionChanged', 'selectAll')
 TreeView.selectAll = lambda slf: _selectAll(slf, TreeView)
-#ListView.selectAll = lambda slf: _selectAll(slf, ListView)
+ListView.selectAll = lambda slf: _selectAll(slf, ListView)
 
 def _clearSelection(self, class_): #, blockSignals=False
 	"""http://doc.qt.io/qt-4.8/qabstractitemview.html#clearSelection"""
@@ -2289,7 +2261,7 @@ def _clearSelection(self, class_): #, blockSignals=False
 	self._emitSelectionChange('emitSelectionChanged', caller='View.clearSelection')
 	self._emitSelectionChange('afterSelectionChanged', 'selectAll')
 TreeView.clearSelection = lambda slf: _clearSelection(slf, TreeView)
-#ListView.clearSelection = lambda slf: _clearSelection(slf, ListView)
+ListView.clearSelection = lambda slf: _clearSelection(slf, ListView)
 
 
 def _paintEvent(self, class_, event):
@@ -2318,5 +2290,5 @@ def _paintEvent(self, class_, event):
 	painter.drawText(debugBoxRect,
                      Qt.AlignRight | Qt.AlignTop,
                      '{0:.2f}'.format(self.REFRESH_THREAD_TIMING))
-TreeView.paintEvent = lambda slf, ev: _paintEvent(slf, TreeView, ev)
-#ListView.paintEvent = lambda slf, ev: _paintEvent(slf, ListView, ev)
+# TreeView.paintEvent = lambda slf, ev: _paintEvent(slf, TreeView, ev)
+# ListView.paintEvent = lambda slf, ev: _paintEvent(slf, ListView, ev)

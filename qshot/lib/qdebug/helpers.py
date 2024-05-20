@@ -8,7 +8,7 @@ __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
 	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback', 'coverage_end',
 	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing',
-	'Coverage', 'black_print', 'locals_to_dict', 'dot_dict'
+	'Coverage', 'black_print', 'black_format', 'locals_to_dict', 'dot_dict'
 ]
 
 
@@ -34,8 +34,8 @@ def swallow_stdout():
 
 def wing(ignore_errors=True, quiet=True):
 	"""Connect to WingIDE's debugger."""
-	if _os.getenv('WINGDB_ACTIVE'):
-		return
+	#if _os.getenv('WINGDB_ACTIVE'):
+	#	return
 	def do_IT(pth):
 		try:
 			_sys.path.insert(0, pth)
@@ -435,7 +435,10 @@ def coverage_end(coverer, output_dir):
 	print('Coverage done')
 
 
-def black_print(data, print_=True, single_quotes=True):
+def black_print(data, single_quotes=True):
+	print(black_format(data, single_quotes))
+
+def black_format(data, single_quotes=True):
 	try:
 		from black import format_str, FileMode
 		text =  format_str(str(data), mode=FileMode(magic_trailing_comma=False))
@@ -445,10 +448,7 @@ def black_print(data, print_=True, single_quotes=True):
 
 	if single_quotes:
 		text = text.replace('"', "'")
-	if print_:
-		print(text)
-	else:
-		return text
+	return text
 
 def locals_to_dict(values, exclude=None, merge_kwargs=True):
 	if isinstance(exclude, str):

@@ -244,14 +244,14 @@ class Application2(object):
 			try:
 				func(*args, **kwargs)
 			except UserWarning as err:
-				self.gui.show_warning(str(err))
+				self.show_warning(str(err))
 			except Exception as err:
 				err_name = err.__class__.__name__
 				if 'IntegratorFileMissingError' in err_name\
 				   or 'IntegratorFolderMissingError' in err_name:
-					self.gui.show_warning(str(err))
+					self.show_warning(str(err))
 				else:
-					self.gui.showError(str(err), err_name)
+					self.show_error(str(err), err_name)
 					self.raise_exception(err)
 
 	def _something_happened(self, operation, data):

@@ -572,7 +572,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			try:
 				note = self.NoteApp.SAVE(**data)
 			except Exception as err:
-				self.NoteApp.gui.show_error(err)
+				self.NoteApp.show_error(err)
 				six.reraise(*sys.exc_info())
 		else:
 
@@ -627,7 +627,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				except Exception as err:
 					# Restore state to create_note, so that gui isnt left disabled
 					self.set_create_note_mode('create_note')
-					self.NoteApp.gui.show_error(err)
+					self.NoteApp.show_error(err)
 					six.reraise(*sys.exc_info())
 
 		self.set_create_note_mode(False, 'NoteEditArea.saveNote', hide_reply_boxes=True)
@@ -674,7 +674,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if some_obscure_bug:
 			if qshot.LoggedInUser.user.shortname.lower() in ('bjarfe', 'jo.jurgens'):
 				# Goddamn #3446
-				self.NoteApp.gui.show_warning(
+				self.NoteApp.show_warning(
 				    'Some obscure bug happened. Please tell Jo EXACTLY what you were doing', 'Stupid debug')
 			raise Exception("note_data['id'] == note.id")
 

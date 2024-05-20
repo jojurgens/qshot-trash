@@ -12,9 +12,9 @@ if 'qgrid2' in __file__:
 	from qshot.qgrid2.grouping import GroupingControl, GroupingDialog
 	import qshot.qgrid2.toolbar as qgrid_toolbar
 else:
-	from qshot.qgrid3 import *
-	from qshot.qgrid3.grouping import GroupingControl, GroupingDialog
-	import qshot.qgrid3.toolbar as qgrid_toolbar
+	from qshot.qgrid.qgrid3 import *
+	from qshot.qgrid.qgrid3.grouping import GroupingControl, GroupingDialog
+	import qshot.qgrid.qgrid3.toolbar as qgrid_toolbar
 
 
 

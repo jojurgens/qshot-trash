@@ -1,16 +1,18 @@
-from __future__ import print_function
 from qshot.qsix import unicode
 import qshot
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 
 SG_TAG_WIDGET = True
+##if qshot.TYPE_CHECKING:
+
 
 class EmailForm(QtGui.QWidget):
 	sig2018_sendMail = QtCore.Signal(dict) # @093 Signals to App experiment
 	sentMail = QtCore.Signal()
 
 	def __init__(self, parent, noteApp2018):
+		# type: (QtGui.QWidget|qshot.entities.note.note_edit.NoteEditArea, NoteGuiApp) -> None
 		super(EmailForm, self).__init__(parent)
 		self.noteApp2018 = qshot.connect_app2018(self, noteApp2018)
 		self.noteApp2018.connect_signals_2018('send_note_mail', self.sig2018_sendMail)
@@ -107,9 +109,10 @@ class EmailForm(QtGui.QWidget):
 				self.overlay.killTimer(self.overlay.timer)
 			self.ui.email_comment.setText('')
 			self.ui.email_recipients.clear()
+
 		if confirm:
-			self.noteApp2018.gui.showPopupThing('Mail sent', timeout=1000,
-												parent=self.parent())
+			app = qshot.get_app(self)
+			app.window.showPopup(message='Mail sent', timeout=1000)
 
 	def _onMailSendError(self, error): # merge to notes
 		self.setSendingMailState(False)

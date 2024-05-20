@@ -27,52 +27,29 @@ ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 PLACEHOLDER = qshot.environment.STORAGE + '/misc/placeholders/gallery_fileformat.jpg'
 DESTROY_VLC_ON_HIDE = True
 
-_STACKLAYOUT = True
 
-if _STACKLAYOUT:
-	class ViewersStackedLayout(QtGui.QStackedWidget):
-		switchedViewer = QtCore.Signal(str)
-		def __init__(self, parent, imageViewer, vlcPlayer):
-			super(ViewersStackedLayout, self).__init__(parent)
-			self._imageViewer = imageViewer
-			self._vlcPlayer = vlcPlayer
-			self.addWidget(self._imageViewer)
-			self.addWidget(self._vlcPlayer)
-			self.currentChanged.connect(self.onChange)
+class ViewersStackedLayout(QtGui.QStackedWidget):
+	switchedViewer = QtCore.Signal(str)
+	hidden = QtCore.Signal()
 
-		def onChange(self, tabnum):
-			if tabnum==0:
-				self._vlcPlayer.pause()
-				self.switchedViewer.emit('image')
-			else:
-				self.switchedViewer.emit('movie')
+	def __init__(self, parent, imageViewer, vlcPlayer):
+		super(ViewersStackedLayout, self).__init__(parent)
+		self._imageViewer = imageViewer
+		self._vlcPlayer = vlcPlayer
+		self.addWidget(self._imageViewer)
+		self.addWidget(self._vlcPlayer)
+		self.currentChanged.connect(self.onChange)
 
-		def hideEvent(self, event):
-			self._vlcPlayer.pause()
-			super(ViewersStackedLayout, self).hideEvent(event)
-else:
-	# Show ImageViewer and VLC in separate tabs. This is only for debug purposes
-	class ViewersTabWidget(QtGui.QTabWidget):
-		switchedViewer = QtCore.Signal(str)
-		def __init__(self, parent, imageViewer, vlcPlayer):
-			super(ViewersTabWidget, self).__init__(parent)
-			self._imageViewer = imageViewer
-			self.vlcPlayer = vlcPlayer
-			self.addTab(self._imageViewer, 'Image Viewer')
-			self.addTab(self.vlcPlayer, 'Movie Player')
-		##	self.currentChanged.connect(self.onChange)
-        ##
-		##def onChange(self, tabnum):
-		##	return
-		##	if tabnum==0:
-		##		self.vlcPlayer.pause()
-		##		self.switchedViewer.emit('image')
-		##	else:
-		##		self.switchedViewer.emit('movie')
+	def onChange(self, tabnum):
+		if tabnum==0:
+##			self._vlcPlayer.pause()
+			self.switchedViewer.emit('image')
+		else:
+			self.switchedViewer.emit('movie')
 
-		def hideEvent(self, event):
-			self.vlcPlayer.pause()
-			super(ViewersTabWidget, self).hideEvent(event)
+	def hideEvent(self, event):
+		self.hidden.emit()
+		super(ViewersStackedLayout, self).hideEvent(event)
 
 class MediaViewer(QtGui.QWidget):
 	# TODO: Each FileInfo widget has its own MediaViewer. We're reusing the
@@ -81,11 +58,11 @@ class MediaViewer(QtGui.QWidget):
 	mediaChanged = QtCore.Signal(unicode)
 	_log = loggers.getLogger(__name__+'.MediaViewer')
 
+
 	def __init__(self, parent, mediaItems, startAt=0,
 	             parentWindow = None,
 	             closeOnEscapePressed=False,
 	             launchNewOnDoubleClick=False,
-	             app=None,
 	             setMedia=False,
 	             tip = None,
 	             objectname2018 = '', **kwargs):
@@ -93,7 +70,7 @@ class MediaViewer(QtGui.QWidget):
 
 		self.DICT = self.__dict__
 		self.mediaItems = mediaItems
-
+		self.vlcPlayer = None
 		self._parentWindow = parentWindow
 		import qshot.gui.main as x
 		isinstance(parentWindow, x.QshotWindow)
@@ -106,7 +83,6 @@ class MediaViewer(QtGui.QWidget):
 
 		#self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
 		self.setObjectName(objectname2018)
-		self.app18 = qshot.connect_app2018(self, app, 'MediaViewer')
 
 		layout = QtGui.QVBoxLayout(self)
 		layout.setContentsMargins(0,0,0,0)
@@ -128,12 +104,11 @@ class MediaViewer(QtGui.QWidget):
 		self.toolbar.wheelChange.connect(self.switchImage)
 		layout.addWidget(self.toolbar)
 
-		if _STACKLAYOUT:
-			self.stackedLayout = ViewersStackedLayout(self, self._imageViewer, self.vlcPlayer)
-		else:
-			self.stackedLayout = ViewersTabWidget(self, self._imageViewer, self.vlcPlayer)
+		self.stackedLayout = ViewersStackedLayout(self, self._imageViewer, self.vlcPlayer)
 		layout.addWidget(self.stackedLayout)
+
 		self.stackedLayout.switchedViewer.connect(self.toolbar.switchedViewer)
+		self.stackedLayout.hidden.connect(self.destroyPlayer)
 
 		self.eventCounter = 0
 		if setMedia:
@@ -147,12 +122,12 @@ class MediaViewer(QtGui.QWidget):
 	# ------------------------------------------------------------------
 
 	def _addToolBar(self):
-		tb = ToolBar(self, self._imageViewer, self._parentWindow, self.app18)
+		tb = ToolBar(self, self._imageViewer, self._parentWindow)
 		tb.toggleFullscreen.connect(self.toggleFullscreen)
 		return tb
 
 	def buildPlayer(self):
-		self.vlcPlayer = vlc.PlayerWidget(self, self.app18)
+		self.vlcPlayer = vlc.PlayerWidget(self)
 		self.vlcPlayer.toggledFullScreen.connect(lambda x: self.toggleFullscreen())
 		if hasattr(self, 'stackedLayout'):
 			self.stackedLayout.addWidget(self.vlcPlayer)
@@ -276,38 +251,49 @@ class MediaViewer(QtGui.QWidget):
 
 		if ext.lower() not in imageFormats or isImSeq:
 			# Handle formats the ImageViewer can't display
-			import qshot.qt.mediaviewer.vlc as vlc
 			if ext.lower() in vlc.VLC_FORMATS:
-				# Show movie in Vlc widget
-				self._log.debug('Show in Vlc')
-				if not self.vlcPlayer:
-					self.buildPlayer()
-				self.stackedLayout.setCurrentWidget(self.vlcPlayer)
-				self.vlcPlayer.openFile(path)
+				self._setMovie(path)
 				return
 			else:
-				# Unsupported fornat. Show the entity's thumbnail overlayed
-				# on the default placeholder image
-				self._log.debug('Show image placeholder')
-				pix1 = QtGui.QPixmap(PLACEHOLDER)
-				thumbnail = qshot.thumbnail.extract_thumbnail(self.currentEntity)
-				if thumbnail:
-					pix2 = QtGui.QPixmap(thumbnail['thumbnail_path'])
-					painter = QtGui.QPainter(pix1)
-					scale = 1.5
-					painter.drawPixmap(30, 30,
-						               (pix2.width() * scale) +30,
-						               (pix2.height() * scale) +30,
-						               pix2)
-					painter.end()
-				self._imageViewer.pixmap = pix1
+				self._loadUnsupportedFormat(path)
 		else:
 			self._log.debug('Show in ImageViewer')
 			self._imageViewer.pixmap = QtGui.QPixmap(path)
 
 		self.stackedLayout.setCurrentWidget(self._imageViewer)
+
 		if self.vlcPlayer and DESTROY_VLC_ON_HIDE:
 			self.destroyPlayer()
+
+	def _setMovie(self, path):
+		# Show movie in Vlc widget
+		os.path.splitext(path)[-1][1:]
+
+		self._log.debug('Show in Vlc')
+		if not self.vlcPlayer:
+			self.buildPlayer()
+		self.stackedLayout.setCurrentWidget(self.vlcPlayer)
+		self.vlcPlayer.openFile(path)
+		return
+
+	def _loadUnsupportedFormat(self, path):
+		"""Show the entity's thumbnail (if any) overlayed on the default placeholder image"""
+		self._log.debug('Show image placeholder')
+		pix1 = QtGui.QPixmap(PLACEHOLDER)
+		if self.currentEntity:
+			thumbnail = qshot.thumbnail.extract_thumbnail(self.currentEntity)
+			if thumbnail:
+				pix2 = QtGui.QPixmap(thumbnail['thumbnail_path'])
+				painter = QtGui.QPainter(pix1)
+				scale = 1.5
+				painter.drawPixmap(
+					30, 30,
+					(pix2.width() * scale) +30,
+					(pix2.height() * scale) +30,
+					pix2
+				)
+				painter.end()
+		self._imageViewer.pixmap = pix1
 
 	def pausePlayback(self):
 		self._log.debug('Pause Vlc')
@@ -329,10 +315,11 @@ class MediaViewer(QtGui.QWidget):
 		if 'GalleryWindow' in str(self.parent()):
 			return self.parent()
 		elif self._parentWindow is not None:
-			return self.app.window
+			app = qshot.get_app(self)
+			if app:
+				return app.window
 		else:
 			return self
-
 
 	def toggleFullscreen(self, escape=False):
 		# Ugly bugfix
@@ -373,6 +360,8 @@ class MediaViewer(QtGui.QWidget):
 		# Removed overrides to enable panning while holding down spacebar.
 		# Not currently needed, but maybe if we'll implement drawing.
 
+##	def hideE
+
 	def _debug_info(self):
 		errlog = {'#mediaItems': self.mediaItems,
 	              '#currentImage': self.currentImage}
@@ -384,8 +373,7 @@ class ToolBar(QtGui.QToolBar):
 	toggleFullscreen = QtCore.Signal()
 	_returnToParentText = 'Back to Parent Window (esc)'
 
-	def __init__(self, parent, viewer, parentWindow=None,
-	             app=None, separateWindow=False):
+	def __init__(self, parent, viewer, parentWindow=None, separateWindow=False):
 		super(ToolBar, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._parentWindow = parentWindow

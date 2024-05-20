@@ -10,6 +10,7 @@ from . import explorer_config as ex
 from .explorer_config import _x
 from .explorer_widget import ExplorerWidget
 from .asset_explorer import AssetExplorerWidget
+from .shot_explorer import ShotExplorerWidget
 
 
 class ExploreTab(tabs.PagePanel):
@@ -36,14 +37,21 @@ class ExploreTab(tabs.PagePanel):
 
 		if self.trf_parentPageConfig.page_type=='Asset':
 			self.content = AssetExplorerWidget(
-				self, self.app18,
+				parent = self,
+				SUBTAB_ARGS = self.trf_parentPageConfig,
+				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
+				objectName = self.objectName()+'/Expl*rerWidget'+_x
+			)
+		elif self.trf_parentPageConfig.page_type=='Shot':
+			self.content = ShotExplorerWidget(
+				self,
 				SUBTAB_ARGS = self.trf_parentPageConfig,
 				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
 				objectName = self.objectName()+'/Expl*rerWidget'+_x
 			)
 		else:
 			self.content = ExplorerWidget(
-				self, self.app18,
+				parent = self,
 				SUBTAB_ARGS = self.trf_parentPageConfig,
 				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
 				objectName = self.objectName()+'/Expl*rerWidget'+_x
@@ -140,7 +148,7 @@ class ExploreTab(tabs.PagePanel):
 				self.current_sequence = seqname
 
 				LOAD('Shot', what, data,
-					 projectname=self.SUBTAB_ARGS['projectname'],
+					 projectname=self.SUBTAB_ARGS.get('projectname'),
 					 seqname=seqname)
 			else:
 				self.current_sequence  = data[0]['seqname']

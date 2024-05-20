@@ -473,7 +473,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 	def _runCommand(self, popupText, func, *args):
 		if popupText:
 			self.signal_debugMenuCommand.emit(
-				'showPopupThing', {'message': popupText, 'timeout': 1000}
+				'showPopup', {'message': popupText, 'timeout': 1000}
 			)
 		self.appx.gui.setBusyCursor(restore=1000)
 		func(*args)
@@ -602,7 +602,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		Purposely do something that will invalidate the session.
 		This is to test Qshot's automatic reconnect functionality."""
 		from qshot.sql.session import SESSION
-		SESSION.SHOW_DIALOG_HACK = self.appx.gui.show_info
+		SESSION.SHOW_DIALOG_HACK = self.appx.show_info
 		from qshot.sql.model import Shot
 		try:
 			shot = Shot(code=[1,2,3])

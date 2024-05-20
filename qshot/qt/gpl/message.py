@@ -109,7 +109,10 @@ class PopupMessageWidget(QtGui.QLabel):
         else:
             self.linkClicked.emit(link)
 
-    def updatePosition(self, point=None, underMouse=False, aboveMouse=False):
+    def updatePosition(
+            self, point=None, underMouse=False, aboveMouse=False,
+            centered=False, centeredTop=False, centeredBotton=False
+        ):
         if not isinstance(underMouse, bool):
             raise TypeError('bool')
         if underMouse or aboveMouse:
@@ -127,8 +130,17 @@ class PopupMessageWidget(QtGui.QLabel):
             x, y = point.x(), point.y()+self.offsetY
         else:
             rect = self.parent().geometry()
-            x = rect.width() - self.width() - self.paddingLeft
-            y = rect.height() - self.height() - self.paddingBottom + self.offsetY
+            if any([centered, centeredTop, centeredBotton]):
+                x = rect.width() // 2 - self.width() // 2
+                if centeredTop:
+                    y = 6
+                elif centeredBotton:
+                    y = rect.height() - 6 - self.height()
+                else:
+                    y = rect.height() // 2 - self.height() // 2
+            else:
+                x = rect.width() - self.width() - self.paddingLeft
+                y = rect.height() - self.height() - self.paddingBottom + self.offsetY
 
         self.setGeometry(x, y, self.width(), self.height())
 
@@ -140,13 +152,72 @@ class PopupMessageWidget(QtGui.QLabel):
         self.timeoutTimer.start()
 
 
-##if __name__=='__main__':
-##    qapp = QtGui.QApplication([])
-##
-##    viggo = QtGui.QWidget(None)
-##    viggo.resize(800,666)
-##    gui = PopupMessageWidget(viggo)
-##    gui.showMessage('''<pre>print('hellow whirl')</pre><a href="kdjkdkjdkj">LINK</a>''', timeout=1)
-##    gui.updatePosition(QtCore.QPoint(10,10))
-##    viggo.show()
-##    qapp.exec_()
+
+def hidePopup(self, widget=None):
+    if widget is None:
+        widget = getattr(self, '_popupWidget', None)
+    if widget:
+        from qshot.qt import isdeleted
+        if not isdeleted(self._popupWidget):
+            self._popupWidget.hide()
+            self._popupWidget.deleteLater()
+            self._popupWidget = None
+
+def showPopup(
+        self, message='', timeout=4000, parent=None,
+        underMouse=False, aboveMouse=False, point=None,
+        centered=False, centeredTop=False, centeredBottom=False,
+        closable=False, undoable=False, undo_callback=None
+    ):
+    hidePopup(self)
+
+    if not message:
+        # Nothing more to do here
+        return
+
+    if timeout < 100:
+        import warnings
+        warnings.warn('popup timeout is in microseconds')
+
+    if closable:
+        message += ' <img src=":/icons/transparent.png"> '
+        if undoable:
+            message += '<a href="Undo">Undo</a> <img src=":/icons/transparent.png"> '
+        if closable:
+            message += '<a href="X"><img src=":/icons/close.png"></a>'
+
+    popup = PopupMessageWidget(self)
+    popup.showMessage(message, timeout=timeout)
+    if point:
+        point = parent.mapFromGlobal(point)
+
+    popup.updatePosition(
+        point, underMouse, aboveMouse, centered, centeredTop, centeredBottom
+    )
+
+    self._popupWidget = popup
+
+    if undoable and undo_callback:
+        popup.linkActivated.connect(lambda *x: hidePopup(self))
+        popup.linkActivated.connect(undo_callback)
+    return popup
+
+
+if __name__=='__main__':
+    import _init_qt
+    _init_qt.startup()
+
+    qapp = QtGui.QApplication([])
+
+    viggo = QtGui.QWidget(None)
+    viggo.resize(800,666)
+    viggo.show()
+    showPopup(
+        viggo,
+        '''<pre>hellow whirl</pre><a href="kdjkdkjdkj">LINK</a>''',
+        timeout=10000,
+        centeredTop=True,
+        closable=True
+    )
+    #gui.updatePosition(QtCore.QPoint(10,10))
+    qapp.exec_()

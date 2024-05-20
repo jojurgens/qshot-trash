@@ -216,12 +216,6 @@ from qshot.entities.version.page import version_metadata
 from qshot.entities.version.page import version_page
 from qshot.entities.version.page import version_sidebar
 from qshot.entities.version.page import version_toolbar
-##from qshot.entities.work.page import work_columns
-##from qshot.entities.work.page import work_menu
-##from qshot.entities.work.page import work_page
-##from qshot.entities.work.page import work_sidebar
-##from qshot.entities.work.page import work_toolbar
-##from qshot.entities.work.page import work_toolbar_qclock
 
 if __name__=='__main__':
 	print('Imported everythinbg in %.2f seconds' % (time.time()-tm))

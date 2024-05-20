@@ -3,7 +3,6 @@ from qshot.qsix import basestring
 
 import os, time
 from datetime import datetime
-ttime = time.time()
 
 import qshot
 from qshot import loggers as loggers, Path, STORAGE
@@ -261,7 +260,7 @@ class ThumbnailBaseClass(BaseDelegate):
 		if self._showTestImage:
 			return  QtGui.QImage(THUMBNAIL_CONFIG['testImagePath']) # haaa haaa haaa - see above
 		if TNEW:
-			tm = ttime()
+			tm = time.time()
 
 		# thumbnail['path'], is, for example, u'...thumbnails/Version/30361/shot_thumbnail_%i.jpg'
 		key = (thumbnail['path'], thumbOrigWidth)
@@ -311,12 +310,6 @@ class ThumbnailBaseClass(BaseDelegate):
 		##		img = _QImageOrPixmap(thumbnail['path']) # os.path.exists(thumbnail['path'])
 
 		if TNEW:
-			do_timing_stuff('tt_getPixmap', tm)
+			TNEW['tt_getPixmap'][0] += 1
+			TNEW['tt_getPixmap'][1] += time.time() - tm
 		return img
-
-
-
-def do_timing_stuff(key, tm):
-	if TNEW:
-		TNEW[key][0] += 1
-		TNEW[key][1] += ttime() - tm

@@ -2,7 +2,7 @@
 import os, sys
 import unittest
 from copy import deepcopy
-from qshot.lib.qdebug import black_print
+from qshot.lib.qdebug import black_format
 
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
@@ -66,6 +66,6 @@ assert converted_filterlist == converted_filterlist2
 
 
 filterdict = convert.convert_to_clause_dict(converted_filterlist)
-black_print(filterdict)
+black_format(filterdict)
 hoomo = find2('Shot', filterdict)
 hoomo

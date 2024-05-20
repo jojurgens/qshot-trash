@@ -1,4 +1,3 @@
-
 """
 ``ColumnConfig`` and ``ColumnConfig2`` contains a list of columns to display
 in the grid. This is a bit messy, as we're in the middle of a refactor here.

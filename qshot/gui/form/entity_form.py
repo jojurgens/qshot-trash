@@ -533,7 +533,7 @@ class FormWidget(qg.QFrame):
 		if not self._loadingForm:
 			if hasattr(self, '_DISABLE_SAVE_HACK_BOING'):
 				app = qshot.get_app(self)
-				app.gui.showPopupThing('Save no workie', timeout=1000)
+				app.window.showPopup('Save no workie', timeout=1000)
 				return
 			values = self._getFormWidgetValues(changed=True)
 			if values:
@@ -543,7 +543,7 @@ class FormWidget(qg.QFrame):
 		if not self._loadingForm:
 			if hasattr(self, '_DISABLE_SAVE_HACK_BOING'):
 				app = qshot.get_app(self)
-				app.gui.showPopupThing('Save no workie', timeout=1000)
+				app.window.showPopup('Save no workie', timeout=1000)
 				return
 			values = self._getFormWidgetValues(changed=True)
 			if values:

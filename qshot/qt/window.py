@@ -366,26 +366,40 @@ class FunkyCore(qtw.Base):
 		args = qdebug.locals_to_dict(locals())
 		return dialogs.showQuestion(parent=self, **args)
 
-	def _showMessagebox(self, level, text, title=''):
-		import qshot.qt.widgets.dialogs as dialogs
-		dialogs.showMessageBox2022(self, level, title=title, text=text)
+	def showMessagebox(
+		    self,
+	        level = 'info',
+	        title = '',
+	        text = '',
+	        infomativeText = '',
+	        detailedText = '',
+		    showDetailedText = True,
+		    detailedTextFont = '', # type: str | qt.QFont
+ 	        defaultButton = None, # type: QMessageBox.StandardButton | str
+	        buttons = None,
+	        moveToCursor = False,
+	        moveToWidget = False,
+	        exec_ = True
+		):
+		args = qdebug.locals_to_dict(locals(), exclude=[None, ''])
+		dialogs.showMessageBox(self, **args)
 
 	def showInfo(self, message, title=''):
-		self._showMessagebox('info', message, title)
+		self.showMessagebox('info', title, message)
 
 	def showWarning(self, message, title=''):
-		self._showMessagebox('warn', message, title)
+		self.showMessagebox('warn', title, message)
 
 	def showError(self, message, title='', raise_exception=False, report_exception=True):
 		if isinstance(message, Exception):
 			if not title:
-				self._showMessagebox(
-					'critical', unicode(message), message.__class__.__name__
+				self.showMessagebox(
+					'critical', message.__class__.__name__, unicode(message)
 				)
 			else:
-				self._showMessagebox('critical', repr(message), title)
+				self.showMessagebox('critical', title, repr(message))
 		else:
-			self._showMessagebox('critical', message, title)
+			self.showMessagebox('critical', title, message)
 
 		if isinstance(message, Exception):
 			if raise_exception:
@@ -422,69 +436,32 @@ class FunkyCore(qtw.Base):
 		self.app.raise_exception(exception)
 
 	def hidePopup(self):
-		if self.things['popupThing']:
-			from qshot.qt import isdeleted
-			if not isdeleted(self.things['popupThing']):
-				self.things['popupThing'].hide()
-				self.things['popupThing'].deleteLater()
-	hidePopupThing = hidePopup
-
-	def showPopup(self, message='', timeout=4000, parent=None,
-				  underMouse=False, aboveMouse=False, point=None, dev=False,
-				  closable=False, undoable=False, undo_callback=None):
-		# Moved from Qshot MainWindow
-		##self._log.debug('')
 		import qshot.qt.gpl.message as pop
-		window = self.app.window
-		self.hidePopup()
+		try:
+			parent = self.gui.top_navBar_scrollAreaWidgetContents
+			pop.hidePopup(parent)
+		except:
+			pass
+		pop.hidePopup(self)
 
+	def showPopup(
+		    self, message='', timeout=4000, parent=None,
+            underMouse=False, aboveMouse=False, point=None,
+            centered=True, centeredTop=False, centeredBottom=False,
+            closable=False, undoable=False, undo_callback=None
+		):
+		import qshot.qt.gpl.message as pop
 		if not message:
-			# just keep popup hidden
-			return None
+			pop.hidePopup(self)
+			return
 
-		if timeout<100:
-			warnings.warn('popup timeout is in microseconds')
-
-		if isinstance(message, (list,tuple)):
-			message = '<br>'.join(message)
-
-		if closable or undoable:
-			message += ' <img src=":/icons/transparent.png"> '
-			if undoable:
-				message += '<a href="Undo">Undo</a> <img src=":/icons/transparent.png"> '
-			if closable:
-				message += '<a href="X"><img src=":/icons/close.png"></a>'
-
-		if (underMouse or aboveMouse) or point not in (None,False):
-			parent = parent or window
-			popup = pop.PopupMessageWidget(parent)
-			popup.showMessage(message, timeout=timeout)
-			if point is not None:
-				point = parent.mapFromGlobal(point)
-				popup.updatePosition(point=point)
-			else:
-				popup.updatePosition(underMouse=underMouse, aboveMouse=aboveMouse)
-			self.things['popupThing'] = popup
-
-		else:
-			from qshot.qt import QtGui, QtCore, Qt
+		if not parent:
 			try:
-				# Fix later: this will only work with Qshot mainWindow
-				parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
+				parent = self.gui.top_navBar_scrollAreaWidgetContents
 			except:
-				parent = parent or window
-			popup = pop.PopupMessageWidget(parent)
-			popup.showMessage(message, timeout=timeout)
-			left_pos = (parent.width() // 2) - (popup.width() // 2)
-			popup.updatePosition(QtCore.QPoint(left_pos, 10))
-
-		self.things['popupThing'] = popup
-
-		if undoable and undo_callback:
-			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
-			popup.linkActivated.connect(undo_callback)
-		return popup
-	showPopupThing =  showPopup
+				parent = self
+		args = qdebug.locals_to_dict(locals(), exclude=[None, 'pop', 'parent'])
+		return pop.showPopup(parent, **args)
 
 	if qshot._NAVIGATION_HELPER:
 		def _MISC__________________________________________________(self): self
@@ -510,7 +487,6 @@ class FunkyCore(qtw.Base):
 			                         lambda: widget.setCursor(Qt.ArrowCursor))
 
 	def setArrowCursor(self, widget=None):
-		from qshot.qt import QtGui, QtCore, Qt
 		if widget is None:
 			widget = self
 			if widget is None:

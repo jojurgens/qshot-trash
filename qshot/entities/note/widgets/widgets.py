@@ -353,23 +353,26 @@ class NoteStepCombo(EntityCombo):
 
 
 def show_popup_message(parent, what, lines, timeout=4000):
-	popupParent = parent
-	popup = parent.NoteApp.gui.showPopupThing(lines, parent=popupParent,
-											  point=False, closable=True)
+	app = qshot.get_app(parent)
+	try:
+		popup =  app._parent_app.window.showPopup(
+			lines, parent=parent, point=False, closable=True
+		)
+	except:
+		popup = app.window.showPopup(
+			lines, parent=parent, point=False, closable=True
+		)
+	if not lines:
+		return
+	if hasattr(parent, 'DADDY'):
+		subjectLine = parent.DADDY.newNoteBox.f_subject
+		posSubjectLineGlobal = subjectLine.mapToGlobal(subjectLine.pos())
+		posSubjectLineLocal = parent.mapFromGlobal(posSubjectLineGlobal)
 
-	subjectLine = parent.DADDY.newNoteBox.f_subject
-	posSubjectLineGlobal = subjectLine.mapToGlobal(subjectLine.pos())
-	#print('subjectLine global',posSubjectLineGlobal)
+		pos_x = posSubjectLineLocal.x() + subjectLine.width() -10 - popup.width()
+		pos = QtCore.QPoint(pos_x, posSubjectLineLocal.y()+15)
 
-	posSubjectLineLocal = popupParent.mapFromGlobal(posSubjectLineGlobal)
-	#print('subjectLine mapped to popupParent',posSubjectLineLocal)
-
-	pos_x = posSubjectLineLocal.x() + subjectLine.width() -10 - popup.width()
-	#print('pos_x', pos_x)
-	pos = QtCore.QPoint(pos_x, posSubjectLineLocal.y()+15)
-	#print('pos', pos)
-
-	popup.updatePosition(point=pos)
+		popup.updatePosition(point=pos)
 	return popup
 
 

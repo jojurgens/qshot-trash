@@ -882,8 +882,9 @@ class LoadUsdCommand(Command):
 			)
 			return True
 		else:
-			self.app.window._showMessagebox(
-			    'warn', "Could not find %s" % ', '.join(missing)
+
+			self.app.window.showMessageBox(
+			    'warn', text="Could not find %s" % ', '.join(missing)
 			)
 			return False
 
