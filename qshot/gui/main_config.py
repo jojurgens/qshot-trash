@@ -273,7 +273,7 @@ class GuiConfig(object):
 		self.savedQsettings.pop('playback', None)
 
 	@loggers.calltime(0.1, _PREFSLOG)
-	def save(self):
+	def saveGuiConfig(self):
 		if 'EntityWindow' in str(self._parent):
 			return
 		_PREFSLOG.debug('')
@@ -345,6 +345,11 @@ class GuiConfig(object):
 
 		if qshot.DEV2024.qsettings_json:
 			qsettings._write_qsettings()
+		elif qshot.DEV2024.qsettings_json_write:
+			from qshot.qt.qsettings import JsonSettings
+			piss = self.savedQsettings.copy()
+			piss.pop('entitylist_selections', None)
+			JsonSettings(*self._QSETTINGS_ID).saveJsonBitch(piss)
 
 		return qsettings
 

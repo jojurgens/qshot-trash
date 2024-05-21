@@ -89,9 +89,6 @@ def _do_launch(parent = None,
 
 	qshot.qt._patch_qt_logging()
 
-	if qshot.DEV2024.qsettings_json:
-		qshot.qt._patch_qsettings(autoSave=True)
-
 	if qshot.DEV2024.qsettings_py2_dump_on_quit:
 		from qshot.qt.QtGui import QApplication
 		from qshot.qt.qsettings import dump_py2_settings
@@ -99,6 +96,8 @@ def _do_launch(parent = None,
 		QApplication.instance().aboutToQuit.connect(
 			lambda: dump_py2_settings('qshot')
 		)
+	elif qshot.DEV2024.qsettings_json:
+		qshot.qt._patch_qsettings(autoSave=True)
 
 	if not misc.test_database_connection(parent=None):
 		if splashscreen: # meaning, it's running as standalone gui - not inside a dcc

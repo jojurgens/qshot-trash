@@ -443,10 +443,16 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		menu = misc.ConfigMenu(parent, self.appx)
 		menu.signal_command.connect(         self.signal_command)
 		menu.signal_restore_defaults.connect(self.appx.preferences2018.clear_preferences)
-		menu.signal_save_settings.connect(   lambda: self._parent.config_global.save())
+		menu.signal_save_settings.connect(   lambda: self._parent.config_global.saveGuiConfig())
 		menu.signal_save_settings.connect(   lambda: self.appx.preferences2018.save_preferences())
-		menu.signal_backup_settings.connect( lambda: self.appx.preferences2018.save_backup())
-		menu.signal_restore_settings.connect(lambda: self.appx.preferences2018.restore_backup())
+
+		if qshot._DEV24.qsettings_save_backup_command:
+			menu.signal_backup_settings.connect(
+				lambda: self.appx.preferences2018.save_backup()
+			)
+			menu.signal_restore_settings.connect(
+				lambda: self.appx.preferences2018.restore_backup()
+			)
 
 		return menu
 

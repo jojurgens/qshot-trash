@@ -34,8 +34,11 @@ CREDENTIALS = credentials.rest_credentials()
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.Signal()
 	signal_save_settings    = QtCore.Signal()
-	signal_backup_settings  = QtCore.Signal()
-	signal_restore_settings = QtCore.Signal()
+
+	if qshot._DEV24.qsettings_save_backup_command:
+		signal_backup_settings  = QtCore.Signal()
+		signal_restore_settings = QtCore.Signal()
+	show_about_qshot        = QtCore.Signal()
 	signal_command          = QtCore.Signal(str, object)
 
 	_log = loggers.getLogger(__name__+'.ConfigMenu')
@@ -144,19 +147,20 @@ class ConfigMenu(QtGui.QMenu):
 		    lambda *x: self._emit_restore_defaults(),
 		    qtawesome.icon('fa.mail-reply')
 		)
-		"""
 		self.addSeparator()
-		qth.makeAction(
-		    self, 'Backup Settings',
-		    lambda *x: self.signal_backup_settings.emit(),
-		    qtawesome.icon('msc.save-as')
-		)
+		if qshot._DEV24.qsettings_save_backup_command:
+			self.addSeparator()
+			qth.makeAction(
+				self, 'Backup Settings',
+				lambda *x: self.signal_backup_settings.emit(),
+				qtawesome.icon('msc.save-as')
+			)
 
-		qth.makeAction(
-		    self, 'Restore from Backup',
-		    lambda *x: self.signal_restore_settings.emit(),
-		    qtawesome.icon('fa.mail-reply')
-		)
+			qth.makeAction(
+				self, 'Restore from Backup',
+				lambda *x: self.signal_restore_settings.emit(),
+				qtawesome.icon('fa.mail-reply')
+			)
 		if qshot._DEV24.qsettings_py2_dump_command:
 			def dumpPrefs():
 				from qshot.qt.qsettings import dump_py2_settings

@@ -1,11 +1,12 @@
 from qshot.qsix import basestring, long, cPickle
 
 __all__ = ['Preferences']
-import sys, time
+import time
 import datetime as dt
 from copy import deepcopy
 
 import qshot
+import _qshot_bootstrap
 from qshot import loggers
 _PREFSLOG = loggers.getLogger('qshot.PREFS.core_preferences')
 
@@ -201,7 +202,7 @@ class Preferences(object):
 		# Parts of the prefs are still in the old GuiConfig system, so call save
 		# on that as well. The actual data will be written by that class.
 		if hasattr(self._app, 'global_config'):
-			self._app.global_config.save()
+			self._app.global_config.saveGuiConfig()
 
 		# Okay... So, the current system is to write prefs for
 		# each widget/objectName. But what if we want to write directly to prefs
@@ -218,7 +219,7 @@ class Preferences(object):
 		import qshot.qt.qsettings
 		data['__qsettings'] = qshot.qt.qsettings.get_settings_debugdata(self._app)
 
-		self._settings.save(data)
+		self._settings.saveAppPrefs(data)
 		_PREFSLOG.debug("")
 
 	def save_preferences_2020(self):
@@ -271,20 +272,21 @@ class Preferences(object):
 		self._settings.save(data)
 		_PREFSLOG.debug("")
 
-	def save_backup(self):
-		from qshot.qt import qsettings
-		backup_date = dt.datetime.now()
+	if _qshot_bootstrap.DEV2024.qsettings_save_backup_command:
+		def save_backup(self):
+			from qshot.qt import qsettings
+			backup_date = dt.datetime.now()
 
-		self.save_preferences()
+			self.save_preferences()
 
-		bkp = qsettings.save_backup('qshot-3.0', 'QshotWindow', backup_date)
-		bkp = qsettings.save_backup('qshot-3.0', 'OLD_CONFIG', backup_date)
-		if qshot.DEBUGMODE:
-			bkp.parent.startfile()#openSettingsDir()
-		self._app.window.showInfo(
-			'Saved settings to %s' % bkp,
-			'Backup Settings'
-		)
+			bkp = qsettings.save_backup('qshot-3.0', 'QshotWindow', backup_date)
+			bkp = qsettings.save_backup('qshot-3.0', 'OLD_CONFIG', backup_date)
+			if qshot.DEBUGMODE:
+				bkp.parent.startfile()#openSettingsDir()
+			self._app.window.showInfo(
+				'Saved settings to %s' % bkp,
+				'Backup Settings'
+			)
 
 	def restore_backup(self):
 		from qshot.qt.qsettings import restore_backup_dialog
@@ -386,7 +388,7 @@ class QtSettings(object):
 		#_PREFSLOG.debug('')
 		set_preference_value(self._app, self._qsettings, 'set_preference_value.%s' % key, key, value)
 
-	def save(self, data):
+	def saveAppPrefs(self, data, writeJson=None):
 		_PREFSLOG.nag('Saving settings')
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
@@ -398,6 +400,12 @@ class QtSettings(object):
 
 		if qshot.DEV2024.qsettings_json:
 			self._qsettings._write_qsettings()
+		elif qshot.DEV2024.qsettings_json_write or writeJson:
+			from qshot.qt.qsettings import JsonSettings
+##			piss = self.savedQsettings.copy()
+##			piss.pop('entitylist_selections', None)
+			JsonSettings(*self._id_2018).saveJsonBitch(self._saved_settings)
+
 
 		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()

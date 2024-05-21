@@ -194,10 +194,16 @@ DEV2022 = False # 'dev' in __file__.lower() and 'master' not in __file__
 _dev = 'dev' in __file__.lower() and 'master' not in __file__
 class DEV2024:
 	qsettings_py3 = _version_suffix=='-py3'
-	"""Save QSettings separately for Py 2 and Py3"""
+	"""Save QSettings separately for Py 2 and Py3 (regardless of whether we're using Qt QSettings or json"""
 
-	qsettings_json = _dev
+	qsettings_json = sys.version_info.major==3
+	"""Enable Json settings everwhere"""
+
 	qsettings_json_write = _dev and not qsettings_json
+	"""Write json settings when saving prefs - when still using Qt QSettings"""
+
+	qsettings_save_backup_command = False
+
 	qsettings_py2_dump_command = sys.version_info.major==2
 	qsettings_py2_dump_on_quit = sys.version_info.major==2
 
