@@ -1,8 +1,6 @@
 # pyright: reportGeneralTypeIssues=false
 
-from __future__ import print_function, absolute_import
-from qshot.qsix import reload
-
+import datetime as dt
 import pprint
 
 import qshot
@@ -217,15 +215,14 @@ class ActivityDialog(qtwindow.FunkyDialog):
 
 	def reject(self):
 		pass
-
-	def close(self):
-		if self._dont_close:
-			print('close')
+	def close(self, force=False):
+		if not force and self._dont_close:
 			self.hide()
 		else:
 			super(ActivityDialog, self).close()
 
 	def closeEvent(self, e):
+		print('[shutdown]: %s closeEvent' % self.__class__.__name__)
 		self.saveWindowSettings()
 		if self._dont_close:
 			self.hide()
@@ -241,10 +238,14 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		return data
 
 	def saveWindowSettings(self):
+		print('[shutdown]: ActivityDialog.saveWindowSettings()')
 		qsettings = super(ActivityDialog, self).saveWindowSettings()
 		for k, v in self.guiState().items():
 			qsettings.setValue(k, v)
-		return qsettings
+		qsettings.setValue('saved', str(dt.datetime.now()))
+		qsettings.setValue(
+			'hello', 'qshot.apps.qclock.gui.activity_panel.gui.ActivityDialog.saveWindowSettings'
+		)
 
 	@qshot.catch_errors
 	def restoreSettings(self, noDontActuallyDoIt=True):

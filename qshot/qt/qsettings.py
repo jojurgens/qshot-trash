@@ -266,8 +266,8 @@ class JsonSettings(object):
 	def _giorgio_moroder(self):
 		print('poof')
 
-def dump_py2_settings(app_name='qshot'):
-	print('DUMPING SETTINGS-----------------------')
+def dump_py2_settings(app_name):
+	print('DUMPING %s SETTINGS-----------------------' % app_name)
 	if qshot._NAVIGATION_HELPER:
 		assert qshot._DEV24.qsettings_py2_dump_command
 		from qshot.qt.qsettings import dump_py2_settings
@@ -321,7 +321,7 @@ def dump_py2_settings(app_name='qshot'):
 			.format(**locals())
 			).expandvars()
 		JsonSettings(group, name, filepath).saveJsonBitch(data)
-	print('DUMP SETTINGS DONE---------------------')
+	print('DUMP %s SETTINGS DONE---------------------' % app_name)
 
 if qshot._DEV24.qsettings_save_backup_command:
 	def save_backup(group, name, backup_date=None, auto_backup=False):

@@ -178,19 +178,32 @@ class FunkyCore(qtw.Base):
 		self._super.showEvent(self, event)
 		self.afterShown.emit(self)
 
+	def _closeChildren(self):
+ 		for win in self._windowChildren:
+			if not qshot.qt.isdeleted(win):
+				print('[shutdown]: %s close child: %s' % (self.__class__.__name__, win))
+				try:
+					win.close(force=True)
+				except TypeError:
+					win.close()
+				win.deleteLater()
+
 	def closeEvent(self, event):
 		# type: (QtCore.QEvent) -> None
-		"""
-		If the window is maximized, saves the unmaximized size. If
-		``hideOnClose`` is True, hides the window and ignores the event.
-		Otherwise, accepts the event. If ``autoSaveSettings`` is True, saves the
-		window settings.
-		"""
+		self = self # type: QtGui.QMainWindow | QtGui.QDialog
+		print('[shutdown]: %s closeEvent' % self.__class__.__name__)
+
+		# Close any child windows first, in order to trigger any close events,
+		# like saving preferences - plus it looks ugly if the child windows
+		# remain visible after parent window has disappeared
+		self._closeChildren()
+
 		if self.isMaximized():
-			# Save the unmaximized size. Maybe we should restore maximize state?
+			# Save the unmaximized size.
 			self.hide()
 			self.showNormal()
 
+		#  If `hideOnClose` is True, hides the window and ignores the event.
 		if self._windowOptions['hideOnClose']:
 			self.hide()
 			event.ignore()
@@ -289,6 +302,7 @@ class FunkyCore(qtw.Base):
 		return settings
 
 	def saveWindowSettings(self):
+		print('[shutdown]: FunkyCore.saveWindowSettings()')
 		# type: () -> QtCore.QSettings
 		if not self._windowId:
 			return

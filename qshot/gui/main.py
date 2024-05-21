@@ -504,6 +504,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self._splashsScreenDeleted = True
 
 	def closeEvent(self, event):
+		print('[shutdown]: %s closeEvent' % self.__class__.__name__)
 		self._log.debug('')
 		for k in ('gallery','note'):
 			imgViewer = self._dialogs['imageViewers'][k]
@@ -511,6 +512,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				imgViewer._restoreMainWindow()
 				event.ignore()
 				return
+
 
 		# Close any child windows first, in order to trigger any close events,
 		# like saving preferences - plus it looks ugly if the child windows
@@ -551,20 +553,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 		def _save_restore_setting________________(self): pass
 
 	@qshot.catch_errors
-	def saveWindowSettings(self, echo=False):
+	def saveWindowSettings(self, writeJson=None):
+		print('[shutdown]: QshotWindow.saveWindowSettings() - calls app.preferences2018.save_preferences()')
 		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
-
-		#if (
-		#	qshot.DEV2024.qsettings_json
-		#	or qshot.DEV2024.qsettings_json_write
-		#	):# == (False, True):
-		#	# Write prefs to json. This is redundant if `qsettings_json`, since that
-		#	# means we're already using json instead of Qt QSettings
-		#	from qshot.qt.qsettings import JsonSettings
-		#	JsonSettings(*self.app.app_id).save()
-		#	JsonSettings(self.app.app_id[0], 'OLD_CONFIG').save()
-		#	self.showPopup('Saved Preferences')
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
@@ -796,6 +788,13 @@ class QshotWindow(qtwindow.FunkyWindow):
 				#	slf.hide()
 				#window.close = close
 			self._windowChildren.append(window)
+
+			if qshot.DEV2024.qsettings_py2_dump_on_quit:
+				# temp hack wshile  switching from Python2 to Python3, ensures that QClock
+				# prefs are saved when closing QShot
+				QtGui.QApplication.instance().aboutToQuit.connect(
+					lambda: qclock_app._take_a_big_dump()
+				)
 		else:
 			qclock_app, window = self._qclock
 

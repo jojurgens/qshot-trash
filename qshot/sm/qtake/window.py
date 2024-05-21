@@ -165,6 +165,7 @@ class QTakeWindow(QtGui.QMainWindow):
 
 	def saveWindowSettings(self):
 		self._log.debug('')
+		print('[shutdown]: QtakeWindow.saveWindowSettings')
 		settings = super(QTakeWindow, self).saveWindowSettings()
 		settings.beginGroup('guiValues')
 		#228b save restore settings

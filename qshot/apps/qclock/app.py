@@ -109,7 +109,7 @@ class QClock(app_2022.CoreApp):
 		self.app_id = self.app_id_2024
 		self.preferences2018 = None
 		self._disable_flex_hours_thread = False
-		self.global_config = qshot.sdict(
+		self.global_config  =  qshot.sdict(
 			app_id = self.app_id_2024,
 			preferences2018 = None,
 			savedQsettings = {'qgrid': {}}
@@ -881,6 +881,7 @@ class QClock(app_2022.CoreApp):
 				print('WARNING: ' + text)
 
 	def _take_a_big_dump(self):
+		print('[shutdown]: Dump QClock prefs')
 		from qshot.qt.QtCore import QSettings
 		qsettings = QSettings('qshot-3.0', 'qclock')
 		qsettings.setValue('foo', str(dt.datetime.now()))
