@@ -61,6 +61,7 @@ class FunkyCore(qtw.Base):
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 		self.things = {'popupThing': None}
+		self._windowChildren = []
 
 		if isinstance(windowId, basestring):
 			windowId = (qshot.__id2__, windowId)

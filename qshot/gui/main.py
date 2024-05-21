@@ -512,6 +512,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 				event.ignore()
 				return
 
+		# Close any child windows first, in order to trigger any close events,
+		# like saving preferences - plus it looks ugly if the child windows
+		# remain visible after parent window has disappeared
+		self._closeChildren()
+
 		if self.isMaximized():
 			self.showNormal()
 			QtGui.QApplication.processEvents()
@@ -773,7 +778,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		):
 		from qshot.apps.qclock import app, config
 
-		if not hasattr(self, '_qclock') or qshot.DEBUGMODE or test:
+		if not hasattr(self, '_qclock'):# or qshot.DEBUGMODE or test:
 			qclock_app, window = app.show_qclock_window(
 				parent = self,
 				attach_errorlogger = False,
@@ -786,9 +791,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 				# Ugly initial positioning hack (doesn't really work)
 				#pos = moveTo.pos(); pos2 = QtCore.QPoint(pos.x() - (window.width() // 2) + 13, pos.y() + 20)
 				self._qclock = (qclock_app, window)
-				def close(slf):
-					slf.hide()
-				window.close = close
+				window._hideOnClose = True
+				#def close(slf):
+				#	slf.hide()
+				#window.close = close
+			self._windowChildren.append(window)
 		else:
 			qclock_app, window = self._qclock
 

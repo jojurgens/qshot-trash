@@ -111,6 +111,8 @@ class QClockWindow(window.FunkyWindow):
 			self._activitiesDialog = activity_panel.make_dialog(
 				self, self.app, dont_close=True
 			)
+			self._windowChildren.append(self._activitiesDialog)
+
 			# Move dialog away from main QClock window, so that we can see it
 			# behind the ActivityDialog. Makes it clearer to user that activities are added t main gui
 			# when doing it in ActivityDialog
