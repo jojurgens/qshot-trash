@@ -22,7 +22,7 @@ if 0:
 
 	qshot.qt._patch_qsettings
 	qshot.gui.main.QshotWindow.saveWindowSettings
-	qshot.core.preferences.QtSettings.save
+	qshot.core.preferences.QtSettings.saveAppPrefs
 	qshot.core.preferences.Preferences.save_backup
 	qshot.core.preferences.Preferences.restore_backup
 	qshot.gui.main_config.GuiConfig.get_saved_settings
@@ -32,44 +32,101 @@ if 0:
 	qshot.gui.misc.ConfigMenu.signal_restore_settings
 
 
-class JsonQSettings(QtCore.QObject):
+GROUP_NAMES = {
+    'qshot': (
+        ('qshot-3.0', 'QshotWindow'),
+        ('qshot-3.0', 'OLD_CONFIG'),
+        ('qshot', '3.0'),
+        ('Qshot', 'qshot-3.0')
+    ),
+    'qclock': (
+        ('qshot-3.0', 'qclock'),
+        ('qshot-3.0', 'ActivityDialog')
+    )
+}
+_known_groups_names = GROUP_NAMES['qshot'] + GROUP_NAMES['qclock']
+
+class QSettingsOverride(object):
 	"""
-	Overrides QtCore.QSettings in order to use JsonSettings instead of default QSettings format.
-	This class provides the same interface as standard QSettings, so that the gui will work
-	the same no matter which fornat is chosen. This is NOT a complete replacementfor Qt's
-	QSettings - ony the parts used by Qshot.
+	Overrides `QtCore.QSettings` in order to use `JsonSettings` instead of default
+	`QSettings` format.
+
+	This class provides the same interface as standard `QSettings`, so that the gui will
+	work the same no matter which fornat is chosen. This is NOT a complete replacement
+	for Qt's QSettings - only the parts used by Qshot.
 	"""
-	saveSignal = QtCore.Signal()
-	saveSignalProxy = None
+	# Goddamn mess:
+	# app_id: ('qshot-3.0-py3', 'QshotWindow')
+	# qshot.__id__: ['qshot', '3.0-py3']
+	# _QSETTINGS_ID: ['qshot-3.0-py3, 'OLD_CONFIG'] ('qshot-3.0-py3')
+
+	#saveSignal = QtCore.Signal()
+	#saveSignalProxy = None
+	_cache = {}
+	_cacheSettings = {}
+
+	# Qshot uses many different groups/names for storing settings. While porting to new
+	# json based system, we will support all variants - when completely done, we'll merge
+	# everything
+	# qshot-3.0-py3/qclock
+	# qshot-3.0-py3/ActivityDialog
+	# qshot-3.0-py3/QshotWindow
+	# qshot-3.0-py3/OLD_CONFIG
+	# qshot-3.0-py3/toolbar
 
 	def __init__(self, group, name):
-		super(JsonQSettings, self).__init__()
+		#super(QSettingsOverride, self).__init__()
 		self._group = group
 		self._name = name
+		key = (group, name)
+
+		if qshot._RUNNING_QCLOCK:
+			if key not in (
+			    ('qshot-3.0-py3', 'qclock'),
+			    ('qshot-3.0-py3', 'ActivityDialog')
+		    ):
+				qshot._BREAKPOINT
+		else:
+			if key not in _known_groups_names:
+				qshot._BREAKPOINT
+
+		if key in self._cache:
+			self._settings = self._cache[key]
+		else:
 			self._jsonSettings = JsonSettings(group, name)
 			self._settings = self.read()
+			self._cache[key] = self._settings
+
 		self._currentGroup = self._settings
 
-		if not self.saveSignalProxy:
-			self.__class__.saveSignalProxy = SignalProxy(
-				self, self.saveSignal, delay=0.5, slot=self._write_qsettings
-			)
+		#if not self.saveSignalProxy:
+		#	self.__class__.saveSignalProxy = SignalProxy(
+		#		self, self.saveSignal, delay=0.5, slot=self._write_qsettings
+		#	)
 
 	def __repr__(self):
-		splat = super(JsonQSettings, self).__repr__().split(' ')
+		splat = super(QSettingsOverride, self).__repr__().split(' ')
 		text = '%s (%s/%s) %s' % (splat[0], self._group, self._name, ' '.join(splat[1:]))
 		return text
 
 	def read(self):
-		if self._jsonSettings.filepath.exists():
+		if '-py3' in self._jsonSettings.filepath and not self._jsonSettings.filepath.exists():
+			# No py3 settings saved yet, so auto import from py2 settings
+			filepath = self._jsonSettings.filepath.replace('-py3', '')
+		else:
+			filepath = self._jsonSettings.filepath
+		if filepath.exists():
 			tm = time.time()
-			settings = self._jsonSettings.read()
+			settings = self._jsonSettings.read(filepath)
 			print('Read settings in {:.2f} seconds from {}'.format(
-				time.time()-tm, self._jsonSettings.filepath.stem
+				time.time()-tm, self._jsonSettings.filepath
 			))
 		else:
 			settings = {}
 		return settings
+
+	def all(self):
+		return self._settings
 
 	def beginGroup(self, key):
 		self._currentGroup.setdefault(key, {})
@@ -104,9 +161,30 @@ class JsonQSettings(QtCore.QObject):
 		self._currentGroup.pop(key, None)
 		#self.saveSignal.emit()
 
-	def write(self):
-		JsonSettings(self._group, self._name).save(self._settings)
-	_write_qsettings = write
+	def _write_qsettings(self):
+		"""
+		This is called by the following:
+		 * qshot.gui.main_config.GuiConfig.save()
+		 * qshot.core.preferences.QtSettings.save()
+		 saveSignal on this class, temp disabled
+		"""
+		JsonSettings(self._group, self._name).saveJsonBitch(self._settings)
+
+	@classmethod
+	def saveOnQuit(cls, keys=None):
+		if keys:
+			for key in keys:
+				if key in cls._cache:
+					JsonSettings(*key).saveJsonBitch(cls._cache[key])
+		else:
+			for key in cls._cache:
+				JsonSettings(*key).saveJsonBitch(cls._cache[key])
+
+
+	def save(self):
+		self._write_qsettings()
+
+	#_write_qsettings = write
 
 	# FixMe:
 	#     c:\qvisten_pipeline\qshot\packages\logview\logview\window.py
@@ -116,11 +194,8 @@ class JsonQSettings(QtCore.QObject):
 	#     endArray
 
 def getQSettings(group, name):
-	# type: (str, str) -> QtCore.QSettings | JsonQSettings
+	# type: (str, str) -> QtCore.QSettings | QSettingsOverride
 	qsettings = QtCore.QSettings(group, name)
-	# Note: It's possible to save QSettings as ini files, but most of it will just be
-	#       QVariant binary data, so we're sticking to readable json settings files
-	#       eg: QtCore.QSettings('qsettings-%s-%s.ini' % (group, name), QtCore.QSettings.IniFormat)
 	return qsettings # allKeysValues(qsettings)
 
 def get_settings_debugdata(app):
@@ -136,7 +211,7 @@ def get_settings_debugdata(app):
 	return data
 
 def allKeysValues(qsettings): # eg ('qshot-3.0-py3', 'QshotWindow')('qshot-3.0', 'QshotWindow'), ('qshot-3.0', 'OLD_CONFIG')
-	# type: (QtCore.QSettings | JsonQSettings) -> dict
+	# type: (QtCore.QSettings | QSettingsOverride) -> dict
 	settings = {}
 
 	failedKeys = []
@@ -162,10 +237,39 @@ def allKeysValues(qsettings): # eg ('qshot-3.0-py3', 'QshotWindow')('qshot-3.0',
 			qshot.report_exception(force=True)
 	return settings
 
+def settings_path(group, name, format='json',
+				  backup=False, backup_date=None, auto_backup=False):
+	# type: (str, str, str, bool, dt.datetime | None, bool) -> Path
+	ext = 'py' if format=='python' else format
+	if backup or auto_backup:
+		backup_date = backup_date or dt.datetime.now()
+		if auto_backup:
+			path = Path(
+				'%userprofile%/_qshot/settings_autosave/{group}/{date}/{name}.{ext}'
+				.format(
+					date = backup_date.strftime('%Y-%m-%d'),
+					**locals()
+				)).expandvars()
+		else:
+			path = Path(
+				'%userprofile%/_qshot/settings_backup/{group}/{date}/{name}.{ext}'
+				.format(
+					date = backup_date.strftime('%Y-%m-%d_%H.%M.%S'),
+					**locals()
+				)).expandvars()
+	else:
+		path = Path(
+			'%userprofile%/_qshot/settings/{group}/{name}.{ext}'
+			.format(**locals())
+		).expandvars()
+	return path
 
 # ======================================================================================
 
 class JsonSettings(object):
+	# Note: It's possible to save QSettings as ini files, but most of it will just be
+	#       QVariant binary data, so we're sticking to readable json settings files
+	#       eg: QtCore.QSettings('qsettings-%s-%s.ini' % (group, name), QtCore.QSettings.IniFormat)
 
 	def __init__(self, group, name, filepath=''):
 		self.group = group#.replace('-py3', '')
@@ -177,7 +281,7 @@ class JsonSettings(object):
 		text = '%s (%s/%s) %s' % (splat[0], self.group, self.name, ' '.join(splat[1:]))
 		return text
 
-	def save(self, data):
+	def saveJsonBitch(self, data, filepath=''):
 		# Note, if you get ValueError: Circular reference detected here, the most likely
 		# reason is that the json encoder is barfin on some Qt value. See implementation
 		# for QtCore.QByteArray and Qt.SortOrder below in self._json_encoder() for how
@@ -191,27 +295,32 @@ class JsonSettings(object):
 		extra = 'children' if self.name.lower()=='qshotwindow' else 'widgets'
 		savedata = data.copy()
 		extra_data = savedata.pop(extra, None)
-		self.filepath.parent.mkdir()
-		extra_data['__qsettings'] = savedata.get('__qsettings')
-		with open(self.filepath, 'w') as f:
+
+		filepath = Path(filepath) if filepath else self.filepath
+		filepath.parent.mkdir()
+
+		with open(filepath, 'w') as f:
 			json.dump(savedata, f, indent=4, sort_keys=True, default=self._json_encoder)
 
-		filepath2 = self.filepath.replace('.json', '--%s.json' % extra)
+		if extra_data:
+			extra_data['__qsettings'] = savedata.get('__qsettings')
+			filepath2 = filepath.replace('.json', '--%s.json' % extra)
 			with open(filepath2, 'w') as f:
 				json.dump(extra_data, f, indent=4, sort_keys=True, default=self._json_encoder)
 
-		print('Write {}: {:.2f} sec:'.format(self.filepath.bslash, time.time()-tm))
-		return self.filepath
+		print('Write {}: {:.2f} sec:'.format(filepath.bslash, time.time()-tm))
+		return filepath
 
-	def read(self):
+	def read(self, filepath=''):
 		"""
 		Read `settings.json` and `settings--children.json`/`settings--widgets.json`
 		and combine into one dict
 		"""
-		data = self._read_json(self.filepath)
+		filepath = filepath or self.filepath
+		data = self._read_json(filepath)
 
 		extra = 'children' if self.name.lower()=='qshotwindow' else 'widgets'
-		filepath2 = self.filepath.replace('.json', '--%s.json' % extra)
+		filepath2 = filepath.replace('.json', '--%s.json' % extra)
 		data[extra] = self._read_json(filepath2)
 
 		return data
@@ -227,25 +336,39 @@ class JsonSettings(object):
 			return {}
 
 	def _json_encoder(self, obj):
+		if isinstance(obj, tuple):#and obj and isinstance(obj[0], QtCore.QByteArray):
+			obj
 		if isinstance(obj, QtCore.QByteArray):
 			return {
-				'__qbytearray__': True,
-				'data': obj.toBase64().data().decode('utf-8')
+				'__qbytearray__': True, 'data': obj.toBase64().data().decode('utf-8'),
 			}
 		elif isinstance(obj, Qt.SortOrder):
 			return {
-				'__sortorder__': True,
-				'data': int(obj)
+			    '__sortorder__': True, 'data': int(obj)
+			}
+		elif isinstance(obj, QtCore.QPoint):
+			return {
+				'__qpoint__': True, 'data': (obj.x(), obj.y())
+			}
+		elif isinstance(obj, QtCore.QSize):
+			return {
+				'__qsize__': True, 'data': (obj.width(), obj.height())
+			}
+		elif isinstance(obj, QtCore.QPoint):
+			return {
+				'__qsize__': True, 'data': (obj.x(), obj.y())
+			}
+		elif isinstance(obj, QtCore.QRect):
+			return {
+				'__qrect__': True, 'data': (obj.x(), obj.y(), obj.width(), obj.height())
 			}
 		elif isinstance(obj, dt.datetime):
 			return {
-				'__datetime__': True,
-				'data': obj.strftime('%Y-%m-%d %H:%M:%S.%f')
+				'__datetime__': True, 'data': obj.strftime('%Y-%m-%d %H:%M:%S.%f')
 			}
 		elif isinstance(obj, dt.date):
 			return {
-				'__date__': True,
-				'data': obj.strftime('%Y-%m-%d')}
+				'__date__': True, 'data': obj.strftime('%Y-%m-%d')}
 		return obj
 
 	def _json_decoder(self, dct):
@@ -253,10 +376,14 @@ class JsonSettings(object):
 			return QtCore.QByteArray.fromBase64(dct['data'].encode('utf-8'))
 		elif '__sortorder__' in dct:
 			return (
-				Qt.SortOrder.DescendingOrder
-				if dct['data'] == 0 else
-				Qt.SortOrder.AscendingOrder
+				Qt.SortOrder.DescendingOrder if dct['data'] == 0 else Qt.SortOrder.AscendingOrder
 			)
+		elif '__qpoint__' in dct:
+			return QtCore.QPoint(*dct['data'])
+		elif '__qsize__' in dct:
+			return QtCore.QSize(*dct['data'])
+		elif '__qrect__' in dct:
+			return QtCore.QRect(*dct['data'])
 		elif '__datetime__' in dct:
 			return dt.datetime.strptime(dct['data'], '%Y-%m-%d %H:%M:%S.%f')
 		elif '__date__' in dct:
@@ -276,14 +403,7 @@ def dump_py2_settings(app_name):
 	if sys.version_info.major==3:
 		raise Exception('Only use this with Python 2')
 
-	if app_name=='qshot':
-		groups_names = (
-			('qshot-3.0', 'QshotWindow'),
-			('qshot-3.0', 'OLD_CONFIG'),
-			('qshot', '3.0'),
-			('Qshot', 'qshot-3.0')
-		)
-	for group, name in groups_names:
+	for group, name in GROUP_NAMES[app_name]:
 		qsettings = getQSettings(group, name)
 		data = allKeysValues(qsettings)
 
