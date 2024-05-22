@@ -296,7 +296,7 @@ class TaskHtmlTooltip(object):
 			#	#html += '{datestr}, {username}: {hours:.1f} hr{commentstr}<br>'.format(
 			#	#	datestr=self._date_format(d['date']), **d
 			#	#)
-				
+
 
 		status_rows = []
 		if not webpage:
@@ -308,7 +308,10 @@ class TaskHtmlTooltip(object):
 					status_name = config_tasks.STATUSES.get(status).name
 					status_icon = qicons.getStatusIcon(status, webpage)
 					shotsss = 'shot' + ('s' if shot_count>1 else '')
-					percent = round(percent, 1) # has wrongness
+					try:
+						percent = round(percent, 1) # has wrongness
+					except TypeError:
+						percent = 0
 					status_rows.append(self._htmlStatusRow.format(**locals()))
 
 		if status_rows:
@@ -316,11 +319,10 @@ class TaskHtmlTooltip(object):
 			statuses = '<table>'+' '.join(status_rows)+'</table>'
 			html += statuses
 
-
 		# ..............................................................................
 
 		# Add versions - rough fix, gonna cleanup:
-		if task.get('shot_id'):			
+		if task.get('shot_id'):
 			from qshot.api import find
 			versions = find(
 				'Version', [
@@ -328,7 +330,7 @@ class TaskHtmlTooltip(object):
 					['step', 'is', task['step']]
 					], map_entity=False
 			)
-	
+
 			if versions:
 				versions = sorted(versions, key=lambda v: v['newest'], reverse=True)
 				html += '<hr>'
@@ -368,25 +370,25 @@ class TaskHtmlTooltip(object):
 			formatting = '%b %d, %Y - %H:%M'
 
 		return date.strftime(formatting)
-	
+
 def work_summary(timelogs):
 	from collections import defaultdict
 ##	from datetime import timedelta
-	
-##	data_list = [	
+
+##	data_list = [
 ##		# Your list here
 ##	]
-##	
+##
 	summary = defaultdict(lambda: {'days': 0, 'dates': []})
-	
+
 	for entry in timelogs:
-		if entry['hours']:			
+		if entry['hours']:
 			username = entry['username']
 			hours = entry['hours']
 			date = entry['date']
 			summary[username]['days'] += hours / 7.5
 			summary[username]['dates'].append(date)
-	
+
 	result = []
 	for username, info in summary.items():
 		total_days = round(info['days'], 2)
