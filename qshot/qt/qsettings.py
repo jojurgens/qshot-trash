@@ -1,27 +1,76 @@
 """
-Standalone class that emulates QtCore.QSettings. Settings are saved as
-json files rather than being written to registry. If ``ENABLED`` is true,
-Qshot will replace the original class with this one.
+`QSettingsOverride` overrides `QtCore.QSettings` in order to save Qt
+preferences as json instead of default `QSettings` format, which uses
+pickle and so has limited compatibility between different Python versions.
+
+This is NOT a complete replacement for Qt's QSettings - only the parts
+used by Qshot. It provides most of the main methods found on
+`QtCore.Qsettings` for accessing and modifying settings, such as
+`beginGroup()`, `endGroup()`, `clear()`, `remove()`, `allKeys()`,
+`value()`, `setValue()`, `remove()`, etc
+
+In most cases, preferences will initially have been saved using separate
+functionality in Python 2 to `%userprofile%\_qshot\settings\qshot-py27`.
+The first time Qshot runs under Python 3 and this custom implementation of
+QSettings is used, it reads the existing Python 2/PyQ4 preferences from
+there. If no such files exist, it will just return a limited set of
+default preferences. From then on, files are saved to a Python 3 folder
+that is separate from the Python 2 version of Qshot.
+
+On startup, the launcher will call `qshot.qt._patch_qsettings()`, which
+replaces `QtCore.QSettings` with `QSettingsOverride`. QSettingsOverride
+reads all settings from the json files and stores them in a cache.
+
+While running the application, when ever the code accesses standard
+methods like `QSettings.value()`, `Qsettings.setValue()`, etc, the
+corresponding methods on `QSettingsOverride` will be used instead,
+returning or updating the cached values that were initially read from the
+json files.
+
+When the application is closed, the`qshot.qt.qsettings.QSettingsOverride.saveOnQuit`
+method is called by the `QApplication.instance().aboutToQuit` signal, at
+which point the cached settings values on `QSettingsOverride` are saved to
+the json files.
+
+When saving, the settings are saved to `%userprofile%\_qshot\settings\qshot-3.0-py3`.
+
+Currently, settings are saved to several files. This is because Qshot has
+used several different groups/names for storing QSettings over the years.
+This will be cleaned once the move to Python 3 and the new json-based
+preferences system is completely done - but for now, we're keeping
+thing as they are to maximize compatibility.
 """
-import sys
+import sys, time, datetime as dt
 import json
-import pprint
-import imp
-import time
-import datetime as dt
 
 import qshot
 from qshot import Path
-from qshot.qsix import cPickle
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.qt.delayedSignalProxy import SignalProxy
 
 if 0:
-	# the main methods around the place that do prefs saving:
-	import qshot.qt, qshot.core.preferences, qshot.gui.main_config, qshot.gui.misc
+	import qshot.qt, qshot.core.preferences, qshot.gui.main_config, qshot.gui.misc, qshot.gui.manage, qshot.qt.qsettings
+	import qload.launch
 
-	qshot.qt._patch_qsettings
-	qshot.gui.main.QshotWindow.saveWindowSettings
+	# if this is True:
+	qshot.DEV2024.qsettings_json
+
+	# The following launchers will initiate the saving of settings:
+	qshot.gui.manage.launch()
+	qshot.apps.qclock.__main__.run()
+	qload.launch()
+
+	# by calling:
+	qshot.qt._patch_qsettings()
+
+	# which replaces QtCore.QSettings with
+	qshot.qt.qsettings.QSettingsOverride
+
+
+
+
+	qshot.gui.main.QshotWindow.saveWindowSettings # calls app.preferences2018.save_preferences
+	qshot.core.preferences.Preferences.save_preferences
+
 	qshot.core.preferences.QtSettings.saveAppPrefs
 	qshot.core.preferences.Preferences.save_backup
 	qshot.core.preferences.Preferences.restore_backup
@@ -32,6 +81,9 @@ if 0:
 	qshot.gui.misc.ConfigMenu.signal_restore_settings
 
 
+# Qshot uses many different groups/names for storing settings. While
+# porting to new json based system, we will support all variants - when
+# completely done, we'll merge everything
 GROUP_NAMES = {
     'qshot': (
         ('qshot-3.0', 'QshotWindow'),
@@ -48,41 +100,33 @@ _known_groups_names = GROUP_NAMES['qshot'] + GROUP_NAMES['qclock']
 
 class QSettingsOverride(object):
 	"""
-	Overrides `QtCore.QSettings` in order to use `JsonSettings` instead of default
-	`QSettings` format.
 
-	This class provides the same interface as standard `QSettings`, so that the gui will
-	work the same no matter which fornat is chosen. This is NOT a complete replacement
-	for Qt's QSettings - only the parts used by Qshot.
+	Emulates the behavior of `QtCore.QSettings`, using json files that are
+	managed by the `JsonSettings` class. While the latter simply reads and writes
+	a dict of settings,
+
+	Handes caching and emulates the behavior of
+	`QtCore.Qsettings` by providing replacements for most of the main methods
+	found on `QtCore.Qsettings` for accessing and modifying settings, such as
+	`beginGroup()`, `endGroup()`, `clear()`, `remove()`, `allKeys()`,
+	`value()`, `setValue()`, `remove()` etc.
 	"""
-	# Goddamn mess:
-	# app_id: ('qshot-3.0-py3', 'QshotWindow')
-	# qshot.__id__: ['qshot', '3.0-py3']
-	# _QSETTINGS_ID: ['qshot-3.0-py3, 'OLD_CONFIG'] ('qshot-3.0-py3')
-
 	#saveSignal = QtCore.Signal()
 	#saveSignalProxy = None
 	_cache = {}
 	_cacheSettings = {}
 
-	# Qshot uses many different groups/names for storing settings. While porting to new
-	# json based system, we will support all variants - when completely done, we'll merge
-	# everything
-	# qshot-3.0-py3/qclock
-	# qshot-3.0-py3/ActivityDialog
-	# qshot-3.0-py3/QshotWindow
-	# qshot-3.0-py3/OLD_CONFIG
-	# qshot-3.0-py3/toolbar
-
 	def __init__(self, group, name):
 		#super(QSettingsOverride, self).__init__()
-		self._group = group
+		self._group = group#
 		self._name = name
 		key = (group, name)
 
+
+		# debugging dirtyness
 		if qshot._RUNNING_QCLOCK:
 			if key not in (
-			    ('qshot-3.0-py3', 'qclock'),
+			    ('qshot-3.0', 'qclock'),
 			    ('qshot-3.0-py3', 'ActivityDialog')
 		    ):
 				qshot._BREAKPOINT
@@ -90,6 +134,8 @@ class QSettingsOverride(object):
 			if key not in _known_groups_names:
 				qshot._BREAKPOINT
 
+		# if settings with given group/name already read, use cached version.
+		# Otherwise, read from file adn cache it
 		if key in self._cache:
 			self._settings = self._cache[key]
 		else:
@@ -118,7 +164,7 @@ class QSettingsOverride(object):
 		if filepath.exists():
 			tm = time.time()
 			settings = self._jsonSettings.read(filepath)
-			print('Read settings in {:.2f} seconds from {}'.format(
+			print('Read Python 2 settings in {:.2f} seconds from {}'.format(
 				time.time()-tm, self._jsonSettings.filepath
 			))
 		else:
@@ -188,10 +234,10 @@ class QSettingsOverride(object):
 
 	# FixMe:
 	#     c:\qvisten_pipeline\qshot\packages\logview\logview\window.py
-	#     beginReadArray - https://doc.qt.io/qt-5/html#beginReadArray
-	#     Adds prefix to the current group and starts reading from an array. Returns the size of the array.
-	#     beginWriteArray
-	#     endArray
+	#     * beginReadArray - https://doc.qt.io/qt-5/html#beginReadArray
+	#       Adds prefix to the current group and starts reading from an array. Returns the size of the array.
+	#     * beginWriteArray
+	#     * endArray
 
 def getQSettings(group, name):
 	# type: (str, str) -> QtCore.QSettings | QSettingsOverride
@@ -272,7 +318,7 @@ class JsonSettings(object):
 	#       eg: QtCore.QSettings('qsettings-%s-%s.ini' % (group, name), QtCore.QSettings.IniFormat)
 
 	def __init__(self, group, name, filepath=''):
-		self.group = group#.replace('-py3', '')
+		self.group = group.replace('-py3', '')
 		self.name = name
 		self.filepath = Path(filepath) or settings_path(group, name, 'json')
 
@@ -318,6 +364,10 @@ class JsonSettings(object):
 		"""
 		filepath = filepath or self.filepath
 		data = self._read_json(filepath)
+
+
+		if (self.group, self.name) == ('qshot-3.0', 'OLD_CONFIG'):
+			data = _fix_tuple_keys('to_old', data)
 
 		extra = 'children' if self.name.lower()=='qshotwindow' else 'widgets'
 		filepath2 = filepath.replace('.json', '--%s.json' % extra)
@@ -419,22 +469,7 @@ def dump_py2_settings(app_name):
 
 		# Convert tuple keys
 		if (group, name) == ('qshot-3.0', 'OLD_CONFIG'):
-			"""
-			For example:
-			    {(943L, 'PlayItem'): [{'code': u'foo', 'entity_type': 'Playlist', 'id': 495}],
-				(1008, 'Slate'): [{'code': u'q003.0', 'entity_type': 'Sequence', 'id': 3631}],
-				(1476L, 'PlayItem'): [],
-				(1476L, 'Slate'): [],
-				(1546L, 'DeadJob'): []}
-
-			is converted to a dict of {project_id: {entity_type: []
-			"""
-			newdata = {}
-			if data.get('entitylist_selections'):
-				for (project_id, entity_type), items in data['entitylist_selections'].items():
-					project_id = int(project_id)
-					newdata.setdefault(project_id, {})[entity_type] = items
-				data['entitylist_selections'] = newdata
+			data = _fix_tuple_keys('to_new', data)
 
 		filepath = Path(
 			'%userprofile%/_qshot/settings/qshot-py27/{group}-{name}.json'
@@ -442,6 +477,34 @@ def dump_py2_settings(app_name):
 			).expandvars()
 		JsonSettings(group, name, filepath).saveJsonBitch(data)
 	print('DUMP %s SETTINGS DONE---------------------' % app_name)
+
+def _fix_tuple_keys(direction, data):
+	"""
+	For example:
+		{(943L, 'PlayItem'): [{'code': u'foo', 'entity_type': 'Playlist', 'id': 495}],
+		(1008, 'Slate'): [{'code': u'q003.0', 'entity_type': 'Sequence', 'id': 3631}],
+		(1476L, 'PlayItem'): [],
+		(1476L, 'Slate'): [],
+		(1546L, 'DeadJob'): []}
+
+	is converted to a dict of {project_id: {entity_type: []
+	"""
+	if direction=='to_new':
+		# New version that works with json
+		newdata = {}
+		if data.get('entitylist_selections'):
+			if direction=='to_new':
+				for (project_id, entity_type), items in data['entitylist_selections'].items():
+					project_id = int(project_id)
+					newdata.setdefault(project_id, {})[entity_type] = items
+			else:
+				# convert back to old format
+				for project_id, items in data['entitylist_selections'].items():
+					for entity_type, entities in items.items():
+						newdata.setdefault((project_id, entity_type), []).extend(entities)
+			data['entitylist_selections'] = newdata
+	return data
+
 
 if qshot._DEV24.qsettings_save_backup_command:
 	def save_backup(group, name, backup_date=None, auto_backup=False):
@@ -510,7 +573,7 @@ if qshot._DEV24.qsettings_save_backup_command:
 		return backupfile, settings
 
 def _demo():
-	from qshot.qt import QtGui, QtCore, Qt, _patch_qsettings
+	from qshot.qt import QtGui, QtCore, _patch_qsettings
 
 	class MyWidget(QtGui.QWidget):
 		"""

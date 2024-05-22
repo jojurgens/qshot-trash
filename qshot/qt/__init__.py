@@ -84,23 +84,22 @@ if not _qshot_bootstrap.NO_QT:
 ##	print('No Qt for you!')
 ##	QtGui = QtCore = QtWidgets = Qt = object   # type: ignore
 
-def _patch_qsettings(keys=None, autoSave=False, force=False):
-	import qshot.config
-	if qshot.DEV2024.qsettings_json or force:
-		from . import qsettings
-		QtCore._QSettings_original = QtCore.QSettings
-		QtCore.QSettings = qsettings.QSettingsOverride
-		if keys:
-			for groupName in keys:
-				if groupName not in QtCore.QSettings._known_groups_names:
-					qshot.RAISE_HELL('Unknown group/name: %s/%s' % groupName)
 
-		if autoSave:
-			QtGui.QApplication.instance().aboutToQuit.connect(
-				lambda: qsettings.QSettingsOverride.saveOnQuit(keys)
-			)
+def _patch_qsettings(keys=None, autoSave=False):
+	import qshot.config
+	from . import qsettings
+	QtCore._QSettings_original = QtCore.QSettings
+	QtCore.QSettings = qsettings.QSettingsOverride
+	if keys:
+		for groupName in keys:
+			if groupName not in QtCore.QSettings._known_groups_names:
+				qshot.RAISE_HELL('Unknown group/name: %s/%s' % groupName)
+
+	if autoSave:
+		QtGui.QApplication.instance().aboutToQuit.connect(
+			lambda: qsettings.QSettingsOverride.saveOnQuit(keys)
+		)
 		return True
-	return False
 
 def _import_qtest():
 	if QT_VERSION=='PySide':

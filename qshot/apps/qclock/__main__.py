@@ -50,15 +50,15 @@ if MAC or FAKE_MAC:
 
 def run(splashscreen=_SPLASHSCREEN):
 	import qshot
-	from qshot.qt import QtGui, _patch_qt_logging, _patch_qsettings
-	_patch_qt_logging()
+	import qshot.qt
+	qshot.qt._patch_qt_logging()
 
 	if MAC:
 		# Just import these right away to ensure they actually work
 		from qshot.lib.daniels_funky_wrapper import request, _api_request # type: ignore
 		from qshot import _api_request # type: ignore
 
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	qapp = qshot.qt.QtGui.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
 	from qshot.apps.qclock import app
@@ -85,7 +85,7 @@ def run(splashscreen=_SPLASHSCREEN):
 			lambda: qclock_app._take_a_big_dump()
 		)
 	elif qshot.DEV2024.qsettings_json:
-		_patch_qsettings(
+		qshot.qt._patch_qsettings(
 			autoSave=True, keys=(
 				('qshot-3.0-py3', 'qclock'),
 				('qshot-3.0-py3', 'ActivityDialog'))

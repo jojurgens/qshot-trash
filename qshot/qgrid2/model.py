@@ -34,6 +34,14 @@ _DIE_ON_EXCEPTIONS = qshot.USERNAME=='jo.jurgens'
 _DIE_ON_RAISE_HELL = qshot.USERNAME=='jo.jurgens'
 if CRASHY.trackItems:
 	_ALL_FUCKING_ITEMS = []
+	
+	
+	
+def _cast(cls, obj):
+	# type: (...) -> TreeModel
+	return obj
+				
+				
 
 class TreeItem(object):
 	_COUNT_CALLS = False
@@ -61,7 +69,7 @@ class TreeItem(object):
 	def rowInfo(self, returnWhat='',
 	            colConfigX=None,
 	            colName='',
-	            index2017=None, # type: QModelIndex
+	            index2017=None, # type: QModelIndex | None
 	            caller=''):
 		if self._COUNT_CALLS: self._countCalls('rowInfo')
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible

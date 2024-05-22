@@ -79,6 +79,7 @@ _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 if qshot.TYPE_CHECKING:
+	import qshot.application
 	import qshot.entities._all as entpages
 	import qshot.api.typehint_helpers as apitypes
 	from qshot.gui.pages import entity_page # type: ignore # noqa
@@ -98,7 +99,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 
-		self.app = app
+		self.app = app # type: qshot.application.QshotApp
 		self._admin = False
 		if instance:
 			# Launching multiple Qshot windows simultaneously. Mostly for
