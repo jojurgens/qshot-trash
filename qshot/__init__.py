@@ -10,7 +10,7 @@ REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 from _qshot_bootstrap import (
     __version__, __doc_version__, __major_version__,
     USERNAME, HOSTNAME,
-    DEV, DEV2022, DEBUGMODE,
+    DEV, DEV2022, DEBUGMODE, _DEBUG24, _DEBUG_TOOLTIPS, _DEBUG_CLASS_DICTS,
     EXECUTABLE,
     __id__,  __id2__,
     ROOT, PACKAGE_ROOT,
@@ -85,7 +85,7 @@ _NAVIGATION_HELPER = False
 """Used for code that will never be reached that is simply there to make navigation around the ide easier"""
 
 _PPATHS_REFACTOR = True
-_QGRID = 2# if 'dev' in __file__.lower() else 2
+_QGRID = 3 if 'dev' in __file__.lower() else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False

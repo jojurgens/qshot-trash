@@ -46,7 +46,6 @@ if qshot.TYPE_CHECKING:
 	from .gui import window as qclock_window
 
 FLEXHOURS = 'inject_context'  # refresh_context
-FLEXHOURS_DEBUG = qshot.DEBUGMODE
 _REFRESH_FLEXHOURS_AFTER_EDIT = False
 
 
@@ -254,17 +253,6 @@ class QClock(app_2022.CoreApp):
 			'qclock_entries': qclock_entries,
 			'tasks': tasks
 		}
-		if self._previous_context and FLEXHOURS_DEBUG:
-			if self._previous_context.qclock_entries:
-				if self._previous_context and self._previous_context.qclock_entries:
-					print('OLD CONTEXT', [
-						self._previous_context.qclock_entries[0].qr_days[d]['tw_hours']
-						for d in ('mon', 'tue')
-					])
-				if qclock_entries:
-					print('NEW CONTEXT', [
-						qclock_entries[0].qr_days[d]['tw_hours'] for d in ('mon', 'tue')
-					])
 
 		# Fetch data from QCore and/or Qshot database if the relevant context
 		# values have changed. These are expensive operations, so we can't do
@@ -320,18 +308,6 @@ class QClock(app_2022.CoreApp):
 			recent_tasks   = data['recent_tasks'],
 			flex_hours     = data['flex_hours']
 		)
-		if FLEXHOURS_DEBUG:
-			basj = dict(
-				week           = data.pop('week'),
-				date           = data.pop('date'),
-				user           = data.pop('user'),
-				qclock_entries = data.pop('qclock_entries'),
-				tasks          = data.pop('tasks'),
-				user_tasks     = data.pop('user_tasks'),
-				recent_tasks   = data.pop('recent_tasks'),
-				flex_hours     = data.pop('flex_hours')
-			)
-			assert not data
 
 		self.ctx = self.context
 		msg = u'[context] Set Context `{}` in {:.1f} seconds'.format(
@@ -887,13 +863,13 @@ class QClock(app_2022.CoreApp):
 
 	def show_error(self, text, dialog_title=''):
 		if self._running_gui:
-			self.window._showMessagebox('error', dialog_title, text)
+			self.window.showMessageBox('error', dialog_title, text)
 		else:
 			raise Exception(text)
 
 	def show_warning(self, text='', dialog_title='', none_gui='warn'):
 		if self._running_gui:
-			self.window._showMessagebox('warn', dialog_title, text)
+			self.window.showMessageBox('warn', dialog_title, text)
 			print('WARNING: ' + text)
 		else:
 			if none_gui=='raise':
@@ -972,8 +948,11 @@ class CallbackHell(object):
 			# Send a request to save using REST API
 			work = qshot.request('qclock/save_taskworks', params)
 		else:
-			# Save directly to database
-			work = write.save_taskworks(**params)
+			try:
+				# Save directly to database
+				work = write.save_taskworks(**params)
+			except Exception as err:
+				self.window.showTraceback(err, raise_exception=True, height=200)
 
 		if work:
 			# HAPPY

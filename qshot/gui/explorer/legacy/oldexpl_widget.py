@@ -213,7 +213,7 @@ class OldExplorerWidget(QtGui.QWidget):
 		self.spacer.setObjectName(self.NAME+'/spacer')
 		self.spacer.setSizePolicy(QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)
 
-		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, self.appx)
+		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self)
 		self.sub_panel = None
 		self.tab_debug = None
 		splitter.addWidget(self.treewidget)
@@ -371,7 +371,7 @@ class OldExplorerWidget(QtGui.QWidget):
 			if go_up_to_existing_parent:
 				path = self._go_up_to_existing_parent(path)
 				if not path:
-					self.appx.gui.hidePopupThing()
+					self.appx.window.hidePopup()
 				self.set_url_field(path, blockSignals=True)
 				self.show_message(
 					'  Missing folder: <b>%s</b><br>'
@@ -388,10 +388,7 @@ class OldExplorerWidget(QtGui.QWidget):
 				self.set_url_field(path)
 				return False
 		else:
-			if hasattr(self.appx.gui, 'hidePopupThing'):
-				self.appx.gui.hidePopupThing()
-			else:
-				self.appx.gui.hidePopup()
+			self.appx.window.hidePopup()
 
 		try:
 			self.treewidget.chdir(path)
@@ -415,11 +412,9 @@ class OldExplorerWidget(QtGui.QWidget):
 
 	def show_message(self, text='', timeout=1000, closable=True):
 		self._log.debug(text)
-		self.appx.gui.hidePopup()
+		self.appx.window.hidePopup()
 
-		popup = self.appx.gui.showPopupThing(text,
-		                                     point=QtCore.QPoint(0,0),
-		                                     closable=True)
+		popup = self.appx.window.showPopup(text)
 		popup.linkClicked.connect(self._on_link_clicked)
 
 		# goddamnit, this was hard:
@@ -431,7 +426,7 @@ class OldExplorerWidget(QtGui.QWidget):
 
 	def _on_link_clicked(self, link):
 		self._log.debug(link)
-		self.appx.gui.hidePopupThing()
+		self.appx.window.hidePopup()
 		if link=='x':
 			return
 

@@ -387,6 +387,13 @@ class NoteWidget(crap_widgets._NoteWidget):
 			errlog.update(self.edit_area._debug_info(detailed=False))
 		return errlog
 
+	def showPopup(self, message, timeout, parent=None):
+		from .widgets import show_popup_message
+		show_popup_message(parent or self, '', message, timeout)
+
+	def hidePopup(self):
+		self
+
 
 class NoteGrid(grid.PageGrid):
 	_log = loggers.getLogger(_NOTES_LOGNAME+'.NoteGrid')

@@ -296,7 +296,7 @@ class FunkyCore(qtw.Base):
 		x = msg.exec_()
 		return x
 
-	def showMessageBox2022(self,
+	def showMessageBox(self,
 						   level = 'info',
 						   title = '',
 						   text = '',
@@ -308,31 +308,24 @@ class FunkyCore(qtw.Base):
 						   moveToWidget = False,
 						   exec_ = True):
 		args = {k: v for k, v in locals().copy().items() if k!='self'}
-		return dialogs.showMessageBox2022(self, **args)
-
-	def _showMessagebox(self, level, message, title='',
-						buttons=None, defaultButton=None):
-		qshot.RAISE_HELL('old _showMessagebox')
-		import qshot.qt.widgets.dialogs as dialogs
-		dialogs.showMessageBox(self, level, title=title, message=message,
-							   buttons=buttons, defaultButton=defaultButton)
+		return dialogs.showMessageBox(self, **args)
 
 	def showInfo(self, message, title=''):
-		self.showMessageBox2022('info', message, title)
+		self.showMessageBox('info', message, title)
 
 	def showWarning(self, message, title='', buttons=None, defaultButton=None):
-		self.showMessageBox2022('warn', message, title, buttons, defaultButton)
+		self.showMessageBox('warn', message, title, buttons, defaultButton)
 
 	def showError(self, message, title='', raise_exception=False, report_exception=True):
 		if isinstance(message, Exception):
 			if not title:
-				self.showMessageBox2022('critical',
+				self.showMessageBox('critical',
 				                      message.__class__.__name__,
 									  str(message))
 			else:
-				self.showMessageBox2022('critical', title, repr(message))
+				self.showMessageBox('critical', title, repr(message))
 		else:
-			self.showMessageBox2022('critical', title, message)
+			self.showMessageBox('critical', title, message)
 
 		if isinstance(message, Exception):
 			if raise_exception:
@@ -427,7 +420,7 @@ class FunkyCore(qtw.Base):
 		self.things['popupThing'] = popup
 
 		if undoable and undo_callback:
-			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
+			popup.linkActivated.connect(lambda *x: self.showPopup(''))
 			popup.linkActivated.connect(undo_callback)
 		return popup
 

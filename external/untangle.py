@@ -13,8 +13,8 @@
  Author: Christian Stefanescu (http://0chris.com)
  License: MIT License - http://www.opensource.org/licenses/mit-license.php
 """
-
-import os
+from __future__ import division
+import os, sys
 from xml.sax import make_parser, handler
 try:
     from StringIO import StringIO
@@ -162,6 +162,8 @@ def parse(filename):
     else:
         if hasattr(filename, 'read'):
             parser.parse(filename)
+        elif sys.version_info[0] == 3 and hasattr(filename, 'decode'):
+            parser.parse(StringIO(filename.decode('utf-8')))
         else:
             parser.parse(StringIO(filename))
 

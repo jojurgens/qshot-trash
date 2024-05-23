@@ -434,7 +434,7 @@ class ProgressBarDelegate(BaseDelegate):
 		painter.save()
 		painter.translate(option.rect.topLeft())
 		qshot._PY3_ERRORS.append('pyside paint')
-		bar.render(painter) # PySide 2 error
+		bar.render(painter, QtCore.QPoint(r.x(), r.y())) # PySide 2 error
 		painter.restore()
 
 		self.paintText2019(painter, option, index, colConfigX, rowDataX, cellDataX,

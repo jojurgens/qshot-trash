@@ -136,7 +136,7 @@ class QshotApp(_base):
 	def open_dir(self, entities, selected_task_step='', secret=''):
 		# Used by Page.cmd_open_dir at least
 		if not entities:
-			self.gui.show_warning('Nothing selected.')
+			self.show_warning('Nothing selected.')
 			return
 		if entities[0]['entity_type']=='Version':
 			import qshot.filesys.open_dir_2021 as ac
@@ -193,9 +193,6 @@ class Gui(qshot.core.gui.Gui):
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print(bat)
-		if _qshot.DEBUGMODE:
-			clipboard = QtGui.QApplication.clipboard()
-			clipboard.setText(cmd)
 		bat.startfile()
 
 	#---------------------------------------------------------------------------

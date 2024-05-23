@@ -18,7 +18,8 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
 #
-from __future__ import division, absolute_import
+from __future__ import division
+from qshot.qsix import unicode
 import os.path
 import sys
 
@@ -31,7 +32,7 @@ from qshot.qt.QtCore import QTimer
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
 from qshot import loggers
-from qshot.qsix import unicode
+from . import vlc
 LOG = loggers.getLogger(__name__)
 
 # https://wiki.videolan.org/VLC_command-line_help/
@@ -47,11 +48,10 @@ class PlayerWidget(QtGui.QWidget):
 
 	log = loggers.getLogger(__name__+'.PlayerWidget')
 
-	def __init__(self, parent=None, app=None, embedded=True):
+	def __init__(self, parent=None, embedded=True):
 		super(PlayerWidget, self).__init__(parent)
 		self.log.info(str(self))
 		self.DICT = self.__dict__
-		self.app18 = qshot.connect_app2018(self, app)
 		self.setWindowTitle("Media Player")
 
 		self.vlcInstance = None
@@ -67,7 +67,8 @@ class PlayerWidget(QtGui.QWidget):
 		self.toggledPlay.connect(self.setIcons)
 
 	def settings(self):
-		return self.app18.global_config.mediaviewer
+		return {'auto_play': True}
+		#return self.app18.global_config.mediaviewer
 
 	def buildWidget(self):
 		"""Set up the user interface, signals & slots
@@ -205,7 +206,7 @@ class PlayerWidget(QtGui.QWidget):
 			if self._embedded:
 				self.destroyInstance()
 
-	def openFile(self, filename):
+	def openFile(self, filename, autoPlay=None):
 		"""Open a media file in a MediaPlayer
 		"""
 		if self.vlcInstance is None:
@@ -220,9 +221,8 @@ class PlayerWidget(QtGui.QWidget):
 		# create the media
 		if sys.version < '3':
 			filename = unicode(filename)
-		self.media = self.vlcInstance.media_new(filename)
-		from . import vlc
-		isinstance(self.media, vlc.Media)
+		self.media = self.vlcInstance.media_new(filename) # type: vlc.Media
+
 
 		# put the media in the media player
 		self.mediaPlayer.set_media(self.media)
@@ -235,7 +235,7 @@ class PlayerWidget(QtGui.QWidget):
 		# set the title of the track as window title
 		self.setWindowTitle(self.media.get_meta(0))
 
-		if self.settings()['auto_play']:
+		if autoPlay or (autoPlay is not False and self.mediaPlayer.play()):
 			self.mediaPlayer.play()
 
 	# Attempting to get playlist to work. This will have to wait
@@ -370,8 +370,8 @@ def _sliderMousePress(parent, slider, event):
 class PlayerWithFilmstrip(PlayerWidget):
 	log = loggers.getLogger(__name__+'.PlayerWithFilmstrip')
 
-	def __init__(self, parent=None, app=None, embedded=True):
-		super(PlayerWithFilmstrip, self).__init__(parent, app, embedded)
+	def __init__(self, parent=None, embedded=True):
+		super(PlayerWithFilmstrip, self).__init__(parent, embedded)
 		self._deferredMovie = None
 		self._built = False
 
@@ -436,27 +436,19 @@ class PlayerWithFilmstrip(PlayerWidget):
 			self.showFilmStrip()
 
 
-'''
+
 if __name__ == "__main__":
 	qapp = QtGui.QApplication([])
-	from qshot.core import DemoApplication
-	import qshot.gui.main_config as main_config
-	app = DemoApplication(app_id_2018='MediaPlayerDemo')
-	conf = main_config.GuiConfig(None, app)
-	app.global_config = conf
-
-	#app.installEventFilter(SomeFilter(app))
-	#from qshot.qt.darkscheme import applyScheme
 
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 
-	player = PlayerWithFilmstrip(app=app, embedded=False)
+	player = PlayerWithFilmstrip(embedded=False)
 	layout.addWidget(player)
 	mainWidget.show()
 	mainWidget.resize(640, 480)
 
-	player.setDeferredMovie(r"N:\kutoppen\editorial\sequences\q031.0\shots\comp\q031.0_s039.0_comp.mov")
+	player.setDeferredMovie(r"S:\pipeline\resources\filetypes\travel-00060.mp4")
 
 	_thumbnail = """{'filmstrip_sizes': '320', 'f-rev': '2.6.10g',
 	                 'thumbnail_sizes': '128,320,720',
@@ -476,4 +468,3 @@ if __name__ == "__main__":
 	applyScheme(player)
 
 	sys.exit(qapp.exec_())
-'''

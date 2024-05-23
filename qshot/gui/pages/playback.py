@@ -117,7 +117,7 @@ class PlaybackMixin(object):
 				{'entities': self.entities(), 'selected': self.selectedEntities()},
 			)
 			return
-		
+
 		if play_animatic_hack:
 			self._play_animatic_hack()
 			return
@@ -162,7 +162,7 @@ class PlaybackMixin(object):
 		rrvv = do_rv(self.page_type, entities,
 		             step = step or getattr(self, 'step', None),
 	                 playback_settings = self.app18.preferences2018.playPrefs,
-	                 error_callback = self.app18.gui.show_error)
+	                 error_callback = self.app18.show_error)
 
 		if rrvv and do_play:
 			rrvv.play()

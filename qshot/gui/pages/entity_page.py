@@ -1065,7 +1065,7 @@ class EntityPage(object):
 		elif what == 'open_dir_2018':
 			entities = args.pop('entities', self._pageSelectedEntities())
 			if not entities:
-				self.app18.gui.show_warning('Nothing selected.')
+				self.app18.show_warning('Nothing selected.')
 				return
 			self.app18.open_dir(entities, **args)
 
@@ -1246,7 +1246,7 @@ class EntityPage(object):
 	def showAppMessage(self, what, title, message):
 		"""what = info, warning, critical - or popup"""
 		if what=='popup':
-			self.app18.window.showPopupThing(message)
+			self.app18.window.showPopup(message)
 		else:
 			self.app18.app_command(
 				c.signal_showAppMessage,
@@ -1298,7 +1298,7 @@ class EntityPage(object):
 			elif mimedata.hasUrls():
 				paths = [url.toLocalFile() for url in mimedata.urls()]
 			else:
-				self.app18.gui.show_warning('No image found in memory')
+				self.app18.show_warning('No image found in memory')
 				return
 
 			# Add the image to Qshot. This just uses the same code as the drag'n drop
@@ -1328,7 +1328,7 @@ class EntityPage(object):
 				entity_id = entity['id'],
 				source = paths,
 				fit = fit,
-				error_callback = lambda *x: self.app18.gui.show_error(*x),
+				error_callback = lambda *x: self.app18.show_error(*x),
 				target_width = w,
 				target_height = h
 			)
@@ -1345,7 +1345,7 @@ class EntityPage(object):
 						ent['id'], result[0] if result else None
 					)
 			except Exception as err:
-				self.app18.gui.show_error(err)
+				self.app18.show_error(err)
 				self.app18.raise_exception(err)
 
 	_pageOpenDir2021 = lambda slf, *x, **xx: slf.openDir(refactor2021=True, *x, **xx)

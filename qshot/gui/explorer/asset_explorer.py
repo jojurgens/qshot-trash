@@ -42,12 +42,6 @@ class AssetExplorerWidget(explorer_widget.ExplorerWidget):
 	def __init__(self, *args, **kwargs):
 		self.guiState = AssetExplorerState()
 		super(AssetExplorerWidget, self).__init__(*args, **kwargs)
-		del self.WHAT_HACK
-		del self.WHAT_HACK_2
-		del self.projectpaths
-		del self.seqname
-		del self.shotname
-		del self.what
 
 	def _add_toolbar(self, SUBTAB_ARGS):
 		toolbar = AssetToolBar(
@@ -92,7 +86,6 @@ class AssetToolBar(explorer_widget.ToolBar):
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS, objectName, parentPageEvilHack, guiState):
 		self.guiState = guiState # type: AssetExplorerState
 		super(AssetToolBar, self).__init__(parent, treeWidget, SUBTAB_ARGS, objectName, parentPageEvilHack)
-		del self.selected_buttons
 
 	def _setup_buttons(self):
 		self.radioCollection1 = qt.QButtonGroup(self)
@@ -112,7 +105,7 @@ class AssetToolBar(explorer_widget.ToolBar):
 		)
 		self.stepCombo = qtw.ComboBox(
 			self,
-			items = [''] + config_tasks.get_steps('Asset', self.SUBTAB_ARGS['projectname']),
+			items = [''] + config_tasks.get_steps('Asset', self.SUBTAB_ARGS.get('projectname')),
 			parentLayout = self,
 			currentIndexChanged = self._stepSelected
 		)
@@ -136,7 +129,6 @@ class AssetToolBar(explorer_widget.ToolBar):
 			buttonGroup = self.radioCollection2
 		)
 		self.setButtonsEnabled()
-		self.addHelpButton()
 
 	def selectionChanged(self, *x, **xx):
 		self.guiState.asset_root = self.assetRootRadioButton.isChecked()
@@ -164,9 +156,6 @@ class AssetToolBar(explorer_widget.ToolBar):
 			widget.setEnabled(not self.guiState.asset_root)
 		if self.guiState.asset_root:
 			qth.setValueBlocked(self.stepCombo, 0)
-
-	def set_button_visibility(self, *x, **xx):
-		pass
 
 	def _setCheckedStateWithCompatibilityFix2024(self, *x, **xx):
 		qshot.RAISE_HELL('This not supposed to be reached')

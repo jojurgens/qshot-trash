@@ -8,8 +8,7 @@ from sqlalchemy.ext.associationproxy import association_proxy
 import qshot
 from qshot.lib.helpers import str_safe
 from .. import base as _b
-from .. import config
-from qshot.qsix import unicode
+from .. import helpers as sqh
 
 class User(_b.EntityBase, _b.DeclarativeBase,
            _b.Thumbnail_mixin):
@@ -85,6 +84,8 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	start_date    = sq.Column(sq.DateTime)
 	end_date      = sq.Column(sq.DateTime)
 	payment_type  = sq.Column(sq.String(13)) # longest is Lichtenstein, unless someone insists on The United Kingdom of Great Britain and Northern Ireland
+	data = sq.Column(sq.Text)
+
 
 	if qshot.database_config().test_db:
 		tb          = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
@@ -112,6 +113,30 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	computers = relationship('Computer',
 							back_populates='user',
 							primaryjoin='Computer.user_id==User.id')
+
+	def get_data(self):
+		if self.data:
+			return sqh.json_decode(self.data)
+		else:
+			return {}
+
+	def set_data(self, data, commit=False):
+		if not data:
+			self.data = None
+		else:
+			self.data = sqh.json_encode(data)
+		if commit:
+			self.commit()
+
+	def update_data(self, data, commit=False):
+		if not data:
+			self.data = sqh.json_encode(data)
+		else:
+			current_data = sqh.json_decode(self.data)
+			current_data.update(data)
+			self.data = sqh.json_encode(current_data)
+		if commit:
+			self.commit()
 
 	@property
 	def departments(self):

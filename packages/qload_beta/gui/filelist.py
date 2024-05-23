@@ -263,18 +263,16 @@ class MainWidget(_mainWidgetBase):
 			data = item.sourceData
 			self.itemDoubleClicked.emit(data)
 
-from qshot.qt.explorer.explorer import ExplorerWidget
 from  qshot.filesys.paths import path_from_entity
+from qshot.gui.explorer import asset_explorer
 
-class MyFunkyExplorerWidget(ExplorerWidget):
+class MyFunkyExplorerWidget(asset_explorer.AssetExplorerWidget):
 	def __init__(self,
 				 parent=None, # type: QtGui.QWidget
 				 app=None, # type: QloadGuiApp
 				 name_filters=['*.py', '*.pyw'],
 				 show_all=False, show_cd_only=None, show_icontext=True):
-		super(MyFunkyExplorerWidget, self).__init__(
-		    parent, name_filters, show_all, show_cd_only, show_icontext
-		)
+		super(MyFunkyExplorerWidget, self).__init__(parent)
 		app.subscribe(
 		    self, ['current_variations', 'current_entities', 'steps', 'variations']
 		)

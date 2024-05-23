@@ -130,7 +130,7 @@ def get_qshot_version():
 		PRINT(3, 'Read qshot-beta version from %s' % beta_bootstrap)
 		PRINT(0, "Qshot beta: %s" % text)
 		set_value('qshot_35', text)
-		
+
 	os.chdir(qshot_deploy.ROOT)
 
 	try:

@@ -205,9 +205,10 @@ class Base(object):
 					qt_class = str(self.__class__)
 			except:
 				qt_class = str(self.__class__)
-			qt_class = qt_class.split("'")[1]
+
 			raise AttributeError(
-				"Could not resolve argument to any matching method on `%s`" % qt_class
+				"Could not resolve argument `{k}` to any matching method on `{qt_class}`"
+				.format(k=k, qt_class=qt_class.split("'")[1])
 			)
 
 	def _print(self, text='', prefix='  '):

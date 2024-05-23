@@ -34,6 +34,7 @@ from qshot.lib.dicts import DictMixin
 from . import config as qgconf
 from .constants import PRIVATE_COLUMN
 from .stuff import data_setters
+from .config import COLUMNS_RESTORE_DEFAULTS
 from qshot.sql.schema import SCHEMA
 
 
@@ -654,7 +655,8 @@ class Column(DictMixin):
 	    'alwaysVisible': False,    # bool       False      Always show column.
 	    PRIVATE_COLUMN: False,     # bool       False      Column is invisible.
 
-	    'width': _COLWIDTH,        # int          50         Width of column.
+	    'width': _COLWIDTH,        # int           50      Width of column.
+	    'forceWIdth': _COLWIDTH,   # int         None      Override saved column width.
 
 	    'saveWidth': True,         # bool       True       Save column width to preferences.
 	    'saveWidthMinimum': None,  # int                   Enforce minimum column width when saving widths.
@@ -789,14 +791,25 @@ class Column(DictMixin):
 		return self._pixmaps[str(image)]
 
 
+
 class ColumnList(DictMixin):
 	_log = loggers.getLogger('qshot.qgrid.ColumnList')
 	_log.setLevel(qgconf.LOGLEVELS['qshot.qgrid.ColumnList'])
 
-	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
+	def __init__(
+		    self,
+		    columns=None, # type: list[dict] | ColumnConfig | ColumnConfig2 | ColumnConfig3
+		    columnOrder=None, # COLUMNS_RESTORE_DEFAULTS
+		    gridConfig=None # type: dict
+		):
 		self._log.debug('')
 
-		self._initialColumnConfig = columns[:]
+		if COLUMNS_RESTORE_DEFAULTS:
+			self._columnsVersion = getattr(columns, '_columnsVersion', None)
+			self._restorePrefs = getattr(columns, '_restorePrefs', None)
+
+		if isinstance(columns, (ColumnConfig, ColumnConfig2, ColumnConfig3)):
+			columns = columns.columns
 
 		if columns[0].get('code') != ' ':
 			columns.insert(0, {
@@ -810,11 +823,6 @@ class ColumnList(DictMixin):
 			})
 		self.gridConfig = gridConfig
 
-		# TODO: Watch out for duplicate entries in columnOrder
-		columns = columns or []
-		if data:
-			qshot.RAISE_HELL('ColumnList.data?')
-			self.DATA = data or []
 
 		self._columns_ = []
 		for i, c in enumerate(columns):
@@ -845,13 +853,16 @@ class ColumnList(DictMixin):
 				# todo: datatype percent - float/int editor with percent - maybe percent delegate?
 				c['align'] = 'right'
 
-		# re-order columns if needed
-		if columnOrder:
-			self.setColumnOrder(columnOrder)
+		# *****************************************
+		if not COLUMNS_RESTORE_DEFAULTS:
+			# re-order columns if needed
+			if columnOrder:
+				self.setColumnOrder(columnOrder)
 
-		# set colnumber after reordering
-		for i, c in enumerate(self._columns_):
-			c['num'] = i
+			# set colnumber after reordering
+			for i, c in enumerate(self._columns_):
+				c['num'] = i
+		# *****************************************
 
 		attrs = dir(self)
 		for col in self._columns_:
@@ -864,7 +875,6 @@ class ColumnList(DictMixin):
 		self.__dict__.update({col['name']: col for col in self._columns_})
 
 	def __getattr__(self, key):
-		#self._log.debug('')
 		if isinstance(key, int):
 			return self._columns_[key]
 		elif key in self.__dict__:
@@ -898,10 +908,19 @@ class ColumnList(DictMixin):
 		# for each entry, check that column actually exists; may be left over from old prefs
 		self._log.debug('')
 		for name, width in columnsWidth.items():
-			if hasattr(self, name):
-				getattr(self, name).width = width
+			columnConfig = getattr(self, name, None) # type: Column
+			if columnConfig:
+				if hasattr(columnConfig, 'forceWidth'):
+					columnConfig.width = columnConfig.forceWidth
+				else:
+					columnConfig.width = width
 
 	def setColumnOrder(self, columnOrder):
+		"""Called by ColumnList.__init__"""
+		tawopiHack = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16'.split(' ')
+		if all([x in columnOrder for x in tawopiHack]):
+			return
+		# type: list[str] -> None
 		self._log.debug('')
 		by_name = dict([(c['name'], c) for c in self._columns_])
 		ordered = []
@@ -922,6 +941,10 @@ class ColumnList(DictMixin):
 		for c in self._columns_:
 			if c['name'] not in columnOrder:
 				ordered.insert(c['num'], c)
+
+		for i, c in enumerate(self._columns_):
+			c['num'] = i
+
 		self._columns_ = ordered
 
 	def isHidden(self, name):

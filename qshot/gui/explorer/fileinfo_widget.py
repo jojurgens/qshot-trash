@@ -3,13 +3,14 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.qsix import basestring, unicode, map2
 from qshot import Path
 from qshot import loggers
+from qshot.lib.qdebug import black_format
 import qshot.filesys.projectpaths
 from . import explorer_config as ex
 
 class FileInfoWidget(QtGui.QWidget):
 	_log = loggers.getLogger(ex._LOGNAME+'.FileInfoWidget')
 
-	def __init__(self, parent, app):
+	def __init__(self, parent):
 		super(FileInfoWidget, self).__init__(parent)
 		self.setObjectName(parent.objectName()+'/FileInfoWidget')
 
@@ -36,8 +37,9 @@ class FileInfoWidget(QtGui.QWidget):
 		# Otherwise, we'll risk ending up with lot of VLC instances all over the
 		# place
 		name = self.objectName()+'/mediaViewer'
-		self.mediaViewer = mediaviewer.MediaViewer(self, ['x','y'], app=app,
-		                                           objectname2018=name, tip = '')
+		self.mediaViewer = mediaviewer.MediaViewer(
+			self, ['x','y'], objectname2018=name
+		)
 		self.mediaViewer.setContentsMargins(0,0,0,0)
 		self.mediaViewer.toolbar.hide()
 		self.mediaViewer.layout().setContentsMargins(0,0,0,0)
@@ -65,24 +67,31 @@ class FileInfoWidget(QtGui.QWidget):
 		pth = path.lower()
 		path = Path(path)
 		ext = path.ext
-		self.mediaViewer.pausePlayback()
+		if not any([pth.endswith(x) for x in ex.MOVIES]) and self.mediaViewer.vlcPlayer:
+			self.mediaViewer.destroyPlayer()
 
 		if ext in ('.dpx', '.exr', '.cr2', '.cr3', '.nef'):
 			for alternativeExt in ('.jpg', '.png'):
 				alternativeFile = path.replace(ext, alternativeExt)
 				if alternativeFile.exists():
 					path = alternativeFile
-					break
+					return True
 
-		if pth.endswith('take.xml'):
+		elif pth.endswith('take.xml'):
 			import qshot.sm.dragonframe.xml_read as xml_read
 			data = xml_read.read(pth)
-			import pprint
-			text = pprint.pformat(data)
+			try:
+				data['xml'].pop('text')
+			except:
+				pass
+			text = black_format(data)
 			self.text.setText(text)
 			self.showWidget('text')
 
 		elif ext in ex.TEXTFILES:
+			if qshot._NAVIGATION_HELPER:
+				from qshot.qt.pyqode import CodePanel
+				CodePanel.openFile
 			self.codePanel.openFile(path)
 			self.showWidget('codePanel')
 
@@ -102,45 +111,8 @@ class FileInfoWidget(QtGui.QWidget):
 		elif pth.endswith('.nk') or pth.endswith('.nk~'):
 			self.showWidget('treewidget')
 			self.set_nuke_info(pth)
-
-		elif pth.split('/')[-2] == 'output_render':
-			files = path.files('*beauty*', fast=True, guess=True)
-			files = [f for f in files \
-			         if '.exr' not in f and '.dpx' not in f \
-			         and f.split('.')[-2].isdigit()]
-			if len(files)>24:
-				previewframe = files[24]
-			elif files:
-				previewframe = files[0]
-			else:
-				previewframe = ''
-			if previewframe:
-				self.showWidget('mediaViewer')
-				self.mediaViewer._imageViewer.pixmap = QtGui.QPixmap(previewframe)
-			else:
-				self.showWidget('nada')
-				return False
-
-		elif pth.split('/')[-2] == 'output_comp':
-			files = path.files(fast=True, guess=True)
-			files = [f for f in files \
-			         if '.exr' not in f and '.dpx' not in f \
-			         and f.split('.')[-2].isdigit()]
-			if len(files)>24:
-				previewframe = files[24]
-			elif files:
-				previewframe = files[0]
-			else:
-				previewframe = ''
-			if previewframe:
-				self.showWidget('mediaViewer')
-				self.mediaViewer._imageViewer.pixmap = QtGui.QPixmap(previewframe)
-			else:
-				self.showWidget('nada')
-				return False
-
 		else:
-			# cheap solan hack
+			# cheap DragonFrame hack
 			if '/takes/' in pth:
 				if Path(path, 'take.xml').exists():
 					return self.load(path/'take.xml')
@@ -302,7 +274,6 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 		self.clear()
 
 		root.pop('userKnobs','')
-		d_writenodes, d_readnodes = {}, {}
 		for entries, killkeys in [
 		    (writenodes, ('xpos', 'ypos', 'version', 'checkHashOnRead')),
 		    (readnodes, ('gl_color', 'label', 'xpos', 'ypos'))]:
@@ -420,10 +391,9 @@ def _demo(path=''):
 	if not QtGui.QApplication.instance():
 		qapp = QtGui.QApplication([])
 		standalone = True
-	app = qshot.core.DemoApplication(id_2018=['qshot', 'FileInfoWidgetDemo'])
 
 	parentWidget = QtGui.QWidget()
-	widget = FileInfoWidget(parentWidget, app)
+	widget = FileInfoWidget(parentWidget)
 	if path:
 		widget.set_maya_info(path)
 

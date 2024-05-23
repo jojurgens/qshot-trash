@@ -519,7 +519,7 @@ class _FormBase(object):
 
 		self.set_dirty(False, '_load_form')
 
-		self.app18.gui.hidePopupThing()
+		self.app18.window.hidePopup()
 		self.daddy.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if not sourcedata:
@@ -714,8 +714,6 @@ class _FormBase(object):
 			dirty = self.is_dirty()
 
 		self._log.debug('set_dirty %s caller: %s' % (dirty, caller))
-##		if dirty:
-##		self.app18.gui.hidePopupThing()
 
 	def check_for_unsaved_changes(self):
 		self._log.debug('')

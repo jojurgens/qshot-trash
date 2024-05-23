@@ -272,6 +272,16 @@ def replace_sessions(caller='', print_=config.PRINT_SESSION_ID, _log_warning=Fal
 	qshot.LoggedInUser.clear()
 	return session.SESSION
 
+"""
+def _transfer_sqla_objects(old_session, new_session):
+	from sqlalchemy.orm import make_transient
+
+	old_objects = list(old_session.identity_map.values())
+	for obj in old_objects:
+		make_transient(obj)
+		new_session.add(obj)
+"""
+
 def setup_many_to_many(First, Second,
                        first_attr='', second_attr='',
                        secondary_table_name='',

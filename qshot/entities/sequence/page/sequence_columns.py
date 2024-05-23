@@ -31,7 +31,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('cut_duration',   'Frames',    'int',  EDIT,  {}),
 			('seconds',        '',          'int',  EDIT,  {'dataSetter': self.dataSetter_seconds}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
-			('seq_grouping',   '',          'str',  True,  {'hidden': True}),
+			#('seq_grouping',   '',          'str',  True,  {'hidden': True}),
 
 			('shot_count',     '',          'int',  EDIT,  {}),
 		    entity_columns.NoteCountColumn('_note_count'),
@@ -94,7 +94,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		# the seconds column is kind'a redundant, since we can just calculate based on cut_duration
 		# And it's varchar in database or some bizarre reason...
 		seconds = rowData['seconds']
-		seconds = int(seconds) if seconds else 0
+		seconds = int(float(seconds)) if seconds else 0
 		return {
 		    'value': seconds,
-		    'display': str(seconds)}
+		    'display': str(seconds)
+		}
