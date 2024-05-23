@@ -1,4 +1,4 @@
-__version__ = '3.15.2b'
+__version__ = '3.15.2d'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging

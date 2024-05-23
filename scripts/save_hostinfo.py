@@ -1,4 +1,4 @@
-__version__ = '1.4.2'
+__version__ = '1.4.3'
 
 import os, sys, socket
 from os.path import dirname
@@ -28,14 +28,14 @@ else:
 
 
 
-VERBOSITY = 0 #3 if socket.gethostname()=='STASJON109' else 0
-PRINT_SQL = 1
+VERBOSITY = 3# if socket.gethostname()=='STASJON109' else 0
+PRINT_SQL = True
 PRINT_ERRORS = True
 RAISE_ERRORS = True
 
 def PRINT(level, text):
 	if level <= VERBOSITY:
-		print(('    ' * level) + text)
+		print(('-' * level) + ' ' + text)
 
 IS_VALID_USER = (
 	'$' not in USERNAME and USERNAME not in (
@@ -48,9 +48,6 @@ if VERBOSITY:
 		'Using Python {python}\n'
 		.format(python = sys.version, **locals())
 	)
-
-DEV = 'dev' in __file__.lower()
-REST = os.name!='nt'
 
 deploy_root = dirname(dirname(os.path.abspath(__file__)))
 PRINT(2, 'deploy_root: ' + deploy_root)
@@ -74,6 +71,9 @@ try:
 except:
 	sys.path.insert(1, qshot_deploy.SYS_PATH['qshot'])
 
+
+DEV = 'dev' in __file__.lower()
+REST = os.name != 'nt'
 if REST:
 	from qshot.lib.daniels_funky_wrapper import request
 else:
@@ -101,6 +101,7 @@ def get_python_deploy():
 	if not MAC:
 		for f in os.listdir('C:\Python27'):
 			if f.startswith('qvisten_python_'):
+				PRINT(3, 'Read Python deploy info from %s' % f)
 				set_value('python_deploy', f.replace('qvisten_python_', '').replace('.txt', ''))
 				return
 		set_value('python_deploy', 'x')
@@ -116,25 +117,34 @@ def get_qshot_version():
 	PRINT(0, "Qshot Deploy: %s" % qshot_deploy.__version__)
 	set_value('qshot', qshot_deploy.__version__)
 
-	with open(qshot_deploy.SYS_PATH["qshot"] + '/_qshot_bootstrap.py', 'r') as f:
+	master_bootstrap = os.path.normpath(qshot_deploy.SYS_PATH["qshot"] + '/_qshot_bootstrap.py')
+	with open(master_bootstrap, 'r') as f:
 		text = f.read().split("__version__ = '")[1].split("'")[0]
+		PRINT(3, 'Read qshot-master version from %s' % master_bootstrap)
 		PRINT(0, "Qshot Master: %s" % text)
 		set_value('qshot_master', text)
 
-	with open(qshot_deploy.SYS_PATH["qshot_beta"] + '/_qshot_bootstrap.py', 'r') as f:
+	beta_bootstrap = qshot_deploy.SYS_PATH["qshot_beta"] + '/_qshot_bootstrap.py'
+	with open(beta_bootstrap, 'r') as f:
 		text = f.read().split("__version__ = '")[1].split("'")[0]
+		PRINT(3, 'Read qshot-beta version from %s' % beta_bootstrap)
 		PRINT(0, "Qshot beta: %s" % text)
 		set_value('qshot_35', text)
+		
 	os.chdir(qshot_deploy.ROOT)
 
-	branch = get_output('git branch --show-current').strip()
+	try:
+		PRINT(3, 'curdir: %s' % os.curdir)
+		branch = get_output('git branch --show-current').strip()
+	except:
+		branch = '?'
 	set_value('qshot_branch', branch)
-
 	PRINT(0, 'Qshot Branch: '+branch)
 
 
 def get_logged_in_user():
 	if not IS_VALID_USER:
+		PRINT(3, 'Not a real user: %s; skip setting user' % USERNAME)
 		return
 	set_value('last_login', USERNAME)
 	set_value('last_login_registered', dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
@@ -176,20 +186,17 @@ def set_value(column, value, sql=False):
     """
 	http_fail = ''
 	if REST and not sql:
-		try:
-			request(
-				'qclock/qshot/save_hostinfo',
-				hostname=HOSTNAME,
-				column=column,
-				value=value,
-				echo=VERBOSITY > 1
-			)
-			return
-		except Exception as err:
-			print('Not important warning: HTTP connection failed, falling back to direct database connection')
-			http_fail = str(err)
+		PRINT(3, 'REST: qclock/qshot/save_hostinfo %s %s' % (column, value))
+		request(
+			'qclock/qshot/save_hostinfo',
+			hostname=HOSTNAME,
+			column=column,
+			value=value,
+			echo=VERBOSITY > 1
+		)
+		return
 
-	# NOT using rest, or the above failed. Fallback to database connection...
+	# NOT using rest. Use database connection...
 	now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
 	computer = Computer.find(Computer.code==HOSTNAME)
@@ -212,9 +219,9 @@ def set_value(column, value, sql=False):
 	computer[column] = value
 	computer.commit()
 
-	if http_fail:
-		PRINT(1, http_fail)
-		set_value('http_error', http_fail, True)
+	#if http_fail:
+	#	PRINT(1, http_fail)
+	#	computer.http_error = True
 
 _SAVED_TAGS = []
 def set_tag(host, value):
