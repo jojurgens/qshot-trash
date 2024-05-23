@@ -90,12 +90,7 @@ def _do_launch(parent = None,
 	qshot.qt._patch_qt_logging()
 
 	if qshot.DEV2024.qsettings_py2_dump_on_quit:
-		from qshot.qt.QtGui import QApplication
-		from qshot.qt.qsettings import dump_py2_settings
-
-		QApplication.instance().aboutToQuit.connect(
-			lambda: dump_py2_settings('qshot')
-		)
+		qsettings._connectAboutToQuit('qshot', qsettings.dump_py2_settings)
 	elif qshot.DEV2024.qsettings_json:
 		qshot.qt._patch_qsettings(autoSave=True)
 

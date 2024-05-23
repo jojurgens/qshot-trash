@@ -784,9 +784,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 			if qshot.DEV2024.qsettings_py2_dump_on_quit:
 				# temp hack wshile  switching from Python2 to Python3, ensures that QClock
 				# prefs are saved when closing QShot
-				QtGui.QApplication.instance().aboutToQuit.connect(
-					lambda: qclock_app._take_a_big_dump()
-				)
+				from qshot.qt import qsettings
+				qsettings._connectAboutToQuit('qclock', qclock_app._take_a_big_dump)
 		else:
 			qclock_app, window = self._qclock
 

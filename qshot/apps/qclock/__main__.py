@@ -79,17 +79,9 @@ def run(splashscreen=_SPLASHSCREEN):
 	)
 
 	if qshot.DEV2024.qsettings_py2_dump_on_quit:
-		from qshot.qt.QtGui import QApplication
-
-		QApplication.instance().aboutToQuit.connect(
-			lambda: qclock_app._take_a_big_dump()
-		)
+		qsettings._connectAboutToQuit('qclock', qclock_app._take_a_big_dump)
 	elif qshot.DEV2024.qsettings_json:
-		qshot.qt._patch_qsettings(
-			autoSave=True, keys=(
-				('qshot-3.0-py3', 'qclock'),
-				('qshot-3.0-py3', 'ActivityDialog'))
-		)
+		qshot.qt._patch_qsettings(autoSave=True)
 
 	if _SPLASHSCREEN:
 		_SPLASHSCREEN.hide()

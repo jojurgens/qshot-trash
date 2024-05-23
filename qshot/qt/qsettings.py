@@ -439,6 +439,16 @@ def dump_py2_settings(app_name):
 		JsonSettings(group, name, filepath).saveJsonBitch(data)
 	print('DUMP %s SETTINGS DONE---------------------' % app_name)
 
+def _connectAboutToQuit(app_name, callback=dump_py2_settings):
+	loggers.getLogger('qshot.SETTINGS')._log(
+	    loggers.DEBUG,
+	    'Connect QApplication.aboutToQuit to %s()' % callback.__name__,
+	    None
+	)
+	QtGui.QApplication.instance().aboutToQuit.connect(
+        lambda: callback(app_name)
+    )
+
 def _fix_tuple_keys(direction, data):
 	"""
 	For example:
