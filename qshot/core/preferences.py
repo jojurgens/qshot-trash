@@ -46,8 +46,12 @@ class Preferences(object):
 		# have been set already, to faciliate code completion and such. This has
 		# the same effect as just defining defaults in a dict, so the saved
 		# settings will always win
-		for k, v in self._settings.settings().items():
+		if qshot.DEV2024.qsettings_simplifiedLoad:
+		for k, v in self._settings._saved_settings.items():
 			self.__dict__[k] = v
+		else:
+			for k, v in self._settings.settings().items():
+				self.__dict__[k] = v
 
 		self._stateful_widgets = {}
 
@@ -259,18 +263,25 @@ class QtSettings(object):
 		self._app = app # Can't connect - app.registry doesn't exist yet
 		self._id_2018 = app.id_2018
 
-		if qshot.DEV2024.qsettings_py3:
-			from qshot.qt import qsettings # avoid circular
-			self._qsettings = qsettings.getQSettings(*self._id_2018) # ('qshot-3.0'/'qshot-3.0-py3', 'QshotWindow')
-			self._saved_settings = qsettings.allKeysValues(self._qsettings)
+		if qshot.DEV2024.qsettings_simplifiedLoad:
+		from qshot.qt import qsettings # avoid circular
+		self._qsettings = qsettings.getQSettings(*self._id_2018) # ('qshot-3.0'/'qshot-3.0-py3', 'QshotWindow')
+		self._saved_settings = qsettings.allKeysValues(self._qsettings)
+
+		if qshot.DEV2024.qsettings_assertAllKeysValues:
+			qsettings2 = QSettings(*self._id_2018)
+			_saved_settings2 = {}
+			for k in qsettings2.allKeys():
+				_saved_settings2[k] = qsettings2.value(k)
+			assert self._saved_settings == _saved_settings2
 		else:
 			self._qsettings = QSettings(*self._id_2018)
 			self._saved_settings = {}
 
-	def settings(self, refresh=False):
-		tm = time.time()
+	if not qshot.DEV2024.qsettings_simplifiedLoad:
+		def settings(self, refresh=False):
+			tm = time.time()
 
-		if not qshot.DEV2024.qsettings_py3:
 			#from qshot.qt import qsettings # avoid circular
 			#self._saved_settings  = qsettings.allKeysValues(
 			#	self._id_2018[0], self._id_2018[0], self._qsettings
@@ -290,7 +301,7 @@ class QtSettings(object):
 				#	print(list(self._saved_settings.keys().get('children', {})))
 				#	print(list(self._saved_settings.keys().get('widgets', {})))
 				_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
-		return self._saved_settings
+			return self._saved_settings
 
 	def set_preference_value(self, key, value):
 		#_PREFSLOG.debug('')
@@ -307,7 +318,6 @@ class QtSettings(object):
 			self._saved_settings[k] = saved
 
 		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
-		self.settings()
 
 	def clear_preferences(self):
 		_PREFSLOG.debug('')

@@ -193,9 +193,11 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 DEV2022 = False # 'dev' in __file__.lower() and 'master' not in __file__
 _dev = 'dev' in __file__.lower() and 'master' not in __file__
 class DEV2024:
-
 	qsettings_json = sys.version_info.major==3
 	"""Enable Json settings everwhere"""
+
+	qsettings_simplifiedLoad = True
+	qsettings_assertAllKeysValues = True
 
 	qsettings_py2_dump_command = sys.version_info.major==2
 	qsettings_py2_dump_on_quit = sys.version_info.major==2

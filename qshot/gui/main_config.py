@@ -135,13 +135,20 @@ class GuiConfig(object):
 	def get_saved_settings(self, projectname='', page=''):
 		tm = time.time()
 		_PREFSLOG.debug('')
-		if QT_VERSION=='PyQt4' and not qshot.DEV2024.qsettings_py3:
+		if QT_VERSION=='PyQt4':
 			self._fixStupidSettings()
 
-		if qshot.DEV2024.qsettings_py3:
+		if qshot.DEV2024.qsettings_simplifiedLoad:
 			from qshot.qt import qsettings # avoid circular
 			Qsettings = qsettings.getQSettings(*self._QSETTINGS_ID)
 			settings = qsettings.allKeysValues(Qsettings)
+
+			if qshot.DEV2024.qsettings_assertAllKeysValues:
+				qsettings2 = QtCore.QSettings(*self._QSETTINGS_ID)
+				_saved_settings2 = {}
+				for k in qsettings2.allKeys():
+					_saved_settings2[k] = qsettings2.value(k)
+				assert settings == _saved_settings2
 		else:
 			settings = self._get_all_qsettings()
 
@@ -197,34 +204,37 @@ class GuiConfig(object):
 
 		_PREFSLOG.debug('Read settings in %s seconds' % round(time.time()-tm, 4))
 
-	def _get_all_qsettings(self):
-		#import qdebug; qdebug.wing()
 
-		settings = {}
-		qsettings = QtCore.QSettings(*self._QSETTINGS_ID) # ['qshot-3.0', 'OLD_CONFIG']
+	if not qshot.DEV2024.qsettings_simplifiedLoad:
+		def _get_all_qsettings(self):
+			#import qdebug; qdebug.wing()
 
-		failedKeys = []
-		for k in qsettings.allKeys():
-			if k=='mainwindow_instance': # ugly old bug, long gone
-				raise Exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
-			else:
+			settings = {}
+			qsettings = QtCore.QSettings(*self._QSETTINGS_ID) # ['qshot-3.0', 'OLD_CONFIG']
+
+			failedKeys = []
+			for k in qsettings.allKeys():
+				if k=='mainwindow_instance': # ugly old bug, long gone
+					raise Exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
+				else:
+					try:
+						settings[k] = qsettings.value(k)
+					except Exception as err:
+						# TypeError: possibly a QVariant error, or switching PySide/PyQt
+						# ValueError: possibly a pickle error inside Maya - "unsupported pickle protocol"
+						##if qshot.EXECUTABLE=='maya' and 'unsupported pickle protocol' in str(err):
+						print('QSettings error - Config.get_saved_settings (%s): %s' % (k, repr(err)))
+						failedKeys.append((k, repr(err)))
+			if failedKeys:
 				try:
-					settings[k] = qsettings.value(k)
-				except Exception as err:
-					# TypeError: possibly a QVariant error, or switching PySide/PyQt
-					# ValueError: possibly a pickle error inside Maya - "unsupported pickle protocol"
-					##if qshot.EXECUTABLE=='maya' and 'unsupported pickle protocol' in str(err):
-					print('QSettings error - Config.get_saved_settings (%s): %s' % (k, repr(err)))
-					failedKeys.append((k, repr(err)))
-		if failedKeys:
-			try:
-				raise qshot.exc.HandledError(
-					'Failed to read %i QSettings: %s' % (
-						len(failedKeys), ', '.join([x[0] for x in failedKeys])
-					))
-			except:
-				qshot.report_exception(force=True)
-		return settings
+					raise qshot.exc.HandledError(
+						'Failed to read %i QSettings: %s' % (
+							len(failedKeys), ', '.join([x[0] for x in failedKeys])
+						))
+				except:
+					qshot.report_exception(force=True)
+			return settings
+
 
 	def _get_initial_page(self, page, settings):
 		if page:
