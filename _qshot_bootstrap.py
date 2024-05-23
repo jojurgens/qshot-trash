@@ -1,4 +1,4 @@
-__version__ = '3.15.3-beta1'
+__version__ = '3.x-qsettings-beta1'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
@@ -55,10 +55,10 @@ _version_suffix = ''
 _hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
 if not any([x in _hostapp for x in ('python', 'wing')]):
 	_version_suffix = '-' + _hostapp
-if sys.version_info.major==3:
-	_version_suffix += '-py3'
+##if sys.version_info.major==3:
+##	_version_suffix += '-py3'
 
-__id__ = ['qshot', '3.0' + _version_suffix]
+__id__ = ['qshot', '3.0'+ _version_suffix]
 __id2__ = 'qshot-3.0' + _version_suffix
 
 
@@ -193,8 +193,6 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 DEV2022 = False # 'dev' in __file__.lower() and 'master' not in __file__
 _dev = 'dev' in __file__.lower() and 'master' not in __file__
 class DEV2024:
-	qsettings_py3 = _version_suffix=='-py3'
-	"""Save QSettings separately for Py 2 and Py3 (regardless of whether we're using Qt QSettings or json"""
 
 	qsettings_json = sys.version_info.major==3
 	"""Enable Json settings everwhere"""
