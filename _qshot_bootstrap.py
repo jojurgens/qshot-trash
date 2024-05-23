@@ -199,11 +199,6 @@ class DEV2024:
 	qsettings_json = sys.version_info.major==3
 	"""Enable Json settings everwhere"""
 
-	qsettings_json_write = _dev and not qsettings_json
-	"""Write json settings when saving prefs - when still using Qt QSettings"""
-
-	qsettings_save_backup_command = False
-
 	qsettings_py2_dump_command = sys.version_info.major==2
 	qsettings_py2_dump_on_quit = sys.version_info.major==2
 

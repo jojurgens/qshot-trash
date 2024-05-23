@@ -343,14 +343,6 @@ class GuiConfig(object):
 			self.app18, qsettings, '', '__qsettings', settingsData
 		)
 
-		if qshot.DEV2024.qsettings_json:
-			qsettings._write_qsettings()
-		elif qshot.DEV2024.qsettings_json_write:
-			from qshot.qt.qsettings import JsonSettings
-			piss = self.savedQsettings.copy()
-			piss.pop('entitylist_selections', None)
-			JsonSettings(*self._QSETTINGS_ID).saveJsonBitch(piss)
-
 		return qsettings
 
 	def save_pages(self, qsettings):

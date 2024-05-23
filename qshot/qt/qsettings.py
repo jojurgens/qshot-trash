@@ -72,13 +72,7 @@ if 0:
 	qshot.core.preferences.Preferences.save_preferences
 
 	qshot.core.preferences.QtSettings.saveAppPrefs
-	qshot.core.preferences.Preferences.save_backup
-	qshot.core.preferences.Preferences.restore_backup
 	qshot.gui.main_config.GuiConfig.get_saved_settings
-
-	qshot.gui.misc.ConfigMenu.signal_save_settings
-	qshot.gui.misc.ConfigMenu.signal_backup_settings
-	qshot.gui.misc.ConfigMenu.signal_restore_settings
 
 
 # Qshot uses many different groups/names for storing settings. While
@@ -250,27 +244,21 @@ def get_settings_debugdata(app):
 		'id2': qshot.__id2__,
 		'id_app': app.id_2018,
 		'python': sys.version.split(' ')[0],
-		'qsettings_py3': qshot.DEV2024.qsettings_py3,
 		'qshot_version': qshot.__version__,
 		'saved': dt.datetime.now()
 	}
 	return data
 
-def allKeysValues(qsettings): # eg ('qshot-3.0-py3', 'QshotWindow')('qshot-3.0', 'QshotWindow'), ('qshot-3.0', 'OLD_CONFIG')
+def allKeysValues(qsettings):
 	# type: (QtCore.QSettings | QSettingsOverride) -> dict
 	settings = {}
 
 	failedKeys = []
 	for k in qsettings.allKeys():
-		if k=='mainwindow_instance': # ugly old bug, long gone
-			raise Exception("remove('mainwindow_instance') # breakpoint 2015-12")
-		else:
 			try:
 				settings[k] = qsettings.value(k)
 			except Exception as err:
-				# TypeError: possibly a QVariant error, or switching PySide/PyQt
-				# ValueError: possibly a pickle error inside Maya - "unsupported pickle protocol"
-				##if qshot.EXECUTABLE=='maya' and 'unsupported pickle protocol' in str(err):
+			# TypeError: possibly a QVariant error, or Python 2/3 pickle error
 				print('QSettings error - Config.get_saved_settings (%s): %s' % (k, repr(err)))
 				failedKeys.append((k, repr(err)))
 	if failedKeys:
@@ -282,33 +270,6 @@ def allKeysValues(qsettings): # eg ('qshot-3.0-py3', 'QshotWindow')('qshot-3.0',
 		except:
 			qshot.report_exception(force=True)
 	return settings
-
-def settings_path(group, name, format='json',
-				  backup=False, backup_date=None, auto_backup=False):
-	# type: (str, str, str, bool, dt.datetime | None, bool) -> Path
-	ext = 'py' if format=='python' else format
-	if backup or auto_backup:
-		backup_date = backup_date or dt.datetime.now()
-		if auto_backup:
-			path = Path(
-				'%userprofile%/_qshot/settings_autosave/{group}/{date}/{name}.{ext}'
-				.format(
-					date = backup_date.strftime('%Y-%m-%d'),
-					**locals()
-				)).expandvars()
-		else:
-			path = Path(
-				'%userprofile%/_qshot/settings_backup/{group}/{date}/{name}.{ext}'
-				.format(
-					date = backup_date.strftime('%Y-%m-%d_%H.%M.%S'),
-					**locals()
-				)).expandvars()
-	else:
-		path = Path(
-			'%userprofile%/_qshot/settings/{group}/{name}.{ext}'
-			.format(**locals())
-		).expandvars()
-	return path
 
 # ======================================================================================
 
@@ -506,71 +467,16 @@ def _fix_tuple_keys(direction, data):
 	return data
 
 
-if qshot._DEV24.qsettings_save_backup_command:
-	def save_backup(group, name, backup_date=None, auto_backup=False):
-		backupPath = settings_path(
-			group, name, backup=True, backup_date=None, auto_backup=auto_backup
-		)
-		settings = JsonSettings(group, name, filepath=backupPath)
-		settings.save()
-		return backupPath
 
-	def latest_backup(group, name, auto_backup=False):
-		# type: (str, str, bool) -> Path
-		backup_root = settings_path(group, name, backup=True, auto_backup=auto_backup)
-		if backup_root.up(2).exists():
-			backup_root = backup_root.up(2)
-			# regext on folder names to assert that they\re actual backupfolders following the pattern '2023-11-03_21.21.08'
-			backupDirs = [
-				folder for folder in backup_root.dirs()
-				if folder.fnmatch('*202*-*-*')
-			]
-			backupDirs.sort()
-			if backupDirs:
-				backupfile = backupDirs[-1] / name + '.json'
-				if backupfile.exists():
-					return backupfile
-	"""
-	def auto_backup(ids):
-		# Make a new backup if latest backup is older than 24 hours
-		now = dt.datetime.now()
-		latest = latest_backup(*ids[0], auto_backup=True)
-		if not latest or latest.modified() < (time.time() - 60*60*24):#24*60*60):
-			for group, name in ids:
-				save_backup(group, name, now, auto_backup=True)
-			return True
-		else:
-			return False
-	"""
-	def restore_backup_dialog(parent, ids):
-		# type: (QtGui.Qidget, list[list[str, str]]) -> bool
-		happy = False
-		startdir = settings_path(*ids[0]).up(2)
-		fb = QtGui.QFileDialog(parent, 'Restore backup', startdir)
-		fb.setFileMode(QtGui.QFileDialog.Directory)
-		# get the selected folder
-		if fb.exec_():
-			backupdir = Path(fb.selectedFiles()[0])
-			for group, name in ids:
-				backupfile = backupdir / name + '.json'
-				if backupfile.exists():
-					restore_backup(group, name, backupfile)
-					happy = True
-		return happy
-
-	def restore_backup(group, name, backupfile=''):
-		# type: (str, str, str) -> tuple[Path, dict]
-		if not backupfile:
-			backupfile = latest_backup(group, name)
-
-		json_settings = JsonSettings(group, name, backupfile)
-		settings = json_settings.read()
-
-		from qshot.qt.QtCore import QSettings
-		qsettings = QSettings(group, name)
-		for k, v in settings.items():
-			qsettings.setValue(k, v)
-		return backupfile, settings
+def settings_path(group, name, python_version=sys.version_info.major):
+	# type: (str, str, str) -> Path
+	ext = 'py' if format=='python' else format
+	assert isinstance(python_version, int)
+	path = Path(
+		'%userprofile%/_qshot/settings/qshot3-py{python_version}/{group}-{name}.json'
+		.format(py_version=sys.version_info.major, **locals())
+		).expandvars()
+	return path
 
 def _demo():
 	from qshot.qt import QtGui, QtCore, _patch_qsettings

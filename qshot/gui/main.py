@@ -535,15 +535,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 				self.app.shutdown()
 			event.accept()
 
-		"""
-		if not self.app.preferences2018._cleared_settings:
-			from qshot.qt import qsettings
-			qsettings.auto_backup([
-				('qshot-3.0', 'QshotWindow'),
-				('qshot-3.0', 'OLD_CONFIG')
-			])
-		"""
-
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(
 			gridSelectionData[qgconst.SL_PAGE],

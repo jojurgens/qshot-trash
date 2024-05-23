@@ -35,7 +35,7 @@ class Preferences(object):
 
 		# The following are set when reading prefs - but we set them here to help
 		# with code completion in Wing/PyCharm. Note that these are QshotGui only - need to refactor
-			self.children = {}
+		self.children = {}
 
 		self.widgets = {}
 
@@ -66,10 +66,10 @@ class Preferences(object):
 		self.last_version_used = qshot.__version__.split(' ')[0]
 
 	def _force_restore_settings_hack(self):
-			for k, entry in self.children.items():
-				if 'NO_PROJECT/MyTasks-page' in k and '/grd' in k:
-					entry['columnsHidden'] = []
-					entry['columnsVisible'] = []
+		for k, entry in self.children.items():
+			if 'NO_PROJECT/MyTasks-page' in k and '/grd' in k:
+				entry['columnsHidden'] = []
+				entry['columnsVisible'] = []
 
 	def _apply_defaults(self, prefs, defaults):
 		for k, v in defaults.items():
@@ -215,42 +215,6 @@ class Preferences(object):
 		self._settings.saveAppPrefs(data)
 		_PREFSLOG.debug("")
 
-
-	if _qshot_bootstrap.DEV2024.qsettings_save_backup_command:
-		def save_backup(self):
-			from qshot.qt import qsettings
-			backup_date = dt.datetime.now()
-
-			self.save_preferences()
-
-			bkp = qsettings.save_backup('qshot-3.0', 'QshotWindow', backup_date)
-			bkp = qsettings.save_backup('qshot-3.0', 'OLD_CONFIG', backup_date)
-			if qshot.DEBUGMODE:
-				bkp.parent.startfile()#openSettingsDir()
-			self._app.window.showInfo(
-				'Saved settings to %s' % bkp,
-				'Backup Settings'
-			)
-
-	def restore_backup(self):
-		from qshot.qt.qsettings import restore_backup_dialog
-		happy = restore_backup_dialog(
-			self._app.window, (
-				('qshot-3.0', 'QshotWindow'),
-				('qshot-3.0', 'OLD_CONFIG'))
-		)
-		if happy:
-			self._cleared_settings = True # stops writing any more prefs
-			self._app.window.showInfo(
-				title = 'Happy Ballzz',
-				message = 'Restored settings. Please restart QShot!'
-			)
-		else:
-			self._app.window.showError(
-				title = 'Something went wrong',
-				message = 'Failed to restore preferences'
-			)
-
 	def clear_preferences(self):
 		_PREFSLOG.info('Restore defaults')
 		self._settings.clear_preferences()
@@ -341,15 +305,6 @@ class QtSettings(object):
 				self._app, self._qsettings, prefix='prefs.%s' % k, key=k, value=v
 			)
 			self._saved_settings[k] = saved
-
-		if qshot.DEV2024.qsettings_json:
-			self._qsettings._write_qsettings()
-		elif qshot.DEV2024.qsettings_json_write or writeJson:
-			from qshot.qt.qsettings import JsonSettings
-##			piss = self.savedQsettings.copy()
-##			piss.pop('entitylist_selections', None)
-			JsonSettings(*self._id_2018).saveJsonBitch(self._saved_settings)
-
 
 		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()
