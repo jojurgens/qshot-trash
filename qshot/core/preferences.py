@@ -26,8 +26,6 @@ class Preferences(object):
 	_preference_defaults = {'prefs_from_core_Preferences': 'puke'}
 	"""Defaults may be stored here or on the app""" # perhaps use only one
 
-	_FUNKY_PREFS_REFACTOR_2020 = False # qload only, for now
-
 	def __init__(self, app, preference_defaults, save_prefs_to_db):
 		if not isinstance(app.id_2018, (list, tuple)):
 			qshot.RAISE_HELL('App has no version number - settings will not be saved')
@@ -37,7 +35,6 @@ class Preferences(object):
 
 		# The following are set when reading prefs - but we set them here to help
 		# with code completion in Wing/PyCharm. Note that these are QshotGui only - need to refactor
-		if not self._FUNKY_PREFS_REFACTOR_2020:
 			self.children = {}
 
 		self.widgets = {}
@@ -69,12 +66,10 @@ class Preferences(object):
 		self.last_version_used = qshot.__version__.split(' ')[0]
 
 	def _force_restore_settings_hack(self):
-		if not self._FUNKY_PREFS_REFACTOR_2020:
 			for k, entry in self.children.items():
 				if 'NO_PROJECT/MyTasks-page' in k and '/grd' in k:
 					entry['columnsHidden'] = []
 					entry['columnsVisible'] = []
-
 
 	def _apply_defaults(self, prefs, defaults):
 		for k, v in defaults.items():
@@ -131,8 +126,6 @@ class Preferences(object):
 	def save_preferences(self):
 		import qshot # stupid Python
 
-		if self._FUNKY_PREFS_REFACTOR_2020:
-			return self.save_preferences_2020()
 		_PREFSLOG.debug("")
 		if self._cleared_settings: # This is usually True if user has selected "Clear P" in gui. If so, do nothing
 			return
@@ -222,55 +215,6 @@ class Preferences(object):
 		self._settings.saveAppPrefs(data)
 		_PREFSLOG.debug("")
 
-	def save_preferences_2020(self):
-		_PREFSLOG.debug("")
-
-		if self._cleared_settings:
-			# This is usually True if user has selected "Clear Preferences" in gui. If so, do nothing
-			return
-
-		# Auto save state for widgets that have a getWidgetState method.
-		# These are saved to the `widgets` dict, keyed by objectName
-		widgets = {}
-		connected = (self._app.registry.connected_list
-					 if hasattr(self._app, 'registry')
-					 else self._app._children)
-		for item in connected:
-			# Loop through all widgets that are known to app and call the relevant
-			# getWidgetState on those that have that method.
-
-			if hasattr(item, 'getWidgetState'):
-				name = self._validate_widget(item)
-
-				if name in widgets:
-					qshot.RAISE_HELL('Duplicate objectName: %s' % name)
-					continue
-
-				state = item.getWidgetState()
-
-				if state==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work
-					self.widgets.pop(name, None)
-				elif prefs:
-					self.widgets[name] = state
-
-		for item in connected:
-			if hasattr(item, 'getPrefs2020'):
-				prefs = item.getPrefs2020()
-				#if any([k in self.__dict__.keys() for k in prefs.keys()]):
-				#	qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
-				for k, v in prefs.items():
-					setattr(self, k, v)
-
-		# Settings are stored on Preferences object. Should probably store it on one attr
-		#data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
-		#[data.pop(k) for k in viewkeys(data) if k.startswith('_')] # Remove stuff on this class that are NOT actually prefs
-
-		data = {}
-		for k, v in self.__dict__.items():
-			if not k.startswith('_'): # Skip stuff on this class that are NOT actually prefs
-				data[k] = v
-		self._settings.save(data)
-		_PREFSLOG.debug("")
 
 	if _qshot_bootstrap.DEV2024.qsettings_save_backup_command:
 		def save_backup(self):

@@ -552,7 +552,7 @@ class QloadApi(object):
 		return files
 
 class QloadPreferences(qshot.core.preferences.Preferences):
-	_FUNKY_PREFS_REFACTOR_2020 = True
+	"""This doesnt do much at the moment"""
 	_preference_defaults = {'prefs_from_QloadPreferences': 'nissetisse'}
 
 	def __init__(self, *args, **kwargs):

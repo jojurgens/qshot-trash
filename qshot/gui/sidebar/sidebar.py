@@ -277,7 +277,6 @@ class SideBar(object):
 		#               'statefulWidgetState',
 		#               'mainPageGetPreferences',
 		#               'thisFuckingPrefsSavingRefactor',
-		#			   'getPrefs2020',
 		#			   'getPreferences2020'
 		#               'currentState',
 		#			   'customSearch',
