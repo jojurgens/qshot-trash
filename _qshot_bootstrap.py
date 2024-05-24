@@ -196,6 +196,8 @@ class DEV2024:
 	qsettings_json = sys.version_info.major==3
 	"""Enable Json settings everwhere"""
 
+	qsettings_save_app_signal = True
+
 	qsettings_simplifiedLoad = True
 	qsettings_assertAllKeysValues = True
 

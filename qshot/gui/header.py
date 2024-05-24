@@ -40,12 +40,12 @@ _DISABLE_HEADER_ON_PAGE_SWITCH = False
 _debugButtons = qshot.DEBUGMODE
 _moreDebugButtons = qshot.DEBUGMODE
 _OPTIONS = {
-    'button_duplicate':  _moreDebugButtons,
+    'button_duplicate':  True,
     'button_logwindow':  qshot.DEBUGMODE,
     'button_tooltip':    _debugButtons,
     'button_reload':     False,
-    'button_restart':    _moreDebugButtons,
-    'button_save':       qshot.DEBUGMODE,
+    'button_restart':    True,
+    'button_save':       True,
     'button_wing':       False,
     'button_debugMenu':  False,
 	'button_timing':     _debugButtons,
@@ -339,7 +339,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		if _OPTIONS['button_save']:
 			button(
 				qicons.actions.save_grey.QIcon, 'Save Preferences',
-				lambda *x: self._parent.saveWindowSettings(writeJson=True)
+				lambda *x: self._parent.window().saveSettingsSignal.emit()
 			)
 
 		if _OPTIONS['button_reload']:
@@ -441,10 +441,15 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 	def _addToolMenu(self, parent):
 		menu = misc.ConfigMenu(parent, self.appx)
-		menu.signal_command.connect(         self.signal_command)
-		menu.signal_restore_defaults.connect(self.appx.preferences2018.clear_preferences)
-		menu.signal_save_settings.connect(   lambda: self._parent.config_global.saveGuiConfig())
-		menu.signal_save_settings.connect(   lambda: self.appx.preferences2018.save_preferences())
+		menu.signal_command.connect(
+			self.signal_command
+		)
+		menu.signal_restore_defaults.connect(
+			self.appx.preferences2018.clear_preferences
+		)
+		menu.signal_save_settings.connect(
+			lambda: self._parent.window.saveSettingsSignal.emit()
+		)
 		return menu
 
 	def _setupWindowDragging(self, noChrome=False):

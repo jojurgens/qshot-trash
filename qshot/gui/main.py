@@ -90,11 +90,14 @@ if qshot.TYPE_CHECKING:
 class QshotWindow(qtwindow.FunkyWindow):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
+	saveSettingsSignal = QtCore.Signal()
 
 	def __init__(self, parent=None, app=None, projectname='', page='', instance=None):
 		# type: (QtGui.QWidget|None, qshot.application.QshotApp, str, str, int) -> None
 
 		super(QshotWindow, self).__init__(parent)
+		self.saveSettingsSignal.connect(self.saveWindowSettings)
+
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 
@@ -525,7 +528,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			QtGui.QApplication.processEvents()
 			self.hide()
 
-		self.saveWindowSettings()
+		self.saveWindowSettings(writeJson=False) # aboutToQuit signal handles this
 
 		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()
@@ -545,10 +548,17 @@ class QshotWindow(qtwindow.FunkyWindow):
 		def _save_restore_setting________________(self): pass
 
 	@qshot.catch_errors
-	def saveWindowSettings(self, writeJson=None):
+	def saveWindowSettings(self, writeJson=True):
 		tm = time.time()
 		loggers.getLogger('qshot.SETTINGS').debug('QshotWindow.saveWindowSettings()')
 		self.app.preferences2018.save_preferences()
+		if writeJson:
+			from qshot.qt import qsettings
+			if qshot.DEV2024.qsettings_json:
+				qsettings.QSettingsOverride.saveOnQuit()
+			elif qshot.DEV2024.qsettings_py2_dump_on_quit:
+				qsettings.dump_py2_settings('qshot')
+
 			loggers.getLogger('qshot.SETTINGS').info(
 				'QshotWindow.saveWindowSettings()'
 				' - finished in {:2f} seconds'.format(time.time()-tm)
@@ -653,11 +663,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self.setWindowTitle()
 			# Save prefs each time we switch page
 			# FixMe: but only AFTER window has actually been built
-			self.saveWindowSettings()
+			self.saveSettingsSignal.emit()
 
 		elif what == 'setDirtyPage':
-			pass
-			#self.pageLoader._setDirtyPage(**args)
+			pass #self.pageLoader._setDirtyPage(**args)
 
 		elif what == 'setFontSize':
 			self.setFontSize(args)

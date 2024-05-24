@@ -147,8 +147,8 @@ class ConfigMenu(QtGui.QMenu):
 
 		if qshot._DEV24.qsettings_py2_dump_command:
 			def dumpPrefs():
-				from qshot.qt.qsettings import dump_py2_settings
-				dump_py2_settings()
+				from qshot.qt import qsettings
+				qsettings.dump_py2_settings('qshot') # py2_dump_command
 
 			qth.makeAction(
 				self, 'Backup Settings', dumpPrefs, qtawesome.icon('fa.save'),

@@ -99,6 +99,13 @@ GROUP_NAMES = {
 }
 _known_groups_names = GROUP_NAMES['qshot'] + GROUP_NAMES['qclock']
 
+
+def getQSettings(group, name):
+	# type: (str, str) -> QtCore.QSettings | QSettingsOverride
+	LOG.debug('Get QSettings for %s/%s' % (group, name))
+	qsettings = QtCore.QSettings(group, name)
+	return qsettings # allKeysValues(qsettings)
+
 class QSettingsOverride(object):
 	"""
 
@@ -156,11 +163,18 @@ class QSettingsOverride(object):
 		return text
 
 	def read(self):
-		if '-py3' in self._jsonSettings.filepath and not self._jsonSettings.filepath.exists():
+		import os
+		if '-py3' in self._jsonSettings.filepath and not self._jsonSettings.filepath.exists() or os.getenv('KJKJHUIHUHUH'):
 			# No py3 settings saved yet, so auto import from py2 settings
-			filepath = self._jsonSettings.filepath.replace('-py3', '')
+			filepath = settings_path(self._group, self._name, python_version=2)
+			#self._jsonSettings.filepath.replace('qshot-3.0-py3', 'qshot-py27')
+			if filepath.exists():
+				LOG.warn('qsettings: No py3 settings found. Using py2 settings')
+			else:
+				LOG.warn('qsettings: No py2 settings found. Using defaults')
 		else:
 			filepath = self._jsonSettings.filepath
+
 		if filepath.exists():
 			tm = time.time()
 			settings = self._jsonSettings.read(filepath)
@@ -169,6 +183,7 @@ class QSettingsOverride(object):
 				time.time()-tm, self._jsonSettings.filepath
 			))
 		else:
+			LOG.warn('qsettings: No settings found. Using defaults')
 			settings = {}
 		return settings
 
@@ -215,7 +230,13 @@ class QSettingsOverride(object):
 		 * qshot.core.preferences.QtSettings.save()
 		 saveSignal on this class, temp disabled
 		"""
-		JsonSettings(self._group, self._name).saveJsonBitch(self._settings)
+		qshot.RAISE_HELL('QSettingsOverride._write_qsettings')
+		JsonSettings(self._group, self._name)._saveJsonSettings(
+		    self._settings, called_by='QSettingsOverride._write_qsettings'
+		)
+
+	def save(self):
+		self._write_qsettings()
 
 	@classmethod
 	def saveOnQuit(cls, keys=None):
@@ -223,16 +244,12 @@ class QSettingsOverride(object):
 		if keys:
 			for key in keys:
 				if key in cls._cache:
-					JsonSettings(*key).saveJsonBitch(cls._cache[key])
+					JsonSettings(*key)._saveJsonSettings(cls._cache[key], called_by='QSettingsOverride.saveOnQuit')
 		else:
 			for key in cls._cache:
-				JsonSettings(*key).saveJsonBitch(cls._cache[key])
-
-
-	def save(self):
-		self._write_qsettings()
-
-	#_write_qsettings = write
+				JsonSettings(*key)._saveJsonSettings(
+				    cls._cache[key], called_by='QSettingsOverride.saveOnQuit'
+				)
 
 	# FixMe:
 	#     c:\qvisten_pipeline\qshot\packages\logview\logview\window.py
@@ -240,11 +257,6 @@ class QSettingsOverride(object):
 	#       Adds prefix to the current group and starts reading from an array. Returns the size of the array.
 	#     * beginWriteArray
 	#     * endArray
-
-def getQSettings(group, name):
-	# type: (str, str) -> QtCore.QSettings | QSettingsOverride
-	qsettings = QtCore.QSettings(group, name)
-	return qsettings # allKeysValues(qsettings)
 
 def get_settings_debugdata(app):
 	data = {
@@ -259,16 +271,17 @@ def get_settings_debugdata(app):
 
 def allKeysValues(qsettings):
 	# type: (QtCore.QSettings | QSettingsOverride) -> dict
+	LOG.debug('allKeysValues')
 	settings = {}
 
 	failedKeys = []
 	for k in qsettings.allKeys():
-			try:
-				settings[k] = qsettings.value(k)
-			except Exception as err:
+		try:
+			settings[k] = qsettings.value(k)
+		except Exception as err:
 			# TypeError: possibly a QVariant error, or Python 2/3 pickle error
 			LOG.error('QSettings error - Config.get_saved_settings (%s): %s' % (k, repr(err)))
-				failedKeys.append((k, repr(err)))
+			failedKeys.append((k, repr(err)))
 	if failedKeys:
 		try:
 			raise qshot.exc.HandledError(
@@ -289,17 +302,17 @@ class JsonSettings(object):
 	def __init__(self, group, name, filepath=''):
 		self.group = group.replace('-py3', '')
 		self.name = name
-		self.filepath = Path(filepath) or settings_path(group, name, 'json')
+		self.filepath = Path(filepath) or settings_path(group, name)
 
 	def __repr__(self):
 		splat = super(JsonSettings, self).__repr__().split(' ')
 		text = '%s (%s/%s) %s' % (splat[0], self.group, self.name, ' '.join(splat[1:]))
 		return text
 
-	def saveJsonBitch(self, data, filepath=''):
+	def _saveJsonSettings(self, data, filepath='', called_by=None):
 		# Note, if you get ValueError: Circular reference detected here, the most likely
-		# reason is that the json encoder is barfin on some Qt value. See implementation
-		# for QtCore.QByteArray and Qt.SortOrder below in self._json_encoder() for how
+		# reason is that the json encoder is barfin' on some Qt data type. See implementation
+		# for QByteArray and other types below in self._json_encoder() for how
 		# to handle this
 		if not data:
 			qsettings = getQSettings(self.group, self.name)
@@ -331,6 +344,7 @@ class JsonSettings(object):
 		    called_by, filepath.bslash, time.time()-tm)
 		)
 		return filepath
+	#_saveJsonSettings = save
 
 	def read(self, filepath=''):
 		"""
@@ -361,7 +375,7 @@ class JsonSettings(object):
 			return {}
 
 	def _json_encoder(self, obj):
-		if isinstance(obj, tuple):#and obj and isinstance(obj[0], QtCore.QByteArray):
+		if isinstance(obj, tuple):
 			obj
 		if isinstance(obj, QtCore.QByteArray):
 			return {
@@ -418,6 +432,14 @@ class JsonSettings(object):
 	def _giorgio_moroder(self):
 		print('poof')
 
+def writeAll():
+	tm = time.time()
+	for key in QSettingsOverride._cache:
+		JsonSettings(*key)._saveJsonSettings(
+		    QSettingsOverride._cache[key], called_by='writeAll'
+		)
+	LOG.debug('writeAll finished in {:.2f} seconds'.format(time.time()-tm))
+
 def dump_py2_settings(app_name):
 	r"""
 	C:\Users\jo\_qshot\settings\qshot3-py2\qshot-3.0-QshotWindow.json
@@ -447,6 +469,7 @@ def dump_py2_settings(app_name):
 		ToolBar.save_settings, ToolBar.saved_settings2
 		from qload.gui.sidebar.assetlist import demo #
 
+	assert sys.version_info.major==2
 	LOG.info('DUMPING %s py2 SETTINGS' % app_name)
 
 	if sys.version_info.major==3:
@@ -469,6 +492,7 @@ def dump_py2_settings(app_name):
 		if (group, name) == ('qshot-3.0', 'OLD_CONFIG'):
 			_remove_stupid_data(data)
 
+		JsonSettings(group, name)._saveJsonSettings(data, called_by='dump_py2_settings')
 	LOG.info('DUMP %s py2 SETTINGS DONE' % app_name)
 
 def _connectAboutToQuit(app_name, callback=dump_py2_settings):
@@ -563,7 +587,7 @@ def _demo():
 			self.text.setText(self.settings.value('text2', ''))
 
 	QSettingsOverride._cache = {}
-	_patch_qsettings(force=True)
+	_patch_qsettings()
 	qapp.aboutToQuit.connect(QSettingsOverride.saveOnQuit, QtCore.Qt.DirectConnection)
 
 	widget2 = MyWidget2()

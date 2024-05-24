@@ -119,10 +119,12 @@ class QshotApp(_base):
 		if pyw is None:
 			pyw = 'qshot-de2v' not in __file__
 
-		qsettings = self.window.config_global.save()
-		self.preferences2018.save_preferences()
-		if not exit and qsettings:
-			qsettings.setValue('OVERRIDE_offset_window', True)
+		# We MUST ensure prefs are written before launching any new Qshot processes,
+		# so call saveWindowSettings directly rather than using signal
+		self.window.saveWindowSettings()
+
+		#if not exit and qsettings:
+		#	qsettings.setValue('OVERRIDE_offset_window', True)
 
 		pyfile = (_qshot.PACKAGE_ROOT + "/qshot_main.pyw" if pyw
 		          else _qshot.ROOT + "/gui/main.py")
