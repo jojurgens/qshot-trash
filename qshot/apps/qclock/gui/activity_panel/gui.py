@@ -13,6 +13,7 @@ import qshot.icons2 as qicons
 import qshot.qt.window as qtwindow
 from qshot.qt.widgets.separator import Separator
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
+from qshot import loggers
 
 try:
 	from ...config import constants as const
@@ -32,6 +33,8 @@ TOOLTIPS = {
     'recentTasksCombo': "Add a task you've recently written hours on",
     'userTasksCombo': "Add a task that has been assigned to you in Qshot"
 }
+
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS')
 
 class ActivityDialog(qtwindow.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
@@ -222,7 +225,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			super(ActivityDialog, self).close()
 
 	def closeEvent(self, e):
-		print('[shutdown]: %s closeEvent' % self.__class__.__name__)
+		_PREFSLOG.debug('[shutdown]: %s closeEvent' % self.__class__.__name__)
 		self.saveWindowSettings()
 		if self._dont_close:
 			self.hide()
@@ -238,7 +241,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		return data
 
 	def saveWindowSettings(self):
-		print('[shutdown]: ActivityDialog.saveWindowSettings()')
+		_PREFSLOG.debug('[shutdown]: ActivityDialog.saveWindowSettings()')
 		qsettings = super(ActivityDialog, self).saveWindowSettings()
 		for k, v in self.guiState().items():
 			qsettings.setValue(k, v)

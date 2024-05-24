@@ -4,6 +4,7 @@ from __future__ import division
 import warnings
 from qshot.qsix import basestring
 import qshot
+from qshot import loggers
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
 from qshot.qt import set_windows_app_id
 from qshot.qt.widgets import dialogs
@@ -19,6 +20,8 @@ else:
 	from qshot.ui.icons_gui import gui_qrc # type: ignore
 """
 
+
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS.qt_window')
 
 class FunkyCore(qtw.Base):
 	_windowIcon = ''
@@ -183,7 +186,7 @@ class FunkyCore(qtw.Base):
 	def _closeChildren(self):
 		for win in self._windowChildren:
 			if not qshot.qt.isdeleted(win):
-				print('[shutdown]: %s close child: %s' % (self.__class__.__name__, win))
+				_PREFSLOG.debug('[shutdown]: %s close child: %s' % (self.__class__.__name__, win))
 				try:
 					win.close(force=True)
 				except TypeError:
@@ -193,7 +196,7 @@ class FunkyCore(qtw.Base):
 	def closeEvent(self, event):
 		# type: (QtCore.QEvent) -> None
 		self = self # type: QtGui.QMainWindow | QtGui.QDialog
-		print('[shutdown]: %s closeEvent' % self.__class__.__name__)
+		_PREFSLOG.debug('[shutdown]: %s closeEvent' % self.__class__.__name__)
 
 		# Close any child windows first, in order to trigger any close events,
 		# like saving preferences - plus it looks ugly if the child windows
@@ -310,7 +313,7 @@ class FunkyCore(qtw.Base):
 		return settings
 
 	def saveWindowSettings(self):
-		print('[shutdown]: FunkyCore.saveWindowSettings()')
+		_PREFSLOG.debug('[shutdown]: FunkyCore.saveWindowSettings()')
 		# type: () -> QtCore.QSettings
 		if not self._windowId:
 			return

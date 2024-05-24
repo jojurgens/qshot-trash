@@ -1,6 +1,4 @@
 import sys
-##import warnings
-##warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 
 if __name__=='__main__':
@@ -43,6 +41,8 @@ else:
 
 import qshot
 from _qshot_bootstrap import MAC, FAKE_MAC
+from qshot import loggers
+from qshot.qt import qsettings
 
 if MAC or FAKE_MAC:
 	qshot.REST = True

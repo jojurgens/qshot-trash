@@ -13,7 +13,7 @@ from qshot.apps import qproject
 
 from qshot import loggers
 from qshot.qsix import basestring
-_PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS.main_config')
 
 _DRAGDROP_GLOBAL_PREFS_HACK = {}
 _marker = object
@@ -284,6 +284,7 @@ class GuiConfig(object):
 
 	@loggers.calltime(0.1, _PREFSLOG)
 	def saveGuiConfig(self):
+		tm = time.time()
 		if 'EntityWindow' in str(self._parent):
 			return
 		_PREFSLOG.debug('')
@@ -352,7 +353,7 @@ class GuiConfig(object):
 		set_preference_value(
 			self.app18, qsettings, '', '__qsettings', settingsData
 		)
-
+		_PREFSLOG.info('Got old gui settings in {:.2f} seconds'.format(time.time()-tm))
 		return qsettings
 
 	def save_pages(self, qsettings):

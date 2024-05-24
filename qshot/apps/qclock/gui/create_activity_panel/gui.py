@@ -229,7 +229,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		return data
 
 	def saveWindowSettings(self):
-		print('[shutdown]: create_activity_panel.ActtivityDialog.saveWindowSettings()')
+		_PREFSLOG.debug('[shutdown]: create_activity_panel.ActtivityDialog.saveWindowSettings()')
 		qsettings = super(ActivityDialog, self).saveWindowSettings()
 		for k, v in self.guiState().items():
 			qsettings.setValue(k, v)

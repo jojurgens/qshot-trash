@@ -20,7 +20,7 @@ import qshot.gui.sidebar.sidebar_filters as sbf
 from qshot.gui.sidebar.__init__ import _SideBarGui_base
 accordion.AccordionWidget.NoDragDrop = True
 
-_PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS_GET.sidebar')
 
 class SideBarGui(_SideBarGui_base):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBarGui')
@@ -392,7 +392,7 @@ class SideBar(object):
 		# individual boxs is applied by the box class. Eventually we'll probably
 		# use something similar to this to apply different saved
 		# config/bookmarks, so keep it for now
-		_PREFSLOG.debug('')
+		_PREFSLOG.nag('')
 
 		if self.sideBarPrefs.get('text_search'):
 			# Set the text in the search lineEdit
@@ -426,7 +426,7 @@ class SideBar(object):
 
 	def appPrefs_sidebarGetState(self, saveBoxes=None, caller=''): # SideBar
 		"""Save filterBox order and collapse state"""
-		_PREFSLOG.info('Save settings on %s' % self.objectName())
+		_PREFSLOG.nag('Save settings on %s' % self.objectName())
 
 		box_order = []
 		for i in range2(self.gui.accordion_widget.widget().layout().count()-1):

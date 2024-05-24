@@ -1,6 +1,6 @@
 """
 `QSettingsOverride` overrides `QtCore.QSettings` in order to save Qt
-preferences as json instead of default `QSettings` format, which uses
+preferences as json instead of default `QSettings` format. The latter uses
 pickle and so has limited compatibility between different Python versions.
 
 This is NOT a complete replacement for Qt's QSettings - only the parts
@@ -47,9 +47,16 @@ import qshot
 from qshot import Path
 from qshot.qt import QtCore, QtGui, Qt
 
+from qshot import loggers
+LOG = loggers.getLogger('qshot.SETTINGS.qsettings')
+loggers.getLogger('qshot.SETTINGS_GET').setLevel(loggers.NAG)
+
 if 0:
 	import qshot.qt, qshot.core.preferences, qshot.gui.main_config, qshot.gui.misc, qshot.gui.manage, qshot.qt.qsettings
 	import qload.launch
+
+	# When running in Python 2, when this is True:
+	qshot.DEV2024.qsettings_py2_dump_on_quit
 
 	# if this is True:
 	qshot.DEV2024.qsettings_json
@@ -96,8 +103,7 @@ class QSettingsOverride(object):
 	"""
 
 	Emulates the behavior of `QtCore.QSettings`, using json files that are
-	managed by the `JsonSettings` class. While the latter simply reads and writes
-	a dict of settings,
+	managed by the `JsonSettings` class.
 
 	Handes caching and emulates the behavior of
 	`QtCore.Qsettings` by providing replacements for most of the main methods
@@ -108,9 +114,9 @@ class QSettingsOverride(object):
 	#saveSignal = QtCore.Signal()
 	#saveSignalProxy = None
 	_cache = {}
-	_cacheSettings = {}
 
 	def __init__(self, group, name):
+		LOG.debug('init QSettingsOverride')
 		#super(QSettingsOverride, self).__init__()
 		self._group = group#
 		self._name = name
@@ -158,7 +164,8 @@ class QSettingsOverride(object):
 		if filepath.exists():
 			tm = time.time()
 			settings = self._jsonSettings.read(filepath)
-			print('Read Python 2 settings in {:.2f} seconds from {}'.format(
+			LOG.info(
+			    'qsettings: Read settings in {:.2f} seconds from {}'.format(
 				time.time()-tm, self._jsonSettings.filepath
 			))
 		else:
@@ -212,6 +219,7 @@ class QSettingsOverride(object):
 
 	@classmethod
 	def saveOnQuit(cls, keys=None):
+		LOG.debug('Save stuff')
 		if keys:
 			for key in keys:
 				if key in cls._cache:
@@ -259,7 +267,7 @@ def allKeysValues(qsettings):
 				settings[k] = qsettings.value(k)
 			except Exception as err:
 			# TypeError: possibly a QVariant error, or Python 2/3 pickle error
-				print('QSettings error - Config.get_saved_settings (%s): %s' % (k, repr(err)))
+			LOG.error('QSettings error - Config.get_saved_settings (%s): %s' % (k, repr(err)))
 				failedKeys.append((k, repr(err)))
 	if failedKeys:
 		try:
@@ -318,7 +326,10 @@ class JsonSettings(object):
 			with open(filepath2, 'w') as f:
 				json.dump(extra_data, f, indent=4, sort_keys=True, default=self._json_encoder)
 
-		print('Write {}: {:.2f} sec:'.format(filepath.bslash, time.time()-tm))
+		LOG.debug(
+		    'JsonSettings.save called by {} - Write {} in {:.2f} sec'.format(
+		    called_by, filepath.bslash, time.time()-tm)
+		)
 		return filepath
 
 	def read(self, filepath=''):
@@ -408,11 +419,35 @@ class JsonSettings(object):
 		print('poof')
 
 def dump_py2_settings(app_name):
-	print('DUMPING %s SETTINGS-----------------------' % app_name)
-	if qshot._NAVIGATION_HELPER:
-		assert qshot._DEV24.qsettings_py2_dump_command
-		from qshot.qt.qsettings import dump_py2_settings
-		from qshot.gui.misc import ConfigMenu
+	r"""
+	C:\Users\jo\_qshot\settings\qshot3-py2\qshot-3.0-QshotWindow.json
+	C:\Users\jo\_qshot\settings\qshot3-py2\qshot-3.0-OLD_CONFIG.json
+	C:\Users\jo\_qshot\settings\qshot3-py2\qshot-3.0.json
+	"""
+	if 0:
+		# C:\Users\jo\_qshot\settings\qshot3-py2\Qshot-qshot-3.0.json
+		# C:\Users\jo\_qshot\settings\qshot3-py3\Qshot-qshot-3.0.json
+		##    ['heltsuper/Shot-page[0]/SubTabs-bottom-geometry', 'heltsuper/Shot-page[0]/SubTabs-bottom-state',
+		##     '.../SubTabs-right-geometry', '.../SubTabs-right-state',
+		##
+		##     "sabeltann2/Shot-page[0]-mainTabIndex": 1,
+		##     "sabeltann2/Shot-page[1]-mainTabIndex": 1,
+		##     "sabeltann2/Shot-page[2]-mainTabIndex": 1,
+		##     ]
+         #
+		qshot.__id2__ # = 'qshot-3.0'
+		qshot.application.QshotApp._app_id_2018 # = ['Qshot', qshot.__id2__]
+
+		# possibly only used for:
+		(qshot.gui.pages.entity_page.EntityPage.saveSettings,
+		 qshot.gui.pages.entity_page.EntityPage.restoreSettings)
+
+		qshot.__id2__ # apperantly used for various demosm, and Gallery toolbar
+		from qshot.entities.assetfile.page.assetfile_toolbar import ToolBar
+		ToolBar.save_settings, ToolBar.saved_settings2
+		from qload.gui.sidebar.assetlist import demo #
+
+	LOG.info('DUMPING %s py2 SETTINGS' % app_name)
 
 	if sys.version_info.major==3:
 		raise Exception('Only use this with Python 2')
@@ -434,12 +469,7 @@ def dump_py2_settings(app_name):
 		if (group, name) == ('qshot-3.0', 'OLD_CONFIG'):
 			_remove_stupid_data(data)
 
-		filepath = Path(
-			'%userprofile%/_qshot/settings/qshot-py27/{group}-{name}.json'
-			.format(**locals())
-			).expandvars()
-		JsonSettings(group, name, filepath).saveJsonBitch(data)
-	print('DUMP %s SETTINGS DONE---------------------' % app_name)
+	LOG.info('DUMP %s py2 SETTINGS DONE' % app_name)
 
 def _connectAboutToQuit(app_name, callback=dump_py2_settings):
 	loggers.getLogger('qshot.SETTINGS')._log(
@@ -544,5 +574,3 @@ def _demo():
 
 if __name__=='__main__':
 	_demo()
-
-

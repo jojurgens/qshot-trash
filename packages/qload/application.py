@@ -564,6 +564,9 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 		self._recent_files_max_length = 20
 		super(QloadPreferences, self).__init__(*args, **kwargs)
 
+	def save_preferences(self):
+		pass
+
 	def _get_settings(self):
 		settings = qshot.core.preferences.QtSettings(self._app)
 		settings.settings()

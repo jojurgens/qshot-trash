@@ -76,7 +76,6 @@ import qshot.gui.widgets.loginWidget as loginWidget
 
 loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
-_PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 if qshot.TYPE_CHECKING:
 	import qshot.application
@@ -505,15 +504,16 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self._splashsScreenDeleted = True
 
 	def closeEvent(self, event):
-		print('[shutdown]: %s closeEvent' % self.__class__.__name__)
-		self._log.debug('')
+		loggers.getLogger('qshot.SETTINGS').debug(
+			'[shutdown]: %s closeEvent' % self.__class__.__name__
+		)
+
 		for k in ('gallery','note'):
 			imgViewer = self._dialogs['imageViewers'][k]
 			if imgViewer and imgViewer.isVisible():
 				imgViewer._restoreMainWindow()
 				event.ignore()
 				return
-
 
 		# Close any child windows first, in order to trigger any close events,
 		# like saving preferences - plus it looks ugly if the child windows
@@ -546,13 +546,16 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def saveWindowSettings(self, writeJson=None):
-		print('[shutdown]: QshotWindow.saveWindowSettings() - calls app.preferences2018.save_preferences()')
-		_PREFSLOG.debug('')
+		tm = time.time()
+		loggers.getLogger('qshot.SETTINGS').debug('QshotWindow.saveWindowSettings()')
 		self.app.preferences2018.save_preferences()
+			loggers.getLogger('qshot.SETTINGS').info(
+				'QshotWindow.saveWindowSettings()'
+				' - finished in {:2f} seconds'.format(time.time()-tm)
+			)
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
-		_PREFSLOG.debug('')
 		cnf = self.config_global.get('main_window')
 		if not cnf:
 			return
@@ -1203,4 +1206,3 @@ main = launch
 if __name__=='__main__':
 	# Try to use __main__.py in the same folder as this
 	launch()
-

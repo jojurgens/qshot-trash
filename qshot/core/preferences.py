@@ -8,7 +8,7 @@ from copy import deepcopy
 import qshot
 import _qshot_bootstrap
 from qshot import loggers
-_PREFSLOG = loggers.getLogger('qshot.PREFS.core_preferences')
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS.core_preferences')
 
 class _Constants(object):
 	PROJECT = 'project2018'
@@ -47,8 +47,8 @@ class Preferences(object):
 		# the same effect as just defining defaults in a dict, so the saved
 		# settings will always win
 		if qshot.DEV2024.qsettings_simplifiedLoad:
-		for k, v in self._settings._saved_settings.items():
-			self.__dict__[k] = v
+			for k, v in self._settings._saved_settings.items():
+				self.__dict__[k] = v
 		else:
 			for k, v in self._settings.settings().items():
 				self.__dict__[k] = v
@@ -87,7 +87,7 @@ class Preferences(object):
 
 	_marker = object()
 	def get(self, key, default=_marker):
-		_PREFSLOG.debug("Get preferences for '%s'" % key)
+		_PREFSLOG.nag("Get preferences for '%s'" % key)
 		# Hack - when creating a duplicate page, reuse prefs from first one
 		# YOU STUPID BALL OF WOOL
 		# I don't think this works - or has even been implemented
@@ -128,6 +128,7 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
+		tm = time.time()
 		import qshot # stupid Python
 
 		_PREFSLOG.debug("")
@@ -196,11 +197,6 @@ class Preferences(object):
 			qshot.RAISE_HELL('PREFS SIDEBAR')
 		data.pop('sidebars', None) # huh?
 
-		# Parts of the prefs are still in the old GuiConfig system, so call save
-		# on that as well. The actual data will be written by that class.
-		if hasattr(self._app, 'global_config'):
-			self._app.global_config.saveGuiConfig()
-
 		# Okay... So, the current system is to write prefs for
 		# each widget/objectName. But what if we want to write directly to prefs
 		# Maybe above should be getWidgetState and writing directly should be getPreferences
@@ -215,9 +211,14 @@ class Preferences(object):
 
 		import qshot.qt.qsettings
 		data['__qsettings'] = qshot.qt.qsettings.get_settings_debugdata(self._app)
+		_PREFSLOG.info('Got all core.preferences in {:.2f} seconds'.format(time.time()-tm))
+
+		# Parts of the prefs are still in the old GuiConfig system, so call save
+		# on that as well. The actual data will be written by that class.
+		if hasattr(self._app, 'global_config'):
+			self._app.global_config.saveGuiConfig()
 
 		self._settings.saveAppPrefs(data)
-		_PREFSLOG.debug("")
 
 	def clear_preferences(self):
 		_PREFSLOG.info('Restore defaults')
@@ -264,16 +265,16 @@ class QtSettings(object):
 		self._id_2018 = app.id_2018
 
 		if qshot.DEV2024.qsettings_simplifiedLoad:
-		from qshot.qt import qsettings # avoid circular
-		self._qsettings = qsettings.getQSettings(*self._id_2018) # ('qshot-3.0'/'qshot-3.0-py3', 'QshotWindow')
-		self._saved_settings = qsettings.allKeysValues(self._qsettings)
+			from qshot.qt import qsettings # avoid circular
+			self._qsettings = qsettings.getQSettings(*self._id_2018) # ('qshot-3.0'/'qshot-3.0-py3', 'QshotWindow')
+			self._saved_settings = qsettings.allKeysValues(self._qsettings)
 
-		if qshot.DEV2024.qsettings_assertAllKeysValues:
-			qsettings2 = QSettings(*self._id_2018)
-			_saved_settings2 = {}
-			for k in qsettings2.allKeys():
-				_saved_settings2[k] = qsettings2.value(k)
-			assert self._saved_settings == _saved_settings2
+			if qshot.DEV2024.qsettings_assertAllKeysValues:
+				qsettings2 = QSettings(*self._id_2018)
+				_saved_settings2 = {}
+				for k in qsettings2.allKeys():
+					_saved_settings2[k] = qsettings2.value(k)
+				assert self._saved_settings == _saved_settings2
 		else:
 			self._qsettings = QSettings(*self._id_2018)
 			self._saved_settings = {}

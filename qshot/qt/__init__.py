@@ -72,6 +72,7 @@ from _init_qt import (
 	QT_VERSION_STR as __version__
 ) # type: ignore
 from qshot.qsix import long
+
 _LOG = _loggers.getLogger(__name__)
 
 # -----------------------------------------------------------------------------
@@ -86,6 +87,7 @@ if not _qshot_bootstrap.NO_QT:
 
 
 def _patch_qsettings(keys=None, autoSave=False):
+	LOG = _loggers.getLogger('qshot.PREFS.qsettings')
 	import qshot.config
 	from . import qsettings
 	QtCore._QSettings_original = QtCore.QSettings
