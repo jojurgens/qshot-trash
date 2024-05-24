@@ -303,6 +303,9 @@ class JsonSettings(object):
 		savedata = data.copy()
 		extra_data = savedata.pop(extra, None)
 
+		if (self.group, self.name) == ('qshot-3.0', 'OLD_CONFIG'):
+			_remove_stupid_data(data)
+
 		filepath = Path(filepath) if filepath else self.filepath
 		filepath.parent.mkdir()
 
@@ -325,10 +328,10 @@ class JsonSettings(object):
 		"""
 		filepath = filepath or self.filepath
 		data = self._read_json(filepath)
-
+		LOG.debug('Read settings from %s' % filepath)
 
 		if (self.group, self.name) == ('qshot-3.0', 'OLD_CONFIG'):
-			data = _fix_tuple_keys('to_old', data)
+			_remove_stupid_data(data)
 
 		extra = 'children' if self.name.lower()=='qshotwindow' else 'widgets'
 		filepath2 = filepath.replace('.json', '--%s.json' % extra)
@@ -428,9 +431,8 @@ def dump_py2_settings(app_name):
 			)):
 				data.pop(k)
 
-		# Convert tuple keys
 		if (group, name) == ('qshot-3.0', 'OLD_CONFIG'):
-			data = _fix_tuple_keys('to_new', data)
+			_remove_stupid_data(data)
 
 		filepath = Path(
 			'%userprofile%/_qshot/settings/qshot-py27/{group}-{name}.json'
@@ -449,33 +451,10 @@ def _connectAboutToQuit(app_name, callback=dump_py2_settings):
         lambda: callback(app_name)
     )
 
-def _fix_tuple_keys(direction, data):
-	"""
-	For example:
-		{(943L, 'PlayItem'): [{'code': u'foo', 'entity_type': 'Playlist', 'id': 495}],
-		(1008, 'Slate'): [{'code': u'q003.0', 'entity_type': 'Sequence', 'id': 3631}],
-		(1476L, 'PlayItem'): [],
-		(1476L, 'Slate'): [],
-		(1546L, 'DeadJob'): []}
-
-	is converted to a dict of {project_id: {entity_type: []
-	"""
-	if direction=='to_new':
-		# New version that works with json
-		newdata = {}
-		if data.get('entitylist_selections'):
-			if direction=='to_new':
-				for (project_id, entity_type), items in data['entitylist_selections'].items():
-					project_id = int(project_id)
-					newdata.setdefault(project_id, {})[entity_type] = items
-			else:
-				# convert back to old format
-				for project_id, items in data['entitylist_selections'].items():
-					for entity_type, entities in items.items():
-						newdata.setdefault((project_id, entity_type), []).extend(entities)
-			data['entitylist_selections'] = newdata
-	return data
-
+def _remove_stupid_data(data):
+	if 'entitylist_selections' in data:
+		LOG.warn('Remove entitylist_selections from saved settings')
+		data.pop('entitylist_selections')
 
 
 def settings_path(group, name, python_version=sys.version_info.major):
