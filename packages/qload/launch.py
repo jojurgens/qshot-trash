@@ -53,6 +53,7 @@ import qshot
 from qshot import loggers
 import qshot.qt
 import qshot.qt.style
+import qshot.qt.settings as qtsettings
 import qshot.gui.misc
 
 from qload.gui import window
@@ -76,7 +77,7 @@ _PROJECTNAME = os.getenv('PROJECTNAME', 'fullgass')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
-	qshot.qt._patch_qsettings()
+	qtsettings.patchQSettings()
 
 	LOG.info('Launch QLoad')
 	if not qshot.gui.misc.test_database_connection(None):

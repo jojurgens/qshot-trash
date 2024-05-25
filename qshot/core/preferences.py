@@ -6,8 +6,9 @@ import datetime as dt
 from copy import deepcopy
 
 import qshot
-import _qshot_bootstrap
+##import _qshot_bootstrap
 from qshot import loggers
+##import qshot.qt.settings as qtsettings
 _PREFSLOG = loggers.getLogger('qshot.SETTINGS.core_preferences')
 
 class _Constants(object):
@@ -128,6 +129,8 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
+		import qshot.qt.settings as qtsettings # no circle jerk here, thank you
+
 		tm = time.time()
 		import qshot # stupid Python
 
@@ -209,8 +212,7 @@ class Preferences(object):
 				if any([k in data.keys() for k in prefs.keys()]):
 					qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
 
-		import qshot.qt.qsettings
-		data['__qsettings'] = qshot.qt.qsettings.get_settings_debugdata(self._app)
+		data['__qsettings'] = qtsettings.get_settings_debugdata(self._app)
 		_PREFSLOG.info('Got all core.preferences in {:.2f} seconds'.format(time.time()-tm))
 
 		# Parts of the prefs are still in the old GuiConfig system, so call save
@@ -265,9 +267,9 @@ class QtSettings(object):
 		self._id_2018 = app.id_2018
 
 		if qshot.DEV2024.qsettings_simplifiedLoad:
-			from qshot.qt import qsettings # avoid circular
-			self._qsettings = qsettings.getQSettings(*self._id_2018) # ('qshot-3.0'/'qshot-3.0-py3', 'QshotWindow')
-			self._saved_settings = qsettings.allKeysValues(self._qsettings)
+			import qshot.qt.settings as qtsettings # avoid circular
+			self._qsettings = qtsettings.getQSettings(*self._id_2018) # ('qshot-3.0'/'qshot-3.0-py3', 'QshotWindow')
+			self._saved_settings = qtsettings.allKeysValues(self._qsettings)
 
 			if qshot.DEV2024.qsettings_assertAllKeysValues:
 				qsettings2 = QSettings(*self._id_2018)
@@ -282,12 +284,6 @@ class QtSettings(object):
 	if not qshot.DEV2024.qsettings_simplifiedLoad:
 		def settings(self, refresh=False):
 			tm = time.time()
-
-			#from qshot.qt import qsettings # avoid circular
-			#self._saved_settings  = qsettings.allKeysValues(
-			#	self._id_2018[0], self._id_2018[0], self._qsettings
-			#)
-			#else:
 			self._saved_settings = {}
 			if not self._saved_settings or refresh:
 				for k in self._qsettings.allKeys():

@@ -1,8 +1,10 @@
+import qshot.qt.settings._demo
+
 if __name__=='__main__':
 	import sys
 	sys.path.insert(0, '../')
 	from qdebug import widgets
-	foo = widgets._demo()
+	foo = qshot.qt.settings._demo._demo()
 	from qshot.qt.QtGui import QApplication
 	QApplication.instance().exec_()
 	sys.exit(0)

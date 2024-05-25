@@ -49,7 +49,7 @@ import _qshot_bootstrap
 import qshot.startup
 import qshot.application
 import qshot.qt
-from qshot.qt import qsettings
+import qshot.qt.settings as qtsettings
 from qshot.gui import main
 from qshot.gui import misc
 
@@ -114,9 +114,9 @@ def _do_launch(parent = None,
 	qshot.qt._patch_qt_logging()
 
 	if qshot.DEV2024.qsettings_py2_dump_on_quit:
-		qsettings._connectAboutToQuit('qshot', qsettings.dump_py2_settings)
+		qtsettings.connectAboutToQuit('qshot', qtsettings.dump_py2_settings)
 	elif qshot.DEV2024.qsettings_json:
-		qshot.qt._patch_qsettings(autoSave=True)
+		qtsettings.patchQSettings(autoSave=True)
 
 	if not misc.test_database_connection(parent=None):
 		if splashscreen: # meaning, it's running as standalone gui - not inside a dcc

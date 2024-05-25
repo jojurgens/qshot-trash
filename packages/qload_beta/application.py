@@ -666,7 +666,8 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 
 	def _get_settings(self):
 		settings = qshot.core.preferences.QtSettings(self._app)
-		settings.settings()
+		if not qshot.DEV2024.qsettings_simplifiedLoad:
+			settings.settings()
 		for k in ('recent_files', 'favorites',
 		          'recent_files_max_length', '_recent_files_max_length'):
 			if k in settings._qsettings.allKeys():

@@ -40,13 +40,12 @@ del _parser, _
 
 import qshot
 import qshot.api
-
+from qshot.qsix import basestring, map2, unicode
 
 qshot._QGRID_ENTITY = False
 
 import _qshot_bootstrap
 from qshot.lib import qdebug
-from qshot.qsix import basestring, map2, unicode
 from qshot import constants as c
 from qshot import loggers
 import qshot._timing as _timing
@@ -55,6 +54,7 @@ qshot._RUNNING_GUI = True
 _tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.settings as qtsettings
 import qshot.qt.window as qtwindow
 
 import qshot.qgrid.constants as qgconst
@@ -553,11 +553,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 		loggers.getLogger('qshot.SETTINGS').debug('QshotWindow.saveWindowSettings()')
 		self.app.preferences2018.save_preferences()
 		if writeJson:
-			from qshot.qt import qsettings
+			import qshot.qt.settings as qtsettings
 			if qshot.DEV2024.qsettings_json:
-				qsettings.QSettingsOverride.saveOnQuit()
+				qtsettings.QSettingsOverride.saveOnQuit()
 			elif qshot.DEV2024.qsettings_py2_dump_on_quit:
-				qsettings.dump_py2_settings('qshot')
+				qtsettings.dump_py2_settings('qshot')
 
 			loggers.getLogger('qshot.SETTINGS').info(
 				'QshotWindow.saveWindowSettings()'
@@ -796,8 +796,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			if qshot.DEV2024.qsettings_py2_dump_on_quit:
 				# temp hack wshile  switching from Python2 to Python3, ensures that QClock
 				# prefs are saved when closing QShot
-				from qshot.qt import qsettings
-				qsettings._connectAboutToQuit('qclock', qclock_app._take_a_big_dump)
+				qtsettings.setup.connectAboutToQuit('qclock', qclock_app._take_a_big_dump)
 		else:
 			qclock_app, window = self._qclock
 

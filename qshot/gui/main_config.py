@@ -3,13 +3,13 @@ import os, time, sys
 import warnings
 import qshot
 import qshot.api
-from qshot import C
+import qshot.constants as c
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
+import qshot.qt.settings as qtsettings
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.core.preferences import set_preference_value
-from qshot.apps import qproject
 
 from qshot import loggers
 from qshot.qsix import basestring
@@ -37,8 +37,8 @@ class GuiConfig(object):
 	        'play_audio': False,
 	        'auto_play': True,
 	        'loop': True,
-	        C.mediaviewer_separate_window: True,
-	        C.mediaviewer_reuse_window: True
+	        c.mediaviewer_separate_window: True,
+	        c.mediaviewer_reuse_window: True
 	    },
 
 	    # BUG #37371 Task display options are broken (show_all_tasks etc)
@@ -139,9 +139,10 @@ class GuiConfig(object):
 			self._fixStupidSettings()
 
 		if qshot.DEV2024.qsettings_simplifiedLoad:
-			from qshot.qt import qsettings # avoid circular
-			Qsettings = qsettings.getQSettings(*self._QSETTINGS_ID)
-			settings = qsettings.allKeysValues(Qsettings)
+			import qshot.qt.settings as qtsettings # avoid circular
+
+			Qsettings = qtsettings.getQSettings(*self._QSETTINGS_ID)
+			settings = qtsettings.allKeysValues(Qsettings)
 
 			if qshot.DEV2024.qsettings_assertAllKeysValues:
 				qsettings2 = QtCore.QSettings(*self._QSETTINGS_ID)
@@ -348,8 +349,7 @@ class GuiConfig(object):
 		set_preference_value(self.app18, qsettings, 'GuiConfig',
 		                     'fontSize', getattr(self,'fontSize', None))
 
-		import qshot.qt.qsettings
-		settingsData = qshot.qt.qsettings.get_settings_debugdata(self.app18)
+		settingsData = qtsettings.get_settings_debugdata(self.app18)
 		set_preference_value(
 			self.app18, qsettings, '', '__qsettings', settingsData
 		)
@@ -397,8 +397,8 @@ class GuiConfig(object):
 				else:
 					__other_stuff.append(widget)
 				try:
-					for c in widget.children():
-						recurse_children(c)
+					for child in widget.children():
+						recurse_children(child)
 				except:
 					pass
 			recurse_children(topWidget)#, is_stateful)

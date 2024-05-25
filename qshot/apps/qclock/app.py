@@ -885,8 +885,9 @@ class QClock(app_2022.CoreApp):
 		from qshot.qt.QtCore import QSettings
 		qsettings = QSettings('qshot-3.0', 'qclock')
 		qsettings.setValue('foo', str(dt.datetime.now()))
-		from qshot.qt import qsettings
-		qsettings.dump_py2_settings('qclock') # qclock gui aboutToQuit
+
+		import qshot.qt.settings as qtsettings
+		qtsettings.dump_py2_settings('qclock') # qclock gui aboutToQuit
 
 
 class CallbackHell(object):

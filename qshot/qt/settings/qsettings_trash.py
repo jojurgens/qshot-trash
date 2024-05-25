@@ -24,7 +24,7 @@ class ConfigMenu(QtGui.QMenu):
 
 if _qshot_bootstrap.DEV2024.qsettings_save_backup_command:
 	def save_backup(self):
-		from qshot.qt import qsettings
+		from qshot.qt.settings import qsettings
 		backup_date = dt.datetime.now()
 
 		self.save_preferences()
@@ -62,7 +62,7 @@ if qshot._DEV24.qsettings_save_backup_command:
 	"""
 	if _qshot_bootstrap.DEV2024.qsettings_save_backup_command:
 		def save_backup(self):
-			from qshot.qt import qsettings
+			from qshot.qt.settings import qsettings
 			backup_date = dt.datetime.now()
 
 			self.save_preferences()
