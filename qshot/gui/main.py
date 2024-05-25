@@ -95,7 +95,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def __init__(self, parent=None, app=None, projectname='', page='', instance=None):
 		# type: (QtGui.QWidget|None, qshot.application.QshotApp, str, str, int) -> None
 
-		super(QshotWindow, self).__init__(parent)
+		super(QshotWindow, self).__init__(parent, windowId=app.id_2018)
 		self.saveSettingsSignal.connect(self.saveWindowSettings)
 
 		if qshot.DEBUGMODE:
@@ -549,8 +549,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def saveWindowSettings(self, writeJson=True):
-		tm = time.time()
 		loggers.getLogger('qshot.SETTINGS').debug('QshotWindow.saveWindowSettings()')
+		super(QshotWindow, self).saveWindowSettings()
+		tm = time.time()
 		self.app.preferences2018.save_preferences()
 		if writeJson:
 			if qtsettings.OVERRIDE_QSETTINGS:
@@ -566,16 +567,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
-		cnf = self.config_global.get('main_window')
-		if not cnf:
-			return
-		if cnf.get('geometry'):
-			self.restoreGeometry(cnf['geometry'])
-		if cnf.get('state'):
-			self.restoreState(cnf['state'], 1)
-		else:
+		size, pos = super(QshotWindow, self).restoreWindowSettings()
+		if not size:
 			self.resize(1300, 1000)
-		self.setFontSize(processEvents=False)
+		#self.setFontSize(processEvents=False)
 
 	# ==========================================================================
 	if qshot._NAVIGATION_HELPER:

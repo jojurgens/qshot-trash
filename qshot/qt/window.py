@@ -295,14 +295,11 @@ class FunkyCore(qtw.Base):
 	if qshot._NAVIGATION_HELPER:
 		def _SETTINGS______________________________________________(self): self
 
-	def qsettings(self):
-		return QtCore.QSettings(*self._windowId)
-
 	def settings(self):
 		# type: () -> dict
 		"""Get all QSettings data translated to a nice Python dict"""
 		settings = {}
-		qsettings = self.qsettings()
+		qsettings = QtCore.QSettings(*self._windowId)
 		for k in qsettings.allKeys():
 			value = qsettings.value(k)
 			if value=='false':
@@ -313,37 +310,57 @@ class FunkyCore(qtw.Base):
 		return settings
 
 	def saveWindowSettings(self):
-		_PREFSLOG.debug('[shutdown]: FunkyCore.saveWindowSettings()')
 		# type: () -> QtCore.QSettings
+		self = self # type: QtGui.QMainWindow
 		if not self._windowId:
 			return
-		qsettings = self.qsettings()
-		qsettings.beginGroup("FunkyWindow")
-
-		qsettings.setValue('geometry', self.saveGeometry())
-		if isinstance(self, QtGui.QMainWindow):
-			qsettings.setValue('state', self.saveState(1))
-		qsettings.setValue("size", self.size())
-		qsettings.setValue("pos", self.pos())
-
+		_PREFSLOG.debug('[shutdown]: FunkyCore.saveWindowSettings()')
+		qsettings = QtCore.QSettings(*self._windowId)
+		qsettings.beginGroup(self.objectName())
+		geometry = self.geometry()
+		qsettings.setValue("size", (geometry.width(), geometry.height()))
+		qsettings.setValue("pos", (geometry.x(), geometry.y()))
 		qsettings.endGroup()
 		return qsettings
 
 	def restoreWindowSettings(self):
+		self = self # type: QtGui.QMainWindow
 		if not self._windowId:
-			return
-		qsettings = self.qsettings()
-		qsettings.beginGroup("FunkyWindow")
-		geometry = qsettings.value('geometry', None)
-		if geometry:
-			try:
-				self.restoreGeometry(qsettings.value('geometry', None))
-				if isinstance(self, QtGui.QMainWindow):
-					self.restoreState(qsettings.value('state', 1))
-			except:
-				# Fuck PyQtSide for storing QSettings as pickles
-				pass
+			return None, None
+
+		qsettings = QtCore.QSettings(*self._windowId)
+		qsettings.beginGroup(self.objectName())
+
+		size = qsettings.value('size', None)
+		pos = qsettings.value('pos', None)
+
+		if size:
+			self.resize(*size)  # Restore window size
+		if pos:
+			self.move(*pos)  # Restore window position
+			geometry = self.geometry()  # Get the current geometry after moving
+			availableGeometry = QtGui.QApplication.desktop().availableGeometry()  # Get available screen geometry
+			adjustPos = False
+
+			# Adjust if the window is off-screen (or almost off-screen) vertically
+			if geometry.top() > availableGeometry.bottom() - 200:
+				pos[1] = availableGeometry.bottom() - 200  # move window up a little
+				adjustPos = True
+			elif geometry.top() < availableGeometry.top():
+				pos[1] = 0  # Adjust position to top of the screen
+				adjustPos = True
+
+			# Check if the window is off-screen horizontally
+			if geometry.right() < availableGeometry.left() + 200:
+				pos[0] = 100  # Move whole window so that left side is on left edge of monitor
+				adjustPos = True
+			elif geometry.left() > availableGeometry.right() - 200:
+				pos[0] = availableGeometry.right() - 400  # Adjust position so more of window is visble on the right
+				adjustPos = True
+			if adjustPos:
+				self.move(*pos)  # Apply the adjusted position
 		qsettings.endGroup()
+		return size, pos
 
 
 	# -------------------------------------------------------------------------
