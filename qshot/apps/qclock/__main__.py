@@ -77,9 +77,9 @@ def run(splashscreen=_SPLASHSCREEN):
 		report_exceptions = False,
 	)
 
-	if qshot.DEV2024.qsettings_py2_dump_on_quit:
+	if qtsettings.PY2_DUMP_ON_QUIT:
 		qtsettings.connectAboutToQuit('qclock', qclock_app._take_a_big_dump)
-	elif qshot.DEV2024.qsettings_json:
+	elif qtsettings.OVERRIDE_QSETTINGS:
 		qtsettings.patchQSettings(autoSave=True)
 
 	if _SPLASHSCREEN:

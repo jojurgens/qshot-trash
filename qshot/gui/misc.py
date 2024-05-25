@@ -145,9 +145,9 @@ class ConfigMenu(QtGui.QMenu):
 		)
 		self.addSeparator()
 
-		if qshot._DEV24.qsettings_py2_dump_command:
+		import qshot.qt.settings as qtsettings
+		if qtsettings.PY2_DUMP_ON_QUIT:
 			def dumpPrefs():
-				import qshot.qt.settings as qtsettings
 				qtsettings.dump_py2_settings('qshot') # py2_dump_command
 
 			qth.makeAction(

@@ -133,18 +133,20 @@ class GuiConfig(object):
 			qsettings2.clear()
 
 	def get_saved_settings(self, projectname='', page=''):
+		import qshot.qt.settings as qtsettings
 		tm = time.time()
 		_PREFSLOG.debug('')
+
 		if QT_VERSION=='PyQt4':
 			self._fixStupidSettings()
 
-		if qshot.DEV2024.qsettings_simplifiedLoad:
+		if qtsettings.SIMPLIFIED_LOAD:
 			import qshot.qt.settings as qtsettings # avoid circular
 
 			Qsettings = qtsettings.getQSettings(*self._QSETTINGS_ID)
 			settings = qtsettings.allKeysValues(Qsettings)
 
-			if qshot.DEV2024.qsettings_assertAllKeysValues:
+			if qtsettings.ASSERT_ALL_KEYS_VALUES:
 				qsettings2 = QtCore.QSettings(*self._QSETTINGS_ID)
 				_saved_settings2 = {}
 				for k in qsettings2.allKeys():
@@ -206,7 +208,7 @@ class GuiConfig(object):
 		_PREFSLOG.debug('Read settings in %s seconds' % round(time.time()-tm, 4))
 
 
-	if not qshot.DEV2024.qsettings_simplifiedLoad:
+	if not qtsettings.SIMPLIFIED_LOAD:
 		def _get_all_qsettings(self):
 			#import qdebug; qdebug.wing()
 

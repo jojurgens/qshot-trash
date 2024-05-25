@@ -553,10 +553,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 		loggers.getLogger('qshot.SETTINGS').debug('QshotWindow.saveWindowSettings()')
 		self.app.preferences2018.save_preferences()
 		if writeJson:
-			import qshot.qt.settings as qtsettings
-			if qshot.DEV2024.qsettings_json:
+			if qtsettings.OVERRIDE_QSETTINGS:
 				qtsettings.QSettingsOverride.saveOnQuit()
-			elif qshot.DEV2024.qsettings_py2_dump_on_quit:
+
+			elif qtsettings.PY2_DUMP_ON_QUIT:
 				qtsettings.dump_py2_settings('qshot')
 
 			loggers.getLogger('qshot.SETTINGS').info(
@@ -793,7 +793,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				#window.close = close
 			self._windowChildren.append(window)
 
-			if qshot.DEV2024.qsettings_py2_dump_on_quit:
+			if qtsettings.PY2_DUMP_ON_QUIT:
 				# temp hack wshile  switching from Python2 to Python3, ensures that QClock
 				# prefs are saved when closing QShot
 				qtsettings.setup.connectAboutToQuit('qclock', qclock_app._take_a_big_dump)

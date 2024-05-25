@@ -10,7 +10,7 @@ REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 from _qshot_bootstrap import (
     __version__, __doc_version__, __major_version__,
     USERNAME, HOSTNAME,
-    DEV, DEV2022, DEBUGMODE, _DEBUG24, _DEBUG_TOOLTIPS, _DEBUG_CLASS_DICTS, DEV2024,
+    DEV, DEV2022, DEBUGMODE, _DEBUG24, _DEBUG_TOOLTIPS, _DEBUG_CLASS_DICTS,
     EXECUTABLE,
     __id__,  __id2__,
     ROOT, PACKAGE_ROOT,
@@ -19,8 +19,7 @@ from _qshot_bootstrap import (
     FAKE_MAC as _FAKE_MAC,
     PYTHON as _PYTHON,
     PYTHONW as _PYTHONW,
-	SESSION_NAME as _SESSION_NAME,
-	DEV2024 as _DEV24
+	SESSION_NAME as _SESSION_NAME
 ) # type: ignore
 
 __detailed_version__ = __version__ # backwards compatibility hack

@@ -12,6 +12,7 @@ _TM = time.time()
 
 import qshot
 from qshot import api
+import qshot.qt.settings as qtsettings
 import qshot.core.preferences
 from qshot import loggers
 from qshot import Path
@@ -666,7 +667,7 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 
 	def _get_settings(self):
 		settings = qshot.core.preferences.QtSettings(self._app)
-		if not qshot.DEV2024.qsettings_simplifiedLoad:
+		if not qtsettings.SIMPLIFIED_LOAD:
 			settings.settings()
 		for k in ('recent_files', 'favorites',
 		          'recent_files_max_length', '_recent_files_max_length'):

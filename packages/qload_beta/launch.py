@@ -58,7 +58,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	    applyStyle=parent is None
 	    and qshot.EXECUTABLE == 'python'
 	)
-	if qshot.DEV2024.qsettings_json:
+	if qtsettings.OVERRIDE_QSETTINGS:
 		qtsettings.patchQSettings()
 
 	LOG.info('Launch QLoad')

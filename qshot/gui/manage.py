@@ -113,9 +113,9 @@ def _do_launch(parent = None,
 
 	qshot.qt._patch_qt_logging()
 
-	if qshot.DEV2024.qsettings_py2_dump_on_quit:
+	if qtsettings.PY2_DUMP_ON_QUIT:
 		qtsettings.connectAboutToQuit('qshot', qtsettings.dump_py2_settings)
-	elif qshot.DEV2024.qsettings_json:
+	elif qtsettings.OVERRIDE_QSETTINGS:
 		qtsettings.patchQSettings(autoSave=True)
 
 	if not misc.test_database_connection(parent=None):

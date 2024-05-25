@@ -40,26 +40,26 @@ This will be cleaned once the move to Python 3 and the new json-based
 preferences system is completely done - but for now, we're keeping
 thing as they are to maximize compatibility.
 """
-
+import sys as _sys
 from .setup import patchQSettings, connectAboutToQuit
 from .python2 import dump_py2_settings
 from .helpers import get_settings_debugdata
 from .qsettings import QSettingsOverride, getQSettings, allKeysValues
 from .json_settings import JsonSettings
 
+_dev = 'dev' in __file__.lower() and 'master' not in __file__
 
+PY2_DUMP_ON_QUIT = _sys.version_info.major==2
+OVERRIDE_QSETTINGS = _sys.version_info.major==3
+SIMPLIFIED_LOAD = True
+ASSERT_ALL_KEYS_VALUES = SIMPLIFIED_LOAD
 
 if 0:
 	import qshot.qt, qshot.core.preferences, qshot.gui.main_config, qshot.gui.misc, qshot.gui.manage, qshot.qt.qsettings
 	import qload.launch
 
-	# When running in Python 2, when this is True:
-	qshot.DEV2024.qsettings_py2_dump_on_quit
-
-	# if this is True:
-	qshot.DEV2024.qsettings_json
-
-	# The following launchers will initiate the saving of settings:
+	# When running in Python 3 and OVERRIDE_QSETTINGS is True, the following
+	# launchers will initiate the saving of settings:
 	qshot.gui.manage.launch()
 	qshot.apps.qclock.__main__.run()
 	qload.launch()

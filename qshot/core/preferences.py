@@ -8,7 +8,6 @@ from copy import deepcopy
 import qshot
 ##import _qshot_bootstrap
 from qshot import loggers
-##import qshot.qt.settings as qtsettings
 _PREFSLOG = loggers.getLogger('qshot.SETTINGS.core_preferences')
 
 class _Constants(object):
@@ -28,8 +27,11 @@ class Preferences(object):
 	"""Defaults may be stored here or on the app""" # perhaps use only one
 
 	def __init__(self, app, preference_defaults, save_prefs_to_db):
+		import qshot.qt.settings as qtsettings
+
 		if not isinstance(app.id_2018, (list, tuple)):
 			qshot.RAISE_HELL('App has no version number - settings will not be saved')
+
 		_PREFSLOG.info(str(app))
 		self._app = app # app ok
 		self._cleared_settings = False
@@ -47,7 +49,7 @@ class Preferences(object):
 		# have been set already, to faciliate code completion and such. This has
 		# the same effect as just defining defaults in a dict, so the saved
 		# settings will always win
-		if qshot.DEV2024.qsettings_simplifiedLoad:
+		if qtsettings.SIMPLIFIED_LOAD:
 			for k, v in self._settings._saved_settings.items():
 				self.__dict__[k] = v
 		else:
@@ -261,17 +263,19 @@ class Preferences(object):
 
 class QtSettings(object):
 	def __init__(self, app):
-		_PREFSLOG.debug('')
 		from qshot.qt.QtCore import QSettings
+		import qshot.qt.settings as qtsettings
+		_PREFSLOG.debug('')
+
 		self._app = app # Can't connect - app.registry doesn't exist yet
 		self._id_2018 = app.id_2018
 
-		if qshot.DEV2024.qsettings_simplifiedLoad:
+		if qtsettings.SIMPLIFIED_LOAD:
 			import qshot.qt.settings as qtsettings # avoid circular
 			self._qsettings = qtsettings.getQSettings(*self._id_2018) # ('qshot-3.0'/'qshot-3.0-py3', 'QshotWindow')
 			self._saved_settings = qtsettings.allKeysValues(self._qsettings)
 
-			if qshot.DEV2024.qsettings_assertAllKeysValues:
+			if qtsettings.ASSERT_ALL_KEYS_VALUES:
 				qsettings2 = QSettings(*self._id_2018)
 				_saved_settings2 = {}
 				for k in qsettings2.allKeys():
@@ -281,24 +285,26 @@ class QtSettings(object):
 			self._qsettings = QSettings(*self._id_2018)
 			self._saved_settings = {}
 
-	if not qshot.DEV2024.qsettings_simplifiedLoad:
-		def settings(self, refresh=False):
-			tm = time.time()
-			self._saved_settings = {}
-			if not self._saved_settings or refresh:
-				for k in self._qsettings.allKeys():
-					try:
-						value = self._qsettings.value(k)
-						self._saved_settings[k] = value
-					except Exception as err: # TypeError, UnicodeDecodeError
-						msg = "app.preferences: QVariant %s" % k
-						self._app.report_message(msg, level='error')
-				#if echo:
-				#	print(list(self._saved_settings.keys()))
-				#	print(list(self._saved_settings.keys().get('children', {})))
-				#	print(list(self._saved_settings.keys().get('widgets', {})))
-				_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
-			return self._saved_settings
+	def settings(self, refresh=False):
+		import qshot.qt.settings as qtsettings
+		if not qtsettings.SIMPLIFIED_LOAD:
+			raise DeprecationWarning('foob')
+		tm = time.time()
+		self._saved_settings = {}
+		if not self._saved_settings or refresh:
+			for k in self._qsettings.allKeys():
+				try:
+					value = self._qsettings.value(k)
+					self._saved_settings[k] = value
+				except Exception as err: # TypeError, UnicodeDecodeError
+					msg = "app.preferences: QVariant %s" % k
+					self._app.report_message(msg, level='error')
+			#if echo:
+			#	print(list(self._saved_settings.keys()))
+			#	print(list(self._saved_settings.keys().get('children', {})))
+			#	print(list(self._saved_settings.keys().get('widgets', {})))
+			_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
+		return self._saved_settings
 
 	def set_preference_value(self, key, value):
 		#_PREFSLOG.debug('')
