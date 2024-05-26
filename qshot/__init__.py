@@ -27,7 +27,7 @@ __detailed_version__ = __version__ # backwards compatibility hack
 from .qsix import basestring
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
-from .core import get_app, connect_app
+from .core import get_app, connect_app, get_app_strict
 from .core.support import (
     PRINT, _entity_hash,
     _NO_VALUE, NULL
@@ -85,7 +85,7 @@ _NAVIGATION_HELPER = False
 """Used for code that will never be reached that is simply there to make navigation around the ide easier"""
 
 _PPATHS_REFACTOR = True
-_QGRID = 3 if 'dev' in __file__.lower() else 2
+_QGRID = 2 if 'dev' in __file__.lower() else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
