@@ -3,8 +3,10 @@
 # pyright: reportAssignmentType=false
 
 from __future__ import division
-import warnings
 from qshot.qsix import basestring
+import datetime as dt
+import warnings
+
 import qshot
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
@@ -332,8 +334,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 
 	def moveToMouse(self, offsetX=0, offsetY=20, centered=True):
 		self = _cast(FunkyWindow, self)
-		self.centerOnScreen()
-		point = self.mapFromGlobal(QtGui.QCursor.pos())
+		point = QtGui.QCursor.pos()
 		if centered:
 			x = point.x() - (self.width() // 2) + offsetX
 		else:
@@ -369,12 +370,14 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		if not self.objectName():
 			qshot.RAISE_HELL('Window %s has no objectName - cannot save settings')
 
-		qsettings.beginGroup(self.objectName())
 		geometry = self.geometry()
-		qsettings.setValue("size", (geometry.width(), geometry.height()))
-		qsettings.setValue("pos", (geometry.x(), geometry.y()))
-		# print(self.objectName(), qsettings.value('size'), qsettings.value('pos'))
-		qsettings.endGroup()
+
+		qsettings.setValue(self.objectName(), {
+			'size': (geometry.width(), geometry.height()),
+			'pos':  (geometry.x(), geometry.y()),
+			'saved': dt.datetime.now()
+		})
+		qsettings.value(self.objectName())
 		return qsettings
 
 	def restoreWindowSettings(self):
@@ -383,16 +386,14 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		if not self._windowId:
 			qshot.RAISE_HELL('Window %s has no windowId - cannot restore settings')
 			return None, None
-		if not self.objectName:
-			qshot.RAISE_HELL('Window %s has no windowId - cannot restore settings')
+		if not self.objectName():
+			qshot.RAISE_HELL('Window %s has no objectName - cannot restore settings')
 			return None, None
 
-		qsettings = QtCore.QSettings(self._windowId[0], self._windowId[1])
-		qsettings.beginGroup(self.objectName())
-
-		size = qsettings.value('size') or self._windowOptions['defaultSize']
-		pos = qsettings.value('pos')   or self._windowOptions['defaultPosition']
-		# print(self, self.objectName(), qsettings.value('size'), qsettings.value('pos'))
+		qsettings = QtCore.QSettings(*self._windowId)
+		windowSettings = qsettings.value(self.objectName(), {})
+		size = windowSettings.get('size')
+		pos = windowSettings.get('pos')
 
 		if size:
 			size = list(map(int, size)) # huh
@@ -422,7 +423,6 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 				adjustPos = True
 			if adjustPos:
 				self.move(*pos)  # Apply the adjusted position
-		qsettings.endGroup()
 		return size, pos
 
 
@@ -742,13 +742,84 @@ class FunkyDialog(FunkyCore, QtGui.QDialog): # type: ignore
 	##		self.saveWindowSettings()
 	##	super(FunkyDialog, self).reject()
 
+def _demo():
+	from qshot.qt.QtGui import QPushButton, QVBoxLayout, QHBoxLayout, QLabel
 
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
-if __name__=='__main__':
-	win = FunkyWindow.launch(
-		windowId=('qshot-demos','FunkyWindow'),
+	class DemoWindow(FunkyDialog):
+
+		def buildWindow(self):
+
+			self.foo_action = QtGui.QAction(self)
+			self.foo_action.setShortcut(QtGui.QKeySequence('M'))
+			self.foo_action.triggered.connect(self.moveToMouse)
+			self.addAction(self.foo_action)
+
+			main_layout = QVBoxLayout()
+			self.setLayout(main_layout)
+
+			main_layout.addWidget(QLabel('Press M to move window to mouse cursor'))
+
+			# Center on Screen button
+			center_btn = QPushButton('Center on Screen', self)
+			center_btn.clicked.connect(self.centerOnScreen)
+			main_layout.addWidget(center_btn)
+
+			# Save Position buttons
+			savePosLayout = QHBoxLayout()
+			for i in range(1, 5):
+				butt = QPushButton('Save Position %i' % i, self)
+				butt.clicked[bool].connect(lambda x, idx=i: self.savePos(idx))
+				savePosLayout.addWidget(butt)
+			main_layout.addLayout(savePosLayout)
+
+			# Save Size buttons
+			setSizeLayout = QHBoxLayout()
+			for i in range(1, 5):
+				butt = QPushButton('Set Position %i' % i, self)
+				butt.clicked[bool].connect(lambda x, idx=i: self.setPos(idx))
+				setSizeLayout.addWidget(butt)
+			main_layout.addLayout(setSizeLayout)
+
+			# Close button
+			close_btn = QPushButton('Close', self)
+			close_btn.setStyleSheet("background-color: red; color: white;")
+			close_btn.clicked.connect(self.close)
+			main_layout.addWidget(close_btn)
+
+			self.setLayout(main_layout)
+			self.setWindowTitle('Qt Layout Example')
+			self.show()
+
+		def savePos(self, idx):
+			qsettings = QtCore.QSettings(*self._windowId)
+			qsettings.setValue('pos-%i' % idx, self.pos())
+
+		def setPos(self, idx):
+			qsettings = QtCore.QSettings(*self._windowId)
+			pos = qsettings.value('pos-%i' % idx)
+			if pos:
+				self.move(pos)
+
+	window = DemoWindow(
+		windowId = ('qshot','demos'),
+		objectName = 'qt.window.DEMO',
 		windowTitle = 'Funky Window Demo',
 		autoSaveSettings = True,
 		autoRestoreSettings = True,
-		buildWindow=True, showWindow=True
+		buildWindow=True,
+		showWindow=True
 	)
+	window.show()
+	qapp.exec_()
+
+if __name__=='__main__':
+	_demo()
+	#win = FunkyWindow.launch(
+	#	windowId=('qshot','demos'),
+	#	windowTitle = 'Funky Window Demo',
+	#	autoSaveSettings = True,
+	#	autoRestoreSettings = True,
+	#	buildWindow=True, showWindow=True
+	#)

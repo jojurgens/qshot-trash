@@ -47,6 +47,7 @@ class CreateActivityDialog(qtwindow.FunkyDialog):
 			windowTitle = 'Create Activities',
 			autoRestoreSettings = True,
 			autoSaveSettings = True,
+			defaultSize = kwargs.pop('defaultSize', (1000, 900)),
 			**kwargs
 		)
 		# Absolutely not: self.setAttribute(Qt.WA_DeleteOnClose)
@@ -214,13 +215,6 @@ class CreateActivityDialog(qtwindow.FunkyDialog):
 			self.hide()
 		else:
 			super(CreateActivityDialog, self).close()
-
-	def closeEvent(self, e):
-		self.saveWindowSettings()
-		if self._dont_close:
-			self.hide()
-		else:
-			super(CreateActivityDialog, self).closeEvent(e)
 
 	def guiState(self):
 		if not self.app._i_am_important_enough_to_do_this:

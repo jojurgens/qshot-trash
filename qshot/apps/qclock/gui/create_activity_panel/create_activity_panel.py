@@ -338,7 +338,6 @@ def make_dialog(parent, parent_app, **dialogArgs):
 
 	app = CreateActivityApp(parent_app=parent_app, running_gui=True)
 	dialog = CreateActivityDialog(parent, app, **dialogArgs)
-	dialog.resize(1000, 900)
 	app.window = dialog # type: ActivityDialog # type: ignore
 
 	app.set_context()

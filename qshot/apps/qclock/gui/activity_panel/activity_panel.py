@@ -409,7 +409,7 @@ class ActivityApp(app_2022.CoreApp):
 			if not self._createActivitiesDialog or not qshot.qt.window._REUSE_EXISTING_WINDOWS:
 				from qshot.apps.qclock.gui.create_activity_panel import create_activity_panel
 				app, dialog = create_activity_panel.make_dialog(
-				    self.window, self, hideOnClose=True
+				    self.window, self, hideOnClose=True,
 				)
 				self._createActivitiesDialog = dialog
 				self.window._windowChildren.append(dialog)

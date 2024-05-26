@@ -6,7 +6,7 @@
 # qstart maya heltsuper -skip_usersetup -studio dev
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
-# EXTRACT:
+# SPLIT FILES:
 #     model.py -> model.task
 #     misc.py -> debugmenu
 #     bootstrap.py -> argparse
@@ -17,6 +17,7 @@
 #     step_status_config,
 #     shotMenu >> folderMenu
 #     explorer >> toolbar
+#     api.base > resolve
 
 import os, sys, time
 import warnings
@@ -96,11 +97,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		super(QshotWindow, self).__init__(
 			parent,
-			windowId=app.id_2018,
-			objectName='QshotWindow',
-			defaultSize=(1300, 1000),
-			autoSaveSettings=True,
-			autoRestoreSettings=True
+			windowId = ('qshot', 'main'),
+			objectName = 'QshotWindow',
+			defaultSize = (1300, 1000),
+			autoSaveSettings = True,
+			autoRestoreSettings = True
 		)
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
@@ -161,7 +162,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self.dialogManager = qshot.gui.main_pages.DialogManager(self)
 
 		self.pageLoader = PageLoader(self)
-		self.restoreWindowSettings()
 
 		# Set up signals and hotkeys
 		self._setupSignals()
@@ -215,6 +215,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 	# ==========================================================================
 	if qshot._NAVIGATION_HELPER:
 		def _show________________(self): pass
+
 	# Calling _afterShow() will initiate loading of pages. This may fail, but
 	# we still want to actually show the window, so raise afterwards
 	@qshot.catch_errors

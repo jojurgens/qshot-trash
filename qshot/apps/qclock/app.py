@@ -1294,7 +1294,9 @@ def show_qclock_window(
 	if not parent:
 		style.applyQshotStyle()
 
-	window = qclock_window.QClockWindow(parent, qclock_app, hideOnClose=hide_on_close)
+	window = qclock_window.QClockWindow(
+		parent, qclock_app, hideOnClose=hide_on_close
+	)
 	window.app = qclock_app
 	qclock_app.window = window
 	window.dateChangedSignal.connect(
@@ -1303,7 +1305,6 @@ def show_qclock_window(
 	window.userChangedSignal.connect(
 		lambda x: qclock_app.set_user(x)#(why='window.userChangedSignal', user=x)
 	)
-	window.resize(900, 700)
 
 	# Create a thread for sending requests. Parent it to window and make it accessible to app
 	qclock_app._request_thread = RequestThread(window)
