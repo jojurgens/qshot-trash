@@ -97,11 +97,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		super(QshotWindow, self).__init__(
 			parent,
-			windowId=app.id_2018,
-			objectName='QshotWindow',
-			defaultSize=(1300, 1000),
-			autoSaveSettings=True,
-			autoRestoreSettings=True
+			windowId = ('qshot', 'main'),
+			objectName = 'QshotWindow',
+			defaultSize = (1300, 1000),
+			autoSaveSettings = True,
+			autoRestoreSettings = True
 		)
 		self.saveSettingsSignal.connect(self.saveWindowSettings)
 		if qshot.DEBUGMODE:
@@ -163,7 +163,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self.dialogManager = qshot.gui.main_pages.DialogManager(self)
 
 		self.pageLoader = PageLoader(self)
-		self.restoreWindowSettings()
+##		self.restoreWindowSettings()
 
 		# Set up signals and hotkeys
 		self._setupSignals()
@@ -217,6 +217,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 	# ==========================================================================
 	if qshot._NAVIGATION_HELPER:
 		def _show________________(self): pass
+
 	# Calling _afterShow() will initiate loading of pages. This may fail, but
 	# we still want to actually show the window, so raise afterwards
 	@qshot.catch_errors

@@ -14,10 +14,12 @@ loggers.getLogger('qshot.SETTINGS_GET').setLevel(loggers.NAG)
 # completely done, we'll merge everything
 GROUP_NAMES = {
     'qshot': (
+		('qshot', 'denos'),
         ('qshot-3.0', 'QshotWindow'),
         ('qshot-3.0', 'OLD_CONFIG'),
         ('qshot', '3.0'),
-        ('Qshot', 'qshot-3.0')
+        ('Qshot', 'qshot-3.0'),
+		('qshot', 'main'),
     ),
     'qclock': (
         ('qshot-3.0', 'qclock'),
