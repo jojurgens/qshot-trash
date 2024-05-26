@@ -5,6 +5,10 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 """
 # pyright: reportAttributeAccessIssue=false
 # pyright: reportOptionalMemberAccess=false
+# pyright: reportIncompatibleMethodOverride=false
+# pyright: reportFunctionMemberAccess=false
+# pyright: reportIndexIssue=false
+
 
 from __future__ import division
 from qshot.qsix import basestring, unicode, long, range2, map2
@@ -265,7 +269,7 @@ class _DragDropMixin(QtCore.QObject):
 			itemAt = indexAt.internalPointer() # type: qgrid_model.TreeItem
 			if itemAt and not itemAt.isGroupingRow:
 				colConfigX, cellDataX, rowDataX = itemAt.rowInfo(
-					['col', 'cell', 'row'],
+					returnWhat = ['col', 'cell', 'row'],
 					index2017 = indexAt,
 					caller = 'View._mouseMoveEvent',
 				)
@@ -275,9 +279,9 @@ class _DragDropMixin(QtCore.QObject):
 					# checkbox columns - otherwise, cell may not refresh when
 					# mouse leaves hover area
 					if qshot.qt._QT5:
-						self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+						self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])  # type: ignore
 					else:
-						self.model().dataChanged.emit(indexAt, indexAt)
+						self.model().dataChanged.emit(indexAt, indexAt)  # type: ignore
 
 				if self.gridConfig['enableDragXXX'] and self.isDraggable(event, indexAt, itemAt):
 					if self.isInDragArea(indexAt):
@@ -298,9 +302,9 @@ class _DragDropMixin(QtCore.QObject):
 						# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
 						# FixMe: Should only emit from ListView if we actually have a filmstrip
 						if qshot.qt._QT5:
-							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])  # type: ignore
 						else:
-							self.model().dataChanged.emit(indexAt, indexAt)
+							self.model().dataChanged.emit(indexAt, indexAt)  # type: ignore
 					self._underCursor['column'] = colConfigX
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = cellDataX
@@ -358,7 +362,7 @@ class _DragDropMixin(QtCore.QObject):
 			return
 		# create the drag
 		drag = QtGui.QDrag(self)
-		drag.setMimeData(mimeData)
+		drag.setMimeData(mimeData) # type: ignore # PyQ5 bla ba
 		drag.setPixmap(pixmap)
 		drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
@@ -717,12 +721,11 @@ class _DragDropMixin(QtCore.QObject):
 			" If that doesn't work, save it to disk first. Or, simply take"
 			" a screengrab of the image, right click and select 'Paste Thumbnail'"
 		)
-
+		app = qshot.get_app_strict(self)
 		ext = url.lower().split('.')[-1]
 		if ext not in ('png', 'jpg', 'jpeg', 'gif'):
 			QtGui.QMessageBox.information(
-				qshot.get_app(self).window,
-				'Error', message
+				app.window, 'Error', message
 			)
 			return
 		if qshot._PY3:
@@ -737,8 +740,7 @@ class _DragDropMixin(QtCore.QObject):
 			urlretrieve(url, tempdir+'/'+filename)
 		except:
 			QtGui.QMessageBox.information(
-				qshot.get_app(self).window,
-		        'Error', message
+				app.window, 'Error', message
 			)
 			return
 		return tempdir+'/'+filename
@@ -1327,6 +1329,9 @@ class _ViewBase(_DragDropMixin):
 		"""Builds the right click menu for the view."""
 		self = _cast(TreeView, self)
 		self._log.debug('')
+
+		menu = QtGui.QMenu(self) # this will be overrridden below in pretty much all cases
+		menu.addAction('Delete whole bloody movie')
 
 		if not position:
 			# position isnt passed when double clicking

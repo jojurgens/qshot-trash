@@ -1,44 +1,58 @@
-# pyright: reportGeneralTypeIssues=true
+# pyright: reportAttributeAccessIssue=false
+# pyright: reportRedeclaration=false
+# pyright: reportAssignmentType=false
 
 from __future__ import division
 import warnings
 from qshot.qsix import basestring
 import qshot
-from qshot import loggers
-from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
+import qshot.qt
+from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt import set_windows_app_id
 from qshot.qt.widgets import dialogs
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qsix import unicode
 from qshot.lib import qdebug
-"""
-if QT_VERSION=='PySide2':
-	from qshot.ui.icons import qrc_pyside2 # type: ignore
-	from qshot.ui.icons_gui import gui_qrc_pyside2 # type: ignore
-else:
-	from qshot.ui.icons import qrc # type: ignore
-	from qshot.ui.icons_gui import gui_qrc # type: ignore
-"""
+from qshot import loggers
 
+if qshot._NAVIGATION_HELPER:
+	# Shortcuts to various usages of these classes - only the main ones
+	from qshot.gui.main import QshotWindow
+	from qshot.apps.taskstatus.gui import StatusWindow
+	from qshot.apps.qproject.dialog import MegaProjectDialog
+	from qshot.entities.project.form.create_project_form import CreateProjectDialog
+	from qshot.apps.qclock.gui.activity_panel.gui import ActivityDialog
+	from qshot.apps.qclock.gui.create_activity_panel.gui import ActivityDialog
 
+_SLEEP_BETWEEN_CLOSE_EVENTS = False
+_REUSE_EXISTING_WINDOWS = True #'dev' not in __file__
 _PREFSLOG = loggers.getLogger('qshot.SETTINGS.qt_window')
+
+
+def _cast(cls, obj):
+	# type: (...) -> FunkyWindow
+	return obj
 
 class FunkyCore(qtw.Base):
 	_windowIcon = ''
 
-	def __init__(self,
-                 parent = None, # type: QtGui.QWidget | None
-                 app = None, # type: qshot.core.app.Application | qshot.core.app22022.CoreApp
-                 windowId = None, # type: tuple | list | basestring | None
-                 icon = None, # type: QtGui.QIcon | basestring
-                 buildWindow = False,
-                 centered = False,
-                 hideOnClose = False,
-                 showWindow = False,
-                 processGroupId = '',
-                 autoSaveSettings = False,
-                 autoRestoreSettings = False,
-                 *args, **kwargs):
+	def __init__(
+		    self,
+		    parent = None, # type # QtGui.QWidget | None
+		    app = None, # type: qshot.core.app.Application | qshot.core.app22022.CoreApp
+		    windowId = None, # type: tuple | list | str | None
+		    icon = None, # type # QtGui.QIcon | basestring
+		    buildWindow = False,
+		    centered = False,
+		    hideOnClose = False,
+		    showWindow = False,
+		    processGroupId = '',
+		    autoSaveSettings = False,
+		    autoRestoreSettings = False,
+		    defaultSize = None, # type: tuple[int] | list[int] | None
+		    defaultPosition = None, # type: tuple[int] | list[int] | None
+			**kwargs
+	   ):
 
 		"""
 		Constructor for the FunkyCore class.
@@ -55,40 +69,48 @@ class FunkyCore(qtw.Base):
 		:param autoSaveSettings: If True, automatically save window settings.
 		:param autoRestoreSettings: If True, automatically restore window settings.
 		"""
-
 		self._super.__init__(self, parent)
+
 		qtw.Base.__init__(self, **kwargs)
 		if isinstance(self, QtGui.QMainWindow) and not windowId:
 			qshot._BREAKPOINT
 		self.app = app
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
+
 		self.things = {'popupThing': None}
 		self._windowChildren = []
 
 		if isinstance(windowId, basestring):
-			windowId = (qshot.__id2__, windowId)
+			self._windowId = (qshot.__id2__, windowId) # type: tuple[str, str]
 		elif windowId:
 			assert isinstance(windowId, (tuple, list)) and len(windowId)==2
+			self._windowId = windowId # type: tuple[str, str]
 		elif autoRestoreSettings or autoSaveSettings:
 			raise Exception('Must pass windowId when autoRestoreSettings or autoSaveSettings are True')
+		else:
+			self._windowId = None
+
+		if not self.objectName() and self._windowId:
+			self.setObjectName(self._windowId[1]) # type: ignore
 
 		if processGroupId:
 			# Group windows separately in Windows Taskbar, instead of under one Python icon.
 			set_windows_app_id(processGroupId)
 
-		self._windowId = windowId
 		self._windowOptions = {
-            'autoSaveSettings': autoSaveSettings,
-            'autoRestoreSettings': autoRestoreSettings,
-            'hideOnClose': hideOnClose,
-        }
+			'autoSaveSettings': autoSaveSettings,
+			'autoRestoreSettings': autoRestoreSettings,
+			'hideOnClose': hideOnClose,
+			'defaultSize': defaultSize,
+			'defaultPosition': defaultPosition
+		}
 		self._hideOnClose = hideOnClose
 		self._hotkeyActions = []
 
 		self._things = {
-            'popupWidget': None,
-        }
+		    'popupWidget': None,
+		}
 		"""
 		if isinstance(self, QtGui.QDialog):
 			self._qtBaseClass = QtGui.QDialog
@@ -119,13 +141,8 @@ class FunkyCore(qtw.Base):
 			self.show()
 
 	def buildWindow(self):
-		"""
-		Builds the window. This should be overrideen in a subclass, unles
-		all you need is a button with the word 'Hello', in which case, this does
-		all you want.
-		"""
-		b = QtGui.QPushButton('Hello')
-		self.setCentralWidget(b) # type: ignore
+		"""Builds the window. This should be overridden in a subclass."""
+		pass
 
 	@classmethod
 	def launch(self,
@@ -139,9 +156,12 @@ class FunkyCore(qtw.Base):
 		constructor.
 		"""
 		kwargs.update({k: v for k, v in locals().copy().items()
-                       if k not in ('self', 'args', kwargs)})
+					   if k not in ('self', 'args', 'kwargs')})
 		from qshot.qt.launch import launch
 		return launch(self, *args, **kwargs)
+
+	if qshot._NAVIGATION_HELPER:
+		def _SHOW_HIDE_CLOSE_WINDOW________________________________(self): self
 
 	def beforeShow(self):
 		pass
@@ -154,8 +174,7 @@ class FunkyCore(qtw.Base):
 		Kills any splashScreen and shows window. If `force` (default), also
 		calls `raise_() and `showNormal()` on the window.
 		'''
-		self = self # type: QtGui.QMainWindow | QtGui.QDialog
-
+		self = _cast(FunkyWindow, self)
 		if self.isVisible():
 			self.showNormal()
 			self.raise_()
@@ -165,7 +184,7 @@ class FunkyCore(qtw.Base):
 
 		# If any splashscreen exists, it's time to get rid of it
 		splashScreens = [w for w in QtGui.QApplication.topLevelWidgets()
-                         if isinstance(w, QtGui.QSplashScreen)]
+						 if isinstance(w, QtGui.QSplashScreen)]
 		if splashScreens:
 			splashScreens[0].hide()
 			splashScreens[0].deleteLater()
@@ -177,10 +196,10 @@ class FunkyCore(qtw.Base):
 		# Return self, so that we can call `win = MyWindow().show()` in one line
 		return self
 
-	def showEvent(self, event):
-		# type: (QtCore.QEvent) -> None
+	def showEvent(self, *args, **kwargs):
 		'''Called *after* window is shown'''
-		self._super.showEvent(self, event)
+		self = _cast(FunkyWindow, self)
+		self._super.showEvent(self, *args, **kwargs)
 		self.afterShown.emit(self)
 
 	def _closeChildren(self):
@@ -195,13 +214,32 @@ class FunkyCore(qtw.Base):
 
 	def closeEvent(self, event):
 		# type: (QtCore.QEvent) -> None
-		self = self # type: QtGui.QMainWindow | QtGui.QDialog
+		import time
+		self = _cast(FunkyWindow, self)
 		_PREFSLOG.debug('[shutdown]: %s closeEvent' % self.__class__.__name__)
 
-		# Close any child windows first, in order to trigger any close events,
-		# like saving preferences - plus it looks ugly if the child windows
-		# remain visible after parent window has disappeared
-		self._closeChildren()
+		if self._windowChildren:
+			if self._windowOptions['hideOnClose']:
+				def recursiveHide(childWindow):
+					if hasattr(childWindow, '_windowChildren'):
+						for subChild in childWindow._windowChildren:
+							if subChild.isVisible() and not qshot.qt.isdeleted(subChild):
+								recursiveHide(subChild)
+					if hasattr(childWindow, 'saveWindowSettings'):
+						childWindow.saveWindowSettings()
+					childWindow.hide()
+					if _SLEEP_BETWEEN_CLOSE_EVENTS:
+						QtGui.QApplication.processEvents()
+						time.sleep(0.2)
+				recursiveHide(self)
+			else:
+				# Close any child windows first, in order to trigger any close events,
+				# like saving preferences - plus it looks ugly if the child windows
+				# remain visible after parent window has disappeared
+				self._closeChildren()
+				if _SLEEP_BETWEEN_CLOSE_EVENTS:
+					QtGui.QApplication.processEvents()
+					time.sleep(0.2)
 
 		if self.isMaximized():
 			# Save the unmaximized size.
@@ -218,54 +256,25 @@ class FunkyCore(qtw.Base):
 		if self._windowOptions['autoSaveSettings']:
 			self.saveWindowSettings()
 
+	def _closeChildren(self):
+		for win in self._windowChildren:
+			if not qshot.qt.isdeleted(win):
+				if getattr(win, '_windowOptions', {}).get('hideOnClose'):
+					self._windowOptions['hideOnClose'] = False
+					win.close()
+				win.deleteLater()
+
 	def toggleMaximize(self, restorePosition=True):
 		"""
 		Toggles the window between maximized and normal size. If
 		``restorePosition`` is True (default), restores the window's
 		position and size before maximizing.
 		"""
-		self = self # type: QtGui.QMainWindow | QtGui.QDialog
-
+		self = _cast(FunkyWindow, self)
 		if self.isMaximized():
 			self.showNormal()
 		else:
 			self.showMaximized()
-
-
-	"""
-	def _splash(self, message):
-		'''Updates the splash screen message'''
-		pass
-
-	def initSlots(self):
-		'''Init slots. This is just a placeholder; the method must be implemented
-		by the child class.'''
-		pass
-
-
-	def initSlots_after(self):
-		'''Init slots *after* building gui.
-
-		This is just a placeholder; the method must be implemented by the child class.'''
-		pass
-
-
-	def setupUi_after(self):
-		'''Optional final cleanup that should run *after* the standard setupUi method(s).
-
-		This is just a placeholder; this method must be implemented on the child
-		class if it's needed.'''
-		pass
-
-
-	def setupUi(self, *x):
-		'''Just a placeholder for cases where the child class does not
-		have a setupUi method (ie it isn't based on a QT Designer .ui file).
-
-		This is just a placeholder; the method must be implemented on the child class.'''
-		#raise Exception('Must have setupUi in parent method')
-		pass
-		"""
 
 	def centerOnScreen (self):
 		'''Centers the window on the screen.'''
@@ -275,15 +284,17 @@ class FunkyCore(qtw.Base):
 		# window size (including the border) and subtracts that from the viewport
 		# half. This provides an origin for the upper-left corner of the window to be
 		# located such that the window itself is fully 'centered'.
-		self = self # type: QtGui.QMainWindow | QtGui.QDialog
+		self = _cast(FunkyWindow, self)
 
 		resolution = QtGui.QDesktopWidget().screenGeometry()
-		self.move((resolution.width() // 2) - (self.frameSize().width() // 2),
-                  (resolution.height() // 2) - (self.frameSize().height() // 2))
+		self.move(
+			(resolution.width() // 2) - (self.frameSize().width() // 2),
+			(resolution.height() // 2) - (self.frameSize().height() // 2)
+		)
 
 	def moveToMouse(self, offsetX=0, offsetY=20, centered=True):
-		self = self # type: QtGui.QMainWindow | QtGui.QDialog
-
+		self = _cast(FunkyWindow, self)
+		self.centerOnScreen()
 		point = self.mapFromGlobal(QtGui.QCursor.pos())
 		if centered:
 			x = point.x() - (self.width() // 2) + offsetX
@@ -299,7 +310,7 @@ class FunkyCore(qtw.Base):
 		# type: () -> dict
 		"""Get all QSettings data translated to a nice Python dict"""
 		settings = {}
-		qsettings = QtCore.QSettings(*self._windowId)
+		qsettings = QtCore.QSettings(*self._windowId) # type: ignore
 		for k in qsettings.allKeys():
 			value = qsettings.value(k)
 			if value=='false':
@@ -309,34 +320,48 @@ class FunkyCore(qtw.Base):
 			settings[k] = value
 		return settings
 
-	def saveWindowSettings(self):
-		# type: () -> QtCore.QSettings
-		self = self # type: QtGui.QMainWindow
+	def saveWindowSettings(self): # type: () -> QtCore.QSettings | None
+		self = _cast(FunkyWindow, self)
 		if not self._windowId:
 			return
 		_PREFSLOG.debug('[shutdown]: FunkyCore.saveWindowSettings()')
 		qsettings = QtCore.QSettings(*self._windowId)
+		if not self._windowId:
+			qshot.RAISE_HELL('Window %s has no windowId - cannot save settings')
+		if not self.objectName():
+			qshot.RAISE_HELL('Window %s has no objectName - cannot save settings')
+
 		qsettings.beginGroup(self.objectName())
 		geometry = self.geometry()
 		qsettings.setValue("size", (geometry.width(), geometry.height()))
 		qsettings.setValue("pos", (geometry.x(), geometry.y()))
+		# print(self.objectName(), qsettings.value('size'), qsettings.value('pos'))
 		qsettings.endGroup()
 		return qsettings
 
 	def restoreWindowSettings(self):
-		self = self # type: QtGui.QMainWindow
+		self = _cast(FunkyWindow, self)
+
 		if not self._windowId:
+			qshot.RAISE_HELL('Window %s has no windowId - cannot restore settings')
+			return None, None
+		if not self.objectName:
+			qshot.RAISE_HELL('Window %s has no windowId - cannot restore settings')
 			return None, None
 
-		qsettings = QtCore.QSettings(*self._windowId)
+		qsettings = QtCore.QSettings(self._windowId[0], self._windowId[1])
 		qsettings.beginGroup(self.objectName())
 
-		size = qsettings.value('size', None)
-		pos = qsettings.value('pos', None)
+		size = qsettings.value('size') or self._windowOptions['defaultSize']
+		pos = qsettings.value('pos')   or self._windowOptions['defaultPosition']
+		# print(self, self.objectName(), qsettings.value('size'), qsettings.value('pos'))
 
 		if size:
+			size = list(map(int, size)) # huh
 			self.resize(*size)  # Restore window size
+
 		if pos:
+			pos = list(map(int, pos)) # huh
 			self.move(*pos)  # Restore window position
 			geometry = self.geometry()  # Get the current geometry after moving
 			availableGeometry = QtGui.QApplication.desktop().availableGeometry()  # Get available screen geometry
@@ -370,18 +395,19 @@ class FunkyCore(qtw.Base):
 
 	_showWindowQuestion = lambda slf, *x, **xx: slf.showQuestion(*x, **xx)
 
-	def showQuestion(self,
-                     text = '',
-                    title = 'Confirm',
-                    informativeText = '',
-                    detailedText = '',
-                    defaultButton = None, # type: ignore # (QtGui.QMessageBox button or string)
-                    buttons = None, # type: ignore # (QtGui.QMessageBox button or string)
-                    moveToCursor = True,
-                    moveToWidget = None, # type QtGui.QWidget
-                    returnBool = True,
-                    exec_ = True
-                    ):
+	def showQuestion(
+		    self,
+		    text = '',
+		    title = 'Confirm',
+		    informativeText = '',
+		    detailedText = '',
+		    defaultButton = None, # type: ignore # (QtGui.QMessageBox button or string)
+		    buttons = None, # type: ignore # (QtGui.QMessageBox button or string)
+		    moveToCursor = True,
+		    moveToWidget = None, # type QtGui.QWidget
+		    returnBool = True,
+		    exec_ = True
+		):
 		""" ::
 		Shows a question QMessageBox.
 
@@ -406,24 +432,24 @@ class FunkyCore(qtw.Base):
 		* Returns button role if ``returnBool`` is False and ``exec_`` is True.
 		* Type hinting be damned.
 		"""
-		args = qdebug.locals_to_dict(locals())
+		args = qdebug.locals_to_dict(locals(), exclude=[None, ''])
 		return dialogs.showQuestion(parent=self, **args)
 
 	def showMessagebox(
-        self,
-            level = 'info',
-            title = '',
-            text = '',
-            infomativeText = '',
-            detailedText = '',
-            showDetailedText = True,
-            detailedTextFont = '', # type: str | qt.QFont
-            defaultButton = None, # type: QMessageBox.StandardButton | str
-             buttons = None,
-            moveToCursor = False,
-            moveToWidget = False,
-            exec_ = True
-            ):
+		    self,
+		    level = 'info',
+		    title = '',
+		    text = '',
+		    infomativeText = '',
+		    detailedText = '',
+		    showDetailedText = True,
+		    detailedTextFont = '', # type: str | QtCore.QFont
+		    defaultButton = None, # type: QtGui.QMessageBox.StandardButton | str | None
+		    buttons = None,
+		    moveToCursor = False,
+		    moveToWidget = False,
+		    exec_ = True
+		):
 		args = qdebug.locals_to_dict(locals(), exclude=[None, ''])
 		dialogs.showMessageBox(self, **args)
 
@@ -462,6 +488,8 @@ class FunkyCore(qtw.Base):
 		Show a big and scary dialog to the user displaying a complete traceback
 		and the exception text. Then re-raise the actual exception.
 		"""
+		self = _cast(FunkyWindow, self)
+
 		# todo: Show a slightly more friendly gui, with traceback text hidden by default.
 		stack = qdebug.format_traceback(exception)
 
@@ -473,8 +501,8 @@ class FunkyCore(qtw.Base):
 			self.things['stacktrace_window'] = dlg
 
 		dlg = self.things['stacktrace_window']
-		dlg.update(exception.__class__.__name__, unicode(exception), '\n'.join(stack))
-		dlg.show()
+		dlg.update(exception.__class__.__name__, unicode(exception), '\n'.join(stack)) # type: ignore
+		dlg.show() # type: ignore
 
 		self.app.raise_exception(exception)
 
@@ -507,18 +535,19 @@ class FunkyCore(qtw.Base):
 		return pop.showPopup(parent, **args)
 
 	if qshot._NAVIGATION_HELPER:
-		def _MISC__________________________________________________(self): self
+		def _MISC__________________________________________________(self): pass
 
 	def setBusyCursor(self, restore=1000, widget=None):
 		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
 		that restores to ArrowCursor after given amount of time (in milliseconds),
 		in case something fails in the calling code, so that the cursor is never
 		restored there"""
+		assert isinstance(restore, int)
 		from qshot.qt import QtGui, QtCore, Qt
 		if widget is None:
 			widget = self
-			if widget is None:
-				return
+		widget = widget # type: QtGui.QMainWindow
+
 		widget.setCursor(Qt.BusyCursor)
 		QtGui.QApplication.processEvents()
 		if restore:
@@ -534,6 +563,7 @@ class FunkyCore(qtw.Base):
 			widget = self
 			if widget is None:
 				return
+		widget = widget # type: QtGui.QMainWindow
 		widget.setCursor(Qt.ArrowCursor)
 
 	def applyDarkScheme(self, *args, **kwargs):
@@ -545,20 +575,18 @@ class FunkyCore(qtw.Base):
 		possible - preferably *before* building the gui. Doing it after a lot of
 		widgets have been created may be significantly slower.
 		"""
+		import qshot, qshot.qt.style
 		qshot.RAISE_HELL('applyDarkScheme')
-		import qshot.qt.style
 		qshot.qt.style.applyStyle()
 
 	if qshot._NAVIGATION_HELPER:
-		def _DEBUG_________________________________________________(self): self
+		def _DEBUG_________________________________________________(self): pass
 
 	def showShell(self):
 		'''Add a spyderlib internalShell'''
 		if 'shell' not in self.things:
 			import qshot.qt.widgets.shells as shells
-			window, shell = shells.spyder_shell(self,
-                                                app = self.app,
-                                                window = self)
+			window, shell = shells.spyder_shell(self, app=self.app, window=self)
 			self.things['shell'] = window
 		self.things['shell'].show()
 
@@ -566,9 +594,7 @@ class FunkyCore(qtw.Base):
 		# Add a Shotgun Console widget
 		if 'scripteditor' not in self.things:
 			import qshot.qt.widgets.shells as shells
-			wdg = shells.qshot_scripteditor(self,
-                                            app = self.app,
-                                            window = self)
+			wdg = shells.qshot_scripteditor(self, app=self.app, window=self)
 			self.things['scripteditor'] = wdg
 		self.things['scripteditor'].show()
 		return self.things['scripteditor'].show()
@@ -576,15 +602,11 @@ class FunkyCore(qtw.Base):
 	def showIPython(self):
 		if 'ipython' not in self.things:
 			import qshot.qt.widgets.shells as shells
-			wdg = shells.ipython(parent = self,
-                                 app = self.app,
-                                 window = self)
+			wdg = shells.ipython(self, app=self.app, window=self)
 			# HACK - namespace doesnt alway show on first instance
 			wdg.stop()
 			wdg.deleteLater()
-			wdg2 = shells.ipython(parent = self,
-                                  app = self.app,
-                                 window = self)
+			wdg2 = shells.ipython(parent=self, app=self.app, window=self)
 			def killed():
 				self.things.pop('ipython')
 			wdg2.killed.connect(killed)
@@ -637,37 +659,42 @@ class FunkyCore(qtw.Base):
 		return style
 
 
-class FunkyWindow(FunkyCore, QtGui.QMainWindow):
+class FunkyWindow(FunkyCore, QtGui.QMainWindow): # type: ignore
 	_super = QtGui.QMainWindow
 	afterShown = QtCore.Signal(object)
 	afterClosed = QtCore.Signal(object)
-	def __init__(self,
-                 parent=None, # type: QtGui.QWidget | None
-                 app = None, # type: qshot.core.app.Application | qshot.core.app22022.CoreApp
-                 windowId = None, # type: tuple | list | basestring | None
-                 icon = None, # type: QtGui.QIcon | basestring
-                 buildWindow = False,
-                 centered = False,
-                 hideOnClose = False,
-                 showWindow = False,
-                 processGroupId = None,
-                 autoSaveSettings = False,
-                 autoRestoreSettings = False,
-                 *args, **kwargs):
+	"""
+	def __init__(
+		    self,
+		    parent = None, # type # QtGui.QWidget | None
+		    app = None, # type: qshot.core.app.Application | qshot.core.app22022.CoreApp
+		    windowId = None, # type: tuple | list | basestring | None
+		    icon = None, # type # QtGui.QIcon | basestring
+		    buildWindow = False,
+		    centered = False,
+		    hideOnClose = False,
+		    showWindow = False,
+		    processGroupId = '',
+		    autoSaveSettings = False,
+		    autoRestoreSettings = False,
+		    defaultSize = None, # type: tuple[int] | list[int] | None
+		    defaultPosition = None, # type: tuple[int] | list[int] | None
+			**kwargs
+	   ):
 		# This is just for syntax completion when calling instancing FunkyWindow
 		kwargs.update({k: v for k, v in locals().copy().items() if k not in ('self', 'args', 'kwargs')})
-		FunkyCore.__init__(self, *args, **kwargs)
+		FunkyCore.__init__(self, **kwargs)
+	"""
 
-
-class FunkyDialog(FunkyCore, QtGui.QDialog):
+class FunkyDialog(FunkyCore, QtGui.QDialog): # type: ignore
 	_super = QtGui.QDialog
 	afterShown = QtCore.Signal(object)
 	afterClosed = QtCore.Signal(object)
 
-##	def accept(self):
-##		if self._windowId:
-##			self.saveWindowSettings()
-##		super(FunkyDialog, self).accept()
+	## def accept(self):
+	## 	if self._windowId:
+	## 		self.saveWindowSettings()
+	## 	super(FunkyDialog, self).accept()
 
 	# Do we actually want to save prefs when dialog is rejected?
 	##def reject(self):
@@ -678,7 +705,10 @@ class FunkyDialog(FunkyCore, QtGui.QDialog):
 
 
 if __name__=='__main__':
-	win = FunkyWindow.launch(windowId=('FunkyWindow','demo'),
-                             autoSaveSettings = True,
-                             autoRestoreSettings = True,
-                             buildWindow=True, showWindow=True)
+	win = FunkyWindow.launch(
+		windowId=('qshot-demos','FunkyWindow'),
+		windowTitle = 'Funky Window Demo',
+		autoSaveSettings = True,
+		autoRestoreSettings = True,
+		buildWindow=True, showWindow=True
+	)

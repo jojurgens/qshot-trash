@@ -15,7 +15,7 @@ if qshot.TYPE_CHECKING:
 	from typing import Optional, Callable
 	from .app import Context # type: ignore
 	from .app import QClock # type: ignore
-	from qshot.qt.window import FunkyWindow
+	from qshot.qt.window import FunkyWindow # type: ignore
 
 
 	# Classes that inherit from this...

@@ -2,56 +2,60 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.15.3
+* Mega bid days update - apply_bid.py, sum_sec_per_day.py, transfer_bid.py
+* Cleanup PopupMessage; added standalone popup message functions 
+* Remove app dependency from Explorer, FileInfoWidget, MediaViewer, Vlc
+* Destroy VLC widget when parent panel is hidden
+* Deleted slightly newer version  of Spyder Explorer that was never used
+* `dialogs.showMessagebox()` - cleanup messageBox helper methods so the only ones used 
+  are `app.window.show_info`/`warning`/`error` and corresponding in *window.py*
 
 # 3.15.2
-Mega refactor FileBrowser on Aset and Shot pages
-  Mega fixing Explorer - updating for 2023 template, added cache folders, stuff
-  Mega upgrading Explorer to use qtemplates for 2023 paths; added PathObject methods, tests and stuff
-  Exolorer: Separate Explorer and Toolbar for assets (kind'a works); use same FileInfo widget for old and new explorer
-  Moved old launch files commands (sperm, bukkene and older) to launch_files_legacy.py
-  QTemplates: Snazzy new PathObject, supporting cache and output
-  UsdView launch animcache/slaprender; SmartAss
-  ShotMenu: Updated FolderMenu for qtemplates/2023 paths; added Usd menu; cleaning and formatting
-QClock:
-  Activity Panel: Avoid evil bugs with taskgroup and task widgets not clearing properly when switching projects (long story, but the restoreSelection function was initiating another context load in the middle of the previous ones, so widgets weren\t populated corrrectly)
+* Mega refactor FileBrowser on Aset and Shot pages
+  - Mega upgrading Explorer to use qtemplates for 2023 paths
+  - QTemplates: Snazzy new PathObject, supporting cache and output
+  - Separate Explorer and Toolbar for assets and shots
+  - Use legacy Explorer for projects older than sabel2/fullgass
+  - FileInfo widget imprivements; use same widget for legacy and new explorer
+  - UsdView launch animcache/slaprender; SmartAss
+  - ShotMenu: Updated FolderMenu for qtemplates/2023 paths; added Usd menu; cleaning and formatting
+* QClock:
+  - Activity Panel: Avoid evil bugs with taskgroup and task widgets not clearing properly 
+    when switching projects (long story, but the restoreSelection function was initiating
+    another context load in the middle of the previous ones, so widgets weren't populated corrrectly)
   - Clear context when top level items selected in project list (commercial, feature film, etc)
   - Better api.taskwork errors 
-  Don't retire taskwork records that have hours
-    Disconnect TaskGrouo when retiring tasks
-
-  SQL: When user passes id to constructor, we will fetch the record matching that id from the database rather than creating it
-  SQL: Deprecated Media, Work, ProcessedEvent, Thumbnail tables
-  API: Added resolve_one_strict()
-  SQL: Clean database.py; warnings; logging; deprecated old config file for running with test_database
-  SQL: Added table list for type hinting
-  SQL: Starting to clean up and deprecate columns
-  SQL: Set too long VarChar columns to Text
-Api:
-  Avoid error on EntityCache by skipping query if no project id or entity ids passed
-  Deprecated `declarative` argument to resolve functions
-
-Gui: 
-Hide Omitted filter on asset page
-  Moved Qt gui/page tests, added menu tests, some cleaning
-  TextDialog fixes & cleaning
-  Avoid too many warnings about duplicate objectNames
-  TaskSummaryDelegate: Only show icon and user initials when task column very narrow
-
-Versions
-  Removed layout, block, anim, light options from version scanner gui
-  Version code colors
-  Scan versions: Better error message when duplicate versions
-  Added LightPrep step to playable steps on Sabel2; disabled Search for New Versions on layout,block,anim
-
-Fixes
-  Separating new ExplorerWidget that works with QTemplates 2023+ paths, and old legacy version.
-  AssetFile page cleaning
-  Clean qclock/__main__.py
-  Removed lots old trash from environment.py
-  ArgParse: Added -print_imports, disallow abbreviations
-  Less stupid app type checking
-  Added -log_all argument (enable all logging options)
-  Clean loggers.py; deprecate QshotLogger.RAISE(); deprecate loggers2.py
+  - Don't retire taskwork records that have hours
+  - Disconnect TaskGroup when retiring tasks
+* SQL: 
+  - When user passes id to constructor, we will fetch the record matching that id from the
+    database rather than creating it
+  - Deprecated Media, Work, ProcessedEvent, Thumbnail tables
+  - Clean database.py; warnings; logging; deprecated old config file for running with test_database
+  - Starting to clean up and deprecate columns
+  - Set too long VarChar columns to Text
+* Api:
+  - Added resolve_one_strict()
+  - Avoid error on EntityCache by skipping query if no project id or entity ids passed
+  - Deprecated `declarative` argument to resolve functions
+* Gui 
+  - *Hide Omitted* filter on asset page
+  - Moved Qt gui/page tests, added menu tests, some cleaning
+  - TextDialog fixes & cleaning
+  - Avoid too many warnings about duplicate objectNames
+  - TaskSummaryDelegate: Only show icon and user initials when task column very narrow
+* Versions
+  - Removed layout, block, anim, light options from version scanner gui
+  - Version code colors
+  - Scan versions: Better error message when duplicate versions
+  - Added LightPrep step to playable steps on Sabel2; disabled *Search for New Versions* on layout, block, anim
+* Fixes
+  - AssetFile page cleaning
+  - Removed lots of old trash from environment.py
+  - ArgParse: Added -print_imports, disallow abbreviations
+  - Added -log_all argument (enable all logging options)
+  - Clean loggers.py; deprecate QshotLogger.RAISE(); deprecating loggers2.py
   
   
 

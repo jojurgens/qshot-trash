@@ -333,11 +333,11 @@ def get_app(widget, require_app=True):
 		raise RuntimeError('Could not get app from parent')
 	return app # type: CreateActivityApp
 
-def make_dialog(parent, parent_app, dont_close=False, **dialogArgs):
-	from .gui import ActivityDialog
+def make_dialog(parent, parent_app, **dialogArgs):
+	from .gui import CreateActivityDialog
 
 	app = CreateActivityApp(parent_app=parent_app, running_gui=True)
-	dialog = ActivityDialog(parent, app, dont_close=dont_close, **dialogArgs)
+	dialog = CreateActivityDialog(parent, app, **dialogArgs)
 	dialog.resize(1000, 900)
 	app.window = dialog # type: ActivityDialog # type: ignore
 

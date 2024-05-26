@@ -17,6 +17,10 @@ from . import data as qgrid_data
 from . config import CRASHY
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
+if qshot.TYPE_CHECKING:
+	from qshot import qgrid
+	from qshot.qt import all as qt
+
 
 # Some shitty old debug hacks - mostly for PyQt5 and Python2
 _UGLY_OLD_GETITEM_METHOD = False
@@ -34,14 +38,13 @@ _DIE_ON_EXCEPTIONS = qshot.USERNAME=='jo.jurgens'
 _DIE_ON_RAISE_HELL = qshot.USERNAME=='jo.jurgens'
 if CRASHY.trackItems:
 	_ALL_FUCKING_ITEMS = []
-	
-	
-	
+
+
+
 def _cast(cls, obj):
 	# type: (...) -> TreeModel
 	return obj
-				
-				
+
 
 class TreeItem(object):
 	_COUNT_CALLS = False
@@ -66,11 +69,14 @@ class TreeItem(object):
 		isinstance(rowObject, qgrid_data.RowDataX) # Not actually true, but this helps us with navigation in WingIde
 		isinstance(displayData, qgrid_data.DisplayData)
 
-	def rowInfo(self, returnWhat='',
-	            colConfigX=None,
-	            colName='',
-	            index2017=None, # type: QModelIndex | None
-	            caller=''):
+	def rowInfo(
+			self,
+			returnWhat='', # type: str | list[str] | tuple[str]
+			colConfigX=None, # type: qgrid.ColumnConfig
+			colName='',
+			index2017=None, # type: qt.QModelIndex | None
+			caller=''
+		):
 		if self._COUNT_CALLS: self._countCalls('rowInfo')
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible
 		# `index` is required if colConfigX isnt passed;

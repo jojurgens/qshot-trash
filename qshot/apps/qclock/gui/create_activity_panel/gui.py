@@ -14,7 +14,9 @@ from qshot.qt.widgets.separator import Separator
 from qshot.apps.qproject.gui.pages.taskgroup.form import taskgroup_form
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot import loggers
+
 LOG = loggers.getLogger(__name__)
+_PREFSLOG = loggers.getLogger('qshot.PREFS.qclock')
 
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
@@ -37,14 +39,19 @@ TOOLTIPS = {
     'userTasksCombo': "Add a task that has been assigned to you in Qshot"
 }
 
-class ActivityDialog(qtwindow.FunkyDialog):
+class CreateActivityDialog(qtwindow.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, app, dont_close=False, build=True, **kwargs):
-		super(ActivityDialog, self).__init__(parent, windowId='ActivityDialog', **kwargs)
-		# Aboslutely not: self.setAttribute(Qt.WA_DeleteOnClose)
-		self._dont_close = dont_close
-		self.setWindowTitle('Create Activity BETA')
+	def __init__(self, parent, app, build=True, **kwargs):
+		super(CreateActivityDialog, self).__init__(
+			parent,
+			windowId='CreateCreateActivityDialog',
+			windowTitle = 'Create Activities',
+			autoRestoreSettings = True,
+			autoSaveSettings = True,
+			**kwargs
+		)
+		# Absolutely not: self.setAttribute(Qt.WA_DeleteOnClose)
 
 		self.app = app
 		self.app._app_connect(self) #  type: CreateActivityApp
@@ -208,18 +215,17 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			print('close')
 			self.hide()
 		else:
-			super(ActivityDialog, self).close()
+			super(CreateActivityDialog, self).close()
 
 	def closeEvent(self, e):
 		self.saveWindowSettings()
 		if self._dont_close:
 			self.hide()
 		else:
-			super(ActivityDialog, self).closeEvent(e)
+			super(CreateActivityDialog, self).closeEvent(e)
 
 	def guiState(self):
 		if not self.app._i_am_important_enough_to_do_this:
-			return {}
 			return {}
 		data = {
 			'categoryList':  self.categoryList.guiState,
@@ -229,8 +235,8 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		return data
 
 	def saveWindowSettings(self):
-		_PREFSLOG.debug('[shutdown]: create_activity_panel.ActtivityDialog.saveWindowSettings()')
-		qsettings = super(ActivityDialog, self).saveWindowSettings()
+		_PREFSLOG.debug('[shutdown]: create_activity_panel.CreateActivityDialog.saveWindowSettings()')
+		qsettings = super(CreateActivityDialog, self).saveWindowSettings()
 		for k, v in self.guiState().items():
 			qsettings.setValue(k, v)
 		return qsettings

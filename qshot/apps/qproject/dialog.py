@@ -112,10 +112,10 @@ class CreateTaskGroups(QtGui.QWidget):
 	def __init__(self, parent, app):
 		super(CreateTaskGroups, self).__init__(parent)
 		from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel import CreateActivityApp
-		from qshot.apps.qclock.gui.create_activity_panel.gui import ActivityDialog
+		from qshot.apps.qclock.gui.create_activity_panel.gui import CreateActivityDialog
 
 		self.app = CreateActivityApp(parent_app=app, running_gui=True)
-		self.widget = ActivityDialog(parent, self.app)
+		self.widget = CreateActivityDialog(parent, self.app)
 		self.app.window = self.widget
 
 		with qtw.VBoxLayout(self) as lay:

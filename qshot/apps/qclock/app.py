@@ -1255,7 +1255,8 @@ def show_qclock_window(
 	    attach_errorlogger = True,
 	    report_exceptions = _qshot_bootstrap.ERRORLOGGER,
 	    exec_ = True,
-	    show = True
+	    show = True,
+	    hide_on_close = False
 	):
 	"""
 	Initializes and displays the QClock window. Handles the complete setup
@@ -1304,7 +1305,7 @@ def show_qclock_window(
 	if not parent:
 		style.applyQshotStyle()
 
-	window = qclock_window.QClockWindow(parent, qclock_app)
+	window = qclock_window.QClockWindow(parent, qclock_app, hideOnClose=hide_on_close)
 	window.app = qclock_app
 	qclock_app.window = window
 	window.dateChangedSignal.connect(

@@ -13,15 +13,12 @@ if __name__=='__main__':
 	import qshot
 	qshot._QGRID_ENTITY = False
 
-	from qshot.qt import QtGui, QtCore, Qt
-	qapp = QtGui.QApplication([])
-	class Splash(QtGui.QSplashScreen):
-		def showMessage(self, message):
-			super(Splash, self).showMessage(message, Qt.AlignBottom|Qt.AlignLeft, Qt.blue)
-	_splash_pix = QtGui.QPixmap(qshot.PACKAGE_ROOT+"/splashscreens\qconfig.jpg")
-
-	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
-	SPLASH.show()
+	from _init_qt import show_qshot_splashscreen
+	qapp, SPLASH = show_qshot_splashscreen(
+		'qshot_2.5',
+		applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
+		max_dimensions = [500, 600]
+	)
 else:
 	SPLASH = None
 
@@ -32,16 +29,25 @@ import qshot.core
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.config import default_projects
-import qshot.qt.spyder.icon_manager as ima
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
 import qshot.entities.computer.page.computer_page as page
+import qshot.qt.window as qtwindow
 TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 
-class Window(QtGui.QMainWindow):
+APP_ID = [qshot.__id2__,'qputers']
+
+class Window(qtwindow.FunkyWindow):
 	def __init__(self):
-		super(Window, self).__init__(None)#app_id = qshot.__id__)
+		super(Window, self).__init__(
+			None,
+			windowId=APP_ID,
+			autoSaveSettings = True,
+			autoRestoreSettings = True,
+			processGroupId = 'qputers',
+			defaultSize=(1400, 1000)
+		)
 		self.DICT = self.__dict__
 		qshot.qt.set_windows_app_id('qputers')
 
@@ -74,24 +80,6 @@ class Window(QtGui.QMainWindow):
 	def view(self):
 		return self.page.pageGrid.view3()
 
-	def show(self):
-		self.restoreSettings()
-		super(Window, self).show()
-		#SPLASH.hide()
-
-	def closeEvent(self, event):
-		qsettings = self.config_global.save()
-		qsettings.setValue('Window_geo', self.saveGeometry())
-		qsettings.setValue('Window_state', self.saveState())
-
-	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self.app18.__id__)
-		if not qsettings.allKeys():
-			self.resize(1500, 800)
-		if qsettings.value('Window_geo'):
-			self.restoreGeometry(qsettings.value('Window_geo'))
-			self.restoreState(qsettings.value('Window_state'), 1)
-
 class ComputerGuiApp(qshot.core.Application):
 	def page(self):
 		return self.window.page
@@ -101,10 +89,10 @@ def launch(splashscreen=None):
 	QtGui.QApplication.processEvents() # ok
 
 	qshot._QGRID_ENTITY = False
-	appx = ComputerGuiApp(id_2018=[qshot.__id2__,'QPuters3'])
+	app = ComputerGuiApp(id_2018=APP_ID)
 	gui = Window()
-	gui.bootstrap(appx)
-	appx.gui.apply_dark_scheme(widget=gui)
+	gui.bootstrap(app)
+	app.gui.apply_dark_scheme(widget=gui)
 	gui._build()
 	gui.show()
 	if splashscreen:
