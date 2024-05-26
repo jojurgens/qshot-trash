@@ -94,7 +94,14 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def __init__(self, parent=None, app=None, projectname='', page='', instance=None):
 		# type: (QtGui.QWidget|None, qshot.application.QshotApp, str, str, int) -> None
 
-		super(QshotWindow, self).__init__(parent)
+		super(QshotWindow, self).__init__(
+			parent,
+			windowId=app.id_2018,
+			objectName='QshotWindow',
+			defaultSize=(1300, 1000),
+			autoSaveSettings=True,
+			autoRestoreSettings=True
+		)
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 
@@ -144,7 +151,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		self._hotkeys = misc.HotKeys(self)
 
+		_objectName = self.objectName()
 		self.gui = header.Header(self, self.app)
+		self.setObjectName(_objectName)
+
+		# Reset objectName in case ui file modifies it
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
 		self.dialogManager = qshot.gui.main_pages.DialogManager(self)
@@ -496,12 +507,13 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def showEvent(self, event):
 		self._log.debug('')
 		super(QshotWindow, self).showEvent(event)
+		"""
 		if not self._shown:
 			# Silly hack shit - old fix to force Qt to display gui elements
 			# correctly. Probably not needed any more
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
-			self._splashsScreenDeleted = True
+		"""
 
 	def closeEvent(self, event):
 		self._log.debug('')
@@ -511,30 +523,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 				imgViewer._restoreMainWindow()
 				event.ignore()
 				return
+		super(QshotWindow, self).closeEvent(event)
 
-		if self.isMaximized():
-			self.showNormal()
-			QtGui.QApplication.processEvents()
-			self.hide()
-
-		self.saveWindowSettings()
-
-		if 'python' not in qshot.EXECUTABLE:
-			event.ignore()
-			self.hide()
-		else:
-			if hasattr(self.app, 'shutdown'):
-				self.app.shutdown()
-			event.accept()
-
-		"""
-		if not self.app.preferences2018._cleared_settings:
-			from qshot.qt import qsettings
-			qsettings.auto_backup([
-				('qshot-3.0', 'QshotWindow'),
-				('qshot-3.0', 'OLD_CONFIG')
-			])
-		"""
+		if not self._windowOptions['hideOnClose']:
+			self.app.shutdown()
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(
@@ -547,22 +539,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def saveWindowSettings(self, echo=False, writeJson=False):
-		_PREFSLOG.debug('')
+		super(QshotWindow, self).saveWindowSettings()
 		self.app.preferences2018.save_preferences()
-
-	@qshot.catch_errors
-	def restoreWindowSettings(self):
-		_PREFSLOG.debug('')
-		cnf = self.config_global.get('main_window')
-		if not cnf:
-			return
-		if cnf.get('geometry'):
-			self.restoreGeometry(cnf['geometry'])
-		if cnf.get('state'):
-			self.restoreState(cnf['state'], 1)
-		else:
-			self.resize(1300, 1000)
-		self.setFontSize(processEvents=False)
 
 	# ==========================================================================
 	if qshot._NAVIGATION_HELPER:
@@ -749,6 +727,13 @@ class QshotWindow(qtwindow.FunkyWindow):
 		player.setEntities(entities, selected, force=True)
 		player.show()
 
+	def _testOpenWindows(self):
+		qclockWindow = self.showQClock()
+		activityWindow = qclockWindow.showAddActivitiesDialog()
+		activityWindow.app.message_from_child(
+			'show_add_activities_dialog', {}, 'QshotWindow._tissetass'
+		)
+
 	def showQClock(
 		    self,
 		    user=None,  # type: dict
@@ -761,23 +746,24 @@ class QshotWindow(qtwindow.FunkyWindow):
 			test = False
 		):
 		from qshot.apps.qclock import app, config
+		import qshot.qt.window
 
-		if not hasattr(self, '_qclock') or qshot.DEBUGMODE or test:
+		if not hasattr(self, '_qclock') or not qshot.qt.window._REUSE_EXISTING_WINDOWS:
 			qclock_app, window = app.show_qclock_window(
 				parent = self,
 				attach_errorlogger = False,
 				report_exceptions = False,
 				parent_app = self.app,
 				exec_ = False,
-				show = False
+				show = False,
+				hide_on_close = True
 			)
 			if not test:
 				# Ugly initial positioning hack (doesn't really work)
 				#pos = moveTo.pos(); pos2 = QtCore.QPoint(pos.x() - (window.width() // 2) + 13, pos.y() + 20)
 				self._qclock = (qclock_app, window)
-				def close(slf):
-					slf.hide()
-				window.close = close
+				window._hideOnClose = True
+			self._windowChildren.append(window)
 		else:
 			qclock_app, window = self._qclock
 

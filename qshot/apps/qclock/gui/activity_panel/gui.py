@@ -38,10 +38,17 @@ TOOLTIPS = {
 class ActivityDialog(qtwindow.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, app, dont_close=False, build=True):
-		super(ActivityDialog, self).__init__(parent, windowId='ActivityDialog')
+	def __init__(self, parent, app, hideOnClose=False, build=True, defaultSize=None):
+		super(ActivityDialog, self).__init__(
+			parent,
+			windowId='ActivityDialog',
+			hideOnClose=hideOnClose,
+			autoRestoreSettings=True,
+			autoSaveSettings=True,
+			windowTitle='Add Activities',
+			defaultSize=None
+		)
 		# Absolutely not: self.setAttribute(Qt.WA_DeleteOnClose)
-		self._dont_close = dont_close
 
 		self.app = app
 		self.app._app_connect(self) #  type: ActivityApp
@@ -217,20 +224,6 @@ class ActivityDialog(qtwindow.FunkyDialog):
 
 	def reject(self):
 		pass
-
-	def close(self):
-		if self._dont_close:
-			print('close')
-			self.hide()
-		else:
-			super(ActivityDialog, self).close()
-
-	def closeEvent(self, e):
-		self.saveWindowSettings()
-		if self._dont_close:
-			self.hide()
-		else:
-			super(ActivityDialog, self).closeEvent(e)
 
 	def guiState(self):
 		data = {

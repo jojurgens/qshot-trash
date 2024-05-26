@@ -15,6 +15,12 @@ cache.last-mime-type = {loc('../qshot-dev-notes/qshot/qt/widgets/checkBoxCombo.p
                         loc('qshot/programs/dragon/scan_scene.py'): 'text/x-python',
                         loc('qshot/sql/_maintenance/maintenance.py'): 'text/x-python',
                         loc('qshot/sql/session.py'): 'text/x-python'}
+codewarnings.warn-comments-to-disable-regexps = [('+',
+        ('warning.1.import-not-used',
+         'reportUnusedImport=false')),
+        ('+',
+         ('warning.1.undefined-name',
+          'reportAttributeAccessIssue=false'))]
 debug.allowed-security-tokens = ['yAePLO2WE1dwXBnP']
 debug.breakpoints = {loc('../../qshot/qshot-beta/qshot/apps/scan_versions/__main__.py'): {204: (0,
         None,
