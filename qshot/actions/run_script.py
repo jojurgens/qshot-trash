@@ -5,7 +5,8 @@ import subprocess
 
 import qshot
 import _qshot_bootstrap
-from qshot import Path
+import qshot.config.environment as qenv
+
 NOTEBOOK_PATH = "C:/Python27/Scripts/jupyter-notebook.exe"
 
 from qshot import loggers
@@ -13,14 +14,14 @@ LOG = loggers.getLogger(__name__)
 
 def bid_days_command(projectcode, sequences='', steps='layout,anim', get_calculations=False, start=True):
 	command = (
-		'C:\Python37\python.exe {script}'
+		'{python} {script}'
 		' -project {projectcode} {sequences_flag}'
 		' -steps {steps}'
 		' -keep_open'
 		'{get_calculations_str}'
 		' {standard_args}'
 	).format(
-		python = qshot._PYTHON,
+		python = qenv.PYTHON3,
 		qshot_root = qshot.ROOT,
 		script = os.path.normpath(qshot.ROOT + '/apps/bid_days/sequence_bid_days.py'),
 		sequences_flag = '-sequences %s' % sequences if sequences else '',
@@ -34,9 +35,10 @@ def bid_days_command(projectcode, sequences='', steps='layout,anim', get_calcula
 
 def apply_bid_days_command(projectcode, sequence, step, value, sequence_code_oh_for_fucks_sake):
 	command = (
-		'C:\Python37\python.exe {script}'
+		'{python} {script}'
 		' -step {step} -sequence {sequence} -value {value}'
 		' -keep_open {standard_args}'.format(
+			python = qenv.PYTHON3,
 			script = os.path.normpath(qshot.ROOT + '/apps/bid_days/apply_bid.py'),
 			standard_args = _qshot_bootstrap.simple_argstring(),
 			**locals()
@@ -54,12 +56,12 @@ def omniplan_dump(entity_type, projectname):
 		 ' -output_dir S:/schedule/qshot_dump'
 		 ' -append_date'
 		 ' -project_subfolder'
-		 .format(python=qshot._PYTHON, qshot_root=qshot.ROOT, **locals())
+		 .format(python=qenv.PYTHON2, qshot_root=qshot.ROOT, **locals())
 		)
 	_run(command, start=True)
 
 def bulk_create_tasks():
-	command = os.path.normpath(qshot._PYTHON + ' ' + qshot.ROOT+ '/api/util/bulk_create_tasks.py')
+	command = os.path.normpath(qenv.PYTHON2 + ' ' + qshot.ROOT+ '/api/util/bulk_create_tasks.py')
 	if len(sys.argv)>1:
 		# append some default args, like -database
 		import _qshot_bootstrap
@@ -67,7 +69,7 @@ def bulk_create_tasks():
 	_run(command, start=True, append_default_args=True)
 
 def maintenance(action):
-	command = os.path.normpath(qshot._PYTHON + ' ' + qshot.ROOT +\
+	command = os.path.normpath(qenv.PYTHON2 + ' ' + qshot.ROOT +\
 							   '/sql/_maintenance/run_maintenance.py ' + action)
 	#if len(sys.argv)>1:
 	#	# append some default args, like -database

@@ -123,14 +123,12 @@ def _get_executable():
 
 	return (
 		executable,
-		'C:/python27/python.exe'  if os.name=='nt' else sys.executable, #  PYTHON
-		'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable, # PYTHONW
 		executable == 'maya'   ,   # _IS_MAYA
 		executable == 'nuke'   ,   # _IS_NUKE
 		executable == 'houdini',   # _IS_HOUDINI
 		executable == 'rv'         # _IS_RV
 	)
-EXECUTABLE, PYTHON, PYTHONW, _IS_MAYA, _IS_NUKE, _IS_HOUDINI, _IS_RV =  _get_executable()
+EXECUTABLE, _IS_MAYA, _IS_NUKE, _IS_HOUDINI, _IS_RV =  _get_executable()
 
 # ======================================================================================
 

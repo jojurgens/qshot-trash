@@ -80,9 +80,6 @@ if not _qshot_bootstrap.NO_QT:
 	from . import QtCore
 	QtWidgets = QtGui # type: ignore
 	Qt = QtCore.Qt    # type: ignore
-##else:
-##	print('No Qt for you!')
-##	QtGui = QtCore = QtWidgets = Qt = object   # type: ignore
 
 def _patch_qsettings():
 	import qshot.config
@@ -352,6 +349,9 @@ _DISPLAYED_WARNINGS = {}
 
 def _patch_qt_logging():
 	# FixMe: This modifies default Qt behaviour. Do we want that in Maya etc?
+	if not QtGui.QApplication.instance():
+		return
+
 	SKIP = [
 		'*known incorrect sRGB profile*',
 		'Attempting to set * which already has a layout'
@@ -395,7 +395,6 @@ def _patch_qt_logging():
 					else:
 						print("QT: {md}: {msg}".format(md=mode, msg=message))
 
-
 		if hasattr(QtCore, 'qInstallMessageHandler'):
 			QtCore.qInstallMessageHandler(messageHandler)
 
@@ -406,6 +405,7 @@ def _patch_qt_logging():
 
 	try:
 		installMessageHandler()
+
 		def _showAllWarning(*args):
 			if _DISPLAYED_WARNINGS and _qshot.DEBUGMODE:
 				print(
@@ -430,8 +430,7 @@ def _patch_qt_logging():
 			from _qshot_bootstrap import VerboseSysPath
 			print('\n'.join(VerboseSysPath._changes))
 
-		if QtGui.QApplication.instance():
-			QtGui.QApplication.instance().aboutToQuit.connect(_showAllWarning)
+		QtGui.QApplication.instance().aboutToQuit.connect(_showAllWarning)
 	except:
 		pass
 

@@ -59,7 +59,6 @@ class PageGrid(qgrid.Controller):
 		assert isinstance(page_type, basestring)
 		assert isinstance(projectname, basestring)
 		assert isinstance(parent_widget, QtGui.QWidget)
-		#assert gridConfig is None or isinstance(gridConfig, dict)
 		assert classes_or_modules is None or isinstance(classes_or_modules, dict)
 		classes = classes_or_modules or {}
 
@@ -94,7 +93,6 @@ class PageGrid(qgrid.Controller):
 								  parent = self._parent_widget,
 								  classes = classes,
 								  columnConfig = columnConfig,#.columns,
-								  #subtabNameHack = self._subtabNameHack,
 								  objectName2018 = objectName2018,
 								  logName = logName,
 								  **self.gridConfig)
@@ -186,8 +184,6 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 	def __init__(self, grid):
 		self.daddyGrid = grid
 
-	# reloadRefactor - deleted insertGridRows
-
 	def _updateChildTasks(self, tasks):
 		"""
 		Updates task summary cells (in Asset, Sequence, Shot pages)
@@ -230,21 +226,6 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		self.daddyGrid._gridUpdateRows([row], secret='20i2092')
 		dlg = self.daddyGrid.VIEW.delegates
 		dlg.get('thumbnail', dlg.get('_thumbnail'))._loadedPixmaps.clear()
-		# reloadRefactor
-		"""
-		self.daddyGrid._updateRowsOnControllerDEPRECATED([row]) # pretty much only use of this method on Controller
-		# self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
-		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
-		"""
-		# reloadRefactor from dev:
-		"""
-		from qshot.qgrid.config import CRASHY
-		if CRASHY.deprecateInjectGrid:
-			self.daddyGrid.LOADER.reload17()
-		else:
-			self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
-			self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
-		"""
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
 		"""
@@ -260,7 +241,7 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 
 		key = 'version_latest'
 		data = {25773: <VersionEntity q001.0_s001.0_comp_v002 (odd/46021)>,
-                25774: <VersionEntity q001.0_s002.0_comp_v002 (odd/46024)>,
+				25774: <VersionEntity q001.0_s002.0_comp_v002 (odd/46024)>,
 				25776: <VersionEntity q001.0_s004.0_comp_v003 (odd/46279)>,
 				25905: <VersionEntity q001.0_s001.5_comp_v001 (odd/45953)>,
 				26293: <VersionEntity q001.0_s005.0_comp_v001 (odd/47069)>}
@@ -272,9 +253,19 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		key = 'Lu'
 		data = {28272: False, 28277: False}
 		"""
-		self._log.nag('injectColumn2017 (%s on %i entities) - caller: %s' % (key, len(new_data), caller))
-		if not caller.startswith('GridLoader') and caller not in ('reader.load_takes','assetboxes.save', 'shotform_assetboxes.save'):
-			assert qshot._BREAKPOINT # breakpoint 2018-06-01
+		try:
+			entity_type = self.daddyGrid.DATA.gridRows18[0].entity_type + ' '
+		except:
+			entity_type = ''
+		self._log.debug(
+			"injectColumn2017 '%s' on %i %srows - caller: %s"
+			% (key, len(new_data), entity_type, caller)
+		)
+		if not caller.startswith('GridLoader') and caller not in (
+			'reader.load_takes','assetboxes.save', 'shotform_assetboxes.save'
+			):
+			qshot.RAISE_HELL('breakpoint 2018-06-01')
+
 		dataNewStyle = []
 		if key in ('tasks', 'assets'):
 			# api.EntityList stupidity hack
@@ -282,9 +273,6 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		for id, value in new_data.items():
 			dataNewStyle.append({'id': id, key: value})
 		self.daddyGrid.DATA._dataUpdateRows(dataNewStyle)
-
-	## # reloadRefactor - Deleted GridUpdater.__injectColumn2017_OLD_STYLE()
-	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 
 
 	##def destroyCache(self, column, ids):#, load_id=None, highlight=False):

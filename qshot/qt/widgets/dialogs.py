@@ -571,7 +571,7 @@ def showMessageBox(
 
 	if exec_:
 		result = msg.exec_()
-		b = QMessageBox.StandardButton
+		b = QMessageBox if hasattr(QMessageBox, 'Apply') else QMessageBox.StandardButton
 		if result in (
 			b.Apply,
 			b.Ok,

@@ -40,11 +40,11 @@ _DISABLE_HEADER_ON_PAGE_SWITCH = False
 _debugButtons = qshot.DEBUGMODE
 _moreDebugButtons = qshot.DEBUGMODE
 _OPTIONS = {
-    'button_duplicate':  _moreDebugButtons,
+    'button_duplicate':  True,
     'button_logwindow':  qshot.DEBUGMODE,
     'button_tooltip':    _debugButtons,
     'button_reload':     False,
-    'button_restart':    _moreDebugButtons,
+    'button_restart':    True,
     'button_save':       qshot.DEBUGMODE,
     'button_wing':       False,
     'button_debugMenu':  False,

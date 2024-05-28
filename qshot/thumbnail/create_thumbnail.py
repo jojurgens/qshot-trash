@@ -264,9 +264,9 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 def apply_file_icon(entity_type, entity, entity_id, ext):
 	if entity:
-		entity = api.resolve_entity(entity_type, entity)
+		entity = api.resolve_one(entity_type, entity)
 	else:
-		entity = api.resolve_entity(entity_type, entity_id)
+		entity = api.resolve_one(entity_type, entity_id)
 	entity.set_thumbnail(thumb_config.FILEICONS_HACK[ext])
 	entity.session.commit()
 	return thumb_config.FILEICONS_HACK[ext]

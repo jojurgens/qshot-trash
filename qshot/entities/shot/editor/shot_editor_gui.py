@@ -50,7 +50,7 @@ class ShotEditorGui(QtGui.QDialog):
 		set_windows_app_id('ShotEditorGui')
 		self.setWindowTitle('Shot Editor')
 		self.setWindowIcon(qicons.shotgun.Shot.QIcon)
-		#self.project = api.resolve_entity('Project', project)
+		#self.project = api.resolve_one('Project', project)
 		self.app = qshot.core.Application(id_2018=['QgridDemos','Demo/demo_create_shots'])
 		self.app.window = self
 

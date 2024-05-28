@@ -11,7 +11,7 @@ utf = unicode
 _fromUtf8 = unicode
 
 if _PYQT4:
-	from  PyQt4.QtWebKit import QWebPage as QWebEnginePage
+	from  PyQt4.QtWebKit import QWebView as QWebEngineView
 else:
 	from qtpy.QtWebEngineWidgets import QWebEngineView
 

@@ -1,7 +1,7 @@
 import qshot
 from qshot import odict, constants as c
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-if qshot.DEBUGMODE:
+if 'dev' in __file__.lower():
 	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
 else:
 	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
