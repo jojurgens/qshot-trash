@@ -11,22 +11,16 @@ class ActivityTab(QtGui.QWidget):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ActivityTab')
 		lay = QtGui.QVBoxLayout(self)
 
-		if QtWebKit._ENABLE_QTWEBKIT:
-			self.textEdit = QtWebKit.QWebView(self)
+		if qshot.qt._PYQT4:
+			from PyQt4 import QtWebKit
+			self.webView = QtWebKit.QWebView(self)
 		else:
-			self.textEdit = QtGui.QTextEdit(self)
+			from qtpy.QtWebEngineWidgets import QWebEngineView
+			self.webView = QWebEngineView(self)
 
 		self._threads = []
 		self.DICT = self.__dict__
-		#self.textEdit.setAcceptRichText(True)
-		#self.textEdit.setStyleSheet('font: 9pt "courier";')
-		#self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
-
-
-##		lab = QtGui.QLabel('Activity')
-##		lab.setStyleSheet('font-size:14px;font-weight:bold')
-##		lay.addWidget(lab)
-		lay.addWidget(self.textEdit)
+		lay.addWidget(self.webView)
 
 ##		if addTabCallback:
 ##			butt = QtGui.QPushButton('Duplicate tab')
@@ -51,26 +45,13 @@ class ActivityTab(QtGui.QWidget):
 			thread.result.connect(self._do_load)
 			thread.start()
 
-		#if not rows:
-		#	self.clear()
-		#	return
-		###try:
-		##	ids = [x.sourcedata['id'] for x in rows]
-		##except:
-		##	ids = [x['id'] for x in rows]
-		##
-		##self._do_load(ids)
-
 	def _do_load(self, thread, html):
-		if not QtWebKit._ENABLE_QTWEBKIT:
-			self.textEdit.setText(html)
-		else:
-			self.textEdit.setHtml('')
-			self.textEdit.setHtml(html)
+		self.clear()
+		self.webView.setHtml(html)
 		thread.deleteLater()
 
 	def clear(self):
-		self.textEdit.setHtml('')
+		self.webView.setHtml('<body style="background-color: rgb(50,50,50);></body>')
 
 
 class ActivityLoadThread(QtCore.QThread):

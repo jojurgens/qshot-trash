@@ -12,9 +12,8 @@ import qshot
 from qshot import Path
 from qshot import loggers
 import qshot.qt
-from qshot.qt import QtGui, QtCore, Qt, QtWebKit
+from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
-from qshot.filesys.path_template import PathTemplate
 import qshot.sql.helpers as sqh
 LOG = loggers.getLogger(__name__)
 
@@ -218,7 +217,7 @@ class InfoTabs(QtGui.QTabWidget): # removed in 2.7 branch
 		if self._parentPageType==qshot.constants.DEADLINE_PAGETYPE:
 			for what, panel in self.activityPanels.items():
 				if not entities:
-					panel.setHtml('')
+					panel.setHtml(panel._bodyHtml + '</body>')
 				else:
 					panel.loadInfoPanel(page, what, entities)
 				if entities and entities[0]['version_id']:
@@ -270,20 +269,39 @@ class VersionGetter(QtCore.QThread):
 		self.gotIt.emit(versions[0])
 
 
-class ActivityView(QtWebKit.QWebView):
+if qshot.qt._PYQT4:
+	from PyQt4.QtWebKit import QWebView as QWebEngineView
+	from PyQt4.QtWebKit import QWebSettings as QWebEngineSettings
+else:
+	from qtpy.QtWebEngineWidgets import QWebEngineView, QWebEngineSettings
+
+class ActivityView(QWebEngineView):
 	_log = loggers.getLogger(__name__+'.ActivityView')
+	_bodyHtml = (
+		'<body style="background-color: rgb(50,50,50);'
+		'             font-family:arial; font-size:12px; color:rgb(222,222,222)">'
+		'<div style="background-color: rgb(50,50,50); padding=0px">'
+	)
+
 
 	def __init__(self, parent, config_page=None):
 		super(ActivityView, self).__init__(parent)
 		self.config_page = config_page
-		self._webView_current_size = (0,0)
+		self._webView_current_size = (0, 0)
 
-		try:
-			self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
+		settings = self.settings()
+		settings.setAttribute(QWebEngineSettings.PluginsEnabled, True)
+
+		if qshot.qt._PYQT4:
 			self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
 			self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
-		except:
-			self._log.debug('PySide2 can go to hell')
+		else:
+			settings.setAttribute(QWebEngineSettings.LocalContentCanAccessRemoteUrls, True)
+			settings.setAttribute(QWebEngineSettings.LocalContentCanAccessFileUrls, True)
+			settings.setAttribute(QWebEngineSettings.AllowRunningInsecureContent, True)
+			self.page().runJavaScript("document.body.style.overflowX = 'hidden';")
+			self.page().runJavaScript("document.body.style.overflowY = 'scroll';")
+		self.setHtml(self._bodyHtml + '</body>')
 
 	def loadInfoPanel(self, page, what, entities):
 		self._log.nag('')
@@ -292,13 +310,16 @@ class ActivityView(QtWebKit.QWebView):
 		self.htmlThread.start()
 
 	def loadHtml(self, page, activity_html):
-		html = [('<body style="background-color: rgb(50,50,50);'
-	             '             font-family:arial; font-size:12px; color:rgb(222,222,222)">'),
-		         '<div style="background-color: rgb(50,50,50); padding=0px">']
+		html = [self._bodyHtml]
 		html.extend(self.getSelectionSummary(page))
-		html.append(activity_html)
-		html.append('</body>')
-		self.setHtml('\n'.join(html))
+		html.append(activity_html + '</body>')
+		if qshot.qt._PYQT4:
+			self.setHtml('\n'.join(html))
+		else:
+			self.setHtml(
+				'\n'.join(html).replace('file:///S:/pipeline/qshot_storage2/', ''),
+				baseUrl=QtCore.QUrl.fromLocalFile('S:/pipeline/qshot_storage2/')
+			)
 
 	def getSelectionSummary(self, page, taskInfo=False):
 		if not page:
