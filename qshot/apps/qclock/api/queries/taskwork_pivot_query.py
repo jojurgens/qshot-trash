@@ -63,6 +63,8 @@ def fetch_taskworks_pivot(
             list: List of dicts
     """
     # type: (...) -> list[dict]
+    from qshot.apps.qclock.api.taskworks import _is_missing_comment
+
 
     # Temp hack for hours page
     if not qshot_filters:
@@ -177,13 +179,17 @@ def fetch_taskworks_pivot(
                 date = dt.date(year, month, int(day))
                 datestr = date.strftime("%y-%m-%d")
 
-                row[_.tpiv_dates][datestr] = {
+                day = row[_.tpiv_dates][datestr] = {
                     'id':      row.pop('%s_id' % day),
                     'date':    date,
                     'hours':   row[day],
                     'comment': row.pop('%s_comment' % day),
-                    'status':  row.pop('%s_status' % day)
+                    'status':  row.pop('%s_status' % day),
+                    'hello': 'ieieiedi',
+                    'taskgroup.number': row['taskgroup.number']
                 }
+                day['tw_missing_required_comment'] =  _is_missing_comment(day)
+
             except ValueError:
                 # Probably invalid date - I don't care
                 pass

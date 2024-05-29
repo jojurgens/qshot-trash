@@ -36,6 +36,7 @@ from . import api as api
 from .api import write
 from .config import constants as const, events
 from .api.query_thread import RequestThread
+from .api.taskworks import _is_missing_comment
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -1051,6 +1052,9 @@ class CallbackHell(object):
 						day_entry.tw_hours = value
 					if what=='comment':
 						day_entry.tw_comment = value
+
+					day_entry.tw_missing_required_comment = _is_missing_comment(day_entry)
+
 			self.push_context()
 
 	def push_context(self):

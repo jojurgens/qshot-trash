@@ -26,16 +26,18 @@ class DayColumn(qclock_hour_column.DayColumn):
 			).strftime('%y-%m-%d')
 		except ValueError: # ValueError: day is out of range for month
 			return {_.tw_date: None}
+		day = rowData[_.tpiv_dates][datestr]
 		return {
-			'id':         rowData[_.tpiv_dates][datestr]['id'],
-			_.tw_comment: rowData[_.tpiv_dates][datestr]['comment'],
-			_.tw_date:    rowData[_.tpiv_dates][datestr]['date'   ],
-			_.tw_hours:   rowData[_.tpiv_dates][datestr]['hours'  ],
-			_.tw_status:  rowData[_.tpiv_dates][datestr]['status' ],
+			'id':         day['id'],
+			_.tw_comment: day['comment'],
+			_.tw_date:    day['date'   ],
+			_.tw_hours:   day['hours'  ],
+			_.tw_status:  day['status' ],
 			'ended':      rowData['taskgroup']['ended'],
 			'project':    rowData['project'],
 			'taskgroup':  rowData['taskgroup'],
-			'task':       rowData['task']
+			'task':       rowData['task'],
+			'tw_missing_required_comment': day['tw_missing_required_comment']
 		}
 
 	def _noData(self, day):
