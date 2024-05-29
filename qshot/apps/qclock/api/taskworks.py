@@ -356,7 +356,7 @@ def _is_missing_comment(taskwork):
 			taskwork.tw_number == 469070
 			and taskwork.tw_hours
 			and not taskwork.tw_comment
-			and taskwork.status != 'apr'
+			and taskwork.tw_status != 'apr'
 			and taskwork.tw_date > dt.date(2024, 4, 30)
 		)
 

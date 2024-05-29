@@ -90,11 +90,16 @@ class columnkeys:
     tw_step       = _prefix + 'step'
     tw_comment    = _prefix + 'comment'
     tw_status     = _prefix + 'status'
+    tw_workstatus  = _prefix + 'status' # not in use
     tw_id         = _prefix + 'id'
     tw_week       = _prefix + 'week'
     tw_thumbnail  = _prefix + 'thumbnail'
     tw_entity_type= _prefix + 'entity_type'
     tw_worktype = 'worktype'
+
+    tw_tasktype_whatev = 'tw_tasktype_whatev'  # not in use
+    tw_raw_datatype = 'data_type'  # not in use
+
 
     # QClockRow
     _prefix = 'qr_'
@@ -103,9 +108,11 @@ class columnkeys:
     qr_code      = _prefix + 'code'
     qr_week      = _prefix + 'week'
     qr_task      = _prefix + 'task'
-    qr_task_status=_prefix + 'task_status'
+    qr_task_status=_prefix + 'task_status' # depr
+    qr_taskstAtus=_prefix + 'taskstAtus'  # not in use
     qr_step      = _prefix + 'step'
-    qr_status    = _prefix + 'status'
+    qr_status    = _prefix + 'status'  # depr
+    qr_workstAtus= _prefix + 'workstAtus'  # not in use
     qr_user      = _prefix + 'user'
     qr_asset     = _prefix + 'asset'
     qr_project   = _prefix + 'project'

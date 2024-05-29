@@ -17,17 +17,17 @@ class HoursDelegate(qgrid.delegates.BaseDelegate):
 		super(HoursDelegate, self).__init__(*args, **kwargs)
 
 		self._colors = {
-		    'darkGrey': QtGui.QColor('darkgrey'),
-		    'black': QtGui.QColor('black'),
-		    'green': QtGui.QColor('pink'),
-		    'orange':   QtGui.QColor('orange'),
-		    'black':    QtGui.QColor(1,1,1),
-		    'darkgreen':   QtGui.QColor(40, 100, 40),
-		    'orange':   QtGui.QColor('orange'),
-		    'yellow':   QtGui.QColor('yellow'),
-		    'grey200':  QtGui.QColor(200,200,200),
-		    'grey150':  QtGui.QColor(150,150,150),
-		    'darkGrey': QtGui.QColor('darkgrey')
+		    'darkGrey':  QtGui.QColor('darkgrey'),
+		    'black':     QtGui.QColor('black'),
+		    'green':     QtGui.QColor('pink'),
+		    'orange':    QtGui.QColor('orange'),
+		    'black':     QtGui.QColor(1, 1, 1),
+		    'darkgreen': QtGui.QColor(40, 100, 40),
+		    'orange':    QtGui.QColor('orange'),
+		    'yellow':    QtGui.QColor('yellow'),
+		    'grey200':   QtGui.QColor(200,200,200),
+		    'grey150':   QtGui.QColor(150,150,150),
+		    'darkGrey':  QtGui.QColor('darkgrey')
 		}
 
 	def createEditor(self, parent, option, index):
