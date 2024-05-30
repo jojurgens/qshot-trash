@@ -302,6 +302,9 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 			# error on tw id: 1686 - kardemommeby / q068.0_anim - Sondre.j (2021-10-06)
 			data['day_name'] = 'ERROR'
 			data['week']     = 0
+
+		data[_.tw_comment_missing_auto] = _is_missing_comment(data)
+
 		rows.append(entry)
 
 	# Return the result in raw format if requested, otherwise convert each row to a

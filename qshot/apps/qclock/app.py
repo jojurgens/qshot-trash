@@ -1051,6 +1051,9 @@ class CallbackHell(object):
 						day_entry.tw_hours = value
 					if what=='comment':
 						day_entry.tw_comment = value
+
+					day_entry[_.tw_comment_missing_auto] = _is_missing_comment(day_entry)
+
 			self.push_context()
 
 	def push_context(self):

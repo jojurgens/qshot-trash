@@ -182,8 +182,12 @@ def fetch_taskworks_pivot(
                     'date':    date,
                     'hours':   row[day],
                     'comment': row.pop('%s_comment' % day),
-                    'status':  row.pop('%s_status' % day)
+                    'status':  row.pop('%s_status' % day),
+                    'hello': 'ieieiedi',
+                    'taskgroup.number': row['taskgroup.number']
                 }
+                day[_.tw_comment_missing_auto] =  _is_missing_comment(day)
+
             except ValueError:
                 # Probably invalid date - I don't care
                 pass

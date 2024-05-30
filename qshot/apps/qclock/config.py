@@ -96,6 +96,13 @@ class columnkeys:
     tw_entity_type= _prefix + 'entity_type'
     tw_worktype = 'worktype'
 
+    tw_tasktype_whatev = 'tw_tasktype_whatev'  # not in use
+    tw_raw_datatype = 'data_type'  # not in use
+    tw_comment_required = 'comment_required'
+    tw_comment_missing = 'comment_missing'
+    tw_comment_missing_auto = 'comment_missing_auto'
+
+
     # QClockRow
     _prefix = 'qr_'
     qr_worktype = _prefix + 'worktype'
