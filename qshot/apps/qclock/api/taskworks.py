@@ -336,6 +336,24 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 	return response
 
+def _is_missing_comment(taskwork):
+	if isinstance(taskwork, dict):
+		return (
+			taskwork['taskgroup.number'] == 469070
+			and taskwork['hours']
+			and not taskwork['comment']
+			and taskwork['date'] > dt.date(2024, 4, 30)
+		)
+	else:
+		return (
+			taskwork.tw_number == 469070
+			and taskwork.tw_hours
+			and not taskwork.tw_comment
+			and taskwork.tw_status != 'apr'
+			and taskwork.tw_date > dt.date(2024, 4, 30)
+		)
+
+
 @qshot.catch_errors
 def get_project_icon(qs_project, fm_project=None, activity=''):
 	if qshot.REST_NO_SQLA:

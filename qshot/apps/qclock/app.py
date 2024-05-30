@@ -34,6 +34,7 @@ from . import config
 from .config import columnkeys as _
 from . import api as api
 from .api import write
+from .api.taskworks import _is_missing_comment
 from .config import constants as const, events
 from .api.query_thread import RequestThread
 
@@ -126,7 +127,6 @@ class QClock(app_2022.CoreApp):
 		})
 		self._log.info(msg)
 
-		# Help type hinter figure things out
 		self.window = None # type: qclock_window.QClockWindow | None
 
 
