@@ -37,11 +37,6 @@ _SLEEP_BETWEEN_CLOSE_EVENTS = False
 _REUSE_EXISTING_WINDOWS = True #'dev' not in __file__
 
 
-
-def _cast(cls, obj):
-	# type: (...) -> FunkyWindow
-	return obj
-
 class FunkyCore(qtw.Base):# , QtGui.QWidget):
 	_windowIcon = ''
 
@@ -392,7 +387,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 
 		qsettings = QtCore.QSettings(*self._windowId)
 		windowSettings = qsettings.value(self.objectName(), {})
-		size = windowSettings.get('size')
+		size = windowSettings.get('size') or self._windowOptions['defaultSize']
 		pos = windowSettings.get('pos')
 
 		if size:
@@ -473,7 +468,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		args = qdebug.locals_to_dict(locals(), exclude=[None, ''])
 		return dialogs.showQuestion(parent=self, **args)
 
-	def showMessagebox(
+	def showMessageBox(
 		    self,
 		    level = 'info',
 		    title = '',
@@ -492,21 +487,21 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		dialogs.showMessageBox(self, **args)
 
 	def showInfo(self, message, title=''):
-		self.showMessagebox('info', title, message)
+		self.showMessageBox('info', title, message)
 
 	def showWarning(self, message, title=''):
-		self.showMessagebox('warn', title, message)
+		self.showMessageBox('warn', title, message)
 
 	def showError(self, message, title='', raise_exception=False, report_exception=True):
 		if isinstance(message, Exception):
 			if not title:
-				self.showMessagebox(
+				self.showMessageBox(
 					'critical', message.__class__.__name__, unicode(message)
 				)
 			else:
-				self.showMessagebox('critical', title, repr(message))
+				self.showMessageBox('critical', title, repr(message))
 		else:
-			self.showMessagebox('critical', title, message)
+			self.showMessageBox('critical', title, message)
 
 		if isinstance(message, Exception):
 			if raise_exception:
@@ -741,6 +736,12 @@ class FunkyDialog(FunkyCore, QtGui.QDialog): # type: ignore
 	##	if self._windowId:
 	##		self.saveWindowSettings()
 	##	super(FunkyDialog, self).reject()
+
+
+def _cast(cls, obj):
+	# type: (...) -> FunkyWindow
+	return obj
+
 
 def _demo():
 	from qshot.qt.QtGui import QPushButton, QVBoxLayout, QHBoxLayout, QLabel
