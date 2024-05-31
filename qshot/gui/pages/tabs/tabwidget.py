@@ -441,14 +441,16 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 			# Avoid loading tab when it is already loaded. This usually happens
 			# if user clicks a row that is already selected
 			if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
-				self._log.debug('tabPanel already loaded with current data, skipping')
+				self._log.nag('tabPanel already loaded with current data, skipping')
 				continue
 
 			tab._lastLoadArgs = self._lastLoadArgs
 			page_type = self.SUBTAB_ARGS['page_type']
 			try:
-				self._log.debug(u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
-								.format(len(data), **data[0]))
+				self._log.debug(
+					u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
+					.format(len(data), **data[0])
+				)
 			except:
 				self._log.debug('loadVisibleTabs')
 

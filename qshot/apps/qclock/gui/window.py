@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
 
 from __future__ import print_function, absolute_import, division
-from qshot.qsix import unicode, reload
 import sys
 
 if __name__ == '__main__':
-	# Python 3 absolute imports go to hell
 	import qshot
 	from qshot.apps.qclock import app
 	app.window_factory()
@@ -45,6 +43,7 @@ class QClockWindow(window.FunkyWindow):
 			processGroupId='QClockWindow',
 			autoSaveSettings = True,
 			autoRestoreSettings = True,
+			defaultSize = (900, 700),
 			hideOnClose = hideOnClose
 		)
 

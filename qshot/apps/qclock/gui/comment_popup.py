@@ -34,15 +34,15 @@ def showPopup(self, parent, option, index, editor):
 		return
 	else:
 		try:
-			rowdata = item.sourceData.__dict__.copy()
+			rowdata = item.sourceData._rowSourceData18.__dict__.copy()
 		except:
-			rowdata = item.sourceData.copy()
-		[rowdata.pop(k, None) for k in ('_rowCachedAttributes18',
-										'_rowColumnConfig18', '_rowSourceData18' )]
+			rowdata = item.sourceData._rowSourceData18.copy()
+##		[rowdata.pop(k, None) for k in ('_rowCachedAttributes18',
+##										'_rowColumnConfig18', '_rowSourceData18' )]
 
 	column = item.columnConfig(index.column())
 	colname = column.code
-	daydata = item.sourceData.qr_days[colname]
+	daydata = item.sourceData._rowSourceData18.qr_days[colname]
 
 	rect = view.visualRect(index)
 	popup = view.editorPopup
@@ -59,7 +59,7 @@ def showPopup(self, parent, option, index, editor):
 	context = {
 		'day': colname,
 		'rows': [rowdata],
-		'text': rowdata.qr_days[colname].get('comment') or ''
+		'text': rowdata['qr_days'][colname].get('comment') or ''
 	}
 	popup.setContext(context)
 

@@ -35,8 +35,8 @@ def create_shot(code = '',
 	if not all([code, project, sequence]):
 		raise qshot.exc.ArgumentError('Missing required arguments (code, project, sequence)')
 
-	project = base.resolve_entity('Project', project)
-	sequence = base.resolve_entity('Sequence', sequence, project)
+	project = base.resolve_one('Project', project)
+	sequence = base.resolve_one('Sequence', sequence, project)
 	args['project'] = project
 	args['sequence'] = sequence
 	LOG.debug(u'Create shot: %s (%s/%s)' % (code, project, sequence))

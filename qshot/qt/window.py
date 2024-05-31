@@ -334,12 +334,7 @@ class FunkyCore(qtw.Base):
 		if not self.objectName():
 			qshot.RAISE_HELL('Window %s has no objectName - cannot save settings')
 
-##		qsettings.beginGroup(self.objectName())
 		geometry = self.geometry()
-##		qsettings.setValue("size", (geometry.width(), geometry.height()))
-##		qsettings.setValue("pos", (geometry.x(), geometry.y()))
-##		qsettings.setValue("POOOOO", 'anal21')
-##		qsettings.endGroup()
 
 		qsettings.setValue(self.objectName(), {
 			'size': (geometry.width(), geometry.height()),
@@ -348,14 +343,6 @@ class FunkyCore(qtw.Base):
 		})
 		qsettings.value(self.objectName())
 		return qsettings
-	"""
-	print(self.objectName(), qsettings.value('size'), qsettings.value('pos'), qsettings.value('POOOOO'))
-	qsettings.allKeys()
-	qsettings.value('PISSEBALL')
-	"""
-
-##	def resizeEvent(self, e):
-##		super(FunkyCore, self).resizeEvent(e)
 
 	def restoreWindowSettings(self):
 		self = _cast(FunkyWindow, self)
@@ -368,12 +355,6 @@ class FunkyCore(qtw.Base):
 			return None, None
 
 		qsettings = QtCore.QSettings(*self._windowId)
-##		qsettings.beginGroup(self.objectName())
-##
-##		size = qsettings.value('size') # or self._windowOptions['defaultSize']
-##		pos = qsettings.value('pos')   # or self._windowOptions['defaultPosition']
-##		qsettings.endGroup()
-
 		windowSettings = qsettings.value(self.objectName(), {})
 		size = windowSettings.get('size')
 		pos = windowSettings.get('pos')
@@ -734,6 +715,7 @@ def _demo():
 	elif qtsettings.OVERRIDE_QSETTINGS:
 		qtsettings.patchQSettings(autoSave=True)
 
+
 	class DemoWindow(FunkyDialog):
 
 		def buildWindow(self):
@@ -786,7 +768,8 @@ def _demo():
 		def setPos(self, idx):
 			qsettings = QtCore.QSettings(*self._windowId)
 			pos = qsettings.value('pos-%i' % idx)
-			self.move(pos)
+			if pos:
+				self.move(pos)
 
 	window = DemoWindow(
 		windowId = ('qshot','demos'),

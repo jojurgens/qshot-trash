@@ -5,8 +5,10 @@ import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw, qthelpers as qth
 from qshot.gui.pages import entity_grid as gr
+from qshot.qgrid2.stuff.group_summary import _floatToStr
 from .. import app as qclock_app
 from ..config import constants as const, SHOW_COMMENT_POPUP
+
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -324,7 +326,7 @@ class SummaryWidget(qtw.Widget):
 			])
 			days[day] = hours
 			total += hours
-			self.dayLabels[day].setText(str(hours))
+			self.dayLabels[day].setText(_floatToStr(hours))
 
 			# Change color of label when people are working too much
 			textColor = ''
@@ -335,7 +337,7 @@ class SummaryWidget(qtw.Widget):
 				textColor = 'color:rgb(150,150,150)'
 			self.dayLabels[day].setStyleSheet(textColor)
 
-		self.dayLabels['total'].setText(str(total))
+		self.dayLabels['total'].setText(_floatToStr(total))
 		if total > 40:
 			self.dayLabels['total'].setStyleSheet('color:orange')
 		elif total:

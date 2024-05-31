@@ -36,7 +36,7 @@ def create_sequence(code        = '',
 
 	if not code:
 		raise ValueError('Code field is empty')
-	project = base.resolve_entity('Project', project)
+	project = base.resolve_one('Project', project)
 
 	if assert_unique and project.id is not None:
 		assets_w_same_code = db.execute_query(

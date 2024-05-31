@@ -1,13 +1,13 @@
 import json, pprint
-import qshot
 from qshot.qsix import unicode
-from qshot.lib import qdebug
 from qshot import qgrid
 from qshot.entities.task.page import task_columns
 from qshot.entities.taskwork.page import activity_column
 import qshot.entities.project.page.project_columns as projcol
 from qshot.qt.color import Color2
 import qshot.gui.columns.status as stepstatus_columns
+from qshot.apps.qclock.config import columnkeys as _
+
 
 class ColumnConfig(qgrid.columns.ColumnConfig3):
 	#def getColumnsData(self):
@@ -169,7 +169,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
             #('task.category_number',     'Task Activity\nNumber',   'int', False, self._taskGroup(private=True, private=True)),
             #('task.taskgroupdefault_id', 'Task Activity\nTgDef id', 'int', False, self._taskGroup(private=True, private=True))),
 
-            ('comment',             '',                           'str',      True,    {'wordwrap': True}),
+            #('comment_missing',     '',                         'bool',     False,   {'hidden': True}),
+            #('comment_required',    '',                         'bool',     False,   {'hidden': True}),
+
+			(_.tw_comment_missing,        'Comment\nMissing',      'bool', False, {'hidden': True}),
+			(_.tw_comment_missing_auto,   'auto comment\nmissing', 'bool', False, {'hidden': True, 'private': True, 'tooltip': 'Calculated by gui'}),
+			(_.tw_comment_required,       'Comment\nRequired',     'bool', False, {'hidden': True}),
+			('comment',                   '',                      'str',  True,  {'wordwrap': True}),
         ]
 		self.args = {
             'gridConfig': gridConfig or {},

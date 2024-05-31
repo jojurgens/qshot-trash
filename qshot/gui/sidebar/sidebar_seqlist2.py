@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 from qshot.qsix import basestring, unicode, long, map2
 
 import qshot
@@ -281,11 +280,8 @@ class ContextMenu(SelectionMenu):
 		               lambda x: self.toggleOmit.emit(x),
 		               checkable=True,
 		               checked=self._show_omit)
-		#qth.makeAction(self, "Refresh Statuses",
-		#              lambda *x: self.refreshSeqStatuses.emit())
 		self.addSeparator()
 		super(ContextMenu, self).showEvent(event)
-		self.addSeparator()
 
 		stepMenu = StepMenu(self, self.projectname)
 		stepMenu.setTitle('Show Step Statuses')
@@ -298,6 +294,11 @@ class ContextMenu(SelectionMenu):
 		sortMenu.setTitle('Sorting')
 		sortMenu.setIcon(qicons2.actions.sort_az.QIcon)
 		self.addMenu(sortMenu)
+		self.addSeparator()
+		qth.makeAction(
+		    self, "Refresh Statuses",
+		    lambda *x: self.refreshSeqStatuses.emit()
+		)
 
 class SeqListButtons(QtGui.QWidget):
 	changeLoadPref = QtCore.Signal(str, str)
@@ -689,7 +690,7 @@ class SeqListWidget(_ListBase):
 		menu.changeLoadPref.connect(lambda *x: self.changeLoadPref.emit(*x))
 		menu.reloadFromMenu.connect(lambda *x: self.reload())
 		menu.toggleOmit.connect(self._toggleOmit)
-		menu.refreshSeqStatuses.connect(lambda *x: self.refreshSeqStatuses)
+		menu.refreshSeqStatuses.connect(self.refreshSeqStatuses)
 		menu.seqSelectionMenuChanged.connect(self.selectByType)
 		menu.exec_(event.globalPos())
 
@@ -713,8 +714,11 @@ class SeqListWidget(_ListBase):
 		super(SeqListWidget, self).wheelEvent(event)
 
 	def refreshSeqStatuses(self):
-		command = (r'%s %s/sql/maintenance/sequence_task_status.py %s' \
-		           % (qshot._PYTHON, qshot.ROOT, self.project['code']))
+		from qshot.config.environment import PYTHON2
+		command = (
+		    r'%s %s/sql/maintenance/sequence_task_status.py %s' \
+		    % (PYTHON2, qshot.ROOT, self.project['code'])
+		)
 		import os
 		os.system(command)
 		self.reload()

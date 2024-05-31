@@ -293,6 +293,7 @@ class DisplayData(object):
 		# ..................................................
 
 		self._log.debug('Update %i rows' % len(rows))
+
 		if isinstance(rows, dict):
 			qshot.RAISE_HELL('Expected list of dicts')
 			rows = [rows]

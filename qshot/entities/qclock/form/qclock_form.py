@@ -134,10 +134,11 @@ class FormWidget(entity_form.FormWidget):
 			)
 
 			qth.setValue2(self.widgets[d+'Hours'], hours or 0)
-
 			qth.setValue2(self.widgets[d+'Comment'], comment or '')
 			qth.setValue2(self.widgets[d+'Date'], date)
-
+			self.widgets[d+'Hours'].setStyleSheet('' if hours else 'color:rgb(150,150,150)')
+			self.widgets[d+'Label1'].setStyleSheet('' if hours else 'color:rgb(150,150,150)')
+			self.widgets[d+'Label2'].setStyleSheet('' if hours else 'color:rgb(150,150,150)')
 			self._initialValues[d+'Hours']   = hours
 			self._initialValues[d+'Comment'] = comment
 

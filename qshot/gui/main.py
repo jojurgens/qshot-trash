@@ -6,7 +6,7 @@
 # qstart maya heltsuper -skip_usersetup -studio dev
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
-# EXTRACT:
+# SPLIT FILES:
 #     model.py -> model.task
 #     misc.py -> debugmenu
 #     bootstrap.py -> argparse
@@ -17,6 +17,7 @@
 #     step_status_config,
 #     shotMenu >> folderMenu
 #     explorer >> toolbar
+#     api.base > resolve
 
 import os, sys, time
 import warnings
@@ -163,7 +164,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self.dialogManager = qshot.gui.main_pages.DialogManager(self)
 
 		self.pageLoader = PageLoader(self)
-##		self.restoreWindowSettings()
 
 		# Set up signals and hotkeys
 		self._setupSignals()

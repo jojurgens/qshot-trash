@@ -86,19 +86,71 @@ SELECT
 
 	IF ( LENGTH(Task._thumbnail) > 0,
 	     Task._thumbnail,
-		 TaskGroupDefault._thumbnail ) AS "_thumbnail"
+		 TaskGroupDefault._thumbnail
+	) AS "_thumbnail",
+
+
+	IF(( taskgroup.comment_required = TRUE
+		  OR ( taskgroup.comment_required IS NULL
+			  AND taskgroupdefault.comment_required = TRUE )
+		),
+		TRUE, FALSE
+	) AS "comment_required",
+
+	IF(( taskgroup.comment_required = TRUE
+		  OR ( taskgroup.comment_required IS NULL
+			   AND taskgroupdefault.comment_required = TRUE ) )
+	   AND taskwork.hours > 0
+	   AND ( taskwork.comment = ''
+			  OR taskwork.comment IS NULL )
+	   AND taskwork.date > '2024-04-30', TRUE, FALSE)
+	AS "comment_missing" # perhaps redundant - easier to recalculate this in gui when values change
 
 
 FROM TaskWork
-	LEFT OUTER JOIN Project                            ON TaskWork.project_id   = Project.id
-	LEFT OUTER JOIN `User`                             ON TaskWork.user_id      = `User`.id
-	LEFT OUTER JOIN Task                               ON TaskWork.task_id      = Task.id
-	LEFT OUTER JOIN `Sequence`                         ON Task.sequence_id      =  `Sequence`.id
-	LEFT OUTER JOIN Asset                              ON Task.asset_id         = Asset.id
-	LEFT OUTER JOIN TaskGroup                          ON Taskwork.taskgroup_id = TaskGroup.id
+
+	LEFT OUTER JOIN Project ON TaskWork.project_id = Project.id
+	LEFT OUTER JOIN `User` ON TaskWork.user_id = `User`.id
+	LEFT OUTER JOIN Task ON TaskWork.task_id = Task.id
+	LEFT OUTER JOIN `Sequence` ON Task.sequence_id = `Sequence`.id
+	LEFT OUTER JOIN Asset ON Task.asset_id = Asset.id
+	LEFT OUTER JOIN TaskGroup ON Taskwork.taskgroup_id = TaskGroup.id
+	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
+	LEFT OUTER JOIN TaskGroup AS Task_TGroup ON Task.taskgroup_id = Task_TGroup.id
+	LEFT OUTER JOIN TaskGroupDefault AS Task_TgDefault ON Task_TGroup.taskgroupdefault_id = Task_TgDefault.id
+
+	/* different formatting:
+
+	LEFT OUTER JOIN Project                            ON TaskWork.project_id             = Project.id
+	LEFT OUTER JOIN `User`                             ON TaskWork.user_id                = `User`.id
+	LEFT OUTER JOIN Task                               ON TaskWork.task_id                = Task.id
+	LEFT OUTER JOIN `Sequence`                         ON Task.sequence_id                = `Sequence`.id
+	LEFT OUTER JOIN Asset                              ON Task.asset_id                   = Asset.id
+	LEFT OUTER JOIN TaskGroup                          ON Taskwork.taskgroup_id           = TaskGroup.id
 	LEFT OUTER JOIN TaskGroupDefault                   ON TaskGroup.taskgroupdefault_id   = TaskGroupDefault.id
 	LEFT OUTER JOIN TaskGroup        AS Task_TGroup    ON Task.taskgroup_id               = Task_TGroup.id
 	LEFT OUTER JOIN TaskGroupDefault AS Task_TgDefault ON Task_TGroup.taskgroupdefault_id = Task_TgDefault.id
+
+	LEFT OUTER JOIN Project
+		ON TaskWork.project_id = Project.id
+	LEFT OUTER JOIN `User`
+		ON TaskWork.user_id = `User`.id
+	LEFT OUTER JOIN Task
+		ON TaskWork.task_id = Task.id
+	LEFT OUTER JOIN `Sequence
+		ON Task.sequence_id = `Sequence`.id
+	LEFT OUTER JOIN Asset
+		ON Task.asset_id = Asset.id
+	LEFT OUTER JOIN TaskGroup
+		ON Taskwork.taskgroup_id = TaskGroup.id
+	LEFT OUTER JOIN TaskGroupDefault
+		ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
+	LEFT OUTER JOIN TaskGroup AS Task_TGroup
+		ON Task.taskgroup_id = Task_TGroup.id
+	LEFT OUTER JOIN TaskGroupDefault AS Task_TgDefault
+		ON Task_TGroup.taskgroupdefault_id = Task_TgDefault.id
+
+	*/
 
 WHERE
 	TaskWork.retired = FALSE

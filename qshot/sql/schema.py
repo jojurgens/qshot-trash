@@ -1,6 +1,6 @@
 # Run qshot.sql.util.write_schema to update this file
-# Auto generated on May 19, 2024 11:43:24
-# qshot 3.15.3-beta1
+# Auto generated on May 30, 2024 01:53:24
+# qshot 3.15.3c2
 
 from __future__ import print_function
 
@@ -1677,7 +1677,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                              'length': 64,
                              'name': 'projectname',
                              'type': 'Unicode'},
-             'qshot_version': {'default': '3.15.3-beta1',
+             'qshot_version': {'default': '3.15.3c2',
                                'length': 16,
                                'name': 'qshot_version',
                                'type': 'String'},
@@ -5227,7 +5227,6 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                             'type': 'Unicode'},
                 'date': {'name': 'date', 'type': 'Date'},
                 'day': {'name': 'day', 'type': 'Integer'},
-                'fm': {'name': 'fm', 'type': 'Integer'},
                 'fm_project_id': {'name': 'fm_project_id', 'type': 'Integer'},
                 'hours': {'name': 'hours', 'type': 'Float'},
                 'hrs_label': {'length': 235,
@@ -6357,15 +6356,25 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                'billable': {'doc': 'Some Qore thing. Not sure...',
                             'name': 'billable',
                             'type': 'Integer'},
-               'category': {'doc': 'Overrides of TaskGroupDefault.category',
+               'category': {'doc': 'Overrides TaskGroupDefault.category - '
+                                   'queries should use value from '
+                                   'TaskGroupDefault when empty',
                             'length': 128,
                             'name': 'category',
                             'type': 'String'},
-               'code': {'doc': 'Overrides of TaskGroupDefault.code.',
+               'code': {'doc': 'Overrides of TaskGroupDefault.code - queries '
+                               'should use value from TaskGroupDefault when '
+                               'empty',
                         'length': 128,
                         'name': 'code',
                         'type': 'String'},
                'code2': {'length': 666, 'name': 'code2', 'type': 'String'},
+               'comment_required': {'doc': 'Overrides '
+                                           'TaskGroupDefault.comment_required '
+                                           '- queries should use value from '
+                                           'TaskGroupDefault when NULL',
+                                    'name': 'comment_required',
+                                    'type': 'Boolean'},
                'created_at': {'name': 'created_at', 'type': 'DateTime'},
                'created_by': {'name': 'created_by',
                               'relationship': {'other_side': 'User',
@@ -6387,7 +6396,9 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                       'name': 'id',
                       'nullable': False,
                       'type': 'Integer'},
-               'label': {'doc': 'Overrides of TaskGroupDefault.label',
+               'label': {'doc': 'Overrides of TaskGroupDefault.label - queries '
+                                'should use value from TaskGroupDefault when '
+                                'empty',
                          'length': 128,
                          'name': 'label',
                          'type': 'String'},
@@ -6502,9 +6513,9 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                                       'length': 2048,
                                       'name': '_thumbnail2',
                                       'type': 'VARCHAR'},
-                      'asset_type': {'doc': 'Required on TaskGroups where '
-                                            'related TaskWorks are connected '
-                                            'to Qshot asset tasks',
+                      'asset_type': {'doc': 'Required on TaskGroups that are '
+                                            'connected to Qshot asset tasks - '
+                                            'may be overridden on TaskGroup',
                                      'length': 64,
                                      'name': 'asset_type',
                                      'type': 'String'},
@@ -6516,12 +6527,18 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                                          'length': 128,
                                          'name': 'category_label',
                                          'type': 'String'},
-                      'category_number': {'name': 'category_number',
+                      'category_number': {'doc': 'NFI category number',
+                                          'name': 'category_number',
                                           'type': 'Integer'},
                       'code': {'doc': 'NFI code',
                                'length': 128,
                                'name': 'code',
                                'type': 'String'},
+                      'comment_required': {'doc': 'Taskwork entries must have '
+                                                  'comment - may be overridden '
+                                                  'on TaskGroup',
+                                           'name': 'comment_required',
+                                           'type': 'Boolean'},
                       'created_at': {'column_info': {'no_events': True},
                                      'name': 'created_at',
                                      'type': 'DateTime'},
@@ -6541,10 +6558,13 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                                          'length': 64,
                                          'name': 'created_by_str',
                                          'type': 'String'},
-                      'description': {'length': 1024,
+                      'description': {'doc': 'Task group description',
+                                      'length': 1024,
                                       'name': 'description',
                                       'type': 'String'},
-                      'hidden': {'name': 'hidden', 'type': 'Boolean'},
+                      'hidden': {'doc': 'Gui hidden status',
+                                 'name': 'hidden',
+                                 'type': 'Boolean'},
                       'id': {'column_info': {'no_events': True},
                              'name': 'id',
                              'nullable': False,
@@ -6556,21 +6576,23 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                       'number': {'doc': 'NFI number',
                                  'name': 'number',
                                  'type': 'Integer'},
-                      'qshot_type': {'doc': 'Required on TaskGroups where '
-                                            'related TaskWorks are connected '
-                                            'to Qshot tasks',
+                      'qshot_type': {'doc': 'Required on TaskGroups that are '
+                                            'connected to Qshot tasks - may be '
+                                            'overridden on TaskGroup',
                                      'length': 32,
                                      'name': 'qshot_type',
                                      'type': 'String'},
                       'retired': {'default': False,
                                   'name': 'retired',
                                   'type': 'Boolean'},
-                      'step': {'doc': 'Required on TaskGroups where related '
-                                      'TaskWorks are connected to Qshot tasks',
+                      'step': {'doc': 'Required on TaskGroups that are '
+                                      'connected to Qshot tasks - may be '
+                                      'overridden on TaskGroup',
                                'length': 16,
                                'name': 'step',
                                'type': 'String'},
-                      'taskgroup_count': {'name': 'taskgroup_count',
+                      'taskgroup_count': {'doc': 'Cached count of taskgroups',
+                                          'name': 'taskgroup_count',
                                           'type': 'Integer'},
                       'taskgroups': {'name': 'taskgroups',
                                      'nullable': False,
@@ -6872,6 +6894,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                              'length': 64,
                              'name': 'created_by_str',
                              'type': 'String'},
+          'data': {'name': 'data', 'type': 'Text'},
           'dconfig': {'name': 'dconfig',
                       'nullable': False,
                       'relationship': {'back_populates': 'user',

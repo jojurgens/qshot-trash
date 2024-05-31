@@ -16,6 +16,7 @@ import qshot
 import _qshot_bootstrap
 from qshot import constants as c
 from qshot import Path
+import qshot.config.environment as qenv
 
 
 def get_asset_thumbnail(projectname, assetname, errors='warn'):
@@ -109,7 +110,7 @@ def export_webpage(what, entities, **kwargs):
 				entities = [x['code'] for x in entities]
 
 			command = ('{python} {pyfile} {projectname} {seqnames} {operation} {step}'
-		           .format(python = qshot._PYTHON,
+		           .format(python = qenv.PYTHON2,
 		                   pyfile = Path(qshot.ROOT, 'apps/export_data/_deprecated/freds_funky_flyer/funky_fred.py'),
 		                   seqnames = ','.join(entities),
 						   projectname = projectname,
@@ -132,18 +133,6 @@ def snapshot_history(path=''):
 		return pubpanel.standalone_maya(path)
 	else:
 		return pubpanel.standalone(path)
-
-
-
-def update_bid_days():
-	# C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\apps\bid_days\old\run.py
-	command = os.path.normpath(
-		'{python} {qshot_root}/apps/bid_days/old/run.py'
-		' -project {project} -keep_open {testdb}' .format(
-			python=qshot._PYTHON, qshot_root=qshot.ROOT, project=self.project['code']
-		)
-	)
-	run_script._run(command, start=True)
 
 
 if __name__=='__main__':

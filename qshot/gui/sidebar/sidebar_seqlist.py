@@ -659,8 +659,10 @@ class SeqListWidget(QtGui.QListWidget):
 		super(SeqListWidget, self).wheelEvent(event)
 
 	def refreshSeqStatuses(self):
-		command = (r'%s %s/sql/maintenance/sequence_task_status.py %s' \
-		           % (qshot._PYTHON, qshot.ROOT, self.config_page['projectname']))
+		command = (
+		    r'%s %s/sql/maintenance/sequence_task_status.py %s' \
+		    % (qshot.config.environment.PYTHON2, qshot.ROOT, self.config_page['projectname'])
+		)
 		import os
 		os.system(command)
 		self.reload()

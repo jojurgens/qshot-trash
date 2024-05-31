@@ -30,7 +30,7 @@ if __name__=='__main__':
 		#'-log_to_stdout',
 		#'-loglevel', 'INFO',
 		#'-logwindow',
-		'-log_all',
+		#'-log_all',
 		'-log_format_template', "%(levelname)8s %(funcName)35s %(message)s"
 	])
 

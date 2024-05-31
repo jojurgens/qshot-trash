@@ -87,7 +87,10 @@ qshot
 * Fixed loading Shot Details (incompatibility with new CenterTabWidget)
 * Show Editorial step in taskfilters
 * Check for settings file on server and warn if unavailable 
+* Cleanup Api credentials
 * Added support for REST query to ProjectCache
+* Rv: Takin' out the trash - Removed DJV option, other old trash, qshot_playlist_legacy.py
+* Rv path cleanup
 * Move STORAGE and storage() to environment.py
 
 

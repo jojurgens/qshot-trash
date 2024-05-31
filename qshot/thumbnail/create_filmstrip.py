@@ -20,7 +20,7 @@ from qshot import Path
 from qshot.lib import qpath
 
 from qshot import PRINT
-import qshot.api as api# import resolve_entity, resolve
+import qshot.api as api
 import qshot.sql.model as m
 from qshot.filesys import version_path as vpaths
 
@@ -72,7 +72,7 @@ class CreateThumbnailFilmstrip(object):
 			qshot.RAISE_HELL('aha, okay, gotcha')
 		# get database record (if passed entity isn't one already)
 		self.entity_type = entity_type
-		ent = self.entity = api.resolve_entity(self.entity_type, self.entity)
+		ent = self.entity = api.resolve_one(self.entity_type, self.entity)
 		del(entity_type)
 
 		##if ext is not None:

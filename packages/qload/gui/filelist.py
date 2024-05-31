@@ -1,7 +1,7 @@
 from  __future__ import absolute_import
 
 import qshot.core
-from qshot.qt import QtGui, QtCore, QtWebKit, Qt
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.stateful2 as stateful2
 from qshot import loggers

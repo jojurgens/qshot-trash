@@ -735,25 +735,6 @@ class SmFolderButtonMenu(FolderButtonMenu):
 	pass
 
 
-class SecPerDayContextMenu(qshot.gui.menus.ViewContextMenu):
-	def add_items(self):
-		self.makeAction(
-			'Update bid days', self.updateBidDays,
-			icon=qta.icon('ph.plus-minus-bold')
-		)
-
-	def updateBidDays(self):
-		from qshot.actions import run_script
-		run_script.update_bid_days(
-			projectcode=self.firstEntity['project']['code'],
-			sequences=','.join(sorted(set([
-				s['seqname'] for s in self.selectedEntities()
-			]))),
-			steps='layout' if 'layout' in self.first.kolumnConfig.code else 'anim'
-
-		)
-
-
 def _projectpaths_from_selected(entity):
 	if entity['entity_type']=='Sequence':
 		paths = path_template.PathTemplate(

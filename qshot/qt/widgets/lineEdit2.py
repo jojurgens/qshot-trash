@@ -259,110 +259,134 @@ class _ClearButton(QtGui.QToolButton):
 		self.setCursor(Qt.ArrowCursor)
 
 
-class FunkyFloatEdit(QtGui.QDoubleSpinBox):
+class FunkyFloatEdit(QtGui._OrigQDoubleSpinBox):
 	"""
 	A QDoubleSpinBox that can handle decimals written with either full
 	stop or comma, and has keyboard modifiers for setting increment size when
 	using the scrollwheel. Values can be edited with + - , and can be
 	written in a hour:minute format are auto converted to floats.
-
-	FixMe: Editing with + -
-	FixMe: Close editor in delegates when pressing Tab
 	"""
-	_allowed = list('01234567890.,:+-*')
-
-	def validate(self, text, pos):
-		"""
-		Determines whether input is valid. The pos parameter indicates the
-		position in the string. Reimplemented in the various subclasses.
-		"""
-		if qshot.qt._PYSIDE2:
-			# figure out what to use below
-			# QtGui.QValidator.State.Acceptable
-			# QtGui.QValidator.State.Intermediate
-			# QtGui.QValidator.State.Invalid
-			return super(FunkyFloatEdit, self).validate(text, pos)
-
-		_, text, pos = super(FunkyFloatEdit, self).validate(text, pos)
-
-		validText = ''.join([x for x in text if x in self._allowed])
-		#if validText=='*':
-		#	return 2, '7.5', pos # stupid qclock hack
-		for separator in (',', '.'):
-			if validText.endswith(separator+'00') or validText.endswith(separator+'0'):
-				validText = validText.split(separator)[0]
-		# Not sure what the first return value from this method represents,
-		# but this seems to work...
-		return 2 , validText, pos
+	_localeSeparator = QtCore.QLocale().decimalPoint()
+	_illegalSeparator = '.' if _localeSeparator==',' else '.'
 
 	def event(self, event):
+		# type: (QtCore.QEvent) -> bool
+		text = self.text()
+		print(text)
 		if event.type() == QtCore.QEvent.KeyPress:
-			if event.key() in (Qt.Key_Right, Qt.Key_Left,
-							   Qt.Key_Backspace, Qt.Key_Delete):
+			# FixMe: Can't get deleting text and then pressing tab to work, at least
+			# not when widget is in a view.
+			# User must press Enter in order to clear the value properly
+			## print('delete', event.key() in (Qt.Key_Backspace, Qt.Key_Delete), "'%s'" % text)
+			## print('tab', event.key() in (Qt.Key_Backspace, Qt.Key_Delete), "'%s'" % text)
+			if event.key() in (
+			    Qt.Key_Return,
+			    Qt.Key_Enter,
+			    Qt.Key_Tab, #Qt.Key_Delete,
+			):
+				if text=='':
+					self.setValue(0)
+				else:
+					value = float(text.replace(',', '.'))
+					self.setValue(value)
 				return super(FunkyFloatEdit, self).event(event)
-			elif (QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier
-				or event.key() in (Qt.Key_Return, Qt.Key_Enter,
-								   Qt.Key_Tab,
-								   Qt.Key_Delete,
-								   )):
-				value = self.value()
-				self.setValue(value)
-				#if str(value) != self.text():
-				#	self.selectAll()
-				return super(FunkyFloatEdit, self).event(event)
-			elif event.text() not in self._allowed:
-				event.ignore()
-				return False
+			else:
+				wrongSeparator = '.' if self._localeSeparator==',' else ','
+				if event.text()==wrongSeparator:
+					print('convert separator')
+					event = QtGui.QKeyEvent(
+						QtCore.QEvent.KeyPress, Qt.Key_Comma, event.modifiers(), ','
+					)
 		return super(FunkyFloatEdit, self).event(event)
 
-	def _time2float(self, value):
-		vals = value.split(':')
-		t, hours = divmod(float(vals[0]), 24)
-		t, minutes = divmod(float(vals[1]), 60)
-		minutes = minutes // 60.0
-		return hours + minutes
-
-	def value(self):
-		text = self.text().replace(',', '.')
-		if text=='':
-			return 0
-
-		if '+' in text or '-' in text:
-			first, second = text.split('+') if '+' in text else text.split('-')
-			first  = float(first.strip().replace(',', '.') or 0)
-			second = float(second.strip().replace(',', '.') or 0)
-			return (first + second) if '+' in text else (first - second)
-
-		allowed = list('01234567890.:')
-		validText = ''.join([x for x in text if x in allowed])
-
-		if ':' in validText:
-			return self._time2float(validText)
-		else:
-			if validText.startswith('.'):
-				validText = '0'+validText
-			return float(validText)
-
 	def wheelEvent(self, event):
-		if qshot.config.DISABLE_SCROLLWHEEL_VALUECHANGE:
-			print('Cancel wheelEvent')
-			return
 		change = 0.25
 		keyModifier = QtGui.QApplication.keyboardModifiers()
-		if keyModifier in (Qt.ShiftModifier, Qt.AltModifier):
-			change = 0.1
-		elif keyModifier == Qt.ControlModifier:
-			change = 1
-		if event.delta()>0:
-			value = self.value() + change
-		else:
-			value = self.value() - change
-		self.setValue(value)
+		if keyModifier in (Qt.ShiftModifier, Qt.AltModifier, Qt.ControlModifier):
+			if keyModifier in (Qt.ShiftModifier, Qt.AltModifier):
+				change = 0.1
+			elif keyModifier == Qt.ControlModifier:
+				change = 1
+			if event.delta() > 0:
+				value = self.value() + change
+			else:
+				value = self.value() - change
+			self.setValue(value)
+		elif not qshot.config.DISABLE_SCROLLWHEEL_VALUECHANGE:
+			super(FunkyFloatEdit, self).wheelEvent(event)
+
+
+ # Fanciness that no longer works, at least not in Qt5:
+"""
+		ToDO: Fancy stuff no longer works in Qt 5
+		FixMe: Editing with + -
+		FixMe: Close editor in delegates when pressing Tab
+
+	_allowed = list('01234567890.,:+-*/')
+
+		def validate(self, text, pos):
+			# type: (str, int) -> tuple[QtGui.QValidator.State, str, int]
+
+			state, text, pos = super(FunkyFloatEdit, self).validate(text, pos)
+			print('validate', text, pos)
+			validText = ''.join([x for x in text if x in self._allowed])
+
+			for separator in (',', '.'):
+				if validText.endswith(separator+'00') or validText.endswith(separator+'0'):
+					validText = validText.split(separator)[0]
+			# Not sure what the first return value from this method represents,
+			# but this seems to work...
+			return state, validText, pos
+
+		def value(self):
+			text = self.text()#.replace(',', '.')
+			#print('value: ', text)
+			if text=='':
+				return 0
+
+			if '+' in text or '-' in text:
+				first, second = text.split('+') if '+' in text else text.split('-')
+				first  = float(first.strip().replace(',', '.') or 0)
+				second = float(second.strip().replace(',', '.') or 0)
+				return (first + second) if '+' in text else (first - second)
+
+			if '/' in text or '*' in text:
+				first, second = text.split('/') if '/' in text else text.split('*')
+				first  = float(first.strip().replace(',', '.') or 0)
+				second = float(second.strip().replace(',', '.') or 0)
+				return (first / second) if '/' in text else (first * second)
+
+			allowed = list('01234567890.:')
+			validText = ''.join([x for x in text if x in allowed])
+
+			if ':' in validText:
+				return self._time2float(validText)
+			else:
+				if validText.startswith('.'):
+					validText = '0'+validText
+				return float(validText)
+
+		def _time2float(self, value):
+			vals = value.split(':')
+			t, hours = divmod(float(vals[0]), 24)
+			t, minutes = divmod(float(vals[1]), 60)
+			minutes = round(minutes / 60.0, 2)
+			return hours + minutes
+"""
+##	def focusInEvent(self, event):
+##		super(FunkyFloatEdit, self).focusInEvent(event)
+##		self.lineEdit().selectAll()
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	funkyFloat = FunkyFloatEdit()
-	funkyFloat.show()
+	widget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(widget)
+	widget.setLayout(layout)
+	funkyFloat1 = FunkyFloatEdit()
+	funkyFloat2 = FunkyFloatEdit()
+	layout.addWidget(funkyFloat1)
+	layout.addWidget(funkyFloat2)
+	widget.show()
 	qapp.exec_()
 
 
