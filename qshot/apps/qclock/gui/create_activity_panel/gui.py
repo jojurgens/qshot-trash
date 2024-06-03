@@ -276,7 +276,7 @@ class CreateActivityDialog(qtwindow.FunkyDialog):
 					if actuallySelected:
 						self.app.message_from_child(
 							const.ITEM_CLICKED, {
-								'refreshWhat': taskGroupDefaultList._what,
+								_.args_refreshWhat: taskGroupDefaultList._what,
 								'value': actuallySelected,
 								'called_from': self.__class__.__name__ + '._restoreListSelections() #2'
 							})

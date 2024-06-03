@@ -1,6 +1,6 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, unicode, long, map2
-
+import sys
 import datetime as dt
 import qshot
 from qshot import constants
@@ -25,7 +25,6 @@ class ColumnListWidget(XTreeWidget):
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.header().hide()
 		self.items = []
-		widget = self
 		self._root = self
 
 	def populate(self, columns):
@@ -66,18 +65,18 @@ class ColumnListWidget(XTreeWidget):
 
 
 class ColumnsDialog(QtGui.QDialog):
-	goForItBaby = QtCore.Signal(str, bool, list, object)
+	goForItBaby = QtCore.Signal(str, bool, list, object) # saveFormat, selectedOnly, columnEntries, callback
 	changedSelection = QtCore.Signal(bool, list)
 
 	def __init__(self, parent, deleteLater=False):
 		super(ColumnsDialog, self).__init__(parent)
 		self._deleteLater = deleteLater
 
-	def build(self, columns, selectedOnly=True):
+	def build(self, columns, selectedOnly=True, allColumns=None):
 		self.setWindowTitle("Select Columns")
 		self.setWindowIcon(qicons.icons.very_happy.QIcon)
 		self.resize(900, 700)
-		with qtw.HBoxLayout(self) as mainLayout:
+		with qtw.HBoxLayout(self):
 			with qtw.Widget(self) as widget:
 				widget.setFixedWidth(250)
 				with qtw.VBoxLayout(widget) as lay:
@@ -142,14 +141,31 @@ class ColumnsDialog(QtGui.QDialog):
 		text = text.split(',')
 		text = ', '.join(x.strip() for x in text)
 		self.listWidget.filterItems(text)
-
+		
 	def save(self, saveFormat):
+		from qshot import Path
 		items = self.listWidget.selectedData()
 		def callback(filepath):
-			msg = ('Copied data' if filepath=='clipboard'
-			       else 'Saved file to %s' % filepath)
-			QtGui.QMessageBox.information(self, 'Yep yep yep', msg,
-			                              QtGui.QMessageBox.Ok)
+			if filepath=='clipboard':				
+				QtGui.QMessageBox.information(
+					self, 'Yep yep yep', 'Copied data')
+			else:
+				msg_box = QtGui.QMessageBox()
+				msg_box.setText('Saved file to %s' % filepath)
+				
+				if sys.platform != 'darwin':	
+					 # defaultButton to the left on Windows/Linux, or Randi will be angry
+					msg_box.addButton("Ok", QtGui.QMessageBox.AcceptRole)
+					
+				show_file_button = msg_box.addButton("Show File", QtGui.QMessageBox.ActionRole)
+				open_file_button = msg_box.addButton("Open File", QtGui.QMessageBox.ActionRole)
+				show_file_button.clicked.connect(lambda: Path(filepath).selectfile())
+				open_file_button.clicked.connect(lambda: Path(filepath).startfile())
+				
+				if sys.platform == 'darwin':	
+					 # defaultButton to the right on Mac				
+					msg_box.addButton("Ok", QtGui.QMessageBox.AcceptRole)
+				msg_box.exec_()
 		self.goForItBaby.emit(saveFormat, self.selectedRows.isChecked(), items, callback)
 
 	def close(self):
@@ -240,7 +256,6 @@ def excludeColumn(c, exclude=None):
 def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
                  setClipboard=True, selectColumns=True, deleteLater=True):
 	view = grid.viewManager.gridView
-	columnEntries = getColumns(view)
 	selectedRows = [x.sourcedata for x in view.getSelected()]
 	allRows = grid.sourceData()
 
@@ -259,8 +274,13 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 		dialog.hideColumnsWarning.setVisible(len(columnEntries)>LIMIT_COLUMNS or len(sourceData)>LIMIT_ROWS)
 
 	if selectColumns and not copyColumns:
+		# WHat's copyColumns for? Don't remember...
 		dialog = ColumnsDialog(grid.VIEW)
-		dialog.build(columnEntries, selectedOnly=selectedOnly)
+		dialog.build(
+			columns = getColumns(view, visibleOnly=True), 
+			selectedOnly = selectedOnly,
+			allColumns = getColumns(view, visibleOnly=False)
+		)
 		dialog.goForItBaby.connect(saveCallback)
 
 		dialog.changedSelection.connect(lambda *x: showPreview(*x))
@@ -300,7 +320,7 @@ def save(projectname, entity_type, saveFormat, selectedOnly, columnEntries, sour
 		##	text = doCopy(columnEntries, sourceData, encode=True)
 		##	write = writers.CsvWriter(projectname, entity_type, None, None)
 		##	boffen = write.write_text(text, 'C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
-		qshot.Path(filepath).selectfile()
+		#qshot.Path(filepath).selectfile()
 		return filepath
 
 
