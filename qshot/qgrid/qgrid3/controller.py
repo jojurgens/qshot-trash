@@ -151,7 +151,7 @@ class Controller(QtCore.QObject):
 		if not objectName2018:
 			self.__log.warn('You must define a unique name for this group of views')
 
-		self._subtabNameHack = subtabNameHack
+##		self._subtabNameHack = subtabNameHack
 		self.gridView = None # type: _qgrid_view.TreeView # type: ignore
 		self.boxView = None # type: _qgrid_view.TreeView # type: ignore
 		#self.MODEL = None # type: _qgrid_model.TreeModel

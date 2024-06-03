@@ -2063,7 +2063,13 @@ class Path(PathStr):
 		types = types or FILETYPES_MOVIE # make this a global config
 		return self.files(pattern, types, fast, guess, **kwargs)
 
-	def listdir(self, pattern=None, types=None, fast=False, **kwargs):
+	def listdir(
+		    self,
+			pattern = None, # type: list[str] | tuple[str] | str | None
+			types = None, # type: list[str] | tuple[str] | str | None
+			fast = False,
+			**kwargs
+		):
 		'''List of items in this directory.
 
 		Use |files| or |dirs| if you want a listing of just files or

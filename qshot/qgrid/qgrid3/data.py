@@ -109,7 +109,7 @@ class RowDataX(sdict):
 			else:
 				# Silly: We should just get the item from the index
 				qshot.RAISE_HELL('index and not item')
-				
+
 		if not index and not colConfigX:
 			qshot.RAISE_HELL('not index and not columnConfig')
 
@@ -303,6 +303,7 @@ class DisplayData(object):
 		# ..................................................
 
 		self._log.debug('Update %i rows' % len(rows))
+
 		if isinstance(rows, dict):
 			qshot.RAISE_HELL('Expected list of dicts')
 			rows = [rows]
