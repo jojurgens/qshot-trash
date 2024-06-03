@@ -346,7 +346,7 @@ class Context(object):
 		return text
 
 	def _debug_info(self):
-		return {'ERRLOG:context': self._ID}
+		return {'# context': self._ID}
 
 """
 def _handle_error(message, error_level='strict'):
