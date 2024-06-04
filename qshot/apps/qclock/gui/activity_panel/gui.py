@@ -1,7 +1,5 @@
 # pyright: reportGeneralTypeIssues=false
 
-from __future__ import print_function, absolute_import
-from qshot.qsix import reload
 
 import pprint
 
@@ -17,7 +15,7 @@ from qshot.qt.widgets.separator import Separator
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
 try:
-	from ...config import constants as const
+	from ...config import constants as const, columnkeys as _
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const
@@ -38,10 +36,17 @@ TOOLTIPS = {
 class ActivityDialog(qtwindow.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, app, dont_close=False, build=True):
-		super(ActivityDialog, self).__init__(parent, windowId='ActivityDialog')
+	def __init__(self, parent, app, hideOnClose=False, build=True, defaultSize=None):
+		super(ActivityDialog, self).__init__(
+			parent,
+			windowId='ActivityDialog',
+			hideOnClose=hideOnClose,
+			autoRestoreSettings=True,
+			autoSaveSettings=True,
+			windowTitle='Add Activities',
+			defaultSize=None
+		)
 		# Absolutely not: self.setAttribute(Qt.WA_DeleteOnClose)
-		self._dont_close = dont_close
 
 		self.app = app
 		self.app._app_connect(self) #  type: ActivityApp
@@ -87,16 +92,6 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			clicked = self._requestAmmefri,
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['grey'],
 		)
-
-		self.copyButton = qtw.PushButton(
-			self, '  Copy Previous Tasks',
-			tip=('Copy Qshot tasks from previous week.'
-				 ' Not implemented for Qore activities yet'),
-			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
-			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}),
-			enabled = True
-		)
-		self.copyButton.hide()
 
 		import qshot.config
 		self.createActivityWindow = qtw.PushButton(
@@ -179,7 +174,6 @@ class ActivityDialog(qtwindow.FunkyDialog):
 				spacer,
 				self.recentTasksButton,
 				self.userTasksButton,
-				self.copyButton,
 				self.ammeFriButton
 			]
 			if qshot.DEV2022 and hasattr(self, 'toggleDebugPanelButton'):
@@ -217,20 +211,6 @@ class ActivityDialog(qtwindow.FunkyDialog):
 
 	def reject(self):
 		pass
-
-	def close(self):
-		if self._dont_close:
-			print('close')
-			self.hide()
-		else:
-			super(ActivityDialog, self).close()
-
-	def closeEvent(self, e):
-		self.saveWindowSettings()
-		if self._dont_close:
-			self.hide()
-		else:
-			super(ActivityDialog, self).closeEvent(e)
 
 	def guiState(self):
 		data = {
@@ -277,10 +257,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			if actuallySelected:
 				self.app.message_from_child(
 					const.ITEM_CLICKED,
-					{'what': projectList._what,
-					 'value': actuallySelected[0]},
-					called_from='ActivityDialog._restoreListSelections() #1'
-				)
+					{_.args_refreshWhat: projectList._what,
+					 'value': actuallySelected[0],
+					 'called_from': self.__class__.__name__ + '._restoreListSelections() #1'})
 
 				if selectedActivities:
 					activityList.listWidget.selectByValue(selectedActivities)
@@ -288,10 +267,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 					if actuallySelected:
 						self.app.message_from_child(
 							const.ITEM_CLICKED,
-							{'what': activityList._what,
-							 'value': actuallySelected[0]},
-							called_from='ActivityDialog._restoreListSelections() #2'
-						)
+							{_.args_refreshWhat: activityList._what,
+							 'value': actuallySelected[0],
+							 'called_from': self.__class__.__name__ + '._restoreListSelections() #2'})
 
 						if selectedTasks:
 							taskList.listWidget.selectByValue(selectedTasks)
@@ -299,10 +277,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 							if actuallySelected:
 								self.app.message_from_child(
 									const.ITEM_CLICKED,
-									{'what': taskList._what,
-									 'value': actuallySelected},
-									called_from='ActivityDialog._restoreListSelections() #3'
-								)
+									{_.args_refreshWhat: taskList._what,
+									 'value': actuallySelected,
+									 'called_from': self.__class__.__name__ + '._restoreListSelections() #3'})
 
 	def toggleDebugPanel(self):
 		if self.debugPanel.isHidden():

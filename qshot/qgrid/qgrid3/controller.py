@@ -6,9 +6,8 @@ __all__ = ['Controller']
 import sys, time
 import warnings
 
-from qshot.qt import QtGui, QtCore
-from qshot.qt.QtCore import Qt
-
+import qshot.qt
+from qshot.qt import QtGui, QtCore, Qt
 
 import qshot
 import qshot.config as _qsconfig
@@ -32,6 +31,9 @@ from . import GLOBAL_GRID_OPTIONS
 from qshot import loggers
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 _LOADLOG.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid_loading'])
+
+if qshot.TYPE_CHECKING:
+	from qshot import qgrid
 
 class Controller(QtCore.QObject):
 	# Use __log, not __log as we may want to see log statements from subclasses
@@ -149,9 +151,9 @@ class Controller(QtCore.QObject):
 		if not objectName2018:
 			self.__log.warn('You must define a unique name for this group of views')
 
-		self._subtabNameHack = subtabNameHack
-		self.gridView = None # type: _qgrid_view.TreeView
-		self.boxView = None # type: _qgrid_view.TreeView
+##		self._subtabNameHack = subtabNameHack
+		self.gridView = None # type: _qgrid_view.TreeView # type: ignore
+		self.boxView = None # type: _qgrid_view.TreeView # type: ignore
 		#self.MODEL = None # type: _qgrid_model.TreeModel
 
 
@@ -269,7 +271,7 @@ class Controller(QtCore.QObject):
 				columns = columnConfig,
 				columnOrder = self.savedSettings.get('columnOrder'),
 				gridConfig = self.gridConfig
-			) # type: qgrid_columns.ColumnList
+			) # type: qgrid.ColumnList
 
 	def _setupModel(self, caller=''):
 		_LOADLOG.debug('%s - Create model (%s)' % (self._logName, self._classes['Model']))
@@ -351,9 +353,9 @@ class Controller(QtCore.QObject):
 			parent = parent,
 			classes = self._classes,
 			controller = self,
-			model = self.MODEL,
-			sortBy = self.getSort(),
-			groupBy = self.savedSettings.grouping2018,
+			#model = self.MODEL,
+			#sortBy = self.getSort(),
+			#groupBy = self.savedSettings.grouping2018,
 			gridConfig = self.gridConfig, # merge
 		    parentName2018 = self.objectName(),
 		    ##APPX = self.appGrid

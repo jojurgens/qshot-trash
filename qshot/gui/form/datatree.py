@@ -126,7 +126,7 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 		nameColumn = 'code' if _SHOW_CODE_COLUMN else 'nicename'
 		columnsByLabel = {col[nameColumn]: col for col in self.gridColumns.columns}
 		columns = self.gridColumns.columns[:]
-
+		"""
 		if data['entity_type'] == 'TaskWork':
 			for i, debugCol in enumerate([
 					'project.code',
@@ -157,7 +157,7 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 					'private': False,
 					'nicename': debugCol#.replace('.', ' ').replace('_', ' ').replace('taskgroup', 'tg').capitalize(),
 				})
-
+		"""
 		for col in columns:
 			code, name, private, columnGroup = (
 				col['code'],
@@ -228,7 +228,7 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 				item.setText(_VALUE_COLUMN, unicode(value))
 			else:
 				item.setText(_VALUE_COLUMN, '???')
-
+			"""
 			if data['entity_type'] == 'TaskWork':
 				pairs = (
 					('task.taskgroup_id', 'taskgroup.id', 'yellow'),
@@ -240,6 +240,7 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 					if code in pair and data[pair[0]] != data[pair[1]]:
 						item.setForeground(1, QtGui.QColor(pair[2]))
 						item.setForeground(2, QtGui.QColor(pair[2]))
+			"""
 ##
 ##
 ##

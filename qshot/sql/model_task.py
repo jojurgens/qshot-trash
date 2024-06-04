@@ -91,16 +91,20 @@ class TaskGroupDefault(EntityBase, DeclarativeBase, _b.Thumbnail_mixin):
 
 	_column_config = {
 		'docstrings': {
-		   'category':       'NFI category',
-		   'category_label': 'Readable NFI category',
-           'code':           'NFI code',
-		   'label':          'Readable NFI code',
-		   'number':         'NFI number',
-		   'fm':             'Qore database id',
-		   'version':        'NFI accounts version',
-	       'qshot_type':     'Required on TaskGroups where related TaskWorks are connected to Qshot tasks',
-	       'asset_type':     'Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks',
-	       'step':           'Required on TaskGroups where related TaskWorks are connected to Qshot tasks',
+			'code': 'NFI code',
+			'label': 'Readable NFI code',
+			'category': 'NFI category',
+			'category_number': 'NFI category number',
+			'category_label': 'Readable NFI category',
+			'number': 'NFI number',
+			'version': 'NFI accounts version',
+			'description': 'Task group description',
+			'qshot_type': 'Required on TaskGroups that are connected to Qshot tasks - may be overridden on TaskGroup',
+			'asset_type': 'Required on TaskGroups that are connected to Qshot asset tasks - may be overridden on TaskGroup',
+			'step': 'Required on TaskGroups that are connected to Qshot tasks - may be overridden on TaskGroup',
+			'hidden': 'Gui hidden status',
+			'taskgroup_count': 'Cached count of taskgroups',
+			'comment_required': 'Taskwork entries must have comment - may be overridden on TaskGroup'
 		},
 		#'default_str': ['category_label', 'label', 'description'],
 		'default_all': True,
@@ -121,6 +125,7 @@ class TaskGroupDefault(EntityBase, DeclarativeBase, _b.Thumbnail_mixin):
 	asset_type          = _column('asset_type',      sq.String(64))   # type: str # type: ignore
 	step                = _column('step',            sq.String(16))   # type: str # type: ignore
 	hidden              = _column('hidden',          sq.Boolean)      # type: bool # type: ignore
+	comment_required    = _column('comment_required',sq.Boolean)      # type: bool # type: ignore
 	taskgroup_count     = _column('taskgroup_count', sq.Integer)      # type: int # type: ignore
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
@@ -138,11 +143,11 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		'docstrings': {
 			'fm':                'Filemaker/Qore id',
 			'tb':                'Tidsbanken id',
-			'category':          'Overrides of TaskGroupDefault.category',
-			'category_override': 'DEPRECATE? True if TaskGroupDefault.category has been overriden',
-			'code':              'Overrides of TaskGroupDefault.code.',
-			'label':             'Overrides of TaskGroupDefault.label',
-			'label_override':    'DEPRECATE? True if TaskGroupDefault.label has been overriden',
+			'category':          'Overrides TaskGroupDefault.category - queries should use value from TaskGroupDefault when empty',
+			'code':              'Overrides of TaskGroupDefault.code - queries should use value from TaskGroupDefault when empty',
+			'label':             'Overrides of TaskGroupDefault.label - queries should use value from TaskGroupDefault when empty',
+			#'category_override': 'deprecate 2023-11',
+			#'label_override':    'deprecate 2023-11',
 			'_nfi_number':       'DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production',
 			#'_fm_number':        'DEPRECATED! NFI number from Qore qa_hours. Debug only',
 			'_nfi_category':     'DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production',
@@ -165,7 +170,7 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			'billable':          'Some Qore thing. Not sure...',
 			'errors':            'Various Qore sync errors',
 			'comment':           'Various Qore sync errors',
-			'label_override':    None,
+			'comment_required': 'Overrides TaskGroupDefault.comment_required - queries should use value from TaskGroupDefault when NULL',
 			'ended':             None,
 			'custom1':           None,
 			'custom2':           None,
@@ -205,6 +210,7 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	updated_at       = _column('updated_at',       sq.DateTime)        # type: dt.datetime  # type: ignore
 	order            = _column('order',            sq.Integer)         # type: int   # type: ignore
 	billable         = _column('billable',         sq.Integer)         # type: int   # type: ignore
+	comment_required = _column('comment_required', sq.Boolean)         # type: bool # type: ignore
 	## errors           = _column('errors', sq.String(2222))    # type: str   # type: ignore
 	##comment = _column('comment', sq.String(2222)) not used!
 	#category_override=_column('category_override',sq.Boolean)         # type: bool  # type: ignore

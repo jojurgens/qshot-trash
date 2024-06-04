@@ -11,7 +11,11 @@ from . import get_page_module
 from . import entity_grid_load
 
 if qshot.TYPE_CHECKING:
-	import qshot.application
+	from qshot.core.application import Application
+	from qshot.application import QshotApp
+	from qshot.gui.pages._stuff import EntityPage_mainWidget
+	import qshot.entities._all as ents
+	ents.EntityPage_mainWidget
 	import qshot.api
 	import qshot.thumbnail
 	import qshot.gui.pages._stuff
@@ -39,27 +43,28 @@ class PageGrid(qgrid.Controller):
 	this signal is emitted.
 	"""
 
-	def __init__(self,
-				 APPX,                      # type: qshot.core.Application | qshot.application.QshotApp
-				 DADDY,                     # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
-				 page_type = '',            #
-				 project = None,            # type: dict | None | qshot.api.ProjectEntity
-	             projectname = '',          #
-	             parent_widget = None,      # type: qshot.gui.pages._stuff.EntityPage_mainWidget | QtGui.QWidget | None
-	             classes_or_modules = None, # type: dict | None
-	             gridConfig = None,         # type: qshot.sdict | dict | None
-	             subtabNameHack = None,     #
-	             columnConfig = None,       # type: ColumnConfig | ColumnConfig2 | ColumnConfig3 | None
-	             objectName2018  = '',      #
-	             logName = '',              #
-	             **swallow):
+	def __init__(
+		    self,
+		    APPX, # type: Application | QshotApp
+		    DADDY, # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
+		    page_type = '',
+		    project = None, # type: dict | None | qshot.api.ProjectEntity
+		    projectname = '',
+		    parent_widget = None, # type: EntityPage_mainWidget | QtGui.QWidget | None
+		    classes_or_modules = None, # type: dict | None
+		    gridConfig = None, # type: qshot.sdict | dict | None
+		    subtabNameHack = None,
+		    columnConfig = None, # type: ColumnConfig | ColumnConfig2 | ColumnConfig3 | None
+		    objectName2018 = '',
+		    logName = '',
+		    **swallow
+		):
 		if any([columnConfig, subtabNameHack, ]):
 			qshot.RAISE_HELL('okay, its used')
 
 		assert isinstance(page_type, basestring)
 		assert isinstance(projectname, basestring)
 		assert isinstance(parent_widget, QtGui.QWidget)
-		#assert gridConfig is None or isinstance(gridConfig, dict)
 		assert classes_or_modules is None or isinstance(classes_or_modules, dict)
 		classes = classes_or_modules or {}
 
@@ -67,44 +72,54 @@ class PageGrid(qgrid.Controller):
 		# keep them in a separate class for the time being
 		self.gridUpdater = GridUpdater(self)
 
-		# can we deprecate any of these?
-		self.gridConfig = gridConfig
-		self.page_type = page_type
-		self.projectname = projectname
-		self._parent_widget = parent_widget
+##		# can we deprecate any of these?
+##		self._parentPage = DADDY
+		self._pageType = page_type
+		self._projectname = projectname
+##		self._parent_widget = parent_widget
+		self._parentPage = getattr(parent_widget, 'page', None)
 		self._selected_rows = []
-		self._subtabNameHack = subtabNameHack
-		self.__name__ = logName
 
-		self.LOADER = entity_grid_load.GridLoader(self, APPX, project, parent=self,
-		                                          pageType=self.page_type, DADDY=DADDY)
+##		self._subtabNameHack = subtabNameHack
+##		self.__name__ = logName
+
+		self.LOADER = entity_grid_load.GridLoader(
+			self, APPX, project, parent=self,
+			pageType=self._pageType, DADDY=DADDY
+		)
 
 		if not columnConfig:
 			if c.QGRID_COLUMNCONFIG in classes:
 				columnClass = classes[c.QGRID_COLUMNCONFIG]
 			else:
-				module = get_page_module(self.page_type, self.projectname, c.QGRID_COLUMNCONFIG)
+				module = get_page_module(
+					page_type = self._pageType,
+					projectname=projectname,
+					what=c.QGRID_COLUMNCONFIG
+				)
 				columnClass = module.ColumnConfig # type: ignore
 
 			# FIXME: ColumnConfig should take argument `project`, not `projectname`
-			columnConfig = columnClass(project, self.gridConfig) # type: ColumnConfig | ColumnConfig2 | ColumnConfig3
+			columnConfig = columnClass(project, gridConfig) # type: ColumnConfig | ColumnConfig2 | ColumnConfig3
 
-		qgrid.Controller.__init__(self, # super
-								  APPX = APPX,
-								  parent = self._parent_widget,
-								  classes = classes,
-								  columnConfig = columnConfig,#.columns,
-								  #subtabNameHack = self._subtabNameHack,
-								  objectName2018 = objectName2018,
-								  logName = logName,
-								  **self.gridConfig)
+		qgrid.Controller.__init__(
+			self, # super
+			APPX = APPX,
+			parent = parent_widget,
+			classes = classes,
+			columnConfig = columnConfig,#.columns,
+			objectName2018 = objectName2018,
+			logName = logName,
+			**gridConfig
+		)
 		self.signal_modelDataEdited.connect(self._onDataChanged)
 
 	def __repr__(self):
 		rpr = super(PageGrid, self).__repr__()
 		try:
-			return rpr.replace(' at ',
-							   str(' (%s/%s) at ' % (self.projectname, self.page_type)))
+			return rpr.replace(
+				' at ', ' ({_projectname}/{_pageType}) at '.format(**self.__dict__)
+			)
 		except:
 			return rpr
 
@@ -113,9 +128,6 @@ class PageGrid(qgrid.Controller):
 		if not self.DATA:
 			return [] # probably empty grid
 		return self.DATA.gridRows18
-
-	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
-	def __save(): pass
 
 	def _onDataChanged(self, data):
 		"""
@@ -140,9 +152,8 @@ class PageGrid(qgrid.Controller):
 		# to set values without having to dig through obscure private methods.
 		# Like when we want a custom gui to set values and have the grid update immediately.
 		# column, rows, value, caller, highlight, hello=''
-		self._log.debug('%s - Data changed (%s)' % (self.__name__, data['column']))
+		self._log.debug('%s - Data changed (%s)' % (self._logName, data['column']))
 		data['entities'] = data.pop('rows') # so much ugliness
-
 		import qshot.gui.pages.entity_grid_save_refactor as save
 		save.GRID_onDataChanged(self, **data)
 		self._dataSavedSignalFromPageGrid.emit(self, data)
@@ -151,42 +162,22 @@ class PageGrid(qgrid.Controller):
 		self._log.debug('')
 		self.model()._emitLayoutChanged()
 
-	def data(self):
-		qshot.RAISE_HELL('grid.data()')
-		return self.DATA
-
-	# The view/view2 method should be deprecated, but needed for backwards compatibility
-	def view(self):
-		qshot.RAISE_HELL('grid.view()')
-		return self.viewManager.currentView
-
-	def view2(self):
-		qshot.RAISE_HELL('grid.view2()')
-		return self.viewManager.currentView
-
-	# replacing with this, just so we can find the usages more easily
 	def view3(self):
 		# type () -> qgrid.view._ViewBase | qgrid.TreeView | qgrid.ListView
 		return self.viewManager.currentView
 
 	# reloadRefactor - deleted scrollToById
 	def _debug_info(self):
-		errlog = {'ERRLOG:current_filters': self.LOADER._currentFilters,
-		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],
-		          'ERRLOG:selected': [x.treeItemx.get('id')['value']\
-		                              for x in self.view3().getSelected()\
-		                              if not x.treeItemx.isGroupingRow],
-		          'ERRLOG:daddy': self.DADDY._debug_info(detailed=False),
-		          'ERRLOG:view': self.view2()}
-		return errlog
+		return self._parentPage._debug_pageinfo()
 
+	@property
+	def page_type(self):
+		return self._pageType
 
 class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 	_log = loggers.getLogger('qshot.gui.LOAD.GridUpdater')
 	def __init__(self, grid):
-		self.daddyGrid = grid
-
-	# reloadRefactor - deleted insertGridRows
+		self.daddyGrid = grid # type: PageGrid
 
 	def _updateChildTasks(self, tasks):
 		"""
@@ -202,7 +193,7 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		if any([isinstance(t, dict) for t in tasks]):
 			raise TypeError('Expected TaskEntity')
 
-		if self.daddyGrid.page_type=='Task':
+		if self.daddyGrid._pageType=='Task':
 			raise Exception('Should be using inject_update_records()')
 
 		tasks = {ent_id: t for ent_id, t in tasks.items()}
@@ -230,21 +221,6 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		self.daddyGrid._gridUpdateRows([row], secret='20i2092')
 		dlg = self.daddyGrid.VIEW.delegates
 		dlg.get('thumbnail', dlg.get('_thumbnail'))._loadedPixmaps.clear()
-		# reloadRefactor
-		"""
-		self.daddyGrid._updateRowsOnControllerDEPRECATED([row]) # pretty much only use of this method on Controller
-		# self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
-		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
-		"""
-		# reloadRefactor from dev:
-		"""
-		from qshot.qgrid.config import CRASHY
-		if CRASHY.deprecateInjectGrid:
-			self.daddyGrid.LOADER.reload17()
-		else:
-			self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
-			self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
-		"""
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
 		"""
@@ -260,7 +236,7 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 
 		key = 'version_latest'
 		data = {25773: <VersionEntity q001.0_s001.0_comp_v002 (odd/46021)>,
-                25774: <VersionEntity q001.0_s002.0_comp_v002 (odd/46024)>,
+				25774: <VersionEntity q001.0_s002.0_comp_v002 (odd/46024)>,
 				25776: <VersionEntity q001.0_s004.0_comp_v003 (odd/46279)>,
 				25905: <VersionEntity q001.0_s001.5_comp_v001 (odd/45953)>,
 				26293: <VersionEntity q001.0_s005.0_comp_v001 (odd/47069)>}
@@ -272,9 +248,19 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		key = 'Lu'
 		data = {28272: False, 28277: False}
 		"""
-		self._log.nag('injectColumn2017 (%s on %i entities) - caller: %s' % (key, len(new_data), caller))
-		if not caller.startswith('GridLoader') and caller not in ('reader.load_takes','assetboxes.save', 'shotform_assetboxes.save'):
-			assert qshot._BREAKPOINT # breakpoint 2018-06-01
+		try:
+			entity_type = self.daddyGrid.DATA.gridRows18[0].entity_type + ' '
+		except:
+			entity_type = ''
+		self._log.debug(
+			"injectColumn2017 '%s' on %i %srows - caller: %s"
+			% (key, len(new_data), entity_type, caller)
+		)
+		if not caller.startswith('GridLoader') and caller not in (
+			'reader.load_takes','assetboxes.save', 'shotform_assetboxes.save'
+			):
+			qshot.RAISE_HELL('breakpoint 2018-06-01')
+
 		dataNewStyle = []
 		if key in ('tasks', 'assets'):
 			# api.EntityList stupidity hack
@@ -282,9 +268,6 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		for id, value in new_data.items():
 			dataNewStyle.append({'id': id, key: value})
 		self.daddyGrid.DATA._dataUpdateRows(dataNewStyle)
-
-	## # reloadRefactor - Deleted GridUpdater.__injectColumn2017_OLD_STYLE()
-	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 
 
 	##def destroyCache(self, column, ids):#, load_id=None, highlight=False):

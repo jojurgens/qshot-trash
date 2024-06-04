@@ -24,6 +24,9 @@ import qshot.config.environment as qenv
 
 TAKE_RESIZE = False
 
+if qshot.TYPE_CHECKING:
+	from qshot.gui.main import QshotWindow
+
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
@@ -38,9 +41,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		if not self.parent_is_subtab():
-			self.makeAction("Jump to ShotList",
-						    self.jump_to_shotlist,
-						    icon = qicons2.arrow.thin_left_12)
+			self.makeAction(
+			    "Jump to ShotList", self.jumpToShot, icon=qicons2.arrow.thin_left_12)
 		self.addSeparator()
 
 		self.setupActions()
@@ -169,27 +171,22 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def import_take(self):
 		self.signal_command.emit('importTake', {'target_take':self.first.sourcedata['id']})
 
-	def jump_to_shotlist(self, *x):
-		try:
-			sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
-			try:
-				shot_ids = [q.sourcedata['Shot>id'] for q in self.selected]
-			except:
-				# hm, this has changed?
-				shot_ids = []
-				for x in self.selected:
-					shot_ids.extend([s['id'] for s in x.sourcedata['shots']])
-			self.signal_command.emit('jump_to2', {'what': 'Shot',
-												  'shot_ids': shot_ids,
-												  'sequences': sequence_ids})
-		except KeyError:
-			# The above doesnt really work in Qshot 3 yet, so here's a quick hack...
-			from qshot import api
-			shots = api.find('Shot', projectname=self.selected[0]['sourcedata']['projectname'],
-							 code=self.selected[0]['sourcedata']['shotname'])
-			self.signal_command.emit('jump_to2', {'what': 'Shot',
-												  'shot_ids': [shots[0]['id']],
-												  'sequences': [shots[0]['sequence_id']]})
+	def jumpToShot(self, *x):
+		selected = self.selectedEntities()
+		from qshot import api
+		shots = api.find(
+	        'Shot',
+	        project_id = selected[0]['project_id'],
+	        code = selected[0]['shotname'],
+	        columns = ['id', 'sequence_id']
+	    )
+
+		window = qshot.get_app_strict(self).window # type: QshotWindow
+		window.jumpToPage(
+		    'Shot',
+		    selectSequences = [shots[0]['sequence_id']],
+		    selectShots = [shots[0]['id']]
+		)
 
 	def get_paths(self):
 		take = self.first.sourcedata

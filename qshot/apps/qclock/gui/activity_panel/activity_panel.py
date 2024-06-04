@@ -352,7 +352,7 @@ class ActivityApp(app_2022.CoreApp):
 			)
 			self.push_context()
 
-		elif what=='clear_context':
+		elif what==const.CLEAR_CONTEXT:
 			self.clear_context()
 
 		elif what==const.ITEM_CLICKED:
@@ -361,14 +361,14 @@ class ActivityApp(app_2022.CoreApp):
 			# any tasks.
 			self._log.info('Received itemClicked from %s' % called_from)
 			#self._log.debug( + ' - call refresh_context() to refresh %s' % args['what'])
-			if args['what'] == 'projects':
+			if args[_.args_refreshWhat] == 'projects':
 				self.refresh_context(
 					active_project = args['value'],
 					refresh_activities = True,
 					clear_tasks = True,
 				    secret = 'refreshing projects'
 				)
-			elif args['what'] == 'activities':
+			elif args[_.args_refreshWhat] == 'activities':
 				activity = args['value'] # type: ActivityPanelTaskGroup
 
 				if isinstance(activity, list):
@@ -390,7 +390,7 @@ class ActivityApp(app_2022.CoreApp):
 						refresh_tasks = activity[_.is_qshot],
 						clear_tasks = not activity[_.is_qshot], secret='refreshing taskgroups'
 					)
-			elif args['what'] == 'tasks':
+			elif args[_.args_refreshWhat] == 'tasks':
 				self.refresh_context(active_tasks=args['value'], secret='refreshing tasks')
 
 			else:
@@ -404,14 +404,15 @@ class ActivityApp(app_2022.CoreApp):
 			self.add_activity()
 
 		elif what==const.SHOW_CREATE_ACTIVITIES_DIALOG:
-			#self._parent_app.message_from_child(const.SHOW_CREATE_ACTIVITIES_DIALOG)
+			import qshot.qt.window
 
-			if not self._createActivitiesDialog:# or 'dev' in __file__.lower():
+			if not self._createActivitiesDialog or not qshot.qt.window._REUSE_EXISTING_WINDOWS:
 				from qshot.apps.qclock.gui.create_activity_panel import create_activity_panel
 				app, dialog = create_activity_panel.make_dialog(
-				    self.window, self, dont_close=True
+				    self.window, self, hideOnClose=True,
 				)
 				self._createActivitiesDialog = dialog
+				self.window._windowChildren.append(dialog)
 			try:
 				selectedProject = self.context.active_project
 				if selectedProject:
@@ -459,7 +460,7 @@ class ActivityApp(app_2022.CoreApp):
 			    dialog_title='Nothing selected',
 			    text='Please select a project and an activity',
 			)
-		elif activity.get('_is_qshot') and not self.context.active_tasks:
+		elif activity.get(_.is_qshot) and not self.context.active_tasks:
 			self.show_warning(
 			    dialog_title='Nothing selected',
 			    text='Please select a Qshot task',
@@ -470,6 +471,21 @@ class ActivityApp(app_2022.CoreApp):
 			    text='Please select an activity',
 			)
 		else:
+			"""
+			try:
+				match = activity.tgrp_project_id == self.context.active_tasks[0].tt_project_id
+				if not match:
+					self.show_warning(
+					    dialog_title='Task/Activity project mismatch',
+					    text='Something went wrong. Try to open this window again',
+					)
+					try:
+						raise Exception('Taskgroup Activity mismatch')
+					except:
+						qshot.report_exception(force=True, level='critical')
+			except:
+				pass
+			"""
 			# FixMe: Maybe doing this through parent app is clunky
 			if self._parent_app:
 				if qshot._NAVIGATION_HELPER:
@@ -559,12 +575,14 @@ def get_app(widget, require_app=True):
 		raise RuntimeError('Could not get app from parent')
 	return app # type: ActivityApp
 
-def make_dialog(parent, parent_app, dont_close=False):
+def make_dialog(parent, parent_app, hideOnClose=False):
 	from .gui import ActivityDialog
 
 	app = ActivityApp(parent_app=parent_app, running_gui=True)
-	dialog = ActivityDialog(parent, app, dont_close=dont_close)
-	dialog.resize(650, 500)
+	dialog = ActivityDialog(
+	    parent, app, hideOnClose=hideOnClose,
+	    defaultSize=(650, 500)
+	)
 	app.window = dialog # type: ActivityDialog # type: ignore
 
 	app.set_context()

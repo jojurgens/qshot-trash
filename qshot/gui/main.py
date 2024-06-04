@@ -6,7 +6,7 @@
 # qstart maya heltsuper -skip_usersetup -studio dev
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
-# EXTRACT:
+# SPLIT FILES:
 #     model.py -> model.task
 #     misc.py -> debugmenu
 #     bootstrap.py -> argparse
@@ -17,6 +17,7 @@
 #     step_status_config,
 #     shotMenu >> folderMenu
 #     explorer >> toolbar
+#     api.base > resolve
 
 import os, sys, time
 import warnings
@@ -94,7 +95,14 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def __init__(self, parent=None, app=None, projectname='', page='', instance=None):
 		# type: (QtGui.QWidget|None, qshot.application.QshotApp, str, str, int) -> None
 
-		super(QshotWindow, self).__init__(parent)
+		super(QshotWindow, self).__init__(
+			parent,
+			windowId = ('qshot', 'main'),
+			objectName = 'QshotWindow',
+			defaultSize = (1300, 1000),
+			autoSaveSettings = True,
+			autoRestoreSettings = True
+		)
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 
@@ -144,13 +152,16 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		self._hotkeys = misc.HotKeys(self)
 
+		_objectName = self.objectName()
 		self.gui = header.Header(self, self.app)
+		self.setObjectName(_objectName)
+
+		# Reset objectName in case ui file modifies it
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
 		self.dialogManager = qshot.gui.main_pages.DialogManager(self)
 
 		self.pageLoader = PageLoader(self)
-		self.restoreWindowSettings()
 
 		# Set up signals and hotkeys
 		self._setupSignals()
@@ -204,6 +215,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 	# ==========================================================================
 	if qshot._NAVIGATION_HELPER:
 		def _show________________(self): pass
+
 	# Calling _afterShow() will initiate loading of pages. This may fail, but
 	# we still want to actually show the window, so raise afterwards
 	@qshot.catch_errors
@@ -472,6 +484,27 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		return self.pageLoader._setPage(**kwargs)
 
+	def jumpToPage(self, pageType, project=None, selectSequences=None, selectShots=None, args=None):
+		# 2024 refactor of pageLoader.jumpTo()
+		# Will be merged with setPage
+		page = self.setPage(
+			pageType, project,
+			#setProject = project is not None,
+			clear = True,
+			after_switch_args = {'cancel_initial_load': True}
+		)
+
+		if selectSequences:
+			page.setSelectedSequences(selectSequences, selectShots)
+		else:
+			if 'textSearch' in args:
+				page.setTextSearch(args['textSearch'])
+			else:
+				ids = 'id:%s' % ','.join(map2(str, args['shot_ids']))
+				page.setCustomSearch(ids)
+
+		QtGui.QApplication.processEvents() # ok
+
 	def page(self):
 		# type: (None) -> entity_page.EntityPage
 		return self.pageManager.currentPage()
@@ -496,12 +529,13 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def showEvent(self, event):
 		self._log.debug('')
 		super(QshotWindow, self).showEvent(event)
+		"""
 		if not self._shown:
 			# Silly hack shit - old fix to force Qt to display gui elements
 			# correctly. Probably not needed any more
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
-			self._splashsScreenDeleted = True
+		"""
 
 	def closeEvent(self, event):
 		self._log.debug('')
@@ -511,30 +545,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 				imgViewer._restoreMainWindow()
 				event.ignore()
 				return
+		super(QshotWindow, self).closeEvent(event)
 
-		if self.isMaximized():
-			self.showNormal()
-			QtGui.QApplication.processEvents()
-			self.hide()
-
-		self.saveWindowSettings()
-
-		if 'python' not in qshot.EXECUTABLE:
-			event.ignore()
-			self.hide()
-		else:
-			if hasattr(self.app, 'shutdown'):
-				self.app.shutdown()
-			event.accept()
-
-		"""
-		if not self.app.preferences2018._cleared_settings:
-			from qshot.qt import qsettings
-			qsettings.auto_backup([
-				('qshot-3.0', 'QshotWindow'),
-				('qshot-3.0', 'OLD_CONFIG')
-			])
-		"""
+		if not self._windowOptions['hideOnClose']:
+			self.app.shutdown()
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(
@@ -547,22 +561,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def saveWindowSettings(self, echo=False, writeJson=False):
-		_PREFSLOG.debug('')
+		super(QshotWindow, self).saveWindowSettings()
 		self.app.preferences2018.save_preferences()
-
-	@qshot.catch_errors
-	def restoreWindowSettings(self):
-		_PREFSLOG.debug('')
-		cnf = self.config_global.get('main_window')
-		if not cnf:
-			return
-		if cnf.get('geometry'):
-			self.restoreGeometry(cnf['geometry'])
-		if cnf.get('state'):
-			self.restoreState(cnf['state'], 1)
-		else:
-			self.resize(1300, 1000)
-		self.setFontSize(processEvents=False)
 
 	# ==========================================================================
 	if qshot._NAVIGATION_HELPER:
@@ -606,11 +606,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 				                    setProject = True, clear = True,
 				                    after_switch_args = {'cancel_initial_load': True})
 				page.setTextSearch(text=args.pop('textSearch'), **args)
-
-		elif what in ('jump_to2', 'jumpToPage', 'setSelectedSequences'):
-			if 'project' not in args:
-				args['project'] = self.project
-			self.pageLoader.jumpTo(what, args)
 
 		elif what == 'afterStatusGridSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
@@ -749,6 +744,13 @@ class QshotWindow(qtwindow.FunkyWindow):
 		player.setEntities(entities, selected, force=True)
 		player.show()
 
+	def _testOpenWindows(self):
+		qclockWindow = self.showQClock()
+		activityWindow = qclockWindow.showAddActivitiesDialog()
+		activityWindow.app.message_from_child(
+			'show_add_activities_dialog', {}, 'QshotWindow._tissetass'
+		)
+
 	def showQClock(
 		    self,
 		    user=None,  # type: dict
@@ -761,23 +763,24 @@ class QshotWindow(qtwindow.FunkyWindow):
 			test = False
 		):
 		from qshot.apps.qclock import app, config
+		import qshot.qt.window
 
-		if not hasattr(self, '_qclock') or qshot.DEBUGMODE or test:
+		if not hasattr(self, '_qclock') or not qshot.qt.window._REUSE_EXISTING_WINDOWS:
 			qclock_app, window = app.show_qclock_window(
 				parent = self,
 				attach_errorlogger = False,
 				report_exceptions = False,
 				parent_app = self.app,
 				exec_ = False,
-				show = False
+				show = False,
+				hide_on_close = True
 			)
 			if not test:
 				# Ugly initial positioning hack (doesn't really work)
 				#pos = moveTo.pos(); pos2 = QtCore.QPoint(pos.x() - (window.width() // 2) + 13, pos.y() + 20)
 				self._qclock = (qclock_app, window)
-				def close(slf):
-					slf.hide()
-				window.close = close
+				window._hideOnClose = True
+			self._windowChildren.append(window)
 		else:
 			qclock_app, window = self._qclock
 
@@ -1060,32 +1063,6 @@ class PageLoader(object):
 		else:
 			self._setProject(alternate)
 
-	def jumpTo(self, what, args):
-		# When jumping from sequence to shot page,
-		# or selecting 'Show all shots in Sequence' in shot contextmenu,
-		# Then we'll just select the corresponding sequences in the seqlist.
-
-		# When jumping from Version, Note, Take pages to Shot page,
-		# on the other hand, we need to load specific shots
-		toPage = args.pop('jumpToPage', args.pop('page', self.w.page().page_type))
-		project = args.pop('project')
-		page = self._setPage(toPage, project,
-		                     setProject = True,
-		                     clear = True,
-		                     after_switch_args = {
-		                         'cancel_initial_load': True})
-
-		if what in ('setSelectedSequences',):
-			page.setSelectedSequences(**args)
-		else:
-			if 'textSearch' in args:
-				page.setTextSearch(args['textSearch'])
-			else:
-				ids = 'id:%s' % ','.join(map2(str, args['shot_ids']))
-				page.setCustomSearch(ids)
-
-		QtGui.QApplication.processEvents() # ok
-
 class CreateEntityDialogs(object):
 	def __init__(self, window):
 		self.window = window # type: QshotWindow
@@ -1118,15 +1095,22 @@ class CreateEntityDialogs(object):
 		dialog = gui.run(self.window, project, sequence)
 
 		def savedShots(page, shots):
-			page = page or self.window.currentPage()
-			if page.page_type=='Shot':
-				page.setSelectedSequences([shots[0]['seqname']])
-				self.entitiesCreated(shots)
+			self.window.jumpToPage(
+				'Shot',
+				project = shots[0]['project'],
+				selectSequences = [shots[0]['sequence_id']],
+				selectShots = [s['id'] for s in shots]
+			)
+			#self.entitiesCreated(shots)
 
 		def selectedSequence(page, seq):
-			page = page or self.window.currentPage()
-			if page.page_type=='Shot':
-				page.setSelectedSequences([seq])
+			if not seq:
+				return
+			self.window.jumpToPage(
+				'Shot',
+				project = seq['project'],
+				selectSequences = [seq['id']]
+			)
 
 		dialog.createdSequence.connect( lambda seq: selectedSequence(page, seq))
 		dialog.selectedSequence.connect(lambda seq: selectedSequence(page, seq))

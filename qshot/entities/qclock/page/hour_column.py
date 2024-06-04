@@ -78,9 +78,16 @@ class DayColumn(qgrid.columns.Column):
 
 
 	def _dayData(self, columnConfig, rowData):
+		# Fairly identical:
+		if 0:
+			from qshot.entities import _all as ents
+			ents.taskworkpivot_hour_column.DayColumn._dayData
+			ents.qclock_hour_column.DayColumn._dayData
 		day = rowData[_.qr_days][columnConfig.code]
 		return {
-			'tw_missing_required_comment': day.get('tw_missing_required_comment'),
+			_.tw_comment_missing:      day.get(_.tw_comment_missing),
+			_.tw_comment_missing_auto: day.get(_.tw_comment_missing_auto),
+			_.tw_comment_required:     day.get(_.tw_comment_required),
 			'id':         day[_.tw_id],
 			_.tw_comment: day[_.tw_comment],
 			'comment':    day[_.tw_comment],
@@ -115,43 +122,45 @@ class DayColumn(qgrid.columns.Column):
 		hello = []
 		today = dt.date.today()
 
-		if day.get('tw_missing_required_comment'):
+		if day.get(_.tw_comment_missing_auto):
 			bgColor = RowColors.red
 			fgColor = RowColors.yellow
-		elif day['ended']:
-			bgColor = RowColors.bgEnded
-			hello.append('bg:ended')
-			if date == today:
-				fgColor = RowColors.fgEndedToday
-				hello.append('fg:ended')
-			else:
-				fgColor = RowColors.fgEnded
-				hello.append('today')
-		elif date == today:
-			# today's column
-			bgColor = RowColors.bgToday
-			hello.append('bg:today')
-		elif date > today and daystr not in ('Sat', 'Sun'):
-			# the future
-			bgColor = RowColors.bgFuture
-			hello.append('bg:future')
+			hello.append('tw_comment_missing_auto')
 		else:
-			# the past
-			bgColor = RowColors.bgPast
-			hello.append('bg:past')
-
-		if daystr in ('Sat', 'Sun'):
 			if day['ended']:
-				bgColor = bgColor.hsvChange(0, -35, 10)
-				hello.append('bg:weekend/ended')
+				bgColor = RowColors.bgEnded
+				hello.append('bg:ended')
+				if date == today:
+					fgColor = RowColors.fgEndedToday
+					hello.append('fg:ended')
+				else:
+					fgColor = RowColors.fgEnded
+					hello.append('today')
+			elif date == today:
+				# today's column
+				bgColor = RowColors.bgToday
+				hello.append('bg:today')
+			elif date > today and daystr not in ('Sat', 'Sun'):
+				# the future
+				bgColor = RowColors.bgFuture
+				hello.append('bg:future')
 			else:
-				bgColor = (
-					bgColor.hsvChange(0, -20, -20) # if NEW_COLORS else bgColor.hsvChange(0, -70, -50)
-				)
-				hello.append('bg:weekend')
-		elif date in HOLIDAYS:
-			bgColor = Color2('#2e3e4e').hsvChange(0, -70, -10)
-			hello.append('bg:holiday')
+				# the past
+				bgColor = RowColors.bgPast
+				hello.append('bg:past')
+
+			if daystr in ('Sat', 'Sun'):
+				if day['ended']:
+					bgColor = bgColor.hsvChange(0, -35, 10)
+					hello.append('bg:weekend/ended')
+				else:
+					bgColor = (
+						bgColor.hsvChange(0, -20, -20) # if NEW_COLORS else bgColor.hsvChange(0, -70, -50)
+					)
+					hello.append('bg:weekend')
+			elif date in HOLIDAYS:
+				bgColor = Color2('#2e3e4e').hsvChange(0, -70, -10)
+				hello.append('bg:holiday')
 
 		# Set text color depending on approval status
 		if not day['id']: # QClock only?
@@ -188,7 +197,7 @@ class DayColumn(qgrid.columns.Column):
 					fgColor = RowColors.aprReject
 					hello.append('fg:rejected')
 
-			if day.get('tw_missing_required_comment'):
+			if day.get(_.tw_comment_missing_auto):
 				hours_str += ' *'
 
 			cellConfig = {
@@ -269,7 +278,7 @@ class DayColumn(qgrid.columns.Column):
 				width = thumbWidth,
 				tip = tip
 			)
-		if day['tw_missing_required_comment']:
+		if day[_.tw_comment_missing_auto]:
 			tip += (
 				'\n<hr><b><font color=red>Comments are required on hour entries on this'
 				' activity. Please include the support ticket id!</font></b>'

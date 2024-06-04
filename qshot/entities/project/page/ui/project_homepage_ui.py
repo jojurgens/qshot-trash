@@ -1,17 +1,20 @@
 
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, _PYQT4
 def tr(x, text, *xxx):
 	return text
 
 _translate = tr
-
 utf8 = unicode
-
 utf = unicode
-
 _fromUtf8 = unicode
+
+if _PYQT4:
+	from  PyQt4.QtWebKit import QWebView as QWebEngineView
+else:
+	from qtpy.QtWebEngineWidgets import QWebEngineView
+
 
 class Ui_Form(object):
 
@@ -26,7 +29,7 @@ class Ui_Form(object):
 		self.verticalLayout_3.setContentsMargins(0, 0, 0, -1)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
-		self.webView = QtWebKit.QWebView(Form)
+		self.webView = QWebEngineView(Form)
 		self.webView.setMaximumSize(QtCore.QSize(16777215, 222))
 		self.webView.setObjectName(_fromUtf8("webView"))
 		self.verticalLayout_3.addWidget(self.webView)
@@ -121,8 +124,6 @@ class Ui_Form(object):
 "<b>Fisk:</b>Pung\n"
 "", None))
 		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_3), _translate("Form", "Project Gallery", None))
-
-from qshot.qt import QtWebKit
 
 if __name__ == "__main__":
 	import sys

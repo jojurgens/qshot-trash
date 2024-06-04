@@ -12,11 +12,11 @@ from qshot.core import app_2022
 
 try:
 	from ... import api
-	from ...config import constants as const
+	from ...config import constants as const, columnkeys as _
 except:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock import api
-	from qshot.apps.qclock.config import constants as const # type: ignore
+	from qshot.apps.qclock.config import constants as const, columnkeys as _ # type: ignore
 
 
 if qshot.TYPE_CHECKING:
@@ -112,6 +112,8 @@ class CreateActivityApp(app_2022.CoreApp):
 		    active_project = None, # type: ProjectEntity | None
 		):
 		"""Update or refetch data for an existing context. """
+		#if qshot._PY3:
+		#	print(f'refresh_context(refresh_projects={{rfr}, refresh_activities={refresh_activities}, refresh_tasks={refresh_tasks}, categories={categories}, activities={activities}, project_taskgroups={project_taskgroups}, active_category={active_category}, active_taskgroup_default={active_taskgroup_default}, active_tasks={active_tasks}, active_project={active_project})')
 		self._log.debug('App refreshing context...')
 		self._previous_context = self.context
 		curr_ctx = self.context.copy()
@@ -204,16 +206,16 @@ class CreateActivityApp(app_2022.CoreApp):
 		if what==const.ITEM_CLICKED:
 			self._log.info(msg)
 			#self._log.debug( + ' - call refresh_context() to refresh %s' % args['what'])
-			if args['what'] == 'categories':
+			if args[_.args_refreshWhat] == 'categories':
 				self.refresh_context(
 					active_category = args['value'],
 					refresh_activities = True,
 				)
-			elif args['what'] == 'activities':
+			elif args[_.args_refreshWhat] == 'activities':
 				self.refresh_context(
 					active_taskgroup_default = args['value'][0] if args['value'] else [],
 				)
-			elif args['what'] == 'project_taskgroups':
+			elif args[_.args_refreshWhat] == 'project_taskgroups':
 				self.refresh_context(active_tasks=args['value'])
 
 			else:
@@ -333,12 +335,11 @@ def get_app(widget, require_app=True):
 		raise RuntimeError('Could not get app from parent')
 	return app # type: CreateActivityApp
 
-def make_dialog(parent, parent_app, dont_close=False, **dialogArgs):
-	from .gui import ActivityDialog
+def make_dialog(parent, parent_app, **dialogArgs):
+	from .gui import CreateActivityDialog
 
 	app = CreateActivityApp(parent_app=parent_app, running_gui=True)
-	dialog = ActivityDialog(parent, app, dont_close=dont_close, **dialogArgs)
-	dialog.resize(1000, 900)
+	dialog = CreateActivityDialog(parent, app, **dialogArgs)
 	app.window = dialog # type: ActivityDialog # type: ignore
 
 	app.set_context()

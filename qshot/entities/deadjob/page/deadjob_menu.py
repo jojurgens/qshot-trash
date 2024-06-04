@@ -66,7 +66,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				continue
 			elif isinstance(operation, str):
 				enabled = args.get('enabled', True)
-				callback = partial(self.signal_command.emit, operation, args)
+				def goob(operation, args):
+					self.signal_command.emit(operation, args)
+				callback = lambda x, o=operation, a=args: goob(o, a)
 			else:
 				callback = operation
 

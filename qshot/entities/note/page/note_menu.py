@@ -1,4 +1,3 @@
-import sys, time
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -7,6 +6,9 @@ import qshot.api as api
 
 from qshot import loggers
 from qshot.qsix import map2
+
+if qshot.TYPE_CHECKING:
+	from qshot.gui.main import QshotWindow
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
@@ -48,22 +50,23 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 	def goToShotPage(self, *x):
-		import qshot.sql.helpers as sqh
+		selected = self.selectedEntities()
 
-		shotnames = ['_'.join(q.sourcedata['link_code'].split('_')[:2])
-		             for q in self.selected]
-		query = ('SELECT id, sequence_id from Shot '
-		         'WHERE code IN (%s) GROUP BY id') % str(map2(str, shotnames))[1:-1]
-		shots = sqh._sq_exe(query)
+		shots = api.find(
+			'Shot',
+			project_id = selected[0]['project_id'],
+			code = ['_'.join(note['link_code'].split('_')[:2]) for note in selected],
+			columns = {'sequence_id', 'id'}
+		)
 
-		shot_ids = list(set([s['id'] for s in shots]))
-		seq_ids  = list(set([s['sequence_id'] for s in shots]))
-		if shot_ids:
-			self.signal_command.emit('setSelectedSequences',
-				                     {'jumpToPage': 'Shot',
-				                      'project': self.selected[0].sourcedata['project'],
-				                      'shot_ids': shot_ids,
-				                      'sequences': seq_ids})
+		if shots:
+			window = qshot.get_app_strict(self).window # type: QshotWindow
+			window.jumpToPage(
+				'Shot',
+				project = selected[0]['project'],
+				selectSequences = [s['sequence_id'] for s in shots],
+				selectShots = [s['id'] for s in shots]
+			)
 
 	def openCloseCommand(self, what):
 		note_ids = [x['id'] for x in self._menuSelectedEntities()]

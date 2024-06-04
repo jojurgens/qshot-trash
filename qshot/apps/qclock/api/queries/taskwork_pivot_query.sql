@@ -181,7 +181,16 @@ SELECT /* hello 29272 */
 
 	IF ( LENGTH(Task._thumbnail) > 0,
 	     Task._thumbnail,
-		 TaskGroupDefault._thumbnail ) AS "_thumbnail"
+		 TaskGroupDefault._thumbnail ) AS "_thumbnail",
+
+   IF(( taskgroup.comment_required = true
+         OR ( taskgroup.comment_required IS NULL AND taskgroupdefault.comment_required = true ) )
+      AND taskwork.hours > 0
+      AND ( taskwork.comment = '' OR taskwork.comment IS NULL )
+      AND taskwork.date > '2024-04-30',
+      true, false
+   )
+   AS comment_required
 
 FROM TaskWork
 	LEFT OUTER JOIN Project          ON TaskWork.project_id           = Project.id

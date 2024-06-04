@@ -42,7 +42,8 @@
 
 import qshot
 import _qshot_bootstrap
-from qshot.qt import QtCore, QtGui, QtWebKit, QT_VERSION
+from qshot.qt import QtCore, QtGui, QT_VERSION
+
 if QT_VERSION=='PyQt4':
     from PyQt4 import QtNetwork
 elif QT_VERSION=='PyQt5':
@@ -84,7 +85,14 @@ class QtBrowser(QtGui.QWidget):
 
         QtNetwork.QNetworkProxyFactory.setUseSystemConfiguration(True)
 
-        self.view = QtWebKit.QWebView(self)
+        if QT_VERSION=='PyQt4':
+            from PyQt4 import QtWebKit
+            from  PyQt4.QtWebKit import QWebPage as QWebEnginePage
+            self.view = QtWebKit.QWebView(self)
+        else:
+            from qtpy.QtWebEngineWidgets import QWebEngineView, QWebEnginePage
+            self.view = QWebEngineView(self)
+
         self.view.load(url)
         self.view.loadFinished.connect(self.adjustLocation)
         self.view.titleChanged.connect(self.adjustTitle)
@@ -97,9 +105,9 @@ class QtBrowser(QtGui.QWidget):
         self.locationEdit.returnPressed.connect(self.changeLocation)
 
         toolBar = self.addToolBar()
-        actions = [['arrow-circle-left', QtWebKit.QWebPage.Back],
-                   ['arrow-circle-right', QtWebKit.QWebPage.Forward],
-                   ['sync', QtWebKit.QWebPage.Reload]]
+        actions = [['arrow-circle-left', QWebEnginePage.Back],
+                   ['arrow-circle-right', QWebEnginePage.Forward],
+                   ['sync', QWebEnginePage.Reload]]
         for icon, webAction in actions:
             ac = self.view.pageAction(webAction)
             try:
@@ -137,7 +145,7 @@ class QtBrowser(QtGui.QWidget):
         LOG.debug('')
         self.progress = 100
         self.adjustTitle()
-        self.view.page().mainFrame().evaluateJavaScript(self.jQuery)
+        self.view.page().runJavaScript(self.jQuery)
 
     def addToolBar(self):
         self._toolBar = QtGui.QToolBar(self)

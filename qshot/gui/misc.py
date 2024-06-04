@@ -928,6 +928,7 @@ class HotKeys(object):
 			('Ctrl+Alt+Shift+K',  lambda: window.setProject('kardemommeby'), 'Set Project to Kardemommeby'),
 			('Ctrl+Alt+Shift+H',  lambda: window.setProject('heltsuper'), 'Set Project to Helt Super'),
 			('Ctrl+Alt+Shift+G',  lambda: window.setProject('fullgass'), 'Set Project to Full Gass'),
+			('Ctrl+Alt+Shift+W',  lambda: window._testOpenWindows(), 'Ballz'),
 
 			('-','-','-'),
 			('Ctrl+Alt+Backspace',  lambda: window._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
@@ -1266,14 +1267,17 @@ class HelpPage(QtGui.QWidget):
 		self.setObjectName(what+'Page')
 		if qshot.EXECUTABLE in ('nuke','houdini'):
 			return
-		import qshot.qt.QtWebKit as QtWebKit
-		if QtWebKit._ENABLE_QTWEBKIT:
-			from qshot.qt.QtWebKit import QWebView
-			layout = QtGui.QVBoxLayout(self)
+		if qshot.qt._PYQT4:
+			from PyQt4 import QtWebKit
 			self.webview = QtWebKit.QWebView(self)
-			layout.addWidget(self.webview)
-			url = self.urls['Help']
-			self.webview.setUrl(QtCore.QUrl(url))
+		else:
+			from qtpy.QtWebEngineWidgets import QWebEngineView
+			self.webview = QWebEngineView(self)
+
+		layout = QtGui.QVBoxLayout(self)
+		layout.addWidget(self.webview)
+		url = self.urls['Help']
+		self.webview.setUrl(QtCore.QUrl(url))
 
 	def _onShow(self):
 		pass

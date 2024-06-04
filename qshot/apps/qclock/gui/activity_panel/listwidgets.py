@@ -200,7 +200,7 @@ class ItemList(QtGui.QWidget):
 			if message_app:
 				self.app.message_from_child(
 						const.ITEM_CLICKED, {
-						'what': self._what,
+						_.args_refreshWhat: self._what,
 						'value': data,
 						'called_from': self.__class__.__name__ + '.restoreSelection()'
 					})
@@ -261,13 +261,13 @@ class ItemList(QtGui.QWidget):
 			'Short Film', 'Qvisten', 'Promotion', 'Pitch/Development'
 		):
 			self.app.message_from_child(
-				'clear_context', {},
+				const.CLEAR_CONTEXT, {},
 				called_from = self.__class__.__name__ + '._selectionChanged()'
 			)
 		else:
 			self.app.message_from_child(
 				const.ITEM_CLICKED,
-				{'what': self._what, 'value': data},
+				{_.args_refreshWhat: self._what, 'value': data},
 				called_from = self.__class__.__name__ + '._selectionChanged()'
 			)
 

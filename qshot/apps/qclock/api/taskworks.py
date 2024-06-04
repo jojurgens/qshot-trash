@@ -303,7 +303,7 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 			data['day_name'] = 'ERROR'
 			data['week']     = 0
 
-		data['missing_required_comment'] = _is_missing_comment(data)
+		data[_.tw_comment_missing_auto] = _is_missing_comment(data)
 
 		rows.append(entry)
 
@@ -359,7 +359,6 @@ def _is_missing_comment(taskwork):
 			and taskwork.tw_status != 'apr'
 			and taskwork.tw_date > dt.date(2024, 4, 30)
 		)
-
 
 
 @qshot.catch_errors

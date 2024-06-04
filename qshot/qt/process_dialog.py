@@ -13,6 +13,7 @@ import re
 from qshot.qsix import basestring, unicode, range2
 from qshot import loggers
 import qshot.core.setup_logging
+import qshot.config.environment as qenv
 # Aborted attempt at getting nice line colors
 
 if sys.version_info.major == 2:
@@ -68,7 +69,7 @@ class ProcessWidget(QtGui.QWidget):
 
 	def __init__(self, parent,
 	             commands = None,
-	             executable = qshot._PYTHON,
+	             executable = qenv.PYTHON2,
 	             autoRun = False,
 	             showStartButton = None,
 	             showProgressBar = True,
@@ -92,8 +93,6 @@ class ProcessWidget(QtGui.QWidget):
 				self.setCommands(commands)
 			if commands and autoRun:
 				self.run(self.commands.pop(0))
-		##if qshot.DEV:
-		##	self.setStyleSheet('border:1px solid pink')
 
 	def setCommands(self, commands):
 		# bug: Setting text when adding the commands isnt working
@@ -412,7 +411,7 @@ class ProcessWidget(QtGui.QWidget):
 ##
 
 def run(parent, commands, autoRun=True, autoClose=False,
-        executable=qshot._PYTHON, unbuffered=False,
+        executable=qenv.PYTHON2, unbuffered=False,
         showStartButton=False, showProgressBar=False):
 	dialog = QtGui.QDialog(parent)
 	dialog.setWindowTitle('Run')

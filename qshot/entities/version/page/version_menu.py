@@ -1,12 +1,14 @@
-import os, sys
-from qshot import constants as c
+import qshot
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
 from qshot import loggers
 import qshot.gui.menus
 import qshot.entities.version.page.version_actions as vact
 import qshot.filesys.open_dir_2021 as opdir
+import qshot.gui.tooltips as tips
 
+if qshot.TYPE_CHECKING:
+	from qshot.gui.main import QshotWindow
 
 
 # task menu, version menu, are almost the same
@@ -15,13 +17,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self._log.debug('')
-		selEntities = self.selectedEntities
+
 		if not self.parent_is_subtab():
 			self.makeAction(
-				"Jump to ShotList",
-				lambda *x: self.goToShotPage(),
+				"Jump to Shot",
+				self.jumpToShot,
 				icon = qicons.arrow.thin_left_12,
-				actionName = 'version_goToShotPage'
+				actionName = 'version_goToShotPage',
+				tooltip = tips.version_jump_to_shotlist
 			)
 
 			self.makeAction(
@@ -96,16 +99,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		)
 		return purgeMenu
 
-	def goToShotPage(self, *x):
-		seq_ids  = [q.sourcedata['sequence_id'] for q in self.selected]
-		shot_ids = [q.sourcedata['shot_id']     for q in self.selected]
-
-		self.signal_command.emit(
-			'setSelectedSequences', {
-				'jumpToPage': 'Shot',
-				'shot_ids': shot_ids,
-				'sequences': seq_ids
-			})
+	def jumpToShot(self, *x):
+		window = qshot.get_app_strict(self).window # type: QshotWindow
+		window.jumpToPage(
+			'Shot',
+			selectSequences = [q.sourcedata['sequence_id'] for q in self.selected],
+			selectShots = [q.sourcedata['shot_id']  for q in self.selected]
+		)
 
 	def duplicateVersion(self):
 		self.dupeDialog = vact.DuplicateVersionDialog(self)

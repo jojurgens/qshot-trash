@@ -36,7 +36,7 @@ def run():
 		reload(gui) # this is for testing, okay?
 
 		activity_app = activity_panel.CreateActivityApp(parent_app=DemoApp())
-		dialog = gui.ActivityDialog(parent, activity_app)
+		dialog = gui.CreateActivityDialog(parent, activity_app)
 		dialog.app = activity_app
 		activity_app.window = dialog
 		activity_app.gui = dialog

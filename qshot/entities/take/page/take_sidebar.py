@@ -3,7 +3,7 @@ import qshot
 from qshot.api import GigaCache
 from qshot import constants as c
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-if qshot.DEBUGMODE:
+if 'dev' in __file__.lower():
 	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
 else:
 	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist

@@ -48,6 +48,7 @@ class constants:
     SET_TASK_STATUS       = 'set_task_status'
     PROJECT_YEARS_START   = _dt.date.today().year - 2
     REQUEST_AMMEFRI       = 'request_ammefri'
+    CLEAR_CONTEXT         = 'clear_context'
 
 TASK_TYPES = {
     'qshot': ('Sequence', 'Asset', 'Shot'),
@@ -99,6 +100,16 @@ class columnkeys:
 
     tw_tasktype_whatev = 'tw_tasktype_whatev'  # not in use
     tw_raw_datatype = 'data_type'  # not in use
+    tw_comment_required = 'comment_required'
+    tw_comment_missing = 'comment_missing'
+    tw_comment_missing_auto = 'comment_missing_auto'
+
+
+    tw_tasktype_whatev = 'tw_tasktype_whatev'  # not in use
+    tw_raw_datatype = 'data_type'  # not in use
+    tw_comment_required = 'comment_required'
+    tw_comment_missing = 'comment_missing'
+    tw_comment_missing_auto = 'comment_missing_auto'
 
 
     # QClockRow
@@ -123,6 +134,9 @@ class columnkeys:
     qr_id        = 'id'
     qr_icon      = _prefix + 'icon'
 ##    qr_is_qshot
+
+	# renameing various variables
+    args_refreshWhat = 'what'
 
 class approval:
 	_can_approve = _qshot.LoggedInUser.shortname in _qshot.config.Permissions.approve_hours

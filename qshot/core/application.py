@@ -6,9 +6,12 @@ The one you're looking for is in qshot.core.app
 from qshot.qsix import basestring, long, reload
 import six
 
-__all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands',
-           'connect_app2018', 'connect_to_app2', 'connect_app',
-           'get_app_from_parent', 'get_app', 'restart_app', 'DemoApplication']
+__all__ = [
+	'Api', 'AppRegistry', 'Application', 'Cache', 'Commands',
+	'connect_app2018', 'connect_to_app2', 'connect_app', 'restart_app',
+	'get_app_from_parent', 'get_app', 'get_app_strict',
+	'DemoApplication'
+]
 
 import os, sys
 import inspect
@@ -21,6 +24,9 @@ from qshot import loggers
 from . import exceptions as exc
 from . import preferences as prefs
 from .preferences import CONSTANTS as prefconst
+
+if False:
+	import qshot.qt.all as qt
 
 class AppRegistry(object):
 	def __init__(self, app):
@@ -125,7 +131,7 @@ class Application(object):
 			self._parent_widget = parent_widget
 
 		# = =--=0-0 -0 -09 09 9082389ediwei9we-09 # anchor
-		self.window = None
+		self.window = None # type: qt.QMainWindow # type: ignore
 
 		self._dbconfig = None
 		self._commands = {}
@@ -286,7 +292,7 @@ class Application(object):
 			[args.pop(x, None) for x in ('caller','page','hello')]
 			if 'message' in args:
 				args['text'] = args.pop('message')
-			self.window.showMessagebox(**args)
+			self.window.showMessageBox(**args)
 
 	def execute_command(self, operation, args=None):
 		self._log.debug(operation)
@@ -404,13 +410,13 @@ class Application(object):
 
 	def show_warning(self, message, title=''):
 		if self.gui:
-			self.window.showMessagebox('warn', title, message)
+			self.window.showMessageBox('warn', title, message)
 		else:
 			warnings.warn(message)
 
 	def show_info(self, message, title=''):
 		if self.window:
-			self.window.showMessagebox('info', title, message)
+			self.window.showMessageBox('info', title, message)
 		else:
 			print(message)
 
@@ -494,6 +500,7 @@ class Application(object):
 	def shutdown(self, _savePreferencesOnShitdonw2020=False):
 		# Todo? Close threads?
 		if _savePreferencesOnShitdonw2020 and self.preferences2018:
+			qshot.RAISE_HELL('_savePreferencesOnShitdonw2020')
 			self.preferences2018.save_preferences()
 		try:
 			import qshot.sql.session as session
@@ -654,6 +661,15 @@ def get_app_from_parent(widget, require_app=True):
 			raise RuntimeError('Could not get app from parent')
 get_app = get_app_from_parent # type: Application | None
 
+def get_app_strict(widget):
+	# type: (...) -> Application
+	while True:
+		for damn_mess in ('app','APP','appx','app2018','app18'):
+			if getattr(widget, damn_mess, None):
+				APP = getattr(widget, damn_mess)
+				if APP:
+					return APP
+		return get_app_strict(widget.parent())
 
 def connect_to_app2(widget, app=None, name='', persistent=True):
 	#if not app:

@@ -19,11 +19,11 @@ LOG = loggers.getLogger(__name__)
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
 try:
-	from ...config import constants as const, QCLOCK_DEV
+	from ...config import constants as const, columnkeys as _
 	from .create_activity_panel import CreateActivityApp, _ACTIVITY_PAGE
 except:
 	# This error usually occurs when running app directly, rather than from QClock
-	from qshot.apps.qclock.config import constants as const, QCLOCK_DEV
+	from qshot.apps.qclock.config import constants as const, columnkeys as _
 	from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel \
 		 import CreateActivityApp, _ACTIVITY_PAGE
 
@@ -37,14 +37,20 @@ TOOLTIPS = {
     'userTasksCombo': "Add a task that has been assigned to you in Qshot"
 }
 
-class ActivityDialog(qtwindow.FunkyDialog):
+class CreateActivityDialog(qtwindow.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, app, dont_close=False, build=True, **kwargs):
-		super(ActivityDialog, self).__init__(parent, windowId='ActivityDialog', **kwargs)
-		# Aboslutely not: self.setAttribute(Qt.WA_DeleteOnClose)
-		self._dont_close = dont_close
-		self.setWindowTitle('Create Activity BETA')
+	def __init__(self, parent, app, build=True, **kwargs):
+		super(CreateActivityDialog, self).__init__(
+			parent,
+			windowId='CreateCreateActivityDialog',
+			windowTitle = 'Create Activities',
+			autoRestoreSettings = True,
+			autoSaveSettings = True,
+			defaultSize = kwargs.pop('defaultSize', (1000, 900)),
+			**kwargs
+		)
+		# Absolutely not: self.setAttribute(Qt.WA_DeleteOnClose)
 
 		self.app = app
 		self.app._app_connect(self) #  type: CreateActivityApp
@@ -208,18 +214,10 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			print('close')
 			self.hide()
 		else:
-			super(ActivityDialog, self).close()
-
-	def closeEvent(self, e):
-		self.saveWindowSettings()
-		if self._dont_close:
-			self.hide()
-		else:
-			super(ActivityDialog, self).closeEvent(e)
+			super(CreateActivityDialog, self).close()
 
 	def guiState(self):
 		if not self.app._i_am_important_enough_to_do_this:
-			return {}
 			return {}
 		data = {
 			'categoryList':  self.categoryList.guiState,
@@ -229,7 +227,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		return data
 
 	def saveWindowSettings(self):
-		qsettings = super(ActivityDialog, self).saveWindowSettings()
+		qsettings = super(CreateActivityDialog, self).saveWindowSettings()
 		for k, v in self.guiState().items():
 			qsettings.setValue(k, v)
 		return qsettings
@@ -266,18 +264,22 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			actuallySelected = categoryList.listWidget.selectedData()
 			if actuallySelected:
 				self.app.message_from_child(
-					const.ITEM_CLICKED,
-					{'what': categoryList._what,
-				 'value': actuallySelected[0]})
+					const.ITEM_CLICKED, {
+						_.args_refreshWhat: categoryList._what,
+						'value': actuallySelected[0],
+						'called_from': self.__class__.__name__ + '._restoreListSelections() #1'
+					})
 
 				if selectedActivities:
 					taskGroupDefaultList.listWidget.selectByValue(selectedActivities)
 					actuallySelected = taskGroupDefaultList.listWidget.selectedData()
 					if actuallySelected:
 						self.app.message_from_child(
-							const.ITEM_CLICKED,
-							{'what': taskGroupDefaultList._what,
-							 'value': actuallySelected})
+							const.ITEM_CLICKED, {
+								_.args_refreshWhat: taskGroupDefaultList._what,
+								'value': actuallySelected,
+								'called_from': self.__class__.__name__ + '._restoreListSelections() #2'
+							})
 
 ##						if selectedTasks:
 ##							taskList.listWidget.selectByValue(selectedTasks)

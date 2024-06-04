@@ -501,7 +501,7 @@ def _report_exc_info(exc_info, request, extra_data, payload_data, level=None,
 
     data = _build_base_data(request)
 
-    filtered_level = _filtered_level(exc)
+    filtered_level = _filtered_level(exc) # uuid,language,level,timestamp,environment,notifier
     if filtered_level:
         data['level'] = filtered_level
 
@@ -510,6 +510,34 @@ def _report_exc_info(exc_info, request, extra_data, payload_data, level=None,
         data['level'] = level
 
     # walk the trace chain to collect cause and context exceptions
+    """
+    Example:
+
+     [{
+            'exception': {
+                'class': 'Exception',
+                'message': 'Taskgroup Activity mismatch',
+            },
+            'frames': [{
+                    'argspec': ['self'],
+                    'code': "raise Exception('Taskgroup Activity mismatch')",
+                    'filename': 'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-master\\qshot\\apps\\qclock\\gui\\activity_panel\\activity_panel.py',
+                    'lineno': 325,
+                    'locals': {
+                        'activity': "<class 'qshot.apps.qclock.datatypes.ActivityPanelTaskGroup'>",
+                        'args': {
+                            'taskgroup': "<class 'qshot.apps.qclock.datatypes.ActivityPanelTaskGroup'>",
+                            'tasks': ["<class 'qshot.apps.qclock.datatypes.ActivityPanelTask'>"],
+                        },
+                        'match': True,
+                        'self': "<class 'qshot.apps.qclock.gui.activity_panel.activity_panel.ActivityApp'>",
+                    },
+                    'method': 'add_activity',
+                }
+            ],
+        }
+    ]
+    """
     trace_chain = _walk_trace_chain(cls, exc, trace)
 
     extra_trace_data = None
@@ -1066,14 +1094,24 @@ def _simplify_qshot_entities(data):
     `{'code': 'angelTrumpet', 'entity_type': 'Asset', 'id': 9530, 'projectname': 'knutsen2'}`
     """
     import qshot
-    got_list = not isinstance(data, dict)
+    if hasattr(data, '__tablename__'):
+        got_list = False
+    else:
+        got_list = not isinstance(data, dict)
+        
     if not got_list:
         data = [data]
     for i, entry in enumerate(data):
-        if '_HASH' in entry:
-            data[i] = entry['_HASH']
-        else:
-            data[i] = qshot._entity_hash(entry)
+        try:
+            if '_HASH' in entry:
+                data[i] = entry['_HASH']
+            else:
+                data[i] = qshot._entity_hash(entry)
+        except:
+            try:
+                data[i] = qshot._entity_hash(entry)
+            except:
+                pass                
     if got_list:
         return data
     else:
@@ -1085,22 +1123,29 @@ def extract_more_debug_data(data): # jj
     instances passed have a method named `_debug_info()`. Also shortens Qshot
     entities data, so we don't drown in information (see `_simplify_qshot_entities()`).
     """
+    from qshot.api import Entity, EntityList
+    from qshot.sql.model import EntityBase
     for key, value in data.copy().items():
-        if hasattr(value, '_debug_info'):
+        try:
+            has_debug = hasattr(value, '_debug_info')
+        except:
+            # may fail with stupid overrides, like ActivityPanelTaskGroup.__getattr__
+            has_debug = False
+        if has_debug:
             try:
                 extra = value._debug_info()
                 ##print('Add _debug_info: %s' % extra)
                 data.update(extra)
             except Exception as err:
                 data['#_debug_info ERROR'] = err
-        elif ((isinstance(value, dict)
-               and all([x in value for x in ('code', 'entity_type', 'id')]))
-              or (isinstance(value, list)
-                  and value and isinstance(value[0], dict)
-                  and all([x in value[0] for x in ('code', 'entity_type', 'id')]))):
-            try:
-                # FixMe: Check if this error comes from Qshot
+        else:
+            looks_like_a_qshot_entity = lambda value: ((
+                isinstance(value, (Entity, EntityBase, EntityList)) or
+                isinstance(value, dict) and all([x in value for x in ('code', 'entity_type', 'id')])
+            ))
+            if value and any([
+                looks_like_a_qshot_entity(value),
+                isinstance(value, list) and all([looks_like_a_qshot_entity(x) for x in value]),
+                isinstance(value, dict) and all([looks_like_a_qshot_entity(x) for x in value.values()])
+            ]):
                 data[key] = _simplify_qshot_entities(value)
-            except Exception as err:
-                #print('ErrorLogger error: '+repr(err))
-                pass

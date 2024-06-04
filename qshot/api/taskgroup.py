@@ -169,5 +169,6 @@ def merge_default_taskgroups(merge_from, merge_to, commit=True):
 
 	for tgdef in merge_from:
 		tgdef.taskgroup_count = 0
+		tgdef.hidden = True
 	merge_to.taskgroup_count = len(merge_to.taskgroups)
 	merge_to.commit()

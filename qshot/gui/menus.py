@@ -12,9 +12,9 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
-import qshot.config as config
 import qshot.config.gui as config_gui
 import qshot.config.tasks as config_tasks
+import qshot.config.environment as qenv
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.tooltips as qhelp
 import qshot.thumbnail
@@ -221,10 +221,14 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		data = {}
 		try:
 			f = self.first.sourcedata
-			data['ERRLOG: first selected entity'] = (f.get('projectname'), f.get('code'),
-			                                         f.get('id'), f.get('entity_type'))
+			data['# first selected entity'] = {
+				'project': f.get('projectname'),
+				'code': f.get('code'),
+				'id': f.get('id'),
+				'type': f.get('entity_type')
+			}
 			window = self.parent().topLevelWidget()
-			data['ERRLOG: page'] = window.currentPage()
+			data['# page'] = window.currentPage()
 		except:
 			pass
 		return data
@@ -689,7 +693,7 @@ class ThumbnailMenu(QtGui.QMenu):
 		if self.entity_type=='Sequence':
 			def refresh_seqthumbs(projectname):
 				cmd = (
-				    qshot._PYTHON + ' ' + qshot.ROOT +
+				    qenv.PYTHON2 + ' ' + qshot.ROOT +
 				    r'\thumbnail\maintenance\sequence_thumbnails.py ' + projectname
 				)
 				os.system('start ' + cmd)

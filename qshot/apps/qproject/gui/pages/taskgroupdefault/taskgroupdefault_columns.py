@@ -41,6 +41,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'step',
 			'taskgroup_count',
 			'description',
+			'comment_required',
 
 		],
 	    'labels': {
@@ -83,7 +84,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		'audit': ['id', 'fm'],
 		#'editable': ['description']
 	}
-
+	if 'dev' in __file__:
+		_default_columns_settings['order'].append('comment_required')
 
 	def __init__(self, project, gridConfig):
 		self._columns_config = []

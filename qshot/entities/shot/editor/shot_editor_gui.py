@@ -50,7 +50,7 @@ class ShotEditorGui(QtGui.QDialog):
 		set_windows_app_id('ShotEditorGui')
 		self.setWindowTitle('Shot Editor')
 		self.setWindowIcon(qicons.shotgun.Shot.QIcon)
-		#self.project = api.resolve_entity('Project', project)
+		#self.project = api.resolve_one('Project', project)
 		self.app = qshot.core.Application(id_2018=['QgridDemos','Demo/demo_create_shots'])
 		self.app.window = self
 
@@ -107,10 +107,10 @@ class ShotEditorGui(QtGui.QDialog):
 			shots = api.find('Shot', project_id=self.project['id'],
 			                 sequence_id=seq['id'], map_entity=False)
 			self.setShots(shots)
+			self.selectedSequence.emit(seq)
 		else:
 			self.shotController = None
 			self.grid._loadGrid([])
-		self.selectedSequence.emit(seq)
 
 	def setShots(self, shots):
 		if shots and not isinstance(shots[0], dict):

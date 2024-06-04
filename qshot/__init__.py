@@ -17,8 +17,6 @@ from _qshot_bootstrap import (
     GUI_STYLE as _GUI_STYLE,
     MAC as _MAC,
     FAKE_MAC as _FAKE_MAC,
-    PYTHON as _PYTHON,
-    PYTHONW as _PYTHONW,
 	SESSION_NAME as _SESSION_NAME
 ) # type: ignore
 
@@ -27,7 +25,7 @@ __detailed_version__ = __version__ # backwards compatibility hack
 from .qsix import basestring
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
-from .core import get_app, connect_app
+from .core import get_app, connect_app, get_app_strict
 from .core.support import (
     PRINT, _entity_hash,
     _NO_VALUE, NULL

@@ -1,10 +1,6 @@
 import datetime as dt
-import qshot.config.debug2 as dbc
-import qshot.lib.helpers as h
-from qshot.qt.color import Color2
-from qshot.apps.qclock.config import columnkeys as _, HOLIDAYS
+from qshot.apps.qclock.config import columnkeys as _
 from qshot.entities.qclock.page import hour_column as qclock_hour_column
-from qshot.entities.qclock.page.hour_column import RowColors, _to_date
 
 class DayColumn(qclock_hour_column.DayColumn):
 
@@ -20,6 +16,11 @@ class DayColumn(qclock_hour_column.DayColumn):
 		)
 
 	def _dayData(self, columnConfig, rowData):
+		# Fairly identical:
+		if 0:
+			from qshot.entities import _all as ents
+			ents.taskworkpivot_hour_column.DayColumn._dayData
+			ents.qclock_hour_column.DayColumn._dayData
 		try:
 			datestr = dt.date(
 				rowData[_.tpiv_year], rowData[_.tpiv_month], int(columnConfig.code)
@@ -28,16 +29,20 @@ class DayColumn(qclock_hour_column.DayColumn):
 			return {_.tw_date: None}
 		day = rowData[_.tpiv_dates][datestr]
 		return {
+			_.tw_comment_missing:      day.get(_.tw_comment_missing),
+			_.tw_comment_missing_auto: day.get(_.tw_comment_missing_auto),
+			_.tw_comment_required:     day.get(_.tw_comment_required),
+
 			'id':         day['id'],
 			_.tw_comment: day['comment'],
-			_.tw_date:    day['date'   ],
-			_.tw_hours:   day['hours'  ],
-			_.tw_status:  day['status' ],
-			'ended':      rowData['taskgroup']['ended'],
+			_.tw_date:    day['date'],
+			_.tw_hours:   day['hours'],
+			_.tw_status:  day['status'],
 			'project':    rowData['project'],
 			'taskgroup':  rowData['taskgroup'],
 			'task':       rowData['task'],
-			'tw_missing_required_comment': day['tw_missing_required_comment']
+			'ended':      rowData['taskgroup']['ended'],
+			'hello':      'qclock.taskworkpivot.hour_column._dayData #e1e3es'
 		}
 
 	def _noData(self, day):

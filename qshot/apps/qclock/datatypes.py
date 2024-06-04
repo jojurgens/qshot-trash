@@ -81,7 +81,11 @@ class TaskWorkEntry(QClockData):
 		self.tw_week               = data.pop('week') # type: int
 		self.tw_fetched            = data.pop('fetched')
 		self.tw_asset_type         = data['asset.type']
-		self.tw_missing_required_comment = data['missing_required_comment']
+
+		self[_.tw_comment_required] = data['comment_required']
+		self[_.tw_comment_missing]  = data['comment_missing']
+		self[_.tw_comment_missing_auto] = data[_.tw_comment_missing_auto]
+
 		if qshot._MAC or qshot._FAKE_MAC:
 			self.tw_number = -1
 		else:
