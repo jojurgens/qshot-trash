@@ -97,7 +97,7 @@ class PlaybackMixin(object):
 			from qshot.actions.run_script import play_in_vlc
 			play_in_vlc(path)
 		else:
-			self.app18.show_warning('Could not find movie (%s)' % path)
+			self._mainWindow.showWarning('Could not find movie (%s)' % path)
 
 
 	def play(self,
@@ -162,7 +162,7 @@ class PlaybackMixin(object):
 		rrvv = do_rv(self.page_type, entities,
 		             step = step or getattr(self, 'step', None),
 	                 playback_settings = self.app18.preferences2018.playPrefs,
-	                 error_callback = self.app18.show_error)
+	                 error_callback = self._mainWindow.showError)
 
 		if rrvv and do_play:
 			rrvv.play()
@@ -171,8 +171,9 @@ class PlaybackMixin(object):
 				#        We have to set buttton as cursor target then.
 				# Maybe we don't want to show cursor when using RvPush?
 				qgrid = getattr(self, 'CONTROLLER', getattr(self, 'pageGrid'))
-				self.app18.gui.setBusyCursor(restore=1000,
-				                             widget=qgrid.viewManager.currentView)
+				self._mainWindcow.setBusyCursor(
+					restore=1000, widget=qgrid.viewManager.currentView
+				)
 
 		return rrvv
 	cmd_play = play
@@ -183,7 +184,7 @@ class PlaybackMixin(object):
 			session = rv.playlist.get_input(rvpush=False)
 			return rv, session
 		except Exception as err:
-			self.app18.show_error(err.__class__.__name__, unicode(err))
+			self._mainWindow.showError(err.__class__.__name__, unicode(err))
 			return None, None
 
 _TIPS = qshot.gui.tooltips.PlaybackTips

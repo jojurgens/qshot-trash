@@ -73,7 +73,7 @@ if 1:
 		            entity_id = entity_id,
 		            source = dropped['droppedFiles'][0] if isinstance(dropped, dict) else dropped,
 		            fit = fit,
-		            error_callback = lambda *x: self.app18.show_error(*x),
+		            error_callback = lambda *x: self._mainWindow.showError(*x),
 		            target_width = w,
 		            target_height = h)
 		thumbnail_data = thm.create_from_drop(**args)
