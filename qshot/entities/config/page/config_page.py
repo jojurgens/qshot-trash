@@ -87,8 +87,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def cmd_create(self):
 		self._log.debug('')
 		import qshot.gui.create_entities as cr
-		gui = cr.show_dialog(self.widget, self.app18, self.page_type,
-				             project=self.projectname)
+		gui = cr.show_dialog(
+			self.widget, self._pageApp, self.page_type,
+			project=self.projectname
+		)
 		gui.after_save.connect(self.createdConfig)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
@@ -100,13 +102,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.pageGrid._gridUpdateRows(entities, insertNew=True) # reloadRefactor
 
 class ConfigWindow(QtGui.QMainWindow):
-	def __init__(self, parent, APPX):
+	def __init__(self, parent, app):
 		super(ConfigWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self.app18 = qshot.connect_app2018(self, APPX, 'ConfigWindow')
-		self._app_id = self.app18.__id__
-		self.config_global = main_config.GuiConfig(self, self.app18, standalone=True)
+		self.app = qshot.connect_app2018(self, app, 'ConfigWindow')
+		self._app_id = self.app.__id__
+		self.config_global = main_config.GuiConfig(self, self.app, standalone=True)
 		print('load config', round(time.time()-tm, 3))
 		#self.build()
 		self.setWindowTitle('QConfig')
@@ -114,27 +116,18 @@ class ConfigWindow(QtGui.QMainWindow):
 		self.setWindowIcon(qicons.actions.config_dark.QIcon)
 
 	def buildWindow(self):
-		ARGS = {
-		    'app_id': qshot.__id__,
-		    'config_global': self.config_global}
-
-		tm = TM = time.time()
 		self.page = Page(
-			self, self.app18,
+			self, self.app,
 			objectName2018 = 'ConfigGrid',
 			project = CONFIG.default_projects['bukkene'],
 			gridConfig = {'defaultGrouping': 'category'}
 		)
 		self.page.buildPage()
-##		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)
 
 		import qshot.gui.header as header
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
-
 ##		self.view().doubleClicked.connect(self._onDoubleClicked)
-##
-##
 ##	def _onDoubleClicked(self, modelIndex):
 ##		item = modelIndex.internalPointer()
 ##		colConfig = item.columnConfig(modelIndex)
@@ -204,11 +197,11 @@ if __name__=='__main__':
 	from _init_qt import _show_splashscreen
 	qapp, splashcreen = _show_splashscreen('qconfig.jpg')
 	import qshot
-	appx = ConfigEditorApp()
-	gui = appx.build_gui()
+	app = ConfigEditorApp()
+	gui = app.build_gui()
 	gui.resize(1500, 1000)
 	gui.move(100, 100)
-	appx.show()
+	app.show()
 	from qshot.qt.style import applyStyle
 	applyStyle()
 	splashcreen.hide()

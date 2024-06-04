@@ -374,7 +374,7 @@ class EntityPage_Gui(object):
 	def __init__(
 		    self,
 		    page, # type: entity_page.EntityPage
-		    APPX, # type: qshot.application.QshotApp
+		    app, # type: qshot.application.QshotApp
 		    parentName2018 # type: str
 		):
 		self._log.debug('Init EntityPage_Gui')
@@ -393,7 +393,7 @@ class EntityPage_Gui(object):
 		self.page = page
 		self.parentName2018 = parentName2018
 		self.objectName2018 = qshot.qt.setStrictObjectName(self, parentName2018 + '/PageGui-t60')
-		self.app2018 = qshot.core.connect_to_app2(self, APPX, self.objectName2018)
+		self.app2018 = qshot.core.connect_to_app2(self, app, self.objectName2018)
 		self.panelManager = PanelManager(page, self)
 
 		for k in ('page_type', 'widget', 'config_page', 'config_global',
@@ -623,13 +623,14 @@ class EntityPage_Gui(object):
 			raise ImportError('Could not find module for %s sidebar' % self.page_type)
 		tm = time.time()
 		cls = module.SideBar # type: qshot.gui.sidebar.sidebar.SideBar # type: ignore
+		isinstance(cls, qshot.gui.sidebar.sidebar.SideBar)
 		sidebar = cls(
-		    self.widget,
+		    parent = self.widget,
+		    app = self.app2018,
 		    config_page = self.config_page,
 		    objectName2018 = self.page.objectName()+'/SideBar',
 		    SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
-		    secretArgument = 92232372309,
-		    APPX=self.app2018
+		    secretArgument = 92232372309
 		) # type: qshot.gui.sidebar.sidebar.SideBar
 
 		saved_text = sidebar.sideBarPrefs.get('text_search')

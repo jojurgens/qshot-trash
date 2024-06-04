@@ -76,7 +76,7 @@ class PlaybackMixin(object):
 		self._log.debug(key+': '+value)
 		if value=='True': value = True
 		if value=='False': value = False
-		self.app18.preferences2018.playPrefs[key] = value
+		self._pageApp.preferences2018.playPrefs[key] = value
 
 	def _play_animatic_hack(self):
 		# hack fix to get an alternative way of playing animatic movs,
@@ -159,10 +159,12 @@ class PlaybackMixin(object):
 		                        'Please wait until the Versions have loaded')
 			return
 
-		rrvv = do_rv(self.page_type, entities,
-		             step = step or getattr(self, 'step', None),
-	                 playback_settings = self.app18.preferences2018.playPrefs,
-	                 error_callback = self._mainWindow.showError)
+		rrvv = do_rv(
+			self.page_type, entities,
+			step = step or getattr(self, 'step', None),
+			playback_settings = self._pageApp.preferences2018.playPrefs,
+			error_callback = self._mainWindow.showError
+		)
 
 		if rrvv and do_play:
 			rrvv.play()

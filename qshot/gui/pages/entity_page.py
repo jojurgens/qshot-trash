@@ -117,7 +117,6 @@ class LoadManager(object):
 		args = qdebug.locals_to_dict(locals())
 
 		self.page.widget.setCursor(Qt.BusyCursor)
-		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
 		self.page.pageGrid.LOADER.reload17(**args)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 
@@ -187,8 +186,8 @@ class EntityPage(object):
 
 	def __init__(self,
 	             parent,                     # type: QtGui.QWidget
-	             APPX,                       # type: qshot.application.QshotApp
-	             project,                    # type: ProjectObject
+	             app = None,                   # type: qshot.application.QshotApp
+	             project = None,               # type: ProjectObject
 	             app_id = None,              # type: tuple[str, str] | None
 	             config_page = None,         # type: page_config.PageConfig | None
 	             gridConfig = None,          # type: dict | None
@@ -228,11 +227,29 @@ class EntityPage(object):
 	             # Normally, these are passed through gridConfig, but they *can* be passed here as well,
 	             # in which case, this takes precedence
 	             thumbnailRatio = None,      # type: float | None
+	             **deprecatedArgs
 	             ):
 		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
+		# Renaming some arguments that have silly old debug names
+
+		if not app:
+			if 'APPX' in deprecatedArgs:
+				app = deprecatedArgs.pop('APPX')
+			else:
+				raise qshot.exc.ArgumentError('Missing app argument')
+		if deprecatedArgs:
+			qshot.RAISE_HELL('deprecated args passed to page')
+		"""
+		if not objectName:
+			if 'objectName2018' in kwargs:
+				objectName = kwargs.pop('objectName2018')
+			else:
+				raise qshot.exc.ArgumentError('Missing objectName argument')
+		"""
+
 		pageArguments = {
 		    k: v for k, v in locals().copy().items() if k not in (
-		        'self', 'parent', 'APPX', 'project', 'app_id', 'config_page', 'gridConfig',
+		        'self', 'parent', 'app', 'project', 'app_id', 'config_page', 'gridConfig',
 		        'subTab', 'initialView', 'parentPage', 'objectName2018'
 		    )
 		}
@@ -242,10 +259,7 @@ class EntityPage(object):
 
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesn't matter (for now)
-		if qshot.DEBUGMODE:
-			self._pageApp = qshot.core.connect_app2018(self, APPX, 'Page')
-		else:
-			self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
+		self.app = qshot.core.connect_app2018(self, app, 'Page')
 
 		self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
 
@@ -257,7 +271,7 @@ class EntityPage(object):
 
 		# aggg - this may not have been set on app yet, at least not in QClock.
 		# Make this a property method!
-		self._mainWindow = APPX.window
+		self._mainWindow = app.window
 
 
 		# _internal['built'] will be set to True when page contents
@@ -270,7 +284,7 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 		# this is passed to all children
-		self.config_global = self.app18.global_config # type: qshot.gui.main_config.GuiConfig
+		self.config_global = self._pageApp.global_config # type: qshot.gui.main_config.GuiConfig
 		self._setPageConfig(gridConfig, config_page, initialView,
 		                    subTab, pageArguments)
 		self.loadManager  = self._loadManagerClass(self) # type: LoadManager
@@ -293,21 +307,18 @@ class EntityPage(object):
 			self.page_type = ''
 			self.project = None
 
-	if qshot.DEBUGMODE:
-		# refactoring - getting rid of silly old debug names from 2018 (obviously)
-		@property
-		def app(self):
-			# type: () -> qshot.application.QshotApp
-			return self._pageApp
-		@property
-		def app18(self):
-			# type: () -> qshot.application.QshotApp
-			return self._pageApp
-	else:
-		@property
-		def _pageApp(self):
-			# type: () -> qshot.application.QshotApp
-			return self.app18
+	@property
+	def _pageApp(self):
+		# type: () -> qshot.application.QshotApp
+		"""Alias to self.app. Makes locating usage easier"""
+		return self.app
+
+	@property
+	def app18(self):
+		# type: () -> qshot.application.QshotApp
+		# too soon: 
+		qshot.RAISE_HELL('begone, stupid attribute name')
+		return self.app
 
 	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
 		self.config_page = page_config.PageConfig(
@@ -353,7 +364,7 @@ class EntityPage(object):
 
 		self.gui = self.GUI = guiClass(
 			self,
-			APPX = self.app18,
+			app = self._pageApp,
 			parentName2018 = self.objectName2018
 		) # type: entity_page_gui.EntityPage_Gui
 		self.GUI.buildGui()
@@ -566,8 +577,8 @@ class EntityPage(object):
 
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		# Call App. Qload uses this - not sure if we need it
-		args = locals().copy(); del args['self']
-		self.app18.execute_command('subTabs_lazyWidgetBuilt', args)
+		args = qdebug.locals_to_dict(locals())
+		self._pageApp.execute_command('subTabs_lazyWidgetBuilt', args)
 		args['parentPage'] = self
 		self.widget.signal_subTabBuilt.emit(args)
 
@@ -700,10 +711,10 @@ class EntityPage(object):
 				from qshot.context import Context
 				self.context = Context(entities[0])
 				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK:
-					self.app18.window.setWindowTitle(self.context.shortname())
+					self._pageApp.window.setWindowTitle(self.context.shortname())
 			else:
 				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK:
-					self.app18.window.setWindowTitle('')
+					self._pageApp.window.setWindowTitle('')
 				self.context = None
 
 	#---------------------------------------------------------------------------
@@ -1040,7 +1051,7 @@ class EntityPage(object):
 		    'entities': self.entities(),
 		    'selected': self._pageSelectedEntities(),
 		    'page': self,
-		    'app': self.app18,
+		    'app': self._pageApp,
 		    'project': self.project
 		}
 		if name=='show_shot_editor':
@@ -1082,7 +1093,7 @@ class EntityPage(object):
 			if not entities:
 				self._mainWindow.showWarning('Nothing selected.')
 				return
-			self.app18.open_dir(entities, **args)
+			self._pageApp.open_dir(entities, **args)
 
 		elif what=='pageOpenDir2021':
 			# Time for another refactor!
@@ -1103,7 +1114,7 @@ class EntityPage(object):
 			import urllib
 			rv, session = self.getRvSession()  # type: ignore
 			url = 'rvlink://%s' % urllib.quote('-l -play ' +  session) # py 3!
-			self.app18.report_message('copyUrl', extra_data={'url': url})
+			self._pageApp.report_message('copyUrl', extra_data={'url': url})
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(url)
 
@@ -1144,10 +1155,11 @@ class EntityPage(object):
 
 		elif what == c.CUSTOM_COLUMN_ADD:
 			import qshot.gui.create_entities as cr
-			gui = cr.show_dialog(self.widget, self.app18, 'ColumnSchema',
-		                         project = self.projectname,
-		                         entityData={'link_type': self.page_type})
-
+			gui = cr.show_dialog(
+				self.widget, self._pageApp, 'ColumnSchema',
+				project = self.projectname,
+				entityData = {'link_type': self.page_type}
+			)
 
 		elif what == c.CUSTOM_COLUMNS_EDIT:
 			# Embedding page in dialog causes some issues with saving main window
@@ -1239,7 +1251,7 @@ class EntityPage(object):
 				    height=1000,
 				    dark=False,
 					exec_=False,
-					parentApp=self.app18
+					parentApp=self._pageApp
 				)
 				self._log.debug('Window built in %.2f sec' % (time.time()-tm))
 				tm = time.time()
@@ -1271,14 +1283,14 @@ class EntityPage(object):
 
 	def appCommand(self, what, args):
 		args['page'] = self
-		self.app18.app_command(what, args)
+		self._pageApp.app_command(what, args)
 
 	def showAppMessage(self, what, title, message):
 		"""what = info, warning, critical - or popup"""
 		if what=='popup':
 			self._mainWindow.showPopup(message)
 		else:
-			self.app18.app_command(
+			self._pageApp.app_command(
 				c.signal_showAppMessage,
 				{'level': what, 'title': title, 'message': message},
 			)
@@ -1370,13 +1382,13 @@ class EntityPage(object):
 				for ent in entities:
 					callback = (self.pageGrid.gridUpdater.updateThumbnail
 								if operation=='crop' else None)
-					result = self.app18.thumbnail_command(operation, [ent], callback)
+					result = self._pageApp.thumbnail_command(operation, [ent], callback)
 					self.pageGrid.gridUpdater.updateThumbnail(
 						ent['id'], result[0] if result else None
 					)
 			except Exception as err:
 				self._mainWindow.showError(err)
-				self.app18.raise_exception(err)
+				self._pageApp.raise_exception(err)
 
 	_pageOpenDir2021 = lambda slf, *x, **xx: slf.openDir(refactor2021=True, *x, **xx)
 	def openDir(self, entities=None, selectedTaskStep='', movie=False, **kwargs):
@@ -1419,13 +1431,13 @@ class EntityPage(object):
 			self.showAppMessage('warn', '', 'Nothing selected.')
 			return
 
-		if len(rows) > 10 and not self.app18.gui.show_question(
+		if len(rows) > 10 and not self._pageApp.gui.show_question(
 			'Are you sure you want to open %i folders?' % len(rows),
 			'Lots of folders'):
 			return
 
 		entities = [x.sourcedata for x in rows]
-		not_found = self.app18.open_dir(entities, secret='ieujw9eu')
+		not_found = self._pageApp.open_dir(entities, secret='ieujw9eu')
 		if not_found:
 			self.showAppMessage(
 				'warn',
@@ -1449,8 +1461,10 @@ class EntityPage(object):
 				self._mainWindow.create.entitiesCreated(records)
 
 			import qshot.gui.create_entities as cr
-			gui = cr.show_dialog(self.widget, self.app18, self.page_type,
-				                 project=self.projectname)
+			gui = cr.show_dialog(
+				self.widget, self.app18, self.page_type,
+				project=self.projectname
+			)
 			gui.after_save.connect(callback)
 			self._pageWindows.setdefault('createEntity',[])
 			self._pageWindows['createEntity'].append(gui)
@@ -1509,12 +1523,13 @@ class EntityPage(object):
 		if hasattr(self, 'PANELS') and self.PANELS.centerTabWidget:
 			mainTabIndex = self.PANELS.centerTabWidget.currentIndex()
 
-			QtCore.QSettings(*self.app18._app_id_2018)\
-				.setValue(self.objectName() + '-mainTabIndex', mainTabIndex)
+			QtCore.QSettings(*self._pageApp._app_id_2018).setValue(
+				self.objectName() + '-mainTabIndex', mainTabIndex
+			)
 
 	def restoreSettings(self):
-		if hasattr(self.app18, '_app_id_2018'):
-			qsettings = QtCore.QSettings(*self.app18._app_id_2018)
+		if hasattr(self._pageApp, '_app_id_2018'):
+			qsettings = QtCore.QSettings(*self._pageApp._app_id_2018)
 			if self.PANELS.centerTabWidget:
 				# Guess this belongs on centerTabWidget, but we're implementing this on Page first
 				mainTabIndex = qsettings.value(self.objectName() + '-mainTabIndex')

@@ -99,7 +99,7 @@ class ToolBar(shot_toolbar.ToolBar):
 
 		def setGrouping(*x):
 			from qshot.qgrid.grouping import GroupingDialog
-			dlg = GroupingDialog(self, self.page.app18, self.page.pageGrid)
+			dlg = GroupingDialog(self, self.page._pageApp, self.page.pageGrid)
 			dlg.show()
 
 		self.openButton = qtw2.PushButton(

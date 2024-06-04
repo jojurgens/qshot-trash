@@ -59,26 +59,26 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			# cheap hack, should use signals and fanciness
 			args['entities'] = self.selectedEntities()
 		args['page'] = self
-		self.app18.execute_command(operation, args)
+		self._pageApp.execute_command(operation, args)
 
 	def receivedDrop(self, view, cell, dropped):
 		self._log.debug('')
 		if cell is None:
 			self
 		rowdata = cell._rowSourceData
-		ctx = self.app18.context
+		ctx = self._pageApp.context
 		ctx.entity['id'] == rowdata['id']
 		if ctx.step != rowdata['step']:
 			self.pageGrid.viewManager.currentView.clearSelection(blockSignals=True)
-			self.app18.set_context(rowdata)
+			self._pageApp.set_context(rowdata)
 		if dropped[0].startswith('qshot_drag'):
 			# Hack: drop from ExplorerWidget contains custom text to facilitate dropping to Maya
 			x, entity_type, operation, args, entries = dropped[0].split('|')
 			entries = eval(entries) # ok - eval'ing dragndrop
 			dropped = [x['path'] for x in entries]
-		#self.app18.cmd.register_custom_file(files=dropped)
+		#self._pageApp.cmd.register_custom_file(files=dropped)
 
-		self.app18.execute_command('register_custom_file', {'files': dropped})
+		self._pageApp.execute_command('register_custom_file', {'files': dropped})
 
 
 def standalone(parent, config_global, config_page=None, gridConfig=None, app_id=None):

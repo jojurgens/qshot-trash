@@ -33,7 +33,7 @@ class Page(entity_page.EntityPage):
 		self.gui.setupUi(self.widget)
 		self.widget.daddy = self
 
-		self.detailsTabHack = form.ProjectHoriozontalForm(self.widget, self.app18)
+		self.detailsTabHack = form.ProjectHoriozontalForm(self.widget, self._pageApp)
 		self.gui.horizontalLayout.addWidget(self.detailsTabHack.widget)
 		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.widget.gui.thumbnailButton)
 		self.gui.tabWidget.insertTab(0, self.detailsTabHack.widget, ' Details ')
@@ -138,7 +138,7 @@ class Page(entity_page.EntityPage):
 
 		self.content = page.Page(
 		    self.widget,
-		    self.app18,
+		    self._pageApp,
 		    project = self.config_page['project'],
 		    initialView = 'boxView',
 		    objectName2018 = self.config_page['objectName2018'] + '/assetfileHACKSCHMACK',

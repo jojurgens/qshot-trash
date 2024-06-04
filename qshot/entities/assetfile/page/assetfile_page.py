@@ -145,29 +145,49 @@ class Page(entity_page.EntityPage):
 			return
 
 		if prp_hacks.is_unc_path(dropped[0]):
-			self.app18.gui((r"Can't use UNC paths (\\qfile02, etc). "
-			                 "Only drive letter paths (C:, N:, etc) allowed"), 'Error')
+			self._mainWindow.showError(
+				r"Can't use UNC paths (\\qfile02, etc). "
+				"Only drive letter paths (C:, N:, etc) allowed",
+				'Error'
+			)
 			return
 		link_type = self.get_filters('receivedDrop').get('link_type')
 
-		if not self.config_page['is_subtab']\
-		   and not (link_type == 'Project'\
-		            or self.widget.topLevelWidget().currentPage().page_type == 'Overview'):
-			things = ['images','movies'][any([x in dropped[0].lower()
-			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
-			message =  ('Cannot add %s to the main Gallery page, since Qshot needs \n'
-			            'to know what entity to add it to.\n\n'
-			            'Please go to the Asset or Task page and add %s to\n'
-			            'the item they should belong to') % (things,things)
-			self.app18.gui(message, 'Error')
+		if (
+			not self.config_page['is_subtab']\
+			and not (
+				link_type == 'Project'
+				or self.widget.topLevelWidget().currentPage().page_type == 'Overview'
+				)
+			):
+			if any([
+					x in dropped[0].lower()
+					for x in ('.mov', '.mp4', '.m4v', '.mpg', 'mpeg', '.avi')
+			]):
+				things = 'movies'
+			else:
+				things = 'images'
+
+			self._mainWindow.showWarning(
+				'Cannot add {things} to the main Gallery page, since Qshot needs \n'
+				'to know what entity to add it to.\n\n'
+				'Please go to the Asset  Shot or Task page and add {things} to\n'
+				'the item they should belong to'.format(**locals()),
+				'Error'
+			)
 			return
 
-		if (not self._parentEntities or len(self._parentEntities) != 1)\
-		   and not link_type == 'Project':
+		if (
+			(not self._parentEntities or len(self._parentEntities) != 1)\
+			and not link_type == 'Project'
+			):
 			ent = self.page_type.lower()
-			message =  ('No %s' % ent) if len(self._parentEntities)==1 else ('Multiple %ss'%ent)
-			message += (' selected.\n'
-			            'Select a single %s before adding files') % ent
+			message = (
+				('No %s' % ent)
+				if len(self._parentEntities) == 1
+				else ('Multiple %ss' % ent)
+			)
+			message +=  ' selected.\n Select a single %s before adding files' % ent
 			self._mainWindow.showError(message, 'Can\'t add item')
 			return
 

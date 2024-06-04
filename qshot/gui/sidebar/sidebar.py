@@ -211,8 +211,9 @@ class SideBar(object):
 	_searchTextTip = ''
 	_defaultCollapseState = None
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar')
-	def __init__(self, parent, objectName2018='', config_page=None,
-	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, secretArgument=None):
+
+	def __init__(self, parent, app=None, objectName2018='', config_page=None,
+	             SEARCH_FIELD_UGLY_HACK = None, secretArgument=None):
 
 		"""
 		Notes:
@@ -228,8 +229,8 @@ class SideBar(object):
 		_afterSideBarBuild(). Task Sidebar applis prefs in diferent way
 
 		"""
-		assert not isinstance(APPX, basestring)
-		assert isinstance(objectName2018, basestring)
+		assert not isinstance(app, str)
+		assert isinstance(objectName2018, str)
 		self.DICT = self.__dict__
 		if secretArgument!=92232372309:
 			qshot.RAISE_HELL('secretArgument')
@@ -250,8 +251,8 @@ class SideBar(object):
 
 		# Damnit, do we really need to have the app connected everywhere. I'm starting
 		# to hate this idea. Let's see how it goes...
-		if APPX:
-			self.app18 = qshot.core.connect_to_app2(self, APPX, 'SideBar')
+		if app:
+			self.app18 = qshot.core.connect_to_app2(self, app, 'SideBar')
 		else:
 			self.app18 = None
 		self._log.debug("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))

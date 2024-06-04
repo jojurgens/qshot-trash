@@ -83,7 +83,7 @@ class PlaybackPage(qshot.gui.pages.entity_page.EntityPage):
 		self._log.debug(key+': '+value)
 		if value=='True': value = True
 		if value=='False': value = False
-		self.app18.preferences2018.playPrefs[key] = value
+		self._pageApp.preferences2018.playPrefs[key] = value
 
 	def _play_animatic_hack(self):
 		# hack fix to get an alternative way of playing animatic movs,
@@ -166,10 +166,12 @@ class PlaybackPage(qshot.gui.pages.entity_page.EntityPage):
 		                        'Please wait until the Versions have loaded')
 			return
 
-		rrvv = do_rv(self.page_type, entities,
-		             step = step or getattr(self, 'step', None),
-	                 playback_settings = self.app18.preferences2018.playPrefs,
-	                 error_callback = self.app18.show_error)
+		rrvv = do_rv(
+			self.page_type, entities,
+			step = step or getattr(self, 'step', None),
+			playback_settings = self._pageApp.preferences2018.playPrefs,
+			error_callback = self.app18.show_error
+		)
 
 		if rrvv and do_play:
 			rrvv.play()
@@ -178,8 +180,9 @@ class PlaybackPage(qshot.gui.pages.entity_page.EntityPage):
 				#        We have to set buttton as cursor target then.
 				# Maybe we don't want to show cursor when using RvPush?
 				qgrid = getattr(self, 'CONTROLLER', getattr(self, 'pageGrid'))
-				self.app18.gui.setBusyCursor(restore=1000,
-				                             widget=qgrid.viewManager.currentView)
+				self._pageApp.gui.setBusyCursor(
+					restore=1000, widget=qgrid.viewManager.currentView
+				)
 
 		return rrvv
 	cmd_play = play
@@ -190,7 +193,7 @@ class PlaybackPage(qshot.gui.pages.entity_page.EntityPage):
 			session = rv.playlist.get_input(rvpush=False)
 			return rv, session
 		except Exception as err:
-			self.app18.show_error(err.__class__.__name__, unicode(err))
+			self._pageApp.show_error(err.__class__.__name__, unicode(err))
 			return None, None
 
 _TIPS = qshot.gui.tooltips.PlaybackTips
@@ -781,7 +784,7 @@ class _HandlesDialog(QtGui.QDialog):
 		super(_HandlesDialog, self).__init__(parent)
 		self.setWindowTitle("Handles")
 		app = qshot.core.get_app_from_parent(self)
-		config_page, playPrefs = parent.config_page, parent.app18.preferences2018.playPrefs
+		config_page, playPrefs = parent.config_page, parent._pageApp.preferences2018.playPrefs
 		prj = config_page['projectname']
 		handle_length_setting = playPrefs['handle_length']
 		handles = handle_length_setting.get(prj, {}).get('default',(0,0))
@@ -822,7 +825,7 @@ class _HandlesDialog(QtGui.QDialog):
 		self.verticalLayout.addWidget(self.buttonBox)
 
 	def accept(self):
-		config_page, playPrefs = self.parent().config_page, self.parent().app18.preferences2018.playPrefs
+		config_page, playPrefs = self.parent().config_page, self.parent()._pageApp.preferences2018.playPrefs
 		prj = config_page['projectname']
 		handle_length_setting = playPrefs['handle_length']
 		handle_length_setting.setdefault(prj, {})

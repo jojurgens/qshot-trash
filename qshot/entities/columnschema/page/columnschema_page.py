@@ -91,8 +91,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def cmd_create(self):
 		self._log.debug('')
 		import qshot.gui.create_entities as cr
-		gui = cr.show_dialog(self.widget, self.app18, self.page_type,
-				             project=self.projectname)
+		gui = cr.show_dialog(
+			self.widget, self._pageApp, self.page_type, project=self.projectname
+		)
 		gui.after_save.connect(self.createdConfig)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
@@ -107,18 +108,20 @@ class _ColumnSchemaEditor(object):
 	def __init__(self, app):
 		tm = time.time()
 		self.DICT = self.__dict__
-		self.app18 = qshot.connect_app2018(self, app, 'ColumnSchemaWindow')
-		self._app_id = self.app18.__id__
-		self.config_global = main_config.GuiConfig(self, self.app18, standalone=True)
+		self.app = qshot.connect_app2018(self, app, 'ColumnSchemaWindow')
+		self._app_id = self.app.__id__
+		self.config_global = main_config.GuiConfig(self, self.app, standalone=True)
 		print('load config in %s sec', round(time.time()-tm, 3))
-		self.setWindowTitle('Custom Columns')
-		self.setWindowIcon(qicons.actions.config_dark.QIcon)
+		self.setWindowTitle('Custom Columns') # type: ignore
+		self.setWindowIcon(qicons.actions.config_dark.QIcon) # type: ignore
 
 	def buildWindow(self, project=None, defaultGrouping='category'):
-		self.page = Page(self, self.app18,
-		                 objectName2018 = 'ConfigGrid',
-		                 project = project or _SHOW_ALL_PROJECTS_HACK,
-		                 gridConfig = {'defaultGrouping': defaultGrouping})
+		self.page = Page(
+			self, self.app,
+			objectName2018 = 'ConfigGrid',
+			project = project or _SHOW_ALL_PROJECTS_HACK,
+			gridConfig = {'defaultGrouping': defaultGrouping}
+		)
 		self.page.buildPage()
 		if isinstance(self, QtGui.QMainWindow):
 			self.setCentralWidget(self.page.widget)
@@ -132,14 +135,14 @@ class _ColumnSchemaEditor(object):
 
 
 class ColumnSchemaWindow(QtGui.QMainWindow, _ColumnSchemaEditor):
-	def __init__(self, parent, APPX):
+	def __init__(self, parent, app):
 		QtGui.QMainWindow.__init__(self, parent)
-		_ColumnSchemaEditor.__init__(self, APPX)
+		_ColumnSchemaEditor.__init__(self, app)
 
 class ColumnSchemaDialog(QtGui.QDialog, _ColumnSchemaEditor):
-	def __init__(self, parent, APPX):
+	def __init__(self, parent, app):
 		QtGui.QDialog.__init__(self, parent)
-		_ColumnSchemaEditor.__init__(self, APPX)
+		_ColumnSchemaEditor.__init__(self, app)
 
 """
 class ConfigEditorApp(qshot.application.QshotApp):

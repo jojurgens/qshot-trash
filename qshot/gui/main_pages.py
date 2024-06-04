@@ -283,7 +283,7 @@ class PageManager(QtGui.QWidget):
 
 		name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
 		args2 = dict(parent     = self.gui.centralwidget,
-					 APPX        = self.app18,
+					 app         = self.app18,
 					 project     = project,
 					 app_id      = self._app_id, # deprecating
 					 config_page = kwargs.get('config_page', None),

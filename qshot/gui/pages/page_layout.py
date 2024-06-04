@@ -245,9 +245,9 @@ class PageLayout(_Widget):
 		         self.mainSplitter, 'horizontal')
 
 	def _addSplitter_mainVertical_rightSplitter(self):
-		self.mainSplitter_contentRight = \
-		    _MainSplitterRight(self, APPX=None, objectName='mainSplitter_contentRight',
-		                       direction='vertical')
+		self.mainSplitter_contentRight = _MainSplitterRight(
+			self, objectName='mainSplitter_contentRight', direction='vertical'
+		)
 		self.mainSplitter_contentRightLayout = self.mainSplitter_contentRight.layout()
 		self.mainSplitter.addWidget(self.mainSplitter_contentRight)
 
@@ -493,9 +493,8 @@ class SidebarParentWidget(_Widget):
 
 
 class _MainSplitterRight(_Widget):
-	def __init__(self, parent, APPX, objectName, direction):
+	def __init__(self, parent, objectName, direction):
 		super(_MainSplitterRight, self).__init__(parent, objectName)
-		#self.appx = qshot.core.connect_to_app2(self, APPX, '_MainSplitterRight')
 
 		self._stuff = {}
 		self.setObjectName(objectName)

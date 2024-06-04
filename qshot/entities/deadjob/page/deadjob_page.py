@@ -194,7 +194,7 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 			jobs = self._pageSelectedEntities(),
 			all_jobs = self.ENTITY_LIST2,
 			widget = self.widget,
-			playback_settings = self.app18.preferences2018.playPrefs)
+			playback_settings = self._pageApp.preferences2018.playPrefs)
 
 	def cmd_open_dir(self, *x, **xx):
 		self._command_delegator(c.deadline.open_destdir, None)

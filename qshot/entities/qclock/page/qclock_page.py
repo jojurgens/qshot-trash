@@ -174,7 +174,7 @@ class Page(entity_page.EntityPage):
 		else:
 			taskwork_approval.submit_to_db(None, rows, status)
 
-		self.app18._set_qclock_context(why='submitted_hours', force=True)
+		self._pageApp._set_qclock_context(why='submitted_hours', force=True)
 
 
 	def setTaskWorkStatus2(self, rows=None, day=None, value=''):
@@ -189,4 +189,4 @@ class Page(entity_page.EntityPage):
 				})
 		else:
 			taskwork_approval.submit_to_db(None, rows, value)
-		self.app18._set_qclock_context(why='submitted_hours', force=True)
+		self._pageApp._set_qclock_context(why='submitted_hours', force=True)
