@@ -80,56 +80,40 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		dlg.show()
 
 	def _applyBid(self, step):
+		seq = self.selectedEntities()[0]
+		try:
+			task = next(t for t in seq['_tasks'] if t['step']==step)
+			default = task.get('bid_days', 0.0)
+		except:
+			default = 0.0
+
 		value, ok = qt.QInputDialog.getDouble(
 			self, 'Bidarooni', (
-				'Enter the total number of bid days gfor selected sequence.'
-				'\nThis will update the `sec per day` values on all shots.'
-			), 0, 0, 666, 0.1
+				'Enter the total number of bid days for <b>{seq[code]} {step}</b>.'
+				'<br>This will update the `sec per day` values on all shots.'
+				.format(**locals())
+			), # label
+			default, # value
+			0.0, # min
+			666.0, # max
+			2, # decimals
 		)
 		if ok is True:
-			"""from qshot.apps.bid_days import apply_bid
-			new_bids = apply_bid.set_sec_per_day(
-				self.selectedEntities()[0], step, value, apply=False
-			)
-			text = apply_bid.print_table(new_bids, step)
+			self.setCursor(qt.Qt.BusyCursor)
+			qt.QApplication.processEvents()
 
-			from qshot.qt.widgets.dialogs import MegaDialog
-			font = qt.QFont('courier')
-			font.setPointSize(10)
-			dlg = MegaDialog(
-				parent = qshot.get_app(self).window,
-				title = 'Updating Bid Days...',
-				text='%s' % text,
-				message = (
-					'Enter the total number of days that work on this step should take.'
-					'This will update the `sec per day` values on all shots in the sequence'
-				),
-				message2 = 'Apply changes?',
-				showDetails=True,
-				width = 600,
-				height = 450,
-				font = font,
-				readOnly=True
-
+			from qshot.actions.run_script import apply_bid_days_command
+			apply_bid_days_command(
+				projectcode = seq['project']['code'],
+				sequence = seq['id'],
+				sequence_code_oh_for_fucks_sake = seq['code'],
+				step = step,
+				value = value
 			)
-			def balls():
-			"""
-			if 1:
-				seq = self.selectedEntities()[0]
-				#self.setCursor(qt.Qt.BusyCursor)
-				#qt.QApplication.processEvents()
-				from qshot.actions.run_script import apply_bid_days_command
-				apply_bid_days_command(
-					projectcode = seq['project']['code'],
-					sequence = seq['id'],
-					sequence_code_oh_for_fucks_sake = seq['code'],
-					step = step,
-					value = value
-				)
-				#self.setCursor(qt.Qt.ArrowCursor)
-				#qt.QApplication.processEvents()
-				#self.parentPage.reloadGridFromPage()
-			#dlg.gui.buttonBox.accepted.connect(balls)
+			qt.QTimer.singleShot(1000, lambda: self.setCursor(qt.Qt.ArrowCursor))
+
+			#self.parentPage.reloadGridFromPage()
+		#dlg.gui.buttonBox.accepted.connect(balls)
 
 	def _bidDaysCommand(self, get_calculations):
 		seqs = self.selectedEntities()
