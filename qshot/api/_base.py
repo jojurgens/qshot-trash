@@ -380,7 +380,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 	# import locally to avoid circular imports
 	from . import entitylist, cache
-
+	entity_type = next((k for k in m.TABLES if k.lower()==entity_type.lower()), None)
 	table = m.TABLES[entity_type]
 
 	# If no pattern, return an empty list

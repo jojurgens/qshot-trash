@@ -346,7 +346,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		if hasattr(self, 'loadingGrid_blockSignals'):
-			qshot.RAISE_HELL('_onGridSelectionChanged - loadingGrid_blockSignals')
+			#qshot.RAISE_HELL('_onGridSelectionChanged - loadingGrid_blockSignals')
 			return
 
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
