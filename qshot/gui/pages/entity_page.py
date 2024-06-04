@@ -1050,9 +1050,6 @@ class EntityPage(object):
 			self._log.info('_command_delegator {0:.3f} sec: {1}, {2}'
 			               .format(time.time()-args['tm'], what, args))
 
-		if what in ('jump_to', 'jump_to2'):
-			self.widget.signal_command.emit(what, args)
-
 		elif what=='reloadPage':
 			self.reloadGridFromPage(**args)
 

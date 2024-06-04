@@ -251,9 +251,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		return app
 
 	def loadSiblingsCommand(self, *x):
-		seqs = [s.sourcedata['seqname'] for s in self.selected]
+		selected = self.selectedEntities()
 		self.signal_command.emit(
-			'setSelectedSequences', {'what': 'Shot', 'sequences': seqs}
+			'setSelectedSequences', {
+				'sequences': [s['seqname'] for s in selected],
+				'shot_ids': [s['id'] for s in selected],
+			}
 		)
 
 	def removeFromSlateCommand(self):

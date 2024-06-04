@@ -107,10 +107,10 @@ class ShotEditorGui(QtGui.QDialog):
 			shots = api.find('Shot', project_id=self.project['id'],
 			                 sequence_id=seq['id'], map_entity=False)
 			self.setShots(shots)
+			self.selectedSequence.emit(seq)
 		else:
 			self.shotController = None
 			self.grid._loadGrid([])
-		self.selectedSequence.emit(seq)
 
 	def setShots(self, shots):
 		if shots and not isinstance(shots[0], dict):

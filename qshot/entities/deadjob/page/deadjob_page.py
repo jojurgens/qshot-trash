@@ -9,6 +9,8 @@ from qshot.entities.deadjob.page import deadjob_model
 from qshot.entities.deadjob import deadjob_actions as render_actions
 import qshot.entities.note.create_task_status_notes as crnote
 
+if qshot.TYPE_CHECKING:
+	from qshot.gui.main import QshotWindow
 
 class DeadJobLoadManager(entity_page.LoadManager):
 
@@ -142,12 +144,8 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 							shotnames = "', '".join(shotnames)))
 		shotIds = [q['id'] for q in qshot.api.execute_query(shotQuery)]
 
-		self.widget.signal_command.emit(
-			'setSelectedSequences',
-			{'jumpToPage': 'Shot',
-			 'shot_ids': shotIds,
-			 'sequences': seqIds})
-
+		window = qshot.get_app_strict(self).window # type: QshotWindow
+		window.jumpToPage('Shot', selectSequences=seqIds, selectShots=shotIds)
 
 	def cmd_play(self, *x, **xx):
 		render_actions.play_deadline_job(

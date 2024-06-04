@@ -1,10 +1,14 @@
 import sys
+import qshot
 from qshot import loggers
 import qshot.qt.all as qt
 from qshot.qt.qthelpers import makeAction
 import qshot.icons2 as qicons2
 import qshot.gui.menus
 import qshot.qt.qtawesome as qta2
+
+if qshot.TYPE_CHECKING:
+	from qshot.gui.main import QshotWindow
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -14,20 +18,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._log.debug('')
 		makeAction(
 			self, 'Jump to ShotList',
-			callback = self._jump_to_shotlist,
+			callback = self._jumpToShot,
 			icon = qicons2.arrow.thin_right_12,
 		)
 		self.addSeparator()
 
 		makeAction(
 			self, 'Update Sequence Bids',
-			callback = lambda: self.bid_days_command(get_calculations=False),
+			callback = lambda: self._bidDaysCommand(get_calculations=False),
 			icon = qta2.icon('ph.plus-minus-bold'),
 			tooltip = 'Update Layout & Anim bid days on selected sequences'
 		)
 		makeAction(
 			self, 'Show Bid Calculations',
-			callback = lambda: self.bid_days_command(get_calculations=True),
+			callback = lambda: self._bidDaysCommand(get_calculations=True),
 			icon = qta2.icon('ph.plus-minus-bold'),
 			tooltip = (
 				'Preview calculations that will be made when updating'
@@ -127,7 +131,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				#self.parentPage.reloadGridFromPage()
 			#dlg.gui.buttonBox.accepted.connect(balls)
 
-	def bid_days_command(self, get_calculations):
+	def _bidDaysCommand(self, get_calculations):
 		seqs = self.selectedEntities()
 		from qshot.actions.run_script import bid_days_command
 		bid_days_command(
@@ -152,9 +156,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		dlg.exec_()
 		"""
 
-	def _jump_to_shotlist(self, *x):
-		self.signal_command.emit(
-			'setSelectedSequences',
-			{'jumpToPage': 'Shot', 'sequences': [q.sourcedata for q in self.selected]},
+	def _jumpToShot(self, *x):
+		window = qshot.get_app_strict(self).window # type: QshotWindow
+		window.jumpToPage(
+			'Shot', selectSequences = [q['id'] for q in self.selectedEntities()],
 		)
-
