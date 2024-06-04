@@ -486,6 +486,27 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		return self.pageLoader._setPage(**kwargs)
 
+	def jumpToPage(self, pageType, project=None, selectSequences=None, selectShots=None, args=None):
+		# 2024 refactor of pageLoader.jumpTo()
+		# Will be merged with setPage
+		page = self.setPage(
+			pageType, project,
+			#setProject = project is not None,
+			clear = True,
+			after_switch_args = {'cancel_initial_load': True}
+		)
+
+		if selectSequences:
+			page.setSelectedSequences(selectSequences, selectShots)
+		else:
+			if 'textSearch' in args:
+				page.setTextSearch(args['textSearch'])
+			else:
+				ids = 'id:%s' % ','.join(map2(str, args['shot_ids']))
+				page.setCustomSearch(ids)
+
+		QtGui.QApplication.processEvents() # ok
+
 	def page(self):
 		# type: (None) -> entity_page.EntityPage
 		return self.pageManager.currentPage()
@@ -603,11 +624,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 				                    setProject = True, clear = True,
 				                    after_switch_args = {'cancel_initial_load': True})
 				page.setTextSearch(text=args.pop('textSearch'), **args)
-
-		elif what in ('jump_to2', 'jumpToPage', 'setSelectedSequences'):
-			if 'project' not in args:
-				args['project'] = self.project
-			self.pageLoader.jumpTo(what, args)
 
 		elif what == 'afterStatusGridSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
@@ -1064,32 +1080,6 @@ class PageLoader(object):
 		else:
 			self._setProject(alternate)
 
-	def jumpTo(self, what, args):
-		# When jumping from sequence to shot page,
-		# or selecting 'Show all shots in Sequence' in shot contextmenu,
-		# Then we'll just select the corresponding sequences in the seqlist.
-
-		# When jumping from Version, Note, Take pages to Shot page,
-		# on the other hand, we need to load specific shots
-		toPage = args.pop('jumpToPage', args.pop('page', self.w.page().page_type))
-		project = args.pop('project')
-		page = self._setPage(toPage, project,
-		                     setProject = True,
-		                     clear = True,
-		                     after_switch_args = {
-		                         'cancel_initial_load': True})
-
-		if what in ('setSelectedSequences',):
-			page.setSelectedSequences(**args)
-		else:
-			if 'textSearch' in args:
-				page.setTextSearch(args['textSearch'])
-			else:
-				ids = 'id:%s' % ','.join(map2(str, args['shot_ids']))
-				page.setCustomSearch(ids)
-
-		QtGui.QApplication.processEvents() # ok
-
 class CreateEntityDialogs(object):
 	def __init__(self, window):
 		self.window = window # type: QshotWindow
@@ -1122,15 +1112,22 @@ class CreateEntityDialogs(object):
 		dialog = gui.run(self.window, project, sequence)
 
 		def savedShots(page, shots):
-			page = page or self.window.currentPage()
-			if page.page_type=='Shot':
-				page.setSelectedSequences([shots[0]['seqname']])
-				self.entitiesCreated(shots)
+			self.window.jumpToPage(
+				'Shot',
+				project = shots[0]['project'],
+				selectSequences = [shots[0]['sequence_id']],
+				selectShots = [s['id'] for s in shots]
+			)
+			#self.entitiesCreated(shots)
 
 		def selectedSequence(page, seq):
-			page = page or self.window.currentPage()
-			if page.page_type=='Shot':
-				page.setSelectedSequences([seq])
+			if not seq:
+				return
+			self.window.jumpToPage(
+				'Shot',
+				project = seq['project'],
+				selectSequences = [seq['id']]
+			)
 
 		dialog.createdSequence.connect( lambda seq: selectedSequence(page, seq))
 		dialog.selectedSequence.connect(lambda seq: selectedSequence(page, seq))

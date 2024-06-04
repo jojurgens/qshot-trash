@@ -47,11 +47,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 class ListValueDelegate(qgrid.delegates.BaseDelegate):
 	def createEditor(self, parent, option, index):
-		item = index.internalPointer()
+		item = index.internalPointer()  # type: qgrid.TreeItem
 		item, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
 		if item.isGroupingRow:
 			return
-
 		value = (cellDataX['value'] or '').split(',')
 		self.editWidget = DataTableDialog(parent, value)
 		self.editWidget.show()
@@ -62,4 +61,3 @@ class ListValueDelegate(qgrid.delegates.BaseDelegate):
 			model.setData(index, text, QtCore.Qt.EditRole)
 			model.layoutChanged.emit()
 		self.editWidget.finished.connect(editFinished)
-		return

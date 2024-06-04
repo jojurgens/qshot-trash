@@ -37,6 +37,7 @@ from .api import write
 from .api.taskworks import _is_missing_comment
 from .config import constants as const, events
 from .api.query_thread import RequestThread
+from .api.taskworks import _is_missing_comment
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

@@ -221,10 +221,14 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		data = {}
 		try:
 			f = self.first.sourcedata
-			data['ERRLOG: first selected entity'] = (f.get('projectname'), f.get('code'),
-			                                         f.get('id'), f.get('entity_type'))
+			data['# first selected entity'] = {
+				'project': f.get('projectname'),
+				'code': f.get('code'),
+				'id': f.get('id'),
+				'type': f.get('entity_type')
+			}
 			window = self.parent().topLevelWidget()
-			data['ERRLOG: page'] = window.currentPage()
+			data['# page'] = window.currentPage()
 		except:
 			pass
 		return data

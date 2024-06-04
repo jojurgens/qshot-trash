@@ -2,6 +2,56 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.15.4
+
+* QSettings fixes, compatibility fixes before switching to Py3. 
+  - repaired save/restore window prefs
+  - store window prefs as dict
+  - not using QSettings begin/endGroup()
+  - fixed default window sizes
+  - Cleanup save/restore settings (pos and size).
+  - Windows can track their children and close/hide child windows when parent is closed/hidden.
+  - Default size and position
+  - hiderOnClose argument
+  - Cleanup windowId/objectName
+  - Renamed CreateActivityDialog
+* QClock comment required
+  - Show gui warnings on taskwork entries that require a user comment
+  - Added 'comment_required' column to TaskGroupDefault and TaskGroup tables.
+  - Magic TaskWork.comment_required and comment_missing columns calculated by SQL queries
+  - TaskWork.comment_missing calculated by gui
+  - Show dialog with combo for selecting target when merging TaskGroupDefaults
+* RollBar:
+  - Better debug info
+  - optimize entity lists sent to RollBar
+  - allow safe_repr on qshot, qscripts, qcache etc objects
+* Py3. Qt5/6:
+  - WebView fixes
+  - FunkyFloatEdit - takes either `.` or `,` as decimal separator.
+    FunkyFloatEdit - Disabled broken funkiness
+  - Fixed decimal points in hours group summaries and hour sums in QClcok buttom bar
+
+* Fixes
+  - Jump to page/selectSequences - cleanup and improve
+  - Drag'n drop to Maya: Use 'latest' version, not 'v001'
+  - Cleanup entity_grid.PageGrid()
+  - Added improved timing to entity_grid_load.GridLoader() 
+  - Fixed bid days float inputBox
+  - Cleanup TaskWork columns; deprecating compare columns
+  - Clean qclock/api/taskwork.py a litle
+  - Added sequence column tooltips
+  - Added dict row support to PrettyTable
+  - QClock constants
+  - Renamed api.resolve_entity() > resolve_one()
+  - Moved global Python exe paths to config.environment
+  - Deleted SecPerDayContextMenu from shot page (update seq bid)
+  - Enforce sidebar_seqlist2.py
+  - Show restart/start new buttons in header
+  - Deleted qgrid _updateRowsOnController
+  - Fixed resizing QGrid thumbnails with control+scrollwheel
+
+
+
 # 3.15.3
 * Mega bid days update - apply_bid.py, sum_sec_per_day.py, transfer_bid.py
 * Cleanup PopupMessage; added standalone popup message functions 

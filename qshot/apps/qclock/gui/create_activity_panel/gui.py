@@ -21,11 +21,11 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.qclock')
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
 try:
-	from ...config import constants as const, QCLOCK_DEV
+	from ...config import constants as const, columnkeys as _
 	from .create_activity_panel import CreateActivityApp, _ACTIVITY_PAGE
 except:
 	# This error usually occurs when running app directly, rather than from QClock
-	from qshot.apps.qclock.config import constants as const, QCLOCK_DEV
+	from qshot.apps.qclock.config import constants as const, columnkeys as _
 	from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel \
 		 import CreateActivityApp, _ACTIVITY_PAGE
 
@@ -267,18 +267,22 @@ class CreateActivityDialog(qtwindow.FunkyDialog):
 			actuallySelected = categoryList.listWidget.selectedData()
 			if actuallySelected:
 				self.app.message_from_child(
-					const.ITEM_CLICKED,
-					{'what': categoryList._what,
-				 'value': actuallySelected[0]})
+					const.ITEM_CLICKED, {
+						_.args_refreshWhat: categoryList._what,
+						'value': actuallySelected[0],
+						'called_from': self.__class__.__name__ + '._restoreListSelections() #1'
+					})
 
 				if selectedActivities:
 					taskGroupDefaultList.listWidget.selectByValue(selectedActivities)
 					actuallySelected = taskGroupDefaultList.listWidget.selectedData()
 					if actuallySelected:
 						self.app.message_from_child(
-							const.ITEM_CLICKED,
-							{'what': taskGroupDefaultList._what,
-							 'value': actuallySelected})
+							const.ITEM_CLICKED, {
+								_.args_refreshWhat: taskGroupDefaultList._what,
+								'value': actuallySelected,
+								'called_from': self.__class__.__name__ + '._restoreListSelections() #2'
+							})
 
 ##						if selectedTasks:
 ##							taskList.listWidget.selectByValue(selectedTasks)

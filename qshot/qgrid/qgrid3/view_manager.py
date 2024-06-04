@@ -11,42 +11,42 @@ from qshot.qt import QtGui, QtCore
 from qshot import loggers
 from . import view as _qgrid_view
 from . import methods as _qgrid_methods
-from . config import CRASHY
+from . config import REFACTOR_2024
 from . import config as _qgrid_config
-if 0:
-	from .controller import Controller
-	from .model import TreeModel
 
+if qshot.TYPE_CHECKING:
+	from qshot import qgrid
 
-_icons = os.path.dirname(__file__) + '/ui/icons/'
 
 class ViewManager(object):
 	_log = loggers.getLogger('qshot.qgrid.ViewManager')
 	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.ViewManager'])
 
-	def __init__(self, parent,
-	             globalGridOptions2018 = None,
-	             classes = None, # type: dict|None
-	             controller = None, # type: Controller|None
-	             model = None, # type: TreeModel|None
-	             sortBy = '',
-	             groupBy = '',
-	             gridConfig = None,
-	             setupLayout = True,
-	             initialView = 'gridView',
-	             parentName2018 = '',
-	             **kwargs):
+	def __init__(
+		    self, parent,
+		    globalGridOptions2018 = None,
+		    classes = None,  # type: dict|None
+		    controller = None,  # type: qgrid.Controller|None
+		    #model = None,  # type: qgrid.TreeModel|None
+		    #sortBy = '',
+		    #groupBy = '',
+		    gridConfig = None,
+		    setupLayout = True,
+		    initialView = 'gridView',
+		    parentName2018 = '',
+		    **swallow
+		):
 		self._log.nag('')
+		if REFACTOR_2024.dont_swallow and swallow:
+			raise Exception('I swallowed')
 
 		self._parent = parent
 		self._globalGridOptions2018 = globalGridOptions2018
 		self.classes = classes
-		self.controller = controller # type: Controller
+		self.controller = controller  # type: qgrid.Controller
 		self.gridConfig = gridConfig
 		self.currentViewType = ''
-		self.GROUPINGCOCK = None
-		self.currentView = None # type: _qgrid_view.TreeView|_qgrid_view.ListView
-
+		self.currentView = None  # type: qgrid.TreeView|_qgrid_view.ListView # type: ignore
 		self._parentName2018 = parentName2018
 
 		self.setupTreeViews()
@@ -66,25 +66,28 @@ class ViewManager(object):
 			c.QGRID_CLASSES: self.classes,
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig
-		    }
+		}
 		klass = self.classes['View'] # type: _qgrid_view.ListView|_qgrid_view.TreeView
 		self.gridView = klass(
 			objectName2018=self._parentName2018+'/TrView',
-			**args) # type: _qgrid_view.TreeView
+			**args
+		) # type: _qgrid_view.TreeView
 
 		self.controller.MODEL.initialLoad = False
 		if self.gridView._resizeHelper:
 			self.gridView._resizeHelper._updateThumbnailSize()
 
 		self.boxView = _qgrid_view.ListView(
-			objectName2018=self._parentName2018+'/LstView',
-			**args) # type: _qgrid_view.ListView
+			objectName2018=self._parentName2018+'/LstView', **args
+		) # type: _qgrid_view.ListView
 		self.boxView.setModel(self.controller.MODEL)
 
 	def parent(self):
 		return self._parent
 
-	def updateViews(self, model, groupBy='', sortBy='', sort=True, **kwargs):
+	def updateViews(self, model, **swallow): # groupBy='', sortBy='', sort=True, **kwargs):
+		if REFACTOR_2024.dont_swallow and swallow:
+			raise Exception('I swallowed')
 		self._log.debug('')
 		model.settingModel = True
 		self.gridView.setModel(model)
@@ -142,7 +145,8 @@ class ViewManager(object):
 		return self.mainLayout
 
 	def setLayout(self, which, secret=''):
-		if not secret: qshot.RAISE_HELL('ViewManager.setLayout')
+		if not secret:
+			qshot.RAISE_HELL('ViewManager.setLayout')
 		self._log.nag('')
 		which = which or 'gridView'
 
@@ -210,7 +214,8 @@ class ViewManager(object):
 			if hasattr(view, signalName):
 				getattr(view, signalName).connect(callback)
 
-	def __view_commands():pass
+	if qshot._NAVIGATION_HELPER:
+		def __view_commands(self): pass
 
 	def getSelected(self, secret=''):
 		if not secret: qshot.RAISE_HELL('ViewManager.getSelected')
@@ -258,7 +263,7 @@ class ViewManager(object):
 		if not all([isinstance(x, QtCore.QModelIndex) for x in ids]):
 			allIndexes = _qgrid_methods.getViewIndexes(self.currentView, caller='ViewManager.selectRowsById')
 			for index in allIndexes:
-				item = index.internalPointer()
+				item = index.internalPointer()  # type: qgrid.TreeItem
 				if item.isGroupingRow:
 					for i in range2(model.rowCount(index)):
 						childIndex = index.child(i, 0)
@@ -291,7 +296,7 @@ class ViewManager(object):
 		# fixme: test if this works with BoxView
 		view = self.currentView
 		for index in view.getIndexes('PageGrid.scrollToById'): # index = self.view2().getIndexes()[0]
-			item = index.internalPointer()
+			item = index.internalPointer()  # type: qgrid.TreeItem
 			if item.isGroupingRow:
 				continue
 			id = item.itemRowSourceData['id']
@@ -353,13 +358,14 @@ class ViewManager(object):
 			gridConfigs.append(tr(k, unicode(self.gridConfig[k])[:100]))
 		gridConfigs.append('</table>')
 		tips.append('''
-		<h3>Controller:</h3>
-			<br>grouping: {ctrl_grouping}
-		<h4>GridConfig:</h4>
-			<br>grid config: {gridconfig}
-		'''
-					.format(ctrl_grouping = self.controller.gridGrouping(),
-							gridconfig = '\n'.join(gridConfigs)))
+		    <h3>Controller:</h3>
+		        <br>grouping: {ctrl_grouping}
+		    <h4>GridConfig:</h4>
+		        <br>grid config: {gridconfig}
+		    '''.format(
+				   ctrl_grouping = self.controller.gridGrouping(),
+				   gridconfig = '\n'.join(gridConfigs)
+			))
 		tip = '\n'.join(tips) + '<font color=blue>ViewManager._setDebugToolTip()'
 		self.gridView.setToolTip(tip)
 		self.boxView.setToolTip(tip)

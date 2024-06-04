@@ -292,7 +292,7 @@ class Application(object):
 			[args.pop(x, None) for x in ('caller','page','hello')]
 			if 'message' in args:
 				args['text'] = args.pop('message')
-			self.window.showMessagebox(**args)
+			self.window.showMessageBox(**args)
 
 	def execute_command(self, operation, args=None):
 		self._log.debug(operation)
@@ -410,13 +410,13 @@ class Application(object):
 
 	def show_warning(self, message, title=''):
 		if self.gui:
-			self.window.showMessagebox('warn', title, message)
+			self.window.showMessageBox('warn', title, message)
 		else:
 			warnings.warn(message)
 
 	def show_info(self, message, title=''):
 		if self.window:
-			self.window.showMessagebox('info', title, message)
+			self.window.showMessageBox('info', title, message)
 		else:
 			print(message)
 

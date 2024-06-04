@@ -48,6 +48,7 @@ class constants:
     SET_TASK_STATUS       = 'set_task_status'
     PROJECT_YEARS_START   = _dt.date.today().year - 2
     REQUEST_AMMEFRI       = 'request_ammefri'
+    CLEAR_CONTEXT         = 'clear_context'
 
 TASK_TYPES = {
     'qshot': ('Sequence', 'Asset', 'Shot'),
@@ -135,7 +136,7 @@ class columnkeys:
 ##    qr_is_qshot
 
 	# renameing various variables
-    args_refreshWhat = 'refreshWhat'
+    args_refreshWhat = 'what'
 
 class approval:
 	_can_approve = _qshot.LoggedInUser.shortname in _qshot.config.Permissions.approve_hours

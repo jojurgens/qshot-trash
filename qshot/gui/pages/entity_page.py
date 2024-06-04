@@ -1050,9 +1050,6 @@ class EntityPage(object):
 			self._log.info('_command_delegator {0:.3f} sec: {1}, {2}'
 			               .format(time.time()-args['tm'], what, args))
 
-		if what in ('jump_to', 'jump_to2'):
-			self.widget.signal_command.emit(what, args)
-
 		elif what=='reloadPage':
 			self.reloadGridFromPage(**args)
 
@@ -1449,22 +1446,27 @@ class EntityPage(object):
 
 	def _debug_info(self, detailed=True):
 		errlog = {
-		    '# pageType':    self.page_type,
-		    '# projectname': self.projectname,
-		    '# is_subtab':   self.GUI.isSubTab(),
-		    '# is_formtab':   self.GUI.isFormTab()}
+		    '# page': {
+				'pageType': self.page_type,
+				'projectname': self.projectname,
+				'isSubTab/isFormTab': (self.GUI.isSubTab(), self.GUI.isFormTab())
+			}
+		}
 		if detailed:
 			errlog.update({
-					'# current_filters': self.pageGrid.LOADER._currentFilters,
-					'# entities': [
-						(int(x['id']), x['code']) for x in self.pageGrid.ENTITY_LIST2
-					][:30],
-					'# selected': [
-						(int(x['id']), x['code']) for x in self._pageSelectedEntities()
-					][:30],
+				'# page current_filters': self.pageGrid.LOADER._currentFilters,
+				'# page entities': [
+					(int(x['id']), x['code']) for x in self.pageGrid.ENTITY_LIST2
+				][:30],
+				'# page selected': [
+					(int(x['id']), x['code']) for x in self._pageSelectedEntities()
+				][:30],
 				}
 			)
 		return errlog
+
+	def _debug_pageinfo(self, detailed=True):
+		return self._debug_info(detailed)
 
 	def saveSettings(self):
 		if hasattr(self, 'PANELS') and self.PANELS.centerTabWidget:

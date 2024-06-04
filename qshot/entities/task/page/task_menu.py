@@ -1,12 +1,10 @@
-from __future__ import print_function
-from qshot.qsix import unicode
 from qshot.qsix import map2
 
-import sys, time
-import datetime as dt
+import time
 import qshot
 from qshot import loggers
-from qshot import Path, C, api
+import qshot.constants as c
+from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -16,6 +14,8 @@ from qshot.gui.widgets import loginWidget
 from qshot.filesys import create_files_gui
 from qshot.lib.qtemplates.exceptions import ResolvePathError
 
+if qshot.TYPE_CHECKING:
+	from qshot.gui.main import QshotWindow
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -33,16 +33,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 	def goToShotPage(self, *x):
-		shot_ids = [q.sourcedata['shot_id'] for q in self.selected]
+		selected = self.selectedEntities()
+		shot_ids = [q['shot_id'] for q in selected]
 		query = ('SELECT sequence_id from Shot '
 		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map2(str, shot_ids))
 		seq_ids = [x['sequence_id'] for x in api.execute_query(query)]
 
-		self.signal_command.emit('setSelectedSequences',
-		                         {'jumpToPage': 'Shot',
-		                          'project': self.selected[0].sourcedata['project'],
-		                          'shot_ids': shot_ids,
-		                          'sequences': seq_ids})
+		window = qshot.get_app_strict(self).window # type: QshotWindow
+		window.jumpToPage(
+			'Shot',
+			project = selected[0]['project'],
+			selectSequences = seq_ids,
+			selectShots = shot_ids
+		)
 
 	def loadSiblingsCommand(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
@@ -121,7 +124,7 @@ class TaskSummaryMenu(qshot.gui.menus.ViewContextMenu):
 
 	def emit_signal(self, column, value):
 		import qshot.gui.pages.entity_grid_save_refactor as gridsave
-		gridsave.emitSaveTaskSignal(self, C.grSave_saveTask, column, value)
+		gridsave.emitSaveTaskSignal(self, c.grSave_saveTask, column, value)
 
 	def _add_statuses(self, show_clear=True):
 		import qshot.config.tasks as config_tasks

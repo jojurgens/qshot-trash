@@ -117,13 +117,14 @@ def GRID_onDataChanged(self,     # type: entity_grid.EntityGrid
 	isinstance(self.appGrid, qshot.core.Application)
 	self.appGrid.window.setCursor(Qt.BusyCursor)
 
+	"""
 	# -------------------------------------------------------------------------
 	if (column in (c.CUSTCOL_CLOTHSIM, c.CUSTCOL_HANDS, c.CUSTCOL_SWORD)
 	    and entities[0]['entity_type'] == 'Asset'):
 		_disgustingCustomColumnHack(self, column, entities, value)
 		return
 	# -------------------------------------------------------------------------
-
+	"""
 	self._log.debug('%s - Tell app to save stuff on %s/%s'
 	                % (self._logName, entity_type, ids))
 
@@ -170,7 +171,7 @@ def GRID_onDataChanged(self,     # type: entity_grid.EntityGrid
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 	return result
 
-
+"""
 def _disgustingCustomColumnHack(self, colname, entities, value):
 	# Save asset custom_columns on shots, when change is made in an asset
 	# list in gui. This is sooo hacky, but just need it to work so Raymond
@@ -228,7 +229,7 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 	                                  caller='save_refactor._disgustingCustomColumnHack')# reloadRefactor
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 	shotpage.pageGrid.view3().repaint()
-
+"""
 
 def PAGE_command_delegator(self, what, args):
 	# Nightmare code stuck in eternal refactor.

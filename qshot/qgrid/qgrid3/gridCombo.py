@@ -227,7 +227,7 @@ def connectComboToGrid(grid, combo, key='code'):
 		LOG.debug('onComboSelectionChanged %s' % value)
 		indexes = grid.VIEW.getIndexes('connectComboToGrid')
 		for index in indexes:
-			itemX = index.internalPointer()
+			itemX = index.internalPointer()  # type: qgrid.TreeItem
 			if itemX.isGroupingRow:
 				continue
 			itemX, colConfigX, rowDataX, cellDataX \

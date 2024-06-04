@@ -336,6 +336,13 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 
 	return response
 
+
+
+def _to_date(date):
+	if isinstance(date, dt.datetime):
+		return date.date()
+	return date
+
 def _is_missing_comment(taskwork):
 	if isinstance(taskwork, dict):
 		return (

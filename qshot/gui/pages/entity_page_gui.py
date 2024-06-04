@@ -1086,7 +1086,7 @@ class EntityPage_Gui(object):
 		return get_page_module(self.page_type, self.projectname, what, default) # type: types.ModuleType
 
 	def _debug_info(self, detailed=True):
-		return self.page._debug_info(detailed)
+		return self.page._debug_pageinfo(detailed)
 
 
 class PageDebugMenu(QtGui.QMenu):
