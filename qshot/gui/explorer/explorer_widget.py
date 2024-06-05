@@ -364,6 +364,7 @@ class ExplorerWidget(QtGui.QWidget):
 		})
 		return info
 
+
 class ToolBar(QtGui.QToolBar):
 	bookmarkSelected = QtCore.Signal(str)
 	_log = loggers.getLogger(ex._LOGNAME+'.ToolBar')

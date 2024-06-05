@@ -115,7 +115,6 @@ class _ColumnSchemaEditor(object):
 		self.setWindowIcon(qicons.actions.config_dark.QIcon)
 
 	def buildWindow(self, project=None, defaultGrouping='category'):
-		tm = TM = time.time()
 		self.page = Page(self, self.app18,
 		                 objectName2018 = 'ConfigGrid',
 		                 project = project or _SHOW_ALL_PROJECTS_HACK,

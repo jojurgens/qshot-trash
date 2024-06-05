@@ -152,10 +152,12 @@ class AssetInfo(object):
 
 		if not self._projects_with_descriptions or refresh:
 			tm = time.time()
-			querystr = ('SELECT projectname FROM Asset'
-			            ' WHERE description IS NOT NULL'
-			            ' AND description != "" AND projectname!="knutsen"'
-			            ' GROUP BY projectname''')
+			querystr = (
+				'SELECT projectname FROM Asset'
+				' WHERE description IS NOT NULL'
+				' AND description != "" AND projectname!="knutsen"'
+				' GROUP BY projectname'
+			)
 			result = db.execute_query(querystr, query_name='q::AssetInfo.get_projects_with_descriptions')
 
 			self._projects_with_descriptions = [x['projectname'] for x in result]

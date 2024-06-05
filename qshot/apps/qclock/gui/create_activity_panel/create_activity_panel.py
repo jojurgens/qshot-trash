@@ -82,9 +82,11 @@ class CreateActivityApp(app_2022.CoreApp):
 			# Compatibility hacks
 			self.app_id = self.app_id_2024
 			self.preferences2018 = {}
-			self.global_config = qshot.sdict(app_id=self.app_id_2024,
-											 preferences2018 = None,
-											 savedQsettings = {'qgrid': {}})
+			self.global_config = qshot.sdict(
+				app_id=self.app_id_2024,
+				preferences2018 = None,
+				savedQsettings = {'qgrid': {}}
+			)
 
 	def set_context(self, context=None):
 		if context:

@@ -253,6 +253,45 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		)
 
 	def add_items_first(self, showColumnName=True):
+		"""
+		Adds various actions to the context menu, depending on various
+		conditions related to the data type, editability, and other properties
+		of the selected grid rows.
+
+		**Edit Tags Action**:
+		If menu parent is a ListView and the entity type of the first selected
+		item is one of 'Asset', 'User', 'Shot', 'Take', 'Version', or
+		'Assetfile', an *'Edit Tags...'* action is added. Shows a dialog when triggered.
+
+		**Check and Uncheck Actions**:
+		If selected column's data is `bool` and the column is editable,
+		*'Check'* and *'Uncheck'* actions are added. When triggered, these emit
+		a save signal with the column code and a boolean value.
+
+		**Edit Action for Multiple Selections**:
+		If multiple items are selected, the column has editing multiple items
+		enabled, and the column's data type is `str`, `int`, or `float`, an
+		`Edit...` action is added. When triggered, a multi-edit GUI is shown.
+
+		**Edit Tags Action for Multiple Selections**:
+		If a tag column is selected, shows an *'Edit Tags...'* action is added.
+		Shows a dialog when triggered.
+
+		**Create Files Actions**:
+		Actions for creating files are added regardless of the selected items.
+
+		**Thumbnail Menu**:
+		Adds a thumbnail menu to thumbnail columns.
+
+		**RV Play Commands**:
+		Adds Rv playback commandds for supported entity types available.
+
+		**Copy Menu**:
+		A copy menu is added regardless of the selected items.
+
+		**Selection Menu**:
+		A selection menu is added regardless of the selected items.
+		"""
 		data = self.first.sourcedata
 
 		for oldStuff in ('app', 'appx', 'APPX'):
@@ -394,6 +433,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			    icon=ima.icon2('fa.sort-numeric-asc', color=QtGui.QColor(200, 200, 200))
 			)
 
+	addItems = lambda slf, *x, **xx: slf.add_items(*x, **xx)
 	def add_items(self):
 		pass
 

@@ -17,7 +17,7 @@ class JsonSettings(object):
 	# Note: It's possible to save QSettings as ini files, but most of it will just be
 	#       QVariant binary data, so we're sticking to readable json settings files
 	#       eg: QtCore.QSettings('qsettings-%s-%s.ini' % (group, name), QtCore.QSettings.IniFormat)
-
+	_cleared_settings = False
 	def __init__(self, group, name, filepath=''):
 		self.group = group.replace('-py3', '')
 		self.name = name
@@ -33,6 +33,9 @@ class JsonSettings(object):
 		# reason is that the json encoder is barfin' on some Qt data type. See implementation
 		# for QByteArray and other types below in self._json_encoder() for how
 		# to handle this
+		if self._cleared_settings:
+			return
+
 		if not data:
 			qsettings = getQSettings(self.group, self.name)
 			data = allKeysValues(qsettings)

@@ -514,11 +514,11 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		pop.hidePopup(self)
 
 	def showPopup(
-        self, message='', timeout=4000, parent=None,
+            self, message='', timeout=4000, parent=None,
             underMouse=False, aboveMouse=False, point=None,
             centered=True, centeredTop=False, centeredBottom=False,
             closable=False, undoable=False, undo_callback=None
-            ):
+        ):
 		import qshot.qt.gpl.message as pop
 		if not message:
 			pop.hidePopup(self)

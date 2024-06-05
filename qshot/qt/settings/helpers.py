@@ -38,6 +38,13 @@ def write_all():
 	tm = time.time()
 	for key in qsettings.QSettingsOverride._cache:
 		json_settings.JsonSettings(*key)._saveJsonSettings(
-		    json_settings.QSettingsOverride._cache[key], called_by='write_all'
+		    qsettings.QSettingsOverride._cache[key], called_by='write_all'
 		)
 	LOG.debug('write_all finished in {:.2f} seconds'.format(time.time()-tm))
+
+def remove_all():
+	from . import json_settings
+	json_settings.JsonSettings._cleared_settings = True
+	filepath = settings_path('foo', 'foo', 3).parent
+	for f in filepath.files():
+		f.remove()

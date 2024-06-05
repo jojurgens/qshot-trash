@@ -232,8 +232,8 @@ class Preferences(object):
 		# Clear ugly old settings as well
 		from qshot.qt import QtCore
 		_QSETTINGS_ID = [qshot.__id2__, 'OLD_CONFIG']
-		settings = QtCore.QSettings(*_QSETTINGS_ID)
-		settings.clear()
+		from qshot.qt.settings.helpers import remove_all
+		remove_all()
 
 	def _validate_widget(self, item):
 		if not hasattr(item, 'objectName'):

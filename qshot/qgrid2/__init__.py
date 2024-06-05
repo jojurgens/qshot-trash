@@ -1,5 +1,4 @@
-from __future__ import absolute_import
-
+# pyright: reportUnusedImport=false
 
 GLOBAL_GRID_OPTIONS = {
     'singleclick_edit': False,
@@ -46,3 +45,16 @@ from .delegates.htmlbox_delegate import *
 from .delegates.delegates import *
 from .delegates.delegates_base import *
 from .delegates.delegates_filmstrip import *
+
+from qshot import TYPE_CHECKING as _TYPE_CHECKING
+if _TYPE_CHECKING:
+	from qshot import sdict
+	from qshot.api import Entity
+	from qshot.sql.base import Base
+
+	import sys as _sys
+	if _sys.version_info.major == 3:
+		from typing import Union
+	else:
+		Union = list
+	SourceData = Union(dict, sdict, Entity, Base)

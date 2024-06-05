@@ -94,7 +94,10 @@ class QSettingsOverride(object):
 
 	def read(self):
 		import os
-		if '-py3' in self._jsonSettings.filepath and not self._jsonSettings.filepath.exists() or os.getenv('KJKJHUIHUHUH'):
+		if (
+			'-py3' in self._jsonSettings.filepath
+			and not self._jsonSettings.filepath.exists()
+		) or os.getenv('KJKJHUIHUHUH'):
 			# No py3 settings saved yet, so auto import from py2 settings
 			filepath = helpers.settings_path(self._group, self._name, python_version=2)
 			#self._jsonSettings.filepath.replace('qshot-3.0-py3', 'qshot-py27')

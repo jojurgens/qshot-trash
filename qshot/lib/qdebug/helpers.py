@@ -8,7 +8,7 @@ __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
 	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback', 'coverage_end',
 	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing',
-	'Coverage', 'black_print', 'black_format', 'locals_to_dict', 'dot_dict'
+	'Coverage', 'black_print', 'locals_to_dict', 'dot_dict', 'black_format'
 ]
 
 
@@ -193,6 +193,39 @@ def typecheck(value, objtype, required=False, name=''):
 def typecheck_many(args):
 	for x in args:
 		typecheck(*x)
+
+def typecheck2(
+	    value, objtype,
+	    ignore_none = False,
+	    check_first_child = False,
+		callback = None # type: Callable
+	):
+	if check_first_child:
+		if value:
+			value = value[0]
+		else:
+			return
+
+	errors = []
+	if value is None and not ignore_none:
+		errors.append('Required argument is None')
+	elif value is not None and not isinstance(value, objtype):
+		errors.append('Argument is %s - expected %s' % (type(value), objtype))
+
+	if errors:
+		errormessage = ', '.join(errors)
+		if callback:
+			callback(errormessage)
+		else:
+			raise TypeError(errormessage)
+
+if __name__=='__main__':
+	typecheck2([1,2,3], list)
+	typecheck2([1,2,3], int, check_first_child=True)
+	def foo(x):
+		print('Got error:', x)
+	typecheck2([1,2,3], int, callback=foo)
+	typecheck2([1,2,3], int)
 
 def address(obj, address_only=True):
 	"""Return object address as a string: ``'<classname @ address>'``"""

@@ -370,18 +370,19 @@ class LazyWidget(QtGui.QWidget):
 class EntityPage_Gui(object):
 	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.EntityPage_Gui')
 
-	def __init__(self,
-	             page,          # type: entity_page.EntityPage
-	             APPX,          # type: qshot.application.QshotApp
-	             parentName2018 # type: str
-	             ):
+	def __init__(
+		    self,
+		    page, # type: entity_page.EntityPage
+		    APPX, # type: qshot.application.QshotApp
+		    parentName2018 # type: str
+		):
 		self._log.debug('Init EntityPage_Gui')
 
 		if qshot.TYPE_CHECKING:
 			self.projectname = ''
 			self.config_global = None # type: qshot.gui.main_config.GuiConfig | None
-			self.config_page = None   # type: page_config.PageConfig | None
-			self.widget = None        # type: QtGui.QWidget | None
+			self.config_page = None # type: page_config.PageConfig | None
+			self.widget = None # type: QtGui.QWidget | None
 			self.sidebar_right = None
 			self.page_type = ''
 			self.PARENT_DETAILS_PAGE = None # type: entity_page.EntityPage | None
@@ -558,14 +559,14 @@ class EntityPage_Gui(object):
 			return
 
 		def tearOffCallback(widget):
-			if 0:
+			if qshot._NAVIGATION_HELPER:
 				# Called from...
 				from qshot.qt.widgets.tabwidget import FunkyTabWidget
 				FunkyTabWidget.tearOff
 			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
 		def restoreCallback(widget):
-			if 0:
+			if qshot._NAVIGATION_HELPER:
 				# Called from...
 				from qshot.qt.widgets.tabwidget import FunkyTabWidget
 				FunkyTabWidget.restore

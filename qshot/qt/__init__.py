@@ -230,8 +230,8 @@ def sipboken():
 	return module
 
 def isdeleted(widget):
-	#if '_SplashScreenDummy' in str(widget):
-	#	return None
+	if hasattr(widget, '_dummy'): # _init_qt._SplashScreenDummy
+		return False
 	if not isinstance(widget, (QtCore.QObject, QtGui.QWidget, QtCore.QModelIndex)):
 		import qshot
 		qshot.RAISE_HELL('%s not an instance of QObject or QWidget' % widget)
