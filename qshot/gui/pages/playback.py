@@ -434,6 +434,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 				value = 0
 			self._menuSettings()['audio_offset'] = value
 
+	'''
 	def setHandles(self):
 		""" Set custom handle length. Currently disabled - there may be some
 		unusual case where we want to use this - like if we have very lomh
@@ -442,6 +443,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._log.debug('')
 		self._handlesDialog = _HandlesDialog(self)
 		self._handlesDialog.show()
+	'''
 
 	def setPlaybackRange(self, what, projectname):
 		self._log.debug('')
@@ -760,7 +762,7 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
                  **options)
 	return rrvv
 
-
+''' # deprecate24
 class _HandlesDialog(QtGui.QDialog):
 	"""
 	Set custom handle length. Currently disabled - there may be some
@@ -825,11 +827,11 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	from qshot.application import QshotApp
 	from qshot.qt.style import applyStyle
-
+	from qshot.config.projects import default_projects
 	app = QshotApp(id_2018=[qshot.__id2__,'Demo/TagDialog'])
 	applyStyle()
 
-	menu = PlaybackSettingsMenu(None)
+	menu = PlaybackSettingsMenu(None, default_projects['fullgass'])
 
 
 	def onClicked(*x):
@@ -853,3 +855,5 @@ if __name__=='__main__':
 		lay1.addWidget(stepCombo)
 	widget.show()
 	qapp.exec_()
+
+'''

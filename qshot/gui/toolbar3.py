@@ -27,15 +27,15 @@ class ToolBar(QtGui.QToolBar):
 	runCommandSignal = QtCore.Signal(str, dict)
 
 	def __init__(self,
-		parent, # type: EntityPage_mainWidget
-		APPX, # type: QshotApp
-		page, # type: EntityPage
-		page_type = '',
-		project = '',
-		config_global = None, # type: main_config.GuiConfig
-		config_page = None, # type: page_config.PageConfig
-		view_controller = None, # type: entity_grid.PageGrid
-		toolbarParentPage = None, # type: entity_page_gui.EntityPage_Gui
+		    parent, # type: EntityPage_mainWidget
+		    APPX, # type: QshotApp
+		    page, # type: EntityPage
+		    page_type = '',
+		    project = '',
+		    config_global = None, # type: main_config.GuiConfig
+		    config_page = None, # type: page_config.PageConfig
+		    view_controller = None, # type: entity_grid.PageGrid
+		    toolbarParentPage = None, # type: entity_page_gui.EntityPage_Gui
 		):
 		super(ToolBar, self).__init__(parent)
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'ToolBar')

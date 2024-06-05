@@ -75,7 +75,7 @@ class TreeItem(object):
 			colConfigX=None, # type: qgrid.ColumnConfig
 			colName='',
 			index2017=None, # type: qt.QModelIndex | None
-			caller='',
+			caller=''
 		):
 		if self._COUNT_CALLS: self._countCalls('rowInfo')
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible

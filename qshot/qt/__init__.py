@@ -72,6 +72,7 @@ from _init_qt import (
 	QT_VERSION_STR as __version__
 ) # type: ignore
 from qshot.qsix import long
+
 _LOG = _loggers.getLogger(__name__)
 
 # -----------------------------------------------------------------------------
@@ -238,8 +239,8 @@ def sipboken():
 	return module
 
 def isdeleted(widget):
-	#if '_SplashScreenDummy' in str(widget):
-	#	return None
+	if hasattr(widget, '_dummy'): # _init_qt._SplashScreenDummy
+		return False
 	if not isinstance(widget, (QtCore.QObject, QtGui.QWidget, QtCore.QModelIndex)):
 		import qshot
 		qshot.RAISE_HELL('%s not an instance of QObject or QWidget' % widget)

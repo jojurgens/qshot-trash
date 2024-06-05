@@ -15,14 +15,6 @@ from qshot.qt.widgets import dialogs
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qsix import unicode
 from qshot.lib import qdebug
-"""
-if QT_VERSION=='PySide2':
-	from qshot.ui.icons import qrc_pyside2 # type: ignore
-	from qshot.ui.icons_gui import gui_qrc_pyside2 # type: ignore
-else:
-	from qshot.ui.icons import qrc # type: ignore
-	from qshot.ui.icons_gui import gui_qrc # type: ignore
-"""
 from qshot import loggers
 
 if qshot._NAVIGATION_HELPER:
@@ -152,7 +144,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 			self.show()
 
 	def buildWindow(self):
-		"""Builds the window. This should be overrideen in a subclass."""
+		"""Builds the window. This should be overridden in a subclass."""
 		b = QtGui.QPushButton('Resize this window and move it\nto test the settings save/restore functionality')
 		self.setCentralWidget(b) # type: ignore
 
@@ -552,11 +544,11 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		pop.hidePopup(self)
 
 	def showPopup(
-		    self, message='', timeout=4000, parent=None,
-            underMouse=False, aboveMouse=False, point=None,
-            centered=True, centeredTop=False, centeredBottom=False,
-            closable=False, undoable=False, undo_callback=None
-		):
+        self, message='', timeout=4000, parent=None,
+        underMouse=False, aboveMouse=False, point=None,
+        centered=True, centeredTop=False, centeredBottom=False,
+        closable=False, undoable=False, undo_callback=None
+        ):
 		import qshot.qt.gpl.message as pop
 		if not message:
 			pop.hidePopup(self)

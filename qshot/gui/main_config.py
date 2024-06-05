@@ -3,7 +3,7 @@ import os, time, sys
 import warnings
 import qshot
 import qshot.api
-from qshot import C
+import qshot.constants as c
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
 import qshot.qt.settings as qtsettings
 import qshot.qt.qthelpers as qth
@@ -38,8 +38,8 @@ class GuiConfig(object):
 	        'play_audio': False,
 	        'auto_play': True,
 	        'loop': True,
-	        C.mediaviewer_separate_window: True,
-	        C.mediaviewer_reuse_window: True
+	        c.mediaviewer_separate_window: True,
+	        c.mediaviewer_reuse_window: True
 	    },
 
 	    # BUG #37371 Task display options are broken (show_all_tasks etc)
@@ -285,6 +285,7 @@ class GuiConfig(object):
 
 	@loggers.calltime(0.1, _PREFSLOG)
 	def save(self):
+		tm = time.time()
 		if 'EntityWindow' in str(self._parent):
 			return
 		_PREFSLOG.debug('')

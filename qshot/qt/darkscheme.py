@@ -364,7 +364,8 @@ def applyMenuPalette(menu):
 	brush.setStyle(Qt.SolidPattern)
 	palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
 	menu.setPalette(palette)
-##		try:
+
+##		try: # deprecate24
 ##			bg = self.palette().background().color()
 ##			brush = QtGui.QBrush(QtGui.QColor(1,256,bg.blue()))
 ##			brush.setStyle(Qt.SolidPattern)

@@ -156,7 +156,7 @@ class _MayaFileTemplates(object):
 			# Use default
 			pth = Path("S:/pipeline/qscripts/studio/studio-master/resources/maya/sequence_startfile.ma")
 		return pth
-	'''
+	'''# deprecate24
 	def _inject_sequence_data(self):
 
 		# fps

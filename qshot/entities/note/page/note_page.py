@@ -1,13 +1,7 @@
-from __future__ import print_function
-import time
-import pprint
-import warnings
-
 import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
-import qshot.gui.pages.entity_page_gui as entity_page_gui
 import qshot.gui.pages.playback as playback
 import qshot.entities.note.page.note_menu as note_menu
 import qshot.entities.note.page.note_toolbar as note_toolbar
@@ -25,62 +19,6 @@ class NoteLoadManager(entity_page.LoadManager):
 			self.PAGEDADDY.pageGrid.LOADER.fillGrid(result, caller='NotePage.load')
 		else:
 			self.PAGEDADDY.pageGrid._clearGrid()
-
-
-class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
-
-	def buildPageGui(self):
-		super(EntityPage_Gui, self).buildPageGui()
-
-		self.pageGrid.view3().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-		self.toolBar.sig_note_filters_changed.connect(self.page.load) # deprecate this
-
-	def _build_note_panel(self):
-		'''Extends ``EntityPage._build_note_panel``. Hides the grid that is normally shown
-		in the Note sidebar and rearranges the furniture slightly. This is just a
-		quick hack to get the NodeSideBar to work with the minuimum of fuzz on the
-		main Note page.'''
-		super(Page, self)._build_note_panel()
-		self._notePanel.noteGrid.gridView.hide() # need a method for this
-		self._notePanel._set_show_closed_notes_visibility(False)
-
-		def request_reload(ids, caller):
-			print("NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller))
-			self.reloadGridFromPage(caller, force_load=ids,
-			                        emit_selection_changed=True)
-
-		self._notePanel.signal_note_saved.connect(request_reload)
-		self._notePanel.signal_note_closed.connect(request_reload)
-		self._notePanel.signal_note_opened.connect(request_reload)
-		return self._notePanel
-
-	def _set_toolbar(self):
-		toolbar_module = self._get_module(self.projectname, 'toolbar')
-		if toolbar_module:
-			toolbar = toolbar_module.ToolBar(self.widget,  page=self.page,
-			                                 page_type = self.page_type,
-			                                 project = {'code': self.projectname},
-			                                 config_global = self.config_global,
-			                                 config_page = self.config_page,
-			                                 view_controller = self.guiGrid) # todo: self.classes
-		else:
-			import qshot.gui.toolbar3 as tb3
-			toolbar = tb3.ToolBar(self.widget, page=self.page,
-			                      config_page = self.config_page,
-			                      view_controller=self.guiGrid)# todo: self.classes
-
-		# set the view buttons state (grid, thumbs, cards)
-		if hasattr(toolbar, 'view_buttons'):
-			toolbar.view_buttons.setViewState(self.guiGrid.viewManager.currentViewType,
-			                                  blockSignals=True)
-
-		#-----------------------------------------------------------------------
-		# only difference w original method. Call load on page instead of reload on grid
-		#-----------------------------------------------------------------------
-		toolbar.signal_reload_grid.connect(self.page.reloadGridFromPage)
-		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
-		toolbar.signal_create.connect(lambda *x: self.page.cmd_create(*x))
-		return toolbar
 
 
 

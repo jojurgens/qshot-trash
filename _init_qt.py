@@ -229,6 +229,7 @@ init_qt = startup
 
 class _SplashScreenDummy(object):
     VISIBLE = False
+    _dummy = True
 
     def showMessage(self, *x, **xx):
         pass

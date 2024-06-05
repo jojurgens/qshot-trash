@@ -1,6 +1,4 @@
 import sys
-##import warnings
-##warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 
 if __name__=='__main__':
@@ -51,15 +49,16 @@ if MAC or FAKE_MAC:
 
 def run(splashscreen=_SPLASHSCREEN):
 	import qshot
-	from qshot.qt import QtGui, _patch_qt_logging
-	_patch_qt_logging()
+	import qshot.qt
+	from qshot.qt import QtGui as qtg
+	qshot.qt._patch_qt_logging()
 
 	if MAC:
 		# Just import these right away to ensure they actually work
 		from qshot.lib.daniels_funky_wrapper import request, _api_request # type: ignore
 		from qshot import _api_request # type: ignore
 
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	qapp = qtg.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
 	from qshot.apps.qclock import app

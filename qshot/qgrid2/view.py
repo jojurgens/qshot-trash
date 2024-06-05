@@ -1331,7 +1331,6 @@ class _ViewBase(_DragDropMixin):
 		self._log.debug('')
 
 		menu = QtGui.QMenu(self) # this will be overrridden below in pretty much all cases
-		menu.addAction('Foo Barf')
 
 		if not position:
 			# position isnt passed when double clicking
