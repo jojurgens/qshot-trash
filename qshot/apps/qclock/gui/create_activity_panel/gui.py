@@ -14,7 +14,9 @@ from qshot.qt.widgets.separator import Separator
 from qshot.apps.qproject.gui.pages.taskgroup.form import taskgroup_form
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot import loggers
+
 LOG = loggers.getLogger(__name__)
+_PREFSLOG = loggers.getLogger('qshot.PREFS.qclock')
 
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
@@ -227,6 +229,7 @@ class CreateActivityDialog(qtwindow.FunkyDialog):
 		return data
 
 	def saveWindowSettings(self):
+		_PREFSLOG.debug('[shutdown]: create_activity_panel.CreateActivityDialog.saveWindowSettings()')
 		qsettings = super(CreateActivityDialog, self).saveWindowSettings()
 		for k, v in self.guiState().items():
 			qsettings.setValue(k, v)

@@ -25,6 +25,7 @@ import _qshot_bootstrap
 import qshot.startup
 import qshot.application
 import qshot.qt
+import qshot.qt.settings as qtsettings
 from qshot.gui import main
 from qshot.gui import misc
 
@@ -88,7 +89,11 @@ def _do_launch(parent = None,
 		return _showInNuke()
 
 	qshot.qt._patch_qt_logging()
-	qshot.qt._patch_qsettings()
+
+	if qtsettings.PY2_DUMP_ON_QUIT:
+		qtsettings.connectAboutToQuit('qshot', qtsettings.dump_py2_settings)
+	elif qtsettings.OVERRIDE_QSETTINGS:
+		qtsettings.patchQSettings(autoSave=True)
 
 	if not misc.test_database_connection(parent=None):
 		if splashscreen: # meaning, it's running as standalone gui - not inside a dcc

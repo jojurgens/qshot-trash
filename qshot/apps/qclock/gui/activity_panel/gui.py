@@ -1,6 +1,6 @@
 # pyright: reportGeneralTypeIssues=false
 
-
+import datetime as dt
 import pprint
 
 import qshot
@@ -13,6 +13,7 @@ import qshot.icons2 as qicons
 import qshot.qt.window as qtwindow
 from qshot.qt.widgets.separator import Separator
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
+from qshot import loggers
 
 try:
 	from ...config import constants as const, columnkeys as _
@@ -32,6 +33,8 @@ TOOLTIPS = {
     'recentTasksCombo': "Add a task you've recently written hours on",
     'userTasksCombo': "Add a task that has been assigned to you in Qshot"
 }
+
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS')
 
 class ActivityDialog(qtwindow.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
@@ -221,6 +224,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		return data
 
 	def saveWindowSettings(self):
+		_PREFSLOG.debug('[shutdown]: ActivityDialog.saveWindowSettings()')
 		qsettings = super(ActivityDialog, self).saveWindowSettings()
 		for k, v in self.guiState().items():
 			qsettings.setValue(k, v)

@@ -41,7 +41,7 @@ del _parser, _
 
 import qshot
 import qshot.api
-
+from qshot.qsix import basestring, map2, unicode
 
 qshot._QGRID_ENTITY = False
 
@@ -56,6 +56,7 @@ qshot._RUNNING_GUI = True
 _tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.settings as qtsettings
 import qshot.qt.window as qtwindow
 
 import qshot.qgrid.constants as qgconst
@@ -538,7 +539,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 		"""
 
 	def closeEvent(self, event):
-		self._log.debug('')
+		loggers.getLogger('qshot.SETTINGS').debug(
+			'[shutdown]: %s closeEvent' % self.__class__.__name__
+		)
+
 		for k in ('gallery','note'):
 			imgViewer = self._dialogs['imageViewers'][k]
 			if imgViewer and imgViewer.isVisible():
@@ -648,8 +652,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self.saveWindowSettings()
 
 		elif what == 'setDirtyPage':
-			pass
-			#self.pageLoader._setDirtyPage(**args)
+			pass #self.pageLoader._setDirtyPage(**args)
 
 		elif what == 'setFontSize':
 			self.setFontSize(args)
@@ -781,6 +784,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 				self._qclock = (qclock_app, window)
 				window._hideOnClose = True
 			self._windowChildren.append(window)
+			if qtsettings.PY2_DUMP_ON_QUIT:
+				# temp hack wshile  switching from Python2 to Python3, ensures that QClock
+				# prefs are saved when closing QShot
+				qtsettings.setup.connectAboutToQuit('qclock', qclock_app._take_a_big_dump)
 		else:
 			qclock_app, window = self._qclock
 

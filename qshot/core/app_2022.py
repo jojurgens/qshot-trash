@@ -48,6 +48,7 @@ class CoreApp(object):
 		if swallow:
 			qshot.RAISE_HELL('I swallowed')
 		self._id = (self._name, self._version)
+		self.app_id_2024 = (self._name, self._version)
 		self._version_str = (
 			'{_name} {_version}-beta{_minor_version}'.format(
 				_name = self._name, _version = self._version,

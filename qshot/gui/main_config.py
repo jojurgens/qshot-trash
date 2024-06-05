@@ -5,6 +5,7 @@ import qshot
 import qshot.api
 from qshot import C
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
+import qshot.qt.settings as qtsettings
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot.qt import QtCore
@@ -13,7 +14,7 @@ from qshot.apps import qproject
 
 from qshot import loggers
 from qshot.qsix import basestring
-_PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS.main_config')
 
 _DRAGDROP_GLOBAL_PREFS_HACK = {}
 _marker = object
@@ -134,8 +135,10 @@ class GuiConfig(object):
 			qsettings2.clear()
 
 	def get_saved_settings(self, projectname='', page=''):
+		import qshot.qt.settings as qtsettings
 		tm = time.time()
 		_PREFSLOG.debug('')
+
 		if QT_VERSION=='PyQt4':
 			self._fixStupidSettings()
 

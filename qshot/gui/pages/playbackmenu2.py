@@ -12,7 +12,7 @@ import qshot.qt.widgets
 
 from qshot import loggers
 from qshot.qsix import basestring
-_PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS_GET.playbackmenu')
 
 _TIPS = qshot.gui.tooltips.PlaybackTips
 

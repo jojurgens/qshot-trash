@@ -23,6 +23,7 @@ else:
 	from qshot.ui.icons import qrc # type: ignore
 	from qshot.ui.icons_gui import gui_qrc # type: ignore
 """
+from qshot import loggers
 
 if qshot._NAVIGATION_HELPER:
 	# Shortcuts to various usages of these classes - only the main ones
@@ -36,6 +37,7 @@ if qshot._NAVIGATION_HELPER:
 _SLEEP_BETWEEN_CLOSE_EVENTS = False
 _REUSE_EXISTING_WINDOWS = True #'dev' not in __file__
 
+_PREFSLOG = loggers.getLogger('qshot.PREFS.qshot.application')
 
 class FunkyCore(qtw.Base):# , QtGui.QWidget):
 	_windowIcon = ''
@@ -216,6 +218,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		# type: (QtCore.QEvent) -> None
 		import time
 		self = _cast(FunkyWindow, self)
+		_PREFSLOG.debug('[shutdown]: %s closeEvent' % self.__class__.__name__)
 
 		if self._windowChildren:# and not self._windowOptions['hideOnClose']:
 			if self._windowOptions['hideOnClose']:
@@ -358,7 +361,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		self = _cast(FunkyWindow, self)
 		if not self._windowId:
 			return
-
+		_PREFSLOG.debug('[shutdown]: FunkyCore.saveWindowSettings()')
 		qsettings = QtCore.QSettings(*self._windowId) # type: ignore
 		if not self._windowId:
 			qshot.RAISE_HELL('Window %s has no windowId - cannot save settings')
@@ -746,7 +749,14 @@ def _cast(cls, obj):
 def _demo():
 	from qshot.qt.QtGui import QPushButton, QVBoxLayout, QHBoxLayout, QLabel
 
+	import qshot.qt.settings as qtsettings
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+
+	if qtsettings.PY2_DUMP_ON_QUIT:
+		qtsettings.connectAboutToQuit('qshot', qtsettings.dump_py2_settings)
+	elif qtsettings.OVERRIDE_QSETTINGS:
+		qtsettings.patchQSettings(autoSave=True)
+
 
 	class DemoWindow(FunkyDialog):
 

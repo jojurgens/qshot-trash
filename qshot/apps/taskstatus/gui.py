@@ -615,6 +615,7 @@ class StatusWindow(qtwindow.FunkyWindow):
 				break
 
 	def saveWindowSettings(self):
+		print('[shutdown]: StatusWindow.saveWindowSettings()')
 		settings = super(StatusWindow, self).saveWindowSettings()
 		settings.setValue('selectedTab', self.tabWidget.currentIndex())
 		return settings

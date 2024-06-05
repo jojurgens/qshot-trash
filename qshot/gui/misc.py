@@ -144,20 +144,21 @@ class ConfigMenu(QtGui.QMenu):
 		    lambda *x: self._emit_restore_defaults(),
 		    qtawesome.icon('fa.mail-reply')
 		)
-		"""
-		self.addSeparator()
-		qth.makeAction(
-		    self, 'Backup Settings',
-		    lambda *x: self.signal_backup_settings.emit(),
-		    qtawesome.icon('msc.save-as')
-		)
 
-		qth.makeAction(
-		    self, 'Restore from Backup',
-		    lambda *x: self.signal_restore_settings.emit(),
-		    qtawesome.icon('fa.mail-reply')
-		)
-		"""
+
+		import qshot.qt.settings as qtsettings
+		if qtsettings.PY2_DUMP_ON_QUIT
+			self.addSeparator()
+			def dumpPrefs():
+				qtsettings.dump_py2_settings('qshot') # py2_dump_command
+
+			qth.makeAction(
+				self, 'Backup Settings', dumpPrefs, qtawesome.icon('fa.save'),
+				tooltip = (
+					"Backup Qshot preferences to Json. This is mainly for"
+					"importing Python 2 settings into Python 3"
+				)
+			)
 
 		self.addSeparator()
 
@@ -182,6 +183,11 @@ class ConfigMenu(QtGui.QMenu):
 			enabled = _qshot_bootstrap._LOGFILE != ''
 		)
 
+		qth.makeAction(
+		    self, 'Show Keyboard Shortcuts',
+		    lambda *x: self.mainWindow()._hotkeys.showHelp(),
+		    qicons.film.clapper_blue,
+		)
 		qth.makeAction(
 		    self, 'About QShot',
 		    lambda *x: self.show_about_qshot.emit(),
@@ -217,10 +223,11 @@ class ConfigMenu(QtGui.QMenu):
 	def _emit_restore_defaults(self):
 		self._log.debug('')
 		self.signal_restore_defaults.emit()
+
 		QtGui.QMessageBox.information(
-		    self.appx.window, 'Restored defaults',
-		    'Restart Qshot to see changes',
-		    QtGui.QMessageBox.Ok,
+			self.appx.window, 'Revertarooni',
+			'Preferences have been reset to default.'
+			'\nChanges take effect after Qshot restart.',
 		)
 
 	def resize_window(self, width, height):

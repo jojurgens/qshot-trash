@@ -43,6 +43,7 @@ else:
 
 import qshot
 from _qshot_bootstrap import MAC, FAKE_MAC
+import qshot.qt.settings as qtsettings
 
 if MAC or FAKE_MAC:
 	qshot.REST = True
@@ -77,6 +78,11 @@ def run(splashscreen=_SPLASHSCREEN):
 		#attach_errorlogger = True,
 		report_exceptions = False,
 	)
+
+	if qtsettings.PY2_DUMP_ON_QUIT:
+		qtsettings.connectAboutToQuit('qclock', qclock_app._take_a_big_dump)
+	elif qtsettings.OVERRIDE_QSETTINGS:
+		qtsettings.patchQSettings(autoSave=True)
 
 	if _SPLASHSCREEN:
 		_SPLASHSCREEN.hide()
