@@ -134,8 +134,9 @@ def _do_launch(parent = None,
 
 	QSHOT_APP_WINDOW = [app, gui]
 
-	from qshot.startup import save_hostinfo
-	save_hostinfo(gui, set_qshot=True)
+	if qshot.database_config().user != 'qshot4_readonly':
+		from qshot.startup import save_hostinfo
+		save_hostinfo(gui, set_qshot=True)
 
 	if show:
 		gui.show()

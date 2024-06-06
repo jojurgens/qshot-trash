@@ -1350,8 +1350,9 @@ def show_qclock_window(
 	print('Started QClock in {:.1f} seconds'.format(time.time() - tm))
 	print('Total time: {:.1f} seconds'.format(time.time() - _total_time))
 
-	from qshot.startup import save_hostinfo
-	save_hostinfo(window, set_qclock=True)
+	if not qshot.database_config().user.endswith('readonly'):
+		from qshot.startup import save_hostinfo
+		save_hostinfo(window, set_qclock=True)
 
 	if not parent and exec_:
 		qapp.exec_() # type: ignore

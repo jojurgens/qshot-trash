@@ -4,6 +4,9 @@
 import os as _os
 import sys as _sys
 
+if False:
+	from qshot.sql.database import DatabaseConfig as _DatabaseConfig
+
 REST         = _os.getenv('QSHOT_REST')=='1'
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 
@@ -54,6 +57,7 @@ else:
 _POSTGRES = False
 _database_config = None
 def database_config():
+	# type() -> _DatabaseConfig
 	"""
 	Wrapping this in a function so that we can avoid importing
 	qshot.sql/SqlAlchemy etc at startup. Will move whole thing to

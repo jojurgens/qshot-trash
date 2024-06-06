@@ -91,7 +91,8 @@ def headerStyle(what):
             }""" % css_color(Colors.base)
     }
     return styles[what]
-'''
+
+'''# deprecate24
 def stupidQtCrap(what, a=1):
     # Had to make this a function to avoid circular import
     from qshot.qt.style import Colors

@@ -433,7 +433,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			    icon=ima.icon2('fa.sort-numeric-asc', color=QtGui.QColor(200, 200, 200))
 			)
 
-	addItems = lambda slf, *x, **xx: slf.add_tems(*x, *xx)
+	addItems = lambda slf, *x, **xx: slf.add_tems(*x, **xx)
 	def add_items(self):
 		pass
 
