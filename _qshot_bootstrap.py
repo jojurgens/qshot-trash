@@ -1,4 +1,4 @@
-__version__ = '3.x-qsettings-beta1'
+__version__ = '3.16.0-beta1'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging

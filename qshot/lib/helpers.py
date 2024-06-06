@@ -378,6 +378,10 @@ def wordwrap(text, width=79, remove_existing_breaks=False):
 		text =  text.replace('\n',' ')
 		text =  text.replace('\r\r','\n\n')
 		text = ' '.join([x.strip() for x in text.split(' ') if x])
+	try:
+		from functools import reduce
+	except:
+		pass
 	return reduce(lambda line, word, width=width: '%s%s%s' %
 		          (line,
 		           ' \n'[(len(line)-line.rfind('\n')-1
