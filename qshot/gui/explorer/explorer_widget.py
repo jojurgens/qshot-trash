@@ -641,8 +641,8 @@ def getShotFolderPaths(project, category):
 
 
 def _demo():
-	import _init_qt
-	qapp = _init_qt.startup()
+	from _init_qt import _init_qt
+	qapp = _init_qt()
 
 	from qshot.lib.qdebug.widgets import make_debug_hotkeys
 	import qshot.config.projects

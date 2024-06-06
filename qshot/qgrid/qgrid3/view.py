@@ -1525,7 +1525,10 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 	def __init__(self, *x):
 		super(_TreeViewHeader, self).__init__(*x)
-		self.setMovable(True) # Qt5: setSectionsMovable
+		if qshot.qt._QT6:
+			self.setSectionsMovable(True)
+		else:
+			self.setMovable(True) # Qt5: setSectionsMovable
 		self.setStretchLastSection(True)
 		self._styleSheet = None
 		self._defaultFont = self.font()
@@ -1550,8 +1553,9 @@ class _TreeViewHeader(QtGui.QHeaderView):
 			super(_TreeViewHeader, self).mousePressEvent(event)
 		indexAt = self.logicalIndexAt(event.pos())
 		if _qgrid_config.SIGNALS:
-			self.signal_clickedSection.emit(indexAt,
-			                                self.model().headerData(indexAt, Qt.Horizontal))
+			self.signal_clickedSection.emit(
+				indexAt, self.model().headerData(indexAt, Qt.Horizontal)
+			)
 
 
 	def paintSection(self, painter, rect, logicalIndex):

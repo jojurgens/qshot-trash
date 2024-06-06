@@ -88,8 +88,8 @@ class PublishEventList(xtree.XTreeWidget):
 				return
 			if not key:
 				continue
-			if qshot.qt._PYSIDE:
-				# PySide/PyQt incompatibility - tuple is cast to list
+			if not isinstance(key, tuple):
+				qshot.RAISE_HELL('Expected tuple')
 				key = tuple(key)
 
 			entities.append(self.lazyAssModelHack[key])

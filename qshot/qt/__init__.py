@@ -91,12 +91,13 @@ import qshot as _qshot
 from qshot import loggers as _loggers
 from _init_qt import (
 	QT_VERSION,
-	_QT5, _QT6,
+	_QT5, _QT6, FUCK_QT6,
 	_PYQT, _PYQT4, _PYQT5, _PYQT6,
-	_PYSIDE, _PYSIDE2, _PYSIDE6,
+	_PYSIDE2, _PYSIDE6,
 	QT_VERSIONDATA as __versiondata__,
 	QT_VERSION_STR as __version__
 ) # type: ignore
+_ENABLE_WEBVIEW = not _QT6
 from qshot.qsix import long
 
 _LOG = _loggers.getLogger(__name__)
@@ -110,13 +111,13 @@ if not _qshot_bootstrap.NO_QT:
 
 
 def _import_qtest():
-	if QT_VERSION=='PySide':
-		from PySide.QtTest import QTest
-	elif QT_VERSION=='PySide2':
+	if QT_VERSION=='PySide2':
 		from PySide2.QtTest import QTest
 	elif QT_VERSION=='PyQt5':
 		# Fails in Python 3.7.9
 		from PyQt5.QtTest import QTest
+	elif QT_VERSION=='PySide6':
+		from PySide6.QtTest import QTest
 	else:
 		from PyQt4.QtTest import QTest
 	return QTest
@@ -454,7 +455,6 @@ def _patch_qt_logging():
 	except:
 		pass
 
-_ENABLE_WEBVIEW = True
 
 class _QWebViewPlaceHolder(QtGui.QWidget):
 	def __init__(self, *args, **kwargs):

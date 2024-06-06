@@ -1264,12 +1264,16 @@ class HelpPage(QtGui.QWidget):
 		self.setObjectName(what+'Page')
 		if qshot.EXECUTABLE in ('nuke','houdini'):
 			return
+
 		if qshot.qt._PYQT4:
-			from PyQt4 import QtWebKit
+			from PyQt4 import QtWebKit # type: ignore
 			self.webview = QtWebKit.QWebView(self)
-		else:
+		elif qshot.qt._ENABLE_WEBVIEW:
 			from qtpy.QtWebEngineWidgets import QWebEngineView
 			self.webview = QWebEngineView(self)
+		else:
+			from qshot.qt import QWebViewPlaceHolder
+			self.webView = QWebViewPlaceHolder(self)
 
 		layout = QtGui.QVBoxLayout(self)
 		layout.addWidget(self.webview)
