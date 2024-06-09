@@ -1,11 +1,8 @@
-from __future__ import division
-from __future__ import print_function
-from __future__ import unicode_literals
-from __future__ import absolute_import
+from __future__ import division, unicode_literals
 
 import sys
 if sys.version_info.major==2:
-	from future_builtins import *
+	from future_builtins import * # type: ignore
 
 import os
 import qshot
@@ -15,8 +12,8 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.thumbnail
-from qshot.qt.mediaviewer import vlc
 from qshot.qt.mediaviewer import imageviewer
+from qshot.qt.mediaviewer.vlc import vlc_binding
 
 from qshot import loggers
 from qshot.qsix import unicode
@@ -127,6 +124,9 @@ class MediaViewer(QtGui.QWidget):
 		return tb
 
 	def buildPlayer(self):
+		# Don\t import vlc until it's needed - import just fails in Maya etc
+		from qshot.qt.mediaviewer import vlc
+
 		self.vlcPlayer = vlc.PlayerWidget(self)
 		self.vlcPlayer.toggledFullScreen.connect(lambda x: self.toggleFullscreen())
 		if hasattr(self, 'stackedLayout'):
@@ -251,7 +251,7 @@ class MediaViewer(QtGui.QWidget):
 
 		if ext.lower() not in imageFormats or isImSeq:
 			# Handle formats the ImageViewer can't display
-			if ext.lower() in vlc.VLC_FORMATS:
+			if vlc_binding.VLC_ENABLED and ext.lower() in vlc_binding.VLC_FORMATS:
 				self._setMovie(path)
 				return
 			else:
