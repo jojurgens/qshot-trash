@@ -52,7 +52,8 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 			self.sidebar.accordions['dates'].setCollapsed(False)
 		else:
 			super(Page, self).runCommand(name, args)
-
+			
+	""" # deprecate24
 	def _command_delegator(self, what, args):
 		if what=='showRenderDialog':
 			# This shit is deprecated, but we still want to be able to use it
@@ -69,6 +70,7 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 			    lambda x: self._renderPageDialog._loadRenderDialog(self.selectedEntities()))
 		else:
 			super(Page, self)._command_delegator(what, args)
+	"""
 
 	def getInfoText(self, selectedRowsData):
 		if not self.ENTITY_LIST2:

@@ -370,6 +370,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		qsettings.value(self.objectName())
 		return qsettings
 
+	@qshot.catch_errors
 	def restoreWindowSettings(self):
 		self = _cast(FunkyWindow, self)
 
@@ -379,9 +380,13 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		if not self.objectName():
 			qshot.RAISE_HELL('Window %s has no objectName - cannot restore settings')
 			return None, None
+		try:
+			qsettings = QtCore.QSettings(*self._windowId)
+			windowSettings = qsettings.value(self.objectName(), {})
+		except:
+			qshot.report_exception()
+			return None, None
 
-		qsettings = QtCore.QSettings(*self._windowId)
-		windowSettings = qsettings.value(self.objectName(), {})
 		size = windowSettings.get('size') or self._windowOptions['defaultSize']
 		pos = windowSettings.get('pos')
 
