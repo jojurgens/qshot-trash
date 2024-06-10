@@ -21,9 +21,10 @@ You can also change what database is used with environment varables or commandli
 Note that the database must be selected on startup - it can NOT be changed during a
 Qshot session.
 
-For testing with SqLite, pass `-sqlite`` or set ``QSHOT_SQLITE=1``. To
-persist the SqLite database to disk, also pass -sqllite_file <path> or set
-``QSHOT_SQLITE_FILE=<path>`. Note that not all of Qshot will work
+For testing with SqLite, pass `-sqlite`` or set ``QSHOT_SQLITE=1``.
+
+To persist the SqLite database to disk, also pass `-sqllite_file <path>`
+ or set ``QSHOT_SQLITE_FILE=<path>`. Note that not all of Qshot will work
 properly with SqLite unless you do this.
 
 | Cmd arg     | Env var          | Info                        |
@@ -55,7 +56,7 @@ class _foop:
 	}
 	API_URLS = []
 	API_NAME = 'secret'
-	API_KEY = 'Wouldnt YOU like to know!'
+	API_KEY = "Wouldn't YOU like to know!"
 
 def import_credentials(verbosity=1):
 	"""
@@ -75,29 +76,33 @@ def import_credentials(verbosity=1):
 	database_settings = None
 	# Check if the credentials have already been imported
 	global _CREDENTIALS_MODULE
+
 	if _CREDENTIALS_MODULE:
-		#print('credentials imported', _CREDENTIALS_MODULE)
+		# credentials have already been loaded
 		return _CREDENTIALS_MODULE
 
-	# Parse command-line arguments
-	args = _qshot_bootstrap.simple_argparse()
+	def _get_credentials_override():
+		# Parse command-line arguments
+		args = _qshot_bootstrap.simple_argparse()
 
-	# Get the path of the custom credentials file
-	if args.get('credentials'):
-		API_CREDENTIALS = args['credentials']
-	else:
-		API_CREDENTIALS = os.getenv('QSHOT_CREDENTIALS_FILE')
+		if args.get('credentials'):
+			# Path to credentials file may be passed as commandline argument
+			return args['credentials']
+		else:
+			# Or spoecified in environment variable
+			return os.getenv('QSHOT_CREDENTIALS_FILE')
+	credentials_override = _get_credentials_override()
 
-	# Import database settings from custom credentials file
 	database_settings = None
-	if API_CREDENTIALS:
-		database_settings = import_file('database_settings', API_CREDENTIALS)
+
+	if credentials_override:
+		database_settings = import_file('database_settings', credentials_override)
 		if verbosity:
 			print('Using api/db login details from custom credentials file')
 			print('Imported %s #1' % database_settings)
 
-	# Import database settings from default qmenu credentials file on Mac OS
 	elif sys.platform == "darwin":
+		# Import database settings from default qmenu credentials file on Mac OS
 		qmenudir = os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu'
 
 		if verbosity:
@@ -110,12 +115,11 @@ def import_credentials(verbosity=1):
 		if verbosity:
 			print('Imported %s #2' % database_settings)
 		sys.path.pop(-1)
+
 	else:
 		# Import database settings from specific file paths on Windows systems
 		attempts = [
 			#os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
-			#r'C:\qvisten_pipeline\database_settings.py',
-			#r'C:\qvisten_pipeline\qshot\database_settings.py',
 		    r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'
 		]
 
@@ -156,6 +160,14 @@ class ApiCredentials(object):
 		self.api_key = ''
 		self.__dict__ = self.__shared_state
 
+	def __repr__(self):
+		return (
+			"<ApiCredentials('{api_url}', '{api_name}', '{key1}*{key2}' at {id}>".format(
+				id = hex(id(self)),
+				key1 = self.api_key[:3] if self.api_key else '',
+				key2 = self.api_key[-3:] if self.api_key else '',
+				**self.__dict__)
+		)
 	def set_credentials(self, url, name, key, from_where=''):
 		self.api_url = url
 		self.api_name = key
@@ -196,17 +208,15 @@ def rest_credentials(verbosity=1):
 			_url_override_warnings += 1
 	"""
 
-	if os.name=='nt':
-		if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
-			# Import the credentials from the database settings file
-			foo = import_credentials()
-			url  = foo.API_URLS[0]
-			name = name or foo.API_NAME
-			key  = key  or foo.API_KEY
-			from_where = 'database_settings.py'
-		else:
-			raise OSError('Cannot access the password file on the server')
+	# Import the credentials from the database settings file
+	foo = import_credentials()
 
+	url  = foo.API_URLS[1] if 'master' not in __file__ else foo.API_URLS[0]
+	name = name or foo.API_NAME
+	key  = key or foo.API_KEY
+	from_where = 'database_settings.py'
+
+	# Apply any overrides if specified in environment variables
 	if os.getenv('QAPI_URL'):
 		url = os.getenv('QAPI_URL')
 		from_where = 'environment variable'
@@ -217,14 +227,8 @@ def rest_credentials(verbosity=1):
 	if os.getenv('QAPI_API_KEY'):
 		name = os.getenv('QAPI_API_KEY')
 
-	if not url:
-		# Hard coded urls for now, since we will put dev in front of prod
-		qshot.RAISE_HELL('url what')
-		url = ApiCredentials._prod
-
-	if not name or not key:
-		# Hard coded urls for now, since we will put dev in front of prod
-		qshot.RAISE_HELL('name what')
+	if not all([url, name, key]):
+		raise EnvironmentError('Missing QApi credentials')
 
 	API_CREDENTIALS.set_credentials(url, key, name, from_where)
 	return API_CREDENTIALS
