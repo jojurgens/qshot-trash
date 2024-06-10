@@ -181,7 +181,10 @@ def request(endpoint, *args, **kwargs):
 			raise Exception(msg)
 		except:
 			report_exception(logger=None)
-			LOG.error('SERVER ERROR: ' + '\n'.join(result['data']['traceback']))
+			if result.get('data', {}).get('traceback'):
+				LOG.error('SERVER ERROR: ' + '\n'.join(result['data']['traceback']))
+			else:
+				LOG.error('SERVER ERROR')
 			return {}
 
 	if return_data and isinstance(result, dict):
