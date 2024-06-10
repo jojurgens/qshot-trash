@@ -1,5 +1,6 @@
+# pyright: reportIncompatibleMethodOverride=false
 from __future__ import division
-import time
+import sys, time
 
 
 if __name__=='__main__':
@@ -14,7 +15,6 @@ tm = time.time()
 from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.filesys.projectpaths
-##from qshot import filesys
 from qshot.filesys import constants as ppk
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.qthelpers as qth
@@ -24,8 +24,8 @@ from . import explorer_widget
 
 _log = loggers.getLogger(ex._LOGNAME+'.command')
 
-##if qshot.TYPE_CHECKING:
-##	from . import explorer_tab
+if qshot.TYPE_CHECKING:
+	from .explorer_widget import ExplorerWidget
 
 class ShotExplorerState(object):
 	def __init__(self):
@@ -70,7 +70,6 @@ class ShotExplorerWidget(explorer_widget.ExplorerWidget):
 		return toolbar
 
 	def set_path(self, entity_type='', what='', data=None, stepOverride2024='', **kwargs):
-		self = self # type: ExplorerWidget
 		msg = "set_path('%s', '%s', data[len(%s)], '%s', %s" \
 		      % (entity_type, what, len(data) if data else '[]', 'step', kwargs)
 		_log.debug(msg)
@@ -96,7 +95,7 @@ class ShotToolBar(explorer_widget.ToolBar):
 	toolbarStateChanged = qt.Signal()
 
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS, objectName, parentPageEvilHack, guiState):
-		self.guiState = guiState # type: AssetExplorerState
+		self.guiState = guiState # type: ShotExplorerState
 		super(ShotToolBar, self).__init__(parent, treeWidget, SUBTAB_ARGS, objectName, parentPageEvilHack)
 
 	def _setup_buttons(self):
@@ -192,7 +191,7 @@ class SelectOutputFolderAction(qt.QAction):
 			self.setToolTip('<i>what:</i><b>%s</b><br>%s' % (self.WHAAAAAAT, self.objectName()))
 
 	def parent(self):
-		# type: () -> ToolBar
+		# type: () -> ShotToolBar
 		return super(SelectOutputFolderAction, self).parent()
 
 	def __repr__(self):
@@ -227,19 +226,19 @@ class SelectOutputFolderMenu(qt.QMenu):
 				actionGroup = actionGroup
 			)
 
-		stepnames = config_tasks.STEP_STATUS_CONFIG.step_gui_names
+		stepnames = config_tasks.STEP_STATUS_CONFIG.step_gui_names  # type: dict[str, str] # type: ignore
 		if category=='cache':
 			custom_stepnames = {
 				'animcache': 'AnimCache',
 				'slaprender': 'SlapRender cache',
 				'render': 'Render',
 			}
-			cache_steps = config_tasks.STEP_STATUS_CONFIG.cache_steps['default']
+			cache_steps = config_tasks.STEP_STATUS_CONFIG.cache_steps['default']  # type: dict[str, str] # type: ignore
 			for step in cache_steps:
 				if step in custom_stepnames:
 					name = custom_stepnames[step]
 				else:
-					name = stepnames.get(step, step.capitalize()) + ' cache'
+					name = stepnames.get(step, step.capitalize()) + ' cache' # type: ignore
 				makeAction(name, step)
 		else:
 			makeAction('Current Version', 'current_version', checked=True)
@@ -259,7 +258,7 @@ class SelectOutputFolderMenu(qt.QMenu):
 				makeAction(name, step)
 
 	def parent(self):
-		# type: () -> ToolBar
+		# type: () -> ShotToolBar
 		return super(SelectOutputFolderMenu, self).parent()
 
 from qshot.lib.qtemplates.pathobject import PathTemplate
@@ -309,7 +308,7 @@ def get_shot_path(state, shot, what='', stepOverride2024=''):
 			shotpath = shotpath.up(2)
 
 	elif stepOverride2024 in ('slaprender', 'preview', 'render'):
-			has_latest = [] # ['animcache', 'slaprender']
+			has_latest = []
 			shotpath = tpl.output(
 				step=stepOverride2024,
 				version='latest' if stepOverride2024 in has_latest else 'FOOBARF',

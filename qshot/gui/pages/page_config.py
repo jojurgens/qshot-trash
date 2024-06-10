@@ -87,7 +87,7 @@ subtabs_tearoff = []
 ##subtabs_explorer = ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
 ##					'Movie', 'Version', 'Slate', 'Assetfile', 'Render',
 ##					c.PLAYLIST_PAGETYPE, 'Element', c.DEADLINE_PAGETYPE)
-subtabs_explorer = ('Project', 'Asset', 'Shot',
+subtabs_explorer = ('Project', 'Asset', 'Shot', 'Task',
 					'Movie', 'Version', 'Slate', 'Assetfile', 'Render',
 					c.PLAYLIST_PAGETYPE, 'Element', c.DEADLINE_PAGETYPE)
 subtabs_versions = ('Shot', 'Task', 'Take', 'Movie', c.DEADLINE_PAGETYPE)
