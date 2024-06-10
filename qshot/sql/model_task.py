@@ -518,7 +518,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 
 	#id              = _column('id',              sq.Integer,
 	#                          primary_key=True, no_events=True) # type: int
-	#code            = _column('code',            sq.String(256),  no_events=True)   # type: str
+	#code            = _column('code',            sq.String(256),  no_events=True)  # type: str
 	name            = _column('name',            sq.String(256),  no_events=True)   # type: str
 	taskgroup_name  = _column('taskgroup_name',  sq.String(255),  no_events=True)   # type: str
 	date            = _column('date',            sq.Date,         no_events=True)   # type: date
@@ -528,12 +528,14 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	step            = _column('step',            sq.String(32),   no_events=True)   # type: str
 	hours           = _column('hours',           sq.Float)                          # type: float
 	comment         = _column('comment',         sq.Unicode(1024))                  # type: str
-	#fm              = _column('fm',              sq.Integer,     no_events=True)    # type: int
-	status          = _column('status',          sq.String(32),  no_events=True)   # DEPRECATE 2023.10.12
+	#fm              = _column('fm',              sq.Integer,     no_events=True)   # type: int
+	status          = _column('status',          sq.String(32),  no_events=True)    # DEPRECATE 2023.10.12
 	groupname       = _column('groupname',       sq.String(128), no_events=True)    # Deprecate?
 	_metadata       = _column('_metadata',       sq.Text)                           # type: str
 	debug           = _column('debug',           sq.Text)                           # type: str
 	debug_status    = _column('debug_status',    sq.String(32))                     # type: str
+	hours_updated   = _column('hours_updated',   sq.DateTime,    no_events=True)    # type: date
+	status_updated  = _column('status_updated',  sq.DateTime,    no_events=True)    # type: date
 
 	# auto completion hacks - these will be created by setup_one_to_many()
 	# after this class has been declared:
@@ -573,39 +575,41 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		return tb
 
 	@sq.orm.validates('hours')
-	def _validate_hours(self, key, value): # type: (str, float) -> float
-		if value != self.hours:
-			self._add_sync_records('hours', value)
+	def _validate_hours(self, key, value):
+		# type: (TaskWork, str, float) -> float
 		if self.status=='apr':
 			# Changing hours that have been approved is not allowed, and should
 			# have been caught somewhere upstairs in the gui. Just return the
 			# original value here, so that no changes are made
 			return self.hours
+		if value != self.hours:
+			self._add_sync_records('hours', value)
+			self.hours_updated = dt.datetime.now()
 		return value
 
 	@sq.orm.validates('status')
-	def _validate_status(self, key, value): # type: (str, str) -> str
+	def _validate_status(self, key, value):
+		# type: (TaskWork, str, str) -> str
 		from qshot.config import Permissions
 		if (
 			self.status in ('chk', 'apr')
 			and qshot.LoggedInUser.data['login'] not in Permissions.approve_hours
 		):
 			return self.status
-		if self.status=='apr':
-			# Changing hours that have been approved is not allowed, and should
-			# have been caught somewhere upstairs in the gui. Just return the
-			# original value here, so that no changes are made
-			return self.hours
+		if self.status != value:
+			self.status_updated = dt.datetime.now()
 		return value
 
 	@sq.orm.validates('comment')
-	def _validate_comment(self, key, value): # type: (str, str) -> str
+	def _validate_comment(self, key, value):
+		# type: (TaskWork, str, str) -> str
 		if value != self.comment:
 			self._add_sync_records('comment', value)
 		return value
 
 	@sq.orm.validates('taskgroup')
-	def _validate_taskgroup(self, key, taskgroup): # type: (str, TaskGroup) -> TaskGroup
+	def _validate_taskgroup(self, key, taskgroup):
+		# type: (TaskWork, str, TaskGroup) -> TaskGroup
 		if taskgroup:
 			name = '%s / %s' % (taskgroup.category, taskgroup.label)
 		else:

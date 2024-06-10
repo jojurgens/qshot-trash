@@ -471,8 +471,6 @@ class EntityPage_Gui(object):
 				self.page_layout.mainSplitter_contentRight.hide()
 		self._log.debug('/END _buildPageLayout (%s)' % (self.parentName2018))
 
-
-	@qshot.catch_errors # window load will die if initial page fails
 	def buildGui(self, subtabNameHack=''):
 		tm = time.time()
 		self._log.info('/START buildGui (%s)' % (self.parentName2018))

@@ -15,7 +15,7 @@ from qshot import loggers
 from qshot.qt import QtGui #  QtCore,
 
 from .. import constants as c
-from ..load import AssetVariation
+from ..datatypes import AssetVariant
 from . import bolla as core
 from . import command_manager
 

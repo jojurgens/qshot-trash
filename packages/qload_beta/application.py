@@ -31,6 +31,7 @@ if qshot.TYPE_CHECKING:
 	from .gui.window import PublishedWindow
 	from .gui import sidebar
 	from .gui.window import PublishedWindow
+	from .datatypes import AssetVariant, AssetMissingVariant
 
 from qshot.gui.readers import task as readtasks
 
@@ -236,7 +237,7 @@ class QloadApp(app_2022.CoreApp):
 				assert old_args_debug['entities'] == self.context.current_variations
 				assert list(old_args_debug.keys()) == ['entities']
 			assert isinstance(filepath, Path)
-			assert isinstance(variant, load_2023.AssetVariation)
+			assert isinstance(variant, datatypes.AssetVariant)
 
 		command = command_class(self.WINDOW, self, operation)
 		result = command.execute(filepath, variant)
@@ -258,7 +259,7 @@ class QloadApp(app_2022.CoreApp):
 
 	def _resolve_args(self, filepath, variant, dev):
 		assert filepath is None or isinstance(filepath, basestring), TypeError('filepath')
-		assert variant is None or isinstance(variant, load_2023.AssetVariation), TypeError('variant')
+		assert variant is None or isinstance(variant, datatypes.AssetVariant), TypeError('variant')
 		if not filepath:
 			filepath = self.context.filepath(dev=dev)
 		variant = variant or self.context.current_variations[0]
@@ -279,14 +280,14 @@ class QloadApp(app_2022.CoreApp):
 		path.startfile()
 
 	def open_file(self, filepath='', variant=None, dev=True, old_args_debug=None):
-		# type: (QloadAppApp, str | Path, AssetVariation | None, bool, dict | None) -> bool
+		# type: (QloadAppApp, str | Path, AssetVariant | None, bool, dict | None) -> bool
 		return self._run_command(
 		    c.OPEN_FILE, commands.OpenCommand,
 		    filepath, variant, dev, old_args_debug
 		)
 
 	def launch_file(self, filepath='', variant=None, dev=True, old_args_debug=None):
-		# type: (QloadAppApp, str | Path, AssetVariation | None, bool, dict | None) -> bool
+		# type: (QloadAppApp, str | Path, AssetVariant | None, bool, dict | None) -> bool
 		if self.window:
 			# Show the busyCursor briefly, to indicate to the user that stuff is happening
 			from qshot.qt import Qt, QtGui, QtCore
@@ -300,7 +301,7 @@ class QloadApp(app_2022.CoreApp):
 		)
 
 	def create_reference(self, filepath='', variant=None, dev=True, old_args_debug=None):
-		# type: (QloadAppApp, str | Path, AssetVariation | None, bool, dict | None) -> bool
+		# type: (QloadAppApp, str | Path, AssetVariant | None, bool, dict | None) -> bool
 		return self._run_command(
 		    c.OPEN_FILE, commands.ReferenceCommand,
 		    filepath, variant, dev, old_args_debug
@@ -313,7 +314,7 @@ class QloadApp(app_2022.CoreApp):
 		)
 
 	def create_file(self, filepath='', variant=None, dev=True, old_args_debug=None):
-		# type: (QloadAppApp, str | Path, AssetVariation | None, bool, dict | None) -> bool
+		# type: (QloadAppApp, str | Path, AssetVariant | None, bool, dict | None) -> bool
 		result = self._run_command(
 		    c.CREATE_FILE, commands.CreateCommand,
 		    filepath, variant, dev, old_args_debug
@@ -340,7 +341,7 @@ class QloadApp(app_2022.CoreApp):
 
 	def register_file(self,
 	                  filepath  ='',
-	                  variant = None, # type: AssetVariation | AssetMissingVariation
+	                  variant = None, # type: AssetVariant | AssetMissingVariant
 	                  operation = c.REGISTER_DEFAULT_FILE,
 	                  show_thumbnail_dialog = True,
 	                  message = '',

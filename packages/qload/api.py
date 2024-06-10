@@ -1,5 +1,107 @@
-from __future__ import division, print_function as _print_function
+import os, sys, time
 
+if __name__=='__main__':
+	opd = os.path.dirname
+	qshot_root = opd( opd(opd(__file__)))
+	sys.path.insert(1, qshot_root)
+	import _qshot_bootstrap
+
+	import qshot
+	import qload
+	import qload.api as this
+##	import qload_beta
+
+	assets = [{
+	   'code': u'lindworm',
+	   'entity_type': 'Asset',
+	   'id': 12932,
+	   'type': 'Char',
+	   'project': {
+		   'id': 1509,
+		   'code': 'pipepath',
+		   'entity_type': 'Project',
+		   'path_template': 2023,
+		   'path_root': 'N:/sabeltann2/feature'
+	   }
+	}]
+	foo = this.get_asset_variants(assets)
+	ballz = this.get_all_assetversions('sabeltann2')
+	ballz
+import qshot
+from . import load
+from . import datatypes as dtyp
+
+
+def get_asset_variants(assets, steps=None, get_versions=True):
+	""" Returns something like this... ::
+
+       [{'asset': <AssetData pipepath/lindworm/12932>,
+         'step': 'model',
+         'variant': <AssetVariant lindworm-model-default>,
+         'versions': [Qpath('N:/sabeltann2/feature/asset/char/lindworm/model/default/pub/v001'),
+                      ...
+                      Qpath('N:/sabeltann2/feature/asset/char/lindworm/model/default/pub/v012')]},
+        {'asset': <AssetData pipepath/lindworm/12932>,
+         'step': 'rig',
+         'variant': <AssetVariant lindworm-rig-default>,
+         'versions': [Qpath('N:/sabeltann2/feature/asset/char/lindworm/rig/default/pub/v001'),
+                      ...
+                      Qpath('N:/sabeltann2/feature/asset/char/lindworm/rig/default/pub/v011')]},
+        {'asset': <AssetData pipepath/lindworm/12932>,
+         'step': 'rig',
+         'variant': <AssetVariant lindworm-rig-layout>,
+         'versions': [Qpath('N:/sabeltann2/feature/asset/char/lindworm/rig/layout/pub/v001')]}]
+	"""
+	# type: (list[dict], list[str]) -> list[dict]
+
+	def _get_variant_versions(variant):
+		pubdir = variant.pub['path'].up(2)
+		if pubdir.exists():
+			versions = pubdir.listdir('v*')
+		else:
+			versions = []
+		return versions
+
+
+	result = []
+	for i, asset in enumerate(assets):
+		#assert (asset['code'], asset['type'], asset['project']['path_root'], asset['project']['path_template'])
+		#print('%i of %i: %s' % (i+1, len(assets), asset['code']))
+		if isinstance(asset, dict):
+			assetdata = dtyp.AssetData(asset)
+		else:
+			assetdata = asset
+		variants = load.get_default_paths_2023(assetdata, steps) # type: list[load.AssetVariant|load.AssetMissingVariant]
+
+		for var in variants:
+			if var.exists:
+				result.append({
+					'asset': assetdata,
+				    'variant': var,
+				    'step': var.step,
+				    'versions': _get_variant_versions(var) if get_versions else None
+				})
+	return result
+
+
+def get_all_assetversions(projectname):
+	"""Get mega giga listof ALL asset versions on a movie. This will take forever!"""
+	tm = time.time()
+	assets = qshot.api.find("Asset", projectname=projectname)
+	data = get_asset_variants(assets)
+	print('MegaBallz', time.time()-tm)
+	from qshot import Path
+	Path(r'C:\qvisten_pipeline\_VARIANTS.pickle').write(data, pickle=True)
+	return data
+##
+##
+##
+##def get_assetversions(projectname, assetname, step, variant):
+##	asset = qshot.api.find("Asset", projectname=projectname, code=assetname)
+##	data = get_asset_variants()
+
+
+"""
 __all__ = ['asset_main_files', 'create_reference', "load_sequence_assets"]
 
 import qshot
@@ -7,9 +109,7 @@ from qshot import api
 from . import application
 from . import requests
 from .constants import HOOKS, BUGFIX
-
-
-"""
+'''
 context.paths2 = AssetContextPaths(self.entity)
 
 class AssetContextPaths(object): # context.paths2
@@ -36,7 +136,7 @@ class AssetContextPaths(object): # context.paths2
 	def main_workfile(self, step):
 		return self.default_files(step)['dev'][0]
 
-"""
+'''
 def _execute_integrator(operation, projectname, assetname, step='rig'):
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
@@ -132,3 +232,4 @@ def load_sequence_assets(projectname, seqname, preview=False):
 if __name__=='__main__':
 	load_sequence_assets('sabeltann', 'q005.0')
 	#create_reference('sabeltann', 'langemann')
+"""

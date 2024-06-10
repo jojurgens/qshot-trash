@@ -347,9 +347,10 @@ class EntityPage(object):
 			or entity_page_gui.EntityPage_Gui
 		)
 
-		self.GUI = guiClass(self, APPX=self.app18,
-		                    parentName2018=self.objectName2018)
-		self.gui = self.GUI
+		self.gui = guiClass(
+			self, APPX=self.app18, parentName2018=self.objectName2018
+		) # type: entity_page_gui.EntityPage_Gui
+		self.GUI = self.gui
 		isinstance(self.gui, entity_page_gui.EntityPage_Gui)
 		self.GUI.buildGui()
 

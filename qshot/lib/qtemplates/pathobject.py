@@ -218,6 +218,7 @@ class PathTemplate(object):
 			ext='', seq='', extra='', rootdir='',
 			folder=False, filename=False, guess_arguments=True
 		):
+		# type: (...) -> Qpath
 		"""::
            'N:/sabeltann2/feature',
            shot='q015.0_s001.0',

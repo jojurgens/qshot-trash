@@ -1,8 +1,13 @@
-__version__ = '4.2.2b'
+__version__ = '4.2.3'
 
 def launch():
 	from .launch import launch
 	return launch()
+
+def showWindow():
+	from .launch import launch
+	return launch()
+
 
 def snapshot_history(path):
 	try:

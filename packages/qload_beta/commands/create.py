@@ -5,7 +5,7 @@ from qshot import Path
 from qshot import loggers
 from qshot.qt import QtCore  ##, QtGui
 
-from ..load import AssetVariation
+from ..datatypes import AssetVariant
 from .. import constants as c
 from . import command_manager
 from . import bolla as core
@@ -17,7 +17,7 @@ class CreateCommand(command_manager.Command):
 
 	def execute(self, filepath, variation):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		# If trying to open a file that does not exist...
 		# OpenCommand.execute() > self._manager.create_file(filepath, variation)

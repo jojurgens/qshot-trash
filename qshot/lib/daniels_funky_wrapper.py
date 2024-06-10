@@ -169,7 +169,14 @@ def request(endpoint, *args, **kwargs):
 
 	if isinstance(result, dict) and result.get('QAPI_ERROR'):
 		# FixMe: Return actual error and stuff from QAPi, handle higher up
-		msg = 'QAPI Error - {exception}: {message}'.format(**result['data'])
+		import pprint
+		pprint.pprint(result)
+
+		if 'exception' in result.get('data', {}):
+			msg = 'QAPI Error - {exception}: {message}'.format(**result.get('data', result))
+		elif 'message' in result:
+			msg = result['message']
+
 		try:
 			raise Exception(msg)
 		except:

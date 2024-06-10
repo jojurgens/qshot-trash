@@ -49,9 +49,10 @@ class AssetExplorerWidget(explorer_widget.ExplorerWidget):
 			self.parentPageEvilHack, self.guiState,
 			)
 		toolbar.toolbarStateChanged.connect(self.set_path)
+		toolbar.bookmarkSelected.connect(self.chdir)
 		return toolbar
 
-	def set_path(self, entity_type='', what='', data=None, **kwargs):
+	def set_path(self, entity_type='', what='', data=None, step='', **kwargs):
 		self._log.debug('')
 		self._shitfuck_args = locals().copy()
 
@@ -62,12 +63,12 @@ class AssetExplorerWidget(explorer_widget.ExplorerWidget):
 		self.toolbar.setEnabled(data not in ([], None, ()))
 
 		if isinstance(data, dict):
-			qshot.RAISE_HELL('data not dict')
+			qshot.RAISE_HELL('data not list')
 			data = [data]
 
 		path = filesys.path_from_entity(
 			entity = data[0],
-			step = self.guiState.step if not self.guiState.asset_root else '',
+			step = step or (self.guiState.step if not self.guiState.asset_root else ''),
 			db = False
 		)
 

@@ -1,5 +1,6 @@
+# pyright: reportIncompatibleMethodOverride=false
 from __future__ import division
-import time
+import sys, time
 
 
 if __name__=='__main__':
@@ -14,7 +15,6 @@ tm = time.time()
 from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.filesys.projectpaths
-##from qshot import filesys
 from qshot.filesys import constants as ppk
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.qthelpers as qth
@@ -24,8 +24,8 @@ from . import explorer_widget
 
 _log = loggers.getLogger(ex._LOGNAME+'.command')
 
-##if qshot.TYPE_CHECKING:
-##	from . import explorer_tab
+if qshot.TYPE_CHECKING:
+	from .explorer_widget import ExplorerWidget
 
 class ShotExplorerState(object):
 	def __init__(self):
@@ -66,10 +66,10 @@ class ShotExplorerWidget(explorer_widget.ExplorerWidget):
 			self.NAME+'/toolbar', self.parentPageEvilHack, self.guiState
 		)
 		toolbar.toolbarStateChanged.connect(self.set_path)
+		toolbar.bookmarkSelected.connect(self.chdir)
 		return toolbar
 
-	def set_path(self, entity_type='', what='', data=None, **kwargs):
-		self = self # type: ExplorerWidget
+	def set_path(self, entity_type='', what='', data=None, stepOverride2024='', **kwargs):
 		msg = "set_path('%s', '%s', data[len(%s)], '%s', %s" \
 		      % (entity_type, what, len(data) if data else '[]', 'step', kwargs)
 		_log.debug(msg)
@@ -84,7 +84,7 @@ class ShotExplorerWidget(explorer_widget.ExplorerWidget):
 		if data and not isinstance(data, (list, tuple)):
 			data = [data]
 
-		path = get_shot_path(self.guiState, data[0])
+		path = get_shot_path(self.guiState, data[0], stepOverride2024=stepOverride2024)
 		self.do_set_folder_refactoring(path)
 
 		#if self.tab_debug:
@@ -95,7 +95,7 @@ class ShotToolBar(explorer_widget.ToolBar):
 	toolbarStateChanged = qt.Signal()
 
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS, objectName, parentPageEvilHack, guiState):
-		self.guiState = guiState # type: AssetExplorerState
+		self.guiState = guiState # type: ShotExplorerState
 		super(ShotToolBar, self).__init__(parent, treeWidget, SUBTAB_ARGS, objectName, parentPageEvilHack)
 
 	def _setup_buttons(self):
@@ -191,7 +191,7 @@ class SelectOutputFolderAction(qt.QAction):
 			self.setToolTip('<i>what:</i><b>%s</b><br>%s' % (self.WHAAAAAAT, self.objectName()))
 
 	def parent(self):
-		# type: () -> ToolBar
+		# type: () -> ShotToolBar
 		return super(SelectOutputFolderAction, self).parent()
 
 	def __repr__(self):
@@ -226,19 +226,19 @@ class SelectOutputFolderMenu(qt.QMenu):
 				actionGroup = actionGroup
 			)
 
-		stepnames = config_tasks.STEP_STATUS_CONFIG.step_gui_names
+		stepnames = config_tasks.STEP_STATUS_CONFIG.step_gui_names  # type: dict[str, str] # type: ignore
 		if category=='cache':
 			custom_stepnames = {
 				'animcache': 'AnimCache',
 				'slaprender': 'SlapRender cache',
 				'render': 'Render',
 			}
-			cache_steps = config_tasks.STEP_STATUS_CONFIG.cache_steps['default']
+			cache_steps = config_tasks.STEP_STATUS_CONFIG.cache_steps['default']  # type: dict[str, str] # type: ignore
 			for step in cache_steps:
 				if step in custom_stepnames:
 					name = custom_stepnames[step]
 				else:
-					name = stepnames.get(step, step.capitalize()) + ' cache'
+					name = stepnames.get(step, step.capitalize()) + ' cache' # type: ignore
 				makeAction(name, step)
 		else:
 			makeAction('Current Version', 'current_version', checked=True)
@@ -258,7 +258,7 @@ class SelectOutputFolderMenu(qt.QMenu):
 				makeAction(name, step)
 
 	def parent(self):
-		# type: () -> ToolBar
+		# type: () -> ShotToolBar
 		return super(SelectOutputFolderMenu, self).parent()
 
 from qshot.lib.qtemplates.pathobject import PathTemplate
@@ -278,27 +278,47 @@ def _get_menu_shotpath_compatibility_hack(VATT, shot):
 		state.seq_dir = True
 	return get_shot_path(state, shot)
 
-def get_shot_path(state, shot, what=''):
+def get_shot_path(state, shot, what='', stepOverride2024=''):
+	if what:
+		qshot.RAISE_HELL('got what')
 	tpl = PathTemplate(
 		projectdir=shot['project']['path_root'],
 		seq=shot['seqname'],
 		shot=shot['code']
 	)
-	if state.anim_dir or what=='anim_':
+	if state.anim_dir or what=='anim_' or stepOverride2024 in ('layout', 'block', 'anim'):
 		shotpath = tpl.shot_workdir(step='anim')
-	elif state.light_dir:
+
+	elif state.light_dir or stepOverride2024 in ('light','lightprep'):
 		shotpath = tpl.shot_workdir(step='light')
-	elif state.cfxsim_dir:
+
+	elif state.cfxsim_dir or stepOverride2024=='cfxsim':
 		shotpath = tpl.shot_workdir(step='cfxsim')
-	elif state.vfx_dir:
+
+	elif state.vfx_dir or stepOverride2024=='vfx':
 		shotpath = tpl.shot_workdir(step='vfx')
-	elif state.comp_dir:
-		shotpath = tpl.shot_workdir(step='vfx')
-	elif state.cache_dir:
+
+	elif state.comp_dir or stepOverride2024=='comp':
+		shotpath = tpl.shot_workdir(step='comp')
+
+	elif state.cache_dir or stepOverride2024=='animcache':
 		shotpath = tpl.cache(step=state.cache_step, folder=True)
 		if not shotpath.exists():
 			# Possibly not a main folder
 			shotpath = shotpath.up(2)
+
+	elif stepOverride2024 in ('slaprender', 'preview', 'render'):
+			has_latest = []
+			shotpath = tpl.output(
+				step=stepOverride2024,
+				version='latest' if stepOverride2024 in has_latest else 'FOOBARF',
+				folder=True
+			)
+			shotpath = shotpath.replace('FOOBARF', '')
+			if not shotpath.exists():
+				# Possibly not a main folder
+				shotpath = shotpath.up(2)
+
 	elif state.output_dir:
 		if state.output_step in ('output_current_version', 'current_version'):
 			shotpath = shot['version_latest']['path_proxy'].parent

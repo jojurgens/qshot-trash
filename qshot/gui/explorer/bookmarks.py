@@ -195,7 +195,7 @@ class BookmarkMenu(QMenu):
 		qth.makeAction(
 			self, "Add Current Folder", lambda: self.controller.add_bookmark(path)
 		)
-		qth.makeAction(self, "Edit Boomarks...", self.edit)
+		qth.makeAction(self, "Edit Bookmarks...", self.edit)
 
 	def edit(self):
 		dialog = _make_dialog(self.parent(), self.controller)

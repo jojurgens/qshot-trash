@@ -138,12 +138,10 @@ qshot = launch
 
 
 def qload(): # deprecate
-	from . import startup
-	startup.startup()
 	import qload
-	print('import qshot; qshot.qload(); # %s' % qload)
-	import qload.launch
-	return qload.launch.launch()
+	print('import qload; qload.showWindow(); # %s' % qload)
+	import qload
+	return qload.showWindow()
 
 def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 	msg = (

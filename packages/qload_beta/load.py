@@ -21,6 +21,7 @@ from . import constants as c
 from . import lib
 from . import requests
 from . import settings
+from . import datatypes
 
 LOG = loggers.getLogger(__name__)
 
@@ -156,14 +157,16 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	logIfSlow('load_filelist_2023 took {:.1f} sec'.format(total_load_time))
 	print('load_filelist_2023 took {:.1f} sec'.format(total_load_time))
 
-	assert all([isinstance(ass, AssetVariation) for ass in files3]) # ass = files3[0]
+	assert all([isinstance(ass, datatypes.AssetVariant) for ass in files3]) # ass = files3[0]
 	return files3
 
 
 def get_default_paths_2023(entities, steps=None, template=2020):
-	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files on an asset"""
+	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files/variants on an asset"""
 	LOG.debug('get_default_paths')
 	from qshot.config.tasks import get_steps
+	if not isinstance(entities, list):
+		entities = [entities]
 
 	paths = []
 	_total_scan_time = []
@@ -248,9 +251,9 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 				#if entry['master'] or True:
 				entry['entity'] = entity
 				if entry['dev']['exists'] or entry['pub']['exists']:
-					entry = AssetVariation(**entry)
+					entry = datatypes.AssetVariant(**entry)
 				else:
-					entry = AssetMissingVariation(**entry)
+					entry = datatypes.AssetMissingVariant(**entry)
 
 				paths.append(entry)
 			_total_scan_time.append(time.time()-tm)
@@ -258,7 +261,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 	logIfSlow = loggers.chooseLevel(LOG, sum(_total_scan_time), 0.1)
 	logIfSlow('get_default_paths_2023 took {:.1f} sec'.format(sum(_total_scan_time)))
 
-	return paths # type..: list[AssetVariation]
+	return paths # type..: list[datatypes.AssetVariant]
 
 def load_custom_filelist(app, what, template=2023):
 	# Load favorites etc. Not in use at the moment...
@@ -376,21 +379,3 @@ def fetch_assets_tasks(projectname):
 		cache = Path(r'C:\qvisten_pipeline\qshot\.cache\assets_pickle_%s.pcl' % projectname)
 		cache.write(assets_sorted, pickle=True)
 	return assets_sorted
-
-class AssetVariation(qshot.sdict):
-	def __init__(self, *args, **kwargs):
-		super(AssetVariation, self).__init__(*args, **kwargs)
-		self.is_public = None
-		self.is_master = None
-		self.is_file = True
-		self.is_dir = False
-		if self.id is None:
-			self.id = randint(-9999999999, -1000000000)
-
-	def __repr__(self):
-		return '<%s %s %s>' % (self.__class__.__name__, self.entity['code'], self.step)
-
-
-class AssetMissingVariation(AssetVariation):
-	def __init__(self, *args, **kwargs):
-		super(AssetMissingVariation, self).__init__(*args, **kwargs)
