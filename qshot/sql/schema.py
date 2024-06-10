@@ -1,6 +1,6 @@
 # Run qshot.sql.util.write_schema to update this file
-# Auto generated on May 30, 2024 01:53:24
-# qshot 3.15.3c2
+# Auto generated on June 10, 2024 02:18:13
+# qshot 3.15.4b
 
 from __future__ import print_function
 
@@ -1677,7 +1677,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                              'length': 64,
                              'name': 'projectname',
                              'type': 'Unicode'},
-             'qshot_version': {'default': '3.15.3c2',
+             'qshot_version': {'default': '3.15.4b',
                                'length': 16,
                                'name': 'qshot_version',
                                'type': 'String'},
@@ -6672,6 +6672,9 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                             'name': 'groupname',
                             'type': 'String'},
               'hours': {'name': 'hours', 'type': 'Float'},
+              'hours_updated': {'column_info': {'no_events': True},
+                                'name': 'hours_updated',
+                                'type': 'DateTime'},
               'id': {'column_info': {'no_events': True},
                      'name': 'id',
                      'nullable': False,
@@ -6707,6 +6710,9 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                          'length': 32,
                          'name': 'status',
                          'type': 'String'},
+              'status_updated': {'column_info': {'no_events': True},
+                                 'name': 'status_updated',
+                                 'type': 'DateTime'},
               'step': {'column_info': {'no_events': True},
                        'length': 32,
                        'name': 'step',
