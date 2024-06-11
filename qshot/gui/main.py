@@ -91,7 +91,7 @@ if qshot.TYPE_CHECKING:
 class QshotWindow(qtwindow.FunkyWindow):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
-	saveSettingsSignal = QtCore.Signal()
+	saveSettingsSignal = QtCore.Signal(bool)
 
 	def __init__(self, parent=None, app=None, projectname='', page='', instance=None):
 		# type: (QtGui.QWidget|None, qshot.application.QshotApp, str, str, int) -> None

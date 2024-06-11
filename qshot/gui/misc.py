@@ -31,20 +31,26 @@ LOG = loggers.getLogger(__name__)
 
 CREDENTIALS = credentials.rest_credentials()
 
+if qshot.TYPE_CHECKING:
+	from qshot.gui.main import QshotWindow
+	from qshot.application import QshotApp
+
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.Signal()
-	signal_save_settings    = QtCore.Signal()
+	signal_save_settings    = QtCore.Signal(bool)
 	show_about_qshot        = QtCore.Signal()
 	signal_command          = QtCore.Signal(str, object)
 
 	_log = loggers.getLogger(__name__+'.ConfigMenu')
 
 	def __init__(self, parent, APPX):
+		# type: (QtGui.QWidget, QshotApp) -> None
 		self._log.debug('')
 		QtGui.QMenu.__init__(self, parent)
 		self._DICT = self.__dict__
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu')
 		self._app_id = self.appx.id_2018
+		self.mainWindow = self.appx.window # type: QshotWindow
 
 		self.report_window = None
 		self.setTearOffEnabled(True)
@@ -69,7 +75,7 @@ class ConfigMenu(QtGui.QMenu):
 		# TaskStatus
 		qth.makeAction(
 		    self, 'Schedule/Status',
-		    partial(acdialogs.showScheduleWindow, self.mainWindow()),
+		    partial(acdialogs.showScheduleWindow, self.mainWindow),
 		    qicons.view.calendar,
 		    noBool=True,
 		)
@@ -132,9 +138,10 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
+		import qshot.qt.settings as qtsettings
 		qth.makeAction(
 		    self, 'Save Settings',
-		    lambda *x: self.signal_save_settings.emit(),
+		    lambda *x: self.mainWindow.saveWindowSettings(writeJson=True),
 		    qtawesome.icon('fa.save')
 		)
 
@@ -143,21 +150,6 @@ class ConfigMenu(QtGui.QMenu):
 		    lambda *x: self._emit_restore_defaults(),
 		    qtawesome.icon('fa.mail-reply')
 		)
-		self.addSeparator()
-
-		import qshot.qt.settings as qtsettings
-		if qtsettings.PY2_DUMP_ON_QUIT:
-			def dumpPrefs():
-				qtsettings.dump_py2_settings('qshot') # py2_dump_command
-
-			qth.makeAction(
-				self, 'Backup Settings', dumpPrefs, qtawesome.icon('fa.save'),
-				tooltip = (
-					"Backup Qshot preferences to Json. This is mainly for"
-					"importing Python 2 settings into Python 3"
-				)
-			)
-
 		self.addSeparator()
 
 		if CONFIG.SHOW_DUPE_BUTTON:
@@ -183,7 +175,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(
 		    self, 'Show Keyboard Shortcuts',
-		    lambda *x: self.mainWindow()._hotkeys.showHelp(),
+		    lambda *x: self.mainWindow._hotkeys.showHelp(),
 		    qicons.film.clapper_blue,
 		)
 		qth.makeAction(
@@ -232,7 +224,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.parent().resize(width, height)
 
 	def mainWindow(self):
-		return self.appx.window
+		return self.mainWindow
 
 	def exportData(self, what, entity_type, projectname):
 		self.setCursor(Qt.BusyCursor)
@@ -259,6 +251,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 	signal_debugMenuCommand = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, APPX):
+		# type: (QtGui.QMenu, QshotApp) -> None
 		super(DebugMenu, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'DebugMenu')
@@ -267,7 +260,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		self._parent = parent
 		self._shell = None
-		self.mainWindow = self.appx.window
+		self.mainWindow = self.appx.window # type: MainWindow
 		menu = self
 
 		qth.makeAction(

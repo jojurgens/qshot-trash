@@ -339,7 +339,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		if _OPTIONS['button_save']:
 			button(
 				qicons.actions.save_grey.QIcon, 'Save Preferences',
-				lambda *x: self._parent.window().saveSettingsSignal.emit()
+				lambda *x: self._parent.saveWindowSettings(writeJson=True)
 			)
 
 		if _OPTIONS['button_reload']:
@@ -448,7 +448,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			self.appx.preferences2018.clear_preferences
 		)
 		menu.signal_save_settings.connect(
-			lambda: self._parent.window.saveSettingsSignal.emit()
+			lambda PY2_BACKUP_COMMAND: self._parent.saveWindowSettings(writeJson=PY2_BACKUP_COMMAND)
 		)
 		return menu
 

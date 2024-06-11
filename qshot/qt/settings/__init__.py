@@ -50,6 +50,7 @@ from .json_settings import JsonSettings
 _dev = 'dev' in __file__.lower() and 'master' not in __file__
 
 PY2_DUMP_ON_QUIT = _sys.version_info.major==2
+PY2_BACKUP_COMMAND = PY2_DUMP_ON_QUIT
 OVERRIDE_QSETTINGS = _sys.version_info.major==3
 SIMPLIFIED_LOAD = True
 ASSERT_ALL_KEYS_VALUES = SIMPLIFIED_LOAD
