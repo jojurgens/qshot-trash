@@ -230,8 +230,6 @@ class Preferences(object):
 		self._cleared_settings = True
 
 		# Clear ugly old settings as well
-		from qshot.qt import QtCore
-		_QSETTINGS_ID = [qshot.__id2__, 'OLD_CONFIG']
 		from qshot.qt.settings.helpers import remove_all
 		remove_all()
 
@@ -357,6 +355,9 @@ def check_type(app, prefix, data):
 		return cleaned
 
 	elif isinstance(data, Qt.SortOrder):
+		return data
+
+	elif not qshot.qt._PYQT4 and isinstance(data, QtCore.Qt.Orientation):
 		return data
 
 	else:

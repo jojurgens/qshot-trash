@@ -121,10 +121,10 @@ class PlayerWidget(QtGui.QWidget):
 			)
 			return
 
-		self.vlcInstance = vlc.Instance(
-			['vlc', '--plugin-path='+vlc.plugin_path, '--input-repeat=999999']
+		self.vlcInstance = vlc_binding.Instance(
+			['vlc', '--plugin-path=' + vlc_binding.plugin_path, '--input-repeat=999999']
 		)
-		self.mediaPlayer = self.vlcInstance.media_player_new() # type: vlc.MediaPlayer
+		self.mediaPlayer = self.vlcInstance.media_player_new() # type: vlc_binding.MediaPlayer
 
 		self.mediaPlayer.audio_set_volume(self.audioVolume)
 		self.gui.volumeSlider.setValue(self.mediaPlayer.audio_get_volume())

@@ -584,3 +584,19 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 		self.f_start_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
 		self.deadlineLabel.setText(QtGui.QApplication.translate("Form", "Deadline:", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
+
+
+
+
+class DeadJobTaskMenu(TaskSummaryMenu):
+	def setup_menu(self):
+		self._log.debug('')
+		self.addSeparator()
+		self._add_statuses()
+		self.addSeparator()
+		self.step = self.firstEntity['step']
+		self.link_type = 'Shot'
+##		self.userSubMenu = QtGui.QMenu(self)
+##		self.userSubMenu.setTitle('Users')
+##		self.addMenu(self.userSubMenu)
+##		self._add_users(self.userSubMenu)

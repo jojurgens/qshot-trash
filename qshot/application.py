@@ -33,14 +33,11 @@ class QshotApp(_base):
 
 		self.gui_args = gui_args
 		super(QshotApp, self).__init__(
-			appx, widget, projectname, errorlogger=errorlogger, id_2018=id_2018 # ('qshot-3.0', 'QshotWindow')
+			appx, widget, projectname,
+			errorlogger=errorlogger,
+			id_2018=id_2018 # ('qshot-3.0', 'QshotWindow')
 		)
-		#self.APPS = {'BatchGuiApp':[]}
-
-		# WingIDE helpers
-		from qshot.gui.main import QshotWindow
-		isinstance(self.window, qshot.gui.main.QshotWindow)
-
+		self.window = self.window # type: QshotWindow
 
 	def thumbnail_command(self, operation, entities, callback=None):
 		print('old app thumbnail_command()')

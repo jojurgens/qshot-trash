@@ -1,4 +1,4 @@
-__version__ = '3.16.0-beta2b'
+__version__ = '3.16.0-beta3'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
@@ -331,7 +331,11 @@ def global_argparse(groups='all', name='', experimental=False, allow_abbrev=Fals
 	if groups=='all' or 'debug' in groups:
 
 		gr.add_argument(
-			'-coverage', action='store_true', help = (
+			'-reset_settings', action='store_true', help=_argparse.SUPPRESS
+		) # Ugly Qshot!
+
+		gr.add_argument(
+			'-coverage', action='store_true', help=(
 			'Run with Coverage. Output is saved to main Qshot folder unless'
 			' -coverage_path is given. Note that this must be implemented manually'
 			' in each script that wants  to use Coverage.'
@@ -662,11 +666,11 @@ def background_import(no_thread=False):
 	Import Qshot and Qload in a QThread, for slightly faster loading in Maya. ::
 
        from qshot.qt import QtGui
-       qapp = QtGui.QApplication([])
+       qapp=QtGui.QApplication([])
        import _qshot_bootstrap
        _qshot_bootstrap.background_import()
        import time
-       i = 0
+       i=0
        while 1:
            print(i)
            i += 1

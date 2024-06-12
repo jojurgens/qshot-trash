@@ -49,7 +49,7 @@ class JsonSettings(object):
 		if (self.group, self.name) == ('qshot-3.0', 'OLD_CONFIG'):
 			helpers._remove_stupid_data(savedata)
 
-		filepath = Path(filepath) if filepath else self.filepath
+		filepath = Path(filepath) if filepath else self.filepath # type: qshot.Path
 		filepath.parent.mkdir()
 
 		with open(filepath, 'w') as f:

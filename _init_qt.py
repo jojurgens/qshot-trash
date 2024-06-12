@@ -14,13 +14,14 @@ set QSHOT_QT_VERSION environment variable, or call any QShot script with
 Note that PyQt6/PySide6 are not supported yet, but this script will still
 set QT_VERSION to either of them if they are requested. This is to allow for future support.
 """
-
-from __future__ import print_function
 import os, sys, time
 
 _PRINT_TIMING = True
 ##_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\when_a_woman_strikes_2019.jpg"
-_SPLASHSCREEN_PATH = 'qshot_3.0_alpha' if 'beta' in __file__ and os.name=='nt' else 'qshot_3.13'
+if sys.version_info.major==3:
+    _SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\SPLASH.jpg"
+else:
+    _SPLASHSCREEN_PATH = 'qshot_3.0_alpha' if 'beta' in __file__ and os.name=='nt' else 'qshot_3.13'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,

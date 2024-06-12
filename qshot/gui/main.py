@@ -663,7 +663,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self.setWindowTitle()
 			# Save prefs each time we switch page
 			# FixMe: but only AFTER window has actually been built
-			self.saveSettingsSignal.emit()
+			self.saveSettingsSignal.emit(False)
 
 		elif what == 'setDirtyPage':
 			pass #self.pageLoader._setDirtyPage(**args)
