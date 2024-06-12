@@ -19,23 +19,16 @@ from qshot.lib import qdebug
 from qshot import constants as c
 import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.gui.readers as rd
 from _init_qt import SPLASHSCREEN
 from qshot import loggers
-import qshot._timing as _timing
 from qshot.qsix import map2
 
 if qshot.TYPE_CHECKING:
 	from qshot.api import entitylist_base
 
 ##if _timing.OPTIONS['time_entity_grid_load']:
-
-MEGA_CLEAN_STUPID_VERSION_LOADING = True
-SEPARATE_THUMBNAIL_LOAD = True
-SEPARATE_THUMBNAIL_DEBUG = False
-STREAMLINED_VERSION_LOADING_BETA = False
 _WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE') # avoid grief with Wing debugger when calling len on EntityList
 
 
@@ -46,12 +39,12 @@ class GridLoader(object):
 
 	def __init__(
 		    self,
-		    grid,     # type: entity_grid.PageGrid
-		    APPX,     # type: qshot.core.Application | qshot.application.QshotApp
+		    grid,  # type: entity_grid.PageGrid
+		    APPX,  # type: qshot.core.Application | qshot.application.QshotApp
 		    project,  # type: dict
-		    parent,   # type: entity_grid.PageGrid
-		    pageType, # type: str
-		    DADDY     # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
+		    parent,  # type: entity_grid.PageGrid
+		    pageType,  # type: str
+		    DADDY   # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
 		):
 		self.daddyGrid = grid
 
@@ -61,7 +54,6 @@ class GridLoader(object):
 		self.pageType = pageType
 		self.DADDY = DADDY
 		self._setCurrentFilters(qshot.NULL, caller='GridLoader.__init__')
-		#self._logTiming = _LogTiming(self.pageType)
 
 	def load17(
 		    self,
@@ -82,7 +74,7 @@ class GridLoader(object):
 		for arg in (
 			'injectRows2018',
 			'injectDataIntoRows',
-			):
+		):
 			if locals()[arg]:
 				qshot.RAISE_HELL('arg IS used: ' + arg)
 		if 'inject' in kwargs:
@@ -202,9 +194,6 @@ class GridLoader(object):
 			filters = deepcopy(filters)
 		self._currentFilters = filters
 
-	# Absolute GODDAMN mess - we're in the middle of a refactor here, so all
-	# the old code still remains for comparision. `entity_grid_load.py` is the new,
-	# clean version that will eventually replace this nightmare
 	def _loadProgressively(
 		    self,
 		    entity_type, # type: str
@@ -252,16 +241,7 @@ class GridLoader(object):
 		# If it's more, we'll load the main entity data into the
 		# grid first
 		if instaLoadVersions:
-			if MEGA_CLEAN_STUPID_VERSION_LOADING:
-				self._loadVersions(strategy='all', entity_list=entity_list, instaLoad=True)
-			else:
-				if SEPARATE_THUMBNAIL_LOAD:
-					self._loadprog.debug('Separate thumbnail load')
-					self._loadVersions(strategy='all', entity_list=entity_list)
-				else:
-					self._loadprog.debug('Some old shit')
-					self._loadVersionsOLD(instantLoad=True, entity_list=entity_list)
-
+			self._loadVersions(strategy='all', entity_list=entity_list, instaLoad=True)
 		#-----------------------------------------------------------------------
 		if instaLoadTasks:
 			self._loadprog.debug('Instaload tasks')
@@ -281,34 +261,17 @@ class GridLoader(object):
 		#-----------------------------------------------------------------------
 		# main data loaded - fill grid
 
-		self._loadprog.debug("Fill grid")
 		self.fillGrid(entity_list, caller='PageGrid._loadProgressively',
 		              injectDataIntoRows=injectDataIntoRows,
 					  selectRowsAfterLoad = False,
 		              emit_selection_changed=False)
-		self._loadprog.debug('Fill grid DONE - %i rows: %s sec'\
-		                   % (len(entity_list), round(time.time()-tm, 3)))
 
 		self.repaint()
 
 		#-----------------------------------------------------------------------
 		# Delayed loading versions/tasks
 		if entity_type=='Shot' and not instaLoadVersions:
-			if MEGA_CLEAN_STUPID_VERSION_LOADING:
-				self._loadVersions(strategy='all', entity_list=entity_list, instaLoad=False)
-			elif SEPARATE_THUMBNAIL_LOAD:
-				self._loadprog.debug("Do version thumbnails")
-				self._loadVersions(strategy='thumbnails', entity_list=entity_list)
-				self.repaint()
-				self._loadprog.debug("Do version - rest of the shit")
-				self._loadVersions(strategy='rest_of_shit', entity_list=entity_list)
-			elif STREAMLINED_VERSION_LOADING_BETA:
-				self._loadprog.debug("STREAMLINED_VERSION_LOADING_BETA")
-				self._loadVersions(strategy='STREAMLINED_VERSION_LOADING_BETA', entity_list=entity_list)
-			else:
-				self._loadprog.debug("Do version - old style (thumbnails and data at same time)")
-				#self._loadVersionsOLD(instantLoad=False, entity_list=entity_list)
-				self._loadVersions(strategy='all', entity_list=entity_list, instaLoad=True)
+			self._loadVersions(strategy='all', entity_list=entity_list, instaLoad=False)
 			self.repaint()
 
 		if 	not instaLoadTasks and self.project['code'] != 'qvisten_assets':
@@ -418,112 +381,23 @@ class GridLoader(object):
 			self.repaint()
 
 	def _loadVersions(self, strategy, entity_list, instaLoad=False):
-		# This ridiculous method contains several different ways of loading versions.
-		# The new way is to load thumbnails first, then the rest of the version data.
-		# This will make thumbnails a liiiiittle faster - but the difference is just
-		# 1/3 of a second. So unless we only load for visualIndexes first, it's a
-		# bloody waste of time that just makes the code harder to understand.
-		# Additionally - we still have the old way of loading (all data at once)
-		# left in the code - in case we change our minds.
-		# This needs to be cleaned up bigtime of course, but let's leave it as is
-		# for the time being, since it's super stable.
-		# 2021: This has been fixed in another branch, but not merged to devg/master
-		# 2024: Yeah, I know
-
 		self._timer.start_timer(
 			'fetch_versions', 'Load versions (strategy: %s, %i entites' % (strategy, len(entity_list))
 		)
-
 		selected_step_only = self.app18.preferences2018.playPrefs.get(
 			c.show_selected_step_only, False
 		)
-		if MEGA_CLEAN_STUPID_VERSION_LOADING:
-			columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
-			versions_all = rd.add_latest_version_to_shots(
-				entity_list,
-				self.DADDY.page.step,
-				inject = False,
-				columns = columns,
-				map_entity = False,
-				strategy = strategy,
-				show_selected_step_only=selected_step_only,
-				caller = '_loadVersions'
-			)
-		else:
-##			parent = self.daddyGrid
-	##		logMsg = '_loadVersions, strategy: %s, %i entites' % (strategy, len(entity_list))
-	##		_HELLO = 0
-			if strategy=='rest_of_shit':
-				self._loadprog.info('_loadVersions, strategy: %s, %i entites' % (strategy, len(entity_list)))
-
-	##			columns = ['id',  'code',  'status', 'oldest', 'missing_frameranges',
-	##			           'size', 'length', 'path_root', 'path_base', '_filetypes',
-	##			           'source_in', 'source_out', 'project_id', 'shot_id', 'step']
-
-				#ids = map(str, loaded_versions.ke ys())
-				#query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))
-				#versiondata = execute(query)
-				#rn._add_paths_to_versions(self.project, versiondata)
-
-				versions_all = \
-					rd.add_latest_version_to_shots(entity_list,
-												   self.DADDY.page.step,
-												   inject = False,
-												   columns = None,
-												   map_entity = False,
-												   show_selected_step_only=selected_step_only,
-												   caller = '_loadVersions - rest_of_shit')
-
-				loaded_versions = dict((v['id'],v)
-				                       for v in self.__last_version_fetch.values())
-				for shot_id, v in versions_all.items():
-					loaded_versions[v['id']].update(v)
-	##			del self.__last_version_fetch, loaded_versions, shot_id, v,
-
-				#versions = dict((v['shot_id'],v) for v in loaded_versions.values())
-
-	##			if SEPARATE_THUMBNAIL_DEBUG:
-	##				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION DATA %s' % round(time.time()-_tm, 3))
-	##
-	##				# Load the data again, the old way
-	##				columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
-	##				versions = rd.add_latest_version_to_shots(entity_list,
-	##				                                            self.DADDY.page.step,
-	##				                                            inject = False,
-	##				                                            columns = columns,
-	##				                                            caller = '_loadVersions')
-	##				self._loadtime.notice('SEPARATE_THUMBNAIL_DEBUG - VERSION OLD STYLE %s'
-	##				                      % round(time.time()-_tm, 3))
-			else:
-				if strategy=='thumbnails':
-					#self._loadprog.info(logMsg)
-					#import qshot.sql.model as m
-					#V = m.Version
-					columns = rd.VERSION_LOAD_COLUMNS['Version']['thumbnails_only']
-				else:
-					# Loading whole versions at once. Use default columns
-					columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
-
-	##			else:
-	##				columns = None # use default
-	##			#	self._loadprog.info(logMsg)
-	##			#	columns = read3.LOAD_COLUMNS['Version']['main']
-
-				versions_all = \
-					rd.add_latest_version_to_shots(entity_list,
-												   self.DADDY.page.step,
-												   inject = False,
-												   columns = columns,
-												   map_entity = False,
-												   strategy = strategy,
-												   show_selected_step_only=selected_step_only,
-												   caller = '_loadVersions')
-##		self._timer.finish_timer
-
-##			if strategy=='thumbnails' and SEPARATE_THUMBNAIL_DEBUG:
-##				self._loadtime.nag('Loaded Version thumbnails: %i versions, %s sec' % (len(versions_all), round(time.time()-_tm, 3)))
-
-
+		columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
+		versions_all = rd.add_latest_version_to_shots(
+	        entity_list,
+	        self.DADDY.page.step,
+	        inject = False,
+	        columns = columns,
+	        map_entity = False,
+	        strategy = strategy,
+	        show_selected_step_only=selected_step_only,
+	        caller = '_loadVersions'
+	    )
 		self._timer.finish_timer(
 			'fetch_versions', 'Loaded versions (strategy: %s, %i entites)' % (strategy, len(entity_list))
 		)
@@ -531,51 +405,22 @@ class GridLoader(object):
 		self._timer.start_timer(
 			'populate_versions', 'Injecting versions into grid (strategy: %s, %i entites)' % (strategy, len(entity_list))
 		)
-
-		if strategy=='thumbnails':# or (MEGA_CLEAN_STUPID_VERSION_LOADING and instaLoad):
-			self.__last_version_fetch = versions_all
-			thumbnails = {}
-			for shot_id, v in versions_all.items():
-				if v and v['_thumbnail']:
-					thumbnails[shot_id] = v['_thumbnail']
-
-			self._loadprog.info('Inject thumbnails (%i versions)' % len(versions_all))
-			self.daddyGrid.gridUpdater.injectColumn2017(
-				'_thumbnail', thumbnails, 'GridLoader._loadVersions>thumbnail 1'
-			)
-			del thumbnails
-
-		elif strategy=='rest_of_shit' or instaLoad is False:
-			#if MEGA_CLEAN_STUPID_VERSION_LOADING:
-			#	thumbnails = {}
-			#	for shot_id, v in versions_all.items():
-			#		if v and v['_thumbnail']:
-			#			thumbnails[shot_id] = v['_thumbnail']
-            #
-			#	self.daddyGrid.gridUpdater.injectColumn2017(
-			#		'_thumbnail', thumbnails, 'GridLoader._loadVersions>thumbnail 2'
-			#	)
+		if instaLoad is False:
 			self.daddyGrid.gridUpdater.injectColumn2017(
 				'version_latest', versions_all, 'GridLoader._loadVersions>version'
 			)
 
-			# Inject version columns into shots. Same as below - gonna merge:
-			if 1:
-				# Jens' playlist bug
-				thumbnails = {}
-				update_shots = []
-				shots_by_id = {e['id']: e for e in entity_list}
-				for shot_id, v in versions_all.items():
-					entry = {'id': shot_id}
-					shot = shots_by_id[shot_id]
-					if v and CONFIG.VERSIONS_IN_SHOTLIST:
-						for col in v.keys():
-							shot['Version>'+col] = v[col]
-					update_shots.append(entry)
-					entry['_thumbnail'] = v['_thumbnail']
-				self.daddyGrid.DATA.updateRows(update_shots, secret='skdjksjd')
-##			except Exception as err:
-##				qshot.report_exception()
+			update_shots = []
+			shots_by_id = {e['id']: e for e in entity_list}
+			for shot_id, v in versions_all.items():
+				entry = {'id': shot_id}
+				shot = shots_by_id[shot_id]
+				if v and CONFIG.VERSIONS_IN_SHOTLIST:
+					for col in v.keys():
+						shot['Version>'+col] = v[col]
+				update_shots.append(entry)
+				entry['_thumbnail'] = v['_thumbnail']
+			self.daddyGrid.DATA.updateRows(update_shots, secret='skdjksjd')
 
 		else:
 			# Merge versions immediately into shots, when not doing delayed,
@@ -588,26 +433,13 @@ class GridLoader(object):
 				shot['version_latest'] = v
 
 				if v:
-					if MEGA_CLEAN_STUPID_VERSION_LOADING:
-						if v['_thumbnail']:
-							thumbnails[shot_id] = v['_thumbnail']
-							shot['_thumbnail'] = v['_thumbnail']
-							for col in v.keys():
-								shot['Version>'+col] = v[col]
-					else:
-						if CONFIG.VERSIONS_IN_SHOTLIST:
-							for col in v.keys():
-								shot['Version>'+col] = v[col]
-						if v['_thumbnail']=='deferred':
-							v
+					if v['_thumbnail']:
+						thumbnails[shot_id] = v['_thumbnail']
 						shot['_thumbnail'] = v['_thumbnail']
+					for col in v.keys():
+						shot['Version>'+col] = v[col]
 				else:
 					shot['_thumbnail'] = ''
-
-##			if MEGA_CLEAN_STUPID_VERSION_LOADING:
-##				self.daddyGrid.gridUpdater.injectColumn2017(
-##				    '_thumbnail', thumbnails, 'GridLoader._loadVersions>thumbnail 3'
-##				)
 
 		for s in entity_list:
 			if s.get('version_latest') in (None, 'deferred_load'):
@@ -619,52 +451,6 @@ class GridLoader(object):
 			'populate_versions', 'Injeced versions into grid (strategy: %s, %i entites)' % (strategy, len(entity_list))
 		)
 
-	def _loadVersionsOLD(self, instantLoad, entity_list):
-		parent = self.daddyGrid
-		self._loadlog.debug('')
-
-		columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
-		versions = rd.add_latest_version_to_shots(entity_list,
-												  self.DADDY.page.step,
-												  inject = False,
-												  columns = columns,
-												  caller = '_loadVersions')
-		if not versions:
-			return
-
-		if instantLoad:
-			# Merge versions imediately into shots, when not doing delayed,
-			# separate versions loading.
-			shots_by_id = dict((e['id'],e) for e in entity_list)
-			for shot_id, version in versions.items():
-				shots_by_id[shot_id]['version_latest'] = version
-
-				if CONFIG.VERSIONS_IN_SHOTLIST:
-					if qshot._QGRID_ENTITY:
-						for c in version._KoLuMnS:
-							shots_by_id[shot_id]['Version>'+c] = version[c]
-					else:
-						for c in version.keys():
-							shots_by_id[shot_id]['Version>'+c] = version[c]
-
-				if version:
-					if version['_thumbnail']:
-						shots_by_id[shot_id]['_thumbnail'] = version['_thumbnail']
-					else:
-						shots_by_id[shot_id]['_thumbnail'] = 'no thumbnail on version'
-				else:
-					shots_by_id[shot_id]['_thumbnail'] = 'no damn version'
-		else:
-			thumbnails = {}
-			for shot_id, v in versions.items():
-				if v and v['_thumbnail']:
-					thumbnails[shot_id] = v['_thumbnail']
-
-			parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
-			                                    'GridLoader._loadVersions>thumbnail')
-
-			parent.gridUpdater.injectColumn2017('version_latest', versions,
-			                                    'GridLoader._loadVersions>version')
 
 	def injectAssets_callback(self, data):
 		self._loadlog.debug('')
@@ -781,7 +567,7 @@ class GridLoader(object):
 
 	def fetchData(self, filters, limit=CONFIG.TASK_TOTAL, query_name='', caller=''):
 		"""margle!-banana-2003-@(!"""
-		self._timer.start_timer('"margle!-banana-2003-@(!', 'Fetch more stuff')
+		self._timer.start_timer('fetchData', 'Fetch more stuff')
 		self._loadlog.debug('')
 		grid = self.daddyGrid
 		import qshot.gui.readers.take as readtake
@@ -804,7 +590,7 @@ class GridLoader(object):
 			limit = limit,
 			caller = caller
 		)
-		self._timer.finish_timer('"margle!-banana-2003-@(!', 'Fetch more stuff')
+		self._timer.finish_timer('fetchData', 'Fetch more stuff')
 		return result
 
 
@@ -845,8 +631,7 @@ class GridLoader(object):
 		if (
 			include_ids or force_load
 			or (
-				not filters2
-				or filters2 == qshot._NO_VALUE
+				not filters2 or filters2 == qshot._NO_VALUE
 				and getattr(self, 'entityList', None)
 			)
 		):
@@ -908,7 +693,6 @@ class GridLoader(object):
 			# The following is incredibly clunky, but has to be this way until
 			# qgrid.data refactor is done
 			slected = grid.view3().getSelected()
-			oldstyle = []
 			for x in slected:
 				selectedIndex, selectedItem = (x['getSelected_REFACTORING_index'], x.treeItemx)
 				if not selectedItem.isGroupingRow:
@@ -939,15 +723,15 @@ class GridLoader(object):
 
 	def fillGrid(
 		    self,
-		    entities = None,                # type: list[dict] | entityList.EntityList | list[entitylist_base.Entity]
+		    entities = None,  # type: list[dict] | entityList.EntityList | list[entitylist_base.Entity]
 		    inject = False,
 		    emit_selection_changed = None,  # type: bool | None
 		    caller = '?',
-		    selectRows = None,              # type: list | None
-		    injectDataIntoRows = None,      # type: dict | None
+		    selectRows = None,  # type: list | None
+		    injectDataIntoRows = None,  # type: dict | None
 		    selectRowsAfterLoad = True,
 		    highlight = 0,
-		    highlightColor = None           # Qtgui.QColor | list(int) | str
+		    highlightColor = None  # Qtgui.QColor | list(int) | str
 		):
 		# FixMe: rename `inject` to append_rows or something
 		if hasattr(self, '_timer'):
@@ -957,7 +741,6 @@ class GridLoader(object):
 					self.__class__.__name__, len(entities), caller
 				)
 			)
-
 		grid = self.daddyGrid
 
 		if hasattr(entities, '_listcount') and _WINGDB_ACTIVE:
@@ -965,6 +748,7 @@ class GridLoader(object):
 			entityCount = entities._listcount() # type: int # type: ignore
 		else:
 			entityCount = len(entities)
+
 		if not entityCount:
 			if inject or injectDataIntoRows:
 				raise Exception('CHECK THIS: inject no data; clear controller/sourcedata')
@@ -1061,6 +845,7 @@ class GridLoader(object):
 		if not selectRows and emit_selection_changed is not False:
 			# Make Randi happy - auto select the first row
 			# FixMe: This isn't always the best way to go
+			# Come oooon, FIX IT!
 			m = grid.model()
 			root = m.rootItem
 			first = root.child(0)
@@ -1079,7 +864,6 @@ class GridLoader(object):
 			grid._selected_rows = None
 			if emit_selection_changed:
 				grid.viewManager.currentView._emitSelectionChange('afterSelectionChanged', caller='GridLoader.fillGrid')
-
 
 	@property
 	def entityList(self):
