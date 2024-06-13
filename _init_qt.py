@@ -19,7 +19,7 @@ import os, sys, time
 _PRINT_TIMING = True
 ##_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\when_a_woman_strikes_2019.jpg"
 if sys.version_info.major==3:
-    _SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\SPLASH.jpg"
+    _SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\SPLASH2.png"
 else:
     _SPLASHSCREEN_PATH = 'qshot_3.0_alpha' if 'beta' in __file__ and os.name=='nt' else 'qshot_3.13'
 

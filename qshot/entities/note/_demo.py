@@ -1,11 +1,9 @@
 from __future__ import print_function
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, QtWidgets as QtWdg # type: ignore
 import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
-from qshot.application import QshotApp
-import qshot.icons2 as qicons
 import qshot.entities.note.note_application as note_app
 
 
@@ -68,15 +66,18 @@ class _NoteDemoWindow(QtGui.QWidget):
 		self.appOld.set_context(entity, refresh_gui=True)
 
 def demoWindow():
-	config_page = {'app_id': (qshot.__id2__, 'Demo/NoteApp'),
-	               'gridConfig': {'enableDragXXX': True,
-	                              'initialView': '',
-	                              'thumbnailRatio': 1.7777777699999999},
-	               'name': 'NotePanel',
-	               'page_type': 'Shot',
-	               'projectname': 'qshot_test_project',
-	               'objectName2018': '3ie39w3uidj'
-	               }
+	config_page = {
+		'app_id': (qshot.__id2__, 'Demo/NoteApp'),
+		'gridConfig': {
+			'enableDragXXX': True,
+			'initialView': '',
+			'thumbnailRatio': 1.7777777699999999
+			},
+		'name': 'NotePanel',
+		'page_type': 'Shot',
+		'projectname': 'qshot_test_project',
+		'objectName2018': '3ie39w3uidj'
+	}
 
 	def on_note_updated(action, note):
 		print('on_note_updated', action, note)
