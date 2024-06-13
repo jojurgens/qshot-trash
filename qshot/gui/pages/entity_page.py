@@ -1360,7 +1360,8 @@ class EntityPage(object):
 
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
-		qshot.RAISE_HELL('please go away 2014')
+		# Used by version toolbar Open Folder button at least!
+		#### qshot.RAISE_HELL('please go away 2014')
 		self._log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
 		if self.page_type=='Asset':
 			self._command_delegator('open_dir_2018', {})

@@ -464,12 +464,12 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			)
 		self.addSeparator()
 		self.makeAction(
-		    'Show History', self.showHistoryWindow, actionName='show_row_history'
+		    'Show &History', self.showHistoryWindow, actionName='show_row_history'
 		)
 
 		columnName = self.first.kolumnConfig.nicename
 		self.makeAction(
-		    'Show History (%s)' % columnName,
+		    'Show H&istory (%s)' % columnName,
 		    self.showColumnHistoryWindow,
 		    actionName='show_column_history'
 		)

@@ -116,8 +116,6 @@ class QshotApp(_base):
 		# We MUST ensure prefs are written before launching any new Qshot processes,
 		# so call saveWindowSettings directly rather than using signal
 		self.window.saveWindowSettings()
-		#if not exit and qsettings:
-		#	qsettings.setValue('OVERRIDE_offset_window', True)
 
 		command = '{python} {script}'.format(
 			python = qenv.PYTHONW_DEFAULT if pyw else qenv.PYTHON_DEFAULT,

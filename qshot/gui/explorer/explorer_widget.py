@@ -644,7 +644,6 @@ def _demo():
 	import _init_qt
 	qapp = _init_qt.startup()
 
-	from qshot.qt import all as qt
 	from qshot.lib.qdebug.widgets import make_debug_hotkeys
 	import qshot.config.projects
 	reload(qshot.config.projects)

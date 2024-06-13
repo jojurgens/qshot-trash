@@ -34,7 +34,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		if self.first.sourcedata['entity_type'] in ('Shot', 'Version'):
 			self.makeAction(
-				"QuickPlay (q)",
+				"&QuickPlay (q)",
 				lambda: self.signal_command.emit('_showPlayerPopup',
 												 {'entities': self.selectedEntities()}),
 				icon = qicons.film.play_smallArrow_darktheme,
@@ -94,7 +94,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				)
 			if not parentIsSubTab:
 				self.makeAction(
-					"Load All Shots in Sequence",
+					"Load All Shots in Se&quence",
 					self.loadSiblingsCommand,
 					icon = qicons.shotgun.Shot,
 					tooltip = qhelp.shot_load_all_shots_in_seq
@@ -108,7 +108,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction(
-			'Search for new versions', self.showScanVersionsDialog,
+			'Search for New &Versions', self.showScanVersionsDialog,
 			qicons.actions.search
 		)
 		self.addSeparator()
@@ -342,17 +342,17 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 
 		actions = [
 			# name,             key,               path,  enable
-		    ('Sequence Folder', 'seqdir',          '',  True),
-		    ('Current Version', 'current_version', '',  shotSelected),
+		    ('Se&quence Folder', 'seqdir',          '',  True),
+		    ('Current &Version', 'current_version', '',  shotSelected),
 		    ('', '', '', ''),
-			('Anim Folder',     'animdir',         '', shotSelected),
-			('CfxSim Folder',   'cfxsimdir',       '', shotSelected),
-			('Light Folder',    'lightdir',        '', shotSelected),
-			('Comp Folder',     'compdir',         '', shotSelected)
+			('&Anim Folder',     'animdir',         '', shotSelected),
+			('Cf&xSim Folder',   'cfxsimdir',       '', shotSelected),
+			('&Light Folder',    'lightdir',        '', shotSelected),
+			('&Comp Folder',     'compdir',         '', shotSelected)
 		]
 
 		actions2 = explorer_widget.getShotFolderPaths(slected[0]['project'], 'output')
-		actions.append([['Render output'], '','',''])
+		actions.append([['&Render output'], '','',''])
 		for name, key in actions2:
 			actions.append((name + ' output', key, {}, shotSelected))
 
@@ -562,26 +562,26 @@ class UsdMenu(QtGui.QMenu):
 			self._log.debug(str(func).split(' ')[1])
 
 		makeAction(
-			self, "Anim Cache",
+			self, "Anim &Cache",
 			lambda *x: EXECUTE(launch_files.cache_usd, 'launch', entity, 'animcache', parent),
 			icon = qicons.logos.usd
 		)
 		makeAction(
-			self, "SlapRender",
+			self, "Slap&Render",
 			lambda *x: EXECUTE(
 				launch_files.cache_usd, 'launch', entity, 'slaprender', parent
 			),
 			icon = qicons.logos.usd
 		)
 		makeAction(
-			self, "Open AnimCache Folder",
+			self, "Open AnimCache &Folder",
 			lambda *x: EXECUTE(
 				launch_files.cache_usd, 'open_cachedir', entity, 'animcache', parent
 			),
 			icon = qicons.filetypes.folder
 		)
 		makeAction(
-			self, "Open SlapRender Folder",
+			self, "Open SlapRender Fol&der",
 			lambda *x: EXECUTE(
 				launch_files.cache_usd, 'open_cachedir', entity, 'slaprender', parent
 			),

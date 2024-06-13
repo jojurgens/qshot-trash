@@ -107,6 +107,10 @@ class JsonSettings(object):
 			return {
 			    '__sortorder__': True, 'data': int(obj)
 			}
+		elif isinstance(obj, Qt.Orientation):
+			return {
+			    '__orientation__': True, 'data': int(obj)
+			}
 		elif isinstance(obj, QtCore.QPoint):
 			return {
 				'__qpoint__': True, 'data': (obj.x(), obj.y())
@@ -139,6 +143,12 @@ class JsonSettings(object):
 			return (
 				Qt.SortOrder.DescendingOrder if dct['data'] == 0 else Qt.SortOrder.AscendingOrder
 			)
+		elif '__orientation__' in dct:
+			return (
+				Qt.Orientation.Horizontal if dct['data'] == 1 else Qt.Orientation.Vertical
+			)
+		elif '__qpoint__' in dct:
+			return QtCore.QPoint(*dct['data'])
 		elif '__qpoint__' in dct:
 			return QtCore.QPoint(*dct['data'])
 		elif '__qsize__' in dct:
