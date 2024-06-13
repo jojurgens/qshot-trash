@@ -13,8 +13,8 @@ from qshot.sql.model import (
 	Project, User, Department, Role, Client,
 	ProjectCost, Software, Service, UserService, ProjectService
 )
-from qshot.apps.qproject.qore_sync.core import MegaSyncer
-from qshot.apps.qproject.qore_sync.position import SyncPositions
+from .core import MegaSyncer
+from .position import SyncPositions
 
 from qshot.sql import events
 events.NO_EVENTS2 = True

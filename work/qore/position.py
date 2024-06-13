@@ -1,7 +1,7 @@
 import datetime as dt
 
-from qshot.apps.qproject.qore_sync.core import MegaSyncer, DRY_RUN
 from qshot.sql.model import Project, User, Department, Role, Position
+from .core import MegaSyncer, DRY_RUN
 
 
 class SyncPositions(MegaSyncer):
