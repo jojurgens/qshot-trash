@@ -120,7 +120,7 @@ def set_value(entities, columnName, value):
 
 	if entities:
 		for ent in entities:
-			ent[columnName] = value
+			ent[columnName] = str(value) if columnName=='status' else value
 		ent.commit()
 
 		entities = [x.extract() for x in entities] # not here

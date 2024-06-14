@@ -5,7 +5,8 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar # @import_error_wtf 2019-10-10
 import qshot.config.tasks as config_tasks
-if qshot.DEBUGMODE:
+
+if 'dev' in __file__.lower():
 	import qshot.gui.sidebar.sidebar_seqlist2 as sb
 else:
 	import qshot.gui.sidebar.sidebar_seqlist as sb

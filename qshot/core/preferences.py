@@ -1,6 +1,4 @@
-from __future__ import print_function
-from __future__ import absolute_import
-from qshot.qsix import basestring, long, map2, cPickle
+from qshot.qsix import basestring, long, cPickle
 
 __all__ = ['Preferences']
 import time
@@ -8,8 +6,9 @@ import datetime as dt
 from copy import deepcopy
 
 import qshot
+##import _qshot_bootstrap
 from qshot import loggers
-_PREFSLOG = loggers.getLogger('qshot.PREFS.core_preferences')
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS.core_preferences')
 
 class _Constants(object):
 	PROJECT = 'project2018'
@@ -27,19 +26,19 @@ class Preferences(object):
 	_preference_defaults = {'prefs_from_core_Preferences': 'puke'}
 	"""Defaults may be stored here or on the app""" # perhaps use only one
 
-	_FUNKY_PREFS_REFACTOR_2020 = False # qload only, for now
-
 	def __init__(self, app, preference_defaults, save_prefs_to_db):
+		import qshot.qt.settings as qtsettings
+
 		if not isinstance(app.id_2018, (list, tuple)):
 			qshot.RAISE_HELL('App has no version number - settings will not be saved')
+
 		_PREFSLOG.info(str(app))
 		self._app = app # app ok
 		self._cleared_settings = False
 
 		# The following are set when reading prefs - but we set them here to help
 		# with code completion in Wing/PyCharm. Note that these are QshotGui only - need to refactor
-		if not self._FUNKY_PREFS_REFACTOR_2020:
-			self.children = {}
+		self.children = {}
 
 		self.widgets = {}
 
@@ -50,8 +49,12 @@ class Preferences(object):
 		# have been set already, to faciliate code completion and such. This has
 		# the same effect as just defining defaults in a dict, so the saved
 		# settings will always win
-		for k, v in self._settings.settings().items():
-			self.__dict__[k] = v
+		if qtsettings.SIMPLIFIED_LOAD:
+			for k, v in self._settings._saved_settings.items():
+				self.__dict__[k] = v
+		else:
+			for k, v in self._settings.settings().items():
+				self.__dict__[k] = v
 
 		self._stateful_widgets = {}
 
@@ -70,12 +73,10 @@ class Preferences(object):
 		self.last_version_used = qshot.__version__.split(' ')[0]
 
 	def _force_restore_settings_hack(self):
-		if not self._FUNKY_PREFS_REFACTOR_2020:
-			for k, entry in self.children.items():
-				if 'NO_PROJECT/MyTasks-page' in k and '/grd' in k:
-					entry['columnsHidden'] = []
-					entry['columnsVisible'] = []
-
+		for k, entry in self.children.items():
+			if 'NO_PROJECT/MyTasks-page' in k and '/grd' in k:
+				entry['columnsHidden'] = []
+				entry['columnsVisible'] = []
 
 	def _apply_defaults(self, prefs, defaults):
 		for k, v in defaults.items():
@@ -89,7 +90,7 @@ class Preferences(object):
 
 	_marker = object()
 	def get(self, key, default=_marker):
-		_PREFSLOG.debug("Get preferences for '%s'" % key)
+		_PREFSLOG.nag("Get preferences for '%s'" % key)
 		# Hack - when creating a duplicate page, reuse prefs from first one
 		# YOU STUPID BALL OF WOOL
 		# I don't think this works - or has even been implemented
@@ -130,8 +131,11 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
-		if self._FUNKY_PREFS_REFACTOR_2020:
-			return self.save_preferences_2020()
+		import qshot.qt.settings as qtsettings # no circle jerk here, thank you
+
+		tm = time.time()
+		import qshot # stupid Python
+
 		_PREFSLOG.debug("")
 		if self._cleared_settings: # This is usually True if user has selected "Clear P" in gui. If so, do nothing
 			return
@@ -198,11 +202,6 @@ class Preferences(object):
 			qshot.RAISE_HELL('PREFS SIDEBAR')
 		data.pop('sidebars', None) # huh?
 
-		# Parts of the prefs are still in the old GuiConfig system, so call save
-		# on that as well. The actual data will be written by that class.
-		if hasattr(self._app, 'global_config'):
-			self._app.global_config.save()
-
 		# Okay... So, the current system is to write prefs for
 		# each widget/objectName. But what if we want to write directly to prefs
 		# Maybe above should be getWidgetState and writing directly should be getPreferences
@@ -210,96 +209,20 @@ class Preferences(object):
 		# Just trying this out for now...
 		for item in self._app.registry.connected_list:
 			if hasattr(item, 'getPrefs2020'):
+				qshot.RAISE_HELL('getPrefs2020')
 				prefs = item.getPrefs2020()
 				if any([k in data.keys() for k in prefs.keys()]):
 					qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
 
-		self._settings.save(data)
-		_PREFSLOG.debug("")
+		data['__qsettings'] = qtsettings.get_settings_debugdata(self._app)
+		_PREFSLOG.info('Got all core.preferences in {:.2f} seconds'.format(time.time()-tm))
 
-	def save_preferences_2020(self):
-		_PREFSLOG.debug("")
+		# Parts of the prefs are still in the old GuiConfig system, so call save
+		# on that as well. The actual data will be written by that class.
+		if hasattr(self._app, 'global_config'):
+			self._app.global_config.saveGuiConfig()
 
-		if self._cleared_settings:
-			# This is usually True if user has selected "Clear Preferences" in gui. If so, do nothing
-			return
-
-		# Auto save state for widgets that have a getWidgetState method.
-		# These are saved to the `widgets` dict, keyed by objectName
-		widgets = {}
-		connected = (self._app.registry.connected_list
-					 if hasattr(self._app, 'registry')
-					 else self._app._children)
-		for item in connected:
-			# Loop through all widgets that are known to app and call the relevant
-			# getWidgetState on those that have that method.
-
-			if hasattr(item, 'getWidgetState'):
-				name = self._validate_widget(item)
-
-				if name in widgets:
-					qshot.RAISE_HELL('Duplicate objectName: %s' % name)
-					continue
-
-				state = item.getWidgetState()
-
-				if state==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work
-					self.widgets.pop(name, None)
-				elif prefs:
-					self.widgets[name] = state
-
-		for item in connected:
-			if hasattr(item, 'getPrefs2020'):
-				prefs = item.getPrefs2020()
-				#if any([k in self.__dict__.keys() for k in prefs.keys()]):
-				#	qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
-				for k, v in prefs.items():
-					setattr(self, k, v)
-
-		# Settings are stored on Preferences object. Should probably store it on one attr
-		#data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
-		#[data.pop(k) for k in viewkeys(data) if k.startswith('_')] # Remove stuff on this class that are NOT actually prefs
-
-		data = {}
-		for k, v in self.__dict__.items():
-			if not k.startswith('_'): # Skip stuff on this class that are NOT actually prefs
-				data[k] = v
-		self._settings.save(data)
-		_PREFSLOG.debug("")
-
-	def save_backup(self):
-		from qshot.qt import qsettings
-		backup_date = dt.datetime.now()
-
-		self.save_preferences()
-
-		bkp = qsettings.save_backup('qshot-3.0', 'QshotWindow', backup_date)
-		bkp = qsettings.save_backup('qshot-3.0', 'OLD_CONFIG', backup_date)
-		if qshot.DEBUGMODE:
-			bkp.parent.startfile()#openSettingsDir()
-		self._app.window.showInfo(
-			'Saved settings to %s' % bkp,
-			'Backup Settings'
-		)
-
-	def restore_backup(self):
-		from qshot.qt.qsettings import restore_backup_dialog
-		happy = restore_backup_dialog(
-			self._app.window, (
-				('qshot-3.0', 'QshotWindow'),
-				('qshot-3.0', 'OLD_CONFIG'))
-		)
-		if happy:
-			self._cleared_settings = True # stops writing any more prefs
-			self._app.window.showInfo(
-				title = 'Happy Ballzz',
-				message = 'Restored settings. Please restart QShot!'
-			)
-		else:
-			self._app.window.showError(
-				title = 'Something went wrong',
-				message = 'Failed to restore preferences'
-			)
+		self._settings.saveAppPrefs(data)
 
 	def clear_preferences(self):
 		_PREFSLOG.info('Restore defaults')
@@ -307,10 +230,8 @@ class Preferences(object):
 		self._cleared_settings = True
 
 		# Clear ugly old settings as well
-		from qshot.qt import QtCore
-		_QSETTINGS_ID = [qshot.__id2__, 'OLD_CONFIG']
-		settings = QtCore.QSettings(*_QSETTINGS_ID)
-		settings.clear()
+		from qshot.qt.settings.helpers import remove_all
+		remove_all()
 
 	def _validate_widget(self, item):
 		if not hasattr(item, 'objectName'):
@@ -340,21 +261,33 @@ class Preferences(object):
 
 class QtSettings(object):
 	def __init__(self, app):
-		_PREFSLOG.debug('')
 		from qshot.qt.QtCore import QSettings
+		import qshot.qt.settings as qtsettings
+		_PREFSLOG.debug('')
+
 		self._app = app # Can't connect - app.registry doesn't exist yet
 		self._id_2018 = app.id_2018
 
-		self._qsettings = QSettings(*self._id_2018) # ('qshot-3.0', 'QshotWindow')
-		self._saved_settings = None
+		if qtsettings.SIMPLIFIED_LOAD:
+			import qshot.qt.settings as qtsettings # avoid circular
+			self._qsettings = qtsettings.getQSettings(*self._id_2018) # ('qshot-3.0'/'qshot-3.0-py3', 'QshotWindow')
+			self._saved_settings = qtsettings.allKeysValues(self._qsettings)
 
-	def settings(self, refresh=False, echo=False):
+			if qtsettings.ASSERT_ALL_KEYS_VALUES:
+				qsettings2 = QSettings(*self._id_2018)
+				_saved_settings2 = {}
+				for k in qsettings2.allKeys():
+					_saved_settings2[k] = qsettings2.value(k)
+				assert self._saved_settings == _saved_settings2
+		else:
+			self._qsettings = QSettings(*self._id_2018)
+			self._saved_settings = {}
+
+	def settings(self, refresh=False):
+		import qshot.qt.settings as qtsettings
+		if not qtsettings.SIMPLIFIED_LOAD:
+			raise DeprecationWarning('foob')
 		tm = time.time()
-
-		if qshot.DEBUGMODE:
-			from qshot.qt import qsettings # avoid circular
-			newSavedSettings  = qsettings.allKeysValues(*self._id_2018)
-
 		self._saved_settings = {}
 		if not self._saved_settings or refresh:
 			for k in self._qsettings.allKeys():
@@ -364,29 +297,18 @@ class QtSettings(object):
 				except Exception as err: # TypeError, UnicodeDecodeError
 					msg = "app.preferences: QVariant %s" % k
 					self._app.report_message(msg, level='error')
-
-
-		if qshot.DEBUGMODE:
-			from qshot.lib.qdebug import compare_dicts
-			compare_dicts(self._saved_settings, newSavedSettings, raise_on_error=False)
-			if not qshot.config.experimental.JSONPREFS:
-				assert newSavedSettings == self._saved_settings
-
-
-		if not self._saved_settings:
-			self._saved_settings = {}
-		elif echo:
-			print(list(self._saved_settings.keys()))
-			print(list(self._saved_settings.keys().get('children', {})))
-			print(list(self._saved_settings.keys().get('widgets', {})))
-		_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
+			#if echo:
+			#	print(list(self._saved_settings.keys()))
+			#	print(list(self._saved_settings.keys().get('children', {})))
+			#	print(list(self._saved_settings.keys().get('widgets', {})))
+			_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
 		return self._saved_settings
 
 	def set_preference_value(self, key, value):
 		#_PREFSLOG.debug('')
 		set_preference_value(self._app, self._qsettings, 'set_preference_value.%s' % key, key, value)
 
-	def save(self, data):
+	def saveAppPrefs(self, data, writeJson=None):
 		_PREFSLOG.nag('Saving settings')
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
@@ -397,7 +319,6 @@ class QtSettings(object):
 			self._saved_settings[k] = saved
 
 		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
-		self.settings()
 
 	def clear_preferences(self):
 		_PREFSLOG.debug('')
@@ -434,7 +355,10 @@ def check_type(app, prefix, data):
 		return cleaned
 
 	elif isinstance(data, Qt.SortOrder):
-			return data
+		return data
+
+	elif not qshot.qt._PYQT4 and isinstance(data, QtCore.Qt.Orientation):
+		return data
 
 	else:
 		try:

@@ -45,7 +45,7 @@ _OPTIONS = {
     'button_tooltip':    _debugButtons,
     'button_reload':     False,
     'button_restart':    True,
-    'button_save':       qshot.DEBUGMODE,
+    'button_save':       True,
     'button_wing':       False,
     'button_debugMenu':  False,
 	'button_timing':     _debugButtons,
@@ -441,13 +441,15 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 	def _addToolMenu(self, parent):
 		menu = misc.ConfigMenu(parent, self.appx)
-		menu.signal_command.connect(         self.signal_command)
-		menu.signal_restore_defaults.connect(self.appx.preferences2018.clear_preferences)
-		menu.signal_save_settings.connect(   lambda: self._parent.config_global.save())
-		menu.signal_save_settings.connect(   lambda: self.appx.preferences2018.save_preferences())
-		menu.signal_backup_settings.connect( lambda: self.appx.preferences2018.save_backup())
-		menu.signal_restore_settings.connect(lambda: self.appx.preferences2018.restore_backup())
-
+		menu.signal_command.connect(
+			self.signal_command
+		)
+		menu.signal_restore_defaults.connect(
+			self.appx.preferences2018.clear_preferences
+		)
+		menu.signal_save_settings.connect(
+			lambda PY2_BACKUP_COMMAND: self._parent.saveWindowSettings(writeJson=PY2_BACKUP_COMMAND)
+		)
 		return menu
 
 	def _setupWindowDragging(self, noChrome=False):

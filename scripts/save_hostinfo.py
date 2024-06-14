@@ -63,7 +63,7 @@ else:
 		package_root = dirname(os.getcwd())
 	deploy_root = dirname(package_root)
 	sys.path.insert(0, deploy_root)
-	#sys.path.insert(1, package_root)
+	sys.path.insert(1, package_root)
 
 import qshot_deploy
 try:
@@ -126,10 +126,21 @@ def get_qshot_version():
 
 	beta_bootstrap = qshot_deploy.SYS_PATH["qshot_beta"] + '/_qshot_bootstrap.py'
 	with open(beta_bootstrap, 'r') as f:
-		text = f.read().split("__version__ = '")[1].split("'")[0]
+		text = f.readline()
+		import re
+		_PATTERN = r'''
+		(                 #Start of the match we want to look for
+		([\d+]\.          #Match one or more digits, followed by a dot,
+		[0-9A-Za-z\.\-]+) #then numbers/letters/dots/dashes in any order
+		)                 #End of the match we want to look for
+		'''
+		_VERSION_NUMBER_REGEXP = re.compile(_PATTERN, flags=re.VERBOSE)
+		match = _VERSION_NUMBER_REGEXP.search(text.split('\n')[0])
+		version = match.groups()[0]
+
 		PRINT(3, 'Read qshot-beta version from %s' % beta_bootstrap)
-		PRINT(0, "Qshot beta: %s" % text)
-		set_value('qshot_35', text)
+		PRINT(0, "Qshot beta: %s" % version)
+		set_value('qshot_35', version)
 
 	os.chdir(qshot_deploy.ROOT)
 
@@ -295,7 +306,7 @@ def run(qshot_launch=False, qclock_launch=False):
 				'qshot_last_launchtime',
 				dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
 			)
-			set_value('qshot_last_launch', qshot.__version__)
+			set_value('qshot_last_launch', '%s-py%s' % (qshot.__version__, sys.version_info.major))
 		except Exception as err:
 			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err, locals())
 			failed = True
@@ -309,7 +320,7 @@ def run(qshot_launch=False, qclock_launch=False):
 				dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
 				sql=True
 			)
-			set_value('qclock_last_launch', qshot.__version__, sql=True)
+			set_value('qclock_last_launch', '%s-py%s' % (qshot.__version__, sys.version_info.major), sql=True)
 		except Exception as err:
 			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err, locals())
 			failed = True

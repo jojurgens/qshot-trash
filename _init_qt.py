@@ -14,13 +14,14 @@ set QSHOT_QT_VERSION environment variable, or call any QShot script with
 Note that PyQt6/PySide6 are not supported yet, but this script will still
 set QT_VERSION to either of them if they are requested. This is to allow for future support.
 """
-
-from __future__ import print_function
 import os, sys, time
 
 _PRINT_TIMING = True
 ##_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\when_a_woman_strikes_2019.jpg"
-_SPLASHSCREEN_PATH = 'qshot_3.0_alpha' if 'beta' in __file__ and os.name=='nt' else 'qshot_3.13'
+if sys.version_info.major==3:
+    _SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\SPLASH2.png"
+else:
+    _SPLASHSCREEN_PATH = 'qshot_3.0_alpha' if 'beta' in __file__ and os.name=='nt' else 'qshot_3.13'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
@@ -253,14 +254,15 @@ _TEXT_COLOR = 'white'
 _MAX_DIMENSIONS = (600, 650)  # should be opposite if splash has portrait orientation
 
 
-def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH,
-                            qshot_version='',
-                            applyStyle='qshot',
-                            max_dimensions=_MAX_DIMENSIONS):
+def show_qshot_splashscreen(
+        filename=_SPLASHSCREEN_PATH,
+        qshot_version='',
+        applyStyle='qshot',
+        max_dimensions=_MAX_DIMENSIONS
+    ):
     if 'python' not in sys.executable.lower():
         from qshot.qt.QtGui import QApplication
-        return QApplication.instance() or QApplication(
-            []), _SplashScreenDummy()
+        return QApplication.instance() or QApplication([]), _SplashScreenDummy()
     tm = time.time()
 
     # Do the very first initial import of Qt modules.
@@ -287,16 +289,8 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH,
             self.time_passed = None
             self.filename = filename
 
-        def showMessage(self, message, really_show=False):
-            import qshot
-            qshot.RAISE_HELL(
-                'Splashscreen message')  # deprecate splashMessage?
-            super(Splash, self).showMessage(message, X['messageAlign'],
-                                            QtGui.QColor(*X['messageColor']))
-
         def _showSplashMessage(self, message):
-            super(Splash, self).showMessage(message, X['messageAlign'],
-                                            QtGui.QColor(*X['messageColor']))
+            self.showMessage(message, X['messageAlign'], QtGui.QColor(*X['messageColor']))
 
         def paintEvent(self, event):
             super(Splash, self).paintEvent(event)
@@ -312,27 +306,28 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH,
             painter.setFont(font)
 
             r = self.rect()
-            x, y, w, h = r.x(), r.y(), self.width(), self.height()
 
             # Paint qshot version
             if _TEXT_TOP:
-                painter.drawText((x + w - 80), (y + 5), 75, 15,
-                                 Qt.AlignRight | Qt.AlignTop, qshot_version)
-                y += 17
+                x, y, w, h = r.x(), r.y(), self.width(), self.height()
+                painter.drawText(
+                    (x + w - 80), (y + 5), 75, 15,
+                    Qt.AlignRight | Qt.AlignTop,
+                    qshot_version
+                )
             else:
-                painter.drawText((x + w - 80), (y + h - 15), 75, 15,
-                                 Qt.AlignRight | Qt.AlignBottom, qshot_version)
-                y -= 30
-
-            if 'qshot-master' not in __file__:
-                dev_version = os.path.split(os.path.dirname(__file__))[-1]
-                if _TEXT_TOP:
-                    painter.drawText((x + w - 80), y, 75, 15,
-                                     Qt.AlignRight | Qt.AlignTop, dev_version)
-                else:
-                    painter.drawText((x + w - 80), (y + h), 75, 15,
-                                     Qt.AlignRight | Qt.AlignBottom,
-                                     dev_version)
+                #qshot_version = 'wFoo A\nBar B\nWoooop 3983'
+                textWidth = painter.fontMetrics().width(qshot_version)
+                lines = len(qshot_version.split('\n'))
+                textHeight = painter.fontMetrics().height() * lines
+                painter.drawText(
+                    r.x() + r.width() - 5 - textWidth,
+                    r.y() + r.height() - 5 - textHeight,
+                    textWidth,
+                    textHeight,
+                    Qt.AlignRight | Qt.AlignBottom,
+                    qshot_version
+                )
             painter.end()
 
         def showEvent(self, event):

@@ -1,4 +1,4 @@
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, _PYQT4
 import qshot.qt.qtwidgets2 as qtw
 import qshot.icons2 as qicons
 
@@ -17,7 +17,15 @@ class ToggleOrientationSplitter(QtGui.QSplitter):
 		self.setObjectName(objectName)
 
 		prefs = self.app.preferences(self.objectName())
-		self._orientation = prefs.get('split', defaultOrientation)
+		orientation = prefs.get('split', defaultOrientation)
+		if _PYQT4:
+			self._orientation = orientation
+		else:
+			self._orientation = (
+				Qt.Orientation.Vertical
+				if orientation  in (Qt.Orientation.Vertical, 2)
+				else Qt.Orientation.Horizontal
+			)
 		self.setOrientation(self._orientation)
 
 ##		if stretchFactor:
@@ -39,7 +47,7 @@ class ToggleOrientationSplitter(QtGui.QSplitter):
 			menu.addAction(qicons.arrow.thin_down_12.QIcon, 'Horizontal Split', self.setVertical)
 		else:
 			menu.addAction(qicons.arrow.thin_right_12.QIcon, 'Vertical Split', self.setHorizontal)
-		action = menu.exec_(self.mapToGlobal(event.pos()))
+		menu.exec_(self.mapToGlobal(event.pos()))
 
 	def setHorizontal(self, *x):
 		self.setOrientation(Qt.Horizontal)

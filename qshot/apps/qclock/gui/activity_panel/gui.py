@@ -228,7 +228,10 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		qsettings = super(ActivityDialog, self).saveWindowSettings()
 		for k, v in self.guiState().items():
 			qsettings.setValue(k, v)
-		return qsettings
+		qsettings.setValue('saved', str(dt.datetime.now()))
+		qsettings.setValue(
+			'hello', 'qshot.apps.qclock.gui.activity_panel.gui.ActivityDialog.saveWindowSettings'
+		)
 
 	@qshot.catch_errors
 	def restoreSettings(self, noDontActuallyDoIt=True):

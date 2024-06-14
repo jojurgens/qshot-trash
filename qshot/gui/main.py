@@ -47,7 +47,6 @@ qshot._QGRID_ENTITY = False
 
 import _qshot_bootstrap
 from qshot.lib import qdebug
-from qshot.qsix import basestring, map2, unicode
 from qshot import constants as c
 from qshot import loggers
 import qshot._timing as _timing
@@ -78,9 +77,9 @@ import qshot.gui.widgets.loginWidget as loginWidget
 
 loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
-_PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 if qshot.TYPE_CHECKING:
+	import qshot.application
 	import qshot.entities._all as entpages
 	import qshot.api.typehint_helpers as apitypes
 	from qshot.gui.pages import entity_page # type: ignore # noqa
@@ -92,6 +91,7 @@ if qshot.TYPE_CHECKING:
 class QshotWindow(qtwindow.FunkyWindow):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
+	saveSettingsSignal = QtCore.Signal(bool)
 
 	def __init__(self, parent=None, app=None, projectname='', page='', instance=None):
 		# type: (QtGui.QWidget|None, qshot.application.QshotApp, str, str, int) -> None
@@ -104,10 +104,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 			autoSaveSettings = True,
 			autoRestoreSettings = True
 		)
+		self.saveSettingsSignal.connect(self.saveWindowSettings)
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 
-		self.app = app
+		self.app = app # type: qshot.application.QshotApp
 		self._admin = False
 		if instance:
 			# Launching multiple Qshot windows simultaneously. Mostly for
@@ -153,11 +154,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		self._hotkeys = misc.HotKeys(self)
 
+		# Build ui - reset objectName in case ui file modifies it
 		_objectName = self.objectName()
 		self.gui = header.Header(self, self.app)
 		self.setObjectName(_objectName)
 
-		# Reset objectName in case ui file modifies it
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
 		self.pageManager = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.app)
 		self.dialogManager = qshot.gui.main_pages.DialogManager(self)
@@ -564,9 +565,22 @@ class QshotWindow(qtwindow.FunkyWindow):
 		def _save_restore_setting________________(self): pass
 
 	@qshot.catch_errors
-	def saveWindowSettings(self, echo=False, writeJson=False):
+	def saveWindowSettings(self, writeJson=True):
+		loggers.getLogger('qshot.SETTINGS').debug('QshotWindow.saveWindowSettings()')
 		super(QshotWindow, self).saveWindowSettings()
+		tm = time.time()
 		self.app.preferences2018.save_preferences()
+		if writeJson:
+			if qtsettings.OVERRIDE_QSETTINGS:
+				qtsettings.QSettingsOverride.saveOnQuit()
+
+			elif qtsettings.PY2_DUMP_ON_QUIT:
+				qtsettings.dump_py2_settings('qshot')
+
+			loggers.getLogger('qshot.SETTINGS').info(
+				'QshotWindow.saveWindowSettings()'
+				' - finished in {:2f} seconds'.format(time.time()-tm)
+			)
 
 	# ==========================================================================
 	if qshot._NAVIGATION_HELPER:
@@ -649,7 +663,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self.setWindowTitle()
 			# Save prefs each time we switch page
 			# FixMe: but only AFTER window has actually been built
-			self.saveWindowSettings()
+			self.saveSettingsSignal.emit(False)
 
 		elif what == 'setDirtyPage':
 			pass #self.pageLoader._setDirtyPage(**args)
@@ -778,12 +792,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 				show = False,
 				hide_on_close = True
 			)
-			if not test:
-				# Ugly initial positioning hack (doesn't really work)
-				#pos = moveTo.pos(); pos2 = QtCore.QPoint(pos.x() - (window.width() // 2) + 13, pos.y() + 20)
-				self._qclock = (qclock_app, window)
-				window._hideOnClose = True
 			self._windowChildren.append(window)
+
 			if qtsettings.PY2_DUMP_ON_QUIT:
 				# temp hack wshile  switching from Python2 to Python3, ensures that QClock
 				# prefs are saved when closing QShot
@@ -1186,4 +1196,3 @@ main = launch
 if __name__=='__main__':
 	# Try to use __main__.py in the same folder as this
 	launch()
-

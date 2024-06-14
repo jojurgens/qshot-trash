@@ -1,7 +1,5 @@
 import os, sys
 import datetime as dt
-from datetime import datetime
-import weakref
 import warnings
 import six
 
@@ -26,27 +24,34 @@ import qshot.entities.note.__init__ as note_init
 from qshot.qsix import range2
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
+if qshot.TYPE_CHECKING:
+	from .note_sidepanel import NoteWidget
+	from qshot.entities.note.note_application import NoteGuiApp
+	from qshot.gui.pages.page_config import PageConfig
+	from qshot.entities.note.ui import note4_ui
 
 class NoteFormController(object):
-	# Exposes methods to panel widget and app. This should be the only class
-	# that calls form class, but lots of cleaning remains.
-
-	# FixMe: This probably just makes things even more confusing. Perhaps
-	# merge NoteFormController and NoteEditArea back together
+	"""
+	Exposes methods to panel widget and app. This should be the only
+	class that calls form class, but lots of cleaning remains. It's a bit
+	confusing actually, so possibly merge NoteFormController and NoteEditArea
+	back together again
+	"""
 
 	_log = loggers.getLogger(_NOTES_LOGNAME+'.NoteFormController')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent, APPX, daddy, config_page):
+		# type: (NoteWidget, NoteGuiApp, PageConfig) -> None
+
+		"""Inited by NoteWidget._build_editbox()"""
+
 		self._log.debug('NoteFormController')
 		self._form = NoteEditArea(parent, APPX, daddy, config_page)
-		form, gui = self._form, self._form.gui
-		self.fuckDirty = False
+		gui = self._form.gui # type: note4_ui.Ui_Form
+		if not qshot._DEBUG24:
+			self.fuckDirty = False
 		self.NoteApp = qshot.core.connect_to_app2(self, APPX, 'NoteFormController')
-
-		import qshot.entities.note.note_application as note_application
-		isinstance(self.NoteApp, note_application.NoteApplication)
-		isinstance(self.NoteApp.attachments, note_application.AttachmentManager)
 
 		gui.f_subject_edit.textChanged.connect(
 			lambda text: self._onEditingStuff('edit_subject'))
@@ -72,10 +77,14 @@ class NoteFormController(object):
 		gui._row4_noteContent.receivedDrop.connect(self.NoteApp.attachments.attach_image)
 
 	def _onEditingStuff(self, what):
+		""" Triggered by various editing signals on
+		`gui.f_subject_edit`, `gui.f_content_edit`, `gui.add_reply_textedit`.
+		"""
 		self._nag(what)
 		self._form.gui.button_save_new_note.setMinimumWidth(60)
 		self._form.gui.button_cancel.setMinimumWidth(60)
-		self.fuckDirty = what
+		if not qshot._DEBUG24:
+			self.fuckDirty = what
 		if not self.NoteApp.context or not self.NoteApp.context.current_note:
 			return
 		note = self.NoteApp.context.current_note
@@ -546,7 +555,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		data = {'id': self._note_values['id'],
 		        key: value}
 		self.set_create_note_mode('read_note')
-		note = self.NoteApp.SAVE(**data)
+		self.NoteApp.SAVE(**data)
 
 	def saveNote(self, caller = ''):
 		self._log.info('saveNote (called by %s)' % caller)
@@ -617,19 +626,17 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._log.debug('Call NoteApp.save - creating new note')
 			self.set_create_note_mode('saving_note')
 
-			if qshot.DEBUGMODE:
-				note = self.NoteApp.SAVE(auto_create_tasks=True,
-				                         caller = 'NoteEditArea.saveNote',
-					                     all_steps_hack=all_steps_hack, **data)
-			else:
-				try:
-					note = self.NoteApp.create(auto_create_tasks=True,
-					                           all_steps_hack=all_steps_hack, **data)
-				except Exception as err:
-					# Restore state to create_note, so that gui isnt left disabled
-					self.set_create_note_mode('create_note')
-					self.NoteApp.show_error(err)
-					six.reraise(*sys.exc_info())
+			try:
+				note = self.NoteApp._createNote(
+					auto_create_tasks = True,
+					all_steps_hack = all_steps_hack,
+					**data
+				)
+			except Exception as err:
+				# Restore state to create_note, so that gui isnt left disabled
+				self.set_create_note_mode('create_note')
+				self.NoteApp.show_error(err)
+				six.reraise(*sys.exc_info())
 
 		self.set_create_note_mode(False, 'NoteEditArea.saveNote', hide_reply_boxes=True)
 

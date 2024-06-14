@@ -172,31 +172,28 @@ STEP_STATUS_CONFIG = _(
         default = _(
             status = _STATUS_DEFAULT,
             steps = _(
-                Asset    = ('design',
-                            'model',
-                            'look',
-                            'cloth',
-                            'groom',
-                            'shapes',
-                            'assfx',
-                            'rig',
-                            'setdress',
-                            ),
+                Asset = (
+					'design',
+					'model',
+					'look',
+					'cloth',
+					'groom',
+					'shapes',
+					'assfx',
+					'rig',
+					'setdress',
+				),
                 Slate    = ('shoot',),# 'denoise', 'roto', 'cleanup', 'prep'),#('setup', 'trackers', 'light', 'shoot', 'denoise', 'roto', 'cleanup', 'prep'),
                 Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'assetsim', 'vfx', 'light', 'render', 'comp'),
                 Sequence = ('layout', 'block', 'anim', 'cache_anim', 'assetsim', 'vfx', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
-        ),
+        ), # end default task steps
 
         # PROJECT SPECIFIC TASKS
         All = _( # this isnt used, is it?
             steps = _(
                 Asset = ('design','model','rig'))
-        ),
-        pode = _(
-            steps = _(
-                Asset = ('model','rig'))
         ),
 
         solan              = old_stuff.TASKS_SOLAN1,
@@ -226,7 +223,7 @@ STEP_STATUS_CONFIG = _(
         sabeltann2         = conf_sabeltann2.PIPELINE_STEPS,
         bukkene            = conf_bukkene.PIPELINE_STEPS,
     ) # end tasks
-)
+) ## STEP_STATUS_CONFIG.tasks.sabeltann2.status.Task.editorial
 
 STEP_STATUS_CONFIG.tasks.update(old_stuff.MORE_OLD_PROJECTS)
 
@@ -322,9 +319,9 @@ STATUS_CONFIG = [
     ['closed',        'Closed',          'qicons.actions.lock'], # note
 
 	# TaskWork
-    ['check',       'Check',           'qicons.qshot.techCheck'],
-    ['fix',         'Fix',             'qicons.qshot.techFix'],
-    ['move',        'Move',             'qicons.shotgun.dlvr'],
+    ['check',       'Check',             'qicons.qshot.techCheck'],
+    ['fix',         'Fix',               'qicons.qshot.techFix'],
+    ['move',        'Move',              'qicons.shotgun.dlvr'],
 
 	# taskworks
 	['chk', 'Review', 'qicons.qshot.green_check12']

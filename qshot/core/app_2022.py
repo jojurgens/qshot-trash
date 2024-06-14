@@ -32,6 +32,11 @@ class CoreApp(object):
 	_minor_version = 0
 	_log = None # type: qshot.loggers.QshotLogger # type: ignore
 
+	@property
+	def _id(self):
+		qshot.RAISE_HELL('appi_id')
+		return self.app_id_2024
+
 	def __init__(
 		    self,
 		    attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
@@ -47,7 +52,6 @@ class CoreApp(object):
 		"""
 		if swallow:
 			qshot.RAISE_HELL('I swallowed')
-		self._id = (self._name, self._version)
 		self.app_id_2024 = (self._name, self._version)
 		self._version_str = (
 			'{_name} {_version}-beta{_minor_version}'.format(

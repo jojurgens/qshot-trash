@@ -49,7 +49,33 @@ The same goes for finding the main Maya window: ::
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 
 """
-from __future__ import absolute_import
+
+# QT 6 CRASH FUCK:
+# CRASH FUCK:
+"""
+      GridLoader._loadProgressively Separate thumbnail load                                                                                                  - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:242
+                               _fnd FIND Version, [['shot_id','is',[59173L,59174L,59175L,59176L,59178L,59180L,, None, None                                   - qshot.api.find                                - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\api\find.py:156
+      GridLoader._loadProgressively Delayed load tasks - set entity.tasks='deferred_load'                                                                    - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:256
+      GridLoader._loadProgressively Fill grid                                                                                                                - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:280
+      GridLoader._loadProgressively Fill grid DONE - 14 rows: 0.004 sec                                                                                      - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:286
+      GridLoader._loadProgressively Do tasks                                                                                                                 - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:320
+             DisplayData.updateRows Update 14 rows                                                                                                           - qshot.gui.LOAD.DisplayData                    - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qgrid\qgrid3\data.py:295
+      GridLoader._loadProgressively Do assets                                                                                                                - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:331
+             DisplayData.updateRows Update 0 rows                                                                                                            - qshot.gui.LOAD.DisplayData                    - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qgrid\qgrid3\data.py:295
+             DisplayData.updateRows Update 14 rows                                                                                                           - qshot.gui.LOAD.DisplayData                    - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qgrid\qgrid3\data.py:295
+      GridLoader._loadProgressively _loadProgressively Sequence (caller: reloadPageGrid.load >)                                                              - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:219
+                          get_stuff Sequence {'operator': 'all', 'conditions': [['project_id', 'is', 1476L]]}                                                - qshot.gui.readers.readers                     - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\readers\readers.py:30
+                               _fnd FIND Sequence, {op:'all',cond: [['project_id','is',1476L]]}, None, None                                                  - qshot.api.find                                - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\api\find.py:156
+                               _fnd FIND CustomColumn, None, [['sequence_id','is',[5057L,5076L,5077L,5053L,5054L,5001L,50, None                              - qshot.api.find                                - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\api\find.py:156
+      GridLoader._loadProgressively Delayed load tasks - set entity.tasks='deferred_load'                                                                    - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:256
+      GridLoader._loadProgressively Fill grid                                                                                                                - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:280
+      GridLoader._loadProgressively Fill grid DONE - 191 rows: 0.015 sec                                                                                     - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:286
+      GridLoader._loadProgressively Do tasks                                                                                                                 - qshot.gui.LOAD.loadprog                       - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\pages\entity_grid_load.py:320
+             DisplayData.updateRows Update 191 rows                                                                                                          - qshot.gui.LOAD.DisplayData                    - C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qgrid\qgrid3\data.py:295
+ Page.afterGridSelectionChangedSlot _after_grid_selection_changed_DATA start
+
+"""
+
 __all__ = [
 	'BlockAppSignals', 'NoCrashThread',
 	'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
@@ -81,15 +107,6 @@ if not _qshot_bootstrap.NO_QT:
 	from . import QtCore
 	QtWidgets = QtGui # type: ignore
 	Qt = QtCore.Qt    # type: ignore
-
-def _patch_qsettings():
-	import qshot.config
-	if qshot.config.experimental.JSONPREFS:
-		from . import qsettingshack
-		QtCore._QSettings_original = QtCore.QSettings
-		QtCore.QSettings = qsettingshack.QSettingsHack
-		return True
-	return False
 
 def _import_qtest():
 	if QT_VERSION=='PySide':

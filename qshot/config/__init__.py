@@ -120,7 +120,7 @@ database = 'mysql' # changed to sqlite when running unittests
 _GUI_DEBUG = False
 _GUI_TIPS = _qshot_bootstrap.DEV2022
 _PRINT_TIMING = False
-FANCY_FASTLOAD_VERSIONS = 50
+FANCY_FASTLOAD_VERSIONS = 100
 SHOW_DUPE_BUTTON = True
 TASK_TOTAL = [0, 666][True]
 

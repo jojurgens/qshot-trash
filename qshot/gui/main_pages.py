@@ -744,7 +744,7 @@ class PageSet(QtGui.QTabWidget):
 			self.setStyleSheet(qss)
 
 	def savedPreferences(self):
-		prefs = self.app18.preferences2018.get(self.objectName(), None)
+		prefs = self.app18.preferences2018.get(self.objectName(), None) # 'sabeltann2/Shot/PageSet'
 		if not prefs:
 			prefs = {'nextTabIndex': 0, 'tabs': []}
 		_PREFSLOG.debug(
@@ -774,7 +774,11 @@ class PageSet(QtGui.QTabWidget):
 
 	def applyPreferences(self, restoreTabs=True, restoreTabSelection=False):
 		prefs = self._prefs
-		if restoreTabs and prefs and len(prefs['tabs']) > 1 and not restoreTabSelection:
+		if (
+			restoreTabs
+			and prefs and len(prefs['tabs']) > 1
+			and not restoreTabSelection
+			):
 			for tabEntry in prefs['tabs'][1:]:
 				index = tabEntry['persistentIndex']
 				_PREFSLOG.debug('Add tab %i' % index)

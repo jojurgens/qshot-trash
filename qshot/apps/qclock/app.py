@@ -108,11 +108,13 @@ class QClock(app_2022.CoreApp):
 		)
 
 		# Compatibility hacks
-		self.app_id = self._id
+		self.app_id = self.app_id_2024
 		self.preferences2018 = None
 		self._disable_flex_hours_thread = False
-		self.global_config = qshot.sdict(
-			app_id=self._id, preferences2018=None, savedQsettings={'qgrid': {}}
+		self.global_config  =  qshot.sdict(
+			app_id = self.app_id_2024,
+			preferences2018 = None,
+			savedQsettings = {'qgrid': {}}
 		)
 
 		msg = 'Started QClock %s' % qshot.__version__
@@ -878,6 +880,15 @@ class QClock(app_2022.CoreApp):
 			else:
 				self._log.warn(text)
 				print('WARNING: ' + text)
+
+	def _take_a_big_dump(self, *x):
+		loggers.getLogger('qshot.SETTINGS').info('Dump QClock prefs')
+		from qshot.qt.QtCore import QSettings
+		qsettings = QSettings('qshot-3.0', 'qclock')
+		qsettings.setValue('foo', str(dt.datetime.now()))
+
+		import qshot.qt.settings as qtsettings
+		qtsettings.dump_py2_settings('qclock') # qclock gui aboutToQuit
 
 
 class CallbackHell(object):

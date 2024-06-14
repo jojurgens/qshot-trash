@@ -360,9 +360,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions['audio_offset'].setChecked(options.get('audio_offset') not in (None,'','0',0))
 		self._actions['prioritize_mov'].setEnabled(options.get('format')=='proxy')
 
-	def _onParentCloseMakeVeryNiceSave(self):
-		self.app18.preferences2018.save_preferences()
-
 
 class DemoMenu(PlaybackSettingsMenu):
 	##def __init__(self, *args, **kwargs):
@@ -473,9 +470,6 @@ if __name__=='__main__':
 
 	def onClicked(*x):
 		print("selected '%s'" % x)
-
-	def closeEvent(*x):
-		menu._onParentCloseMakeVeryNiceSave()
 
 	menu = DemoMenu(None, app, {'code': 'kardemommeby'})
 	button = QtGui.QPushButton('MenuTest')

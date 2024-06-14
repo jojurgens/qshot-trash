@@ -20,6 +20,7 @@ NEW_APP = True
 import qshot
 from qshot import loggers
 import qshot.qt
+import qshot.qt.settings as qtsettings
 import qshot.qt.style
 import qshot.gui.misc
 from qshot.lib.qdebug.widgets import make_debug_hotkeys
@@ -57,7 +58,8 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	    applyStyle=parent is None
 	    and qshot.EXECUTABLE == 'python'
 	)
-	qshot.qt._patch_qsettings()
+	if qtsettings.OVERRIDE_QSETTINGS:
+		qtsettings.patchQSettings()
 
 	LOG.info('Launch QLoad')
 	if not qshot.gui.misc.test_database_connection(None):

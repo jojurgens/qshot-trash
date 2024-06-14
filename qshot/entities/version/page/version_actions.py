@@ -15,7 +15,7 @@ def purge(menu, action, versions, deadline=False, callback=None):
 
 	jobs = []
 	for v in versions:
-		release = 'master'
+		release = 'dev'
 		flags = [
 			r'S:\pipeline\qscripts\qpurge\qpurge-%s\qpurge' % release,
 			action,

@@ -50,9 +50,7 @@ import qshot.icons2 as qicons2
 import qshot.sm.qtake.takebox as takebox
 import qshot.sm.qtake.slateform as slateform
 import qshot.sm.qtake.ui.windowlayout_ui as windowlayout_ui
-import qshot.sm.takepaths as paths
 import qshot.sm.qtake.app as qtake_app
-import qshot.programs.dragon.config as dragon_config
 
 SPLASHSCREEN = None
 _PREFSLOG = loggers.getLogger('qshot.SETTINGS.qtake')

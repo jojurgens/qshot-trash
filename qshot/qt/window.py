@@ -68,11 +68,6 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		:param autoRestoreSettings: If True, automatically restore window settings.
 		"""
 		self._super.__init__(self, parent)
-		##QtGui.QWidget.__init__(self, parent)
-		#if isinstance(self, QtGui.QMainWindow):
-		#	QtGui.QWidget.__init__(self, parent)
-		#else:
-		#	QtGui.QDialog.__init__(self, parent)
 
 		qtw.Base.__init__(self, **kwargs)
 		if isinstance(self, QtGui.QMainWindow) and not windowId:
@@ -145,15 +140,14 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 
 	def buildWindow(self):
 		"""Builds the window. This should be overridden in a subclass."""
-		b = QtGui.QPushButton('Resize this window and move it\nto test the settings save/restore functionality')
-		self.setCentralWidget(b) # type: ignore
+		pass
 
 	@classmethod
 	def launch(self,
-			   parent=None, # type: QtGui.QWidget | None
-			   qapp=None, # type: QtGui.QApplication | None
-			   plastique=False, dark=False, show=True,
-			   child=None, sysexit=True, exec_=True, *args, **kwargs):
+               parent=None, # type: QtGui.QWidget | None
+               qapp=None, # type: QtGui.QApplication | None
+               plastique=False, dark=False, show=True,
+               child=None, sysexit=True, exec_=True, *args, **kwargs):
 		"""
 		Creates a new QApplication or uses the one that is already running,
 		then shows the window. Additional argunents are passed on to the window class'
@@ -171,7 +165,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		pass
 
 	def afterShow(self):
-		111
+		pass
 
 	def show(self, force=True):
 		'''
@@ -206,13 +200,23 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		self._super.showEvent(self, *args, **kwargs)
 		self.afterShown.emit(self)
 
+	def _closeChildren(self):
+		for win in self._windowChildren:
+			if not qshot.qt.isdeleted(win):
+				_PREFSLOG.debug('[shutdown]: %s close child: %s' % (self.__class__.__name__, win))
+				try:
+					win.close(force=True)
+				except TypeError:
+					win.close()
+				win.deleteLater()
+
 	def closeEvent(self, event):
 		# type: (QtCore.QEvent) -> None
 		import time
 		self = _cast(FunkyWindow, self)
 		_PREFSLOG.debug('[shutdown]: %s closeEvent' % self.__class__.__name__)
 
-		if self._windowChildren:# and not self._windowOptions['hideOnClose']:
+		if self._windowChildren:
 			if self._windowOptions['hideOnClose']:
 				def recursiveHide(childWindow):
 					if hasattr(childWindow, '_windowChildren'):
@@ -270,42 +274,6 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		else:
 			self.showMaximized()
 
-
-	"""
-	def _splash(self, message):
-		'''Updates the splash screen message'''
-		pass
-
-	def initSlots(self):
-		'''Init slots. This is just a placeholder; the method must be implemented
-		by the child class.'''
-		pass
-
-
-	def initSlots_after(self):
-		'''Init slots *after* building gui.
-
-		This is just a placeholder; the method must be implemented by the child class.'''
-		pass
-
-
-	def setupUi_after(self):
-		'''Optional final cleanup that should run *after* the standard setupUi method(s).
-
-		This is just a placeholder; this method must be implemented on the child
-		class if it's needed.'''
-		pass
-
-
-	def setupUi(self, *x):
-		'''Just a placeholder for cases where the child class does not
-		have a setupUi method (ie it isn't based on a QT Designer .ui file).
-
-		This is just a placeholder; the method must be implemented on the child class.'''
-		#raise Exception('Must have setupUi in parent method')
-		pass
-		"""
-
 	def centerOnScreen (self):
 		'''Centers the window on the screen.'''
 		# http://bashelton.com/2009/06/pyqt-center-on-screen
@@ -324,6 +292,8 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 
 	def moveToMouse(self, offsetX=0, offsetY=20, centered=True):
 		self = _cast(FunkyWindow, self)
+		#self.centerOnScreen()
+		#point = self.mapFromGlobal(QtGui.QCursor.pos())
 		point = QtGui.QCursor.pos()
 		if centered:
 			x = point.x() - (self.width() // 2) + offsetX
@@ -354,7 +324,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		if not self._windowId:
 			return
 		_PREFSLOG.debug('[shutdown]: FunkyCore.saveWindowSettings()')
-		qsettings = QtCore.QSettings(*self._windowId) # type: ignore
+		qsettings = QtCore.QSettings(*self._windowId)
 		if not self._windowId:
 			qshot.RAISE_HELL('Window %s has no windowId - cannot save settings')
 		if not self.objectName():
@@ -529,8 +499,8 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		if 'stacktrace_window' not in self.things:
 			from qshot.lib.qdebug.widgets import showTracebackDialog
 			dlg = showTracebackDialog(
-				self, exception, raise_exception, width=width, height=height
-			)
+                self, exception, raise_exception, width=width, height=height
+            )
 			self.things['stacktrace_window'] = dlg
 
 		dlg = self.things['stacktrace_window']
@@ -549,10 +519,10 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		pop.hidePopup(self)
 
 	def showPopup(
-        self, message='', timeout=4000, parent=None,
-        underMouse=False, aboveMouse=False, point=None,
-        centered=True, centeredTop=False, centeredBottom=False,
-        closable=False, undoable=False, undo_callback=None
+            self, message='', timeout=4000, parent=None,
+            underMouse=False, aboveMouse=False, point=None,
+            centered=True, centeredTop=False, centeredBottom=False,
+            closable=False, undoable=False, undo_callback=None
         ):
 		import qshot.qt.gpl.message as pop
 		if not message:
@@ -578,9 +548,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		assert isinstance(restore, int)
 		from qshot.qt import QtGui, QtCore, Qt
 		if widget is None:
-			widget2 = self
-			if widget is None:
-				return
+			widget = self
 		widget = widget # type: QtGui.QMainWindow
 
 		widget.setCursor(Qt.BusyCursor)
@@ -591,7 +559,7 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 			if restore < 10:
 				print('Application.setBusyCursor(): Maybe you should try milliseconds')
 			QtCore.QTimer.singleShot(restore,
-			                         lambda: widget.setCursor(Qt.ArrowCursor))
+                                     lambda: widget.setCursor(Qt.ArrowCursor))
 
 	def setArrowCursor(self, widget=None):
 		if widget is None:

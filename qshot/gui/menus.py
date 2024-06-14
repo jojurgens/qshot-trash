@@ -433,7 +433,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			    icon=ima.icon2('fa.sort-numeric-asc', color=QtGui.QColor(200, 200, 200))
 			)
 
-	addItems = lambda slf, *x, **xx: slf.add_tems(*x, **xx)
+	addItems = lambda slf, *x, **xx: slf.add_items(*x, **xx)
 	def add_items(self):
 		pass
 
@@ -464,12 +464,12 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			)
 		self.addSeparator()
 		self.makeAction(
-		    'Show History', self.showHistoryWindow, actionName='show_row_history'
+		    'Show &History', self.showHistoryWindow, actionName='show_row_history'
 		)
 
 		columnName = self.first.kolumnConfig.nicename
 		self.makeAction(
-		    'Show History (%s)' % columnName,
+		    'Show H&istory (%s)' % columnName,
 		    self.showColumnHistoryWindow,
 		    actionName='show_column_history'
 		)

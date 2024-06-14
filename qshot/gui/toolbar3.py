@@ -53,8 +53,8 @@ class ToolBar(QtGui.QToolBar):
 		self._WIDGET_NAME = config_page['objectName2018'] + '/ToolBar'
 		self.setObjectName(self._WIDGET_NAME)
 
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
+		qsettings = QtCore.QSettings(qshot.__id2__, 'toolbar')
+		self.saved_settings2 = qsettings.value(self._WIDGET_NAME, {})
 
 		self.mainLayout = self
 		self.setContentsMargins(0,0,0,0)

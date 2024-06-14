@@ -1051,7 +1051,7 @@ class _ViewBase(_DragDropMixin):
 		# type: ( int|list[QtCore.QModelIndex], bool, str) -> None
 		self._log.debug('')
 		self = _cast(TreeView, self)
-		#indexes = _cast(list, indexes) # type: list[QtCore.QModelIndex]
+		indexes = _cast(list, indexes) # type: list[QtCore.QModelIndex]
 
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
@@ -1331,6 +1331,7 @@ class _ViewBase(_DragDropMixin):
 		self._log.debug('')
 
 		menu = QtGui.QMenu(self) # this will be overrridden below in pretty much all cases
+		menu.addAction('Delete whole bloody movie')
 
 		if not position:
 			# position isnt passed when double clicking

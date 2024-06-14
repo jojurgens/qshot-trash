@@ -12,6 +12,7 @@ _TM = time.time()
 
 import qshot
 from qshot import api
+import qshot.qt.settings as qtsettings
 import qshot.core.preferences
 from qshot import loggers
 from qshot import Path
@@ -650,7 +651,7 @@ class QloadApi(object):
 
 
 class QloadPreferences(qshot.core.preferences.Preferences):
-	_FUNKY_PREFS_REFACTOR_2020 = True
+	"""This doesnt do much at the moment"""
 	_preference_defaults = {'prefs_from_QloadPreferences': 'nissetisse'}
 
 	def __init__(self, *args, **kwargs):
@@ -662,9 +663,13 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 		self._recent_files_max_length = 20
 		super(QloadPreferences, self).__init__(*args, **kwargs)
 
+	def save_preferences(self):
+		pass
+
 	def _get_settings(self):
 		settings = qshot.core.preferences.QtSettings(self._app)
-		settings.settings()
+		if not qtsettings.SIMPLIFIED_LOAD:
+			settings.settings()
 		for k in ('recent_files', 'favorites',
 		          'recent_files_max_length', '_recent_files_max_length'):
 			if k in settings._qsettings.allKeys():
