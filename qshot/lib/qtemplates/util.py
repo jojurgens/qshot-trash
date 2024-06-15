@@ -3,6 +3,7 @@ from __future__ import absolute_import
 
 import os
 import sys
+import warnings
 
 if __name__=='__main__':
 	from qshot.lib.qtemplates.util import join_rootdir
@@ -240,10 +241,8 @@ def _join_rootdir_old(projectdir, path):
 
 def expand(projectdir, path):
 	# Sorry, but this is a stupid function name - not clear at all what it does.
-	# os.path.expanduser, os.path.expandvars are used for expanding env vars; this one isnt
-	if 'dev' in __file__:
-		import warnings
-		warnings.warn('expand() is deprecated, use join_rootdir() instead')
+	# os.path.expanduser and  os.path.expandvars are used for expanding env vars; this one isn't
+	warnings.warn('expand() is deprecated, use join_rootdir() instead')
 	return join_rootdir(projectdir, path)
 
 def contains_none(_iterable): # type: (list|tuple) -> bool

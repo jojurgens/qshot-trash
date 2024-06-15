@@ -328,24 +328,25 @@ class TemplateEntry(object):
 		self._keys.remove(key)
 		return value
 
-	def format(self,
-	           projectdir = '',
-	           rootdir	  = '',
-	           step		  = None,
-	           asset	  = None,
-	           type		  = None, # hnggghh - maybe use assettype?
-	           variant	  = None,
-	           version	  = None,
-	           ext		  = None,
-	           seq		  = None,
-	           shot		  = None,
-	           layer	  = None,
-	           aov		  = None,
-	           framenum	  = None,
-	           frame	  = None,
-	           strict	  = True,
-	           custom_template =False,
-	           **kwargs
+	def format(
+		    self,
+		    projectdir='',
+		    rootdir='',
+		    step=None,
+		    asset=None,
+		    type=None, # hnggghh - maybe use assettype?
+		    variant=None,
+		    version=None,
+		    ext=None,
+		    seq=None,
+		    shot=None,
+		    layer=None,
+		    aov=None,
+		    framenum=None,
+		    frame=None,
+		    strict=True,
+		    custom_template=False,
+		    **kwargs
 		):
 		"""
 		Applies Python string formatting to `self.template_string`.
@@ -505,7 +506,7 @@ class TemplateEntry(object):
 				elif args[k] in (None, '', _NONE):
 					# Empty arg value - we allow this with projectdir, for
 					# cases where user wants a relative path. For any other args,
-					# check  if a default value has ben set in the template.
+					# check  if a default value has been set in the template.
 					# If not, add to list of none values
 					if k=='projectdir' or k=='rootdir':
 						found[k] = ''
@@ -661,36 +662,36 @@ def _get_all_keys(template):
 
 def get(key, # type: str
 
-        # common template values
-        projectdir	  = _NONE, # type: str | None | _NonetyNone
-        rootdir	      = _NONE, # type: str | None | _NonetyNone
-        step	      = _NONE, # type: str | None | _NonetyNone
-        version	      = _NONE, # type: int | str | None | _NonetyNone
-        ext	          = _NONE, # type: str | None | _NonetyNone
-        extra	      = _NONE, # type: str | None | _NonetyNone
+	    # common template values
+	    projectdir=_NONE, # type: str|None|_NonetyNone
+	    rootdir=_NONE, # type: str|None|_NonetyNone
+	    step=_NONE, # type: str|None|_NonetyNone
+	    version=_NONE, # type: int|str|None|_NonetyNone
+	    ext=_NONE, # type: str|None|_NonetyNone
+	    extra=_NONE, # type: str|None|_NonetyNone
 
-        # assset values
-        asset	      = _NONE, # type: str | None | _NonetyNone
-        type	      = _NONE, # type: str | None | _NonetyNone
-        variant	      = _NONE, # type: str | None | _NonetyNone
+	    # assset values
+	    asset=_NONE, # type: str|None|_NonetyNone
+	    type=_NONE, # type: str|None|_NonetyNone
+	    variant=_NONE, # type: str|None|_NonetyNone
 
-        # sequence/shot values
-        seq	 	      = _NONE, # type: str | None | _NonetyNone
-        shot	      = _NONE, # type: str | None | _NonetyNone
-        layer	      = _NONE, # type: str | None | _NonetyNone
-        aov	 	      = _NONE, # type: str | None | _NonetyNone
-        framenum      = _NONE, # type: int | str | None | _NonetyNone
-        frame	      = _NONE, # type: int | str | None | _NonetyNone # alias for `framenum`
+	    # sequence/shot values
+	    seq=_NONE, # type: str|None|_NonetyNone
+	    shot=_NONE, # type: str|None|_NonetyNone
+	    layer=_NONE, # type: str|None|_NonetyNone
+	    aov=_NONE, # type: str|None|_NonetyNone
+	    framenum=_NONE, # type: int|str|None|_NonetyNone
+	    frame=_NONE, # type: int|str|None|_NonetyNone # alias for `framenum`
 
-        # non-template stuff
-        path_only	  = True,
-        strict	 	  = True,
-        template	  = None, # type: str|float|int|Template|None
-        template_text = '',
-        cached	      = True,
-        custom_template = False,
-        **kwargs
-    ):
+	    # non-template stuff
+	    path_only=True,
+	    strict=True,
+	    template=None, # type: str|float|int|Template|None
+	    template_text='',
+	    custom_template=False,
+	    cached=True,
+	    **kwargs
+	):
 	# ToDo: Passing all formatting args explicitely is nice and tidy and
 	# gives us code completion and PyLance magic. When everything is explicit,
 	# it's easy to raise an exception when someone calls get() with the
@@ -704,7 +705,13 @@ def get(key, # type: str
 	# template2023, it will be confusing as hell to have both arguments
 	# available above.
 
+	# LOG.debug('Processing template.get')
 	from . import template_load # avoid circular
+
+	if projectdir and not rootdir:
+		rootdir = projectdir
+	if projectdir and rootdir and projectdir!=rootdir:
+		raise ValueError('projectdir/rootdir mismatch')
 
 	if kwargs.get('variation'):
 		# Backwards compatibility hack to make this work with Qload/Qshot
@@ -765,7 +772,6 @@ def get(key, # type: str
 		default_ext = filetypes.get(step, filetypes.get('default'))
 		if default_ext:
 			kwargs['ext'] = default_ext
-
 
 	result.path = result.format(secret_debug_hack='foo-barf', **kwargs)
 

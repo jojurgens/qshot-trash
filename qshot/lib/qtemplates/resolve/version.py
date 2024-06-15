@@ -3,6 +3,8 @@ from __future__ import print_function
 import re
 
 if __name__=='__main__':
+	# When running this module directly, run unittests for it and exit
+	
 	#//storage.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s002.0/main/v001/cache/ cache.qcache
 	#//storage01.qvisten.no/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s002.0/v001/cache
 	from qshot.lib.qtemplates.resolve import version
@@ -10,7 +12,16 @@ if __name__=='__main__':
 	version._test_versiondata()
 	version._test_resolve_version()
 	print('All tests passed')
+	
 	import sys
+	folders = __file__.replace('\\', '/').split('/')
+	testdir = '/'.join(folders[:-3]) + '/tests'
+	sys.path.append(testdir)
+	import unittest
+	import test_resolve # type: ignore
+	suite = unittest.TestLoader().loadTestsFromTestCase(test_resolve.TestResolveProject)
+	unittest.TextTestRunner(verbosity=1).run(suite)
+	
 	sys.exit(1)
 
 
@@ -26,6 +37,7 @@ if __name__=='__main__':
 	assert re.search(REGEX_VERSION_NUMBER, 'foo/v001/').group(0)      == 'v001' # type: ignore
 	assert re.search(REGEX_VERSION_NUMBER, 'foo/v001/').group(0)      == 'v001' # type: ignore
 	assert re.search(REGEX_VERSION_NUMBER, 'foo/barf-v001/').group(0) == 'v001' # type: ignore
+
 
 def is_versionnumber(text): # i hate regex
 	return re.search(REGEX_VERSION_NUMBER, text) is not None

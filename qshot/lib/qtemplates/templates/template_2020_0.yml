@@ -215,7 +215,7 @@ version_root:
     entity_type: Version
 
 output_version_compatibility_ugliness:
-    # The output ROOT folder, for fuck's sake - not the version folder!
+    # The output ROOT folder, damnit - not the version folder!
     <<: *VERSION_DEFAULTS
     template: '@version_root'
     step_overrides:
