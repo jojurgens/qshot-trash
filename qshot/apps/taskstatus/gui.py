@@ -560,10 +560,12 @@ class StatusWindow(qtwindow.FunkyWindow):
 	_windowShown = QtCore.Signal()
 
 	def __init__(self, parent, defaultWidth=None, defaultHeight=None, app=None):
-		super(StatusWindow, self).__init__(parent,
-										   autoSaveSettings = True,
-										   autoRestoreSettings = True,
-										   windowId = 'StatusWindow')
+		super(StatusWindow, self).__init__(
+			parent,
+			autoSaveSettings = True,
+			autoRestoreSettings = True,
+			windowId = 'StatusWindow'
+		)
 		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow3'
 
 		self.DICT = self.__dict__
@@ -613,6 +615,7 @@ class StatusWindow(qtwindow.FunkyWindow):
 				break
 
 	def saveWindowSettings(self):
+		print('[shutdown]: StatusWindow.saveWindowSettings()')
 		settings = super(StatusWindow, self).saveWindowSettings()
 		settings.setValue('selectedTab', self.tabWidget.currentIndex())
 		return settings

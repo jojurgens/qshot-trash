@@ -2,7 +2,7 @@
 # Last seen in 1a09956c64cd822b8152c242dde76ebfe07122d1
 
 import qshot
-from qshot.qt import QtCore, QtGui, Qt, qthelpers as qth
+from qshot.qt import QtCore, QtGui, Qt, qthelpers as qth, qtwidgets2 as qtw
 import qshot.entities.note.__init__ as note_init
 from qshot.entities.note import CSS
 
@@ -13,7 +13,7 @@ from qshot import loggers
 from qshot.qsix import unicode
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
-class NewNoteBox(QtGui.QFrame):
+class NewNoteBox(qtw.Frame):
 	_defaultHeight = 40
 	subjectEdited = QtCore.Signal(unicode)
 	enterKeyPressed = QtCore.Signal()

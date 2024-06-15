@@ -1,9 +1,8 @@
-from __future__ import print_function
 import os, sys, time
-import warnings
 
 import qshot.core
 import qshot.config
+import qshot.config.environment as qenv
 import qshot.core.gui
 import qshot.core.application2
 import qshot as _qshot
@@ -34,14 +33,11 @@ class QshotApp(_base):
 
 		self.gui_args = gui_args
 		super(QshotApp, self).__init__(
-			appx, widget, projectname, errorlogger=errorlogger, id_2018=id_2018 # ('qshot-3.0', 'QshotWindow')
+			appx, widget, projectname,
+			errorlogger=errorlogger,
+			id_2018=id_2018 # ('qshot-3.0', 'QshotWindow')
 		)
-		#self.APPS = {'BatchGuiApp':[]}
-
-		# WingIDE helpers
-		from qshot.gui.main import QshotWindow
-		isinstance(self.window, qshot.gui.main.QshotWindow)
-
+		self.window = self.window # type: QshotWindow
 
 	def thumbnail_command(self, operation, entities, callback=None):
 		print('old app thumbnail_command()')
@@ -111,22 +107,23 @@ class QshotApp(_base):
 			page = self.window.currentPage()
 		return page._pageSelectedEntities()
 
-	def restart(self, exit=True, pyw=None, caller=''):
+	def restart(self, exit=True, pyw=True, caller=''):
 		print('old app restart()')
 		self.window.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(1000, lambda: self.window.setCursor(Qt.ArrowCursor))
 		QtGui.QApplication.processEvents()
-		if pyw is None:
-			pyw = 'qshot-de2v' not in __file__
 
-		qsettings = self.window.config_global.save()
-		self.preferences2018.save_preferences()
-		if not exit and qsettings:
-			qsettings.setValue('OVERRIDE_offset_window', True)
+		# We MUST ensure prefs are written before launching any new Qshot processes,
+		# so call saveWindowSettings directly rather than using signal
+		self.window.saveWindowSettings()
 
-		pyfile = (_qshot.PACKAGE_ROOT + "/qshot_main.pyw" if pyw
-		          else _qshot.ROOT + "/gui/main.py")
-		os.startfile(pyfile)
+		command = '{python} {script}'.format(
+			python = qenv.PYTHONW_DEFAULT if pyw else qenv.PYTHON_DEFAULT,
+			script = (
+				_qshot.PACKAGE_ROOT + "/qshot_main.pyw" if pyw else _qshot.ROOT + "/gui/main.py"
+			)
+		)
+		os.system('start ' + command)
 		if exit:
 			sys.exit(0)
 
@@ -189,7 +186,7 @@ class Gui(qshot.core.gui.Gui):
 		project = project or entities[0]['project']
 
 		cmd = (r'{python} {root}\scripts\maintenance\scan_movies.py {projectname}'
-		       .format(python=qshot._PYTHON, root=qshot.PACKAGE_ROOT, projectname=project['code']))
+		       .format(python=qenv.PYTHON2, root=qshot.PACKAGE_ROOT, projectname=project['code']))
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print(bat)
@@ -357,8 +354,9 @@ class EntityWindow(QtGui.QDialog):
 			instance.setWindowIcon(icons2.film.clapper_green.QIcon)
 		instance.setWindowTitle(windowTitle or instance.page.page_type)
 
-		from qshot.lib.qdebug import widgets
-		widgets.make_debug_hotkeys(instance)
+		if qshot._DEBUG.debug_hotkeys:
+			from qshot.lib.qdebug import widgets
+			widgets.make_debug_hotkeys(instance)
 
 		if exec_:
 			from qshot.qt import set_windows_app_id

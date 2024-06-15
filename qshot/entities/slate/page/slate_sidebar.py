@@ -11,7 +11,7 @@ import qshot.config.tasks as config_tasks
 from qshot import loggers
 import qshot.entities.slate.page.slate_sidebox_slatedata as slate_sidebox_slatedata
 
-if qshot.DEBUGMODE:
+if 'dev' in __file__.lower():
 	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
 else:
 	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist

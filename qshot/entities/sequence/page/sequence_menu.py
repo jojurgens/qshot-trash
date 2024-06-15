@@ -1,10 +1,14 @@
 import sys
+import qshot
 from qshot import loggers
 import qshot.qt.all as qt
 from qshot.qt.qthelpers import makeAction
 import qshot.icons2 as qicons2
 import qshot.gui.menus
 import qshot.qt.qtawesome as qta2
+
+if qshot.TYPE_CHECKING:
+	from qshot.gui.main import QshotWindow
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -14,20 +18,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._log.debug('')
 		makeAction(
 			self, 'Jump to ShotList',
-			callback = self._jump_to_shotlist,
+			callback = self._jumpToShot,
 			icon = qicons2.arrow.thin_right_12,
 		)
 		self.addSeparator()
 
 		makeAction(
 			self, 'Update Sequence Bids',
-			callback = lambda: self.bid_days_command(get_calculations=False),
+			callback = lambda: self._bidDaysCommand(get_calculations=False),
 			icon = qta2.icon('ph.plus-minus-bold'),
 			tooltip = 'Update Layout & Anim bid days on selected sequences'
 		)
 		makeAction(
 			self, 'Show Bid Calculations',
-			callback = lambda: self.bid_days_command(get_calculations=True),
+			callback = lambda: self._bidDaysCommand(get_calculations=True),
 			icon = qta2.icon('ph.plus-minus-bold'),
 			tooltip = (
 				'Preview calculations that will be made when updating'
@@ -76,58 +80,42 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		dlg.show()
 
 	def _applyBid(self, step):
+		seq = self.selectedEntities()[0]
+		try:
+			task = next(t for t in seq['_tasks'] if t['step']==step)
+			default = task.get('bid_days', 0.0)
+		except:
+			default = 0.0
+
 		value, ok = qt.QInputDialog.getDouble(
 			self, 'Bidarooni', (
-				'Enter the total number of bid days gfor selected sequence.'
-				'\nThis will update the `sec per day` values on all shots.'
-			), 0, 0, 666, 0.1
+				'Enter the total number of bid days for <b>{seq[code]} {step}</b>.'
+				'<br>This will update the `sec per day` values on all shots.'
+				.format(**locals())
+			), # label
+			default, # value
+			0.0, # min
+			666.0, # max
+			2, # decimals
 		)
 		if ok is True:
-			"""from qshot.apps.bid_days import apply_bid
-			new_bids = apply_bid.set_sec_per_day(
-				self.selectedEntities()[0], step, value, apply=False
+			self.setCursor(qt.Qt.BusyCursor)
+			qt.QApplication.processEvents()
+
+			from qshot.actions.run_script import apply_bid_days_command
+			apply_bid_days_command(
+				projectcode = seq['project']['code'],
+				sequence = seq['id'],
+				sequence_code_oh_for_fucks_sake = seq['code'],
+				step = step,
+				value = value
 			)
-			text = apply_bid.print_table(new_bids, step)
+			qt.QTimer.singleShot(1000, lambda: self.setCursor(qt.Qt.ArrowCursor))
 
-			from qshot.qt.widgets.dialogs import MegaDialog
-			font = qt.QFont('courier')
-			font.setPointSize(10)
-			dlg = MegaDialog(
-				parent = qshot.get_app(self).window,
-				title = 'Updating Bid Days...',
-				text='%s' % text,
-				message = (
-					'Enter the total number of days that work on this step should take.'
-					'This will update the `sec per day` values on all shots in the sequence'
-				),
-				message2 = 'Apply changes?',
-				showDetails=True,
-				width = 600,
-				height = 450,
-				font = font,
-				readOnly=True
+			#self.parentPage.reloadGridFromPage()
+		#dlg.gui.buttonBox.accepted.connect(balls)
 
-			)
-			def balls():
-			"""
-			if 1:
-				seq = self.selectedEntities()[0]
-				#self.setCursor(qt.Qt.BusyCursor)
-				#qt.QApplication.processEvents()
-				from qshot.actions.run_script import apply_bid_days_command
-				apply_bid_days_command(
-					projectcode = seq['project']['code'],
-					sequence = seq['id'],
-					sequence_code_oh_for_fucks_sake = seq['code'],
-					step = step,
-					value = value
-				)
-				#self.setCursor(qt.Qt.ArrowCursor)
-				#qt.QApplication.processEvents()
-				#self.parentPage.reloadGridFromPage()
-			#dlg.gui.buttonBox.accepted.connect(balls)
-
-	def bid_days_command(self, get_calculations):
+	def _bidDaysCommand(self, get_calculations):
 		seqs = self.selectedEntities()
 		from qshot.actions.run_script import bid_days_command
 		bid_days_command(
@@ -152,9 +140,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		dlg.exec_()
 		"""
 
-	def _jump_to_shotlist(self, *x):
-		self.signal_command.emit(
-			'setSelectedSequences',
-			{'jumpToPage': 'Shot', 'sequences': [q.sourcedata for q in self.selected]},
+	def _jumpToShot(self, *x):
+		window = qshot.get_app_strict(self).window # type: QshotWindow
+		window.jumpToPage(
+			'Shot', selectSequences = [q['id'] for q in self.selectedEntities()],
 		)
-

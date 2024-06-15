@@ -76,7 +76,7 @@ def doGroupColSummary(columnNames, ROWDATA):
 
 	elif entity_type=='TaskWork':
 		hours = sum([x['hours'] for x in ROWDATA if x['hours']])
-		result['hours'] = '{:.1f}'.format(round(hours, 1)).replace('.0', '')
+		result['hours'] = _floatToStr(hours)
 
 	elif entity_type=='TaskWorkPivot':
 		total = 0
@@ -84,19 +84,21 @@ def doGroupColSummary(columnNames, ROWDATA):
 			hours = [x[i] for x in ROWDATA if x[i]]
 			num = sum(hours)
 			total += num
-			if num:#
-				result[i] = '{:.1f}'.format(num).replace('.0', '')
+			if num:
+				result[i] = _floatToStr(num)
 			else:
 				result[i] = ''
-		result['total_days']  = ('%sd' % round(total / 7.5, 1)).replace('.0', '')
-		result['total'] = ('%sh' % round(total, 1)).replace('.0', '')
+		result['total_days']  = _floatToStr(total / 7.5) + 'd'
+		result['total'] = _floatToStr(total / 7.5) + 'h'
 
 	elif entity_type==qshot.constants.QCLOCK_DATA:
+		total = 0
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
 			key = 'qr_days' if 'qr_days' in ROWDATA[0] else 'days'
-			result[day] = sum([
-				x[key][day].get('tw_hours') or 0 for x in ROWDATA
-			])
+			day_total = sum([x[key][day].get('tw_hours') or 0 for x in ROWDATA])
+			total += day_total
+			result[day] = _floatToStr(day_total)
+		result['total'] = _floatToStr(total)
 
 	elif entity_type=='Skattefunn':
 		result['skattehours'] = sum([x['skattehours'] for x in ROWDATA if x['skattehours']])
@@ -107,3 +109,6 @@ def doGroupColSummary(columnNames, ROWDATA):
 			'%i fr' % sum([x['length'] for x in ROWDATA if x['length']])
 
 	return result
+
+def _floatToStr(value, precision=1):
+	return str(round(value, precision)).replace('.0', '')

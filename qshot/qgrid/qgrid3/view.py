@@ -3,7 +3,14 @@ http://doc.qt.io/qt-4.8/qtreeview.html
 http://doc.qt.io/qt-4.8/qtreeview-members.html
 
 """
-from __future__ import print_function, absolute_import, division
+# pyright: reportAttributeAccessIssue=false
+# pyright: reportOptionalMemberAccess=false
+# pyright: reportIncompatibleMethodOverride=false
+# pyright: reportFunctionMemberAccess=false
+# pyright: reportIndexIssue=false
+
+
+from __future__ import division
 from qshot.qsix import basestring, unicode, long, range2, map2
 
 __all__ = ['TreeView', 'ListView', '_ViewBase']
@@ -30,12 +37,15 @@ from . import columns as qgrid_columns
 from . import methods as qgrid_methods
 from . import constants as qconst
 from . import view_header
-from . config import LOGLEVELS
+from . config import LOGLEVELS, REFACTOR_2024
 from . import view_plugins
 
 if qshot.TYPE_CHECKING:
-	from . import model as qgrid_model
+	from qshot import qgrid
 
+def _cast(cls, obj):
+	# type: (...) -> TreeView
+	return obj
 # ==============================================================================
 
 class _GroupingMixin(object):
@@ -44,7 +54,7 @@ class _GroupingMixin(object):
 		"""
 		Make a few changes to view when grouping
 		"""
-		self = self # type: TreeView
+		self = _cast(TreeView, self)
 		self._log.debug('')
 		self._setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(True)
 		self.setRootIsDecorated(True) # show expand/collapse arrows
@@ -59,7 +69,7 @@ class _GroupingMixin(object):
 
 	def setGroupingOff(self):
 		self._log.debug('')
-		self = self # type: TreeView
+		self = _cast(TreeView, self)
 		self.setRootIsDecorated(False)
 		self.setUniformRowHeights(True)
 		self.setIndentation(0)
@@ -67,14 +77,15 @@ class _GroupingMixin(object):
 		self._setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(False)
 
 	def _setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(self, show):
+		self = _cast(TreeView, self)
+
 		def _setColumnWidth_signalsBlocked(width):
 			self.blockSignals(True)
 			self.setColumnWidth(0, width)
 			self.blockSignals(False)
 
-		self = self # type: TreeView
 		columns = self.columns()
-		firstColumn = columns.get(0)
+		firstColumn = columns.get(0) # type: qgrid.Column
 		if firstColumn.code not in (_qgconf.firstColName, _qgconf.firstColNameDeprecated):
 			return
 
@@ -106,16 +117,16 @@ class _GroupingMixin(object):
 
 	def spanAll(self, state):
 		"""Span all top level entries (grouping rows)."""
-		self = self # type: TreeView
+		self = _cast(TreeView, self)
 		model = self.model()
 
 		def iterChildren(self, parentIndex):
-			model = self.model() # type: qgrid_model.TreeModel
+			model = self.model() # type: qgrid.TreeModel
 			rowCount = model.rowCount(parentIndex)
 			for rowNum in range2(rowCount):
 				# Removed bunch of debug printing from here - 072282f69e1320dc1a69ab45f2f6c149a58071a7
 				childIndex = model.index(rowNum, 0, parentIndex, caller='View.spanAll-1')
-				childItem = childIndex.internalPointer() # type: qgrid_model.TreeItem # type: ignore
+				childItem = childIndex.internalPointer() # type: qgrid.TreeItem # type: ignore
 				childCount = childItem.childCount()
 				if childCount:
 					for x in iterChildren(self, childIndex):
@@ -126,33 +137,35 @@ class _GroupingMixin(object):
 		for g1_rowNum in range2(model.rowCount(QtCore.QModelIndex())):
 
 			g1_index = model.index(g1_rowNum, 0, caller='View.spanAll-2')
-			item_g1  = g1_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
+			item_g1  = g1_index.internalPointer() # type: qgrid.TreeItem # type: ignore
 
 			if item_g1.isGroupingRow:
 				self.setFirstColumnSpanned(g1_rowNum, QtCore.QModelIndex(), True)
 
 				for g2_rowNum in range2(model.rowCount(g1_index)):
 					g2_index = model.index(g2_rowNum, 0, g1_index, caller='View.spanAll-3')
-					item_g2  = g2_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
+					item_g2  = g2_index.internalPointer() # type: qgrid.TreeItem # type: ignore
 					if item_g2.isGroupingRow:
 						self.setFirstColumnSpanned(g2_rowNum, g1_index, True)
 
 					for g3_rowNum in range2(model.rowCount(g2_index)):
 						g3_index = model.index(g3_rowNum, 0, g2_index, caller='View.spanAll-4')
-						item_g3  = g3_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
+						item_g3  = g3_index.internalPointer() # type: qgrid.TreeItem # type: ignore
 						if item_g3.isGroupingRow:
 							self.setFirstColumnSpanned(g3_rowNum, g2_index, True)
 
 	def expandGroups(self, matchText=''):
-		self = self # type: TreeView
 		self._log.debug('')
+		self = _cast(TreeView, self)
+
 		indexes = self.getIndexes('expandGroups')
 		for index in indexes:
 			self.expand(index)
 
 	def collapseGroups(self, matchText=''):
-		self = self # type: TreeView
 		self._log.debug('')
+		self = _cast(TreeView, self)
+
 		if qshot.qt.QT_VERSION=='PySide2':
 			# Seems only collapseAll works in PySide2. Using that is okay, except it
 			# will also collapse children of the top items, which is usually overkill
@@ -168,6 +181,8 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _mousePressEvent(self, event):
 		"""Start drag and drop operation."""
+		self = _cast(TreeView, self)
+
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
 		self._selectedOnMousePress = [item.sourceData['id']
@@ -227,7 +242,10 @@ class _DragDropMixin(QtCore.QObject):
 	def _mouseMoveEvent(self, event):
 		"""If mouse is over thumbnail's drag area, start drag and drop operation
 		OR show ForbiddenCursor."""
+		self = _cast(TreeView, self)
+
 		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
+		self = _cast(TreeView, self)
 		_CRAZYLOG = False
 
 		# This is pointless until we know for sure if file exists
@@ -248,22 +266,28 @@ class _DragDropMixin(QtCore.QObject):
 					print('not indexAt', self.cursor().pos())
 				return
 
-			itemAt = indexAt.internalPointer() # type: qgrid_model.TreeItem
+			itemAt = indexAt.internalPointer() # type: qgrid.TreeItem
 			if itemAt and not itemAt.isGroupingRow:
-				colConfigX, cellDataX, rowDataX = itemAt.rowInfo(
-					['col', 'cell', 'row'],
-					index2017 = indexAt,
-					caller = 'View._mouseMoveEvent',
-				)
+
+				if REFACTOR_2024.use_item_getRowData:
+					item2, colConfigX, rowDataX, cellDataX = itemAt.rowObject.getRowData(indexAt, itemAt)
+					if REFACTOR_2024.use_item_getRowData_validate:
+						colConfigX2, rowDataX2, cellDataX2 = itemAt.rowInfo(index2017=indexAt, caller='Model.data')
+						assert itemAt is item2
+						assert colConfigX is colConfigX2
+						assert rowDataX is rowDataX2
+						assert cellDataX == cellDataX2 # not assert is!
+				else:
+					colConfigX, rowDataX, cellDataX = itemAt.rowInfo(index2017=indexAt, caller='Model.data')
 
 				if colConfigX.datatype=='bool':
 					# FixMe: Having to emit dataChanged constantly while hovering
 					# checkbox columns - otherwise, cell may not refresh when
 					# mouse leaves hover area
 					if qshot.qt._QT5:
-						self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+						self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])  # type: ignore
 					else:
-						self.model().dataChanged.emit(indexAt, indexAt)
+						self.model().dataChanged.emit(indexAt, indexAt)  # type: ignore
 
 				if self.gridConfig['enableDragXXX'] and self.isDraggable(event, indexAt, itemAt):
 					if self.isInDragArea(indexAt):
@@ -284,9 +308,9 @@ class _DragDropMixin(QtCore.QObject):
 						# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
 						# FixMe: Should only emit from ListView if we actually have a filmstrip
 						if qshot.qt._QT5:
-							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
+							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])  # type: ignore
 						else:
-							self.model().dataChanged.emit(indexAt, indexAt)
+							self.model().dataChanged.emit(indexAt, indexAt)  # type: ignore
 					self._underCursor['column'] = colConfigX
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = cellDataX
@@ -319,9 +343,11 @@ class _DragDropMixin(QtCore.QObject):
 			self.repaint()
 
 	def _startDragging(self, event):
-		indexAt = self._drag['indexAt']
+		self = _cast(TreeView, self)
 
+		indexAt = self._drag['indexAt']
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._startDragging')
+
 		if indexAt.row() not in [x.row() for x in selectedIndexes]:
 			print('SELECT DRAG ROW: %s' % indexAt.row())
 			itemAt = indexAt.internalPointer()
@@ -342,7 +368,7 @@ class _DragDropMixin(QtCore.QObject):
 			return
 		# create the drag
 		drag = QtGui.QDrag(self)
-		drag.setMimeData(mimeData)
+		drag.setMimeData(mimeData) # type: ignore # PyQ5 bla ba
 		drag.setPixmap(pixmap)
 		drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
@@ -529,6 +555,8 @@ class _DragDropMixin(QtCore.QObject):
 		initiate dragging a row. By default, this is the top 20 pixels of the
 		thumbnail cell.
 		"""
+		self = _cast(TreeView, self)
+
 		if isinstance(self, QtGui.QTreeView):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
@@ -569,6 +597,8 @@ class _DragDropMixin(QtCore.QObject):
 		 * The middle mouse button is down.
 		 * The user is hovering the upper 20 pixels of the thumbnail cell.
 		 """
+		self = _cast(TreeView, self)
+
 		if not self.gridConfig['enableDragXXX']:
 			return False
 		if event.button() == Qt.MiddleButton:
@@ -592,6 +622,8 @@ class _DragDropMixin(QtCore.QObject):
 		       in ('filmstrip','thumbnail')
 
 	def _dragAcceptable(self, event):
+		self = _cast(TreeView, self)
+
 		mimeData = event.mimeData() # type: QtCore.QMimeData
 		draggedType = mimeData.data('entity_type').data().decode('utf-8')
 		dragSource = mimeData.data('dragSource').data().decode('utf-8')
@@ -633,6 +665,8 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _dropEvent(self, event):
 		"""This method is completely refactored in the dnd branch"""
+		self = _cast(TreeView, self)
+
 		if not self._dragAcceptable(event):
 			return
 		# Removed cheap hacks for drag'n dropping notes (4279fada9771ebf85793d4c820ec635983f956cb)
@@ -693,12 +727,11 @@ class _DragDropMixin(QtCore.QObject):
 			" If that doesn't work, save it to disk first. Or, simply take"
 			" a screengrab of the image, right click and select 'Paste Thumbnail'"
 		)
-
+		app = qshot.get_app_strict(self)
 		ext = url.lower().split('.')[-1]
 		if ext not in ('png', 'jpg', 'jpeg', 'gif'):
 			QtGui.QMessageBox.information(
-				qshot.get_app(self).window,
-				'Error', message
+				app.window, 'Error', message
 			)
 			return
 		if qshot._PY3:
@@ -713,8 +746,7 @@ class _DragDropMixin(QtCore.QObject):
 			urlretrieve(url, tempdir+'/'+filename)
 		except:
 			QtGui.QMessageBox.information(
-				qshot.get_app(self).window,
-		        'Error', message
+				app.window, 'Error', message
 			)
 			return
 		return tempdir+'/'+filename
@@ -859,6 +891,7 @@ class _ViewBase(_DragDropMixin):
 
 	def __init__(self, controller, gridConfig, classes,
 	             groupBy, sortBy, objectName2018=''): # , **swallow
+		self = _cast(TreeView, self)
 
 		self.DICT = self.__dict__
 		self._hex = str(self).split(' ')[-1][:-1]
@@ -869,7 +902,9 @@ class _ViewBase(_DragDropMixin):
 		from . import controller
 		isinstance(self.CONTROLLER, controller.Controller) # ide helper
 
-		self._underCursor = {'index': None, 'data': None, 'rowData': None, 'column': None}
+		self._underCursor = {
+			'index': None, 'data': None, 'rowData': None, 'column': None
+			} # type: dict[str, object|None]
 		self._classes = classes or {}
 		self.isEditing = False
 
@@ -901,6 +936,8 @@ class _ViewBase(_DragDropMixin):
 		return self.CONTROLLER.appGrid
 
 	def _focusInEvent(self, event):
+		self = _cast(TreeView, self)
+
 		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
@@ -908,6 +945,8 @@ class _ViewBase(_DragDropMixin):
 		self.focused.emit()
 
 	def _focusOutEvent(self, event):
+		self = _cast(TreeView, self)
+
 		if qshotConfig.SHOW_GRID_FOCUS:
 			self.setStyleSheet('{focused}{noFocus}'.format(**self._styleSheets))
 		# 0: Not focused, 1: focused, 2: set after first mousePress
@@ -924,6 +963,8 @@ class _ViewBase(_DragDropMixin):
 	# Various slots that exist on both views. The actual slots have to be set
 	# on each view, as putting them on mixin classes doesn't work with PySide
 	def _mouseReleaseEvent(self, event): # knut 14 apr removed
+		self = _cast(TreeView, self)
+
 		indexes = self.getSelectedIndexes()
 		selectedRowIds = [item.itemRowSourceData['id']
 		                  for item in self.getSelectedItems()
@@ -941,16 +982,30 @@ class _ViewBase(_DragDropMixin):
 					delegates.checkBoxRect(self, self.visualRect(indexAt))
 				if hovering:
 					item = indexAt.internalPointer()
-					if item and not item.isGroupingRow:
-						colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
-																	   index2017=indexAt,
-																	   caller='_ViewBase._mouseReleaseEvent')
+					if 'dev' in __file__.lower():
+						assert item.isGroupingRow == (not indexAt.isValid())
 
-						if colConfigX.datatype=='bool':
-							self.model().modelDataEdited.emit({'column': colConfigX.code,
-															   'rows':   [rowDataX],
-															   'value':  not cellDataX['value'],
-															   'caller': 'Model.setData'})
+					if item and not item.isGroupingRow:
+						colConfigX, rowDataX, cellDataX = item.rowInfo(
+							returnWhat = ['col','row','cell'],
+							index2017 = indexAt,
+							caller = '_ViewBase._mouseReleaseEvent'
+						)
+						if 'dev' in __file__.lower():
+								ballz = item.rowObject.getRowData(indexAt, item)
+								item2, colConfigX2, rowDataX2, cellDataX2 = ballz
+								assert item is item2
+								assert colConfigX is colConfigX2
+								assert rowDataX is rowDataX2
+								assert cellDataX == cellDataX2 # not assert is!
+
+						if colConfigX.datatype=='bool' and colConfigX.editable:
+							self.model().modelDataEdited.emit({
+								'column': colConfigX.code,
+								'rows': [rowDataX],
+								'value': not cellDataX['value'],
+								'caller': 'Model.setData'
+							})
 							self.model()._emitLayoutChanged()
 			elif self._focused==2 and not self._isListView:
 				# Possible bug: What happens if releasing a drop
@@ -1013,7 +1068,11 @@ class _ViewBase(_DragDropMixin):
 		return False
 
 	def selectRows(self, indexes, blockSignals=False, caller=''):
+		# type: ( int|list[QtCore.QModelIndex], bool, str) -> None
 		self._log.debug('')
+		self = _cast(TreeView, self)
+		#indexes = _cast(list, indexes) # type: list[QtCore.QModelIndex]
+
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
 		#self.visualRect(indexes[0])
@@ -1081,6 +1140,7 @@ class _ViewBase(_DragDropMixin):
 
 	if _qgrid_config.HIGHLIGHT_ACTIVE_CELL:
 		def setActiveCell(self, index):
+			self = _cast(TreeView, self)
 			if len(self.getSelectedIndexes()) != 1:
 				self.gridConfig['delegates']['activeCell'] = None
 			else:
@@ -1101,6 +1161,8 @@ class _ViewBase(_DragDropMixin):
 		"""
 		# Todo: I don't think signal_afterGridSelectionChanged__view is emitted after CLEARING
 		# selection, whereas signal_gridSelectionChanged__view is
+		self = _cast(TreeView, self)
+
 		selected = self._getTooMuchSelectionData()
 		rowdata = [x['sourcedata'] for x in selected]
 		if _qgrid_config.CRASHY.emitLessSelectionData:
@@ -1132,7 +1194,7 @@ class _ViewBase(_DragDropMixin):
 			self._log.nag(msg % 'AFTER')
 			self.signal_afterGridSelectionChanged__view.emit(args)
 
-	def __getRows(): pass
+	def __getRows(self): pass
 	# Note: The getXXX method naming does not follow the Qt naming conventions.
 	# We will be renaming these, so that methods will be named `indexes()`,
 	# not `getIndexes()`, etc
@@ -1140,6 +1202,8 @@ class _ViewBase(_DragDropMixin):
 	def cellUnderMouse(self):
 		# not much used, and seems to fail when selecting the lowest part of a row
 		# 2023-03: Actually, this fails quite a lot with QClock rightclick
+		self = _cast(TreeView, self)
+
 		pos = QtGui.QCursor.pos()
 		localPos = self.mapFromGlobal(pos)
 		# print('Cursor pos: %s' % pos)
@@ -1152,6 +1216,13 @@ class _ViewBase(_DragDropMixin):
 		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(
 			index2017=indexAt, caller='_ViewBase.cellUnderMouse'
 		)
+		if 'dev' in __file__.lower():
+				ballz = itemAt.rowObject.getRowData(indexAt, itemAt)
+				item2, colConfigX2, rowDataX2, cellDataX2 = ballz
+				assert itemAt is item2
+				assert colConfigX is colConfigX2
+				assert rowDataX is rowDataX2
+				assert cellDataX == cellDataX2 # not assert is!
 		return {
 			'index': indexAt,
 			'item': itemAt,
@@ -1170,6 +1241,7 @@ class _ViewBase(_DragDropMixin):
 
 	def getRows(self, indexes=True): # DEPRECATED!
 		qshot.RAISE_HELL('deprecated method: _ViewBase.getRows()')
+		self = _cast(TreeView, self)
 		if indexes:
 			return self.getIndexes('View.getRows')
 		return self.getRowData()
@@ -1178,6 +1250,8 @@ class _ViewBase(_DragDropMixin):
 		"""Returns QModelIndexes for currenty visible rows"""
 		# use first visible column, or we won't be able to get the visualRect
 		# this is not enough? v=self;(v.indexAt(v.rect().topLeft()), v.indexAt(v.rect().bottomRight()))
+		self = _cast(TreeView, self)
+
 		if self._isListView:
 			colNum = 0
 		else:
@@ -1218,6 +1292,8 @@ class _ViewBase(_DragDropMixin):
 		# TODO: ? Get selected column number. This remains the same when columns
 		#         are reordered. Maybe it's SelectionModel, dunno
 		# TODO: ? The last selection is returned when in fact nothing is selected
+		self = _cast(TreeView, self)
+
 		def timeit(what, tm):
 			tm2 = time.time()
 			self.TIMER_GET_SELECTED_whatthefuck[what] += (tm2-tm)
@@ -1237,7 +1313,7 @@ class _ViewBase(_DragDropMixin):
 
 		rows = []
 		for index in indexes:
-			item = index.internalPointer()
+			item = index.internalPointer()  # type: qgrid.TreeItem
 			tm = timeit('internalPointer', tm)
 
 			if item.isGroupingRow:
@@ -1265,18 +1341,25 @@ class _ViewBase(_DragDropMixin):
 	_getTooMuchSelectionData = lambda slf: slf.getSelected('sljdowdiwjidjwijd')
 
 	def getSelectedIndexes(self, caller=''): # rename
+		self = _cast(TreeView, self)
 		if LOGLEVELS['View.getSelectedIndexes']:
 			self._log.nag2('')
 		return self.selectionModel().selectedRows()
 
 	def getSelectedItems(self): # rename
+		# type: () -> list[qgrid.TreeItem]
+		self = _cast(TreeView, self)
 		if LOGLEVELS['View.getSelected']:
 			self._log.debug('')
 		return [index.internalPointer() for index in self.selectionModel().selectedRows()]
 
 	def contextMenu(self, position):
 		"""Builds the right click menu for the view."""
+		self = _cast(TreeView, self)
 		self._log.debug('')
+
+		menu = QtGui.QMenu(self) # this will be overrridden below in pretty much all cases
+		menu.addAction('Foo Barf')
 
 		if not position:
 			# position isnt passed when double clicking
@@ -1302,8 +1385,8 @@ class _ViewBase(_DragDropMixin):
 		# debug use only:
 		try:
 			# misc debug data to use with tracebacks
-			_DEBUG_SELECTED = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
 			_DEBUG_CONTROLLER_NAME = self.CONTROLLER._name
+			_DEBUG_SELECTED = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
 		except:
 			pass
 
@@ -1323,8 +1406,7 @@ class _ViewBase(_DragDropMixin):
 				if 'values' not in cellContextMenuArgs:
 					cellContextMenuArgs['values'] = None
 				try:
-					if qshot.TYPE_CHECKING:
-						# navigation helpers
+					if qshot._NAVIGATION_HELPER:
 						from qshot.entities.taskwork.page.activity_column import ActivityMenu       # type: ignore
 						from qshot.gui.widgets.value_widgets import SimpleCellValueMenu             # type: ignore
 						from qshot.entities.taskworkpivot.page.activity_column import ActivityMenu  # type: ignore
@@ -1335,9 +1417,7 @@ class _ViewBase(_DragDropMixin):
 						**cellContextMenuArgs
 					)
 				except TypeError:
-					# stupid debugging:
-					if qshot.TYPE_CHECKING:
-						# navigation helpers
+					if qshot._NAVIGATION_HELPER:
 						from qshot.gui.widgets.value_widgets2 import SimpleCellValueMenu # type: ignore
 						from qshot.gui.widgets.value_widgets import CustomListMenu # type: ignore
 
@@ -1372,6 +1452,8 @@ class _ViewBase(_DragDropMixin):
 		menu.exec_(globalPosition)
 
 	def _setupViewContextMenu(self, parent, colname, itemAt=None):
+		self = _cast(TreeView, self)
+
 		menu = menus.ViewMenu(parent = parent,
 		                      appGrid = self.getAppHack(),
 		                      view = self,
@@ -1410,8 +1492,10 @@ class _ViewBase(_DragDropMixin):
 
 	def showPopupMessage(self, text, timeout=1000, showWhileMouseDown=False, pos=None,
 	                     styleSheet=''):
-		self._log.debug('')
 		from qshot.qt.gpl.message import PopupMessageWidget
+
+		self = _cast(TreeView, self)
+		self._log.debug('')
 
 		if not self._popupMessage:
 			self._popupMessage = PopupMessageWidget(self)
@@ -1630,7 +1714,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 			for k,v in kwargs.items():
 				settings[k] = v
 		if 'singleClickEdit' in kwargs:
-			view._setEditTriggers()
+			self._setEditTriggers()
 
 	def _setEditTriggers(self):
 		"""
@@ -1672,7 +1756,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		header.setClickable(True) # pyqt5 deprecated? Use setSectionsClickable?
 		header.clicked.connect(self.sort)
 
-	def __click(): pass
+	def __click(self): pass
 
 	def  scrollTo(self, index, hint):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#scrollTo"""
@@ -1702,7 +1786,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		# code here, is there? Should all be done by _mouseReleaseEvent
 		if not _qgrid_config.CLICK:
 			return
-		item = index.internalPointer()
+		item = index.internalPointer()  # type: qgrid.TreeItem
 		columnConfig = item.columnConfig(index)
 		row, col = index.row(), index.column()
 
@@ -1741,7 +1825,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		# show contextMenu if required
 		if not _qgrid_config.DOUBLECLICK:
 			return
-		item = index.internalPointer()
+		item = index.internalPointer()  # type: qgrid.TreeItem
 		if item.isGroupingRow:
 			# Implement Expand/Collapse here, Man'
 			return
@@ -1765,7 +1849,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 			if _qgrid_config.SIGNALS:
 				self.model()._emitLayoutChanged()
 
-	def __select(): pass
+	def __select(self): pass
 
 	def _setDelegates(self, wordwrap_list=True):
 		self._log.nag('')
@@ -1942,7 +2026,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		qshot.RAISE_HELL('view.data()')
 		return self.CONTROLLER.DATA
 
-	def __columns(): pass
+	def __columns(self): pass
 
 	def showHideColumns(self, operation, names):
 		if operation=='toggle':
@@ -2023,12 +2107,15 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		self._resizingColumns = False
 
 	def wheelEvent(self, event):
+		if self.isEditing:
+			return
 		if QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier:
 			mouseDirection = ('down','up')[event.delta()>0]
-			thumbColumn = self.resizableImage()
-			currentWidth = self.columnWidth(thumbColumn.num)
-			newWidth = [currentWidth-20, currentWidth+20][mouseDirection=='up']
-			self.setColumnWidth(thumbColumn.num, newWidth)
+			thumbColumn = self._resizeHelper.resizableImage()
+			if thumbColumn:
+				currentWidth = self.columnWidth(thumbColumn.num)
+				newWidth = [currentWidth-20, currentWidth+20][mouseDirection=='up']
+				self.setColumnWidth(thumbColumn.num, newWidth)
 		elif QtGui.QApplication.keyboardModifiers() != Qt.ControlModifier:
 			super(TreeView, self).wheelEvent(event)
 
@@ -2059,7 +2146,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		return level
 
 	# --------------------------------------------------------------------------
-	def __super(): pass
+	def __super(self): pass
 	# Various slots that exist on both views. Most of these are implemented on
 	# _ViewBase or DragDrop_mixin, but we still have to override the actual slots
 	# on the QTreeView/QList View classes, as they won't work in stupid PySide
@@ -2096,8 +2183,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 
 	# A few helper methods to stop PyLance from being such a pain in the butt
 	def model(self):
-		model = super(TreeView, self).model() # type: qgrid_model.TreeModel
-		return model # type: qgrid_model.TreeModel
+		model = super(TreeView, self).model() # type: qgrid.TreeModel
+		return model # type: qgrid.TreeModel
 
 
 
@@ -2214,7 +2301,7 @@ class ListView(QtGui.QListView, _ViewBase):
 		return self.CONTROLLER.COLUMNS
 
 	# --------------------------------------------------------------------------
-	def __super(): pass
+	def __super(self): pass
 	# Various slots that exist on both views. Most of these are implemented on
 	# _ViewBase or DragDrop_mixin, but we still have to override the actual slots
 	# on the QTreeView/QList View classes, as they won't work in stupid PySide

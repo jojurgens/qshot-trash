@@ -142,12 +142,12 @@ def create_missing_studio_tasks(
 	return taskdata
 
 def find_or_create_taskwork(
-	user, # type: int
-	task, # type: dict | int
-	date, # type: dt.date
-	taskgroup, # type: dict | int
-	return_type = 'dict',
-	**swallow
+	    user, # type: int
+	    task, # type: dict | int
+	    date, # type: dt.date
+	    taskgroup, # type: dict | int
+	    return_type = 'dict',
+	    **swallow
 	):
 	LOG.nag(u'Creating taskwork, ho hey %s' % taskgroup)
 	result = api_taskwork.find_or_create(

@@ -27,11 +27,13 @@ from . import publish_scratch
 from . import actions
 from . import load_2020
 from . import load as load_2023
+from . import datatypes
 
 if qshot.TYPE_CHECKING:
 	from . import paths
 	from .gui import sidebar
 	from .gui.window import PublishedWindow
+	from .datatypes import AssetVariant, AssetMissingVariant
 
 
 from qshot.gui.readers import task as readtasks
@@ -360,7 +362,7 @@ class QloadApp(object):
 	#def open_file(self, filepath='', variation=None):
 	#	actions.OpenCommand.execute # navigation helper
 	#	args = {
-	#		'variation': variation or self.context.current_variations[0], # type: paths.AssetVariation
+	#		'variation': variation or self.context.current_variations[0], # type: AssetVariant
 	#		'filepath': filepath or variation.dev_path
 	#	}
 	#	self._execute_with_catch(c.OPEN_FILE, args)
@@ -552,7 +554,7 @@ class QloadApi(object):
 		return files
 
 class QloadPreferences(qshot.core.preferences.Preferences):
-	_FUNKY_PREFS_REFACTOR_2020 = True
+	"""This doesn't do much at the moment"""
 	_preference_defaults = {'prefs_from_QloadPreferences': 'nissetisse'}
 
 	def __init__(self, *args, **kwargs):
@@ -563,6 +565,9 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 		self._recent_files_max_saved_length = 1000
 		self._recent_files_max_length = 20
 		super(QloadPreferences, self).__init__(*args, **kwargs)
+
+	def save_preferences(self):
+		pass
 
 	def _get_settings(self):
 		settings = qshot.core.preferences.QtSettings(self._app)

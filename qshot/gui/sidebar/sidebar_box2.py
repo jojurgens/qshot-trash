@@ -21,7 +21,7 @@ import qshot.gui.sidebar.sidebar_widgets as sbwidgets
 import qshot.gui.sidebar.sidebar_filters as sbf
 import qshot.qt.style
 
-_PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS_GET.sidebar_box')
 
 class Box2(q.QFrame):
 	signal_box_changed_2015 = QtCore.Signal(object)
@@ -136,7 +136,7 @@ class Box2(q.QFrame):
 		#
 		# Be careful not to forget updating _appPrefsPassToBox like this when
 		# overiding this method!
-		_PREFSLOG.debug('Save prefs on %s' % self)
+		_PREFSLOG.nag('Save prefs on %s' % self)
 		settings = self._getSettingsData()
 		assert updateBoxPrefs in (None, False, True)
 		if self._appPrefsPassToBox != settings:
@@ -534,22 +534,22 @@ class ListFilterBox(Box2):
 		self.set_box_dirty(False)
 
 	def _getSettingsData(self):
-		_PREFSLOG.debug('Get prefs on %s' % self)
+		_PREFSLOG.nag('Get prefs on %s' % self)
 		selected = [x.data(0) for x in self.listWidget.selectedItems()]
 		settings = {'listWidgetSelection': selected}
 		return settings
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
-		_PREFSLOG.debug('')
+		_PREFSLOG.nag2('')
 		settings = settings or self._appPrefsPassToBox
 		assert isinstance(settings, (type(None), dict))
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
 		if not settings:
-			_PREFSLOG.debug('No settings saved')
+			_PREFSLOG.nag2('No settings saved')
 			return
 		try:
-			_PREFSLOG.debug(unicode(settings))
+			_PREFSLOG.nag2(unicode(settings))
 			if settings['listWidgetSelection']:
 				self.listWidget.selectByValue(0, settings['listWidgetSelection'],
 					                          blockSignals=True)

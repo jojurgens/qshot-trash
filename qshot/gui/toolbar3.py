@@ -27,15 +27,15 @@ class ToolBar(QtGui.QToolBar):
 	runCommandSignal = QtCore.Signal(str, dict)
 
 	def __init__(self,
-		parent, # type: EntityPage_mainWidget
-		APPX, # type: QshotApp
-		page, # type: EntityPage
-		page_type = '',
-		project = '',
-		config_global = None, # type: main_config.GuiConfig
-		config_page = None, # type: page_config.PageConfig
-		view_controller = None, # type: entity_grid.PageGrid
-		toolbarParentPage = None, # type: entity_page_gui.EntityPage_Gui
+		    parent, # type: EntityPage_mainWidget
+		    APPX, # type: QshotApp
+		    page, # type: EntityPage
+		    page_type = '',
+		    project = '',
+		    config_global = None, # type: main_config.GuiConfig
+		    config_page = None, # type: page_config.PageConfig
+		    view_controller = None, # type: entity_grid.PageGrid
+		    toolbarParentPage = None, # type: entity_page_gui.EntityPage_Gui
 		):
 		super(ToolBar, self).__init__(parent)
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'ToolBar')
@@ -53,8 +53,8 @@ class ToolBar(QtGui.QToolBar):
 		self._WIDGET_NAME = config_page['objectName2018'] + '/ToolBar'
 		self.setObjectName(self._WIDGET_NAME)
 
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
+		qsettings = QtCore.QSettings(qshot.__id2__, 'toolbar')
+		self.saved_settings2 = qsettings.value(self._WIDGET_NAME, {})
 
 		self.mainLayout = self
 		self.setContentsMargins(0,0,0,0)

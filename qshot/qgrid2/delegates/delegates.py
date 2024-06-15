@@ -643,7 +643,7 @@ class ComboDelegate(BaseDelegate):
 				# should we pass the modelIndex? It ain't persistent
 				self.after_delegate_setvalue(self.parent(), text)
 
-'''
+''' # deprecate24
 class _Combo(QtGui.QComboBox):
 	comboChanged = QtCore.Signal(str)
 

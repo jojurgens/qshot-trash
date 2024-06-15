@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 """
 There are several ways of controlling which MySQL database Qshot should use
 
@@ -268,6 +270,15 @@ def database_version_warnings(override=''):
 				' will not be saved when Qshot quits.'
 			)
 		title, message = 'Demo Warning', msg
+
+	elif dbconfig.user.endswith('readonly'):
+			msg = (
+				u'QShot is running with a read-only connection. You can view data but not change it.'
+				u'\n\nЭта программа работает с соединением только для чтения. Вы можете просматривать данные, но не изменять их.'
+				u'\n\n該程式正在以唯讀連線運行。您可以查看數據但不能更改它'
+			)
+			title, message = 'Read Only', msg
+
 
 	elif override or dbconfig.test_db:
 		if not qshot.DEV2022:

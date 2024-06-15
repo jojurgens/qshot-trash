@@ -30,9 +30,11 @@ from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import QTimer
 # FixMe: --qt-system-tray=0
 import qshot.qt.spyder.icon_manager as ima
+from qshot.qt.mediaviewer.vlc import vlc_binding
 from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
 from qshot import loggers
-from . import vlc
+
+
 LOG = loggers.getLogger(__name__)
 
 # https://wiki.videolan.org/VLC_command-line_help/
@@ -112,15 +114,20 @@ class PlayerWidget(QtGui.QWidget):
 
 	def initVlc(self):
 		self.log.debug('Init VLC')
-		from qshot.qt.mediaviewer.vlc import vlc
-		self.vlcInstance = vlc.Instance(['vlc',
-	                                  '--plugin-path='+vlc.plugin_path,
-	                                  '--input-repeat=999999'])
-		self.mediaPlayer = self.vlcInstance.media_player_new()
+		if not vlc_binding.VLC_ENABLED:
+			self.vlcInstance = None #vlc_binding.VlcPlaceholder()
+			self.mediaPlayer = QtGui.QLabel(
+				self, 'VLC player is not avaiable with this version of Python'
+			)
+			return
+
+		self.vlcInstance = vlc_binding.Instance(
+			['vlc', '--plugin-path=' + vlc_binding.plugin_path, '--input-repeat=999999']
+		)
+		self.mediaPlayer = self.vlcInstance.media_player_new() # type: vlc_binding.MediaPlayer
 
 		self.mediaPlayer.audio_set_volume(self.audioVolume)
 		self.gui.volumeSlider.setValue(self.mediaPlayer.audio_get_volume())
-		isinstance(self.mediaPlayer, vlc.MediaPlayer)
 
 		# the media player has to be 'connected' to the QFrame
 		# (otherwise a video would be displayed in it's own window)
@@ -141,7 +148,7 @@ class PlayerWidget(QtGui.QWidget):
 
 	def destroyInstance(self):
 		"""Delete the VLC instance"""
-		if self.vlcInstance:
+		if vlc_binding.VLC_ENABLED and self.vlcInstance:
 			self.log.debug('Destroy VLC')
 			self.mediaPlayer.stop()
 			self.vlcInstance.release()
@@ -209,6 +216,8 @@ class PlayerWidget(QtGui.QWidget):
 	def openFile(self, filename, autoPlay=None):
 		"""Open a media file in a MediaPlayer
 		"""
+		if not vlc_binding.VLC_ENABLED:
+			return
 		if self.vlcInstance is None:
 			self.initVlc()
 		if not filename or not os.path.exists(filename):

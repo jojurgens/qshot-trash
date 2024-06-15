@@ -116,11 +116,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		                                                       'multiEdit': True}),
 
 			('sec_per_day_layout', 'Layout Sec/Day', 'float', True,  {'hidden': True,
-																	  'cellContextMenu': shot_menu.SecPerDayContextMenu,
 																	  'headerToolTip': tooltips.ColumnTips.Shot.sec_per_day,
 																	  'columnGroup': 'Schedule'}),
 		    ('sec_per_day',     'Anim Sec/Day',      'float', True,  {'hidden': True,
-																	  'cellContextMenu': shot_menu.SecPerDayContextMenu,
 		                                                              'headerToolTip': tooltips.ColumnTips.Shot.sec_per_day,
 																	  'columnGroup': 'Schedule'}),
 			('priority',        '',                  'int',   False, {'cellDelegateClass': entity_columns.PriorityDelegate,

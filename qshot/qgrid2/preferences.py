@@ -82,7 +82,8 @@ class GridPreferences(object):
 		settings['appliedDefaultGrouping'] = True
 
 		# Deb hack
-		self.app18.preferences2018._fix_string_bools(settings)
+		if hasattr(self.app18.preferences2018, '_fix_string_bools'):
+			self.app18.preferences2018._fix_string_bools(settings)
 		_LOG.debug('Read grid settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 

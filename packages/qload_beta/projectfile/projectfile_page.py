@@ -74,7 +74,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if dropped[0].startswith('qshot_drag'):
 			# Hack: drop from ExplorerWidget contains custom text to facilitate dropping to Maya
 			x, entity_type, operation, args, entries = dropped[0].split('|')
-			entries = eval(entries) # ok
+			entries = eval(entries) # ok - eval'ing dragndrop
 			dropped = [x['path'] for x in entries]
 		#self.app18.cmd.register_custom_file(files=dropped)
 

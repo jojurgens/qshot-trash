@@ -41,6 +41,14 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('priority',     '',             'int',        True,   {'cellDelegateClass': entity_columns.PriorityDelegate,
 																	'hidden': qclock}),
 			('custom_task',  '',             'bool',       True,   {'hidden':True}),
+			('start_date',  'Start Date',    'datetime',   True,   {'hidden': True, 'private': True,
+																	'cellDelegateClass': icon_columns.IconTextDelegate,
+																	'cellContextMenu': task_menu.TaskDateMenu
+																   }),
+			('due_date',    'Due Date',     'datetime',     True,  {'hidden': True, 'private': True,
+																	'cellDelegateClass': icon_columns.IconTextDelegate,
+																	'cellContextMenu': task_menu.TaskDateMenu
+																   }),
 
 			('bid_days',     'Bid',          'float',      True,   {'hidden': qclock, 'dataSetter': roundedFloatSetter}),
 			('days_adjust',  'Adjust',       'float',      True,   {'hidden': True}),

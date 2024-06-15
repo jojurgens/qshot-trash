@@ -76,7 +76,7 @@ class Page(entity_page.EntityPage):
 			'auto_load': True,
 	        'side_tabs': [(
 				'Form', {
-					'class': form.Form,
+					'class': form.QClockForm,
 					'trf_pageType': qshot.constants.QCLOCK_DATA,
 					'trf_hello': 'f3fqf',
 					'code': 'version',

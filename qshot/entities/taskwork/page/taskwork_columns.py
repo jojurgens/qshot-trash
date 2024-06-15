@@ -1,99 +1,32 @@
 import json, pprint
-import qshot
 from qshot.qsix import unicode
-from qshot.lib import qdebug
 from qshot import qgrid
 from qshot.entities.task.page import task_columns
 from qshot.entities.taskwork.page import activity_column
 import qshot.entities.project.page.project_columns as projcol
 from qshot.qt.color import Color2
 import qshot.gui.columns.status as stepstatus_columns
+from qshot.apps.qclock.config import columnkeys as _
+
 
 class ColumnConfig(qgrid.columns.ColumnConfig3):
 	#def getColumnsData(self):
 	#
 	#    return [
 	def __init__(self, project, gridConfig):
-		if gridConfig:
-			hoursPage = gridConfig.get('hoursPage')
-		else:
-			hoursPage = False
+		hoursPage = gridConfig.get('hoursPage') if gridConfig else False
 
 		self._columns_config = [
             ('thumbnail',      '',  'filmstrip', False,  {'width':32}),
             ('id',              '', 'id',        False,  {'hidden': True}),
 		    stepstatus_columns.StatusColumn(hidden=hoursPage),
 
-
             task_columns.TaskProjectColumn(
                 code='project.name', nicename='Project\nName',
                 wordwrap=True, columnGroup='Project', editable=False
-                ),
+			),
 
-            CompareColumn(
-                code = 'match_project_id',
-                nicename = 'Project\nid',
-                hidden = True,
-				columnGroup = 'Project',
-                columns = [
-                    'project.id',
-                    'taskgroup.project_id',
-                    'task.project_id'
-			]),
-
-            CompareColumn(
-                code = 'match_nfi_category',
-                nicename = 'NFI Category\nNumber',
-				columnGroup = 'Activity',
-                hidden = True,
-                columns = [
-                    'taskgroup.category_number',
-                    'task.category_number'
-			]),
-
-            CompareColumn(
-                code = 'match_number',
-                nicename = 'Number',
-				columnGroup = 'Activity',
-				hidden = hoursPage,
-                columns = [
-                    'taskgroup.number',
-                    'task.number' # task.taskgroup.taskgroup_default.number
-			]),
-
-            CompareColumn(
-                code = 'match_taskgroup_id',
-                nicename = 'Activity\nid',
-                hidden = True,
-                columns = [
-                    'taskgroup.id',
-                    'task.taskgroup_id'
-			]),
-
-            CompareColumn(
-                code = 'match_taskgroupdefault_id',
-                nicename = 'Nfi\nid',
-                hidden = True,
-                columns = [
-                    'taskgroup.taskgroupdefault_id',
-                    'task.taskgroupdefault_id'
-			]),
-
-            CompareColumn(
-                code = 'match_taskgroup_code',
-                nicename = 'Activity\nCode',
-                hidden = True,
-                columns = [
-                    'taskgroup.code2',
-                    'task_taskgroup.code2'
-			]),
-            (
-				'project.department', 'Project\nDepartment', 'int', False,  {
-				'hidden': True,
-				'dataSetter': projcol.departmentDataSetter,
-				'columnGroup': 'Project',
-				'showMenuOnDoubleClick': True,
-			}),
+			('project.id', 'Project\nId', 'int', False,  {'hidden': True}),
 
             projcol.ProjectTypeColumn(
                 code='project.type',   nicename='Project\nType',
@@ -139,37 +72,32 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 				'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('pink')}),
 
 			#force forget visibility hack boom
-            ##('taskgroup.code2',     'Activity\nCode',       'str',      False,  self._activityGroup(wordwrap=True)),
-            ##('taskgroup.category',  'Activity\nCategory',   'str',      False,  self._activityGroup(wordwrap=True)),
-            ##('taskgroup.label',     'Activity\nLabel',      'str',      False,  self._activityGroup(wordwrap=True)),
-
-            ('taskgroup.ended',     'Activity\nEnded',      'bool',     False,   self._activityGroup(hidden=True)),
-			##('taskgroup.number',    'Activity\nNumber',     'int',      False,  self._activityGroup()),
-			##('taskgroup.id',        'Activity\nId',         'int',      False,  self._activityGroup()),
+            ('taskgroup.category',  'Activity\nCategory',   'str',      False,  self._activityGroup(wordwrap=True)),
+            ('taskgroup.label',     'Activity\nLabel',      'str',      False,  self._activityGroup(wordwrap=True)),
+            ('taskgroup.ended',     'Activity\nEnded',      'bool',     False,  self._activityGroup(hidden=True)),
+			('taskgroup.number',    'Activity\nNumber',     'int',      False,  self._activityGroup()),
+			('taskgroup.id',        'Activity\nId',         'int',      False,  self._activityGroup()),
 
             ('asset.code',          'Asset\nName',          'str',      False,  {'columnGroup': 'Asset', 'hidden': True}),
             ('asset.id',            'Asset\nid',            'int',      False,  {'columnGroup': 'Asset', 'hidden': True}),
             ('asset.type',          'Asset\nType',          'str',      False,  {'columnGroup': 'Asset', 'hidden': hoursPage, 'alwaysVisible': True}),
 
             ('sequence.code',       'Sequence\nName',       'str',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
-            ('sequence.id',         'Sequence\nid',         'int',      False,  {'columnGroup': 'Sequence', 'hidden': True, 'private': True}),
             ('sequence.title',      'Sequence\nTitle',      'str',      False,  {'columnGroup': 'Sequence', 'hidden': True, 'wordwrap': True}),
+			('sequence.id',         'Sequence\nid',         'int',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
 
-            ('task.code',                'Task\nCode',           'str',      False,  self._taskGroup()),
-            ('task.id',                  'Task\nid',             'int',      False,  self._taskGroup(private=True)),
-            ('task.status',              'Task\nStatus',         'str',      False,  self._taskGroup(hidden=False, alwaysVisible=True)),
-            ('task.step',                'Task\nStep',           'str',      False,  self._taskGroup()),
-            ('task.retired',             'Task\nDeleted',        'bool',     False,  self._taskGroup()),
-            ('task.link_type',           'Task\nLinkType',       'str',      False,  self._taskGroup()),
-            ('task.usernames',           'Task\nUsers',          'str',      False,  self._taskGroup()),
-            #('task.project',             'Task\nProject',        'int',      False,  self._taskGroup()),
-            #('task.project_id',          'Task\nProject Id',     'int',      False,  self._taskGroup(private=True)),
-            #('task_taskgroup.id',        'Task Activity\nId',       'str', False, self._taskGroup(wordwrap=True, private=True)),
-            #('task_taskgroup.code',      'Task Activity\nCode',     'str', False, self._taskGroup(wordwrap=True, private=True)),
-            #('task.category_number',     'Task Activity\nNumber',   'int', False, self._taskGroup(private=True, private=True)),
-            #('task.taskgroupdefault_id', 'Task Activity\nTgDef id', 'int', False, self._taskGroup(private=True, private=True))),
+            ('task.code',           'Task\nCode',           'str',      False,  self._taskGroup()),
+            ('task.status',         'Task\nStatus',         'str',      False,  self._taskGroup(hidden=False, alwaysVisible=True)),
+            ('task.step',           'Task\nStep',           'str',      False,  self._taskGroup()),
+            ('task.retired',        'Task\nDeleted',        'bool',     False,  self._taskGroup()),
+            ('task.link_type',      'Task\nLinkType',       'str',      False,  self._taskGroup()),
+            ('task.usernames',      'Task\nUsers',          'str',      False,  self._taskGroup()),
+			('task.id',             'Task\nid',             'int',      False,  self._taskGroup(private=True)),
 
-            ('comment',             '',                           'str',      True,    {'wordwrap': True}),
+			(_.tw_comment_missing,        'Comment\nMissing',      'bool', False, {'hidden': True}),
+			(_.tw_comment_missing_auto,   'auto comment\nmissing', 'bool', False, {'hidden': True, 'private': True, 'tooltip': 'Calculated by gui'}),
+			(_.tw_comment_required,       'Comment\nRequired',     'bool', False, {'hidden': True}),
+			('comment',                   '',                      'str',  True,  {'wordwrap': True}),
         ]
 		self.args = {
             'gridConfig': gridConfig or {},
@@ -253,6 +181,82 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		else:
 			return qgrid.columns.EMPTY_CELL
 
+	def _compareColumns(self):
+		return [
+            CompareColumn(
+                code = 'match_project_id',
+                nicename = 'Match Project\nid',
+				columnGroup='Match', hidden=True, private=True,
+                columns = [
+                    'project.id',
+                    'taskgroup.project_id',
+                    'task.project_id',
+			]),
+
+            CompareColumn(
+                code = 'match_nfi_category',
+                nicename = 'Match NFI Category\nNumber',
+				columnGroup='Match', hidden=True, private=True,
+                columns = [
+                    'taskgroup.category_number',
+                    'task.category_number'
+			]),
+
+            CompareColumn(
+                code = 'match_number',
+                nicename = 'Match Activity\nNumber',
+				columnGroup='Match', hidden=True, private=True,
+                columns = [
+                    'taskgroup.number',
+                    'task.number' # task.taskgroup.taskgroup_default.number
+			]),
+
+            CompareColumn(
+                code = 'match_taskgroup_id',
+                nicename = 'Match Activity\nid',
+				columnGroup='Match', hidden=True, private=True,
+                columns = [
+                    'taskgroup.id',
+                    'task.taskgroup_id'
+			]),
+
+            CompareColumn(
+                code = 'match_taskgroupdefault_id',
+                nicename = 'Match NFI\nid',
+				columnGroup='Match', hidden=True, private=True,
+                columns = [
+                    'taskgroup.taskgroupdefault_id',
+                    'task.taskgroupdefault_id'
+			]),
+
+            CompareColumn(
+                code = 'match_taskgroup_code',
+                nicename = 'Match Activity\nCode',
+				columnGroup='Match', hidden=True, private=True,
+                columns = [
+                    'taskgroup.code2',
+                    'task_taskgroup.code2'
+			]),
+            (
+				'project.id', 'Project\nId', 'int', False,  {
+				'hidden': True,
+				'columnGroup': 'Project',
+				'showMenuOnDoubleClick': True,
+			}),
+            (
+				'project.department', 'Project\nDepartment', 'int', False,  {
+				'hidden': True,
+				'dataSetter': projcol.departmentDataSetter,
+				'columnGroup': 'Project',
+				'showMenuOnDoubleClick': True,
+			})
+		]
+		#('task.project',             'Task\nProject',        'int',      False,  self._taskGroup()),
+		#('task.project_id',          'Task\nProject Id',     'int',      False,  self._taskGroup(private=True)),
+		#('task_taskgroup.id',        'Task Activity\nId',       'str', False, self._taskGroup(wordwrap=True, private=True)),
+		#('task_taskgroup.code',      'Task Activity\nCode',     'str', False, self._taskGroup(wordwrap=True, private=True)),
+		#('task.category_number',     'Task Activity\nNumber',   'int', False, self._taskGroup(private=True, private=True)),
+		#('task.taskgroupdefault_id', 'Task Activity\nTgDef id', 'int', False, self._taskGroup(private=True, private=True))),
 
 
 class CompareColumn(qgrid.columns.Column):

@@ -8,6 +8,7 @@ from rollbar.lib import iteritems, python_major_version, text
 
 from rollbar.lib.transforms import Transform
 
+QVISTEN_WHITELIST = 'qshot qscrips qdebug studio qcam qsnap qcache'.split()
 
 class SerializableTransform(Transform):
     def __init__(self, safe_repr=True, whitelist_types=None):
@@ -94,7 +95,16 @@ class SerializableTransform(Transform):
                     pass
 
             # If self.safe_repr is False, use repr() to serialize the object
-            if not self.safe_repr:
+            safe_repr = self.safe_repr
+            if safe_repr:
+                # Do use repr method on qshot objects
+                try:
+                    if o.__module__.split('.')[0] in QVISTEN_WHITELIST:
+                        safe_repr = False
+                except:
+                    pass
+                
+            if not safe_repr:
                 try:
                     return repr(o)
                 except TypeError:

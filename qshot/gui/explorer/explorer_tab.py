@@ -49,6 +49,13 @@ class ExploreTab(tabs.PagePanel):
 				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
 				objectName = self.objectName()+'/Expl*rerWidget'+_x
 			)
+		elif self.trf_parentPageConfig.page_type=='Task':
+			self.content = TaskExplorerStackedWidget(
+				parent = self,
+				SUBTAB_ARGS = self.trf_parentPageConfig,
+				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
+				objectName = self.objectName()+'/Expl*rerWidget'+_x
+			)
 		else:
 			self.content = ExplorerWidget(
 				parent = self,
@@ -108,33 +115,30 @@ class ExploreTab(tabs.PagePanel):
 			if data[0]['link_type']=='Shot':
 				if data[0]['shot_id']:
 					# so fokking ugly - query for every click
-					shot = m.Shot.find_one(m.Shot.id==data[0]['shot_id'])
-
-					shotdata = shot.extract()
-				self.current_sequence = shot['seqname']
+					shotdata = qshot.api.find_one(
+						'Shot', id=data[0]['shot_id'], map_entity=False
+					)
+				self.current_sequence = shotdata['seqname']
 
 				LOAD('Shot',
 					 step = data[0]['step'],
 					 what = None,
 					 data = [shotdata],
-					 projectname = shotdata['projectname'],
-					 seqname     = shotdata['seqname'],
-					 shotname    = shotdata['code'],
-					 set_button = True)
+					 projectname = shotdata['project']['code'],
+					 seqname = shotdata['seqname'],
+					 shotname = shotdata['code'],
+					 set_button = True
+				)
 
 			elif data[0]['link_type']=='Asset':
 				if data[0]['asset_id']:
 					# so fokking ugly - query for every click
-					asset = m.Asset.find_one(m.Asset.id==data[0]['asset_id'])
-					assetdata = asset.extract()
-					if asset.path_root:
-						LOAD('Asset', None, assetdata, step=data[0]['step'])
+					assetdata = qshot.api.find(
+						'Asset', id=data[0]['asset_id'], map_entity=False
+					)
+					LOAD('Asset', None, assetdata, step=data[0]['step'])
 
 		elif page_type=='Sequence':
-			filters = {'conditions': {
-				'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
-				'operator': 'and'}}
-
 			LOAD('Sequence', what, data,
 				 projectname=self.trf_parentPageConfig['projectname'],
 				 seqname=data[0]['code'])
@@ -159,3 +163,62 @@ class ExploreTab(tabs.PagePanel):
 
 		else:
 			LOAD(page_type, None, data)
+
+from qshot.lib import qdebug
+class TaskExplorerStackedWidget(QtGui.QStackedWidget):
+
+	sig_option_changed = QtCore.Signal(str, object)
+	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
+	explorerOpen = QtCore.Signal(dict)
+
+	def __init__(
+		    self, parent,
+			rootdir = '',
+			name_filters = None, # type: list[str] | None
+			valid_types = None, # type: list[str] | None
+			show_all = False,
+			show_cd_only = None, # type: bool | None  # show current directory only
+			SUBTAB_ARGS = None,  # type: qshot.gui.pages.page_config.PageConfig | dict
+			parentPageEvilHack = None, # type: qshot.gui.pages.entity_page.EntityPage
+			objectName = ''
+		):
+		super(TaskExplorerStackedWidget, self).__init__(parent)
+		self.setObjectName(objectName)
+		self._args = qdebug.locals_to_dict(locals())
+
+		self.shotExplorer = ShotExplorerWidget(
+			parent = self,
+			SUBTAB_ARGS = SUBTAB_ARGS,
+			parentPageEvilHack = parentPageEvilHack,
+			objectName = objectName+'/ShotExplorerWidget'
+		)
+		self.assetExplorer = AssetExplorerWidget(
+			parent = self,
+			SUBTAB_ARGS = SUBTAB_ARGS,
+			parentPageEvilHack = parentPageEvilHack,
+			objectName = objectName+'/AssetExplorerWidget'
+		)
+		for expl in (self.assetExplorer, self.shotExplorer):
+			expl.signal_subtab_to_parent_2019.connect(
+				lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
+			expl.explorerOpen.connect(self.explorerOpen.emit)
+			expl.sig_option_changed.connect(self.sig_option_changed.emit)
+			self.addWidget(expl)
+
+	def set_path(self, entity_type, what, data, set_button=False, **kwargs):
+		if entity_type == 'Shot':
+			self.setCurrentWidget(self.shotExplorer)
+			self.shotExplorer.set_path(
+				entity_type, what, data, set_button=set_button,
+				stepOverride2024=kwargs.pop('step'), **kwargs
+			)
+		elif entity_type == 'Asset':
+			self.setCurrentWidget(self.assetExplorer)
+			self.assetExplorer.set_path(entity_type, what, data, set_button=set_button, **kwargs)
+		else:
+			qshot.RAISE_HELL('Unknown entity type: '+entity_type)
+
+	def hide_widgets(self, *args, **kwargs):
+		self.shotExplorer.hide_widgets(*args, **kwargs)
+		self.assetExplorer.hide_widgets(*args, **kwargs)
+

@@ -340,9 +340,12 @@ class PublishedWindow(qtwindow.FunkyWindow):
 			self._logEntriesHACK.append(data)
 	"""
 
+	# new style prefs saving. deprecated
+	"""
 	def getPrefs2020(self):
 		return {
 		    'window_width': self.width(),
 		    'window_height': self.height(),
 		    'toolbar_orientation': int(self._toolBar.orientation())
 		}
+	"""

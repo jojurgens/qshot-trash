@@ -1,10 +1,26 @@
-from __future__ import print_function, absolute_import
 import os, sys
 
 def _showSplashScreen():
 	import _qshot_bootstrap
+	version = _qshot_bootstrap.__version__
+	try:
+		if 'qshot-master' not in __file__:
+			checkout = (
+				__file__.replace('\\', '/')
+				                     .split('/qshot/')[0]
+							         .split('-')[-1]
+			)
+			if not (checkout=='beta' and 'beta' in version):
+				version += ' ' + checkout
+	except:
+		pass
+	version += '\nPython %s.%s' % (sys.version_info.major, sys.version_info.minor)
+
 	from _init_qt import show_qshot_splashscreen
-	_qapp, _SPLASHSCREEN = show_qshot_splashscreen(applyStyle=_qshot_bootstrap.GUI_STYLE)
+	_qapp, _SPLASHSCREEN = show_qshot_splashscreen(
+		applyStyle = _qshot_bootstrap.GUI_STYLE,
+		qshot_version = version
+	)
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
@@ -25,6 +41,7 @@ import _qshot_bootstrap
 import qshot.startup
 import qshot.application
 import qshot.qt
+import qshot.qt.settings as qtsettings
 from qshot.gui import main
 from qshot.gui import misc
 
@@ -78,7 +95,6 @@ def _do_launch(parent = None,
 			projectname = ARGS.project or os.getenv('PROJECTNAME', '')
 
 	page = page or ARGS.page
-
 	if SINGLE_INSTANCE and QSHOT_APP_WINDOW:
 		# We normally only allow one instance of the gui
 		QSHOT_APP_WINDOW[1].show()
@@ -88,7 +104,11 @@ def _do_launch(parent = None,
 		return _showInNuke()
 
 	qshot.qt._patch_qt_logging()
-	qshot.qt._patch_qsettings()
+
+	if qtsettings.PY2_DUMP_ON_QUIT:
+		qtsettings.connectAboutToQuit('qshot', qtsettings.dump_py2_settings)
+	elif qtsettings.OVERRIDE_QSETTINGS:
+		qtsettings.patchQSettings(autoSave=True)
 
 	if not misc.test_database_connection(parent=None):
 		if splashscreen: # meaning, it's running as standalone gui - not inside a dcc
@@ -129,8 +149,9 @@ def _do_launch(parent = None,
 
 	QSHOT_APP_WINDOW = [app, gui]
 
-	from qshot.startup import save_hostinfo
-	save_hostinfo(gui, set_qshot=True)
+	if qshot.database_config().user != 'qshot4_readonly':
+		from qshot.startup import save_hostinfo
+		save_hostinfo(gui, set_qshot=True)
 
 	if show:
 		gui.show()

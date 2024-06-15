@@ -3,8 +3,7 @@
 
 from __future__ import division
 import qshot
-from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
-from qshot.qt.QtWebKit import _ENABLE_QTWEBKIT
+from qshot.qt import QtGui, QtCore, Qt, QT_VERSION, _PYQT4
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.entities.project.page.ui.project_homepage_ui as ui
@@ -42,14 +41,21 @@ class Page(entity_page.EntityPage):
 		self.gui.tabWidget.setCurrentIndex(0)
 		self.gui.tabWidget.setTabText(1, 'Gallery')
 
-		if _ENABLE_QTWEBKIT and QT_VERSION == 'PyQt4':
+		if _PYQT4:
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(
 			    QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff
 			)
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(
 			    QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff
 			)
-			self.loadBanner()
+		else:
+			from qtpy.QtWebEngineWidgets import QWebEngineSettings
+			self.gui.webView.settings().setAttribute(QWebEngineSettings.PluginsEnabled, True)
+			self.gui.webView.page().runJavaScript("document.body.style.overflowX = 'hidden';")
+			self.gui.webView.page().runJavaScript("document.body.style.overflowY = 'scroll';")
+
+
+		self.loadBanner()
 
 		self.gui.button_change_picture.clicked[bool].connect(
 		    lambda *x: self.setBanner()
@@ -73,6 +79,7 @@ class Page(entity_page.EntityPage):
 		images = banner_path.files(types=['jpg', 'png', 'jpeg'])
 		images = dict((f.stem, f) for f in images)
 		code = self.project['code']
+
 		if code in images:
 			image = "file:///" + str(images[code])
 		else:
@@ -96,7 +103,7 @@ class Page(entity_page.EntityPage):
 		   <script src="{jquery}/jquery.ez-bg-resize.js" type="text/javascript" charset="utf-8"></script>
 		   <script>{script}</script>
 		</head>
-		<body>
+		<body style="overflowX:hidden; overflowY:hidden">
 		   <div id="container">
 			  <h1>{name}</h1>
 		   </div>
@@ -112,7 +119,14 @@ class Page(entity_page.EntityPage):
 		)
 		if not cache and hasattr(self.gui.webView, 'settings'):
 			self.gui.webView.settings().setObjectCacheCapacities(0, 0, 0)
-		self.gui.webView.setHtml(html)
+		if _PYQT4:
+			self.gui.webView.setHtml(html)
+		else:
+			self.gui.webView.setHtml(
+				html.replace('file:///S:/pipeline/qshot_storage2/', ''),
+				baseUrl=QtCore.QUrl.fromLocalFile('S:/pipeline/qshot_storage2/')
+			)
+			self.gui.webView.setMinimumHeight(222)
 
 	def _addGallery(self):
 		page = get_page_module('assetfile', self.projectname, 'page')

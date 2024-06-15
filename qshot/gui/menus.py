@@ -12,9 +12,9 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
-import qshot.config as config
 import qshot.config.gui as config_gui
 import qshot.config.tasks as config_tasks
+import qshot.config.environment as qenv
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.tooltips as qhelp
 import qshot.thumbnail
@@ -221,10 +221,14 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		data = {}
 		try:
 			f = self.first.sourcedata
-			data['ERRLOG: first selected entity'] = (f.get('projectname'), f.get('code'),
-			                                         f.get('id'), f.get('entity_type'))
+			data['# first selected entity'] = {
+				'project': f.get('projectname'),
+				'code': f.get('code'),
+				'id': f.get('id'),
+				'type': f.get('entity_type')
+			}
 			window = self.parent().topLevelWidget()
-			data['ERRLOG: page'] = window.currentPage()
+			data['# page'] = window.currentPage()
 		except:
 			pass
 		return data
@@ -249,6 +253,45 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		)
 
 	def add_items_first(self, showColumnName=True):
+		"""
+		Adds various actions to the context menu, depending on various
+		conditions related to the data type, editability, and other properties
+		of the selected grid rows.
+
+		**Edit Tags Action**:
+		If menu parent is a ListView and the entity type of the first selected
+		item is one of 'Asset', 'User', 'Shot', 'Take', 'Version', or
+		'Assetfile', an *'Edit Tags...'* action is added. Shows a dialog when triggered.
+
+		**Check and Uncheck Actions**:
+		If selected column's data is `bool` and the column is editable,
+		*'Check'* and *'Uncheck'* actions are added. When triggered, these emit
+		a save signal with the column code and a boolean value.
+
+		**Edit Action for Multiple Selections**:
+		If multiple items are selected, the column has editing multiple items
+		enabled, and the column's data type is `str`, `int`, or `float`, an
+		`Edit...` action is added. When triggered, a multi-edit GUI is shown.
+
+		**Edit Tags Action for Multiple Selections**:
+		If a tag column is selected, shows an *'Edit Tags...'* action is added.
+		Shows a dialog when triggered.
+
+		**Create Files Actions**:
+		Actions for creating files are added regardless of the selected items.
+
+		**Thumbnail Menu**:
+		Adds a thumbnail menu to thumbnail columns.
+
+		**RV Play Commands**:
+		Adds Rv playback commandds for supported entity types available.
+
+		**Copy Menu**:
+		A copy menu is added regardless of the selected items.
+
+		**Selection Menu**:
+		A selection menu is added regardless of the selected items.
+		"""
 		data = self.first.sourcedata
 
 		for oldStuff in ('app', 'appx', 'APPX'):
@@ -390,6 +433,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			    icon=ima.icon2('fa.sort-numeric-asc', color=QtGui.QColor(200, 200, 200))
 			)
 
+	addItems = lambda slf, *x, **xx: slf.add_items(*x, **xx)
 	def add_items(self):
 		pass
 
@@ -420,12 +464,12 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			)
 		self.addSeparator()
 		self.makeAction(
-		    'Show History', self.showHistoryWindow, actionName='show_row_history'
+		    'Show &History', self.showHistoryWindow, actionName='show_row_history'
 		)
 
 		columnName = self.first.kolumnConfig.nicename
 		self.makeAction(
-		    'Show History (%s)' % columnName,
+		    'Show H&istory (%s)' % columnName,
 		    self.showColumnHistoryWindow,
 		    actionName='show_column_history'
 		)
@@ -689,7 +733,7 @@ class ThumbnailMenu(QtGui.QMenu):
 		if self.entity_type=='Sequence':
 			def refresh_seqthumbs(projectname):
 				cmd = (
-				    qshot._PYTHON + ' ' + qshot.ROOT +
+				    qenv.PYTHON2 + ' ' + qshot.ROOT +
 				    r'\thumbnail\maintenance\sequence_thumbnails.py ' + projectname
 				)
 				os.system('start ' + cmd)

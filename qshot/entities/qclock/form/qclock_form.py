@@ -7,9 +7,10 @@ from qshot.gui.form import entity_form as entity_form
 from . import qclock_form_ui as ui
 
 if qshot.TYPE_CHECKING:
+	from qshot.apps.qclock.app import QClockApp # type: ignore # noqa
 	from qshot.apps.qclock.datatypes import QClockRow, DayPlaceHolder, TaskWorkEntry # type: ignore # noqa
 
-class Form(entity_form.Form):
+class QClockForm(entity_form.Form):
 	entity_type = 'QClock'
 	valueChanged = QtCore.Signal(dict)
 	uiClass = ui.Ui_Form
@@ -38,13 +39,27 @@ class Form(entity_form.Form):
 					}
 					app = qshot.get_app(self)
 					app.message_from_child(qclock_config.constants.FORM_SAVED, emitData)
+	"""
+	def setEnabled(self, a0):
+		super(QClockForm, self).setEnabled(a0)
+
+	def setDisabled(self, a0):
+		super(QClockForm, self).setDisabled(a0)
+	"""
 
 class FormWidget(entity_form.FormWidget):
 	_titleColumn = 'code'
 	_loadCounter = 0
+	def setEnabled(self, a0):
+		# form sometimes gets disabled when it isn't meant to, because no rows
+		# get passed here after edir. Bloody annoying, so just swallow any disabling here
+		super(FormWidget, self).setEnabled(True)
+	def setDisabled(self, a0):
+		super(FormWidget, self).setDisabled(False)
+
 	def __init__(self, *x, **xx):
 		super(FormWidget, self).__init__(*x, **xx)
-		app = qshot.get_app(self)
+		app = qshot.get_app(self) # type: QClockApp
 		try:
 			app._app_connect(self.objectName(), self)
 		except:
@@ -134,10 +149,11 @@ class FormWidget(entity_form.FormWidget):
 			)
 
 			qth.setValue2(self.widgets[d+'Hours'], hours or 0)
-
 			qth.setValue2(self.widgets[d+'Comment'], comment or '')
 			qth.setValue2(self.widgets[d+'Date'], date)
-
+			self.widgets[d+'Hours'].setStyleSheet('' if hours else 'color:rgb(150,150,150)')
+			self.widgets[d+'Label1'].setStyleSheet('' if hours else 'color:rgb(150,150,150)')
+			self.widgets[d+'Label2'].setStyleSheet('' if hours else 'color:rgb(150,150,150)')
 			self._initialValues[d+'Hours']   = hours
 			self._initialValues[d+'Comment'] = comment
 
@@ -149,11 +165,11 @@ class FormWidget(entity_form.FormWidget):
 		if updatedRows:
 			self.populate(updatedRows[0])
 
-Form._formWidgetClass = FormWidget
+QClockForm._formWidgetClass = FormWidget
 
 if __name__=='__main__':
 	from qshot.qt import QtGui
 	app = QtGui.QApplication([])
-	widget = Form(None, None)
+	widget = QClockForm(None, None)
 	widget.show()
 	app.exec_()

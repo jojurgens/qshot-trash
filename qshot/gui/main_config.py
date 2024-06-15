@@ -3,17 +3,17 @@ import os, time, sys
 import warnings
 import qshot
 import qshot.api
-from qshot import C
+import qshot.constants as c
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
+import qshot.qt.settings as qtsettings
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.core.preferences import set_preference_value
-from qshot.apps import qproject
 
 from qshot import loggers
 from qshot.qsix import basestring
-_PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS.main_config')
 
 _DRAGDROP_GLOBAL_PREFS_HACK = {}
 _marker = object
@@ -37,8 +37,8 @@ class GuiConfig(object):
 	        'play_audio': False,
 	        'auto_play': True,
 	        'loop': True,
-	        C.mediaviewer_separate_window: True,
-	        C.mediaviewer_reuse_window: True
+	        c.mediaviewer_separate_window: True,
+	        c.mediaviewer_reuse_window: True
 	    },
 
 	    # BUG #37371 Task display options are broken (show_all_tasks etc)
@@ -72,7 +72,6 @@ class GuiConfig(object):
 
 	    }
     }
-
 	def __init__(self, parent, app,
 	             clear_settings=False,
 	             standalone=False,
@@ -134,24 +133,27 @@ class GuiConfig(object):
 			qsettings2.clear()
 
 	def get_saved_settings(self, projectname='', page=''):
+		import qshot.qt.settings as qtsettings
 		tm = time.time()
 		_PREFSLOG.debug('')
+
 		if QT_VERSION=='PyQt4':
 			self._fixStupidSettings()
 
+		if qtsettings.SIMPLIFIED_LOAD:
+			import qshot.qt.settings as qtsettings # avoid circular
 
-		if qshot.DEBUGMODE:
-			from qshot.qt import qsettings # avoid circular
-			newSavedSettings = qsettings.allKeysValues(*self._QSETTINGS_ID)
+			Qsettings = qtsettings.getQSettings(*self._QSETTINGS_ID)
+			settings = qtsettings.allKeysValues(Qsettings)
 
-		settings = self._get_all_qsettings()
-
-
-		if qshot.DEBUGMODE:
-			from qshot.lib.qdebug import compare_dicts
-			compare_dicts(settings, newSavedSettings, raise_on_error=False)
-			assert newSavedSettings == settings
-
+			if qtsettings.ASSERT_ALL_KEYS_VALUES:
+				qsettings2 = QtCore.QSettings(*self._QSETTINGS_ID)
+				_saved_settings2 = {}
+				for k in qsettings2.allKeys():
+					_saved_settings2[k] = qsettings2.value(k)
+				assert settings == _saved_settings2
+		else:
+			settings = self._get_all_qsettings()
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['initial_page'] = self._get_initial_page(page, settings)
@@ -205,34 +207,37 @@ class GuiConfig(object):
 
 		_PREFSLOG.debug('Read settings in %s seconds' % round(time.time()-tm, 4))
 
-	def _get_all_qsettings(self):
-		#import qdebug; qdebug.wing()
 
-		settings = {}
-		qsettings = QtCore.QSettings(*self._QSETTINGS_ID) # ['qshot-3.0', 'OLD_CONFIG']
+	if not qtsettings.SIMPLIFIED_LOAD:
+		def _get_all_qsettings(self):
+			#import qdebug; qdebug.wing()
 
-		failedKeys = []
-		for k in qsettings.allKeys():
-			if k=='mainwindow_instance': # ugly old bug, long gone
-				raise Exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
-			else:
+			settings = {}
+			qsettings = QtCore.QSettings(*self._QSETTINGS_ID) # ['qshot-3.0', 'OLD_CONFIG']
+
+			failedKeys = []
+			for k in qsettings.allKeys():
+				if k=='mainwindow_instance': # ugly old bug, long gone
+					raise Exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
+				else:
+					try:
+						settings[k] = qsettings.value(k)
+					except Exception as err:
+						# TypeError: possibly a QVariant error, or switching PySide/PyQt
+						# ValueError: possibly a pickle error inside Maya - "unsupported pickle protocol"
+						##if qshot.EXECUTABLE=='maya' and 'unsupported pickle protocol' in str(err):
+						print('QSettings error - Config.get_saved_settings (%s): %s' % (k, repr(err)))
+						failedKeys.append((k, repr(err)))
+			if failedKeys:
 				try:
-					settings[k] = qsettings.value(k)
-				except Exception as err:
-					# TypeError: possibly a QVariant error, or switching PySide/PyQt
-					# ValueError: possibly a pickle error inside Maya - "unsupported pickle protocol"
-					##if qshot.EXECUTABLE=='maya' and 'unsupported pickle protocol' in str(err):
-					print('QSettings error - Config.get_saved_settings (%s): %s' % (k, repr(err)))
-					failedKeys.append((k, repr(err)))
-		if failedKeys:
-			try:
-				raise qshot.exc.HandledError(
-					'Failed to read %i QSettings: %s' % (
-						len(failedKeys), ', '.join([x[0] for x in failedKeys])
-					))
-			except:
-				qshot.report_exception(force=True)
-		return settings
+					raise qshot.exc.HandledError(
+						'Failed to read %i QSettings: %s' % (
+							len(failedKeys), ', '.join([x[0] for x in failedKeys])
+						))
+				except:
+					qshot.report_exception(force=True)
+			return settings
+
 
 	def _get_initial_page(self, page, settings):
 		if page:
@@ -281,7 +286,8 @@ class GuiConfig(object):
 		self.savedQsettings.pop('playback', None)
 
 	@loggers.calltime(0.1, _PREFSLOG)
-	def save(self):
+	def saveGuiConfig(self):
+		tm = time.time()
 		if 'EntityWindow' in str(self._parent):
 			return
 		_PREFSLOG.debug('')
@@ -345,6 +351,11 @@ class GuiConfig(object):
 		set_preference_value(self.app18, qsettings, 'GuiConfig',
 		                     'fontSize', getattr(self,'fontSize', None))
 
+		settingsData = qtsettings.get_settings_debugdata(self.app18)
+		set_preference_value(
+			self.app18, qsettings, '', '__qsettings', settingsData
+		)
+		_PREFSLOG.info('Got old gui settings in {:.2f} seconds'.format(time.time()-tm))
 		return qsettings
 
 	def save_pages(self, qsettings):
@@ -370,7 +381,7 @@ class GuiConfig(object):
 		import qshot.qt.widgets.stateful2 as stateful2
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
-			if qshot.DEBUGMODE:
+			if 'dev' in __file__.lower():
 				import qshot.gui.sidebar.sidebar_seqlist2 as sb
 			else:
 				import qshot.gui.sidebar.sidebar_seqlist as sb
@@ -388,8 +399,8 @@ class GuiConfig(object):
 				else:
 					__other_stuff.append(widget)
 				try:
-					for c in widget.children():
-						recurse_children(c)
+					for child in widget.children():
+						recurse_children(child)
 				except:
 					pass
 			recurse_children(topWidget)#, is_stateful)

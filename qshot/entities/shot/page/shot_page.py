@@ -10,6 +10,8 @@ if not qshot.DEBUGMODE:
 	#from warnings import warn
 	import qshot.config as CONFIG # might be used by modules that import this
 	import qshot.config.tasks as config_tasks # might be used by modules that import this
+
+
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
 import qshot.entities.shot.page.shot_menu as shot_menu

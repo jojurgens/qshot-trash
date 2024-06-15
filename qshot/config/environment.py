@@ -3,10 +3,28 @@ import sys
 import uuid
 import datetime as dt
 import _qshot_bootstrap
-from . import debug2 as debug
+##from . import debug2 as debug
 
 # Do NOT import qshot here. Circular import!
 
+if sys.platform=='win32':
+	PYTHON2  = r'C:\Python27\python.exe'
+	PYTHONW2 = r'C:\Python27\pythonw.exe'
+	if '3.12' in sys.executable:
+		PYTHON3  = r'C:\Python312\python.exe'
+		PYTHONW3 = r'C:\Python312\pythonw.exe'
+	else:
+		PYTHON3  = r'C:\Python37\python.exe'
+		PYTHONW3 = r'C:\Python37\pythonw.exe'
+
+	PYTHON_DEFAULT  = PYTHON2  if sys.version_info.major==2 else PYTHON3
+	PYTHONW_DEFAULT = PYTHONW2 if sys.version_info.major==2 else PYTHONW3
+else:
+	# oh, i dont know...
+	PYTHON2 = PYTHON3 = PYTHON_DEFAULT    = '/usr/local/opt/python@3.10/bin/python3.10'
+	PYTHONW2 = PYTHONW3 = PYTHOWN_DEFAULT = '/usr/local/opt/python@3.10/bin/python3.10'
+
+# ......................................................................................
 
 _RV_PATHS = {
 	'local':  "C:/qvisten_pipeline/programfiles/rv",
@@ -26,6 +44,19 @@ def get_rv(executable_name='rv', local_first=True, windows=None, mac=None):
 
 	return appdir + '/bin/%s.exe' % executable_name
 
+def rv_session():
+	now = dt.datetime.now()
+	tempdirpath = '{storage}/rv/rv_{user}/{now}/{hour}'.format(
+		storage = STORAGE,
+		user = _qshot_bootstrap.USERNAME,
+		now = now.strftime('%Y-%m-%d'),
+		hour = now.strftime('%H')
+	)
+	filename = str(uuid.uuid1()) + '.rv'
+	path = '%s/%s' % (tempdirpath, filename)
+	return path
+
+# ......................................................................................
 
 if _qshot_bootstrap.MAC or _qshot_bootstrap.FAKE_MAC:
 	STORAGE = '/Volumes/pipeline/pipeline/qshot_storage2'
@@ -45,18 +76,6 @@ def storage(what=''):
 	if what in ('placeholders', 'project_banners', 'filetypes'):
 		return Qpath(STORAGE + '/misc/' + what)
 	return Qpath(storage)
-
-def rv_session():
-	now = dt.datetime.now()
-	tempdirpath = '{storage}/rv/rv_{user}/{now}/{hour}'.format(
-		storage = STORAGE,
-		user = _qshot_bootstrap.USERNAME,
-		now = now.strftime('%Y-%m-%d'),
-		hour = now.strftime('%H')
-	)
-	filename = str(uuid.uuid1()) + '.rv'
-	path = '%s/%s' % (tempdirpath, filename)
-	return path
 
 def macpath(path):
 	path = path.replace('\\', '/')

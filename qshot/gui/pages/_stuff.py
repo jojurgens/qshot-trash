@@ -1,4 +1,4 @@
-__all__ = ['CentralTabWidget']
+__all__ = ['EntityPage_mainWidget']
 
 from qshot.qt import QtCore, QtGui, setStrictObjectName
 Qt, QtCore.Signal = QtCore.Qt, QtCore.Signal

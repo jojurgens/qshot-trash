@@ -302,6 +302,9 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 			# error on tw id: 1686 - kardemommeby / q068.0_anim - Sondre.j (2021-10-06)
 			data['day_name'] = 'ERROR'
 			data['week']     = 0
+
+		data[_.tw_comment_missing_auto] = _is_missing_comment(data)
+
 		rows.append(entry)
 
 	# Return the result in raw format if requested, otherwise convert each row to a
@@ -332,6 +335,31 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 		row['_QUERY'] = datatypes.SqlQueryString(printable_query) # type: ignore
 
 	return response
+
+
+
+def _to_date(date):
+	if isinstance(date, dt.datetime):
+		return date.date()
+	return date
+
+def _is_missing_comment(taskwork):
+	if isinstance(taskwork, dict):
+		return (
+			taskwork['taskgroup.number'] == 469070
+			and taskwork['hours']
+			and not taskwork['comment']
+			and taskwork['date'] > dt.date(2024, 4, 30)
+		)
+	else:
+		return (
+			taskwork.tw_number == 469070
+			and taskwork.tw_hours
+			and not taskwork.tw_comment
+			and taskwork.tw_status != 'apr'
+			and taskwork.tw_date > dt.date(2024, 4, 30)
+		)
+
 
 @qshot.catch_errors
 def get_project_icon(qs_project, fm_project=None, activity=''):

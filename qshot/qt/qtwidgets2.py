@@ -304,6 +304,14 @@ class Widget(Base, QtGui.QWidget):
 		Base.__init__(self, **kwargs)
 		Base._CURRENT_WIDGET = self
 
+class Frame(Base, QtGui.QFrame):
+	def __init__(self, parent=None, deprecatedArg='', **kwargs):
+		if deprecatedArg:
+			qshot.RAISE_HELL('deprecatedArg (objectName)')
+		QtGui.QFrame.__init__(self, parent)
+		Base.__init__(self, **kwargs)
+		Base._CURRENT_WIDGET = self
+
 class TabWidget(Base, QtGui.QTabWidget):
 	def __init__(self, parent=None, **kwargs):
 		QtGui.QTabWidget.__init__(self, parent)

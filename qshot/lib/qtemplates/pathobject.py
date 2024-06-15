@@ -147,9 +147,15 @@ class PathTemplate(object):
 		args.update(**kwargs)
 		args = _magic_args_resolver(args)
 
+		if args.get('step') in ('cfxsim', ) and key in (
+			'cache_versiondir', 'cachefile_full', 'cachedir'
+			):
+			# Custom hack here - the root folder is set to temp-storage
+			args['rootdir'] = r'\\qfile01.qvisten.no\temp-storage\sabeltann2'
+
 		pth = _template_get(key, **args)
 		pth.template_args = {k: v for k, v in args.items() if not isinstance(v, _NonetyNone)}
-		pth._template_entry
+
 		return pth
 
 	# ----------------------------------------------------------------------------------
@@ -218,6 +224,7 @@ class PathTemplate(object):
 			ext='', seq='', extra='', rootdir='',
 			folder=False, filename=False, guess_arguments=True
 		):
+		# type: (...) -> Qpath
 		"""::
            'N:/sabeltann2/feature',
            shot='q015.0_s001.0',

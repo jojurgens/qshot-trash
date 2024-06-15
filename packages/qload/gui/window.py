@@ -20,7 +20,6 @@ import qshot.qt.qtwidgets as qtw
 
 from .. import __version__ as _qload_version
 from .. import settings
-from .. import paths
 from .. import actions
 from .. import constants as c
 from . import sidebar
@@ -354,9 +353,12 @@ class PublishedWindow(qtwindow.FunkyWindow):
 			self._logEntriesHACK.append(data)
 	"""
 
+	# new style prefs saving. deprecated
+	"""
 	def getPrefs2020(self):
 		return {
 		    'window_width': self.width(),
 		    'window_height': self.height(),
 		    'toolbar_orientation': int(self._toolBar.orientation())
 		}
+	"""

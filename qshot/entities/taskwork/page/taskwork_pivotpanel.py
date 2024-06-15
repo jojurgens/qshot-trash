@@ -2,7 +2,6 @@
 from __future__ import print_function, absolute_import
 __all__ = ['Details', 'Form', 'prent2']
 
-import warnings
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -13,20 +12,13 @@ from qshot.entities.taskworkpivot.page import taskworkpivot_page
 
 from qshot import loggers
 
-##AUTO_SAVE = True
-##
-##_ENABLE_GRIDCOMBO = False
-##_ENABLE_WHEEL_NAV = False
-##
-##SHOTS = 'entities/shot' in __file__.lower().replace('\\', '/')
-##PROJECTS = 'entities/project' in __file__.lower().replace('\\', '/')
-##ENTITY_TYPE = 'Shot' if SHOTS else 'Project'
-##WIDGET_PREFIX = 'f_' if SHOTS else 'w_'
 
 if qshot.TYPE_CHECKING:
+	import qshot.gui.pages._all as tpp
+	import qshot.entities._all as tpe
 	from qshot.entities._all import *
 
-if 0:
+if qshot._NAVIGATION_HELPER:
 	# Navigation helpers...
 	# This is where the Form panel is inited from
 	import qshot.gui.pages.entity_page_gui as __x
@@ -43,9 +35,18 @@ class TaskWorkPivotPanel(QtGui.QWidget):
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
 	_log = loggers.getLogger(__name__+'.TaskWorkPivotPanel')
 
-	def __init__(self, parent, APPX, project, mainPage, standalone=False, **pageArgs):
-		#self._log.debug('')
-		self.DICT = self.__dict__
+	def __init__(
+		    self,
+		    parent, # type: tpp.EntityPage_mainWidget.
+		    APPX,  # type: qshot.application.QshotApp
+		    project, # type: qshot.api.typehint_helpers.ResolvableProject
+		    mainPage, # type: tpe.taskwork_page.Page
+		    standalone = False,
+		    **pageArgs
+		):
+
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
 		super(TaskWorkPivotPanel, self).__init__(parent) # reload fail
 		lay = QtGui.QHBoxLayout(self)
 		self.setLayout(lay)

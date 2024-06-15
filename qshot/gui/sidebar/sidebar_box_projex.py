@@ -13,7 +13,7 @@ from . import sidebar_filters as sbf
 from . import sidebar_box2
 
 MAIN_COLUMN = 1
-_PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
+_PREFSLOG = loggers.getLogger('qshot.SETTINGS_GET.sidebar_box')
 
 if qshot.TYPE_CHECKING:
 	from qshot.gui.pages.page_config import PageConfig

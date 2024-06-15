@@ -1,4 +1,4 @@
-__version__ = '3.16.0-beta1'
+__version__ = '3.x-api2-16.0'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
@@ -55,10 +55,10 @@ _version_suffix = ''
 _hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
 if not any([x in _hostapp for x in ('python', 'wing')]):
 	_version_suffix = '-' + _hostapp
-if sys.version_info.major==3:
-	_version_suffix += '-py3'
+##if sys.version_info.major==3:
+##	_version_suffix += '-py3'
 
-__id__ = ['qshot', '3.0' + _version_suffix]
+__id__ = ['qshot', '3.0'+ _version_suffix]
 __id2__ = 'qshot-3.0' + _version_suffix
 
 
@@ -123,14 +123,12 @@ def _get_executable():
 
 	return (
 		executable,
-		'C:/python27/python.exe'  if os.name=='nt' else sys.executable, #  PYTHON
-		'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable, # PYTHONW
 		executable == 'maya'   ,   # _IS_MAYA
 		executable == 'nuke'   ,   # _IS_NUKE
 		executable == 'houdini',   # _IS_HOUDINI
 		executable == 'rv'         # _IS_RV
 	)
-EXECUTABLE, PYTHON, PYTHONW, _IS_MAYA, _IS_NUKE, _IS_HOUDINI, _IS_RV =  _get_executable()
+EXECUTABLE, _IS_MAYA, _IS_NUKE, _IS_HOUDINI, _IS_RV =  _get_executable()
 
 # ======================================================================================
 
@@ -191,8 +189,10 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 
 # Enable stuff that may fail
 DEV2022 = False # 'dev' in __file__.lower() and 'master' not in __file__
+_dev = 'dev' in __file__.lower() and 'master' not in __file__
+
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = False # USERNAME == 'jo.jurgens' and 'master' not in __file__
+DEBUGMODE = USERNAME == 'jo.jurgens' and 'master' not in __file__
 _DEBUG24 = USERNAME == 'jo.jurgens' and 'master' not in __file__
 _DEBUG_TOOLTIPS = _DEBUG24
 _DEBUG_CLASS_DICTS = _DEBUG24
@@ -332,7 +332,11 @@ def global_argparse(groups='all', name='', experimental=False, allow_abbrev=Fals
 
 		gr.add_argument('-login', type=str, help=_argparse.SUPPRESS) # boom!
 		gr.add_argument(
-			'-coverage', action='store_true', help = (
+			'-reset_settings', action='store_true', help=_argparse.SUPPRESS
+		) # Ugly Qshot!
+
+		gr.add_argument(
+			'-coverage', action='store_true', help=(
 			'Run with Coverage. Output is saved to main Qshot folder unless'
 			' -coverage_path is given. Note that this must be implemented manually'
 			' in each script that wants  to use Coverage.'
@@ -665,11 +669,11 @@ def background_import(no_thread=False):
 	Import Qshot and Qload in a QThread, for slightly faster loading in Maya. ::
 
        from qshot.qt import QtGui
-       qapp = QtGui.QApplication([])
+       qapp=QtGui.QApplication([])
        import _qshot_bootstrap
        _qshot_bootstrap.background_import()
        import time
-       i = 0
+       i=0
        while 1:
            print(i)
            i += 1

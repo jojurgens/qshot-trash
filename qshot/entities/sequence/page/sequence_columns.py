@@ -36,9 +36,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('shot_count',     '',          'int',  EDIT,  {}),
 		    entity_columns.NoteCountColumn('_note_count'),
 
-			('location',       '',         'str',      True   , {'wordwrap': True}),
+			('location',       'Sets',         'str',      True   , {
+				'wordwrap': True,
+				'headerToolTip': (
+					'Summary of all set assets assigned to shots in sequence.'
+					' Not editable - you must assign assets to the shots'
+			)}),
 		    ('time_of_day',    '',         'str',      True   , {}),
-		    ('char_names',    'Chars',     'str',      False  , {}),
+		    ('char_names',    'Chars',     'str',      False  , {
+				'headerToolTip': ('Summary of all character assets assigned to shots in sequence.'
+								  ' Not editable - you must assign assets to the shots.')}),
 
 			('description',   '',          'str',  True,   {'wordwrap': True,
 		                                                    'lineBreaks': True,
@@ -83,11 +90,18 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			headerIcon = config_tasks.get_step_icon(step)
 			#if headerIcon:
 			#	headerIcon = headerIcon.getQPixmap()
-			task_column = task_summary.TaskSummaryColumn(step,
-			                                            hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
-			                                            #headerIcon = headerIcon.QPixmap,
-			                                            width = 66,
-			                                            editable = False)
+			task_column = task_summary.TaskSummaryColumn(
+				step,
+				hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
+				#headerIcon = headerIcon.QPixmap,
+				width = 66,
+				headerToolTip = (
+					'Task statuses on sequences are automatically calculated based'
+					' on the combined task values on all shots in the sequence.'
+					' Do not edit statuses here'
+				),
+				editable = False
+			)
 			self._columns_config.insert(i+y, task_column)
 
 	def dataSetter_seconds(self, x, xx, colConfig, rowData):

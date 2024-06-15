@@ -184,6 +184,8 @@ def taskMenu_assetFileFolderCommands(view, menu):
 			return
 
 		step = underMouse['columnConfig'].step
+		if not step:
+			return
 
 	if entities[0]['entity_type'] == 'Asset':
 		assets = entities
@@ -267,17 +269,6 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 		if task:
 			task = task[0]
 
-	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
-	valid, message, column = _validate_create_stepfiles(assetdata, step)
-	if not valid:
-		try:
-			item = rows[0].treeItemx
-			item.cell(column).highlightCell(item.parent().model(), (200, 1, 1), 4000)
-		except:
-			pass
-		QtGui.QMessageBox.critical(parent, 'Error', message, QtGui.QMessageBox.Ok)
-		return
-
 	result = create_asset_step_files(
 	    parent, assetdata, step, task, create_rootdir=False
 	)
@@ -305,30 +296,6 @@ def show_qsd_create_dialog(entities):
 		subprocess.Popen(command)
 
 	qshot.core.support.Environment.restore()
-
-
-def _validate_create_stepfiles(asset, step):  # migrate to asset_commands
-	"""Assert that asset type has been set, and that asset.path_root is valid if it has been set"""
-	if not asset['type'] and not asset['path_root']:
-		message = (
-		    "Asset type has not been set. Can't figure out path to asset folder."
-		)
-		return False, message, 'type'
-
-	if asset['path_root']:
-		illegal = [
-		    x for x in asset['path_root'] if x in list('<>"|?*')
-		    ] or ':' in asset['path_root'][2:]
-
-		if illegal:
-			message = (
-			    "The Root Folder that has been defined in Qshot for\n"
-			    "this asset contains one of the following illegal characters:\n"
-			    "< > : \" | ? : *\n\n"
-			    "Please correct the Root Folder path, then try again."
-			)
-			return False, message, 'path_root'
-	return True, '', ''
 
 
 def create_asset_step_files(

@@ -25,9 +25,16 @@ if os.name=='nt' and not os.path.exists(
 sys.argv.extend(['-log_prints', '-loglevel', 'DEBUG'])
 
 sys.FORCE_ERRORLOGGER = True
-
+##import time
+##tm = time.time()
 import _qshot_bootstrap
 import _init_qt
+##print('Imported _init_qt, _qshot_bootstrap in {:.2f} seconds'.format(time.time()-tm))
+##
+##tm = time.time()
+##import qshot
+##print('Imported qshot in {:.2f} seconds'.format(time.time()-tm))
+
 
 if __name__=='__main__':
 	if _init_qt.QT_VERSION:
@@ -45,10 +52,6 @@ if __name__=='__main__':
 	# Write loggers to file. We used to also write stdout, but we're getting
 	# 'Bad File Descriptors' errors with pythonw, so it's currently disabled
 	_qshot_bootstrap.setup_logging_output('qshot')
-	#_qshot_bootstrap.attach_reporter('qshot')
-
-##	logging.getLogger('qshot').setLevel(logging.DEBUG)
-##	logging.getLogger('qshot.gui').setLevel(logging.INFO)
 
 	# Checks if the most important packages required
 	# by Qshot are available, and prints various Python path info.

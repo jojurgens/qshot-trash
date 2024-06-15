@@ -13,7 +13,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin
 from . import columns
 from . import formatters
-from .config import CRASHY
+from .config import CRASHY, REFACTOR_2024
 
 _TIMING = None
 if qtm.OPTIONS[qtm.QGRID_DATA]:
@@ -89,6 +89,9 @@ class RowDataX(sdict):
 
 		You must either pass index or columnConfig. Usually, we pass the index,
 		but delegates, for example, pass columnConfig.
+
+		The `item` argument is optional, but may be used instead of having to call
+		`index.internalPointer()` in cases where the caller already has resolved the item
 		"""
 		# NOTE: This method is pretty big and does a lot of things. It gets called
 		# hundreds of thousands of times during a Qshot session, so optimizing it by
@@ -101,11 +104,18 @@ class RowDataX(sdict):
 		rowDataX = self._rowSourceData18
 
 		if index and not item:
-			qshot.RAISE_HELL('index and not item')
+			if REFACTOR_2024.getRowData_dont_require_item_argument:
+				item = index.internalPointer()  # type: qgrid.TreeItem
+			else:
+				# Silly: We should just get the item from the index
+				qshot.RAISE_HELL('index and not item')
+
 		if not index and not colConfigX:
 			qshot.RAISE_HELL('not index and not columnConfig')
 
 		if isinstance(colConfigX, basestring):
+			if REFACTOR_2024.getRowData_dont_allow_columnString:
+				qshot.RAISE_HELL('getRowData_dont_allow_columnString')
 			colConfigX = self._rowColumnConfig18.get(colConfigX) # type: columns.Column
 		elif not colConfigX:
 			colConfigX = self._rowColumnConfig18.get(index.column()) # type: columns.Column
@@ -293,6 +303,7 @@ class DisplayData(object):
 		# ..................................................
 
 		self._log.debug('Update %i rows' % len(rows))
+
 		if isinstance(rows, dict):
 			qshot.RAISE_HELL('Expected list of dicts')
 			rows = [rows]

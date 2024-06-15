@@ -627,9 +627,9 @@ class Controller(QtCore.QObject):
 
 	assert qshot.constants.QGRID_UPDATEROWS
 
-	'''
+	''' # deprecate24
 	def _updateRowsOnControllerDEPRECATED(self, rows, insertNew=False, refreshModel=True):
-		"""Not much used - pretty much only when adding thumbnails"""
+		"" Not much used - pretty much only when adding thumbnails ""
 		if CRASHY.deprecateInjectGrid:
 			if 'dev' in __file__:
 				raise ArithmeticError('FUCK THIS FUUUUUUUUUCK')

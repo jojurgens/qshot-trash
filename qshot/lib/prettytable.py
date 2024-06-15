@@ -1287,7 +1287,8 @@ class PrettyTable(object):
 
         row - row of data, should be a list with as many elements as the table
         has fields"""
-
+        if isinstance(row, dict):
+	        row = [row.get(field, None) for field in self._field_names]
         if self._field_names and len(row) != len(self._field_names):
             raise Exception("Row has incorrect number of values, (actual) %d!=%d (expected)" %(len(row),len(self._field_names)))
         if not self._field_names:

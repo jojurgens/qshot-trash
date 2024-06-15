@@ -1,6 +1,4 @@
 import sys
-##import warnings
-##warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 
 if __name__=='__main__':
@@ -32,7 +30,7 @@ if __name__=='__main__':
 		#'-log_to_stdout',
 		#'-loglevel', 'INFO',
 		#'-logwindow',
-		'-log_all',
+		#'-log_all',
 		'-log_format_template', "%(levelname)8s %(funcName)35s %(message)s"
 	])
 
@@ -43,6 +41,7 @@ else:
 
 import qshot
 from _qshot_bootstrap import MAC, FAKE_MAC
+import qshot.qt.settings as qtsettings
 
 if MAC or FAKE_MAC:
 	qshot.REST = True
@@ -50,15 +49,16 @@ if MAC or FAKE_MAC:
 
 def run(splashscreen=_SPLASHSCREEN):
 	import qshot
-	from qshot.qt import QtGui, _patch_qt_logging
-	_patch_qt_logging()
+	import qshot.qt
+	from qshot.qt import QtGui as qtg
+	qshot.qt._patch_qt_logging()
 
 	if MAC:
 		# Just import these right away to ensure they actually work
 		from qshot.lib.daniels_funky_wrapper import request, _api_request # type: ignore
 		from qshot import _api_request # type: ignore
 
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	qapp = qtg.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
 	from qshot.apps.qclock import app
@@ -77,6 +77,11 @@ def run(splashscreen=_SPLASHSCREEN):
 		#attach_errorlogger = True,
 		report_exceptions = False,
 	)
+
+	if qtsettings.PY2_DUMP_ON_QUIT:
+		qtsettings.connectAboutToQuit('qclock', qclock_app._take_a_big_dump)
+	elif qtsettings.OVERRIDE_QSETTINGS:
+		qtsettings.patchQSettings(autoSave=True)
 
 	if _SPLASHSCREEN:
 		_SPLASHSCREEN.hide()

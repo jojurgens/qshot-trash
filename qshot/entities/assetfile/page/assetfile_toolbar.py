@@ -208,11 +208,12 @@ class ToolBar(tb3.ToolBar):
 		if self._pageIsSubtab():
 			filters['date_checkbox'] = self.dateAdded_checkbox.isChecked()
 
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///'+self._WIDGET_NAME, filters)
+		qsettings = QtCore.QSettings(qshot.__id2__, 'toolbar')
+		qsettings.setValue(self._WIDGET_NAME, filters)
 
 	def apply_settings(self):
-		settings = self.saved_settings
+		settings = self.saved_settings2
+
 		if not settings:
 			return
 

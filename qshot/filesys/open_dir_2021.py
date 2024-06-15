@@ -133,14 +133,17 @@ def makeVersionFolderActions(menu, entities, imseqOnly=False):
 	else:
 		versions = entities
 
-	ac1 = OpenVersionFoldersAction(menu, "Current Version - Image Sequence",
-										versions)
+	ac1 = OpenVersionFoldersAction(
+		menu, "Current &Version - Image Sequence", versions
+	)
 	menu.addAction(ac1)
 
 	if not imseqOnly:
-		ac2 = OpenVersionFoldersAction(menu, "Current Version - Movie Folder",
-									  versions, movie=True,
-									  icon = qicons.folders.folder_mov.QIcon)
+		ac2 = OpenVersionFoldersAction(
+			menu, "Current Version - &Movie Folder",
+			versions, movie=True,
+			icon = qicons.folders.folder_mov.QIcon
+		)
 		menu.addAction(ac2)
 	else:
 		ac2 = None

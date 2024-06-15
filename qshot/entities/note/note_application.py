@@ -1,4 +1,3 @@
-from __future__ import print_function
 from qshot.qsix import basestring, unicode, long, reload, map2
 
 """BUGS:
@@ -201,7 +200,12 @@ class NoteContext(qshot.context.Context):
 		    '# context.current_note': qshot._entity_hash(self.current_note)
 		}
 
-class NoteApplication(qshot.core.Application):
+if 'CLEAR CONTEXT MISSING' in __file__.lower():
+	from .note_application_2024 import BaseApp
+else:
+	BaseApp = qshot.core.Application
+
+class NoteApplication(BaseApp):
 	_log = loggers.getLogger(_NOTES_LOGNAME+'.NoteApplication')
 
 	def __init__(self, parent_app=None, parent_widget=None, projectname='', id_2018=None):
@@ -212,7 +216,7 @@ class NoteApplication(qshot.core.Application):
 
 		if not id_2018:
 			id_2018 = (parent_app.id_2018[0], 'NoteApp-%s' % projectname)
-		qshot.core.Application.__init__(self, parent_app, parent_widget, id_2018=id_2018)
+		super(NoteApplication, self).__init__(parent_app, parent_widget, id_2018=id_2018)
 		self._show_shotnotes = False
 
 	def set_context(self, entity, force_include_notes=None, current_note=None):
@@ -273,7 +277,7 @@ class NoteApplication(qshot.core.Application):
 		from qshot.sql.model import Note
 		return Note.find_one(Note.id==note_id, joinedload=joinedload)
 
-	def create(self, **kwargs):
+	def _createNote(self, **kwargs):
 		"""
 		Args example: ::
 
@@ -293,6 +297,8 @@ class NoteApplication(qshot.core.Application):
 		if kwargs.get('id'):
 			raise qshot.exc.ArgumentError('Why are you passing id when creating a new note?')
 		return self.SAVE(**kwargs)
+	if 'dev' not in __file__:
+		create = _createNote
 
 	def save_reply(self, note, content, callback=None, refresh_context=True, caller=''):
 		self._log.important('Save reply on %s' % self.context._note_text())
@@ -317,8 +323,8 @@ class NoteApplication(qshot.core.Application):
 	         caller = '',
 	         commit=True):
 		self._log.info("Save Note, id:{id}, link_type:{link_type}, subject='{subject}'")
-		#loc = dict((k,v) for k,v in locals().copy().items() if v is not NULL and k!='self')
-		result = note_save.APP_save(**locals())
+		loc = dict((k,v) for k, v in locals().copy().items() if v is not NULL and k!='self')
+		result = note_save.APP_save(**loc)
 		return result
 
 	def _get_step_from_text(self, text, steps):
@@ -486,6 +492,11 @@ class NoteGuiApp(NoteApplication):
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.window = note_sidepanel.NoteWidget(parent, APPX=self,
 		                                        config_page = self.config_page)
+
+		# Incredibly confusing mess
+		#   self.window = NoteWidget
+		#   self.form = self.window.box = NoteEditArea (bypasses NoteFormController)
+
 		self.window.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.window.box.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.form = self.window.box

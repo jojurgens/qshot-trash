@@ -1,8 +1,13 @@
-__version__ = '5.0-alpha1'
+__version__ = '5.0-alpha2'
 
 def launch():
 	from .launch import launch
 	return launch()
+
+def showWindow():
+	from .launch import launch
+	return launch()
+
 
 try:
 	import studio

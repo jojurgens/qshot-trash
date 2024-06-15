@@ -1104,12 +1104,12 @@ class Path(PathStr):
 					raise err
 			return self
 
-		load = startfile
+		#load = startfile
 
 	def selectfile(self):
 		if sys.platform == 'darwin':
 			import subprocess
-			subprocess.Popen(r'open -R "%s"' % self, shell=True)			
+			subprocess.Popen(r'open -R "%s"' % self, shell=True)
 		elif not os.name=='nt':
 			warn('The selectfile command is Windows only')
 			# dbus-send --session --dest=org.freedesktop.FileManager1 --type=method_call /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems array:string:"file://foo/bar/" string:""
@@ -2063,7 +2063,13 @@ class Path(PathStr):
 		types = types or FILETYPES_MOVIE # make this a global config
 		return self.files(pattern, types, fast, guess, **kwargs)
 
-	def listdir(self, pattern=None, types=None, fast=False, **kwargs):
+	def listdir(
+		    self,
+			pattern = None, # type: list[str] | tuple[str] | str | None
+			types = None, # type: list[str] | tuple[str] | str | None
+			fast = False,
+			**kwargs
+		):
 		'''List of items in this directory.
 
 		Use |files| or |dirs| if you want a listing of just files or

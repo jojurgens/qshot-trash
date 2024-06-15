@@ -41,10 +41,9 @@ class LoadManager(object):
 
 		self.pageConfig = self.page.config_page     # type: page_config.PageConfig | None
 		self.globalConfig = self.page.config_global # type: qshot.gui.main_config.GuiConfig
-		if hasattr(self, 'load'):
-			qshot.RAISE_HELL('class has load method')
 
-	def gigaLoad(
+	gigaLoad = lambda slf, *args, **kwargs: slf.load(*args, **kwargs)
+	def load(
 		    self,
 		    filters = None, # type: dict
 		    clear = True,
@@ -348,9 +347,10 @@ class EntityPage(object):
 			or entity_page_gui.EntityPage_Gui
 		)
 
-		self.GUI = guiClass(self, APPX=self.app18,
-		                    parentName2018=self.objectName2018)
-		self.gui = self.GUI
+		self.gui = guiClass(
+			self, APPX=self.app18, parentName2018=self.objectName2018
+		) # type: entity_page_gui.EntityPage_Gui
+		self.GUI = self.gui
 		isinstance(self.gui, entity_page_gui.EntityPage_Gui)
 		self.GUI.buildGui()
 
@@ -453,7 +453,8 @@ class EntityPage(object):
 	def gridSaved(self, grid, args):
 		pass
 
-	def reloadGridFromPage(
+	reloadGridFromPage = lambda slf, *x, **xx: slf.reload(*x, **xx)
+	def reload(
 		    self, caller='',
 		    clear = False,
 		    filters = None,
@@ -531,7 +532,13 @@ class EntityPage(object):
 
 		if not qshot._CENTER_TABWIDGET or self.page_type=='Shot':
 			# `qshot._CENTER_TABWIDGET` is the new way of things, but not woerking with Shot Details
-			# Load the same content into details panels/forms as in the main tab
+			# Load the same content into details panels/forms as in the main tab.
+			#
+			# Seems _CENTER_TABWIDGET is part of some refactor of the spaghetti nightmare
+			# that is loading of Details panel, but I have no recollection of what exactly
+			# that means.
+			# Anyway, seems this code isn't getting called, but leaving it here until I figure it out
+			##qshot.RAISE_HELL('What now...')
 			loadDetailsPanel = None
 			if self.GUI.mainTabs.get('entityForm'):
 				loadDetailsPanel = self.GUI.mainTabs['entityForm']._loadSameAsMainPanel
@@ -577,12 +584,6 @@ class EntityPage(object):
 	def hasFilters(self):
 		"""Returns True if either SideBar or ToolBar has filters"""
 		self._logload.nag('EntityPage.hasFilters')
-		#if self.sidebar:
-		#	filters = self.sidebar.getSidebarFilters('Page.hasFilters')
-		#elif hasattr(self.toolBar, 'get_filters'):
-		#	filters = self.toolBar.get_filters('Page.hasFilters')
-		#if filters==123:
-		#	pass
 		filters = self.getPageFilters('Page.hasFilters')
 		return filters != {}
 
@@ -839,22 +840,7 @@ class EntityPage(object):
 				self.pageGrid.signal_afterSelectionChanged_DATA.emit(view, rows)
 
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
-		"""
-		Expects data formatted like this (disgusting horror): ::
-
-		   {'caller': 'slkdlskdlks',
-		   'selectionInfo': [
-		        {'getSelected_REFACTORING_index': QModelIndex,
-				'kolumnConfig': <ColumnConfig>,
-				'sourcedata',
-				'treeItemx': <TreeItem>}
-				],
-			'selectedRowsData': [{}, {}, {}],
-			'page': <Page>,
-			'view': <View>
-		   ]
-
-		"""
+		# type: (dict[str, EntityPage | list[qgrid.SourceData]]) -> None
 		# FIXME: Combine afterGridSelectionChangedSlot and finishedLoadingGrid
 
 		# Auto switch project (just updating header.entityBar and projectMenu
@@ -862,12 +848,16 @@ class EntityPage(object):
 		from qshot.gui import main_pages # avoid circular import
 
 		if self.page_type in main_pages.PAGES['autoSwitchProject']:
+			if qshot._NAVIGATION_HELPER:
+				qshot.gui.main.PageLoader._setProject
+				self.app.window.pageLoader._setProject
 			self.widget.signal_command.emit(
 				'setProjectFromSelection', {'selected': self.selectedEntities()[:1]}
 			)
 
 		if isinstance(gridSelectionData, list):
 			# stupid bugfix for Shot Details page 3i93jd
+			qshot.RAISE_HELL('Fix this bug, its from 2018!')
 			gridSelectionData = gridSelectionData[0]
 
 		self._log.debug('_after_grid_selection_changed_DATA start')
@@ -881,7 +871,8 @@ class EntityPage(object):
 			self.loadManager.loadSubtabs(rows)
 
 		# Populate note and info panels in the right panel. This should be done somewhere else
-		notePanel, infoPanel = self.notePanel(), self.infoPanel()
+		notePanel = self.notePanel()
+		infoPanel = self.infoPanel()
 		notesVisible = notePanel and notePanel.isVisible() and notePanel.width() > 30
 		infoVisible = infoPanel and infoPanel.isVisible() and infoPanel.width() > 30
 		firstrow = rows[0] if rows else {}
@@ -1029,6 +1020,8 @@ class EntityPage(object):
 		    'project': self.project
 		}
 		if name=='show_shot_editor':
+			if qshot._NAVIGATION_HELPER:
+				qshot.gui.main.CreateEntityDialogs.showCreateShot
 			self.widget.signal_command.emit('showCreateShot', args)
 		else:
 			qshot.RAISE_HELL(name)
@@ -1049,9 +1042,6 @@ class EntityPage(object):
 		if 'tm' in args:
 			self._log.info('_command_delegator {0:.3f} sec: {1}, {2}'
 			               .format(time.time()-args['tm'], what, args))
-
-		if what in ('jump_to', 'jump_to2'):
-			self.widget.signal_command.emit(what, args)
 
 		elif what=='reloadPage':
 			self.reloadGridFromPage(**args)
@@ -1370,6 +1360,8 @@ class EntityPage(object):
 
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
+		# Used by version toolbar Open Folder button at least!
+		#### qshot.RAISE_HELL('please go away 2014')
 		self._log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
 		if self.page_type=='Asset':
 			self._command_delegator('open_dir_2018', {})
@@ -1403,12 +1395,14 @@ class EntityPage(object):
 
 	def cmd_create(self):
 		if self.page_type in ('User', 'Asset'):
+			if qshot._NAVIGATION_HELPER:
+				qshot.gui.main.CreateEntityDialogs.showCreateAsset
+
 			self.widget.signal_command.emit('showCreate'+self.page_type, {})
 		else:
 			# Add Sequence page in toolbar
 			if self.page_type!='Sequence':
 				qshot.RAISE_HELL('foo')
-			#qshot.RAISE_HELL("DIGGEDY DOO")
 
 			def callback(records):
 				self._log.debug('After save callback')
@@ -1449,22 +1443,27 @@ class EntityPage(object):
 
 	def _debug_info(self, detailed=True):
 		errlog = {
-		    '# pageType':    self.page_type,
-		    '# projectname': self.projectname,
-		    '# is_subtab':   self.GUI.isSubTab(),
-		    '# is_formtab':   self.GUI.isFormTab()}
+		    '# page': {
+				'pageType': self.page_type,
+				'projectname': self.projectname,
+				'isSubTab/isFormTab': (self.GUI.isSubTab(), self.GUI.isFormTab())
+			}
+		}
 		if detailed:
 			errlog.update({
-					'# current_filters': self.pageGrid.LOADER._currentFilters,
-					'# entities': [
-						(int(x['id']), x['code']) for x in self.pageGrid.ENTITY_LIST2
-					][:30],
-					'# selected': [
-						(int(x['id']), x['code']) for x in self._pageSelectedEntities()
-					][:30],
+				'# page current_filters': self.pageGrid.LOADER._currentFilters,
+				'# page entities': [
+					(int(x['id']), x['code']) for x in self.pageGrid.ENTITY_LIST2
+				][:30],
+				'# page selected': [
+					(int(x['id']), x['code']) for x in self._pageSelectedEntities()
+				][:30],
 				}
 			)
 		return errlog
+
+	def _debug_pageinfo(self, detailed=True):
+		return self._debug_info(detailed)
 
 	def saveSettings(self):
 		if hasattr(self, 'PANELS') and self.PANELS.centerTabWidget:

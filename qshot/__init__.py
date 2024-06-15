@@ -4,6 +4,9 @@
 import os as _os
 import sys as _sys
 
+if False:
+	from qshot.sql.database import DatabaseConfig as _DatabaseConfig
+
 REST         = _os.getenv('QSHOT_REST')=='1'
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 
@@ -17,8 +20,6 @@ from _qshot_bootstrap import (
     GUI_STYLE as _GUI_STYLE,
     MAC as _MAC,
     FAKE_MAC as _FAKE_MAC,
-    PYTHON as _PYTHON,
-    PYTHONW as _PYTHONW,
 	SESSION_NAME as _SESSION_NAME
 ) # type: ignore
 
@@ -27,7 +28,7 @@ __detailed_version__ = __version__ # backwards compatibility hack
 from .qsix import basestring
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
-from .core import get_app, connect_app
+from .core import get_app, connect_app, get_app_strict
 from .core.support import (
     PRINT, _entity_hash,
     _NO_VALUE, NULL
@@ -56,6 +57,7 @@ else:
 _POSTGRES = False
 _database_config = None
 def database_config():
+	# type() -> _DatabaseConfig
 	"""
 	Wrapping this in a function so that we can avoid importing
 	qshot.sql/SqlAlchemy etc at startup. Will move whole thing to
@@ -137,12 +139,10 @@ qshot = launch
 
 
 def qload(): # deprecate
-	from . import startup
-	startup.startup()
 	import qload
-	print('import qshot; qshot.qload(); # %s' % qload)
-	import qload.launch
-	return qload.launch.launch()
+	print('import qload; qload.showWindow(); # %s' % qload)
+	import qload
+	return qload.showWindow()
 
 def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 	msg = (

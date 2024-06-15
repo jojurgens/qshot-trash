@@ -3,7 +3,7 @@ from __future__ import print_function
 import sys
 import qshot
 from qshot import sdict
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtGui, QtCore, Qt, QtWidgets as QtWdg # type: ignore
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qgrid.constants as qgconst
 import qshot.config.tasks as config_tasks
@@ -23,12 +23,37 @@ _NOTES_LOGNAME = note_init._getLogName(__file__)
 
 DEBUG_COLORS = False
 
+if qshot.TYPE_CHECKING:
+	from qshot.gui.pages.tabs.tabpanels import NoteTab
+	from qshot.entities.note.note_application import NoteGuiApp
+	from qshot.gui.pages.page_config import PageConfig
+
 def qvBoxLayout(parent, objectName):
 	lay = QtGui.QVBoxLayout(parent)
 	lay.setObjectName(objectName)
 	return lay
 
 class NoteWidget(crap_widgets._NoteWidget):
+	"""
+
+    The whole gui area NoteApp.window. When used in a panel, it has a qsplitter
+    with note grid on top, edit form below. In main Note page, it's only the
+    edit form. ::
+
+
+        QSplitter
+            top
+               headerWidget : NotePanelHeader
+               noteGrid.gridView : _qgrid.TreeView
+            bottom
+                form : NoteFormController
+                (box/edit_area = form._form : NoteForm)
+
+    Inited by `NoteGuiApp.build()`::
+
+        NoteGuiApp.NoteWidget.NoteFormController
+        self      .window     .form
+	"""
 	signal_note_saved = QtCore.Signal(list, str)
 	signal_note_closed = QtCore.Signal(list, str)
 	signal_note_opened = QtCore.Signal(list, str)
@@ -42,14 +67,12 @@ class NoteWidget(crap_widgets._NoteWidget):
 		self._log.warn('clearNotes not implemented')
 
 	def __init__(self, parent, APPX, config_page, DEMO=False):
+		# type: (NoteTab, NoteGuiApp, PageConfig) -> None
 		self._log.info('Build NotePanel')
 		super(NoteWidget, self).__init__(parent)
 
 		self.NoteApp = qshot.connect_app2018(self, APPX, 'NoteWidget')
 		qshot.qt.setStrictObjectName(self, config_page['objectName2018']+'/NoteWdg')
-
-		import qshot.entities.note.note_application as note_application
-		isinstance(self.NoteApp, note_application.NoteApplication)
 
 		self.DICT = self.__dict__
 		self.widgets = sdict()
@@ -179,86 +202,117 @@ class NoteWidget(crap_widgets._NoteWidget):
 	def __build(self): pass
 
 	def buildPanel(self): # gui
+		"""
+        mainLayout # added by self.__init__
+        splitter : ToggleOrientationSplitter
+            QVBoxLayout
+               headerWidget : NotePanelHeader
+               splitterTopFrame : _NoteWidget
+               splitterTopLayout : VBoxLayout
+                   checkBoxesBelowGrid : HBoxLayout
+                       show_closed_notes_checkBox
+                       show_shotnotes_checkBox
+               noteGrid.gridView : _qgrid.TreeView
+            form : NoteFormController
+            box/edit_area = form._form : NoteForm
+		"""
 		self._log.debug('')
 		self.headerWidget = qshot.entities.note.widgets.text.NotePanelHeader(self)
 		if DEBUG_COLORS:
-			self.headerWidget.setStyleSheet('background: rgb(43, 65, 26)')
-			self.setStyleSheet('background: rgb(85, 76, 61)')
+			self.headerWidget.setStyleSheet('background: yellow')
+			self.setStyleSheet('background: lightgreen)')
+			self.setContentsMargins(20,20,20,20)
 
 		self.noteGrid = self._build_grid()
 		pageType = self.config_page['page_type']
 
-		if pageType != 'Note':
+		def buildTopArea():
 			objName = self.objectName()
-			with crap_widgets._NoteWidget(self,
-										  objectName = objName+'/splitterTopFrame-2393h',
-										  contentsMargins = (0,0,0,0)
-										  ) as splitterTopFrame:
-				with qtw.VBoxLayout(objectName = objName+'/splitterTopLayout',
-									contentsMargins = (0,0,0,0)) as splitterTopLayout:
+			with crap_widgets._NoteWidget(
+				self,
+				objectName = objName+'/splitterTopFrame-2393h',
+				contentsMargins = (20,20,20,20) if DEBUG_COLORS else (0,0,0,0),
+				styleSheet = 'pink' if DEBUG_COLORS else '',
+				toolTip = 'splitterTopFrame : _NoteWidget' if DEBUG_COLORS else '',
+			) as splitterTopFrame:
+
+				with qtw.VBoxLayout(
+					objectName = objName+'/splitterTopLayout',
+					contentsMargins = (0,0,0,0)
+				) as splitterTopLayout:
+
 					if DEBUG_COLORS:
 						splitterTopFrame.setStyleSheet('background-color: rgb(70, 95, 57)')
 
 					splitterTopLayout.addWidget(self.headerWidget)
 					splitterTopLayout.addWidget(self.noteGrid.gridView)
 
-					with qtw.HBoxLayout(contentsMargins=(0,0,0,5),
-										parentLayout=splitterTopLayout) as checkBoxesBelowGrid:
+					with qtw.HBoxLayout(
+						contentsMargins=(0,0,0,5),
+						parentLayout=splitterTopLayout
+					) as checkBoxesBelowGrid:
 
-						self.show_closed_notes_checkBox = \
-							note_widgets.ClosedNotesCheckBox(
-								self, text = 'Show Closed Notes',
-								objectName = objName+'/show_closed_notes_checkBox-292n',
-								clicked = lambda x: self.note_signal.emit(c.TOGGLE_SHOW_CLOSED,
-																		  {'state': x}),
-								focusPolicy = Qt.NoFocus,
-								parentLayout = checkBoxesBelowGrid
-							)
+						self.show_closed_notes_checkBox = note_widgets.ClosedNotesCheckBox(
+							self, text = 'Show Closed Notes',
+							objectName = objName+'/show_closed_notes_checkBox-292n',
+							clicked = lambda x: self.note_signal.emit(
+								c.TOGGLE_SHOW_CLOSED, {'state': x}
+							),
+							focusPolicy = Qt.NoFocus,
+							parentLayout = checkBoxesBelowGrid
+						)
 						self.show_closed_notes_checkBox._alwaysHide = pageType == 'Note' # redundant!
 
-						checkBoxesBelowGrid.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-																	  QtGui.QSizePolicy.Minimum))
+						checkBoxesBelowGrid.addItem(QtGui.QSpacerItem(
+							1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum
+						))
 
 						if pageType in ('Sequence', 'Version', 'PlayItem', 'DeadJob'):
-							##cb = self.show_shotnotes_checkBox = \
-							##	QtGui.QCheckBox('Show Shit Notes')
-							tip = ('Show notes on all shots in sequence,'
-								   ' together with notes on selected sequence'
-								   if pageType=='Sequence'
-								   else 'Show all notes on the shot this version belongs to')
-
 							self.show_shotnotes_checkBox = qtw.CheckBox(
 								self,
 								text = 'Show Shot Notes',
-								toolTip = tip,
+								toolTip = (
+									'Show notes on all shots in sequence,'
+								   ' together with notes on selected sequence'
+								   if pageType=='Sequence'
+								   else 'Show all notes on the shot this version belongs to'
+								),
 								objectName = objName+'/show_shotnotes_checkBox-292n',
-								clicked = lambda x: self.note_signal.emit(c.TOGGLE_SHOW_SHOTNOTES,
-																		  {'state': x}),
+								clicked = lambda x: self.note_signal.emit(
+									c.TOGGLE_SHOW_SHOTNOTES, {'state': x}
+								),
 								focusPolicy = Qt.NoFocus,
 								parentLayout = checkBoxesBelowGrid
 							)
+			return splitterTopFrame
+
+		if pageType != 'Note': # Build the top area with note navigation grid. We skip that on ethe Note page
+			splitterTopFrame = buildTopArea()
 
 		self._build_editbox()
 		self.widgets['edit_area'] = self.edit_area
 
-		self.newNoteBox = new_note.NewNoteBox(self, self.NoteApp, None, None)
-		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.saveNote())
-		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
-		self.newNoteBox.pasteImageOnUnsavedNote.connect(self.pasteImageOnUnsavedNote)
-		self.newNoteBox.setObjectName(self.objectName()+'/NewNoteBox-2d92n')
-		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
-		self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
+		with new_note.NewNoteBox(
+			parent = self,
+			noteApp18 = self.NoteApp,
+			oldTitleEdit = None,
+			oldContentWidget = None,
+		) as self.newNoteBox:
+			self.newNoteBox.enterKeyPressed.connect(lambda: self.box.saveNote())
+			self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
+			self.newNoteBox.pasteImageOnUnsavedNote.connect(self.pasteImageOnUnsavedNote)
+			self.newNoteBox.setObjectName(self.objectName()+'/NewNoteBox-2d92n')
+			self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
+			self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
 
 		if pageType == 'Note':
 			self.mainLayout.addWidget(self.headerWidget)
 			self.mainLayout.addWidget(self.edit_area)
 			self.noteGrid.gridView.hide()
 		else:
-			Splitter = crap_widgets.ToggleOrientationSplitter
-			self.splitter = Splitter(self, self.NoteApp,
-									 self.objectName()+'/splitter',
-									 Qt.Vertical)
-##									 stretchFactoqr = (1,100))
+			self.splitter = crap_widgets.ToggleOrientationSplitter(
+				self, self.NoteApp, self.objectName()+'/splitter', Qt.Vertical
+			) ## stretchFactoqr = (1,100))
 			self.mainLayout.addWidget(self.splitter)
 
 			self.splitter.addWidget(splitterTopFrame)
@@ -312,10 +366,12 @@ class NoteWidget(crap_widgets._NoteWidget):
 		self.widgets['grid'] = self.noteGrid
 		return self.noteGrid
 
-	def _build_editbox(self): # gui
+	def _build_editbox(self):
 		self._log.nag('')
-		self.form = note_edit.NoteFormController(self, self.NoteApp,
-				                                 daddy=self, config_page=self.config_page)
+		self.form = note_edit.NoteFormController(
+			self, self.NoteApp,  daddy=self, config_page=self.config_page
+		)
+		# This is just an INSANE mess, there are TOO many ways leading to Rome
 		self.edit_area = self.box = self.form._form
 		self.form._form.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
 
@@ -346,7 +402,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		if hasattr(self, 'loadingGrid_blockSignals'):
-			qshot.RAISE_HELL('_onGridSelectionChanged - loadingGrid_blockSignals')
+			#qshot.RAISE_HELL('_onGridSelectionChanged - loadingGrid_blockSignals')
 			return
 
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
