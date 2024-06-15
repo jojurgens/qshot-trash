@@ -1,10 +1,9 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
-
 
 import os, sys
 import unittest
 from fnmatch import fnmatch
+
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
@@ -13,7 +12,7 @@ import qshot.sql
 import qshot.sql.model_sqlite as m
 import qshot.api as api
 import qshot.api.query_condition as query_condition
-from qshot.lib.qdebug.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata

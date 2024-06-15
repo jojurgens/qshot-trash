@@ -1,12 +1,20 @@
-from __future__ import print_function
-
-import unittest
+import os, sys
 import datetime as dt
+import unittest
+import warnings
+
+os.environ['RUNNING_UNITTEST'] = 'True'
+os.environ['MYSQL_UNITTEST'] = 'True'
+
+sys.path.insert(0, os.path.dirname(__file__))
+import _setup_testdata, _bootstrap # type: ignore
+_bootstrap.unittesting_bootstrap(sqlite=False, testdb=True)
+sys.path.pop(0)
+
 import qshot
 import qshot.api as api
-from qshot.api import _fnd
 import qshot.sql.model as m
-from qshot.lib.qdebug.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import run_test
 
 
 def names(entities):

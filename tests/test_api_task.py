@@ -1,24 +1,21 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+import os, sys, time
+import unittest
 
-
-import os, sys
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-import unittest, time
+sys.path.insert(0, os.path.dirname(__file__))
+import _setup_testdata, _bootstrap # type: ignore
+_bootstrap.unittesting_bootstrap()
+sys.path.pop(0)
+
 import qshot
 from qshot import constants as c
 import qshot.api as api
 from qshot.api import task as api_task
-import qshot.sql.base as base
 import qshot.sql.model_sqlite as m
 from qshot.lib.qdebug.helpers import assert_raises, run_test
-
-sys.path.insert(0, '..') # py3 go to hell
-from tests import _setup_testdata
-_setup_testdata.create_current_user()
-sys.path.pop(0)
 
 
 PROJECTNAME = 'PLOINK'

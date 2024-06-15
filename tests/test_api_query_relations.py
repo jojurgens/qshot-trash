@@ -1,15 +1,15 @@
-# -*- coding: utf-8-*-
-from __future__ import print_function
-import os,sys, time
+import os, sys, time
+
+
+import unittest
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-SESSION = {}
-SQLITE = True
-if SQLITE:
-	os.environ['QSHOT_SQLITE'] = 'True'
+sys.path.insert(0, '..') # py3 go to hell
+from tests import _setup_testdata
+_setup_testdata.create_current_user()
+sys.path.pop(0)
 
-import unittest
 import qshot.constants as c
 import qshot.api as api
 import qshot.sql.model_sqlite as m
@@ -22,10 +22,7 @@ from qshot.api import query_custom
 from qshot.api.query_custom import filter_shots_by_assets
 import qshot.sql
 
-sys.path.insert(0, '..') # py3 go to hell
-from tests import _setup_testdata
-_setup_testdata.create_current_user()
-sys.path.pop(0)
+SESSION = {}
 
 class _base(unittest.TestCase):
 
@@ -39,10 +36,7 @@ class _base(unittest.TestCase):
 
 		We don't need to run this with every test method; only after running
 		methods that change the data"""
-		tm = time.time()
-		if SQLITE:
-			#SESSION['session'] = qshot.sql.session.init(create=True)
-			SESSION['session'] = m.set_sqlite_session()
+		SESSION['session'] = m.set_sqlite_session()
 
 		_setup_testdata.create_current_user()
 		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)

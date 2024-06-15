@@ -1,23 +1,24 @@
-# -*- coding: utf-8-*-
-
 import os, sys
+import unittest
+
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-import unittest
+sys.path.insert(0, os.path.dirname(__file__))
+import _setup_testdata, _bootstrap # type: ignore
+_bootstrap.unittesting_bootstrap()
+_setup_testdata.create_current_user()
+sys.path.pop(0)
+
+from qshot.qsix import long
+from qshot.api import db
 import qshot.sql.model_sqlite as m
 import qshot.api._base as base
 import qshot.api.update as db
 from qshot.lib.qdebug.helpers import assert_raises, run_test
 
-sys.path.insert(0, '..') # py3 go to hell
-from tests import _setup_testdata
-_setup_testdata.create_current_user()
-sys.path.pop(0)
-
-from qshot.qsix import long
-
 class test_Api_Update(unittest.TestCase):
+
 
 	def test_batch_update(self):
 		proj =  m.Project('big_buck_bunny', brand='dISNEY')

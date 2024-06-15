@@ -1,13 +1,12 @@
-# -*- coding: utf-8-*-
-
 import os
+import unittest
+
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-import unittest
 import qshot.config.naming as nam
 import qshot.lib.helpers as h
-from qshot.lib.qdebug.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import run_test
 
 
 

@@ -1,21 +1,16 @@
-# -*- coding: utf-8-*-
-
-from __future__ import print_function
-from __future__ import division
-import os
-#os.environ['RUNNING_UNITTEST'] = 'True'
-
-import unittest
-from fnmatch import fnmatch
 import os, sys
+import unittest
 from random import randint
-from qshot.qsix import unicode
-from qshot.qsix import range2
+from qshot.qsix import unicode, range2
 
 _PY3 = sys.version_info.major==3
 if _PY3:
 	basestring = str
 	unicode = str
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 sys.path.append('../')
 from qshot.lib.qdebug.helpers import assert_raises
 from qshot.lib.qpath import Path, PathStr, path2str

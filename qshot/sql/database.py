@@ -144,19 +144,24 @@ def get_settings():
 class DatabaseConfig(object):
 	__shared_state = {}
 
-	def __init__(self,
-				 sqlite = None,
-				 sqlite_file = None,
-				 ):
+	def __init__(self, sqlite=None, sqlite_file=''):
 		self.__dict__ = DatabaseConfig.__shared_state
 
 		if '_inited' not in self.__dict__:
 			self._inited = False
 			self.settings = get_settings()
+
 			self.sqlite_events = False
-			self.sqlite = sqlite	  if sqlite is not None	  else self.settings['sqlite']
-			self.sqlite_file = sqlite_file if sqlite_file is not None else self.settings['sqlite_file']
-			self.sqlite_in_memory = (self.sqlite and not self.sqlite_file)
+			self.sqlite = (
+				sqlite if sqlite is not
+				None else self.settings['sqlite']
+			)
+			self.sqlite_file = (
+				sqlite_file if sqlite_file is not None
+				else self.settings['sqlite_file']
+			)
+			self.sqlite_in_memory = self.sqlite and not self.sqlite_file
+
 			self.test_db = self.settings['test_db']
 			self.postgres = self.settings['postgres']
 

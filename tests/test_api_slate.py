@@ -1,10 +1,11 @@
 import os, sys, time
-from qshot.qsix import range2
-os.environ['QSHOT_SQLITE'] = 'True'
-os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest
 
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 import qshot
+from qshot.qsix import range2
 from  qshot import api
 import qshot.sql.model as m
 from qshot.sql.helpers import print_query

@@ -1,5 +1,8 @@
 import os
-from qshot import api
+
+import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment()
+
 import qshot.sql.model as m
 from qshot.qsix import range2
 from qshot.api import taskgroup as api_taskgroup

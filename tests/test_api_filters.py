@@ -6,15 +6,16 @@ import unittest
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-import qshot
-import qshot.api as api
-import qshot.sql.model as m
-from qshot.lib.qdebug.helpers import assert_raises, run_test
-
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
 _setup_testdata.create_current_user()
 sys.path.pop(0)
+
+import qshot
+import qshot.api as api
+import qshot.sql.model as m
+from qshot.lib.qdebug.helpers import run_test
+
 
 def _very_simple_project():
 	S = m.Shot
@@ -29,6 +30,7 @@ def _very_simple_project():
 	S('A', project=prj)
 	prj.commit()
 	return prj
+
 _PROJECT = _very_simple_project() # yeah, i know
 
 class Test_api_filters(unittest.TestCase):

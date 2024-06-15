@@ -8,17 +8,17 @@ Several tests also require the Qvisten file server to be avilable
 import os, sys
 import unittest
 
-os.environ['QSHOT_TEST_DB'] = '1'
+
+os.environ['RUNNING_UNITTEST'] = 'True'
+os.environ['MYSQL_UNITTEST'] = 'True'
 
 sys.path.insert(0, os.path.dirname(__file__))
-import _bootstrap
-_bootstrap.unittesting_bootstrap(sqlite=False)
+import _bootstrap # type: ignore
+_bootstrap.unittesting_bootstrap(testdb=True)
+sys.path.pop(0)
 
 import unittest
 import qshot.api.rest as rest1
-import qshot.api2.rest as rest2
-print(rest1)
-print(rest2)
 
 class TestRest(unittest.TestCase):
 
