@@ -1,4 +1,6 @@
 import os, sys, imp
+
+import qshot
 from qshot import Path
 from qshot.apps import qproject
 from qshot.qsix import map2
@@ -6,9 +8,14 @@ from qshot.qsix import map2
 _MODULES = {}
 _DEPRECATED_PAGES = ('qube',)
 
+if qshot.TYPE_CHECKING:
+	import types
+
 def get_page_module(page_type, projectname, what, default=None):
+	# type: (str, str, types.ModuleType|None) -> types.ModuleType
 	"""Dynamically import page modules"""
-	import qshot
+
+	import qshot # stupid Python
 	page_type, what = page_type.lower(), what.lower()
 	if 1: # stupid hacks
 		if 1:

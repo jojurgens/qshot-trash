@@ -15,11 +15,11 @@ from qshot.qsix import range2
 
 
 if qshot.TYPE_CHECKING:
+	import types
 	from qshot.gui.pages._all import *
 	import qshot.gui.main
 	import qshot.gui.main_config
 	import qshot.gui.sidebar.sidebar
-	import qshot.gui.toolbar3
 	import qshot.gui.sidebar.sidebar
 	import qshot.qt.widgets.stateful2
 	import qshot.entities.shot.form
@@ -37,6 +37,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus
+import qshot.gui.toolbar3
 from qshot import loggers
 from qshot.lib import qdebug
 import qshot.apps.qclock.gui.panels
@@ -759,11 +760,20 @@ class EntityPage_Gui(object):
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
 
-	def _buildToolBar(self):#, width=None, height=None):
+	def _buildToolBar(self):
+		# type: () -> qshot.gui.toolbar3.ToolBar
 		self._log.debug('/START _buildToolBar (%s)' % (self.parentName2018))
-		toolbar_module = self._get_module('toolbar')
-		if toolbar_module:
-			toolbar = toolbar_module.ToolBar(
+		toolbar_module_or_class = self._get_module(c.PAGE_TOOLBAR)
+		if toolbar_module_or_class:
+			if callable(toolbar_module_or_class):
+				toolbarClass = toolbar_module_or_class
+			else:
+				toolbarClass = toolbar_module_or_class.ToolBar
+		else:
+			# No toolbar specified or found in the entity's page folder, so use default
+			toolbarClass = qshot.gui.toolbar3.ToolBar
+
+		toolbar = toolbarClass(
 				parent = self.widget,
 				APPX = self.app2018,
 				page = self.page,
@@ -771,19 +781,11 @@ class EntityPage_Gui(object):
 				project = {'code': self.projectname},
 				config_global = self.config_global,
 				config_page = self.config_page,
-				#is_subtab = self.is_subtab,
 				view_controller = self.guiGrid,
 				toolbarParentPage = self, # 2016-01-23 # e38378973
-			) # type: qshot.gui.toolbar3.ToolBar # todo: self.classes
-		else:
-			import qshot.gui.toolbar3 as tb3
-			toolbar = tb3.ToolBar(
-				parent = self.widget,
-				APPX = self.app2018,
-				page = self.page,
-				config_page = self.config_page,
-				view_controller=self.guiGrid
-			) # type: qshot.gui.toolbar3.ToolBar # todo: self.classes
+		) # type: qshot.gui.toolbar3.ToolBar
+
+		# ............................................................
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):
@@ -1048,6 +1050,7 @@ class EntityPage_Gui(object):
 		return self.objectName2018
 
 	def _get_module(self, what, default=None):
+		# type: (str, types.ModuleType|None) -> types.ModuleType
 		"""
 		Most imports of other modules are done through this method, to make it
 		easy to override what modules should be used for different Page
@@ -1067,7 +1070,7 @@ class EntityPage_Gui(object):
 		# Putting modules in self.config_page.classes is conusing. Should have
 		# a method that returns the class rather than the module
 
-		if what==c.PAGE_SUBTABS:
+		if what==c.PAGE_SUBTABS: ## 'entity_tabs'
 			# The main EntityTabWidget module may be overridden for some page types,
 			# for example projectfile_entity_tabs
 			module = get_page_module(self.page_type, self.projectname, what, default)
@@ -1079,7 +1082,7 @@ class EntityPage_Gui(object):
 			return self.config_page.classes[what] # type: types.ModuleType
 
 		elif what.capitalize() in self.config_page.classes:
-			self._log.warn('Capitalized class name')
+			qshot.RAISE_HELL('Capitalized class name')
 			return self.config_page.classes[what.capitalize()] # type: types.ModuleType
 
 		return get_page_module(self.page_type, self.projectname, what, default) # type: types.ModuleType

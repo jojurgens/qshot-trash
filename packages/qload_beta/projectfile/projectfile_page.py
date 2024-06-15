@@ -20,7 +20,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        c.QGRID_MENU: projectfile_menu.ViewContextMenu,
 	        c.QGRID_COLUMNCONFIG: projectfile_columns.ColumnConfig,
 	        c.PAGE_SUBTABS: projectfile_entity_tabs,
-	        c.PAGE_TOOLBAR: projectfile_toolbar,
+	        c.PAGE_TOOLBAR: projectfile_toolbar.ToolBar,
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 300,
