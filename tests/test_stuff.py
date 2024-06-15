@@ -7,11 +7,11 @@ Several tests also require the Qvisten file server to be avilable
 """
 import os
 import unittest
+
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-import unittest
-from qshot import startup as st
+from qshot import startup
 import qshot.sql.model_sqlite as m
 import qshot.sql.helpers as sqh
 

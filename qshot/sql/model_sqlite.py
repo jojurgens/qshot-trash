@@ -1,8 +1,6 @@
 """
 Careful with the import order here, this module MUST be imported BEFORE the api is imported.
 """
-from __future__ import print_function
-
 import os
 if not os.getenv('QSHOT_SQLITE',''):
 	os.environ['QSHOT_SQLITE'] = 'True'

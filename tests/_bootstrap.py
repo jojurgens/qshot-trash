@@ -1,6 +1,6 @@
 import os, sys
 
-def unittesting_bootstrap(username='unittest-user', sqlite=True):
+def unittesting_bootstrap(username='unittest-user', sqlite=True, testdb=False):
 	dirname = os.path.dirname
 
 	# fixme: Move fake pymel to test folder
@@ -15,6 +15,10 @@ def unittesting_bootstrap(username='unittest-user', sqlite=True):
 
 	if root not in sys.path:
 		sys.path.insert(2, root)
+
+	if testdb:
+		os.environ['QSHOT_TEST_DB'] = '1'
+		sqlite = False
 
 	import _qshot_bootstrap
 	_qshot_bootstrap.setup_test_environment(sqlite=sqlite)

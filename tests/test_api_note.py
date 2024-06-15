@@ -1,29 +1,26 @@
-# -*- coding: utf-8-*-
-from __future__ import print_function
-
-
 import os, sys
-import unittest
 import warnings
+import unittest
+
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
+
+sys.path.insert(0, '..')
+from tests import _setup_testdata
+_setup_testdata.create_current_user()
+sys.path.pop(0)
 
 import qshot
 import qshot.sql
 import qshot.sql.config
-import qshot.sql.base as base
 import qshot.sql.events as events
 events.NO_EVENTS2 = True
+
 import qshot.sql.model as m
 import qshot.api as api
-import qshot.api.task as api_task
-import qshot.api.note as api_note
+from qshot.api import note as api_note
 from qshot.lib.qdebug.helpers import assert_raises, run_test
 
-sys.path.insert(0, '..') # py3 go to hell
-from tests import _setup_testdata
-_setup_testdata.create_current_user()
-sys.path.pop(0)
 
 THUMBNAIL = """{'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square',
                 'thumbnail_origin': qshot.environment.STORAGE + '/thumbnails/HACK SHIT/User/889/thumbnail_320.png',
@@ -146,7 +143,7 @@ class test_Api_Note(unittest.TestCase):
 
 		assert_raises('NothingFoundError', api_note.create,
 		              subject='unittest', author='unittest', assets=999,
-		              error_message='Found no records matching clause Asset.id==999')
+		              error_message='Found no records matching clause Asset.id=999')
 
 
 	def __test_add_multiple_linked(self):

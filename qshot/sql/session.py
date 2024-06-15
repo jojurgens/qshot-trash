@@ -41,14 +41,14 @@ _LOG = loggers.getLogger(__name__)
 _dbconfig = qshot.database_config()
 _dbconfig.init(caller='session')
 
-def get_engine(database  = _dbconfig.database, # type: str
-			   sqlite_in_memory = _dbconfig.sqlite_in_memory, # type: bool
-			   sqlite_path = _dbconfig.sqlite_path, # type: str
-			   sqlite_overwrite = False,
-			   echo      = False,
-			   create    = False,
-			   ):
-
+def get_engine(
+	    database = _dbconfig.database, # type: str
+	    sqlite_in_memory = _dbconfig.sqlite_in_memory, # type: bool
+	    sqlite_path = _dbconfig.sqlite_path, # type: str
+	    sqlite_overwrite = False,
+	    echo = False,
+	    create = False,
+	):
 	if database == 'sqlite':
 		if sqlite_path:
 			if sqlite_in_memory:
@@ -76,16 +76,19 @@ def get_engine(database  = _dbconfig.database, # type: str
 	return engine # type: sqlalchemy.engine.base.Engine
 
 
-def init(database  = _dbconfig.database,
-         sqlite_in_memory = _dbconfig.sqlite_in_memory,
-         sqlite_path = _dbconfig.sqlite_path,
-         sqlite_overwrite = False,
-         echo      = False,
-         create    = False,
-         event_logging = True,
-		 print_connect = False
-		 ):
+def init(
+	    database = _dbconfig.database,
+	    sqlite_in_memory = _dbconfig.sqlite_in_memory,
+	    sqlite_path = _dbconfig.sqlite_path,
+	    sqlite_overwrite = False,
+	    echo = False,
+	    create = False,
+	    event_logging = True,
+	    print_connect = False
+	):
 	sqlite = sqlite_in_memory or sqlite_path not in (None, '')
+##	if not sqlite:
+##		raise Exception("SQLITE")
 	if qshot.REST_NO_SQLA and not sqlite:
 		qshot.RAISE_HELL('rest')
 

@@ -1,15 +1,18 @@
 import os, sys
+import unittest
+
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
-
-import unittest
-import qshot.sql.model_sqlite as m
-from qshot.lib.qdebug.helpers import assert_raises
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
 _setup_testdata.create_current_user()
 sys.path.pop(0)
+
+import qshot.sql.model_sqlite as m
+
+from qshot.lib.qdebug.helpers import assert_raises
+
 
 class __test_Model_Note(unittest.TestCase):
 

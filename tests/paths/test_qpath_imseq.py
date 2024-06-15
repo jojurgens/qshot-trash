@@ -1,5 +1,9 @@
 import os, sys
 from qshot.qsix import map2
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 from qshot.qsix import range2
 os.environ['QSHOT_SQLITE'] = 'True'
 
@@ -13,8 +17,7 @@ import doctest
 
 from qshot.lib.qpath.file_sequence import *
 import qshot.lib.qpath.file_sequence as imq
-from qshot.lib.qdebug.helpers import assert_raises
-from  qshot.lib.qpath._scandir.scandir import GenericDirEntry
+from qshot.lib.qpath._scandir.scandir import GenericDirEntry
 
 class FakeFastWalkHack(object):
 	def __init__(self, path):
