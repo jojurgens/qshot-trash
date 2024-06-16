@@ -1,6 +1,12 @@
-from __future__ import print_function
-from qshot.qsix import range2
-import os, sys, time
+import os, time
+
+# Make extra sure we call _bootstrap.unittesting_bootstrap() before doing
+# anything else. This sets the QSHOT_SQLITE env var, which is pretty darn
+# important if you don\t want to poulate the production database with tons
+# of silly test data (believe me, it's happened!)
+import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment()
+
 
 def start_session(create_stuff=True):
 	"""Set up a clean SqLite database and replace the one currently in use on
@@ -91,7 +97,7 @@ def two_projects_with_assets(commit=True):
 	return projectA, projectB
 
 def project_seq_shots(commit=True, num_shots=5, project_args=None):
-	# type# (bool, int, dict) -> dict[str: list[m.EntityBase]]
+	# type: (bool, int, dict) -> dict[str: list[m.EntityBase]]
 	import qshot.sql.model as m
 	project_args = project_args or {}
 
@@ -116,7 +122,7 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 			project = project,
 			sequence = seq1
 		)
-		for i in range2(num_shots)
+		for i in range(num_shots)
 	]
 
 	shots2 = [
@@ -127,7 +133,7 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 			project = project,
 			sequence = seq2
 		)
-		for i in range2(num_shots)
+		for i in range(num_shots)
 	]
 	if commit:
 		project.commit()
@@ -144,6 +150,7 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 
 def create_users(data, commit=False):
 	import qshot.sql.model as m
+
 	if 'users' not in data:
 		usr1 = m.User('Frank', firstname='Frank', lastname='Thomas',  shortname='frank', login='frank.thomas')
 		usr2 = m.User('Ollie', firstname='Ollie', lastname='Johnston', shortname='ollie', login='ollie.johnston')
@@ -372,6 +379,7 @@ def taskgroups(data):
 	#	add_to_session = True,
 	#	commit = True
 	#)
+	import qshot.api.taskgroup as api_taskgroup
 	import qshot.apps.qclock.api.write as qclock_write
 
 	task = api_taskgroup.create_studio_task(

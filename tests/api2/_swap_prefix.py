@@ -11,3 +11,13 @@ if api2:
 else:
 	for f in files:
 		f.rename(f.replace('api_', 'api2_'))
+
+
+files2 = (Path(__file__).parent / 'api_relationships').files('*.py')
+
+if api2:
+	for f in files2:
+		f.rename(f.replace('rel2', 'rel'))
+else:
+	for f in files:
+		f.rename(f.replace('rel', 'rel2'))

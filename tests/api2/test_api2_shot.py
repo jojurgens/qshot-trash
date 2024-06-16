@@ -4,6 +4,9 @@ from __future__ import print_function
 import os, sys
 import unittest
 
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 sys.path.insert(0, os.path.dirname(__file__))
 import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()

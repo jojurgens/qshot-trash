@@ -9,7 +9,7 @@ import qshot.lib.helpers as h
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-from . import db, _base
+from . import db
 if qshot.TYPE_CHECKING:
 	from sqlalchemy.orm.properties import ColumnProperty
 	from sqlalchemy.orm.relationships import RelationshipProperty

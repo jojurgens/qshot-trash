@@ -1,12 +1,12 @@
-# -*- coding: utf-8-*-
-
 import os, sys
 import unittest
 
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap
+import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
-##_setup_testdata.create_current_user()
 sys.path.pop(0)
 
 import qshot

@@ -11,7 +11,8 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb.cursors
 
 import qshot
-
+if qshot._API2 and 'api2' not in __file__:
+	qshot.RAISE_HELL('Shouldnt have made it here')
 from qshot.sql.schema import SCHEMA
 from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
@@ -47,7 +48,6 @@ def _update_entities(entity_type,
                      declarative = True,
                      events = None,
                      callback = None,
-                     use_api2 = False,
                      **secret_debug_arguments):
 	"""
     Makes database updates to any number of entities of the same type.
@@ -77,7 +77,11 @@ def _update_entities(entity_type,
 	# Currenty we ONLY use ``batch_update()``, which can update entities of different
 	# types in one go, rather than requiring entity type to be specified, as
 	# this one does. These two functions will eventually be merged.
-
+	# deprecated:
+    ##By default, the updates are done through SqlAlchemy. If ``declarative`` is
+    ##False, they will be executed as raw SQL statements. This is a lot faster than
+    ##``_update_declarative`` - but changes will not be saved in the EventLog, and
+    ##you may get unexpected results, since no model validators are executed.
 	LOG.debug(u'batch_update %s (%i changes)' % (entity_type, len(changes)))
 	# FixMe:  Don't need this typechecking in both batch_update() and _update_entities()
 	typecheck(entity_type, str)
@@ -153,16 +157,15 @@ def _update_entities(entity_type,
 		         declarative=declarative, events=events, result=result)
 	return result
 
-if 'api2' in __file__:
-	_api2_batch_update = lambda *x, **xx: batch_update(*x, **xx)
-def batch_update(changes,
-                 activity = None,
-                 precommit = qc.precommit,
-                 declarative = True,
-                 events = None,
-                 callback = None,
-                 use_api2 = False,
-                 **secret_debug_arguments):
+def batch_update(
+        changes,
+        activity = None,
+        precommit = qc.precommit,
+        declarative = True,
+        events = None,
+        callback = None,
+        **secret_debug_arguments
+    ):
 	"""
 	``changes`` is list of dicts containing the updates to be made. For example: ::
 
@@ -346,7 +349,7 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	"""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
-	if config.USE_API2 and 'api2' not in __file__:
+	if qshot._API2 and 'api2' not in __file__:
 		qshot.RAISE_HELL('Shouldnt have made it here')
 
 	# Todo: Maybe merge this with set_value()
@@ -516,12 +519,6 @@ def set_column_value(entity_type, # type: str
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
-
-
-	if config.USE_API2 and 'api2' not in __file__:
-		ARGS = {k: v for k, v in locals().copy().items() if k != 'swallow'}
-		from qshot.api2.update import _api2_set_column_value
-		return _api2_set_column_value(**ARGS)
 
 	if swallow:
 		qshot.RAISE_HELL('swallowed args to api.set_column_value()')

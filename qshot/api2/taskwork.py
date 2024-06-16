@@ -32,7 +32,14 @@ LOG = loggers.getLogger(__name__)
 class TaskWorkError(Exception):
 	pass
 
-entyhash = lambda x: x if isinstance(x, (int, long, str)) else qshot._entity_hash(x)
+def entyhash(x):
+	if isinstance(x, (int, long, str)):
+		return x
+	else:
+		try:
+			return qshot._entity_hash(x)
+		except:
+			pass
 
 def find_or_create(
 	    user,  # type: ResolvableUser
@@ -79,6 +86,7 @@ def find_or_create(
 	_log_find_or_create(1, locals().copy())
 	# ..................................................................................
 
+	_DEBUG_DATA = {}
 	debug_args = debug or {}
 	del debug
 	task_is_new = True
@@ -88,6 +96,8 @@ def find_or_create(
 	task        = x[0]  # type: mt.Task
 	entity      = x[1]  # type: m.Asset | m.Sequence
 	task_is_new = x[2] 	# type: bool
+	_DEBUG_DATA['task'] = entyhash(task)
+	_DEBUG_DATA['entity'] = entyhash(entity)
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
@@ -106,7 +116,13 @@ def find_or_create(
 	taskgroup = _base.resolve('TaskGroup', taskgroup) # type: TaskGroup
 	_log_find_or_create(2, locals())
 
+	_DEBUG_DATA['user'] = entyhash(user)
+	_DEBUG_DATA['taskgroup'] = entyhash(taskgroup)
+
 	if task.taskgroup and (task.project != task.taskgroup.project):
+		_DEBUG_DATA['task.taskgroup']         = entyhash(task.taskgroup)
+		_DEBUG_DATA['task.project']           = entyhash(task.project)
+		_DEBUG_DATA['task.taskgroup.project'] = entyhash(task.taskgroup.project)
 		# Send report on project mismatch
 		raise TaskWorkError(
 			'task.project DIFFERENT from task.taskgroup.project '
@@ -355,21 +371,12 @@ def _validate_taskgroup(taskgroup, task, entity):
 				'task.step': task.step,
 			})
 		# Some extra assertions to safeguard us from evil bugs
-		'''if entity and _BE_EXTRA_PARANOID:
+		'''
+		if entity and _BE_EXTRA_PARANOID:
 			if entity.entity_type=='Asset':
 				# Slightly inefficient way of writing this - casting ids to a list
 				#  first and then checking them, but we want to ensure
 				# that we have enough debug data later on if an exception is raised
-				"""
-				[Task(id=304558),
-				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
-				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
-				Task('sabeltann2/Animasjon - Char model/Svein.Otto/ip', id=312856),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935),
-				Task('sabeltann2/Animasjon - Char model/Julian/ip',     id=312935)]
 				"""
 				no_task_asset_id = [
 					tw.task.id
@@ -379,7 +386,10 @@ def _validate_taskgroup(taskgroup, task, entity):
 				]
 
 				if no_task_asset_id:
-					_handle_error('asset not set on all tasks in taskgroup', deathmurderkill=False)
+					_handle_error(
+						'Asset not set on all tasks in taskgroup',
+						locals().copy(), deathmurderkill=False
+					)
 
 			elif entity.entity_type=='Sequence':
 				##[(tw, tw.task) for tw in taskgroup.taskwork if not tw.task.sequence_id if not tw.retired and tw.hours]
@@ -397,14 +407,16 @@ def _validate_taskgroup(taskgroup, task, entity):
 						tw for tw in taskgroup.taskwork
 						if not tw.retired and not tw.task.sequence_id
 					]
-					_handle_error('sequence not set on all tasks in taskgroup')
+					_handle_error('sequence not set on all tasks in taskgroup'), locals().copy()
 			else:
 				errors = []
 				for tw in taskgroup.taskwork:
 					if tw.task.asset_id or tw.task.sequence_id:
 						errors.append(qshot._entity_hash(tw.task))
 				if errors:
-					_handle_error('asset or sequence set on task that shouldnt have any')
+					_handle_error(
+						'asset or sequence set on task that shouldnt have any', locals().copy()
+					)
 		'''
 		for k, entries in errors.items():
 			if entries:

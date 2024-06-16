@@ -2,10 +2,13 @@
 * test_rel_fetch_o2m_integration.py contains integration tests that use SqlLite and perform real database queries
 * test_rel_fetch_o2m_unit.py mocks everything else (mostly) and tests FetchOneToMany in isolation
 """
-from __future__ import print_function
 
 import os, sys
 import unittest
+
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import _setup_testdata, _bootstrap # type: ignore

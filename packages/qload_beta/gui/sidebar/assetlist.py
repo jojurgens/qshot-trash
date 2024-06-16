@@ -1,5 +1,6 @@
-from qload import load
+import warnings
 
+from qload import load
 import qshot
 import qshot.config.tasks
 import qshot.config.tasks.status as cnf_status
@@ -180,7 +181,6 @@ class AssetTocWidget(xtree.XTreeWidget):
 		try:
 			self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
 		except AttributeError:
-			import warnings
 			warnings.warn(str(self.header()) + ' - setResizeMode')
 
 		self.header().hide()

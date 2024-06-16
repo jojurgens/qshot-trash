@@ -166,12 +166,13 @@ def find(entity_type,
 	matching the search criteria. If `map_entity` is True, these are `Entity` instances,
 	otherwise, they're dicts.
     """
+
 	if kwargs.get('qq_order_by'):
 		assert not order_by
 		order_by = kwargs.pop('qq_order_by')
 
-	if not fancyfilters and 'filters' in kwargs:
-		fancyfilters = kwargs.pop('filters')
+	#if not fancyfilters and 'filters' in kwargs:
+	#	fancyfilters = kwargs.pop('filters')
 
 	_loggers.shortenedLog(
 		_log, _loggers.DEBUG, 'FIND %s, %s, %s, %s',
@@ -189,7 +190,7 @@ def find(entity_type,
 		del loc
 
 	# deprecated args 2022-07
-	if config.USE_API2:
+	if _qshot._API2:
 		assert not kwargs.pop('include_ids', None)
 	for k in ('include_ids', 'custom_filters', 'precommit',
 			  'joinedload', 'extract_thumbnails', 'column_names'):

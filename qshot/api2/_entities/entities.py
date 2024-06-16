@@ -12432,14 +12432,6 @@ class SequenceEntity(Entity, _TaskMixin):
         self.setattr('seconds', value)
 
     @property
-    def seq_grouping(self):
-        return self.DATA['seq_grouping']
-
-    @seq_grouping.setter
-    def seq_grouping(self, value):
-        self.setattr('seq_grouping', value)
-
-    @property
     def sequence_type(self):
         return self.DATA['sequence_type']
 
@@ -14370,14 +14362,6 @@ class SkattefunnEntity(Entity):
     @day.setter
     def day(self, value):
         self.setattr('day', value)
-
-    @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
 
     @property
     def fm_project_id(self):
@@ -17078,6 +17062,14 @@ class TaskEntity(Entity):
         self.setattr('code', value)
 
     @property
+    def comment(self):
+        return self.DATA['comment']
+
+    @comment.setter
+    def comment(self, value):
+        self.setattr('comment', value)
+
+    @property
     def created_at(self):
         return self.DATA['created_at']
 
@@ -17648,6 +17640,14 @@ class TaskGroupEntity(Entity, _TaskMixin):
         self.setattr('code2', value)
 
     @property
+    def comment_required(self):
+        return self.DATA['comment_required']
+
+    @comment_required.setter
+    def comment_required(self, value):
+        self.setattr('comment_required', value)
+
+    @property
     def created_at(self):
         return self.DATA['created_at']
 
@@ -17702,14 +17702,6 @@ class TaskGroupEntity(Entity, _TaskMixin):
     @ended.setter
     def ended(self, value):
         self.setattr('ended', value)
-
-    @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
 
     @property
     def id(self):
@@ -18015,6 +18007,14 @@ class TaskGroupDefaultEntity(Entity):
         self.setattr('code', value)
 
     @property
+    def comment_required(self):
+        return self.DATA['comment_required']
+
+    @comment_required.setter
+    def comment_required(self, value):
+        self.setattr('comment_required', value)
+
+    @property
     def created_at(self):
         return self.DATA['created_at']
 
@@ -18061,14 +18061,6 @@ class TaskGroupDefaultEntity(Entity):
     @description.setter
     def description(self, value):
         self.setattr('description', value)
-
-    @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
 
     @property
     def hidden(self):
@@ -18371,14 +18363,6 @@ class TaskWorkEntity(Entity):
         self.setattr('debug_status', value)
 
     @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
-
-    @property
     def groupname(self):
         return self.DATA['groupname']
 
@@ -18393,6 +18377,14 @@ class TaskWorkEntity(Entity):
     @hours.setter
     def hours(self, value):
         self.setattr('hours', value)
+
+    @property
+    def hours_updated(self):
+        return self.DATA['hours_updated']
+
+    @hours_updated.setter
+    def hours_updated(self, value):
+        self.setattr('hours_updated', value)
 
     @property
     def id(self):
@@ -18465,6 +18457,14 @@ class TaskWorkEntity(Entity):
     @status.setter
     def status(self, value):
         self.setattr('status', value)
+
+    @property
+    def status_updated(self):
+        return self.DATA['status_updated']
+
+    @status_updated.setter
+    def status_updated(self, value):
+        self.setattr('status_updated', value)
 
     @property
     def step(self):
@@ -18989,6 +18989,14 @@ class UserEntity(Entity, _TaskMixin):
     @created_by_str.setter
     def created_by_str(self, value):
         self.setattr('created_by_str', value)
+
+    @property
+    def data(self):
+        return self.DATA['data']
+
+    @data.setter
+    def data(self, value):
+        self.setattr('data', value)
 
     @property
     def dconfig(self):

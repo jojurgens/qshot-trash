@@ -3,12 +3,15 @@ import six
 from qshot.qsix import basestring, long, map2
 
 __all__ = [
-    'DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS',
+    'DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS', 'Operators',
     'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
     'resolve', 'resolve_columns', 'resolve_entities',
-    'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type',
-    '_return_entitity', 'verbose_name', 'resolve_one_strict',  'schema',
-    'Operators', 'ReturnTypes', 'Result',
+    'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type',
+    '_return_entitity', 'verbose_name', 'resolve_one_strict',
+     'ReturnTypes', 'Result', 'schema',
+
+    # deprecated:
+    'resolve_entity'
 ]
 
 import sys
@@ -304,7 +307,11 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
 	from qshot.sql.model import Base
 	from .entitylist_base import Entity, EntityList
 	if isinstance(patterns, Base):
-		assert patterns.__tablename__ == entity_type
+		if patterns.__tablename__ != entity_type:
+			raise AssertionError(
+			    "%s.__tablename__ != entity_type ('%s'/%s')"
+			    % (patterns.__class__.__name__, patterns.__tablename__, entity_type)
+			)
 		return patterns
 
 	if patterns in (None, '', -1):
@@ -369,8 +376,7 @@ def resolve_entities_by_id(entity_type, ids, joinedload):
 
 
 def resolve_entity(*args, **kwargs):
-	if qshot.debug.WARNINGS['api']:
-		print('WARNING: Function renamed to resolve_one')
+	qshot.RAISE_HELL('`resolve_entity` renamed to `resolve_one`')
 	return resolve_one(*args, **kwargs)
 
 
@@ -384,12 +390,12 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
     is an SqlAlchemy instance, the same instance is returned.
     ::
 
-       >>> prj = resolve_entity('Project', 'big_buck_bunny')
+       >>> prj = resolve_one('Project', 'big_buck_bunny')
        >>> prj
        Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
-       >>> resolve_entity('Project', 98)
+       >>> resolve_one('Project', 98)
        Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
-       >>> resolve_entity('Project', prj)
+       >>> resolve_one('Project', prj)
        Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
 
     If more than one matching record is found, raises ``FindOneError``.
@@ -398,18 +404,18 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
     where multiple entities belonging to different projects have that same name,
     pass ``project`` as an extra argument.
 
-       >>> resolve_entity('Asset', 'rabbit')
+       >>> resolve_one('Asset', 'rabbit')
        ...
        qshot.core.exceptions.FindOneError: Found more than one record matching clause `Asset.code=='rabbit'`. Try specifying the parent project as well
-       >>> resolve_entity('Asset', 'rabbit', project='big_buck_bunny')
+       >>> resolve_one('Asset', 'rabbit', project='big_buck_bunny')
        Asset(code='rabbit', id=1367)
        >>>
-       >>> resolve_entity('Asset', 1367)
+       >>> resolve_one('Asset', 1367)
        Asset(code='rabbit', id=1367)
        >>>
-       >>> resolve_entity('Task', 'rabbit_model', project_id=98)
+       >>> resolve_one('Task', 'rabbit_model', project_id=98)
        Task(code='rabbit_model', id=3426)
-	   >>> resolve_entity('Task', 'rabbit_model', project=98) # this is much faster with a big database
+	   >>> resolve_one('Task', 'rabbit_model', project=98) # this is much faster with a big database
        Task(code='rabbit_model', id=3426)
 
 
@@ -417,11 +423,11 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
     lie; email isn't implemented yet.
     ::
 
-       >>> resolve_entity('User', 'jo')
+       >>> resolve_one('User', 'jo')
        User(name='Jo Jurgens', code='Jo_Jurgens', id=15)
-       >>> resolve_entity('User', 'jo jurgens')
+       >>> resolve_one('User', 'jo jurgens')
        User(name='Jo Jurgens', code='Jo_Jurgens', id=15)
-       >>> resolve_entity('User', 'jo@qvisten.no')
+       >>> resolve_one('User', 'jo@qvisten.no')
        qshot.exc.FindOneError: No user named 'jo@qvisten.no' could be found
 
     :param mixed records:
@@ -434,7 +440,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 	# import locally to avoid circular imports
 	from . import entitylist, cache
-
+	entity_type = next((k for k in m.TABLES if k.lower()==entity_type.lower()), None)
 
 	table = m.TABLES[entity_type]
 
@@ -463,7 +469,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		if isinstance(project, (int, long)):
 			project_id = project
 		else:
-			project = resolve_entity('Project', project, connection=connection)
+			project = resolve_one('Project', project, connection=connection)
 			project_id = project['id']
 
 	for pattern in patterns:
@@ -586,7 +592,7 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 
 	resolved = table.find(table.id.in_(ids))
 	return resolved
-	
+
 	# huh, not sure about this:
 	"""
 	resolved = []

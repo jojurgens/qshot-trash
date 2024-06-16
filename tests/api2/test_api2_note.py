@@ -1,9 +1,7 @@
-# -*- coding: utf-8-*-
-from __future__ import print_function
-
-
-from __future__ import print_function
 import os, sys, warnings, unittest
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 sys.path.insert(0, os.path.dirname(__file__))
 import _setup_testdata, _bootstrap # type: ignore
@@ -135,37 +133,56 @@ class test_Api_Note(unittest.TestCase):
 
 
 	def test_create_errors(self):
-		#n = api_note.create(subject='unittest', author='unittest')
-		assert_raises('SchemaError', api_note.create, subject='unittest', author='unittest',
-	              error_message='Notes must be linked to an entity')
+		project = m.Project('p')
+		project.add_to_session() # @session-bind-bug
+
+		assert_raises(
+			'SchemaError',
+			api_note.create,
+			subject = 'unittest',
+			author = 'unittest',
+			project = project,
+			error_message = 'Notes must be linked to an entity',
+		)
 
 		assets = (
 			m.Asset('ass'),#, add_to_session=True),
 			m.Asset('ass2')#, add_to_session=True)
 		)
-		assert_raises('SchemaError', api_note.create,
-		              subject='unittest', author='unittest', assets=assets,
-		              error_message='Notes can only be linked to a single asset')
+		assert_raises(
+			'SchemaError',
+			api_note.create,
+			subject = 'unittest',
+			author = 'unittest',
+			assets = assets,
+			project = project,
+			error_message = 'Notes can only be linked to a single asset',
+		)
 
-		assert_raises('SchemaError', api_note.create,
-		              subject='unittest', author='unittest', assets=assets,
-		              error_message='Notes can only be linked to a single asset')
-
-		assert_raises('NothingFoundError', api_note.create,
-		              subject='unittest', author='unittest', assets=999,
-		              error_message='Found no records matching clause Asset.id==999')
+		err = assert_raises(
+			'NothingFoundError',
+			api_note.create,
+			subject = 'unittest',
+			author = 'unittest',
+			assets = 999,
+			project = project
+		)
+		assert 'Found no records matching clause Asset.id=999' in str(err)
 
 
 	def test_add_multiple_linked(self):
 		test_Api_Note.test_add_multiple_linked
 		project = m.Project('p')
 		project.add_to_session() # @session-bind-bug
+
 		shot1 = m.Shot('s1', project=project)
 		shot2 = m.Shot('s2', project=project)
 
-		#api._create_note('x', 'y', shots=[shot1, shot2])
-		err = assert_raises(qshot.core.exceptions.SchemaError,
-							api._create_note, 'x', 'y', shots=[shot1, shot2])
+		err = assert_raises(
+			qshot.core.exceptions.SchemaError,
+			api._create_note, 'subject', 'content',
+			shots=[shot1, shot2], project=project
+		)
 		assert str(err) == 'Notes can only be linked to a single shot'
 
 	def __test_missing_arguments(self):

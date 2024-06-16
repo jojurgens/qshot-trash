@@ -297,11 +297,9 @@ def ugly_args__order_by(order_by, kwargs):
 def ugly_args__group_by(group_by, kwargs):
 	if group_by and kwargs.get('qq_group_by'):
 		raise Exception('group_by/qq_group_by')
-		qshot.RAISE_HELL('group_by')
 	return kwargs.pop('qq_group_by', None) or group_by
 
 def ugly_args__columns(columns, kwargs):
 	if columns and kwargs.get('qq_columns'):
 		raise Exception('columns/qq_columns')
-		qshot.RAISE_HELL('columns')
 	return kwargs.pop('qq_columns', None) or columns

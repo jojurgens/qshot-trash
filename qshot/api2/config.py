@@ -6,11 +6,10 @@ import qshot
 import qshot.sql.model as m
 import qshot.startup
 
-USE_API2 = _qshot_bootstrap.simple_argparse().get('api2', False) # type: bool # type: ignore
-
 class Config(object):
 	def __init__(self, ids=None):
-		qshot.RAISE_HELL('Well, HELLO there!')
+		if not os.getenv('RUNNING_UNITTEST'):
+			qshot.RAISE_HELL('Well, HELLO there!')
 		self.all = {}
 		self.projects = {}
 		self.config = {}

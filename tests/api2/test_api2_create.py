@@ -1,35 +1,32 @@
-# -*- coding: utf-8-*-
-
-import os
+import os, sys
 import unittest
 
-import _qshot_bootstrap
-_qshot_bootstrap.setup_test_environment()
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
-
-##sys.path.insert(0, '..') # py3 go to hell
-##from tests import _setup_testdata
-##_setup_testdata.create_current_user()
-##sys.path.pop(0)
+sys.path.insert(0, os.path.dirname(__file__))
+import _setup_testdata, _bootstrap # type: ignore
+_bootstrap.unittesting_bootstrap()
+sys.path.pop(0)
 
 import qshot
 import qshot.core.exceptions
 import qshot.sql.model as m
-from qshot.lib.qdebug.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises
 
 if 'api2' in __file__:
 	from qshot.api2.create import _create_entity
 	from qshot.api2.validators import (
 		MegaValidator, ValidatorNames, ValidatorExceptions,
 		assert_unique_entity_code, validate_asset_code, validate_code, validate_columns_exist,
-		validate_required_columns, validate_types, validate_entity
+		validate_required_columns, validate_entity
 	)
 else:
 	from qshot.api.create import _create_entity
 	from qshot.api.validators import (
 		MegaValidator, ValidatorNames, ValidatorExceptions,
 		assert_unique_entity_code, validate_asset_code, validate_code, validate_columns_exist,
-		validate_required_columns, validate_types, validate_entity
+		validate_required_columns, validate_entity
 	)
 class TestCreateEntity(unittest.TestCase):
 

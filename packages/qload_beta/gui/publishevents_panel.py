@@ -127,6 +127,28 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for f in folders:
 			if f.isdir():
 				Path(f).startfile()
+	"""
+	
+
+	def _assignThumbnail(self):
+		app = qshot.core.get_app_from_parent(self)
+		isinstance(app, qload.application.QloadApp)
+		publishevent = self.selectedEntities()[0]
+		assert publishevent['entity_type']=='PublishEvent'
+		projectfile = publishevent['PROJECTFILE_WHORE_HACK']
+		assert projectfile['entity_type']=='ProjectFile'
+
+		pub_id, prf_id = publishevent['id'], projectfile['id']
+		if not prf_id:
+			app.show_warning("Cannot add thumbnail to a file that hasn't"
+							 " been registered in the database. Please right"
+							 " click the project file and do that.")
+		else:
+			statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i'
+						 % (publishevent['_thumbnail'],projectfile['id']))
+			qload.requests.execute_query(statement)
+			app._something_happened('shithack_copy_thumbnail', {})
+	"""
 
 	def add_items_last(self):
 		pass

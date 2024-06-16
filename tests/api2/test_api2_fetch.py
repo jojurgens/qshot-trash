@@ -1,8 +1,8 @@
-# -*- coding: utf-8-*-
-from __future__ import print_function
-
-import os, sys, time
+import os, sys
 import unittest
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 sys.path.insert(0, os.path.dirname(__file__))
 import _setup_testdata, _bootstrap # type: ignore
@@ -13,6 +13,8 @@ sys.path.pop(0)
 import qshot
 import qshot.sql.session
 import qshot.sql.model as m
+from qshot.lib.qdebug.helpers import assert_raises, run_test
+
 if 'api2' not in __file__:
 	import qshot.api as api
 	from qshot.api.entitylist import UserEntity

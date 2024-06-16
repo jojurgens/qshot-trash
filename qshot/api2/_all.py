@@ -41,6 +41,10 @@ if __prnt__: _tm = _print_time('sql.model', _tm)
 
 # ......................................................................................
 import qshot as _qshot
+if _qshot._API2 and 'api2' not in __file__:
+	_qshot.RAISE_HELL('FUCK this mess')
+if not _qshot._API2 and 'api2' in __file__:
+	_qshot.RAISE_HELL('FUCK this mess')
 
 from ._base import *
 if __prnt__: _tm = _print_time('api._base', _tm)
@@ -60,10 +64,8 @@ if __prnt__: _tm = _print_time('qshot.config.tasks', _tm)
 
 
 from .find import *
-if 'api2' in __file__:
-	from .find import _gui_find, _gui_find_one, _fnd, find2
-else:
-	from .find import _gui_find, _gui_find_one, _fnd
+from .find import _gui_find, _gui_find_one, _fnd
+
 if __prnt__: _tm = _print_time('find', _tm)
 
 from .entitylist_base import Entity, EntityList
@@ -96,7 +98,6 @@ for _wrong_pyc in (
 		print('Deleting outdated pyc: %s' % _wrong_pyc)
 		os.remove(_wrong_pyc)
 del _here, _wrong_pyc
-
 
 from . import _base
 from . import asset

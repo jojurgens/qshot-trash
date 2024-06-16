@@ -1,9 +1,13 @@
 import os, sys
 import unittest
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap
+import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
-##_setup_testdata.create_current_user()
+
 if 'api2' in __file__:
 	import test_api2_filters as test_api_filters
 	from test_api2_filters import _format_query

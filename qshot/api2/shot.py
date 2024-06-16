@@ -38,8 +38,8 @@ def create_shot(code = '',
 		except:
 			raise TypeError('project')
 
-	project  = base.resolve_entity('Project', project)
-	sequence = base.resolve_entity('Sequence', sequence, project)
+	project = base.resolve_one('Project', project)
+	sequence = base.resolve_one('Sequence', sequence, project)
 
 	return create(
 		'Shot', code=code, project=project, sequence=sequence, commit=True, **kwargs

@@ -2,15 +2,20 @@
 
 import os, sys
 import unittest
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 import qshot
+import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment()
 
 sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap
+import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
 #_setup_testdata.create_current_user()
 sys.path.pop(0)
 
-import qshot.core.exceptions as exc
 import qshot.sql.session
 import qshot.sql.model as m
 if 'api2' in __file__:
@@ -21,7 +26,7 @@ else:
 	from qshot import api
 	import qshot.api._base as base
 	import qshot.api.db as db
-from qshot.lib.qdebug import assert_raises, run_test
+from qshot.lib.qdebug import assert_raises
 
 
 
@@ -119,8 +124,6 @@ class test_Api_db(unittest.TestCase):
 
 
 
-from qshot import api
-from qshot.api._base import Result
 
 class Test_Result(unittest.TestCase):
 
@@ -131,52 +134,52 @@ class Test_Result(unittest.TestCase):
 		self.projectdict = {'id': self.id, 'entity_type': 'Project'}
 
 	def test_dict_from_list(self):
-		result = Result('dict', [self.projectdict])
+		result = base.Result('dict', [self.projectdict])
 		self.assertEqual(result.result, [self.projectdict])
 
 	def test_dict_from_entity(self):
 		entity = api.find_one('Project', id=self.id)
-		result = Result('dict', entity)
+		result = base.Result('dict', entity)
 		self.assertIsInstance(result.result, dict)
 		self.assertEqual(result.result['id'], self.id)
 
 	def test_dict_from_entitylist(self):
 		entitylist = api.find('Project', id=self.id)
-		result = Result('dict', entitylist)
+		result = base.Result('dict', entitylist)
 		self.assertIsInstance(result.result, list)
 		self.assertIsInstance(result.result[0], dict)
 		self.assertEqual(result.result[0]['id'], self.id)
 
 	def test_record(self):
 		from qshot.sql.model import Project
-		result = Result('record', Project.find_one(Project.id==self.id))
+		result = base.Result('record', Project.find_one(Project.id==self.id))
 		self.assertEqual(result.result, self.project)
 
-		result = Result('record', self.projectdict)
+		result = base.Result('record', self.projectdict)
 		self.assertEqual(result.result, self.project)
 
-		result = Result('record', [self.projectdict])
+		result = base.Result('record', [self.projectdict])
 		self.assertEqual(result.result, [self.project])
 
-		result = Result('dict', [self.project])
+		result = base.Result('dict', [self.project])
 		self.assertIsInstance(result.result[0], dict)
 		self.assertEqual(result.result[0]['id'], self.id)
 
 	def test_entity(self):
-		result = Result('entity', self.projectdict)
+		result = base.Result('entity', self.projectdict)
 		self.assertEqual(result.result, api.find_one('Project', id=self.id))
 
-		result = Result('entity', self.project)
+		result = base.Result('entity', self.project)
 		self.assertIsInstance(result.result, api.ProjectEntity)
 
 	def test_entitylist_from_dict(self):
-		result = Result('entitylist', [self.projectdict])
+		result = base.Result('entitylist', [self.projectdict])
 		entitylist = api.find('Project', id=self.id).execute()
 		self.assertEqual(
 			[x.id for x in result.result],
 			[x.id for x in entitylist]
 		)
-		result = Result('entitylist', self.projectdict)
+		result = base.Result('entitylist', self.projectdict)
 		entitylist = api.find('Project', id=self.id).execute()
 		self.assertEqual(
 			[x.id for x in result.result],
@@ -184,7 +187,7 @@ class Test_Result(unittest.TestCase):
 		)
 
 	def test_dict(self):
-		result = Result('dict', {'id': 123, 'entity_type': 'Project'})
+		result = base.Result('dict', {'id': 123, 'entity_type': 'Project'})
 		self.assertEqual(result.result, {'id': 123, 'entity_type': 'Project'})
 
 

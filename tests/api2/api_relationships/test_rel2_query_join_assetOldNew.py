@@ -1,8 +1,8 @@
-# -*- coding: utf-8-*-
-from __future__ import print_function as _print_function
-import os, sys, time
+import os, sys
 import unittest
-from unittest.mock import patch, Mock
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import _setup_testdata, _bootstrap # type: ignore

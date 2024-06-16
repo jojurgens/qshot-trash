@@ -4,6 +4,9 @@ from __future__ import print_function
 import os, sys
 import unittest
 
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 sys.path.insert(0, os.path.dirname(__file__))
 import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
@@ -12,6 +15,7 @@ sys.path.pop(0)
 
 from qshot.qsix import long
 import qshot.sql.model as m
+from qshot.api import db
 from qshot.lib.qdebug.helpers import assert_raises, run_test
 if 'api2' in __file__:
 	from qshot import api2 as api
@@ -117,6 +121,46 @@ class test_Api_Update(unittest.TestCase):
 		            for x in ({'description': 'This is Billy', 'tagstr': 'my_tag'},
 		                      {'description': 'This is Bobby'},
 		                      {'description': 'This is Benny'} )])
+
+	def test_batch_update__QS3(self):
+		proj =  m.Project('big_buck_bunny', brand='dISNEY')
+		ass = m.Asset('rabbit', description='foobar', type='whatever', project=proj)
+		proj.add_to_session(commit=True)
+
+		update = [{
+		    'entity_type': 'Project',
+		    'id': proj.id,
+		    'description': 'foobar'
+		},{
+		    'entity_type': 'Project',
+		    'id': proj.id,
+		    'technique': 'SM',
+		    'brand': 'dISNEY'
+		},{
+		    'entity_type': 'Asset',
+		    'id': ass.id,
+		    'description': 'foobar',
+		    'type': 'whatever'
+		}]
+		result = db.batch_update(update)
+
+		self.assertEqual(
+			result['changed'][0]['columns'], {
+				'description': {'new_value': 'foobar', 'old_value': ''},
+				'technique': {'new_value': 'SM', 'old_value': ''},
+			})
+
+		self.assertEqual(
+			result['changed'][1]['columns'],
+			{'type': {'new_value': 'whatever', 'old_value': u'Whatever'}},
+		)
+
+		self.assertEqual(result['unchanged'][0]['columns'], {'brand': 'dISNEY'})
+		self.assertEqual(result['unchanged'][1]['columns'], {'description': 'foobar'})
+
+		assert proj.description=='foobar'
+		assert proj.technique=='SM'
+		assert ass.type=='Whatever'
 
 
 class test_Api_SetAttr(unittest.TestCase):

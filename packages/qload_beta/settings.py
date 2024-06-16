@@ -32,7 +32,7 @@ SETTINGS2 = {
 }
 
 MAINPANEL_QGRID = 'qload_beta' not in __file__
-MAINPANEL_EXPLORER = True
+MAINPANEL_EXPLORER = 'dev' in __file__.lower()
 MAINPANEL_TYPE = 'tabs' if MAINPANEL_QGRID or MAINPANEL_EXPLORER else 'stack'
 ##MAINPANEL_TYPE = 'split'
 

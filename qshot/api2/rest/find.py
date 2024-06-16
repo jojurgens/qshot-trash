@@ -5,7 +5,7 @@ from qshot.qsix import reload
 import qshot.config
 
 if __name__=='__main__':
-    if qshot.config.USE_API2:
+    if qshot._API2:
         from qshot.api2 import rest # <- this file
     else:
         from qshot.api import rest # <- this file

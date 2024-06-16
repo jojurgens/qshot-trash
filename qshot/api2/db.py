@@ -4,12 +4,19 @@ from qshot.qsix import map2
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
 import time
-import MySQLdb
 
 import qshot
+if qshot._API2 and 'api2' not in __file__:
+	qshot.RAISE_HELL('Shouldnt have made it here')
+
+if qshot._POSTGRES:
+	import psycopg2 # type: ignore
+else:
+	import MySQLdb
+
 _dbconfig = qshot.database_config()
 import qshot.sql.helpers as sqh
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 from qshot import loggers
 from .update import *
 LOG = loggers.getLogger('qshot.api.db')
