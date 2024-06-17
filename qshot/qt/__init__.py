@@ -114,6 +114,7 @@ def _import_qtest():
 	elif QT_VERSION=='PySide2':
 		from PySide2.QtTest import QTest
 	elif QT_VERSION=='PyQt5':
+		# Fails in Python 3.7.9
 		from PyQt5.QtTest import QTest
 	else:
 		from PyQt4.QtTest import QTest

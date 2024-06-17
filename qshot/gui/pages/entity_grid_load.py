@@ -23,14 +23,14 @@ import qshot.config as CONFIG
 import qshot.gui.readers as rd
 from _init_qt import SPLASHSCREEN
 from qshot import loggers
-from qshot.qsix import map2
+from qshot.lib import prettytable
 
 if qshot.TYPE_CHECKING:
 	from qshot.api import entitylist_base
 
 ##if _timing.OPTIONS['time_entity_grid_load']:
 _WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE') # avoid grief with Wing debugger when calling len on EntityList
-
+_PRINT_TIMING = False # 'dev' in __file__.lower()
 
 class GridLoader(object):
 	_loadlog = loggers.getLogger('qshot.gui.LOAD.load')
@@ -164,7 +164,8 @@ class GridLoader(object):
 				              emit_selection_changed=emit_selection_changed)
 
 		self._timer.finish_timer('main', 'Done with whole thing')
-##		print(self._timer.table)
+		if _PRINT_TIMING:
+			print(self._timer.table)
 
 	def _setCurrentFilters(self, filters, caller=''):
 		# @2022_shotdetails_assetsave_fail
@@ -448,7 +449,7 @@ class GridLoader(object):
 						s[col.code] = ''
 
 		self._timer.finish_timer(
-			'populate_versions', 'Injeced versions into grid (strategy: %s, %i entites)' % (strategy, len(entity_list))
+			'populate_versions', 'Injected versions into grid (strategy: %s, %i entites)' % (strategy, len(entity_list))
 		)
 
 
@@ -877,8 +878,6 @@ class GridLoader(object):
 
 # =============================================================================
 
-from qshot.lib import prettytable
-PRINT_TIMING = False # 'dev' in __file__.lower()
 
 class LoadTiming(object):
 	def __init__(self, pageType):
@@ -894,7 +893,7 @@ class LoadTiming(object):
 ##		print('start', what, message)
 		self.timers[what] = time.time()
 		self.result['main'] = time.time() - self.timers['main']
-		if message and PRINT_TIMING:
+		if message and _PRINT_TIMING:
 			print('**{:>30}: {:.2f} - {}'.format(
 				what, self.result['main'], message
 			))
