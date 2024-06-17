@@ -324,7 +324,7 @@ class NoteApplication(BaseApp):
 	         commit=True):
 		self._log.info("Save Note, id:{id}, link_type:{link_type}, subject='{subject}'")
 		loc = dict((k,v) for k, v in locals().copy().items() if v is not NULL and k!='self')
-		result = note_save.APP_save(**loc)
+		result = note_save.APP_save(self, **loc)
 		return result
 
 	def _get_step_from_text(self, text, steps):

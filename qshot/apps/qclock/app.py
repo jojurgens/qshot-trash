@@ -28,13 +28,13 @@ import qshot.api
 import qshot.api.taskwork
 import qshot.lib.helpers as h
 from qshot.core import app_2022
+from qshot.api import taskwork as api_taskwork
 
 from . import __version__, __minor_version__
 from . import config
 from .config import columnkeys as _
 from . import api as api
 from .api import write
-from .api.taskworks import _is_missing_comment
 from .config import constants as const, events
 from .api.query_thread import RequestThread
 from .api.taskworks import _is_missing_comment

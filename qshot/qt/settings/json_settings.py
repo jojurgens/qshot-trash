@@ -96,6 +96,12 @@ class JsonSettings(object):
 			qshot.report_exception(force=True)
 			return {}
 
+	def _to_int(self, obj):
+			try:
+				return int(obj) # qt 4/6
+			except:
+				return obj.value # qt 6
+
 	def _json_encoder(self, obj):
 		if isinstance(obj, tuple):
 			obj
@@ -105,11 +111,11 @@ class JsonSettings(object):
 			}
 		elif isinstance(obj, Qt.SortOrder):
 			return {
-			    '__sortorder__': True, 'data': int(obj)
+			    '__sortorder__': True, 'data': self._to_int(obj)
 			}
 		elif isinstance(obj, Qt.Orientation):
 			return {
-			    '__orientation__': True, 'data': int(obj)
+			    '__orientation__': True, 'data': self._to_int(obj)
 			}
 		elif isinstance(obj, QtCore.QPoint):
 			return {
