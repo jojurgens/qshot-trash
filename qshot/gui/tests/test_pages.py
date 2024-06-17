@@ -2,7 +2,7 @@ from __future__ import division
 
 __all__ = ['doPageTest', 'runAllPageTests']
 
-##from qshot.qsix import range2
+import sys
 import qshot
 ##import qshot.constants as c
 import qshot.qt
@@ -140,8 +140,10 @@ def runAllPageTests(
 	pages.extend([
 		etyp for etyp in qproject.ENTITY_TYPES if etyp not in skip_pages
 	])
-
-	window.setProject(default_projects['kardemommeby'])
+	if '-sqlite' in sys.argv:
+		window.setProject(default_projects['default'])
+	else:
+		window.setProject(default_projects['kardemommeby'])
 	page = window.setPage('Slate')
 	doPageTest(page)
 	window.setProject(currentProject)

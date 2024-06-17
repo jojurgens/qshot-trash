@@ -558,7 +558,11 @@ def create_demo_project(
 		_setup_testdata.assign_assets_to_shots(data)
 
 		if taskworks:
-			_setup_testdata.taskgroups(data)
+			try:
+				_setup_testdata.taskgroups(data)
+			except Exception as err:
+				print('create_demo_project failed: %s' % repr(err))
+
 
 		return data['project']
 
