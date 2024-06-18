@@ -86,6 +86,7 @@ def get_column_metadata(class_, colname, detailed=True):
 
 	'''
 	def _get_column_metadata(class_, colname):
+		mapper = class_mapper(class_)
 		prop = class_mapper(class_).get_property(colname)
 		name = prop.key
 		m2m = False
@@ -94,9 +95,9 @@ def get_column_metadata(class_, colname, detailed=True):
 		uselist = False
 		collection = None
 		proptype = type(prop)
-		primaryjoin_str = ''
 		relationship = {}
 		relationship_data = {}
+		_instr = mapper.all_orm_descriptors[colname]
 
 		if proptype is ColumnProperty:
 			coltype = type(prop.columns[0].type).__name__
@@ -134,25 +135,25 @@ def get_column_metadata(class_, colname, detailed=True):
 				# Not sure we're getting the right one here, or if we even need it.
 				nullable = list(prop.local_columns)[0].nullable
 
-			uselist = prop.uselist
-
+			back_populates = str(prop.back_populates) if prop.back_populates else None
 			#children = prop.primaryjoin.get_children(){
 			primary_join_first, primary_join_second = \
 			    _get_primary_join_both_sides(class_.__tablename__, prop)
-
-			primaryjoin_str = '%s.%s>%s.%s' % (primary_join_first[0], primary_join_first[1],
-			                                   primary_join_second[0], primary_join_second[1])
 
 			relationship_data = get_relationship_type(class_, name, True)
 			relationship = {
 				'other_side': relationship_data['other_side'].__tablename__,
 				'primaryjoin': [primary_join_first, primary_join_second],
-				'primaryjoin_str': str(primaryjoin_str),
 				'backref': None,
 			    'uselist': prop.uselist,
 				'back_populates': str(prop.back_populates) if prop.back_populates else None,
 				'secondary': str(prop.secondary) if prop.secondary is not None else None
 			}
+			if m2m:
+				relationship['primaryjoin2'] = [
+					primary_join_first,
+					[_instr.property.mapper.class_.__name__, back_populates]
+				]
 			if isinstance(prop.backref, tuple):
 				relationship['backref'] = prop.backref[0]
 			elif prop.backref:
@@ -173,7 +174,6 @@ def get_column_metadata(class_, colname, detailed=True):
 	            #'many_to_many':m2m,
 	            'relationship':relationship,
 
-	            #'primaryjoin': primaryjoin_str,
 	            'doc':         prop.__doc__,
 	            'nullable':    nullable,
 		        'relationship_type': relationship_data.get('type'),
@@ -412,7 +412,6 @@ def cleanup(data):
 				____RELATION_ATTRS.append(k)
 				if v is None:
 					del(entry['relationship'][k])
-				#del(entry['relationship']['primaryjoin_str'])
 		else:
 			del(entry['relationship'])
 			del(entry['relationship_type'])

@@ -246,7 +246,6 @@ def _do_relational(E, cond):
 			#                     'backref': None,
 			#                     'primaryjoin': [['Shot', 'id'],
 			#                                     ['x_Shot_Asset', 'Shot_id']],
-			#                     'primaryjoin_str': 'Shot.id>x_Shot_Asset.Shot_id',
 			#                     'secondary': 'x_Shot_Asset',
 			#                     'uselist': True},
 			#    'relationship_type': 'm2m',
