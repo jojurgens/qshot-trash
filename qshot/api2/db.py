@@ -16,7 +16,7 @@ else:
 
 _dbconfig = qshot.database_config()
 import qshot.sql.helpers as sqh
-import qshot.core._timing as _timing
+from qshot import _timing 
 from qshot import loggers
 from .update import *
 LOG = loggers.getLogger('qshot.api.db')

@@ -15,11 +15,13 @@ sys.path.pop(0)
 
 from qshot.qsix import long
 import qshot.sql.model as m
-from qshot.api import db
 from qshot.lib.qdebug.helpers import assert_raises, run_test
+
 if 'api2' in __file__:
+	from qshot.api2 import db
 	from qshot import api2 as api
 else:
+	from qshot.api import db
 	from qshot import api
 
 
