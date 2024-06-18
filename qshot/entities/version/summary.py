@@ -7,6 +7,7 @@ from qshot import api
 import qshot.lib.helpers as h
 from qshot.lib.qpath import pathstr
 import qshot.config
+import qshot.entities.version.page.version_columns as ver_cols
 
 _SQLITE = os.getenv('QSHOT_SQLITE')
 
@@ -14,40 +15,34 @@ def get_version_summary(version, all_versions=None):
 	'''get_version_summary() is used by the Shot page. get_version_summary2() is
 	used by the Version page, and by the tooltips on summaries in the Shot page.
 	Gonna clean this up soon enough.'''
-	#if version is None:
-	#	return ''
+	# oh man, the above comment is from 2014!
+
 	code = version['code']
 	step = version['step']
+	"""
+	# Deprecated: Showing status and errors
 	status = version['status']
-	errors = ''
-	error_text = ''
 	if status is None:
 		status = ''
 	elif status not in ('','ok'):
 		status = (' <font color=yellow>(%s)</font>' % status)
+	"""
 
-	##if version['missing_frameranges']:
-	##	errors = 'Missing frames'
-	##	error_text = ('<font color=red>Missing frames</font>')
-
-	newest_str = version['newest']#.str#strftime("%Y-%m-%d %H:%M")
-	newest_age = h.time_ago(version['newest'], '')
-
-	if code.startswith('-'):
-		code = code[1:]
-	title_color = ('lightBlue','blue')[qshot._GUI_STYLE=='light']
-	if version.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want) is False:
+	if version.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want, None) is False:
+		# When specific step is selected in SHotList, versions with different stes are grey
 		title_color = 'grey'
-	html = [('<font color={title_color}>{code}</font>{status}').format(**locals())]
-	if errors:
-		html.append(error_text)
+		html = [('<font color={title_color}>{code}</font>').format(**locals())]
+	else:
+		try:
+			version_celldata = ver_cols.dataSetter_code(None, None, None, version)
+			html = [version_celldata['display']]
+		except:
+			title_color = ('lightBlue','blue')[qshot._GUI_STYLE=='light']
+			html = [('<font color={title_color}>{code}</font>').format(**locals())]
 
 	html.append('<table width=200><tr>')
 	html.append('<td width=90>%s</td>' '<td width=150>%s</td>'\
                 % (get_summary_frames(version), get_summary_dates(version)))
-
-	#summary_frames += '<table border=1>%s</table>' % table_row('Filetypes', v['_filetypes']+',dkldjk,dkjkdj skskdj', grey=grey)
-
 
 	html.append('</table>')
 	html.append(('\n<b><font color="grey">FileTypes:</font></b>'
@@ -73,17 +68,16 @@ def get_version_summary2(v):
 	if v['size']:
 		size_pretty = pathstr.size_pretty('', v['size'])
 
-
 	v['_html_summary_data'] = {
 	    'age': h.time_ago(v['newest']).replace(' ago','')
 	}
 
 	summary_frames = [
-                table_row('Length',     v['length']),
-                table_row('Size',       size_pretty),
-                #table_row('Missing',    v['missing_frameranges'] or 0),
-                table_row('Filetypes', v['_filetypes'] or '')
-        ]
+        table_row('Length',     v['length']),
+        table_row('Size',       size_pretty),
+        #table_row('Missing',    v['missing_frameranges'] or 0),
+        table_row('Filetypes', v['_filetypes'] or '')
+]
 	v['_html_summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
 
 	newest = oldest = 'ERROR'
@@ -98,9 +92,9 @@ def get_version_summary2(v):
 	if v['newest']:
 		newest = v['newest'].strftime('%b %d, %y')
 	summary_dates = [
-                table_row('Age', v['_html_summary_data']['age']),
-                table_row('Oldest', '%s' % oldest),
-                table_row('Newest', '%s' % newest)]
+        table_row('Age', v['_html_summary_data']['age']),
+        table_row('Oldest', '%s' % oldest),
+        table_row('Newest', '%s' % newest)]
 	v['_html_summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
 
 	return v
@@ -112,6 +106,16 @@ def table_row(k, v, colors=True, grey=False):
 	elif colors:
 		return ('<tr><td><b><font color="#808080">%s:</font></b></td>'
 		        '<td><font color=#C0C0C0>%s</font></td></tr>') % (k, v)
+	else:
+		return ('<tr><td><b>%s:</b></td>'
+		        '<td>%s</td></tr>') % (k, v)
+
+def table_row2(k, v, color=''):
+	if color:
+		return (
+			'<tr><td><font color="grey">{k}:</font></td>'
+			'<td><font color={color}>{v}</font></td></tr>'
+			).format(**locals())
 	else:
 		return ('<tr><td><b>%s:</b></td>'
 		        '<td>%s</td></tr>') % (k, v)
@@ -139,11 +143,14 @@ def get_summary_frames(v):
 	This function gets called by get_version_summary() (shot page) while get_version_summary2()
 	does the same ting on its own. Gonna clean this up soon enough.'''
 	size = size_pretty('', v['size'])
-	grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
+	if qshot.constants.VERSION_HACK_this_is_the_step_we_want in v:
+		grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
+	else:
+		grey = ''
 	summary_frames = [
-	        table_row('Size',       size, grey=grey),
-	        table_row('Length',     v['length'], grey=grey),
-	        #table_row('Missing',    v['missing_frameranges'] or 0, grey=grey),
+		table_row('Size',       size, grey=grey),
+		table_row('Length',     v['length'], grey=grey),
+		#table_row('Missing',    v['missing_frameranges'] or 0, grey=grey),
 	]
 	summary_frames = '<table>%s</table>' % '\n'.join(summary_frames)
 	return summary_frames
@@ -153,11 +160,22 @@ def get_summary_dates(v):
 	used by the Version page, and by the tooltips on summaries in the Shot page.
 	This function gets called by get_version_summary() (shot page) while get_version_summary2()
 	does the same ting on its own. Gonna clean this up soon enough.'''
-	grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
-	summary_dates = [
-	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), grey=grey),
-	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), grey=grey)
-	        ]
+	if qshot.constants.VERSION_HACK_this_is_the_step_we_want in v:
+		grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
+	else:
+		grey = ''
+	#grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
+	age = h.time_ago(v['newest']).replace(' ago','')
+
+	summary_dates = []
+	if age in ('Today', 'Yesterday') and not grey:
+		summary_dates.append(table_row2('Age', age, 'yellow'))
+	else:
+		summary_dates.append(table_row('Age', age, grey=grey))
+
+	date = v['newest'].strftime('%b %d, %y')
+	summary_dates.append(table_row('Newest', '%s' % date, grey=grey))
+
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
 	return summary_dates
 
@@ -166,9 +184,11 @@ def get_tooltip(version):
 	if not version or version=='deferred_load':
 		return ''
 	if 'filetypes' not in version:
-		more_data = api.execute_query('SELECT _filetypes, _render_passes, path_root, path_base, '
-		                              'source_in, source_out '
-		                              'FROM Version WHERE id=%i' % version['id'])
+		more_data = api.execute_query(
+			'SELECT _filetypes, _render_passes, path_root, path_base, '
+			'source_in, source_out '
+			'FROM Version WHERE id=%i' % version['id'])
+
 		if isinstance(version, dict):
 			version.update(more_data[0])
 		else:

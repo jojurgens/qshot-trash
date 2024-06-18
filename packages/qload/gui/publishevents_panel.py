@@ -54,7 +54,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		    ##                                                'cellDelegateClass': fcell.ProjectFileIconDelegate}),
 		    ('name',          'Revision',  'str',  False,  {'width':150,
 		                                                    'hidden': True,
-		                                                    'cellClass': fcell.ProjectFilesIconCell,
+															#'cellClass': fcell.ProjectFilesIconCell, # BROKEN!
 		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),
 		    ('publish',       '',         'bool',  False,  {'hidden':True, 'width':30}),
 		    ('snapshot',      '',         'bool',  False,  {'hidden':True, 'width':30}),
@@ -72,7 +72,6 @@ class ColumnConfig(fcolumns.ColumnConfig):
 
 
 def dataSetter_code(item, rowObject, colConfig, rowData):
-	savetype = ''
 	result = {}
 	result['value'] =  rowData['code'] #dict((k,rowData[k]) for k in ('public', 'publish', 'release'))
 

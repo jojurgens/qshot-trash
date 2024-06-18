@@ -4,9 +4,9 @@ import pprint
 
 import qshot
 from qshot import qgrid
+from qshot.lib.qpath import pathstr
 from qshot.sql.helpers import json_decode
 
-from qshot import loggers
 NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']
 
 def _extract_metadata(entity):
@@ -162,8 +162,6 @@ def dataSetter_versionMetaData(x, xx, colConfigX, rowDataX):
 	return entry
 
 
-
-from qshot.lib.qpath import pathstr
 def dataSetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 	value = rowDataX[colConfigX.code]
 	entry = {'value': value,
