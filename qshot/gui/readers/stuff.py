@@ -75,47 +75,89 @@ def get_cutitems(**kwargs):
 def get_playitems(**kwargs):
 	return _get_play_cut_items('PlayItem', **kwargs)
 
-def _get_play_cut_items(entity_type,
-						conditions = None,
-						project = None,
-						caller = '',
-						query_name = ''):
+def _get_play_cut_items(
+	    entity_type,
+	    conditions = None,
+	    project = None,
+	    caller = '',
+	    query_name = ''
+	):
+	from qshot import api2
 	from .task import fetch_linked_tasks
 	from .version import _add_data_to_versions
 
-	items = api._gui_find(entity_type, conditions=conditions)
-	version_ids = [x['version_id'] for x in items]
+	# Fetch the CutItems or PlayItems
+	entitylist = api2._fnd(
+		entity_type, conditions=conditions, map_entity=True
+	) # type: api2.entitylist.PlayItemList
+	entitylist.execute()
 
-	versions = api._gui_find('Version', [['id', 'is', version_ids]])
+	if not entitylist:
+		return []
+
+	versions = entitylist.versions
 	_add_data_to_versions(versions)
-	versions = dict((v['id'], v) for v in versions)
+
+	shotlist = entitylist.linked_shots
+	tasks = fetch_linked_tasks('Shot', shotlist)
+	for t in tasks['data']:
+		for k in ('timelogs',
+			    '_goddamn_qore_tripletex_qclock_pain',
+			    '_HASH',
+			    'worked1_days',
+			    'worked1_hours',
+			    'remain1_days',
+			    'remain1_hours',
+			    'worked2_hours',
+			    'remain2_hours',
+			    'worked2_days',
+			    'remain2_days',
+			):
+			t.pop(k, None)
+
+	items = entitylist
 
 	if entity_type == 'CutItem':
 		# Some extra editorial stuff for CutLists. Not really supported
 		_add_editorial_data(conditions, items)
 
+	# Attempt to extract the entity data to dicts
+	# Should have used entity.extract() for this, but it's kind'a broken
+	items = []
+	for i, entity in enumerate(entitylist):
+		data = entity.DATA
+		data['linked_shot'] = entity.linked_shot
+		[data.pop(k, None) for k in ('_HASH', '_thumbnail2')]
+		data['tasks'] = tasks['tasks_by_entity'][entity.linked_shot.id]
+		items.append(data)
+
+	# Add a bunch of version data to the Cut/PlayItem columns.
+	# This is keyed as 'Version.{column}' - eg Version.code
 	version_columns = [
-		'code', 'name', 'layer', 'status', 'step', 'tagstr',
-		'length', 'source_in', 'source_out',
-		'master','newest', 'oldest',
-		'path_base', 'path_movie', 'path_fullres', 'path_proxy', 'path_root',
-		'rotate', 'size'
+		'code', 'name', 'layer', 'status', 'step', 'tagstr', 'rotate', 'size',
+		'length', 'source_in', 'source_out', 'master','newest', 'oldest',
+		'path_base', 'path_movie', 'path_fullres', 'path_proxy', 'path_root'
 	]
 	for item in items:
 		# Copy data from connected version into item data
-		item['seconds'] = (
-			'{0:.1f}'.format(item['duration'] // 24.0) if item['duration'] else ''
-		)
+		if item['duration']:
+			fps = item['project']['fps'] or qshot.constants.FPS_DEFAULT
+			item['seconds'] = '{0:.1f}'.format(float(item['duration']) / fps)
+		else:
+			item['seconds'] = ''
+
 		item['cut_duration'] = item['duration']
-		version = versions.get(item['version_id'])
-		item['version'] = version
-		item['shot_id'] = version['shot_id']
+		version = item['version']
+##		version = versions.get(item['version_id'])
+##		item['version'] = version
+##		item['shot_id'] = version['shot_id']
 		item['shotname'] = version['shotname']
-		item['name']     = '%s/%s' % (version['shotname'], version['newest'])
+		item['name'] = '%s/%s' % (version['shotname'], version['newest'])
 		if version:
 			for k in version_columns:
-				if version[k] and k in ('audio', 'path_base',
-										'path_root', 'path_proxy', 'path_fullres'):
+				if version[k] and k in (
+					'audio', 'path_base', 'path_root', 'path_proxy', 'path_fullres'
+				):
 					# Cleanup paths hack
 					item['Version.' + k] = version[k].replace('\\', '/')
 				else:
@@ -126,25 +168,22 @@ def _get_play_cut_items(entity_type,
 
 	# fetch corresponding tasks
 	# fixme: we shouldn't need to get ALL tasks for the shots in question here
-	shotlist = [
-	    {'id': x['shot_id'], 'projectname': x['projectname'],
-	     'project': x['project'], 'code': x['shotname']}
-	    for x in items if x['shot_id']
-	]
-	tasks = fetch_linked_tasks('Shot', shotlist)
+	shitlist = []
 
 	task_columns = (
 	    'code', 'id', 'usernames', 'bid_days',
 	    c.TASK_WORKED, c.TASK_REMAIN,
 	    'status_changed', 'status_changed_by'
 	)
+
 	for item in items:
-		shot_tasks = tasks['tasks_by_entity'].get(item['shot_id'], [])
-		item[qshot.RELX+'tasks'] = shot_tasks
-		current_step_tasks = [t for t in shot_tasks if t['step'] == item['Version.step']]
+		item[qshot.RELX+'tasks'] = item.pop('tasks')
+		current_step_tasks = [
+			t for t in item[qshot.RELX+'tasks'] if t['step'] == item['Version.step']
+		]
 		if current_step_tasks:
 			if len(current_step_tasks) == 1:
-				item['task'] = current_step_tasks[0] # singletask
+				item[qshot.RELX + 'task'] = current_step_tasks[0] # singletask
 				for k in task_columns:
 					item['Task.' + k] = current_step_tasks[0][k]
 				status = current_step_tasks[0]['status']
@@ -153,6 +192,9 @@ def _get_play_cut_items(entity_type,
 					item['Task.status'] = STATUSES.get(status).name
 				except:
 					item['Task.status'] = status
+			else:
+				item[qshot.RELX + 'task'] = {}
+				item['Task.status'] = 'ERROR-#39272'
 		else:
 			item['task'] = {}
 			item['Task.status'] = ''
