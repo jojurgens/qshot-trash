@@ -1,16 +1,9 @@
-__version__ = '3.16.0e'
+__version__ = '3.16.0f'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
 import logging
 _LOG = logging.getLogger('qshot.bootstrap')
-
-if 'dev' in __file__.lower() and 'python' not in sys.executable:
-	try:
-		from qdebug import wing
-		wing()
-	except:
-		pass
 
 _DEBUGPRINT = 'python' not in sys.executable or '-print_imports' in sys.argv
 
