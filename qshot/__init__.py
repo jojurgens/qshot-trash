@@ -121,6 +121,7 @@ from . import core                                                             #
 from .config import debug2 as debug                                            # type: ignore # DEPRECATE
 from .core import exceptions as exc                                            # type: ignore
 from .core.exceptions import ArgumentError                                     # type: ignore
+from .config.debug2 import DEBUGGERI as _DEBUG
 from .core import (connect_to_app2, connect_app2018)                           # type: ignore
 from . import constants                                                        # type: ignore
 from . import constants as C                                                   # type: ignore
