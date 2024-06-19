@@ -1,5 +1,5 @@
 # pyright: reportUnusedImport=false
-
+from __future__ import absolute_import as __absolute_import
 
 import os as _os
 import sys as _sys
