@@ -59,7 +59,7 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		    #path_columns.PathColumn('Version.path_movie', 'Version\nMovie Path', datatype='str', columnGroup='Version', editable=False),
 		    #path_columns.PathColumn('Version.path_base',  'Version\nPath', datatype='str', columnGroup='Version', editable=False),
 
-		    #('Version.path_base',      'Version\nPath',                   'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+		    ('Version.path_base',      'Version\nPath',                   'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
 		    #('Version.path_fullres',   'Version\nPath_fullres',           'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
 		    #('Version.path_proxy',     'Version\npath_proxy',             'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
 		    #('Version.path_root',      'Version\npath_root',              'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),

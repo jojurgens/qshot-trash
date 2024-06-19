@@ -6,7 +6,7 @@ import qshot.entities.playlist.page.playlist_scratch as scratch
 import qshot.entities.playlist.page.playlist_version_form as version_form
 from qshot.qt import QtGui, QtCore, Qt, _PYQT4
 if _PYQT4:
-	from PyQt4.QtWebKit import QWebView as QWebEngineView
+	from PyQt4.QtWebKit import QWebView as QWebEngineView # type: ignore
 else:
 	from qtpy.QtWebEngineWidgets import QWebEngineView
 
@@ -145,3 +145,11 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 
 		else:
 			super(Page, self)._command_delegator(what, args)
+
+	def reload(self, *args, **kwargs):
+		# avoiding a bug that started to happen - no filters so everythig gets loaded
+		if not kwargs.get('filters') and not self.pageGrid.LOADER._currentFilters:
+			# Initiate a fresh load instead
+			kwargs['filters'] = self.getPageFilters()
+		super(Page, self).reload(*args, **kwargs)
+

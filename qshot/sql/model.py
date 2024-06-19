@@ -40,6 +40,7 @@ from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
 from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
 
 import qshot
+import qshot.config.debug2
 from qshot.gui.tooltips import COLUMNS as _HELP
 import qshot.gui.tooltips as tooltips
 from qshot.lib.helpers import str_safe as _str_safe

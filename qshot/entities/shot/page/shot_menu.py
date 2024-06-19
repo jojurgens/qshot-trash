@@ -113,12 +113,26 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		)
 		self.addSeparator()
 		self.makeFolderMenu()
+
 		self.addSeparator()
 		self.makeUsdMenu()
 		self.makeNukeMenu()
 
 		if parentIsShotPage:
 			self.addSeparator()
+			#playlistMenu = PlayListMenu(self)
+			#playlistMenu.setTitle('Add to PlayList')
+			makeAction(
+				self,
+				'Add to PlayList...',
+				lambda *x: self.signal_command.emit(
+					'showAddEntitiesWindow',
+					{'entity_type': 'PlayList',
+					 'guiMessage': 'Select a playlist, then drag shots from the main QWshot window'}
+					),
+				icon = qicons.actions.link.QIcon,
+			)
+
 			editMenu = self.makeEditShotMenu()
 			editMenu.addSeparator()
 
@@ -270,6 +284,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						 'project': self.selectedEntities()[0]['project'],
 						 'textSearch': ' '.join(shotnames)}
 		)
+
 
 	def _qtTest(self):
 		if self.parentPage.page_type!='Shot':
@@ -737,6 +752,45 @@ class FolderButtonMenu(FolderMenu):
 class SmFolderButtonMenu(FolderButtonMenu):
 	pass
 
+"""
+class PlayListMenu(QtGui.QMenu):
+	_playlists = {}
+	def __init__(self, parent):
+		super(PlayListMenu, self).__init__(parent)
+
+	def showEvent(self, evemt):
+		self.clear()
+		#if not self._playlists:
+		playlists = self._fetchPlayLists()
+		print(playlists, len(playlists))
+		for playlist in playlists:
+			makeAction(
+				self, playlist['code'],
+				lambda x, p=playlist: self._add_to_playlist(p)
+			)
+		self.addSeparator()
+		makeAction(
+			self, 'Create New Playlist',
+			lambda x: self._create_new_playlist()
+		)
+		makeAction(
+			self, 'Refresh Playlists',
+			lambda x: setattr(self, '_playlists', None)
+		)
+		super(PlayListMenu, self).showEvent(evemt)
+
+	def _fetchPlayLists(self):
+		import qshot.api as api
+		playlists = api._gui_find(
+			'Playlist',
+             project_id = self.parent().first['sourcedata']['project']['id'],
+             order_by = 'created_at',
+             map_entity = False
+		)
+		playlists = sorted(playlists._raw or [], key=lambda pl: pl['created_at'])
+		playlists.reverse()
+		return playlists
+"""
 
 def _projectpaths_from_selected(entity):
 	if entity['entity_type']=='Sequence':

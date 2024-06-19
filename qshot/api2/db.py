@@ -1,5 +1,4 @@
-from qshot.qsix import basestring
-from qshot.qsix import map2
+from qshot.qsix import basestring, map2
 
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 

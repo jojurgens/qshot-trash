@@ -86,6 +86,9 @@ def _get_play_cut_items(
 	from .task import fetch_linked_tasks
 	from .version import _add_data_to_versions
 
+	if not conditions:
+		return []
+
 	# Fetch the CutItems or PlayItems
 	entitylist = api2._fnd(
 		entity_type, conditions=conditions, map_entity=True
@@ -136,7 +139,8 @@ def _get_play_cut_items(
 	version_columns = [
 		'code', 'name', 'layer', 'status', 'step', 'tagstr', 'rotate', 'size',
 		'length', 'source_in', 'source_out', 'master','newest', 'oldest',
-		'path_base', 'path_movie', 'path_fullres', 'path_proxy', 'path_root'
+		'path_base', 'path_movie', 'path_fullres', 'path_proxy', 'path_root',
+		'_metadata'
 	]
 	for item in items:
 		# Copy data from connected version into item data

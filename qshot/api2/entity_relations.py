@@ -662,9 +662,10 @@ class EntityRelations(_Base):
 		link_column = parent_type.lower()
 		if not use_cache or link_column not in entity.DATA:
 			link_id = entity.DATA[link_column+'_id']
-			if link_id is not None:
-				parent_ent = _find_one(parent_type,
-									   id=entity.DATA[link_column+'_id'])
+			if link_id:
+				parent_ent = _find_one(
+					parent_type, id=entity.DATA[link_column+'_id']
+				)
 			else:
 				parent_ent = None
 			entity.set_relationship_attr(link_column, parent_ent, use_list=False)
@@ -685,11 +686,13 @@ class EntityListRelations(_Base):
 		linked_ids = [ent.DATA[relation_column] for ent in self if ent.DATA[relation_column]]
 		other_side = _fnd(link_type, [['id', op.IS, list(set(linked_ids))]])
 
-		merge_parents_children(parents = other_side,
-		                             attr_on_parent = None,  # o2o only
-		                             children = self,
-		                             attr_on_child = link_type.lower(),
-		                             match_on = relation_column)
+		merge_parents_children(
+			parents = other_side,
+			attr_on_parent = None,  # o2o only
+			children = self,
+			attr_on_child = link_type.lower(),
+			match_on = relation_column
+		)
 
 		return other_side
 

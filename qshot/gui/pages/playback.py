@@ -32,7 +32,7 @@ class PlaybackMixin(object):
 
 	def _mixin__init_slots_after_build(self):
 		self._log.debug('')
-
+		# 2014:
 		for bar in ('toolBar', 'sidebar_left', 'sidebar_right', 'bottombar'):
 			bar = getattr(self, bar, None)
 			if bar is None:
@@ -171,7 +171,7 @@ class PlaybackMixin(object):
 				#        We have to set buttton as cursor target then.
 				# Maybe we don't want to show cursor when using RvPush?
 				qgrid = getattr(self, 'CONTROLLER', getattr(self, 'pageGrid'))
-				self._mainWindcow.setBusyCursor(
+				self._mainWindow.setBusyCursor(
 					restore=1000, widget=qgrid.viewManager.currentView
 				)
 

@@ -14,10 +14,8 @@ if TYPE_CHECKING:
 	import sqlalchemy.engine.base
 	import sqlalchemy.orm.session
 
-import os, sys, time
+import os, time
 import datetime as dt
-import warnings
-import sys
 import sqlalchemy
 import sqlalchemy.orm
 import qshot

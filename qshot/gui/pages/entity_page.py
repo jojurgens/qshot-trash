@@ -254,7 +254,7 @@ class EntityPage(object):
 		self.project = project
 		self.projectname = project['code'] if project else ''
 		self._parentPage = parentPage
-		self._mainWindow = app.window
+		self._mainWindow = APPX.window
 
 
 		# _internal['built'] will be set to True when page contents
@@ -349,7 +349,7 @@ class EntityPage(object):
 		)
 
 		self.gui = self.GUI = guiClass(
-			self, 
+			self,
 			APPX = self.app18,
 			parentName2018 = self.objectName2018
 		) # type: entity_page_gui.EntityPage_Gui
@@ -456,7 +456,8 @@ class EntityPage(object):
 
 	reloadGridFromPage = lambda slf, *x, **xx: slf.reload(*x, **xx)
 	def reload(
-		    self, caller='',
+		    self,
+			caller = '',
 		    clear = False,
 		    filters = None,
 		    force_load = None, # decrepating
@@ -1036,6 +1037,8 @@ class EntityPage(object):
 			raise NotImplementedError('signal_from_subtab_2019')
 
 	def _command_delegator(self, what, args):
+		import qshot
+
 		self._log.debug(what)
 		if 'tm' in args:
 			self._log.info('_command_delegator {0:.3f} sec: {1}, {2}'
@@ -1193,9 +1196,15 @@ class EntityPage(object):
 			self.__dict__.setdefault('entityPageDialogs', {})
 			key = (args['entity_type'].lower(), self.project['code'])
 
-			if key not in self.entityPageDialogs: # type: ignore
+			if key not in self.entityPageDialogs:# type: ignore
+				tm = time.time()
+				self._log.debug('Showing %s window' % args['entity_type'])
 				import qshot.application
 				func = getattr(qshot.application.EntityWindow, args['entity_type'].lower())
+				if qshot._NAVIGATION_HELPER:
+					qshot.application.EntityWindow.shot
+					qshot.application.EntityWindow.launch
+
 				dlg = func(
 					parent=self.widget,
 					projectname=self.project['code'],
@@ -1205,7 +1214,11 @@ class EntityPage(object):
 					width=900,
 				    height=1000,
 				    dark=False,
-					exec_=False)
+					exec_=False,
+					parentApp=self.app18
+				)
+				self._log.debug('Window built in %.2f sec' % (time.time()-tm))
+				tm = time.time()
 				if args.get('guiMessage'):
 					label = QtGui.QLabel(args['guiMessage'])
 					label.setStyleSheet('color:yellow;font-size:12px')
@@ -1214,6 +1227,7 @@ class EntityPage(object):
 				#dlg.setModal(True)
 				#dlg.setWindowTitle('Add %ss' % args['entity_type'].lower())
 				self.entityPageDialogs[key] = dlg
+				self._log.debug('Window shown in %.3f sec' % (time.time()-tm))
 			self.entityPageDialogs[key].show()
 
 		elif hasattr(self, what):

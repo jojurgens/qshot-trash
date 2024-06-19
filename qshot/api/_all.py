@@ -1,3 +1,5 @@
+from __future__ import absolute_import as _absolute_import
+
 import time, os, sys
 
 if '-api2' in sys.argv  and 'api2' not in __file__:

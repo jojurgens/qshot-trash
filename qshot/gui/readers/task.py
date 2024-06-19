@@ -95,17 +95,20 @@ def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
 COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR = 0
 
-def fetch_linked_tasks(link_type,
-					   entity_list,
-					   step = None,
-					   status = None,
-					   user = None,
-					   inject = False,
-					   columns = None,
-					   caller = '',
-					   prnt = False,
-					   _return_locals = False):
-	# used by EntityGrid._load_progressively()
+def fetch_linked_tasks(
+	    link_type,
+	    entity_list,
+	    step = None,
+	    status = None,
+	    user = None,
+	    inject = False,
+	    columns = None,
+	    caller = '',
+	    prnt = False,
+	    _return_locals = False
+	):
+	if _return_locals:
+		qshot.RAISE_HELL('_return_locals')
 	tm = time.time()
 
 	# caller is expecting list of tasks to inject on each selected entity, so we
@@ -117,8 +120,9 @@ def fetch_linked_tasks(link_type,
 		return empty_return
 
 	if entity_list and (
-	    isinstance(entity_list[0], dict) or 'Entity' in unicode(entity_list[0])
-	    ):
+		isinstance(entity_list[0], dict)
+		or 'Entity' in unicode(entity_list[0])
+	):
 		ids = [int(x['id']) for x in entity_list]
 	elif isinstance(entity_list[0], (int, long)):
 		ids = map2(int, entity_list)

@@ -59,11 +59,11 @@ class ToolBar(shot_toolbar.ToolBar):
 		)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-		#butt4 =
-		qtw.PushButton(
-			' Default Layout ',
-			#styleSheet = stylesheet.dark_button.BUTTON_CSS['grey'],
-			clicked = lambda x: self.signal_command.emit('playlistDefaultLayout', {}),
-			parentLayout=self.mainLayout
-		)
+		##butt4 =
+		#qtw.PushButton(
+		#	' Default Layout ',
+		#	#styleSheet = stylesheet.dark_button.BUTTON_CSS['grey'],
+		#	clicked = lambda x: self.signal_command.emit('playlistDefaultLayout', {}),
+		#	parentLayout=self.mainLayout
+		#)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))

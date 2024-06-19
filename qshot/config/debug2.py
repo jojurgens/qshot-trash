@@ -1,4 +1,5 @@
 import _qshot_bootstrap
+from _qshot_bootstrap import DEBUGMODE
 
 # 2019
 AUTO_LINK_NOTE_TASKS = 'validator' # duplicate_method, validator, event, False
@@ -8,6 +9,24 @@ RENDERJOB_PRIORITY = True
 
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
+
+class DEBUGGERI:
+	app_cleanup = DEBUGMODE
+	assetfile_extra_audit_columns = DEBUGMODE
+	class_dicts = DEBUGMODE
+	debug_helpers = DEBUGMODE
+	debug_widgets = DEBUGMODE
+	debug_hotkeys = DEBUGMODE
+	enable_edit = DEBUGMODE
+	extra_header_buttons = DEBUGMODE
+	include_testprojects = DEBUGMODE
+	is_dev_not_master = 'master' not in __file__
+	page_context_test = DEBUGMODE
+	show_extra_info = DEBUGMODE
+	show_project_details = DEBUGMODE
+	show_retire = DEBUGMODE
+	tooltips_actions = DEBUGMODE
+	tooltips_extra_info = DEBUGMODE
 
 class PRINTING(object):
 	enabled = False
