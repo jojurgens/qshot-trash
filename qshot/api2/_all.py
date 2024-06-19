@@ -1,6 +1,11 @@
 # pyright: reportPossiblyUnboundVariable=true
 # pyright: reportUnusedImport=false
+from __future__ import absolute_import
 import time, os, sys
+
+if '-api2' in sys.argv  and 'api2' not in __file__:
+	import qshot as _qshot
+	_qshot.RAISE_HELL('This was meant to be api2')
 
 _tm_total = time.time()
 __prnt__ = os.getenv('PRINT_IMPORT_API_TIMING')=='1'
@@ -40,11 +45,6 @@ if __prnt__: _tm = _print_time('sql.model', _tm)
 
 
 # ......................................................................................
-import qshot as _qshot
-if _qshot._API2 and 'api2' not in __file__:
-	_qshot.RAISE_HELL('FUCK this mess')
-if not _qshot._API2 and 'api2' in __file__:
-	_qshot.RAISE_HELL('FUCK this mess')
 
 from ._base import *
 if __prnt__: _tm = _print_time('api._base', _tm)

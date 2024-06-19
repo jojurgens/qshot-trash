@@ -676,7 +676,9 @@ class EntityListRelations(_Base):
 	def _fetch_child_links_m2o(self, link_type, relation_column=''):#, attr_this_side=''):
 		from .entitylist_base import EntityList
 		if isinstance(self, EntityList) and self._raw == []:
-			return return_class(empty=True)
+			# FixMe: Meant to return correct EntityList type here, even though it's empty. 
+			## return return_class(empty=True)
+			return []
 
 		relation_column = relation_column or link_type.lower()+'_id'
 		#attr_this_side = attr_this_side or _qshot.helpers.str_plural(link_type)

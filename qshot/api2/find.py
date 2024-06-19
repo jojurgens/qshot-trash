@@ -190,7 +190,7 @@ def find(entity_type,
 		del loc
 
 	# deprecated args 2022-07
-	if _qshot._API2:
+	if 'api2' in __file__:
 		assert not kwargs.pop('include_ids', None)
 	for k in ('include_ids', 'custom_filters', 'precommit',
 			  'joinedload', 'extract_thumbnails', 'column_names'):

@@ -5984,6 +5984,7 @@ class PlayItemList(EntityList):
 
     @property
     def versions(self):
+        # type: () -> VersionList
         """
          PlayItem.version / Version.play_items
 

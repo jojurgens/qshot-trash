@@ -150,6 +150,45 @@ class Entity(entity_relations.EntityRelations):
 				elif hasattr(v, '__dict__') or isinstance(v, dict):
 					data[k] = do_extract(v, depth+1, pop=pop)
 			return data
+
+		# totally failed attempt:
+		"""
+		
+			if hasattr(data, '__dict__'):
+				data2 = data.__dict__#.copy()
+			else:
+				data2 = data.copy()
+
+			pop = (pop or []) + [
+			    '_UPDATES', '_HASH', 'DATA', '_schema',
+			    # probably long gone:
+			    'NAME', 'DICT', '_UPDATES', '_KoLuMnS', '_meta', '_ID',
+			    '_UnKn0Wn_bOogErs', '__tablename__', '_overrides'
+			]
+##			for k in pop:
+##				data2.pop(k, None)
+			data2 = {}	
+			for k, v in data.items():
+				if k in pop:
+					continue
+				if isinstance(v, (Entity, EntityList)):
+					if depth > 0:
+						continue
+					else:
+						#if k.startswith('_'):
+						#	data2[k[1:]] = v.extract(depth+1, pop=pop)
+						#	del data2[k] 
+						#else:
+						data2[k] = v.extract(depth+1, pop=pop)
+				elif hasattr(v, '__dict__') or isinstance(v, dict):
+					try:
+						data2[k] = do_extract(v, depth+1, pop=pop)
+					except:
+						data2[k] = v # whatevva
+				else:
+					data2[k] = v
+			return data2
+		"""
 		data = do_extract(self, depth, pop)
 		return data
 

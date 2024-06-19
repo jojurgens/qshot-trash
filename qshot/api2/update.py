@@ -3,7 +3,7 @@ from qshot.qsix import basestring, long
 
 __all__ = ['batch_update', 'set_column_value']
 
-import os, time
+import os, sys
 import datetime as dt
 
 if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
@@ -11,15 +11,16 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb.cursors
 
 import qshot
-if qshot._API2 and 'api2' not in __file__:
-	qshot.RAISE_HELL('Shouldnt have made it here')
+
+if '-api2' in sys.argv  and 'api2' not in __file__:
+	qshot.RAISE_HELL('This was meant to be api2')
+
 from qshot.sql.schema import SCHEMA
 from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
 import qshot.sql.events
 import qshot.sql.helpers as sqh
 from . import custom_columns
-from . import config
 
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE
@@ -362,7 +363,8 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	sqh.replace_sessions(caller='api._update_declarative')
 
 	kwargs = locals().copy()
-	del(entity_type, changes, events, commit)
+	del changes, events, commit
+
 	# Check if events should be logged
 	if kwargs['events'] is not None:
 		# This might be redundant - it's done by qshot.sql.base.Base.commit() already.
@@ -371,26 +373,11 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 		current_event_state = qshot.sql.events.NO_EVENTS2
 		qshot.sql.events.NO_EVENTS2 = not kwargs['events']
 
-	entity_type = kwargs['entity_type']
-
-	if entity_type=='Taskwork':
-		# Annoying case bug that happens some times when this is called from gui.
-		# Just pretend like nothing happened
-		entity_type = 'TaskWork'
-	elif entity_type=='Columnschema':
-		# Same problem
-		entity_type = 'ColumnSchema'
-	elif entity_type=='Taskgroupdefault':
-		# Damnit
-		entity_type = 'TaskGroupDefault'
-	elif entity_type=='Taskgroup':
-		# Kill me
-		entity_type = 'TaskGroup'
-	elif entity_type=='Softwareassignment':
-		# What IS this shit?
-		entity_type = 'SoftwareAssignment'
-
-	table = m.TABLES[entity_type]
+	# Annoying table name case change that happens some times when this is called from gui.
+	# Just pretend like nothing happened
+	table = next(
+		(t for k, t in m.TABLES.items() if k.lower()==entity_type.lower()), None
+	)
 
 	# Fetch SqlAlchemy records for all entities specified in `changes`
 	ids = sorted(set([x['id'] for x in kwargs['changes']]))

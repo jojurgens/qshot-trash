@@ -664,7 +664,9 @@ def find_notes_by_linked_entity(link_type,
 		##else:
 		linked_id = parent_entity['id']
 
-	table = m.TABLES[link_type]
+	table = next(
+		(t for k, t in m.TABLES.items() if k.lower()==link_type.lower()), None
+	) # some stupid table name case change somewhere
 
 	joinedload = ['tasks', 'assetfiles'] # xeftt1
 	if link_type=='Shot':

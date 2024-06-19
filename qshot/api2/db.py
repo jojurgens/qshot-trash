@@ -3,10 +3,10 @@ from qshot.qsix import map2
 
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
-import time
+import time, sys
 
 import qshot
-if qshot._API2 and 'api2' not in __file__:
+if '-api2' in sys.argv  and 'api2' not in __file__:
 	qshot.RAISE_HELL('Shouldnt have made it here')
 
 if qshot._POSTGRES:

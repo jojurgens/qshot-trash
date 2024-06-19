@@ -1,4 +1,3 @@
-from __future__ import print_function
 import six
 from qshot.qsix import basestring, long, map2
 

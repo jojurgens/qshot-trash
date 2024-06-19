@@ -1,6 +1,9 @@
-from __future__ import print_function, absolute_import
-
 import time, os, sys
+
+if '-api2' in sys.argv  and 'api2' not in __file__:
+	import qshot as _qshot
+	_qshot.RAISE_HELL('This was meant to be api2')
+
 LAZY_EXECUTE = True
 REFACTOR = {
     # Deprecated passing SqlA expressions as positional args. Too much magic

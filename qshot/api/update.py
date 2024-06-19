@@ -258,7 +258,7 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	sqh.replace_sessions(caller='api._update_declarative')
 
 	kwargs = locals().copy()
-	del(entity_type, changes, events, commit)
+	del changes, events, commit
 
 	# Check if events should be logged
 	if kwargs['events'] is not None:
@@ -268,26 +268,11 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 		current_event_state = qshot.sql.events.NO_EVENTS2
 		qshot.sql.events.NO_EVENTS2 = not kwargs['events']
 
-	entity_type = kwargs['entity_type']
-
-	if entity_type=='Taskwork':
-		# Annoying case bug that happens some times when this is called from gui.
-		# Just pretend like nothing happened
-		entity_type = 'TaskWork'
-	elif entity_type=='Columnschema':
-		# Same problem
-		entity_type = 'ColumnSchema'
-	elif entity_type=='Taskgroupdefault':
-		# Damnit
-		entity_type = 'TaskGroupDefault'
-	elif entity_type=='Taskgroup':
-		# Kill me
-		entity_type = 'TaskGroup'
-	elif entity_type=='Softwareassignment':
-		# What IS this shit?
-		entity_type = 'SoftwareAssignment'
-
-	table = m.TABLES[entity_type]
+	# Annoying table name case change that happens some times when this is called from gui.
+	# Just pretend like nothing happened
+	table = next(
+		(t for k, t in m.TABLES.items() if k.lower()==entity_type.lower()), None
+	)
 
 	# Fetch SqlAlchemy records for all entities specified in `changes`
 	ids = sorted(set([x['id'] for x in kwargs['changes']]))
