@@ -275,34 +275,14 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		# Skip shots whose status has been set to Omit
 		return
 
-	"""
-	source = _SourcePath('', '_add_shot')
-	play_movie = False
-	"""
 	version = e.get('version_latest', {})
 	play_movie = version['_filetypes'].lower() in ('mp4', 'mov', 'm4v', 'avi')
-
-	"""
-	# Get the audio path and the default offset from shot data.
-	audio = _AudioPath(e['audio'] or '', 'shot-audio')
-	audio_offset = _AudioOffset(e['audio_offset'] or 0, 'shot-audio')
-	if audio and ':' not in audio and not audio.startswith('//'):
-		# Cheap fix for project-relative paths
-		audio = _AudioPath('%s/%s' % (e['project']['path_root'], audio), 'audio-2')
-	"""
-	no_handles = False
+	strip_handles = True
 
 	if not version or version=='deferred_load':
 		playback_shots.append(_add_placeholder(e))
 		return
-	"""
-	# Undoing the stupid decision to use mov for maya blasts.
-	# Most Maya movs on Momme have been converted back to img seqs,
-	# and we'll play those instead
-	# TODO: Maybe export wavs from these old movs as well, for a better
-	# chance to have the audio in sync
-	NO_MORE_STUPID_MAYAMOVS = version['blast_version'] == -1 and OPTIONS['no_more_stupid_mayamovs']
-	"""
+
 	# -------------------------------------------------------------------------
 
 	# GET IN/OUT
@@ -313,7 +293,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			or version['_filetypes'].lower() in ('mp4','mov','m4v','avi')))):
 		# With some versions we want to use the version frame numbers,
 		# not the shot frame numbers. Need a better system for deciding this
-		no_handles = True
+		strip_handles = False
 		audio = _AudioPath('', 'animatic')
 		audio_offset = _AudioOffset(0, 'animatic')
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in (animatic or mov)'),
@@ -327,7 +307,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 	      ):
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in'),
 						   _FrameNumber(version['source_out'], 'version.source_out'))
-		no_handles = True
+		strip_handles = False
 
 	# Another ugly hack, to make Julija happy
 	if (version['projectname'] == 'heltsuper'
@@ -380,7 +360,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	# -------------------------------------------------------------------------
 	# APPLY HANDLES
-	if (not no_handles
+	if (strip_handles
 		and not (version['projectname']=='knerten5'
 				 and version['step'] in ('shoot', 'track', 'layout'))):
 
@@ -433,36 +413,8 @@ def _add_version(playback_shots,  # type: list
 	play_movie = version['path_proxy'].endswith('mov')
 
 	if OPTIONS['format']=='fullres':
-		pass #source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
+		pass
 
-		"""
-	elif not DEPRECATE_ALL_CRAP and version['path_movie'] and OPTIONS['prioritize_mov']:
-		# This is the same code as in _add_shot - we'll merge it once both are stable
-		if version['path_proxy']:
-			# If both imseq and movie on version, check date on both and play newest.
-			# This is just a temp fix while we're switching from img seq to mov based playback
-			mov = Path(version['path_movie_resolved'])
-			img = Path(version['path_proxy'])
-			try:
-				if sorted(version['_filetypes'].split(',')) == [u'exr', u'mov']:
-					# Seems path_proxy is set to the exr path if no proxy actually
-					# exists, so need to get dates on those when comparing to movie date
-					imgfiles = img.parent.files(['*.exr'])
-				else:
-					imgfiles = img.parent.files(['*.jpg', '*png'])
-			except:
-				imgfiles = []
-			if imgfiles:
-				newest = max([img.modified().datetime for img in imgfiles])
-				if newest < mov.modified().datetime:
-					# mov is newer, so we'll play that
-					play_movie = True
-			else:
-				play_movie = True
-		else:
-			# No imseq on version, so play movie
-			play_movie = True
-		"""
 	if play_movie:
 		source = _SourcePath(version['path_proxy'], '_add_shot > movie')
 		audio = _AudioPath('', 'No fucking audio fuck fuck fuck')
