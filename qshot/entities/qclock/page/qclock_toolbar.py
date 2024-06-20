@@ -127,13 +127,22 @@ class ToolBar(toolbar3.ToolBar):
 			parentLayout=self.mainLayout
 		)
 
+		def poof(*X):
+			# stupid fucking signal is emiditted but not picked up by page on Mac
+			# I HATE MACS
+			self.page._setStatus('rev')
+			#self.submitButtonClicked.emit()
 		butt = qtw.PushButton(
 			self, 'Submit',
-			clicked=self.submitButtonClicked,
+			toolTip = 'Submit hours for approval',
+			clicked = poof,
 			icon = qicons.icons.angel2.QIcon,
 			styleSheet = css_submit(),
 			parentLayout = self.mainLayout
 		)
+
+		# GOD, i hate mac!
+		#butt.clicked.connect(poof)
 		butt.setIconSize(QtCore.QSize(24, 24))
 
 	def add_spacer(self, *x, **xx):
