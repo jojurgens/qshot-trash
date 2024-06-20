@@ -108,6 +108,7 @@ if not _qshot_bootstrap.NO_QT:
 	QtWidgets = QtGui # type: ignore
 	Qt = QtCore.Qt    # type: ignore
 
+
 def _import_qtest():
 	if QT_VERSION=='PySide':
 		from PySide.QtTest import QTest

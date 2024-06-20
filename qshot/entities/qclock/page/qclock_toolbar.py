@@ -32,11 +32,15 @@ QPushButton::hover {
 	background: orange;
 	color: black;
 }
+QPushButton::pressed {
+	background: yellow;
+	color: black;
+}
 QPushButton::checked {
 	background: #4479BA;
 	color: white;
 }"""
-GREY_BUTTON = BLUE_BUTTON.replace('25px;', '10px;').replace('#4479BA', 'grey')
+GREY_BUTTON = BLUE_BUTTON.replace('25px;', '25px;').replace('#4479BA', 'grey')
 
 def css_submit(padding=5, margin_right=10, margin_left=10, padding_right=10):
 	return """
@@ -55,31 +59,16 @@ def css_submit(padding=5, margin_right=10, margin_left=10, padding_right=10):
 		background: orange;
 		color: black;
 	}}
+	QPushButton::pressed {{
+		background: red;
+		color: black;
+	}}
 	QPushButton::checked {{
 		background: #4479BA;
 		color: white;
 	}}""".format(**locals())
 
-CSS_COPY_PREVIOUS = """
-QPushButton {
-	padding: 5px;
-	margin-right: 10px;
-	padding-left: 10px;
-	padding-right: 10px;
-	font-weight: bold;
-	background: rgb(100,100,100);
-	color: #FFF;
-	border: solid 1px #20538D;
-	border-radius: 4px;
-}
-QPushButton::hover {
-	background: orange;
-	color: black;
-}
-QPushButton::checked {
-	background: #4479BA;
-	color: white;
-}"""
+
 _SPACER_WIDTH = 50
 
 SUBMIT_ICON = qicons.icons.angel2.QIcon
@@ -113,15 +102,16 @@ class ToolBar(toolbar3.ToolBar):
 			parentLayout=self.mainLayout
 		)
 		b = qtw.PushButton(
-			self, 'Copy Previous',
-			styleSheet =  CSS_COPY_PREVIOUS,
+			self, 'Copy',
+			toolTip = 'Copy activities from previous week',
+			styleSheet =  GREY_BUTTON,
 			clicked = lambda: self.copyPrevious(self),
 			parentLayout = self.mainLayout
 		)
-		qtw.Widget(width=10, parentLayout=self.mainLayout)
 
 		qtw.PushButton(
-			self, 'Add Activities',
+			self, 'Add',
+			toolTip = 'Add new activities',
 			clicked = self.showAddActivitiesDialog,
 			styleSheet = BLUE_BUTTON,
 			parentLayout=self.mainLayout

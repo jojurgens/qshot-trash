@@ -332,6 +332,8 @@ class ActivityApp(app_2022.CoreApp):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
+		import qshot # stupid Python
+
 		msg = ("[tg app] App received message: '%s'" % what)
 		called_from = args.pop('called_from', called_from)
 		if called_from:

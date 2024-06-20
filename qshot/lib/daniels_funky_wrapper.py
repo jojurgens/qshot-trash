@@ -52,7 +52,7 @@ class DanielsFunkyWrapper(object):
 	def post(self, url, data, content_type='application/json',
 	         encode_json=True, decode_json=True):
 		if encode_json:
-			data = json.dumps(data)
+			data = json.dumps(data, default=_json_serialize)
 
 			if _PY3:
 				data = data.encode('utf-8')
@@ -118,6 +118,12 @@ def _dprint(msg, echo, level=logging.DEBUG):
 		print(msg + ' # dfw-134')
 	LOG._log(level, msg, None)
 
+def _json_serialize(obj):
+	if isinstance(obj, dt.datetime):
+		return obj.strftime('%Y-%m-%d %H:%M:%S.%f')
+	if isinstance(obj, dt.date):
+		return obj.strftime('%Y-%m-%d')
+	return obj
 
 _URL_OVERIDE_WARNING = 0
 
@@ -148,7 +154,7 @@ def request(endpoint, *args, **kwargs):
 	url = '{}/{}'.format(base_url, _dict_to_str(endpoint))
 
 	if params:
-		_dprint('%s %s' % (url, json.dumps(params)), echo)
+		_dprint('%s %s' % (url, json.dumps(params, default=_json_serialize)), echo)
 	else:
 		_dprint('INFO: %s' % url, echo)
 
