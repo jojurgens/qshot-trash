@@ -68,6 +68,8 @@ class deadline:
 	#unblock        = 'unblock'
 	#kill           = 'kill'
 	set_clipboard  = 'qube_copy_to_clipboard'
+	show_job_in_grafana = 'show_job_in_grafana'
+	show_batch_in_grafana = 'show_batch_in_grafana'
 
 DEADLINE_PAGETYPE   = 'DeadJob'
 DEADLINE_ENTITY_TYPE= 'DeadJobType'

@@ -1,11 +1,15 @@
-from __future__ import print_function
-from qshot.qsix import basestring, map2
+from qshot.qsix import basestring
 import os
 import uuid
+import logging
+
 from qshot import Path as Qpath
+from qshot import loggers
 import qshot.config.environment as qenv
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.qdead.api import query
+
+LOG = loggers.getLogger(__name__)
 
 _RVPUSH_TAG = str(uuid.uuid1()).replace('-', '')
 _DJV = r"C:\qvisten_pipeline\programfiles\video\DJV\bin\djv.exe"
@@ -21,13 +25,10 @@ def _cleanup_outdir(job):
 			if p[0] in ('/', '\\') and p[1] not in ('/', '\\'):
 				p = '/' + p
 		outdirs2.append(p)
-	return map2(Qpath, outdirs2)
+	return list(map(Qpath, outdirs2))
 
 def open_dir(what, jobs, widget=None):
-	if isinstance(jobs, dict):
-		job = jobs
-	else:
-		job = jobs[0]
+	LOG.info('%s: %s' % (what, ', '.join([job['code'] for job in jobs])))
 	paths = []
 	errors = []
 	for job in jobs:
@@ -47,6 +48,7 @@ def open_dir(what, jobs, widget=None):
 								  "Missing folder: %s" % ', '.join(errors))
 
 def play_deadline_job(jobs, all_jobs, widget, playback_settings):
+	LOG.info(','.join([job['code'] for job in jobs]))
 	playback_paths = []
 	handled_batches = []
 	missing = []
@@ -137,6 +139,7 @@ def play_deadline_job(jobs, all_jobs, widget, playback_settings):
 	subprocess.Popen(command)
 
 def quick_djv_install_hack(widget):
+	LOG.info('djv ho hey')
 	if not os.path.exists(_DJV):
 		dlg = QtGui.QMessageBox.information(
 			widget, 'Installing DJV',
@@ -150,6 +153,8 @@ def quick_djv_install_hack(widget):
 		return True
 
 def copy_to_clipboard(what, jobs):
+	LOG.info('%s: %s' % (what, ', '.join([job['code'] for job in jobs])))
+
 	data = []
 	for job in jobs:
 		text = job[what]
@@ -170,7 +175,23 @@ def copy_to_clipboard(what, jobs):
 	clipboard.setText(text)
 
 def deadline_command(operation, jobs, all_jobs, widget):
-	dead = query.deadline_connect()
+	"""
+	Call a method on an instance of Deadline.Jobs.Jobs
+
+	* SuspendJob -  Suspend a queued, rendering, or pending job.
+	* SuspendJobNonRenderingTasks - Suspends the Tasks for a Job that are not in the rendering state
+	* ResumeJob
+	* ResumeFailedJob
+	* DeleteJob
+	* RequeueJob - Requeues a Job. All rendering and completed Tasks for the Job will be requeued
+	* PendJob - Place a Job with dependencies in the pending state
+	* ReleasePendingJob - Releases a pending Job
+	* CompleteJob - Completes a Job. All incomplete Tasks for the Job will be marked as complete
+	* FailJob - Fails a Job. All incomplete Tasks for the Job will be marked as failed
+	* UpdateJobSubmissionDate - Sets the Job's submission date to the current time
+	"""
+	LOG.info('%s: %s' % (operation, ', '.join([job['code'] for job in jobs])))
+
 	deadjobs = query.deadline_connect().Jobs
 	func = getattr(deadjobs, operation)
 	results = []
@@ -189,16 +210,4 @@ def deadline_command(operation, jobs, all_jobs, widget):
 
 	widget.page.pageGrid._gridUpdateRows(refetched_jobs, caller='deadline_command')
 
-"""
-SuspendJob -  Suspend a queued, rendering, or pending job.
-SuspendJobNonRenderingTasks - Suspends the Tasks for a Job that are not in the rendering state
-ResumeJob
-ResumeFailedJob
-DeleteJob
-RequeueJob - Requeues a Job. All rendering and completed Tasks for the Job will be requeued
-PendJob - Place a Job with dependencies in the pending state
-ReleasePendingJob - Releases a pending Job
-CompleteJob - Completes a Job. All incomplete Tasks for the Job will be marked as complete
-FailJob - Fails a Job. All incomplete Tasks for the Job will be marked as failed
-UpdateJobSubmissionDate - Sets the Job's submission date to the current time
-"""
+

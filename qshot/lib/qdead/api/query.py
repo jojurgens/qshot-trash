@@ -39,7 +39,7 @@ def deadline_connect():
 		import Deadline.DeadlineConnect # type: ignore
 	except ImportError:
 		sys.path.append(r'\\qfile02\repository\api\python')
-			
+
 	from Deadline.DeadlineConnect import DeadlineCon as Connect # type: ignore
 	return Connect('deadline.qvisten.no', 8082)
 
@@ -58,7 +58,7 @@ class Job(SortedDict):
 	def __init__(self, data):
 		super(Job, self).__init__(data)
 		self.Props = Props(self.Props)
-		
+
 	def save(self, data, setLastWriteTime=True):
 		"""
 		We need to save the job back with Deadline API, as injecting values
@@ -80,11 +80,11 @@ class Job(SortedDict):
 			deadline_api_job['Props'].update(data.pop('Props'))
 		if data:
 			deadline_api_job.update(data)
-			
+
 		result = dead.Jobs.SaveJob(deadline_api_job)
-		
+
 		if result != 'Success':
-			# Deadline api doesn't raise exceptions - it just returns 
+			# Deadline api doesn't raise exceptions - it just returns
 			# the error as a string. Good grief...
 			raise RuntimeError(result)
 		return deadline_api_job
@@ -157,11 +157,11 @@ def find_jobs(filters=None, projection=None, skip=0, limit=0, sort=None,
     See https://pymongo.readthedocs.io/en/stable/api/pymongo/collection.html#pymongo.collection.Collection.find
     for more. Note that all arguments to ``find`` are supported here
     """
-	 
+
     #- ``kwargs``:  key/value pairs that are compiled to a filters dict.
     #   For example ``find_jobs(name='My Render Test')`` is equivalent to
     #  ``find_jobs({"Props.Name": "My Render Test"})``
-	
+
 	##    - ``simplify`` (optional): Leave out some data from the returned jobs
 	##             that one rarely has any use for. Primarily MonTue Wed etc
 
@@ -220,7 +220,7 @@ def _validate_filters(filters):
 
 if __name__=='__main__':
 	jobs = find_jobs({'Props.User': 'jo.jurgens'})
-	for j in jobs:                              
+	for j in jobs:
 		jprops = j.Props
 		if isinstance(jprops.Ex7, int):
 			#j.update({'$set': {'jprops.Ex6', str(jprops.Ex6)}})

@@ -64,17 +64,29 @@ class DeadBox(sidebar_box2.Box2):
 								  {'Props.Ex0': self.config_page.projectname})
 			return sorted(x)
 
+		self.gui.w_rendertype.clear()
+		self.gui.w_rendertype.addItem('')
+		for typ in (
+			'AnimPublish', 'AssetSim Publish',
+			'Husk', 'Husk lightprep', 'Husk preview', 'Husk render',
+			'Nuke'
+		):
+			self.gui.w_rendertype.addItem(typ)
+
+
 		self.gui.w_user.addItem('')
 		for usr in distinct('Props.User'):
 			self.gui.w_user.addItem(usr)
 
 		self.gui.w_group.addItem('')
+
 		for grp in distinct('Props.Grp'):
 			self.gui.w_group.addItem(grp)
 
-		self.gui.w_layer.addItem('')
-		for grp in distinct('Props.Ex5'):
-			self.gui.w_layer.addItem(grp)
+		self.gui.w_layer.hide()
+##		self.gui.w_layer.addItem('')
+##		for grp in distinct('Props.Ex5'):
+##			self.gui.w_layer.addItem(grp)
 
 	def getGuiValues(self):
 		values = {}

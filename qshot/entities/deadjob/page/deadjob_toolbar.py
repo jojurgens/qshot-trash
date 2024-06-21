@@ -1,7 +1,7 @@
-import os, time
-import datetime as dt
 from qshot import constants as c
+import qshot.icons2 as qicons
 from qshot.entities.shot.page.shot_toolbar import *
+from qshot.entities.shot.page import shot_toolbar
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.gui.pages.playback as playback
@@ -9,7 +9,7 @@ from qshot.entities.deadjob import page
 
 _DEFAULT_PLAYER = 'djv'
 
-class ToolBar(ToolBar):
+class ToolBar(shot_toolbar.ToolBar):
 	page_type = 'Qube'
 	def __init__(self, *args, **kwargs):
 		super(ToolBar, self).__init__(*args, **kwargs)
@@ -19,7 +19,7 @@ class ToolBar(ToolBar):
 
 	def _addToolBarItems(self):
 		isRenderPage = self.config_page['is_subtab'] is False
-
+		"""
 		self.egoButton = qtw2.PushButton(
 			self,
 			text = '',
@@ -36,12 +36,12 @@ class ToolBar(ToolBar):
 		self.egoButton.setChecked(page.EGO_SORTING_HACK)
 		self.egoButton.setContextMenuPolicy( Qt.CustomContextMenu )
 		self.egoButton.customContextMenuRequested.connect( self._egoButtonContextMenu )
-
 		qtw.Label('  ', parentLayout=self)
+		"""
 
 		self.playButton = qtw2.PushButton(
 			self,
-			text = 'Play' if isRenderPage else '',
+			text = '  Play' if isRenderPage else '',
 			icon = qicons.film.play_smallArrow_darktheme.getQIcon(),
 			objectName = 'qubePlay',
 			flat = True,
@@ -51,7 +51,7 @@ class ToolBar(ToolBar):
 
 		self.playbackMenuButton = qtw2.PushButton(
 			self,
-			text = 'Playback',
+			text = '  Playback',
 			tip = 'Playback settings',
 			flat = True,
 			minimumWidth = 90,
@@ -62,20 +62,33 @@ class ToolBar(ToolBar):
 		self.playbackMenu.settingChanged.connect(self._setPlayerIcon)
 		self._setPlayerIcon()
 
+		qtw2.PushButton(
+			self,
+			text = '  Batch',
+			tip = 'Show selected batch group in Grafana',
+			icon = qicons.logos.grafana.QIcon,
+			flat = True,
+			minimumWidth = 30,
+			parentLayout = self,
+			clicked = lambda x: self.signal_command.emit(c.deadline.show_batch_in_grafana, {}),
+		)
+
+		qtw2.PushButton(
+			self,
+			text = '  Job',
+			tip = 'Show selected job in Grafana',
+			icon = qicons.logos.grafana.QIcon,
+			flat = True,
+			minimumWidth = 30,
+			parentLayout = self,
+			clicked = lambda x: self.signal_command.emit(c.deadline.show_job_in_grafana, {}),
+		)
+
 
 		def setGrouping(*x):
 			from qshot.qgrid.grouping import GroupingDialog
 			dlg = GroupingDialog(self, self.page.app18, self.page.pageGrid)
 			dlg.show()
-		self.groupingButton = qtw2.PushButton(
-			self,
-			text = 'Grouping',
-			icon = qicons.Icon(qshot.ROOT + '/qgrid2/icons/16/grouping-no-arrow.png').getQIcon(),
-			objectName = 'qubePlay',
-			flat = True,
-			tip = 'Set grid grouping',
-			clicked = setGrouping,
-			parentLayout = self)
 
 		self.openButton = qtw2.PushButton(
 			self,
@@ -85,6 +98,17 @@ class ToolBar(ToolBar):
 			flat = True,
 			tip = 'Open output folder',
 			clicked = lambda x: self.signal_command.emit(c.deadline.open_destdir, {}),
+			parentLayout = self)
+
+		self.groupingButton = qtw2.PushButton(
+			self,
+			text = '',
+			icon = qicons.Icon(qshot.ROOT + '/qgrid2/icons/16/grouping-no-arrow.png').getQIcon(),
+			objectName = 'qubePlay',
+			flat = True,
+			tip = 'Set grid grouping',
+			minimumWidth = 50,
+			clicked = setGrouping,
 			parentLayout = self)
 
 
