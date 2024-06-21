@@ -251,8 +251,8 @@ class UserListMenu(QtGui.QMenu):
 				continue
 			ac = qth.makeAction(
 				menu, usr['name'],
-				lambda *x: partia(self.userSelected, usr),
-				#qicons.shotgun.HumanUser,
+				partial(self.userSelected, usr),
+				qicons.shotgun.HumanUser,
 				checkable=True
 			)
 			if selectUser:
@@ -306,7 +306,7 @@ class UserListMenu(QtGui.QMenu):
 		bar.somethingSelected.connect(userSelected)
 		return bar
 
-	def userSelected(self, user):
+	def userSelected(self, user, *x):
 		self.userSelectedSignal.emit(user)
 		self.signal_command.emit('userSelected', user)
 
