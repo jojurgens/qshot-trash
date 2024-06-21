@@ -1196,7 +1196,7 @@ class EntityPage(object):
 			self.__dict__.setdefault('entityPageDialogs', {})
 			key = (args['entity_type'].lower(), self.project['code'])
 
-			if key not in self.entityPageDialogs:# type: ignore
+			if key not in self.entityPageDialogs:# type: ignore #  or qshot.DEBUGMODE:
 				tm = time.time()
 				self._log.debug('Showing %s window' % args['entity_type'])
 				import qshot.application

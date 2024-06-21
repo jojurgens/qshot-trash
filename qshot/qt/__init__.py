@@ -454,6 +454,42 @@ def _patch_qt_logging():
 	except:
 		pass
 
+_ENABLE_WEBVIEW = True
+
+class _QWebViewPlaceHolder(QtGui.QWidget):
+	def __init__(self, *args, **kwargs):
+		super(_QWebViewPlaceHolder, self).__init__(*args, **kwargs)
+		self.layout = QtGui.QVBoxLayout(self)
+
+		self.text_browser = QtGui.QTextBrowser(self)
+		self.text_browser.hide()
+
+		self.button = QtGui.QPushButton(self)
+		self.button.hide()
+		self.button.clicked.connect(self.open_url)
+
+		self.layout.addWidget(self.text_browser)
+		self.layout.addWidget(self.button)
+
+		self.url = ""
+
+	def setHtml(self, html, **swallow):
+		self.text_browser.setHtml(html)
+		self.text_browser.show()
+		self.button.hide()
+
+	def setUrl(self, url):
+		url = url.toString()
+		self.url = url
+		self.button.setText(url)
+		self.button.show()
+		self.text_browser.hide()
+
+	def open_url(self):
+		import webbrowser
+		if self.url:
+			webbrowser.open(self.url)
+
 if __name__=='__main__':
 	_globs = []
 	for k in sorted(globals()):

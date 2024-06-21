@@ -498,7 +498,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		if selectSequences:
 			page.setSelectedSequences(selectSequences, selectShots)
-		else:
+		elif args:
 			if 'textSearch' in args:
 				page.setTextSearch(args['textSearch'])
 			else:

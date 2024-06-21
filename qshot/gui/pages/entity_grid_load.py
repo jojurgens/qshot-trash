@@ -449,7 +449,8 @@ class GridLoader(object):
 						s[col.code] = ''
 
 		self._timer.finish_timer(
-			'populate_versions', 'Injected versions into grid (strategy: %s, %i entites)' % (strategy, len(entity_list))
+			'populate_versions',
+			'Injected versions into grid (strategy: %s, %i entites)' % (strategy, len(entity_list))
 		)
 
 

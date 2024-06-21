@@ -167,9 +167,8 @@ class PlaybackMixin(object):
 		if rrvv and do_play:
 			rrvv.play()
 			if showBusyCursor:
-				# FIXME: This won't work when called from ToolBar buttons.
-				#        We have to set buttton as cursor target then.
-				# Maybe we don't want to show cursor when using RvPush?
+				# FIXME: setBusyCursor won't work when called from ToolBar buttons
+				# - we have to set buttton as cursor target then.
 				qgrid = getattr(self, 'CONTROLLER', getattr(self, 'pageGrid'))
 				self._mainWindow.setBusyCursor(
 					restore=1000, widget=qgrid.viewManager.currentView
