@@ -18,6 +18,9 @@ from ..exceptions import ResolvePathError
 from .. import util
 from .project import _split_projectdir
 
+if False:
+	from . import version_2023 as _resolve_version_new # avpid circular import
+
 REGEX_VERSION_NUMBER = r'v\d{3}' # Special thanks to Dyrkorn
 if __name__=='__main__':
 	assert re.search(REGEX_VERSION_NUMBER, 'foo/v001/').group(0)      == 'v001' # type: ignore
@@ -29,7 +32,15 @@ def is_versionnumber(text): # i hate regex
 
 
 def get_versiondata(path, check_compatibility=True):
+	# type: (str, bool) -> _resolve_version_new.ResolvedVersionData
 	r"""
+	Exctracts various version data by parsing the path to a version and
+	making some educaed guesses. This is a VERY hand crafted and hacky
+	solution that works with most Qvisten version paths as of 2024, but will
+	need to be kept up to date in the future. 
+	"""
+	#
+	"""
 	TODO: purged versions
 	\\qfile01\storage\purgatory\heltsuper\feature\output\preview\q103.0\shots\q103.0_s004.0\bg-v001
 
@@ -38,6 +49,7 @@ def get_versiondata(path, check_compatibility=True):
 	TODO: rendertemp - currently just an ugly hack
 	'storage01/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s004.0/v001/cache'
 	"""
+
 	if ('sabeltann2' in path or 'fullgass' in path) and check_compatibility:
 		raise NotImplementedError('Use qtemplates.resolve.version_2023 for new projects')
 	# ERRORS:

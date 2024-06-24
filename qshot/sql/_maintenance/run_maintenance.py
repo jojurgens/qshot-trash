@@ -54,7 +54,8 @@ COMMANDS = (
 	'version_set_shotseqname',
 	'version_set_sizes',
 	'set_taskwork_groupname',
-	'set_entity_counts'
+	'set_entity_counts',
+	'fix_version_names'
 )
 def main():
 	print(sys.argv)
@@ -164,9 +165,9 @@ def main():
 			from qshot.entities.version.mediainfo import basj
 		APP.version_set_sizes()
 
-	if 'set_taskwork_groupname' in what or what==['all']:
-		from qshot.apps.qproject.qore_sync.qore_sync_hell import set_taskwork_groupname
-		set_taskwork_groupname.main()
+##	if 'set_taskwork_groupname' in what or what==['all']:
+##		from qshot.apps.qproject.qore_sync.qore_sync_hell import set_taskwork_groupname
+##		set_taskwork_groupname.main()
 
 	if 'set_entity_counts' in what or what==['all']:
 		import qshot.sql.maintenance.set_project_entity_counts as counts
@@ -178,7 +179,9 @@ def main():
 		from qshot.sql._maintenance.maintenance import set_version_wh
 		set_version_wh()
 
-
+	if 'fix_version_names' in what or what==['all']:
+		from qshot.apps.scan_versions._cleanup_version_names import fix_stupid_versionnames
+		fix_stupid_versionnames()
 
 
 	#if 'hello':
