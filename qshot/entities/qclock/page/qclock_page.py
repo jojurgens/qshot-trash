@@ -1,8 +1,6 @@
-from qshot.qsix import reload
 from qshot import constants as c
 from qshot import loggers
 from qshot import Path
-from qshot.api import taskwork as api_taskwork
 from qshot.api import taskwork_approval
 import qshot.gui.menus
 from qshot.qt import pyqode
@@ -121,7 +119,10 @@ class Page(entity_page.EntityPage):
 
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()
-		self.toolBar.submitButtonClicked.connect(self.submitToApproval)
+		def whyTheFUckThisNotWorkOnMac(*x):
+			self.submitToApproval(*x)
+
+		self.toolBar.submitButtonClicked.connect(lambda *x: whyTheFUckThisNotWorkOnMac(*x))
 
 	def submitToApproval(self):
 		self._setStatus('rev')
@@ -165,9 +166,27 @@ class Page(entity_page.EntityPage):
 			):
 				return
 
-		taskwork_approval.submit_to_db(self, rows, status)
+		if qshot.REST:
+			qshot._api_request(
+				'qclock/submit_hours', {
+					'rows': rows, 'status': status, 'hello': '023902398ed'
+				})
+		else:
+			taskwork_approval.submit_to_db(None, rows, status)
+
+		self.app18._set_qclock_context(why='submitted_hours', force=True)
 
 
 	def setTaskWorkStatus2(self, rows=None, day=None, value=''):
+		# FixMe: Merge with the above. This is used by contextMenu,
+		# while submitToApproval/_setStatus is used by toolbar button
 		rows = taskwork_approval.convert_stupid_schema(rows, day)
-		taskwork_approval.submit_to_db(self, rows, value)
+
+		if qshot.REST:
+			qshot._api_request(
+				'qclock/submit_hours', {
+					'rows': rows, 'status': value, 'hello': '2023983j'
+				})
+		else:
+			taskwork_approval.submit_to_db(None, rows, value)
+		self.app18._set_qclock_context(why='submitted_hours', force=True)
