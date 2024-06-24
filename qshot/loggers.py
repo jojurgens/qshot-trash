@@ -6,6 +6,7 @@ import logging.handlers
 from logging import DEBUG, INFO, WARN, ERROR, CRITICAL # type: ignore
 
 import qshot
+import _qshot_bootstrap
 from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING # type: ignore
 from qshot.qsix import basestring, unicode
 
@@ -390,6 +391,9 @@ def addFileHandler(logger=None, logfile='',
 	logger.addHandler(handler)
 
 def chooseLevel(logger, tm, treshold=0.5):
+	if _qshot_bootstrap.RUNNING_QAPI:
+		return logger.nag if tm < treshold else logger.debug
+
 	if tm < treshold:
 		return logger.nag
 	elif tm < treshold * 1.01:

@@ -1,4 +1,4 @@
-__version__ = '3.16.0f'
+__version__ = '3.16.0i'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
@@ -75,6 +75,7 @@ FAKE_LINUX = LINUX or '-linux' in sys.argv
 
 # Starting to gather up environment varaibles that are defined all over the place
 NO_QT = os.getenv('RUNNING_QAPI')
+RUNNING_QAPI = os.getenv('RUNNING_QAPI')
 
 # ======================================================================================
 
@@ -738,6 +739,7 @@ def background_import(no_thread=False):
 		return thread
 
 _LOG_BETA = True
+_DEFAULT_LOGLEVEL = 'INFO'
 def setup_logging(
 	    loglevel = 0,
 	    log_broadcast = False,
@@ -754,7 +756,7 @@ def setup_logging(
 		if log_all:
 			loglevel = 'DEBUG'
 		else:
-			loglevel = sysargv.get('loglevel', loglevel) or 'DEBUG'
+			loglevel = sysargv.get('loglevel', loglevel) or _DEFAULT_LOGLEVEL
 	if not log_broadcast:
 		log_broadcast = log_all or sysargv.get('log_broadcast', log_broadcast)
 	if not log_prints:

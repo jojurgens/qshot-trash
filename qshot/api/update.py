@@ -425,7 +425,8 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Non
 	the value directly on the record, but we route as many record updates as
 	possible through this, in order to keep track of what changes are made by
 	all parts of Qshot."""
-	LOG.info(u"_set_record_value(%s, %s, %s')" % (record, column, value))
+	if column not in ('updated_at', 'updated_by_str'):
+		LOG.info(u"_set_record_value(%s, %s, %s')" % (record, column, value))
 	if value == qshot.NULL:
 		return qshot.NULL, None
 
