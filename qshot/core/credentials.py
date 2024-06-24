@@ -188,6 +188,13 @@ def rest_credentials(verbosity=1):
 
 	If the QApi credentials are not specified in environment variables,
 	it imports the credentials from the database settings file on the server.
+
+	To force Qshot to use a different api server instance, set the `QAPI_URL` env var: ::
+
+	   QAPI_URL=http://localhost/qapi/v1
+	   QAPI_URL=https://api.qvisten.no/qapi-livedev/v1
+	   QAPI_URL=https://api.qvisten.no/qapi-dev/v1
+	   # and so on
 	"""
 	# type: (int) -> ApiCredentials
 
@@ -211,13 +218,18 @@ def rest_credentials(verbosity=1):
 	# Import the credentials from the database settings file
 	foo = import_credentials()
 
-	url  = foo.API_URLS[1] if 'master' not in __file__ else foo.API_URLS[0]
+	# Set url to prod if this is qshot-master. Otherwise set it to api-dev
+	url  = (
+		foo.API_URLS[1] if 'master' not in __file__ # https://api.qvisten.no/qapi-dev/v1
+		else foo.API_URLS[0] # https://api.qvisten.no/qapi/v1
+	)
 	name = name or foo.API_NAME
 	key  = key or foo.API_KEY
 	from_where = 'database_settings.py'
 
 	# Apply any overrides if specified in environment variables
 	if os.getenv('QAPI_URL'):
+		# Override url - for example https://api.qvisten.no/qapi-livedev/v1 or http://localhost/qapi/v1
 		url = os.getenv('QAPI_URL')
 		from_where = 'environment variable'
 
