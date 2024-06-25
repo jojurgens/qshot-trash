@@ -899,6 +899,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
 	attached_files = sq.Column(sq.Text)
+	closed_by      = sq.Column(sq.String(128), default='',  info={'no_events': True})
 
 	@sq.orm.validates('linked_entity_type')
 	def _validate_set_thumbnail(self, key, value):
@@ -907,6 +908,17 @@ class Note(_b.EntityBase, DeclarativeBase,
 				self._set_note_thumbnail(value)
 			else:
 				self._set_note_thumbnail()
+		return value
+
+	@sq.orm.validates('closed')
+	def _validate_closed(self, key, value):
+		if value:
+			self.closed_by = '%s, %s' % (
+			    qshot.LoggedInUser.shortname,
+			    dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+			)
+		else:
+			self.closed_by = ''
 		return value
 
 	@sq.orm.validates('takes')

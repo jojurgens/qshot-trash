@@ -503,7 +503,7 @@
                 <string/>
                </property>
                <property name="icon">
-                <iconset resource="../../../ui/icons/qrc.qrc">
+                <iconset>
                  <normaloff>:/status/ip</normaloff>:/status/ip</iconset>
                </property>
                <property name="flat">
@@ -1175,6 +1175,19 @@ QPushButton::menu-indicator {
            </widget>
           </item>
           <item>
+           <widget class="QLabel" name="f_closed_by">
+            <property name="styleSheet">
+             <string notr="true">color: rgb(180,180,180)</string>
+            </property>
+            <property name="text">
+             <string>Closed by Bobby.Bang, Aug 38, 1944</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="AttachedFilesWidget" name="attachedFilesWidget" native="true">
             <property name="minimumSize">
              <size>
@@ -1640,6 +1653,7 @@ border: 1px solid rgb(45,45,45);</string>
          <zorder>verticalSpacer_6</zorder>
          <zorder>_row6b_toolsEditClose</zorder>
          <zorder>attachedFilesWidget</zorder>
+         <zorder>f_closed_by</zorder>
         </widget>
        </widget>
       </item>

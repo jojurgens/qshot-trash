@@ -75,9 +75,15 @@ if 'qshot' not in __file__ and r'\\qfile02\repository\custom\qdead' not in sys.p
 	sys.path.insert(4, r'C:\qvisten_pipeline\qshot\qshot-master')
 
 import qshot.api as qshot_api
-import qdead
-import qdead.api.query
-import qdead.qshot_util
+if 'qshot' in __file__:
+	from qshot.lib import qdead
+	from qshot.lib.qdead.api import query as qdead_query
+	from qshot.lib.qdead import qshot_util
+else:
+	import qdead
+	from qdead.api import query as qdead_query
+	from qdead import qshot_util
+
 import qshot.api as qshot_api
 
 LOG = logging.getLogger('qdead.event_handler')
@@ -99,7 +105,7 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 	if event=='OnJobDeleted':
 		job = None
 	else:
-		job = qdead.api.query.find_jobs(_id=job_id)
+		job = qdead_query.find_jobs(_id=job_id)
 		if job:
 			job = job[0]
 		else:
@@ -116,8 +122,8 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 		#return result
 		metadata = qdead.qshot_util.get_qshot_metadata(job) or {}
 		shot_id    = metadata.get('shot',    {}).get('id', '')
-		version_id = metadata.get('version', {}).get('id', '')
 		task_id    = metadata.get('task',    {}).get('id', '')
+		version_id = metadata.get('version', {}).get('id', '')
 
 	result.update({
 		'event': event,
@@ -162,8 +168,7 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 		LOG.debug('Resolved task: %s' % result['task'])
 		LOG.debug('Resolved stuff in {:.1f} seconds'.format(time.time()-tm))
 
-		qshot_changes, version_status, task_status \
-			= qdead.qshot_util.set_status(**result)
+		qshot_changes, version_status, task_status = qshot_util.set_status(**result)
 
 		result.update({
 			'qshot_changes': qshot_changes,
