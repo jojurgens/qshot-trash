@@ -48,7 +48,7 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 		super(Page, self).buildPageGui(subtabNameHack=subtabNameHack)
 		self.toolBar.sig_note_filters_changed.connect(self.load)# deprecate this
 
-	def reload(self):
+	def reload(self, *args, **kwargs):
 		filters = self.sidebar.get_filters('reload')
 		#ids = [x['id'] for x in
 		self.load(filters=filters)

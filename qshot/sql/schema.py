@@ -1,6 +1,6 @@
 # Run qshot.sql.util.write_schema to update this file
-# Auto generated on June 10, 2024 02:18:13
-# qshot 3.15.4b
+# Auto generated on June 18, 2024 14:31:57
+# qshot 3.16.0b
 
 from __future__ import print_function
 
@@ -1677,7 +1677,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                              'length': 64,
                              'name': 'projectname',
                              'type': 'Unicode'},
-             'qshot_version': {'default': '3.15.4b',
+             'qshot_version': {'default': '3.16.1-beta5',
                                'length': 16,
                                'name': 'qshot_version',
                                'type': 'String'},
@@ -2017,6 +2017,11 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                      'name': 'author',
                      'type': 'String'},
           'closed': {'default': 0, 'name': 'closed', 'type': 'Boolean'},
+          'closed_by': {'column_info': {'no_events': True},
+                        'default': '',
+                        'length': 128,
+                        'name': 'closed_by',
+                        'type': 'String'},
           'code': {'length': 256, 'name': 'code', 'type': 'String'},
           'content': {'default': '',
                       'length': 4444,

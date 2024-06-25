@@ -420,7 +420,26 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			if k =='content':
 				field = self.gui.f_content_edit
 			if field:
-				qth.setValue(field, v, blockSignals=True)
+				if k=='closed_by':
+					if note['closed_by']:
+						# text normally like this: 'Jo, 2024-06-25 19:15:12'
+						who = note['closed_by'].split(',')[0]
+						when = dt.datetime.strptime(note['closed_by'].split(', ')[1], '%Y-%m-%d %H:%M:%S')
+						# Show time if closed within last week, year if not closed THIS year
+						if when > dt.datetime.now() - dt.timedelta(days=7):
+							# closed by X - Monday, April 12 - 18:22
+							text = 'Closed by %s\n%s' % (
+								who, when.strftime('%A, %B %d - %H:%M')
+							)
+						elif when.year != dt.datetime.now().year:
+							text = 'Closed by %s\n%s' % (who, when.strftime('%B %d, %Y'))
+						else:
+							text = 'Closed by %s\n%s' % (who, when.strftime('%A, %b %d'))
+					else:
+						text = ''
+					qth.setValue(field, text)
+				else:
+					qth.setValue(field, v, blockSignals=True)
 
 		# Set icons on step/type/status buttons
 		self.gui.stepStatusTypeButtonsWidget.refreshMenus(note)

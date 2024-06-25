@@ -25,7 +25,7 @@ WHERE Note.retired = 0
 
 GROUP BY Note.id
 
-SELECT COUNT(Reply_1.id) AS reply_count, Note.id AS Note_id, Note.code AS Note_code, Note.created_by_str AS Note_created_by_str, Note.updated_by_str AS Note_updated_by_str, Note.created_at AS Note_created_at, Note.updated_at AS Note_updated_at, Note.retired AS Note_retired, Note.projectname AS Note_projectname, Note.author AS Note_author, Note.status AS Note_status, Note.closed AS Note_closed, Note.type AS Note_type, Note.linked_entity_type AS Note_linked_entity_type, Note.link_code AS Note_link_code, Note.step AS Note_step, Note.subject AS Note_subject, Note.content AS Note_content, Note.attachment AS Note_attachment, Note.updated_by_id AS Note_updated_by_id, Note.created_by_id AS Note_created_by_id, Note.project_id AS Note_project_id  FROM Note
+SELECT COUNT(Reply_1.id) AS reply_count, Note.id AS Note_id, Note.code AS Note_code, Note.created_by_str AS Note_created_by_str, Note.updated_by_str AS Note_updated_by_str, Note.created_at AS Note_created_at, Note.updated_at AS Note_updated_at, Note.retired AS Note_retired, Note.projectname AS Note_projectname, Note.author AS Note_author, Note.status AS Note_status, Note.closed_by AS Note_closed_by, Note.closed AS Note_closed, Note.type AS Note_type, Note.linked_entity_type AS Note_linked_entity_type, Note.link_code AS Note_link_code, Note.step AS Note_step, Note.subject AS Note_subject, Note.content AS Note_content, Note.attachment AS Note_attachment, Note.updated_by_id AS Note_updated_by_id, Note.created_by_id AS Note_created_by_id, Note.project_id AS Note_project_id  FROM Note
 LEFT OUTER JOIN Reply AS Reply_1 ON Note.id = Reply_1.note_id
 LEFT OUTER JOIN Project AS Project_1 ON Project_1.id = Note.project_id
 WHERE Note.retired = 0
@@ -36,7 +36,7 @@ GROUP BY Note.id
 COLUMNS = '''COUNT(Reply_1.id) AS reply_count, Note.id AS Note_id, Note._thumbnail AS Note__thumbnail, Note.code AS Note_code,
 Note.created_by_str AS Note_created_by_str, Note.updated_by_str AS Note_updated_by_str, Note.created_at AS Note_created_at,
 Note.updated_at AS Note_updated_at, Note.retired AS Note_retired, Note.projectname AS Note_projectname,
-Note.author AS Note_author, Note.status AS Note_status, Note.closed AS Note_closed, Note.type AS Note_type,
+Note.author AS Note_author, Note.status AS Note_status, Note.closed AS Note_closed, Note.closed_by AS Note_closed_by, Note.type AS Note_type,
 Note.linked_entity_type AS Note_linked_entity_type, Note.link_code AS Note_link_code, Note.step AS Note_step,
 Note.subject AS Note_subject, Note.content AS Note_content, Note.attachment AS Note_attachment,
 Note.updated_by_id AS Note_updated_by_id, Note.created_by_id AS Note_created_by_id,
@@ -58,6 +58,7 @@ DEFAULT_FILTERS = {'active_projects': True,
                    'note_created_enable': False}
 
 # Look, Mommy: This is how I want it to work
+"""
 x ={'path': 'Note.tasks.Task',
     'conditions': [
         ['users', 'contain', [{'id': 836,'name': u'Borja Veganzones'}]],
@@ -67,7 +68,7 @@ x ={'path': 'Note.tasks.Task',
         ['link_type', 'is', 'Shot']],
     'operator': 'all'
     }
-
+"""
 def equals_or_like(shitbang, value):
 	if '%' in value:
 		return  "AND %s LIKE '%s'\n" % (shitbang, value)

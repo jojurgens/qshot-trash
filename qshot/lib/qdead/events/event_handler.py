@@ -1,4 +1,68 @@
-from __future__ import print_function
+"""
+
+
+## qdead.events.event_handler
+
+Handles various events related to Deadline jobs.
+If Qshot metadata has been set on the job (`shot_id`, `version_id`, `task_id`, etc),
+it will set the status on the corresponding QShot entities to reflect the currrent
+status of the job
+
+Parameters:
+ * `event`: The name of the event to handle.
+ * `job_id`: The ID of the job related to the event.
+ * `shot_id`: The ID of the shot related to the event.
+ * `version_id`: The ID of the version related to the event.
+ * `task_id`: The ID of the task related to the event.
+ * `qstatus_version`: The version of QStatus.
+ * `qstatus_host`: The host of QStatus.
+
+Returns a dict containing the updated status of the job, shot, version, and task.
+
+Example usage:
+
+```python
+handle_event(
+    'OnJobDeleted',
+    job_id='6336f131dc914e01a9bcf65a',
+    qstatus_host='STASJON109',
+    qstatus_version='1.0.2x3',
+    shot_id='53771',
+    task_id='272502',
+    version_id='233774'
+)
+```
+"""
+
+# 'OnJobDeleted': If this event is triggered, the function does not attempt to find the
+# job related to the event. It sets job to None and skips the job retrieval and logging process.
+# The function then proceeds to handle the event without job-related data.
+#
+# 'OnJobSuspended' (or any other event type not equal to 'OnJobDeleted'): If
+# this event is triggered, the function attempts to find the job related to
+# the event. If the job is found, it retrieves the job data and logs the
+# time taken to resolve the job. It then proceeds to handle the event with
+# the retrieved job data.
+#
+# Generally, stuff works something like this:
+#
+# * It first extracts metadata from the job's properties. This should already have
+# been set by `qshot_util.set_qshot_metadata`
+#
+# * If the 'animpublish.render' property in the metadata is 'False', it logs a
+# warning message and returns the current result without making any changes.
+#
+# * If the job's name contains 'ClothStitch' or 'GroomStitch', it checks if
+# there's an 'Arnold' job in the same batch. If not, it logs a warning
+# message and returns the current result without making any changes.
+#
+# * It skips jobs whose type is 'qshot', since we don't track status on those
+#
+# * If a Qshot Version and/or Task id is defined on the job, it attempts to find the corresponding Qshot entities.
+# WHen succesful, it calls the `set_status` function with
+# the current job status, which will update the status on the task/version.
+
+
 import os, sys, time
 import logging
 import datetime as dt
@@ -11,9 +75,15 @@ if 'qshot' not in __file__ and r'\\qfile02\repository\custom\qdead' not in sys.p
 	sys.path.insert(4, r'C:\qvisten_pipeline\qshot\qshot-master')
 
 import qshot.api as qshot_api
-import qdead
-import qdead.api.query
-import qdead.qshot_util
+if 'qshot' in __file__:
+	from qshot.lib import qdead
+	from qshot.lib.qdead.api import query as qdead_query
+	from qshot.lib.qdead import qshot_util
+else:
+	import qdead
+	from qdead.api import query as qdead_query
+	from qdead import qshot_util
+
 import qshot.api as qshot_api
 
 LOG = logging.getLogger('qdead.event_handler')
@@ -38,7 +108,7 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 	if event=='OnJobDeleted':
 		job = None
 	else:
-		job = qdead.api.query.find_jobs(_id=job_id)
+		job = qdead_query.find_jobs(_id=job_id)
 		if job:
 			job = job[0]
 		else:
@@ -53,10 +123,10 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 	if not shot_id:
 		result['warning'] = 'version_id has not been set on the job. Thats silly'
 		#return result
-		metadata = qdead.qshot_util.get_qshot_metadata(job)
+		metadata = qdead.qshot_util.get_qshot_metadata(job) or {}
 		shot_id    = metadata.get('shot',    {}).get('id', '')
-		version_id = metadata.get('version', {}).get('id', '')
 		task_id    = metadata.get('task',    {}).get('id', '')
+		version_id = metadata.get('version', {}).get('id', '')
 
 	result.update({
 		'event': event,
@@ -101,8 +171,7 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 		LOG.debug('Resolved task: %s' % result['task'])
 		LOG.debug('Resolved stuff in {:.1f} seconds'.format(time.time()-tm))
 
-		qshot_changes, version_status, task_status \
-			= qdead.qshot_util.set_status(**result)
+		qshot_changes, version_status, task_status = qshot_util.set_status(**result)
 
 		result.update({
 			'qshot_changes': qshot_changes,

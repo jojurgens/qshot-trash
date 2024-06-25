@@ -30,6 +30,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    task_columns.TaskStepColumn(gridConfig=666, width=20, hidden=True),
 		    ('author',          '',                 'str',      False,      {}),
 			('closed',          '',                 'bool',     False,      {}),
+			('closed_by',       '',                 'str',     False,      {}),
 		    ('reply_count',     'Replies',          'int',      False,      {'dataSetter': self._get_reply_count}),
 			('subject',         '',                 'str',      True,       {'wordwrap': True, 'html': True, 'lineBreaks': True,
 		                                                                     'dataSetter': self._get_subject,
@@ -73,9 +74,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		           'updated_by_str': 50}
 
 		no_grouping = ['code', 'thumbnail','id','hack', 'path_thumbnail','path_thumbnail_source',]
-		columns_hide = {}
 		self.columns = []
-		columnconfig = []
 		for entry in _columns_config:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
