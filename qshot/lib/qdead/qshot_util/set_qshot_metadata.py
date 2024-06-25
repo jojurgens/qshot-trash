@@ -7,10 +7,13 @@ import qshot.api as qshot_api
 ##from qshot.lib.qtemplates.resolve import version as resolve
 from qshot.lib.qtemplates.resolve import resolve_project
 from qshot.lib.qtemplates.resolve.version_2023_b import resolve_versiondata
-
-import qdead
-import qdead.api.query
-reload(qdead.api.query)
+try:
+	import qdead
+	import qdead.api.query as qdead_query
+	reload(qdead.api.query)
+except:
+	from qshot.lib import qdead
+	from qshot.lib.qdead.api import query as qdead_query
 
 LOG = logging.getLogger('qdead.qshot')
 

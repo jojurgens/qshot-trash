@@ -197,6 +197,10 @@ def _entity_hash(
 		else:
 			if isinstance(entity, dict):
 				data = entity
+			elif 'qshot.api2.entitylist' in str(entity.__class__):
+			# Fuck fucketi fukc fik fick
+				# api2, most likely
+				data = entity.DATA
 			else:
 				data = entity.__dict__
 			entity_type = data['entity_type']

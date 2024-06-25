@@ -221,6 +221,7 @@ class GridLoader(object):
 					query_timing=entity_list._timing['execute']['execute'],
 			)))
 		if not entity_list:
+			# FixMe: SHotDetails grid not clearing (fullgass q82)
 			self._loadprog.debug('Nothing found; clear grid and abort')
 			self.DADDY.page._clearPage()
 			return

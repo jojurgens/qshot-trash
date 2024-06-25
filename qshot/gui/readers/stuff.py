@@ -35,11 +35,7 @@ def get_shots(conditions = None,
 		        query_name = query_name)
 
 	# do query
-	shotlist = api._gui_find('Shot', **args)
-	isinstance(shotlist, api.ShotList)
-
-##	import reader4
-##	shotlist = reader4.find_2018_w_properties('Shot', **args)
+	shotlist = api._gui_find('Shot', **args) # type: api.ShotList
 
 	for entity in shotlist:
 		#func = entity.update_data if qshot._QGRID_ENTITY else entity.update
