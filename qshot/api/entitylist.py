@@ -65,13 +65,14 @@ class _TaskMixin(object):
 		TM = tm = time.time()
 
 		import qshot.gui.readers as rd
-		taskresult = rd.fetch_linked_tasks(self.entity_type, entities,
-										   step = step, status = status,
-										   user = user,
-										   columns = columns,
-										   caller = '_TaskMixin.fetch_tasks',
-										   _return_locals = True)
-		if not taskresult:
+		taskresult = rd.fetch_linked_tasks(
+			self.entity_type, entities,
+			step = step, status = status,
+			user = user,
+			columns = columns,
+			caller = '_TaskMixin.fetch_tasks'
+		)
+		if not taskresult or not taskresult['data']:
 			# FixMe: Still need to inject
 			print('No tasks found, oh noes')
 			all_tasks = TaskList()

@@ -169,6 +169,8 @@ class PlayerWidget(QtGui.QWidget):
 	def togglePlay(self):
 		"""Toggle play/pause status
 		"""
+		if self.mediaPlayer is None:
+			return
 		self.log.debug('')
 		if self.mediaPlayer.is_playing():
 			self.pause()

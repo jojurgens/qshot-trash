@@ -677,7 +677,7 @@ class EntityListRelations(_Base):
 	def _fetch_child_links_m2o(self, link_type, relation_column=''):#, attr_this_side=''):
 		from .entitylist_base import EntityList
 		if isinstance(self, EntityList) and self._raw == []:
-			# FixMe: Meant to return correct EntityList type here, even though it's empty. 
+			# FixMe: Meant to return correct EntityList type here, even though it's empty.
 			## return return_class(empty=True)
 			return []
 
@@ -826,13 +826,17 @@ class TaskMixin(object):
 	# unittest 78393
 	# todo: handle when empty shotlist, no tasks, etc
 	# calls reader2._fetch_linked_tasks()
-	def fetch_tasks(self, columns='all',
-	                step = None,
-	                status = None,
-	                user = None,
-	                print_=False,
-	                _inject_debug_data=None,
-	                caller=''):
+	def fetch_tasks(
+		    self,
+		    columns = 'all',
+		    step = None,
+		    status = None,
+		    user = None,
+		    print_ = False,
+		    _inject_debug_data = None,
+		    _return_locals = 'dev' not in __file__.lower(),
+		    caller=''
+		):
 		"""Pretty sure this is totally redundant. Will deprecate this, but
 		keeping it for a while since having an alternative way of fetching stuff
 		is useful when unittesting"""
@@ -842,7 +846,7 @@ class TaskMixin(object):
 		# todo, real filters! - maint.task_set_thumbnail_shot() needs better task fetching
 		#from qshot.api import TaskList # circular import errors are the best!
 
-		etype = self.entity_type.lower()
+##		etype = self.entity_type.lower()
 
 		if 'List' in str(self.__class__.__bases__[0]):
 			entities = self
@@ -850,12 +854,14 @@ class TaskMixin(object):
 			entities = [self]
 
 		TM = tm = time.time()
-		taskresult = taskread.fetch_linked_tasks(self.entity_type, entities,
-												 step = step, status = status,
-												 user = user,
-												 columns = columns,
-												 caller = '_TaskMixin.fetch_tasks',
-												 _return_locals = True)
+		taskresult = taskread.fetch_linked_tasks(
+			self.entity_type, entities,
+			step = step, status = status,
+			user = user,
+			columns = columns,
+			caller = '_TaskMixin.fetch_tasks',
+			_return_locals = _return_locals
+		)
 		all_tasks = entitylist.TaskList()
 		if taskresult:
 			all_tasks._dicts_to_entities(taskresult['data'])

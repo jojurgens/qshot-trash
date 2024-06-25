@@ -781,15 +781,18 @@ class EntityPage(object):
 			self._logload.debug('clear page')
 			self.clear()
 		else:
-			self._mainWindow.setBusyCursor(3000)
-			##self.clear()
+			if hasattr(self, '__mainWindow'):
+				self._mainWindow.setBusyCursor(3000)
+
 			if hasattr(self.pageGrid.view3(), 'header'):
 				self.pageGrid.view3().header().setDisabledStyleSHeet(True)
 
 			QtGui.QApplication.processEvents()
 			self.loadManager.gigaLoad(filters=filters,
 			                          caller=caller)
-			self._mainWindow.setArrowCursor()
+
+			if hasattr(self, '__mainWindow'):
+				self._mainWindow.setArrowCursor()
 
 			if hasattr(self.pageGrid.view3(), 'header'):
 				self.pageGrid.view3().header().setDisabledStyleSHeet(False)
@@ -1010,6 +1013,8 @@ class EntityPage(object):
 		# New Command thing that includes entities and stuff with args and
 		# auto discovers what action to run.
 		# Don't think this is used much yet
+		import qshot
+
 		args = args or {}
 		args = {
 		    'entities': self.entities(),

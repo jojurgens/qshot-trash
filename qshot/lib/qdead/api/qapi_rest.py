@@ -1,4 +1,14 @@
-#!/usr/bin/python
+"""
+Daniel's Fuynky WRapper (tm)
+Provides a Python interface for interacting with the Qvisten Animation API.
+It supports both Python 2 and Python 3, and includes a wrapper class for making
+GET and POST requests to the API.
+
+```python
+import pprint
+poof = request('qdead/qshot_metadata/63221f2242354c01a596c806')
+pprint.pprint(poof)
+"""
 
 import socket
 import time
@@ -26,7 +36,7 @@ LOG.setLevel(logging.INFO)
 
 #QAPI_URL = 'http://stasjon109/qapi/v1'
 
-if 'dev' in __file__:
+if 'dev' in __file__ or 'C:/' in __file__:
 	QAPI_URL = 'https://api.qvisten.no/qapi/v1'
 else:
 	QAPI_URL = 'https://api.qvisten.no/qapi/v1'
@@ -132,5 +142,5 @@ def request(endpoint, args=None):
 
 if __name__=='__main__':
 	import pprint
-	kuk = request('qdead/qshot_metadata/63221f2242354c01a596c806')  
+	kuk = request('qdead/qshot_metadata/63221f2242354c01a596c806')
 	pprint.pprint(kuk)

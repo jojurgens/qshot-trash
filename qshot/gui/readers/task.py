@@ -107,8 +107,8 @@ def fetch_linked_tasks(
 	    prnt = False,
 	    _return_locals = False
 	):
-	if _return_locals:
-		qshot.RAISE_HELL('_return_locals')
+	#if _return_locals:
+	#	qshot.RAISE_HELL('_return_locals')
 	tm = time.time()
 
 	# caller is expecting list of tasks to inject on each selected entity, so we

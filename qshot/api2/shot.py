@@ -12,7 +12,6 @@ import qshot.core.exceptions
 from qshot import loggers
 import qshot.sql.model as m
 import qshot.config.naming as qname
-from . import typehint_helpers
 
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE
@@ -21,6 +20,9 @@ else:
 
 from . import _base as base
 from . import db
+
+if qshot.TYPE_CHECKING:
+	from . import typehint_helpers
 
 LOG = loggers.getLogger(__name__)
 

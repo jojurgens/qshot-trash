@@ -1,3 +1,28 @@
+"""
+
+Manages and updates statuses on Qshot entities based on the status of various Deadline jobs.
+
+* `set_status` - Updates the status of versions and tasks based on a given
+Deadline even, such as `OnJobSubmitted`, `OnJobStarted`, `OnJobFinished` and so on.
+
+* `_decide_current_statuses` - Determines the appropriate statuses for
+both version and task based on the event type and the current status of
+related jobs or shots.
+
+* `_handle_deleted_job` - Adjusts status of versions and tasks when a Deadline job is deleted.
+
+* `job_status` - Fetches the current status of a job, taking
+into account specific characteristics like whether the job is queued or
+actively running.
+
+* `_batch_statuses` - Collects and returns statuses of all jobs in the
+same batch group as the given job. This information is used to assess the
+overall state of the batch operations.
+
+* `_get_all_shotjobs` - Retrieves all jobs related to a specific Qshot shot id,
+including those across various batch groups.
+"""
+
 from __future__ import absolute_import
 from qshot.qsix import map2
 __all__ = ['set_status']
@@ -61,7 +86,32 @@ class dead_statusnumbers:
 
 def set_status(event, job, shot_id, version, task, update_qshot=True,
 			   qstatus_version='', qstatus_host='', **swallow):
+	"""
+	Updates the status of versions and tasks based on a given event, and optionally updates QShot statuses.
+
+	The function follows these steps:
+	1. Resolves version and task entities based on input identifiers or objects.
+	2. Logs the initial action with resolved version and task details.
+	3. Depending on the event, decides on the new status for version and task or handles special cases.
+	4. Determines if updates should be made to QShot based on the resolved statuses.
+	5. Applies status updates to QShot entities if necessary and commits changes.
+	6. Cleans up or resets environment settings after operations.
+
+	Args:
+		`event` (str): The type of event that triggers the status update.
+		`job` (dict): Job data dict, potentially with job specifics.
+		`shot_id` (str): Identifier for the shot related to the job.
+		`version` (dict or int): Version data or identifier.
+		`task` (dict or int): Task data or identifier.
+		`update_qshot` (bool, optional): Flag to update QShot based on changes. Defaults to True.
+		`qstatus_version` (str, optional): Version information of the QStatus system.
+		`qstatus_host` (str, optional): Host information of the QStatus system.
+
+	Returns tuple of QShot changes dict and the new statuses for version and task.
+	"""
 	from qdead import LOG_MESSAGES # importing this here ensures that it's included in RollBar errror reports
+
+	# Resolving version and task entities if IDs or numeric references are provided
 	if isinstance(version, (int, long, dict)):
 		version = _resolve('Version', version)
 		task    = _resolve('Task', task)
@@ -78,11 +128,14 @@ def set_status(event, job, shot_id, version, task, update_qshot=True,
 		version_status, task_status = _handle_deleted_job(shot_id, version, task)
 		update_qshot = False
 	else:
+		# Decide on current statuses based on the event and job data
 		version_status, task_status = _decide_current_statuses(event, job, shot_id)
 
+	# If no changes are needed, no update to QShot is required
 	if version_status == task_status == 'NO CHANGES':
 		update_qshot = False
 
+	# Initialize changes dict for QShot
 	qshot_changes = {}
 	if task:
 		qshot_changes['task'] = {
@@ -95,6 +148,7 @@ def set_status(event, job, shot_id, version, task, update_qshot=True,
 	        'new_value': version_status,
 	    }
 
+	# Process updates if changes are confirmed
 	commit = False
 	if update_qshot:
 		os.environ['DONT_SET_USER'] = '1'
@@ -138,19 +192,46 @@ def set_status(event, job, shot_id, version, task, update_qshot=True,
 
 
 def _decide_current_statuses(event, job, shot_id):
+	"""
+	Decides the new statuses for both version and task based on the specified event and job context.
+
+	Args:
+		event (str): The type of event that has occurred which requires a status evaluation.
+		job (dict or int): The job object or identifier that is associated with the event.
+		shot_id (str): Identifier for the shot related to the job.
+
+	Returns:
+		tuple: A tuple containing the decided statuses for the version and task respectively.
+
+	The function processes through the following steps:
+	- Resolve the job object if only an identifier is provided.
+	- Log the handling of the event.
+	- Fetch batch statuses to see the collective status of all jobs in the same batch.
+	- Fetch all job statuses related to the specific shot.
+	- Determine new statuses based on the type of event and current statuses of related jobs.
+	"""
+
+	# Importing logging settings
 	from qdead import LOG_MESSAGES # importing this here ensures that it's included in RollBar errror reports
 
-	job     = _resolve('Job', job)
+	# Resolve job to full object if necessary, used for detailed logging
+	job = _resolve('Job', job)
 	LOG.debug('Handling event %s on job %s/%s'
 			  % (event, job['_id'], job['Props']['Name']))
+
+	# Retrieve status naming conventions from a centralized location
 	dnames = dead_statusnames
 
+	# Get statuses of all jobs in the same batch as the current job
 	batch_statuses = _batch_statuses(job)
-	all_shotjobs = _get_all_shotjobs(shot_id, job)
-	all_statuses = map2(job_status, all_shotjobs)
 
-	if event=='OnJobFailed' \
-	   or dnames.FAILED in batch_statuses:
+	# Retrieve all jobs related to the shot, to see overall shot activity
+	all_shotjobs = _get_all_shotjobs(shot_id, job)
+
+	# Map statuses from all jobs related to the shot
+	all_statuses = list(map(job_status, all_shotjobs))
+
+	if event=='OnJobFailed' or dnames.FAILED in batch_statuses:
 		if all([st in (dnames.COMPLETE,
 					   dnames.FAILED) for st in batch_statuses]):
 			# Set to TechFix (red icon) when current job has failed and all other
@@ -159,18 +240,21 @@ def _decide_current_statuses(event, job, shot_id):
 					 % qshot_statuses.TECHFIX)
 			version_status = task_status = qshot_statuses.TECHFIX
 		else:
-			LOG.info('Some jobs in batch have failed; set status to %s'
-					 % qshot_statuses.TECHCHECK)
+			# Not all jobs done or failed, set to TechCheck as a cautionary status
+			LOG.info('Some jobs in batch have failed; set status to %s' % qshot_statuses.TECHCHECK)
 			version_status = task_status = qshot_statuses.TECHCHECK
 
+	# Status setting for pre-task script initiation
 	elif event=='pre_task_script':
 		version_status = task_status = qshot_statuses.RUNNING
 		LOG.info('%s: version/task status: %s' % (event, version_status))
 
+	# Post-task script usually does not require any action
 	elif event=='post_task_script':
 		LOG.debug('post_task_script: Not gonna do anything here')
 		version_status = task_status = False, False
 
+	# Handle generic job-related events
 	elif event in ('OnJobSubmitted', 'OnJobStarted', 'OnJobRequeued',
 	               'OnJobReleased', 'OnJobPended', 'OnJobResumed',
 	               'OnJobSuspended', 'pre_job_script',
@@ -179,13 +263,12 @@ def _decide_current_statuses(event, job, shot_id):
 		# this moment, we'll simply set the Version status to Pending IF nothing
 		# else in the batch group is running - or to View if event is...
 		if dnames.RUNNING in batch_statuses:
-			# Other jobs running, so set Qshot status to Run
+			# Other jobs in the batch are still running, hence maintain a running status
 			LOG.info("%s - Other jobs in this batch group are still running,"
                      " setting version and task to 'Run'" % event)
 			version_status = task_status = qshot_statuses.RUNNING
-
 		else:
-			# Nothing running that belongs to this version, so set it to Pending
+			# No jobs are running, so set version to Pending as a placeholder status
 			LOG.info('%s - No other jobs running, so set version to Pending' % event)
 			version_status = 'pend'
 
@@ -201,19 +284,21 @@ def _decide_current_statuses(event, job, shot_id):
 				LOG.info('%s - No other jobs running, so set task to Pending' % event)
 				task_status = qshot_statuses.PENDING
 
+		# Special case handling when a job finishes and all batch statuses are complete
 		if event=='OnJobFinished' and batch_statuses in ([], [dnames.COMPLETE]):
 			# This needs more work - when are we gonna set task to View...
 			version_status = qshot_statuses.VIEW
 
 	elif event in ('OnJobDeleted', ):
-		LOG.error('Shouldnt have made it here')
+		LOG.error("Shouldn't have made it here")
 		version_status = task_status = 'NO CHANGES'
 
 	else:
-		LOG.error('Shouldnt have made it here')
+		LOG.error("Shouldn't have made it here")
 		version_status = task_status = 'NO CHANGES'
 
 	return version_status, task_status
+
 
 def _handle_deleted_job(shot_id, version, task):
 	LOG.debug("_handle_deleted_job('%s', '%s', '%s')"
