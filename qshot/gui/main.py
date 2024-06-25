@@ -836,7 +836,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def runTest(self, what, state=None):
 		if what=='runAllPageTests':
 			clock = self.showQClock(test=True)
-			QtGui.qApp.processEvents()
+			QtGui.QApplication.processEvents()
 			time.sleep(0.2)
 			clock.close()
 

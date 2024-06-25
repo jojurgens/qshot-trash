@@ -948,17 +948,17 @@ class CallbackHell(object):
 		# Args that will be passed to QClock api for saving the TaskWork
 		user = user or self.context.user['id']
 		params = {
-			'what':      what,
-			'user':      {'type': 'User', 'id': user['id'], 'login': user['login']},
-			'value':     value,
-			'task':      qshot._entity_hash(rows[0].qr_task),
-			'date':      rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
+			'what': what,
+			'user': {'type': 'User', 'id': user['id'], 'login': user['login']},
+			'value': value,
+			'task': qshot._entity_hash(rows[0].qr_task),
+			'date': rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
 			'taskgroup': row.qr_taskgroup['id']
 		}
 
 		if qshot.REST:
 			# Send a request to save using REST API
-			work = qshot.request('qclock/save_taskworks', params)
+			work = qshot._api_request('qclock/save_taskworks', params)
 		else:
 			try:
 				# Save directly to database

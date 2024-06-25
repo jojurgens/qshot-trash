@@ -426,7 +426,7 @@ class ToolBar(QtGui.QToolBar):
 		                                        lambda x: self.toggleFullscreen.emit(),
 		                                        qicons.actions.fullscreen.QIcon,
 		                                        'Shortcut: Enter')
-		ac['help'] = qth.makeAction(self, 'Help', self.showHelp,
+		ac['help'] = qth.makeAction(self, 'Halp!', self.showHelp,
 		                            qicons.icons.questionmark)
 
 

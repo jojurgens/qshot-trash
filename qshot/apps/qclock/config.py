@@ -143,7 +143,7 @@ class approval:
     #          label                 status text              code   permission     color
 
 	submit  = ('Submit to Approval',  'Submitted to Approval', 'rev',  True        , 'orange'  )
-	revoke	= ('I forgot something!', 'No Status',             '',     True        , ''      )
+	revoke	= ('Unsubmit',            'No Status',             '',     True        , ''      )
 	review  = ('Start Reviewing',     'Being Reviewed',        'chk',  _can_approve, 'yellow' )
 	reject  = ('Reject',              'Rejected',              'rej',  _can_approve, 'red'  )
 	approve = ('Approve',             'Approved',              'apr',  _can_approve, 'lightgreen' )

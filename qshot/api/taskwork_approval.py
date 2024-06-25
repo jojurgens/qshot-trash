@@ -248,9 +248,12 @@ def submit_to_db(self, rows, status):
 
 	TaskWork.commit()
 
-	print(u"[APR] Refresh gui")
-	if hasattr(self.app18, '_set_qclock_context'):
-		self.app18._set_qclock_context(why='reloadClicked', force=True)
-	else:
-		self.reloadGridFromPage()
+	if self:
+		# WHy the FUCK are we doing this here?
+		print(u"[APR] Refresh gui")
+		if hasattr(self.app18, '_set_qclock_context'):
+			self.app18._set_qclock_context(why='submitted_hours', force=True)
+		elif hasattr(self.app18, 'reloadGridFromPage'):
+			self.reloadGridFromPage()
+
 

@@ -744,16 +744,16 @@ class ApiVersionMenu(QtGui.QMenu):
 		CREDENTIALS.set_url(url, from_where),
 
 	def test(self):
-		from qshot import request
+		from qshot import _api_request
 		from qshot.qt.widgets.dialogs import TextDialog2
 
-		response = request('/qclock/qshot/info', return_data=False)
+		response = _api_request('/qclock/qshot/info', return_data=False)
 		TextDialog2(
-				qshot.get_app(self).window,
-				title = 'Daniel made such a nice little API. So sad he quit',
-				text = '<pre>%s</pre>' % pprint.pformat(response),
-				html = True
-			).exec_()
+			qshot.get_app(self).window,
+			title = 'Daniel made such a nice little API. So sad he quit',
+			text = '<pre>%s</pre>' % pprint.pformat(response),
+			html = True
+		).exec_()
 
 	def testMail(self, what, azure=False):
 		from qshot.qt.widgets.dialogs import TextDialog2
