@@ -62,10 +62,15 @@ else:
 	if package_root=='':
 		package_root = dirname(os.getcwd())
 	deploy_root = dirname(package_root)
-	sys.path.insert(0, deploy_root)
+	if MAC and not os.path.exists(deploy_root + '/qshot_deploy.py'):
+		sys.path.insert(0, '/Users/hell/Library/Application Support/qvisten/qshot')
+		import qshot_deploy
+	else:
+		sys.path.insert(0, deploy_root)
 	sys.path.insert(1, package_root)
 
 import qshot_deploy
+
 try:
 	import qshot
 except:
@@ -73,7 +78,7 @@ except:
 
 
 DEV = 'dev' in __file__.lower()
-REST = os.name != 'nt'
+REST = MAC or 'qshot-mac' in __file__
 if REST:
 	from qshot.lib.daniels_funky_wrapper import request
 else:
