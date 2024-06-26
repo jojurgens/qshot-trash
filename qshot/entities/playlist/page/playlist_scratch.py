@@ -23,6 +23,8 @@ def pageReceivedDrop(self, view, rowData, dropped):
 
 	for i, drop in enumerate(dropped['droppedEntities']):
 		if drop['entity_type']=='Shot':
+			if not drop['Version>id']:
+				raise qshot.exc.SchemaError('Missing version id from dropped item')
 			shot = Shot.find_one(Shot.id==drop['id'])
 			version = Version.find_one(Version.id==drop['Version>id'])
 		else:

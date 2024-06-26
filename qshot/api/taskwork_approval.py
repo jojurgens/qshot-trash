@@ -249,7 +249,7 @@ def submit_to_db(self, rows, status):
 	TaskWork.commit()
 
 	if self:
-		# WHy the FUCK are we dog this here?
+		# WHy the FUCK are we doing this here?
 		print(u"[APR] Refresh gui")
 		if hasattr(self.app18, '_set_qclock_context'):
 			self.app18._set_qclock_context(why='submitted_hours', force=True)

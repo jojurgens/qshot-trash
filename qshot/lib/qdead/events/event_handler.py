@@ -58,9 +58,11 @@ handle_event(
 #
 # * It skips jobs whose type is 'qshot', since we don't track status on those
 #
-# * If a Qshot Version and/or Task id is defined on the job, it attempts to find the corresponding Qshot entities.
-# WHen succesful, it calls the `set_status` function with
-# the current job status, which will update the status on the task/version.
+# * If a Qshot Version and/or Task id is defined on the job, it attempts to find the
+#   corresponding Qshot entities.
+#
+# * WHen succesful, it calls the `set_status` function with
+#   the current job status, which will update the status on the task/version.
 
 
 import os, sys, time

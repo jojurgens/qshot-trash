@@ -1179,9 +1179,6 @@ QPushButton::menu-indicator {
             <property name="styleSheet">
              <string notr="true">color: rgb(180,180,180)</string>
             </property>
-            <property name="text">
-             <string>Closed by Bobby.Bang, Aug 38, 1944</string>
-            </property>
             <property name="alignment">
              <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
             </property>
