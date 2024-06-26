@@ -113,6 +113,7 @@ class NoteContext(qshot.context.Context):
 				# Huh, PlayItems only linked to version and not to shot? Must be bug
 				linked_entity['shot_id'] = self.entity['version']['shot_id']
 			notes = FIND('Version', linked_entity,
+			             show_shotnotes=self._show_shotnotes,
 			             force_include_notes=self._force_include_notes)
 		else:
 			notes = FIND(self.entity_type,
