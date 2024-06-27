@@ -366,7 +366,9 @@ class GridLoader(object):
 
 			for e in entity_list:
 				e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
-			self._timer.finish_timer('fetch_tasks', 'Fetched %i tasks (instaload)' % len(tasks))
+			self._timer.finish_timer(
+				'fetch_tasks', 'Fetched %i tasks (instaload)' % result['count']
+			)
 		else:
 			tasks = rd.fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
 										  caller='PageGrid._loadTasks')

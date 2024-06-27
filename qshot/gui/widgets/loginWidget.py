@@ -251,7 +251,7 @@ class UserListMenu(QtGui.QMenu):
 				continue
 			ac = qth.makeAction(
 				menu, usr['name'],
-				lambda *x: partia(self.userSelected, usr),
+				partial(self.userSelected, usr),
 				#qicons.shotgun.HumanUser,
 				checkable=True
 			)
