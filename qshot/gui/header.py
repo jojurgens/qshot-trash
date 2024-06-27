@@ -51,7 +51,7 @@ _OPTIONS = {
 	'button_timing':     _debugButtons,
 	'button_qlaunch':    True,
 	'button_qclock':     True,
-	'button_help':       True,
+	'button_help':       False,
     'note_count_thread': False
 }
 
