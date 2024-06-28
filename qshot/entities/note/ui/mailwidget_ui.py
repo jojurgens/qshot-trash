@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -117,6 +116,7 @@ class Ui_Form(object):
 
 from qshot.gui.widgets.userWidgets import SgTag_UserWidget
 from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
+import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

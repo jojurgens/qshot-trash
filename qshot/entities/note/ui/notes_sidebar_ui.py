@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -326,11 +325,11 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		self.combo_noteCreatedWhen.setCurrentIndex(2)
-		self.button_sentNotes.clicked[bool].connect(self.f_author.setDisabled)
-		self.button_inBox.clicked[bool].connect(self.f_author.setEnabled)
-		self.button_allNotes.clicked[bool].connect(self.f_author.setEnabled)
-		self.checkBox_noteCreated.clicked[bool].connect(self.combo_noteCreatedWhen.setEnabled)
-		self.checkBox_noteCreated.clicked[bool].connect(self.noteDate.setEnabled)
+		QtCore.QObject.connect(self.button_sentNotes, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_author.setDisabled)
+		QtCore.QObject.connect(self.button_inBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_author.setEnabled)
+		QtCore.QObject.connect(self.button_allNotes, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_author.setEnabled)
+		QtCore.QObject.connect(self.checkBox_noteCreated, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.combo_noteCreatedWhen.setEnabled)
+		QtCore.QObject.connect(self.checkBox_noteCreated, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.noteDate.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):

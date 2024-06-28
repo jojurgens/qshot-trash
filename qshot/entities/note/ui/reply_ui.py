@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -112,8 +111,8 @@ class Ui_Form(object):
 		self.f_content.setStyleSheet(_fromUtf8(""))
 		self.f_content.setFrameShape(QtGui.QFrame.NoFrame)
 		self.f_content.setFrameShadow(QtGui.QFrame.Plain)
-		self.f_content.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.f_content.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.f_content.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+		self.f_content.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
 		self.f_content.setReadOnly(True)
 		self.f_content.setObjectName(_fromUtf8("f_content"))
 		self.verticalLayout.addWidget(self.f_content)
