@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -118,12 +117,14 @@ class Ui_Dialog(object):
 		self.title.setText(_translate("Dialog", "Create Task Status Note", None))
 		self.label_entity_code.setText(_translate("Dialog", "q001.0_s001.0 render", None))
 		self.label.setText(_translate("Dialog", "Please write a quick explanation of why this task \n"
-									  "was set to TechCheck, Rejected or Stopped.", None))
+"was set to TechCheck, Rejected or Stopped.", None))
 		self.f_subject.setText(_translate("Dialog", "Rejected", None))
 		self.f_subject.setPlaceholderText(_translate("Dialog", "Subject", None))
 		self.type_todo.setText(_translate("Dialog", "To Do", None))
 		self.type_sticky.setText(_translate("Dialog", "Sticky", None))
 		self.type_info.setText(_translate("Dialog", "Comment", None))
+
+import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

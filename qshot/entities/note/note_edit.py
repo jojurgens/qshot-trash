@@ -182,7 +182,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.is_note_page = not isinstance(self.DADDY, note_sidepanel.NoteWidget)
 
 		self.editing_something = None
-		self.reply_boxes = []
+		self.reply_boxes = [] # type list[new_note.ReplyWidget]
 		self.DICT = self.__dict__
 
 		self.buildPanel()
@@ -419,7 +419,26 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			if k =='content':
 				field = self.gui.f_content_edit
 			if field:
-				qth.setValue(field, v, blockSignals=True)
+				if k=='closed_by':
+					if note['closed_by']:
+						# text normally like this: 'Jo, 2024-06-25 19:15:12'
+						who = note['closed_by'].split(',')[0]
+						when = dt.datetime.strptime(note['closed_by'].split(', ')[1], '%Y-%m-%d %H:%M:%S')
+						# Show time if closed within last week, year if not closed THIS year
+						if when > dt.datetime.now() - dt.timedelta(days=7):
+							# closed by X - Monday, April 12 - 18:22
+							text = 'Closed by %s\n%s' % (
+								who, when.strftime('%A, %B %d - %H:%M')
+							)
+						elif when.year != dt.datetime.now().year:
+							text = 'Closed by %s\n%s' % (who, when.strftime('%B %d, %Y'))
+						else:
+							text = 'Closed by %s\n%s' % (who, when.strftime('%A, %b %d'))
+					else:
+						text = ''
+					qth.setValue(field, text)
+				else:
+					qth.setValue(field, v, blockSignals=True)
 
 		# Set icons on step/type/status buttons
 		self.gui.stepStatusTypeButtonsWidget.refreshMenus(note)
@@ -488,7 +507,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# number of replies.
 		if len(replies) > len(self.reply_boxes):
 			for i in range2(len(replies)-len(self.reply_boxes)):
-				box = new_note.ReplyWidget(self)
+				box = new_note.ReplyWidget(self, 'replyWidget%i' % i)
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
@@ -502,7 +521,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.setUpdatesEnabled(False)
 		for i, reply in enumerate(replies):
 			self.reply_boxes[i].loadReply(reply)
+##			break
 		self.setUpdatesEnabled(True)
+
+	def resizeEvent(self, e):
+		for box in self.reply_boxes:
+			if box.isVisible():
+				#box.adjustSizes(processEvents=False)
+				pass
 
 	def clearNoteEdit(self, force_refresh_gui=False, caller=''):
 		self._log.debug('Clear NoteEdit')
@@ -771,6 +797,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def is_writing_reply(self):
 		self._nag('')
 		return self.gui.add_reply_textedit.isVisible()
+
 
 	def _debug_info(self, detailed=True):
 		errlog = {

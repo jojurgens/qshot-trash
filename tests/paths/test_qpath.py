@@ -11,7 +11,7 @@ if _PY3:
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-sys.path.append('../')
+sys.path.append('../../')
 from qshot.lib.qdebug.helpers import assert_raises
 from qshot.lib.qpath import Path, PathStr, path2str
 

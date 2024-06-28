@@ -1,6 +1,12 @@
 # pyright: reportPossiblyUnboundVariable=true
 # pyright: reportUnusedImport=false
+from __future__ import absolute_import
+
 import time, os, sys
+
+if '-api2' in sys.argv  and 'api2' not in __file__:
+	import qshot as _qshot
+	_qshot.RAISE_HELL('This was meant to be api2')
 
 _tm_total = time.time()
 __prnt__ = os.getenv('PRINT_IMPORT_API_TIMING')=='1'

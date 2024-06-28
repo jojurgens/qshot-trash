@@ -211,7 +211,7 @@ class Ui_Form(object):
 		self.verticalLayout_2.addWidget(self.frame)
 
 		self.retranslateUi(Form)
-		self.checkBox_4.clicked[bool].connect(self.frame.setEnabled)
+		QtCore.QObject.connect(self.checkBox_4, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.frame.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):

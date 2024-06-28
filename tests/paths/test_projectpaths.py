@@ -10,7 +10,7 @@ import unittest
 os.environ['RUNNING_UNITTEST'] = 'True'
 os.environ['MYSQL_UNITTEST'] = 'True'
 
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap(testdb=True)
 sys.path.pop(0)

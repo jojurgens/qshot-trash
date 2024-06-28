@@ -412,23 +412,25 @@ class Entity(_basebase):
 
 	def __repr__(self):
 		classname = self.__class__.__name__
+		code = self.__dict__.get('name', '')
+		projectname = self.__dict__.get('projectname', '')
+
 		if classname=='Entity':
 			classname = 'Entity (%s)' % self.entity_type
-		if hasattr(self, 'projectname'):
-			return '<%s %s (%s/%s)>' \
-			       % (classname, self.code, self.projectname, self.id)
+		if projectname:
+			text = '<%s %s (%s/%s)>' % (classname, code, projectname, self.id)
 		else:
-			return '<%s %s (%s)>' \
-			       % (classname, self.code, self.id)
+			text = '<%s %s (%s)>' % (classname, code, self.id)
 
-##	def __hash__(self):
-##		return hash(self.id)
+		if sys.version_info.major==2:
+			return text.encode(errors='replace')
+		else:
+			return text
 
 	def __contains__(self, key):
 		return key in self.__dict__
 
 	def __iter__(self):
-		columns = self._KoLuMnS
 		for k in self._KoLuMnS:
 			if k not in self.__dict__:
 				warnings.warn('key in _KoLuMnS but not in dict: %s' % k)

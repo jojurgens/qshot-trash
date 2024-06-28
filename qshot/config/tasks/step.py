@@ -314,6 +314,8 @@ def get_steps(entity_type, projectname='', playable=False):
 	return steps
 
 def get_steps_all():
+	# type: () -> dict[str, Step]
+
 	# FixMe: Returns dict - get_all_statuses() returns list
 	# FixMe: Confusing ordering/weights for steps with same name on different entity types (for example anim on Take and Shot)
 	#        https://github.com/qvistenanimation/qshot/issues/88

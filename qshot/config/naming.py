@@ -46,6 +46,9 @@ def is_shotname(name):
 	import re
 	return re.match(REGEX_SHOTNAME, name) is not None
 
+def is_version_number(text):
+	return text.startswith('v') and text[1:].isdigit()
+
 def pad(num, errors='strict'):
 	'''Pad a sequence or shot number.'''
 	if isinstance(num, basestring):

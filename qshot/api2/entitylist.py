@@ -207,6 +207,33 @@ class MovieList(_entities.MovieList):
 		return self.thumbnail
 """
 
+class PlayItemList(_entities.PlayItemList):
+	@property
+	def linked_shots(self):
+		# type: () -> ShotList
+		"""
+		PlayList items are usually only linked to versions, but we may want to get hol
+		of the shots as well.
+		"""
+		if hasattr(self, '_linked_shots'):
+			return self._linked_shots
+
+		version_shot_ids = {v.id: v.shot_id for v in self.versions}
+		self._linked_shots = _find.find(
+			'Shot', 
+			id = list(version_shot_ids.values()), # oh my god i hate python 3's stupid dict view crap
+			map_entity = True
+		).execute()
+		shots_by_id = {s.id: s for s in self._linked_shots}
+		for x in self:
+			x.linked_shot = shots_by_id[x.version.shot_id]
+		return self._linked_shots
+
+##class PlayItemEntity(_entities.PlayItemEntity):
+##	def fetch_shots(self):
+##		self
+
+
 class RenderjobEntity(_entities.RenderjobEntity):
 	def __repr__(self):
 		text = ('<RenderjobEntity %i/%s at %s>'

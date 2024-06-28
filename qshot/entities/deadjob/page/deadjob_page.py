@@ -1,3 +1,10 @@
+import webbrowser, urllib, sys
+if sys.version_info.major == 2:
+	from urllib import quote
+else:
+	from urllib.parse import quote
+
+
 import qshot
 from qshot.qt import QtGui, Qt
 from qshot import constants as c
@@ -120,6 +127,41 @@ class Page(entity_page.EntityPage):#, qshot.gui.pages.playback.PlaybackMixin):
 			)
 		elif what==c.deadline.set_clipboard:
 			render_actions.copy_to_clipboard(jobs=entities, **args)
+
+		elif what in (c.deadline.show_job_in_grafana, c.deadline.show_batch_in_grafana):
+			for job in entities[:10]:
+				if what==c.deadline.show_job_in_grafana:
+					url = (
+						'http://rws03-linux.qvisten.no:3000/d/e2986b1e-7fed-4719-bab5-30ff0a9dbf16/'
+						'03-job?var-jobState=All&var-jobId=%s' % job['_id']
+					)
+				else:
+					url = (
+						'http://rws03-linux.qvisten.no:3000/d/f71381f1-da5a-4f57-bfaf-577c19e69ea5/'
+						'02-batch?var-jobState=All&var-batchName=%s' % quote(job['Batch'])
+					)
+				webbrowser.open(url)
+				"""
+		elif what==c.deadline.show_batch_in_grafana:
+			# batch name example:
+			# http://rws03-linux.qvisten.no:3000/d/f71381f1-da5a-4f57-bfaf-577c19e69ea5/02-batch?var-jobState=All&var-batchName=sabeltann2:%20q004.0_s018.0%20-%20AssetSim%20Publish%20-%20Jun%2021,%2001:29&from=now-30d&to=now&orgId=1
+			jobs = self.selectedEntities()[:10]
+			for job in jobs:
+				url = (
+					'http://rws03-linux.qvisten.no:3000/d/f71381f1-da5a-4f57-bfaf-577c19e69ea5/'
+					'&var-batchName=%s' % quote(job['batchname'])
+				)
+				webbrowser.open(url)
+		elif what==c.deadline.show_job_in_grafana:
+			# http://rws03-linux.qvisten.no:3000/d/e2986b1e-7fed-4719-bab5-30ff0a9dbf16/03-job?var-jobState=All&var-jobId=6674bfc3ecef4801b20884cd&from=now-6h&to=now&orgId=1
+			jobs = self.selectedEntities()[:10]
+			for job in jobs:
+				url = (
+					'http://rws03-linux.qvisten.no:3000/d/e2986b1e-7fed-4719-bab5-30ff0a9dbf16/'
+					'&var-jobId=%s' % job['_id']
+				)
+				webbrowser.open(url)
+"""
 
 		else:
 			super(Page, self)._command_delegator(what, args)

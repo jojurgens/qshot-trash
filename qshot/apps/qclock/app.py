@@ -27,13 +27,13 @@ from qshot.qsix import basestring, range2
 import qshot.api
 import qshot.lib.helpers as h
 from qshot.core import app_2022
+from qshot.api import taskwork as api_taskwork
 
 from . import __version__, __minor_version__
 from . import config
 from .config import columnkeys as _
 from . import api as api
 from .api import write
-from .api.taskworks import _is_missing_comment
 from .config import constants as const, events
 from .api.query_thread import RequestThread
 from .api.taskworks import _is_missing_comment
@@ -946,17 +946,17 @@ class CallbackHell(object):
 		# Args that will be passed to QClock api for saving the TaskWork
 		user = user or self.context.user['id']
 		params = {
-			'what':      what,
-			'user':      {'type': 'User', 'id': user['id'], 'login': user['login']},
-			'value':     value,
-			'task':      qshot._entity_hash(rows[0].qr_task),
-			'date':      rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
+			'what': what,
+			'user': {'type': 'User', 'id': user['id'], 'login': user['login']},
+			'value': value,
+			'task': qshot._entity_hash(rows[0].qr_task),
+			'date': rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
 			'taskgroup': row.qr_taskgroup['id']
 		}
 
 		if qshot.REST:
 			# Send a request to save using REST API
-			work = qshot.request('qclock/save_taskworks', params)
+			work = qshot._api_request('qclock/save_taskworks', params)
 		else:
 			try:
 				# Save directly to database

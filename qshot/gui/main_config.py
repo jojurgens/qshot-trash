@@ -244,10 +244,12 @@ class GuiConfig(object):
 			return page
 
 		initial_page = settings.get('initial_page')
+		if initial_page in ('Help', None, ''):
+			initial_page = 'Project'
 
 		if initial_page == 'Candidate':
 			# Avoid getting password question when starting Qshot
-			return 'Help'
+			return 'Project'
 
 		# Some kind of fuckedup SQL error causes massive startup failure if initial page is Take
 		if initial_page == 'Take':
@@ -256,7 +258,7 @@ class GuiConfig(object):
 		if initial_page == 'Deadline':
 			return qshot.constants.DEADLINE_PAGETYPE
 
-		return initial_page or 'Help'
+		return initial_page
 
 	def set_defaults(self):
 		_PREFSLOG.debug('')

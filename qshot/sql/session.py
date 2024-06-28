@@ -14,10 +14,8 @@ if TYPE_CHECKING:
 	import sqlalchemy.engine.base
 	import sqlalchemy.orm.session
 
-import os, sys, time
+import os, time
 import datetime as dt
-import warnings
-import sys
 import sqlalchemy
 import sqlalchemy.orm
 import qshot
@@ -231,6 +229,8 @@ def setup_sqlite_session(in_memory = True,
 		print('setup_sqlite_session > %s' % SESSION)
 		print('sqlite session:', str(session).split(' ')[-1][:-1])
 	return session
+
+
 if __name__=='__main__':
 	init(create=True, echo=False)
 else:

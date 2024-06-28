@@ -1,8 +1,7 @@
 from qshot.qsix import basestring, UserList, long, unicode
 __all__ = ['Entity','EntityList']
 
-import time, os
-import warnings
+import os, time, sys, warnings
 
 import qshot as _qshot
 #from qshot import API_MOVE_RELATIONS as MOVE_RELATIONS
@@ -14,14 +13,11 @@ import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA as _SCHEMA
 import qshot.config.tasks as config_tasks
 from qshot.core.exceptions import QueryError
-##from .find import _fnd
-##from .find import find_one as _find_one
-##from .query import QuerySet
-##from . import _base
 from . import db as _db
 from . import cache as _api_cache
 from ._base import _REFACTOR, Operators as op
 from . import entity_relations
+
 _AUTO_EXECUTE = True
 _DISABLE_MAGIC_METHODS = False
 _WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE') # avoid grief with Wing debugger when calling len on EntityList
@@ -64,17 +60,102 @@ class Entity(entity_relations.EntityRelations):
 			return getattr(self, key)
 
 	if not _DISABLE_MAGIC_METHODS:
-		def __repr__(self, short=False, debug_print=_qshot.debug.MM_PRINT):
-			if debug_print:
-				print('\nEntity.__repr__',)
-			if short:
-				return '<%s %s/%i>' % (self.__class__.__name__, self.DATA['code'], self.DATA['id'])
-			else:
-				return '<%s %s at %s>' % (self.__class__.__name__, self.NAME,
-				                          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
-
-		##	def __hash__(self):
-		##		return hash(self.id)
+		def __repr__(self, columns=None):
+			# fixme: Use _encode_str() helper
+			# fixme: This is pretty much the same code as on qshot.sql.model. 
+			#        Extract to function and use in both places
+			data = self.DATA
+			table = m.TABLES[self.entity_type]
+			
+			classname = self.__class__.__name__			
+			if classname=='Entity':
+				# Some unknown type with no actual entity class defined. Not very likely
+				classname = 'Entity (%s)' % self.entity_type
+				
+			try:				
+				if getattr(table, 'Meta') and getattr(table.Meta, 'rep2r_str'):
+					text = table.Meta.repr_str.format(
+						classname=classname, **data
+					)
+					if sys.version_info.major==3:
+						return text
+					else:
+						return text.encode(errors='replace')
+			except:
+				pass
+				
+			try:	            
+				columns = columns or getattr(m.TABLES[self.entity_type], '__repr_columns__', None)
+				
+				if not columns:
+					if hasattr(self, 'code') and hasattr(self, 'projectname'):
+						columns = [['projectname', 'code']]
+					elif hasattr(self, 'code'):
+						columns = [['code']]
+				if 'id' not in columns:
+					columns.append('id')
+				
+				if columns and isinstance(columns[0], (list, tuple)):
+					# Combine several columns into one string
+					# For example on Task: [['projectname', 'code', 'usernames', 'status']]
+					# becomes Task('myMovie/task_name/username/status', id=123)
+	
+					# We do this in order to get a more readable repr where it's easier
+					# to tell exactly which record we're dealing with - for example by
+					# including projectname on shots, assets,  etc.
+					# Only the id argument actually gets used if using the repr string
+					# to re-initialize a record
+					v = '/'.join([data[subcolumn] for subcolumn in columns[0]])
+	
+					# Define the repr string
+					text = (
+				        "{cls}('{combined_columns}'"
+				        .format(
+				            cls = self.__class__.__name__,
+				            combined_columns = '/'.join([
+				                data[subcolumn] for subcolumn in columns[0]
+				            ])
+				        )
+				    )
+					if len(columns) > 1:						
+						# subsequent columns are shown as foo='bar' etc
+						column_entries = []
+						for col in columns[1:]:
+							assert isinstance(col, basestring)
+							v = data[col]
+							if isinstance(v, basestring):
+								v = "'%s'" % v
+							column_entries.append('%s=%s' % (col, v))
+		
+						# Convert column_entries list to string, handle py2 issues
+						try:
+							column_str = str(', %s)' % (', '.join(column_entries)))
+						except:
+							column_str = ', %s)' % (', '.join(column_entries)).encode(errors='replace')
+		
+						text += column_str
+	
+					# Close and cleanup repr string
+					if not text.endswith(')'):
+						text += ')'
+					if text.endswith(", )"):
+						text = text[:-4] + ')'
+					return text
+						
+				else:
+					return (
+						"{cls}(code='{code}', id={id}"
+						.format(cls=self.__class__.__name__, code=code, id =self.id)
+					)
+	
+			except:
+				# Something went wrong. Possibly, record hasnt been fully created
+				# and committed yet, so some properties haven't been set
+				return "{cls}(id={id})".format(
+			        cls = self.__class__.__name__,
+			        id = data.get('id')
+			    )
+		__str__ = lambda slf: slf.__repr__()
 
 		def __contains__(self, key):
 			##if _qshot.debug.MM_PRINT: print('Entity.__contains__')
@@ -150,6 +231,45 @@ class Entity(entity_relations.EntityRelations):
 				elif hasattr(v, '__dict__') or isinstance(v, dict):
 					data[k] = do_extract(v, depth+1, pop=pop)
 			return data
+
+		# totally failed attempt:
+		"""
+		
+			if hasattr(data, '__dict__'):
+				data2 = data.__dict__#.copy()
+			else:
+				data2 = data.copy()
+
+			pop = (pop or []) + [
+			    '_UPDATES', '_HASH', 'DATA', '_schema',
+			    # probably long gone:
+			    'NAME', 'DICT', '_UPDATES', '_KoLuMnS', '_meta', '_ID',
+			    '_UnKn0Wn_bOogErs', '__tablename__', '_overrides'
+			]
+##			for k in pop:
+##				data2.pop(k, None)
+			data2 = {}	
+			for k, v in data.items():
+				if k in pop:
+					continue
+				if isinstance(v, (Entity, EntityList)):
+					if depth > 0:
+						continue
+					else:
+						#if k.startswith('_'):
+						#	data2[k[1:]] = v.extract(depth+1, pop=pop)
+						#	del data2[k] 
+						#else:
+						data2[k] = v.extract(depth+1, pop=pop)
+				elif hasattr(v, '__dict__') or isinstance(v, dict):
+					try:
+						data2[k] = do_extract(v, depth+1, pop=pop)
+					except:
+						data2[k] = v # whatevva
+				else:
+					data2[k] = v
+			return data2
+		"""
 		data = do_extract(self, depth, pop)
 		return data
 
@@ -823,3 +943,5 @@ class EntityList(_EntityListBase):
 	@property
 	def ids(self):
 		return [int(ent.DATA['id']) for ent in self]
+
+

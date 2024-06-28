@@ -43,7 +43,7 @@ def fetch_users(active_only):
 		users = _sq_exe(
 			"SELECT user_id AS id, username, username AS code, username as name"
 			" FROM TaskWork"
-			" WHERE retired=0 AND shortname>''  GROUP BY user_id  ORDER BY username"
+			" WHERE retired=0 AND username>''  GROUP BY user_id  ORDER BY username"
 		)
 	return users
 

@@ -22,6 +22,9 @@ else:
 from . import _base as base
 from . import db
 
+if qshot.TYPE_CHECKING:
+	from . import typehint_helpers
+
 LOG = loggers.getLogger(__name__)
 
 def create_shot(code = '',

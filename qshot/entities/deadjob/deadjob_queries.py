@@ -1,14 +1,14 @@
-from qshot.qsix import reload
 import datetime as dt
 import pprint
 
 import qshot
-import qshot.constants as c
 from qshot import api
 from qshot.lib.qdead.qshot_util.status import dead_statusnumbers
 from qshot.lib.qdead.api import query as qdead_qeury
 from qshot.lib.qdead.qshot_util import status as qdead_status
+from qshot.lib.qgraf.qgrafapi.farm.args import getStandardDeadlineJobFilters
 from qshot.qsix import map2
+
 
 
 _OUTFILE = True
@@ -26,10 +26,13 @@ def get_jobs(filters):
 	if _OUTFILE:
 		columns.append('OutFile')
 
-	jobs = qdead_qeury.find_jobs(filters, columns,
-	                             limit=filters.pop('limit', 0))
+	jobs = qdead_qeury.find_jobs(
+	    filters, columns, limit=filters.pop('limit', 0)
+	)
 
 	result = []
+	# Extract Qshot metadata from the job's extra info properties, to the extent it is avilable
+	# This system has failed miserably, and will be completely replaced at some point
 	for i, j in enumerate(jobs):
 		data = {k.replace('Props.', ''): j[k] for k in columns}
 		data.update({
@@ -42,11 +45,17 @@ def get_jobs(filters):
 			'shotname':    data.pop('Ex2'),
 			'versionname': data.pop('Ex3'),
 			'step':        data.pop('Ex4').lower(),
-			'layer':       data.pop('Ex5'),
-			'shot_id':     int(data.pop('Ex6') or 0),
-			'version_id':  int(data.pop('Ex7') or 0),
-			'task_id':     int(data.pop('Ex8') or 0),
+			'layer':       data.pop('Ex5')
 		})
+		for qs, dl in [('shot_id', 'Ex6'), ('version_id', 'Ex7'), ('task_id', 'Ex8')]:
+			if data[dl]:
+				try :
+					data[qs] = int(data.pop(dl))
+				except ValueError:
+					data[qs] = None
+			else:
+				data[qs] = None
+
 		data['OutDir'] = ','.join(j.OutDir)
 		if _OUTFILE:
 			data['OutFile'] = ','.join(j.OutFile)
@@ -57,11 +66,10 @@ def get_jobs(filters):
 
 		result.append(data)
 
-	fetch_tasks(result)
-
+	inject_qshot_tasks(result)
 	return result
 
-def fetch_tasks(jobs):
+def inject_qshot_tasks(jobs):
 	task_ids = list(set([x['task_id'] for x in jobs if x['task_id']]))
 	if task_ids:
 		querystr = ('SELECT id, project_id, status, usernames, comment, status FROM Task WHERE id in (%s)'
@@ -70,6 +78,7 @@ def fetch_tasks(jobs):
 		tasks = {t['id']: t for t in tasks}
 	else:
 		tasks = {}
+
 
 	for j in jobs:
 		if j['task_id'] and j['task_id'] in tasks:
@@ -86,35 +95,47 @@ def fetch_tasks(jobs):
 
 
 
-def build_filters(projectname, text='',
-                  sequences = None,
-                  enable_date_search = False,
-                  rendertype = '',
-                  user = '', group = '', layer = '',
-                  hide_qshotjobs = False,
-                  limit = 0,
-                  **kwargs):
-	if projectname:
-		filters = {'Props.Ex0': projectname}
-	else:
-		filters = {}
+def build_filters(
+        projectname,
+        text = '',
+        sequences = None,
+        shots = None,
+        enable_date_search = False,
+        rendertype = '',
+        user = '',
+        group = '',
+        layer = '',
+        hide_qshotjobs = False,
+        limit = 0,
+        **kwargs
+    ):
+	batchname_filter = getStandardDeadlineJobFilters(
+	    projectsArg = projectname,
+	    sequencesArg = ','.join(sequences or []),
+	    shotsArg = ','.join(shots or []),
+	    #usersArg = user,
+	    batchTypesArg = rendertype
+	)
 
-	if text:
+	filters = {}
+	if text and batchname_filter:
 		filters['$or'] = [
 			{'_id': {'$regex': text, '$options': 'i'}},
 			{'Props.Name': {'$regex': text, '$options': 'i'}},
-			{'Props.Batch': {'$regex': text, '$options': 'i'}}]
+			{'Props.Batch': batchname_filter['Props.Batch']}
+		]
+	elif text:
+		filters['$or'] = [
+			{'_id': {'$regex': text, '$options': 'i'}},
+			{'Props.Name': {'$regex': text, '$options': 'i'}}
+			]
+	elif batchname_filter:
+		filters['Props.Batch'] = batchname_filter['Props.Batch']
 
 	if hide_qshotjobs:
 		filters['Plug'] = {'$ne': 'Qshot'}
 
-	if len(sequences)==1:
-		filters['Props.Ex1'] = sequences[0]
-	elif sequences:
-		filters['Props.Ex1'] = {'$in': sequences}
-
 	from qshot.entities.deadjob import deadjob_queries as queries
-	reload(queries)
 
 	status_filters = queries.build_status_filters(**kwargs)
 	filters.update(status_filters)
@@ -122,10 +143,6 @@ def build_filters(projectname, text='',
 	if enable_date_search:
 		date_filters = queries.build_date_filters(**kwargs)
 		filters.update(date_filters)
-
-	if rendertype:
-		filters.update(
-			build_rendertype_filters(rendertype))
 
 	filters.update(
 		build_deadline_filter('Props.User', user))

@@ -111,7 +111,7 @@ def _exportIndividualMovs(self,        # type: shot_page.Page
 			entities = [row],
 			step = self.step if self.page_type=='Shot' else '',
 			playback_settings = self.app18.preferences2018.playPrefs,
-			error_callback = self.app18.show_error
+			error_callback = self._mainWindow.showError
 		)
 		session = rv.playlist.get_input(rvpush=False)
 		rvcut = rv.playlist.cuts[0]
@@ -196,7 +196,7 @@ def _exportSingleMov(self,        # type: shot_page.Page
 		entities          = entities,
 		step              = self.step if self.page_type=='Shot' else '',
 		playback_settings = playback_settings,
-		error_callback    = self.app18.show_error
+		error_callback    = self._mainWindow.showError
 	)
 	session = rv.playlist.get_input(rvpush=False)
 

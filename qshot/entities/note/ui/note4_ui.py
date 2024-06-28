@@ -578,9 +578,15 @@ class Ui_Form(object):
 		self._horizontalLayout_5.addWidget(self.button_reopen_note)
 		self._verticalLayout_7.addWidget(self._row6_toolsEditClose)
 
+		self.f_closed_by = QtGui.QLabel(self._scrollAreaWidgetContents)
+		self.f_closed_by.setStyleSheet(_fromUtf8("color: rgb(180,180,180)"))
+		self.f_closed_by.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.f_closed_by.setObjectName(_fromUtf8("f_closed_by"))
+		self._verticalLayout_7.addWidget(self.f_closed_by)
+
 		self.attachedFilesWidget = AttachedFilesWidget(self._scrollAreaWidgetContents)
 		self.attachedFilesWidget.setMinimumSize(QtCore.QSize(0, 0))
-		self.attachedFilesWidget.setStyleSheet(_fromUtf8("background-color: green;"))
+		self.attachedFilesWidget.setStyleSheet(_fromUtf8("background-color: rgb(255, 75, 255);"))
 		self.attachedFilesWidget.setObjectName(_fromUtf8("attachedFilesWidget"))
 		self._verticalLayout_7.addWidget(self.attachedFilesWidget)
 
@@ -785,6 +791,7 @@ class Ui_Form(object):
 		self.noteAttachmentsWidget.raise_()
 		self._row6b_toolsEditClose.raise_()
 		self.attachedFilesWidget.raise_()
+		self.f_closed_by.raise_()
 		self._scrollArea.setWidget(self._scrollAreaWidgetContents)
 		self._verticalLayout_8.addWidget(self._scrollArea)
 		self._verticalLayout_9.addWidget(self._mainWidget)
@@ -933,6 +940,7 @@ class Ui_Form(object):
 		self.button_reply.setText(_translate("Form", "Reply", None))
 		self.button_close_note.setText(_translate("Form", "Close", None))
 		self.button_reopen_note.setText(_translate("Form", "Re-Open Note", None))
+		self.f_closed_by.setText('')
 		self.xx_lineEdit_7.setText(_translate("Form", "_row6b_toolsEditClose", None))
 		self.noteAttachmentsWidget_placeholder.setText(_translate("Form", "noteAttachmentsWidget", None))
 		self._replyBoxes_placeholder.setText(_translate("Form", "replyBoxes", None))
@@ -958,6 +966,7 @@ from qshot.entities.note.widgets import NoteStepCombo, StepStatusTypeButtons
 from qshot.entities.note.widgets.attachments import AttachedFilesWidget, DroppableFrame
 from qshot.entities.note.widgets.crap import _NoteButton, _NoteLabel, _NoteRadioButton, _NoteScrollArea, _NoteWidget
 from qshot.entities.note.widgets.text import AutoSizeTextEdit, NoteSubjectLineEdit
+import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

@@ -105,7 +105,7 @@ class Page(entity_page.EntityPage):
 				msg = ("Could not find %s\n"
 				       "It may have been moved, or you don't have access to the"
 				       "server it's on") % thing
-				self.app18.show_error(msg, '%s not found' % what.capitalize())
+				self._mainWindow.showError(msg, '%s not found' % what.capitalize())
 				return False
 			return True
 
@@ -125,7 +125,7 @@ class Page(entity_page.EntityPage):
 		for entity in entities:
 			thing = Path([entity['path_root'], entity['path_movie']][what=='movie'])
 			if not thing:
-				self.app18.show_error(
+				self._mainWindow.showError(
 					'No %s has been registered for this project' % what
 				)
 				return

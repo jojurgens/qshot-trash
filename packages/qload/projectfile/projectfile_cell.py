@@ -1,5 +1,5 @@
 import time
-import qshot
+
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config.tasks as config_tasks
@@ -7,8 +7,8 @@ import qshot.icons2 as qicons
 import qshot.gui.columns.icon_columns as icon_columns
 
 
-class ProjectFilesIconCell(qgrid.data.Cell):
-
+class ProjectFilesIconCell(object):
+	# FICME: This needs to be reimplemted as a qgrid.Column
 	def __init__(self, *args, **kwargs):
 		self._steps = config_tasks.get_steps_all()
 		self.PIXMAP = {}

@@ -40,6 +40,7 @@ from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
 from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
 
 import qshot
+import qshot.config.debug2
 from qshot.gui.tooltips import COLUMNS as _HELP
 import qshot.gui.tooltips as tooltips
 from qshot.lib.helpers import str_safe as _str_safe
@@ -898,6 +899,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 	content        = sq.Column(sq.String(4444),   default='')
 	attachment     = sq.Column(sq.Text)
 	attached_files = sq.Column(sq.Text)
+	closed_by      = sq.Column(sq.String(128), default='',  info={'no_events': True})
 
 	@sq.orm.validates('linked_entity_type')
 	def _validate_set_thumbnail(self, key, value):
@@ -906,6 +908,17 @@ class Note(_b.EntityBase, DeclarativeBase,
 				self._set_note_thumbnail(value)
 			else:
 				self._set_note_thumbnail()
+		return value
+
+	@sq.orm.validates('closed')
+	def _validate_closed(self, key, value):
+		if value:
+			self.closed_by = '%s, %s' % (
+			    qshot.LoggedInUser.shortname,
+			    dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+			)
+		else:
+			self.closed_by = ''
 		return value
 
 	@sq.orm.validates('takes')

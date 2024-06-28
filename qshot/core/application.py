@@ -404,23 +404,39 @@ class Application(object):
 
 	def __messages_and_errors(self): pass
 
-	def show_warning(self, message, title=''):
-		if self.gui:
-			self.window.showMessageBox('warn', title, message)
+	def _showMessageBox(self, level, title, message, strict=True, **kwargs):
+		if self.window and hasattr(self.window, 'showMessageBox'):
+			try:
+				# just in case
+				self.window.showMessageBox(level=level, title=title, text=message)
+			except:
+				qshot.RAISE_HELL('takes arg message')
+				self.window.showMessageBox(level=level, title=title, message=message)
+		elif self._parent_app:
+			try:
+				# oh i dont know
+				self._parent_app.window.showMessageBox(level=level, title=title, text=message)
+			except:
+				qshot.RAISE_HELL('takes arg message')
+				self._parent_app.window.showMessageBox(level=level, title=title, message=message)
+		elif strict:
+			raise Exception(message)
 		else:
+			return False
+
+	def show_warning(self, message, title=''):
+		if not self._showMessageBox('warn', title, message, False):
 			warnings.warn(message)
 
 	def show_info(self, message, title=''):
-		if self.window:
-			self.window.showMessageBox('info', title, message)
-		else:
+		if not self._showMessageBox('info', title, message, False):
 			print(message)
 
-	def show_error(
-		    self, message, title='', raise_exception=False, report_exception=True
-		):
-		if self.window:
+	def show_error(self, message, title='', raise_exception=False, report_exception=True):
+		if self.window and hasattr(self.window, 'showError'):
 			self.window.showError(message, title, raise_exception, report_exception)
+		elif self._parent_app:
+			self._parent_app.window.showError(message, title, raise_exception, report_exception)
 		else:
 			raise Exception(message) # not implemented properly
 

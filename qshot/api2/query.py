@@ -24,8 +24,8 @@ from ._base import Operators as op
 ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
 	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
 )
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
+
+if qshot.TYPE_CHECKING:
     import sqlalchemy.orm.query
 
 _log = loggers.getLogger(__name__)

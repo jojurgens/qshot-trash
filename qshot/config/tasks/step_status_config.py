@@ -21,6 +21,7 @@ from qshot.config.tasks.projects import bukkene as conf_bukkene
 from qshot.config.tasks.projects import pusling as conf_pusling
 from qshot.config.tasks.projects import spermageddon as conf_spermageddon
 from qshot.config.tasks.projects import sabeltann2 as conf_sabeltann2
+from qshot.config.tasks.projects import fullgass as conf_fullgass
 from qshot.config.tasks.projects import test_project as conf_test_project
 from qshot.config.tasks.projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
 from qshot.config.tasks.projects import old_stuff as old_stuff
@@ -221,6 +222,7 @@ STEP_STATUS_CONFIG = _(
         pusling            = conf_pusling.PIPELINE_STEPS,
         spermageddon       = conf_spermageddon.PIPELINE_STEPS,
         sabeltann2         = conf_sabeltann2.PIPELINE_STEPS,
+        fullgass           = conf_fullgass.PIPELINE_STEPS,
         bukkene            = conf_bukkene.PIPELINE_STEPS,
     ) # end tasks
 ) ## STEP_STATUS_CONFIG.tasks.sabeltann2.status.Task.editorial

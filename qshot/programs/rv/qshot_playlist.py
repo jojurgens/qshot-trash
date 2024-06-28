@@ -22,6 +22,7 @@ from qshot import api, Path, constants, loggers
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
 import qshot.filesys.version_path as version_path
 import qshot.programs.rv.qshot_playlist_2021 as fuck
+import qshot.programs.rv.qshot_playlist_2024 as fuck24
 
 LOG = loggers.getLogger(__name__)
 DEFAULT_FPS = 24 # dbconfig
@@ -155,13 +156,13 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		playlist.append(entry)
 	return playlist
 
-
 def get_playlist_from_shotlist(entities, options):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
 	OPTIONS = options
 	entity_type = entities[0]['entity_type']
 
 	# --------------------------------------------------------------------------
+	# Stop motion stuff - last used on Kardemomme
 	if entity_type=='Slate':
 		entities = _get_slate_versions(entities)
 
@@ -177,50 +178,49 @@ def get_playlist_from_shotlist(entities, options):
 	playback_shots = []
 	for e in entities:
 		# debug vars
-		_entity_id = e.get('ID', e.get('id'))
-		_entity_code = e.get('code')
-		_entity_type = e['entity_type']
+		_entity_id = e.get('ID', e.get('id')) # type: ignore
+		_entity_code = e.get('code')          # type: ignore
+		_entity_type = e['entity_type']       # type: ignore
 
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':
 			version = e['version_latest']
 
 			if version in (None, 'deferred_load'):
-				continue
+				continue # possibly add placeholder here
 
-			if 1:
-				# *****************************************************************
+			# I'm, relatively certain that add_shot_2021 is used when playling
+			# cache_anim and blasts, while the older add_shot is used or renders,
+			# comp etc
+			if version['step'] in ('cache_anim', 'animcache', 'slaprender',  ):
+				# Special hack for bunch of steps that do have handles, but it's not
+				# registered in Qshot
+				if (version['source_in'] == e['cut_in'] - 2
+			        and version['source_out'] == e['cut_out'] + 2):
+					version = version.copy()
+					version['head'] = version['tail'] = 2
+					version['source_in']  += 2
+					version['source_out'] -= 2
+					cut = fuck.add_shot_2021(e, version, OPTIONS)
+					if cut:
+						playback_shots.append(cut)
+						continue
+			elif version.get('blast_version') == 1:
+				# The new plyablast system with heads & tails..
+				cut = fuck.add_shot_2021(e, version, OPTIONS)
+				if cut:
+					playback_shots.append(cut)
+					continue
 
-				# I'm, relatively certain that add_shot_2021 is used when playling
-				# cache_anim and blasts, while the older add_shot is used or renders,
-				# comp etc
-				if version['step'] == 'cache_anim':
-					# Special hack for cache anim, since (almost) they all have handles
-					if (version['source_in'] == e['cut_in'] - 2
-						and version['source_out'] == e['cut_out'] + 2):
-						version = version.copy()
-						version['head'] = version['tail'] = 2
-						version['source_in']  += 2
-						version['source_out'] -= 2
-						cut = fuck.add_shot_2021(e, version, OPTIONS)
-						if cut:
-							playback_shots.append(cut)
-							continue
-				else:
-					FRAMERANGE_2021 = version.get('blast_version')==1
-					if FRAMERANGE_2021:
-						cut = fuck.add_shot_2021(e, version, OPTIONS)
-						if cut:
-							playback_shots.append(cut)
-							continue
-
-				_add_shot(playback_shots, entities, e, OPTIONS)
+			# Very old default
+			_add_shot(playback_shots, entities, e, OPTIONS)
 
 		elif entity_type == 'Version':
 			_add_version(playback_shots, e, OPTIONS)
 
 		elif entity_type == constants.PLAYLIST_PAGETYPE: # constants.PLAYLIST_PAGETYPE
-			_add_cutitem(e, entity_type, playback_shots, OPTIONS)
+			entry = fuck24.CutItem(e['linked_shot'], e['version'], options=OPTIONS)
+			playback_shots.append(entry)
 
 		elif entity_type=='Slate':
 			x = _add_slate(e)
@@ -285,7 +285,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 	if audio and ':' not in audio and not audio.startswith('//'):
 		# Cheap fix for project-relative paths
 		audio = _AudioPath('%s/%s' % (e['project']['path_root'], audio), 'audio-2')
-	no_handles = False
+	strip_handles = True
 
 	if not version or version=='deferred_load':
 		playback_shots.append(_add_placeholder(e))
@@ -308,7 +308,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			or version['_filetypes'].lower() in ('mp4','mov','m4v','avi')))):
 		# With some versions we want to use the version frame numbers,
 		# not the shot frame numbers. Need a better system for deciding this
-		no_handles = True
+		strip_handles = False
 		audio = _AudioPath('', 'animatic')
 		audio_offset = _AudioOffset(0, 'animatic')
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in (animatic or mov)'),
@@ -322,7 +322,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 	      ):
 		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in'),
 						   _FrameNumber(version['source_out'], 'version.source_out'))
-		no_handles = True
+		strip_handles = False
 
 	else:
 		if version['_filetypes'] and not NO_MORE_STUPID_MAYAMOVS:
@@ -409,16 +409,14 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	# -------------------------------------------------------------------------
 	# APPLY HANDLES
-	if (not no_handles
-		and not (version['projectname']=='knerten5'
-				 and version['step'] in ('shoot', 'track', 'layout'))):
-
-		w_handles = \
-			_set_handles(e, version, OPTIONS,
-						 cut_in, cut_out, version['head'], version['tail'],
-						 #e['play_in'], e['play_out'],
-						 audio_offset,
-						 single_cut = len(entities)==1)
+	if strip_handles:
+		w_handles = _set_handles(
+		    e, version, OPTIONS,
+		    cut_in, cut_out, version['head'], version['tail'],
+		    #e['play_in'], e['play_out'],
+		    audio_offset,
+		    single_cut = len(entities)==1
+		)
 		if w_handles[0] != cut_in:
 			cut_in = w_handles[0]
 		if w_handles[1] != cut_out:
@@ -565,7 +563,9 @@ def _add_take(entities, OPTIONS):
 	return playback_shots
 
 def _add_cutitem(e, PAGE_TYPE, playback_shots, OPTIONS):
-	_add_version(playback_shots, e['version'], OPTIONS)
+	entry = fuck24.CutItem(entity=e, version=e['version'], options=OPTIONS)
+	playback_shots.append(entry)
+##	_add_version(playback_shots, e['version'], OPTIONS,)# cutitem_+refactor_2024=True)
 
 ##	playback_shots.append({
 ##	    #w'_entity': e,
@@ -595,8 +595,8 @@ def _add_placeholder(e):
 	# If play_in/out has been set on the shot, that takes precedence over cut_in/out
 	##cut_in  = e['play_in']  or e['cut_in']
 	##cut_out = e['play_out'] or e['cut_out']
-	cut_in  = e['cut_in']
-	cut_out = e['cut_out']
+##	cut_in  = e['cut_in']
+##	cut_out = e['cut_out']
 	if cut_in is None:
 		cut_in = 0
 	return {
@@ -604,8 +604,8 @@ def _add_placeholder(e):
         '_version': '',
         'code':    e['code'],
         'format':  'imseq',
-        'cut_in':  cut_in,
-        'cut_out': cut_in + 10,
+        'cut_in':  e['cut_in'],
+        'cut_out': e['cut_in'] + 10,
         'rotate':  0,
         'source':  _SourcePath(e['code'], 'placeholder'),
         'audio': _AudioPath('', 'placeholder'),

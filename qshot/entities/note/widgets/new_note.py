@@ -219,7 +219,7 @@ class ReplyWidget(QtGui.QWidget):
 	log = loggers.getLogger(_NOTES_LOGNAME+'.ReplyWidget')
 	#_debugColor = 0
 
-	def __init__(self, parent):
+	def __init__(self, parent, objectName=''):
 		super(ReplyWidget, self).__init__(parent)
 		replybox = self
 		replybox.gui = reply_ui.Ui_Form()
@@ -229,6 +229,10 @@ class ReplyWidget(QtGui.QWidget):
 		replybox.gui.label_2.hide()
 		replybox.gui.f_note_id.hide()
 		replybox.gui.f_id.hide()
+		self.setObjectName(objectName)
+		self.gui.f_content.setObjectName(objectName+'/content')
+		self.currentSize = self.width(), self.height()
+
 
 	def loadReply(self, reply):
 		gui = self.gui
@@ -251,19 +255,39 @@ class ReplyWidget(QtGui.QWidget):
 		self.adjustSizes()
 
 	def adjustSizes(self, processEvents=True):
-		self.setMinimumHeight(12345)
-		self.setMaximumHeight(12345)
+
+##		self.setMinimumHeight(12345)
+##		self.setMaximumHeight(12345)
 		##if processEvents:
 		##	QtGui.QApplication.processEvents()
 		gui = self.gui
-		size = gui.f_content.sizeHint()
-		gui.f_content.setMinimumHeight(size.height()+20)
-		self.setMinimumHeight(size.height() + 30)
-		self.setMaximumHeight(size.height() + 30)
-##		gui.f_author.setText(gui.f_author.text() + ' %ipx' % size.height())
+		textHeight = gui.f_content.sizeHint().height()
+		if textHeight > 250:
+			textHeight = 250
+##		contentExtraHeight = 0
+		gui.f_content.setFixedHeight(textHeight)
 
-##	def resizeEvent(self, e):
-##		self.adjustSizes()
+##		widgetHeight
+		extraHeight = 50
+		targetHeihght = textHeight + extraHeight
+##		if targetHeihght > 250:
+##			targetHeihght = 250
+		self.setMinimumHeight(targetHeihght)
+		self.setMaximumHeight(targetHeihght)
+##		gui.f_author.setText(gui.f_author.text() + ' %ipx' % size.height())
+####		self.currentSize = self.width(), self.height()
+##		print('adjustSizes', self.width(), self.height())
+##		cont = gui.f_content
+##		text = gui.f_content.toPlainText()
+
+##
+##		from qshot.qt.QtGui import QFontMetrics
+##		fontMetrics =  QFontMetrics(cont.document().defaultFont())
+##
+	def resizeEvent(self, e):
+		#if (self.width(), self.height()) != self.currentSize:
+		self.adjustSizes()
+##
 ##		super(ReplyWidget, self).resizeEvent(e)
 
 ##	def resetSizes(self):

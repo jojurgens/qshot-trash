@@ -1,5 +1,5 @@
 # pyright: reportUnusedImport=false
-
+from __future__ import absolute_import as __absolute_import
 
 import os as _os
 import sys as _sys
@@ -116,15 +116,18 @@ _LINKTYPE = 'entity_type'
 
 KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
 
-from .lib import helpers as helpers                                            # type: ignore
-from qshot.lib.dicts import sdict, odict                                       # type: ignore
-from . import core                                                             # type: ignore
-from .config import debug2 as debug                                            # type: ignore # DEPRECATE
-from .core import exceptions as exc                                            # type: ignore
-from .core.exceptions import ArgumentError                                     # type: ignore
-from .core import (connect_to_app2, connect_app2018)                           # type: ignore
-from . import constants                                                        # type: ignore
-from . import constants as C                                                   # type: ignore
+if not _os.getenv('MEGA_OPTIMIZE_IMPORT_SPEED'):
+	from .lib import helpers as helpers
+	from qshot.lib.dicts import sdict, odict
+	from . import core
+	from . import config
+	from .config import debug2 as debug
+	from .core import exceptions as exc
+	from .core.exceptions import ArgumentError
+	from .config.debug2 import DEBUGGERI as _DEBUG
+	from .core import (connect_to_app2, connect_app2018)
+	from . import constants
+	from . import constants as C
 
 
 # =============================================================================

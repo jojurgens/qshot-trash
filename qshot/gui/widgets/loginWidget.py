@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
 from qshot.qsix import basestring, unicode
-
+from functools import partial
 import qshot
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
@@ -250,10 +249,12 @@ class UserListMenu(QtGui.QMenu):
 			if usr is None:
 				menu.addSeparator()
 				continue
-			ac = qth.makeAction(menu, usr['name'],
-			                    lambda x, u=usr: self.userSelected(u),
-			                    #qicons.shotgun.HumanUser,
-			                    checkable=True)
+			ac = qth.makeAction(
+				menu, usr['name'],
+				partial(self.userSelected, usr),
+				qicons.shotgun.HumanUser,
+				checkable=True
+			)
 			if selectUser:
 				if ('login' in usr
 					and 'login' in selectUser
@@ -305,7 +306,7 @@ class UserListMenu(QtGui.QMenu):
 		bar.somethingSelected.connect(userSelected)
 		return bar
 
-	def userSelected(self, user):
+	def userSelected(self, user, *x):
 		self.userSelectedSignal.emit(user)
 		self.signal_command.emit('userSelected', user)
 

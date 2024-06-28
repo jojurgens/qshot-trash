@@ -1,5 +1,6 @@
 from qshot.gui.form import entity_form
-import qshot.entities.version.page.version_cell as version_cell
+import qshot.entities.version.page.version_metadata as versionmeta
+
 from . import version_form_ui
 from qshot.qsix import unicode
 
@@ -12,7 +13,7 @@ class FormWidget(entity_form.FormWidget):
 
 	def _getValue(self, name, values):
 		if name=='_metadata':
-			value = version_cell.dataSetter_versionMetaData(0, 0, 0, values)
+			value = versionmeta.dataSetter_versionMetaData(0, 0, 0, values)
 			value = value['display']
 		elif name=='path':
 			value = unicode(values.get('path_proxy', '')

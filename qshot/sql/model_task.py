@@ -143,6 +143,9 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	class Meta:
 		verbose_name = 'activity'
 		verbose_name_plural = 'activities'
+		repr_str = (
+			u"{classname}('{projectname}/{code}', number={_nfi_number}, id={id})"
+		)
 
 	_column_config = {
 		'docstrings': {
@@ -231,9 +234,8 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	def __repr__(self, columns=None):
 		if self.id:
-			text = (
-				u"TaskGroup('{projectname}/{code}', number={_nfi_number}, id={id})"
-				.format(**self.__dict__)
+			text = self.Meta.repr_str.format(
+				classname=self.__class__.__name__, **self.__dict__
 			)
 			return _b._encode_str(text)
 		else:

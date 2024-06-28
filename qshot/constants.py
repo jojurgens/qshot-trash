@@ -69,6 +69,8 @@ class deadline:
 	#unblock        = 'unblock'
 	#kill           = 'kill'
 	set_clipboard  = 'qube_copy_to_clipboard'
+	show_job_in_grafana = 'show_job_in_grafana'
+	show_batch_in_grafana = 'show_batch_in_grafana'
 
 DEADLINE_PAGETYPE   = 'DeadJob'
 DEADLINE_ENTITY_TYPE= 'DeadJobType'
@@ -204,7 +206,7 @@ PAGE_SUBTABS = 'entity_tabs'
 PAGE_TOOLBAR = 'toolbar'
 
 QCLOCK_DATA = 'QClock'
-DISABLED_TEST = 'basj'
+DISABLED_TEST = 'DISABLED_TEST'
 class _nav:
 	# Ide navigation helpers
 	QPROJECT = True

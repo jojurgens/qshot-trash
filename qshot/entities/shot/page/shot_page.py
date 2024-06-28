@@ -145,7 +145,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				import qshot.apps.submit_cache as sub
 				sub.submit_cache(entities, widget=self.widget, **args)
 			except Exception as err:
-				self.app18.window.showTraceback(err, raise_exception=True)
+				self._mainWindow.showTraceback(err, raise_exception=True)
 
 		elif what == c.EXPORT_EDL:
 			entities = args.pop('entities', self._pageSelectedEntities())
@@ -163,7 +163,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _qtTest(self):
 		QTest = qshot.qt._import_qtest()
 
-		dlg = self.app18.window.create.showCreateShot()
+		dlg = self._mainWindow.create.showCreateShot()
 		dlg.close()
 		"""
 		seqlist = self.gui.sidebar.boxes['seqlist'].content

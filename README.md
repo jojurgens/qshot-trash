@@ -2,6 +2,52 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.16.0
+First official Python 3 release
+Replaced QSettings with JsonSettings. Mega refactor of lots of prefs saving>
+
+Note app cleaning:
+  - Start using newer core app
+  - NoteApp._createNote() alias method  - 
+  - Dividing NoteWidget.buildPanel() into several functions
+  - Formatting & docs  - 
+  - NewNoteBox inherits qtwidgets.Frame
+  Fixes:   
+  - Enabled DEBUGMODE
+  - Clean Sabeltann2 status config  
+  - Enforce sidebar_seqlist2 in most places    -
+  -  Hide Version status column in playlist page   -
+  -   Use qpurge-dev   - 
+  -   Added Hot&Keys to some shot menus   - 
+  -   patobject hack for cfxsim cache   -
+  -    qtwidgets.Frame   - JsonSettings Qt.Orientation fix   - 
+  -    Start implementing cleaned up playback page baseclass
+save_hostinfo
+ - use regex for extracting version; 
+ - add py2/py3 to `last used` string 
+Different py2/py3 splashscreens based on Python version.
+Added -reset_settings argument PyQt4 settings bugfix (orientation) 
+Fixed data copying in getCardHtml - task cards work.
+Grid load
+ - agressively deprecated old version loading options; 
+ - increase instaLoad limit to 100
+ - simplified version loading
+ - cleanup timing; deleted old timing code
+Restored old taskmenu date widget 
+  Task page Explorer
+  Added TaskWork.hours_updated, status_updated
+  Clean credentials
+  Don't import VLC when not available; MediaViewer still works without VLC
+  QLoad fixes
+   - get_asset_variants() helper function (used by QPurge)
+   - Moved/renamed AssetVariant etc (cherry picked from old branch - QPurge needs this)
+   - repaired save/restore window prefs; store as dict, not using QSettings begin/endGroup()
+  Cleanup window save/restore settings; ensure window is possible if it was on a monitor that's been detached
+
+# Conflicts:
+#	_qshot_bootstrap.py
+
+
 # 3.15.4
 
 * QSettings fixes, compatibility fixes before switching to Py3. 
