@@ -61,7 +61,7 @@ class AutoResizingTextEdit(QTextEdit):
 	def setMaximumHeight(self, height):
 		self._maximumHeight = height
 
-	def heightForWidth(self, width):
+	def heightForWidth(self, width, print_=False):
 		margins = self.contentsMargins()
 
 		if width >= margins.left() + margins.right():
@@ -84,9 +84,20 @@ class AutoResizingTextEdit(QTextEdit):
 		# the one having focus.
 		document = self.document().clone()
 		document.setTextWidth(document_width)
-		##print('heightForWidth: doc w: %i, margTop %i + docHeight %i + margBot %i = %i'
-		##      % (document_width, margins.top(), document.size().height(), margins.bottom(),
-		##         margins.top() + document.size().height() + margins.bottom()))
+		if 'replyWidget' in self.objectName():
+			"""
+			print('heightForWidth (%s): doc w: %i, margTop %i + docHeight %i + margBot %i = %i'
+				  % (self.objectName(), document_width, margins.top(), document.size().height(), margins.bottom(),
+					 margins.top() + document.size().height() + margins.bottom()))
+
+			py3:
+			print(
+				f'heightForWidth ({self.objectName()}):'
+				f' doc w: {document_width}, margTop {margins.top()}'
+				f' + docHeight {document.size().height()} + margBot {margins.bottom()}'
+				f' = {margins.top() + document.size().height() + margins.bottom()}'
+			)
+			"""
 		result = margins.top() + document.size().height() + margins.bottom()
 		if self.maximumHeight() and result > self.maximumHeight() :
 			result = self.maximumHeight()
@@ -96,10 +107,25 @@ class AutoResizingTextEdit(QTextEdit):
 	def sizeHint(self):
 		original_hint = super(AutoResizingTextEdit, self).sizeHint()
 		new_hint = (original_hint.width(), self.heightForWidth(original_hint.width()))
-		##print('sizeHint (%s): original: %i/%i - new: %i/%i'\
-		##               % (self.objectName(), original_hint.width(), original_hint.height(),
-		##                  new_hint[0], new_hint[1])), self.minimumHeight()
+		"""
+		print(
+			'sizeHint (%s): original: %i/%i - new: %i/%i' % (
+				self.objectName(),
+				original_hint.width(),
+				original_hint.height(),
+				new_hint[0],
+				new_hint[1]
+			)
+		)
+		# py3:
+		if 'replyWidget' in self.objectName():
+			print(
+				f'sizeHint ({self.objectName()}):'
+				f' original: {original_hint.width()}/{original_hint.height()}'
+				f' - new: {new_hint[0]}/{new_hint[1]}'
+			)
 		#print('> AutoResizingTextEdit.sizeHint() # %s' % str(new_hint))
+		"""
 		return QSize(*new_hint)
 
 	def lineCountToWidgetHeight(self, num_lines):

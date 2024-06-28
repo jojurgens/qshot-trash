@@ -183,7 +183,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.is_note_page = not isinstance(self.DADDY, note_sidepanel.NoteWidget)
 
 		self.editing_something = None
-		self.reply_boxes = []
+		self.reply_boxes = [] # type list[new_note.ReplyWidget]
 		self.DICT = self.__dict__
 
 		self.buildPanel()
@@ -508,7 +508,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# number of replies.
 		if len(replies) > len(self.reply_boxes):
 			for i in range2(len(replies)-len(self.reply_boxes)):
-				box = new_note.ReplyWidget(self)
+				box = new_note.ReplyWidget(self, 'replyWidget%i' % i)
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
@@ -522,7 +522,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.setUpdatesEnabled(False)
 		for i, reply in enumerate(replies):
 			self.reply_boxes[i].loadReply(reply)
+##			break
 		self.setUpdatesEnabled(True)
+
+	def resizeEvent(self, e):
+		for box in self.reply_boxes:
+			if box.isVisible():
+				#box.adjustSizes(processEvents=False)
+				pass
 
 	def clearNoteEdit(self, force_refresh_gui=False, caller=''):
 		self._log.debug('Clear NoteEdit')
@@ -791,6 +798,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def is_writing_reply(self):
 		self._nag('')
 		return self.gui.add_reply_textedit.isVisible()
+
 
 	def _debug_info(self, detailed=True):
 		errlog = {
