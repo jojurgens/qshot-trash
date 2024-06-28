@@ -2,9 +2,9 @@ from __future__ import absolute_import as _absolute_import
 
 import time, os, sys
 
-if '-api2' in sys.argv  and 'api2' not in __file__:
-	import qshot as _qshot
-	_qshot.RAISE_HELL('This was meant to be api2')
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 LAZY_EXECUTE = True
 REFACTOR = {

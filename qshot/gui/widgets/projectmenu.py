@@ -30,8 +30,7 @@ class NicelySortedProjects(object):
 	_departments = None
 
 	def __init__(self):
-		from qshot.api import cache as api_cache
-		self.projects = api_cache.ProjectCache()._all
+		self.projects = api.cache.ProjectCache()._all
 		self.alphabetized_active = {}
 		self.alphabetized_inactive = {}
 		self.alphabetized_all = {}

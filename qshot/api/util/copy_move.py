@@ -13,7 +13,7 @@ from qshot.sql.model import Project,Shot,Sequence,Version
 ##Project.commit()
 
 def move_shot(shot, project, sequence):
-	from qshot.api._base import resolve
+	from qshot.api import resolve
 	#shot = resolve(shot)
 	#shot = resolve(project)
 	#sequence = resolve(sequence, project)

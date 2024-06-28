@@ -1,11 +1,7 @@
-from __future__ import print_function
-import time
 import qshot
 from qshot import api
 from qshot import loggers
-from qshot.qsix import unicode
-from qshot.api._base import DEFAULT_USER_COLUMNS
-assert isinstance(DEFAULT_USER_COLUMNS, tuple)
+
 _debug = loggers.getLogger(__name__).debug
 
 
@@ -27,7 +23,7 @@ class CachedQueries(object):
 
 	def get_users(self, extra_columns=None):
 		self.clear()
-		columns = list(DEFAULT_USER_COLUMNS)
+		columns = list(api.DEFAULT_USER_COLUMNS)
 		if extra_columns:
 			columns += extra_columns
 

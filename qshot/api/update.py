@@ -3,8 +3,12 @@ from qshot.qsix import basestring, long
 
 __all__ = ['batch_update', 'batch_update2', 'set_column_value']
 
-import os, time
+import os, sys
 import datetime as dt
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb
@@ -163,6 +167,7 @@ def batch_update2(changes,
                   callback = None,
                   commit_for_real = True,
                   batch_update_activity = None,
+                  use_api2 = False,
                   **swallow):
 	"""
 	Same as ``batch_update()``, but can make changes to entities of different
@@ -251,8 +256,6 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	"""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
-	if qshot._API2:
-		qshot.RAISE_HELL('Shouldnt have made it here')
 
 	# Todo: Maybe merge this with set_value()
 	LOG.info(u'Update %s: ' % changes)

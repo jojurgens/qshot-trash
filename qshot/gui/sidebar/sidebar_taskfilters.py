@@ -8,14 +8,12 @@ import qshot.icons2 as qicons2
 from qshot import loggers
 import qshot.api as api
 import qshot.config.tasks as config_tasks
-import qshot.gui.widgets as qswidgets
 from qshot.qt.widgets import checkBoxCombo
 from qshot.gui.widgets import statusCombo
 from qshot.gui.widgets import combo as combo3
 from  qshot.gui.sidebar import sidebar_comborow
 from qshot.config.tasks import step_status_config
 from qshot.qsix import basestring
-from qshot.api._base import Operators as op
 from qshot import constants as c
 
 class UsersPerStepThread(NoCrashThread):

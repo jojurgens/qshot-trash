@@ -22,6 +22,7 @@ def _is_entitylist(arg):
 	except:
 		return False
 
+
 def repr_(entity):
 	text = u"%s(code='%s', id=%s)" \
 			  % (entity['entity_type'], entity['code'][:20], entity['id'])
@@ -70,3 +71,7 @@ def _rest_find_projects_test(args):
 	entlist = entitylist_class(empty=True)
 	entlist._raw = entities2
 	return entities2
+
+class WrongApi(Exception):
+	def __init__(self, *args, **kwargs):
+		super(WrongApi, self).__init__(*args, **kwargs)

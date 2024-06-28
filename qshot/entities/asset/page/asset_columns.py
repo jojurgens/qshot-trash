@@ -22,7 +22,7 @@ def _get_asset_columnvalues(what, project_id, refresh=False):
 		'Asset', project_id=project_id,
 		columns=[what], qq_group_by=what,
 	).execute()
-	return sorted([x[what] for x in values if x[what]], key=lambda x: str(x).lower)
+	return sorted([x[what] for x in values if x[what]], key=lambda x: str(x).lower())
 
 def _refresh_type_subtype(what, project_id, view, value):
 	# FixMe: Silly page reload when creat8ing new type

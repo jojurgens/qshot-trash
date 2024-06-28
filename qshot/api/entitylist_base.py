@@ -1,12 +1,13 @@
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, UserList
-from qshot.qsix import long
-from qshot.qsix import unicode
-from qshot.qsix import map2
+from __future__ import absolute_import
+from qshot.qsix import basestring, UserList, long, unicode
 __all__ = ['Entity','EntityList']
 
 import time, sys
 import warnings
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 import qshot as _qshot
 from qshot import constants as c
@@ -174,8 +175,8 @@ class _basebase(object):
 		this_ids = list(this_by_id.keys())
 
 		if not this_ids:
-			import qshot.api as api
-			entitylist_class, entity_class = api.ENTITY_TYPES[other_type]
+			from .entitylist import ENTITY_TYPES
+			entitylist_class, entity_class = ENTITY_TYPES[other_type]
 			return entitylist_class(empty=True)
 
 		#----------------------- GET LINKED ENTITIES ---------------------------
@@ -230,7 +231,7 @@ class _basebase(object):
 	                         jointable = jointable,
 	                         jointable_this_col = jointable_this_col,
 	                         jointable_othr_col = jointable_othr_col,
-	                         this_side_ids = ','.join(map2(str, this_ids)))
+	                         this_side_ids = ','.join(map(str, this_ids)))
 		m2m_query = (
 	        '\nSELECT `{this}`.id AS this_id, `{other}`.id AS other_id'
 	        '\n       FROM `{other}`'

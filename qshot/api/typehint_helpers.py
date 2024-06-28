@@ -28,7 +28,18 @@ ProjectObject = Union[Project, ProjectEntity, sdict, dict] # NOT int!
 # All data types in Sql columns that we may use in filters:
 filterable_type = Union[str, int, float, bool, dt.datetime]
 
-table_types = Union(*TABLE_LIST)
+try:
+	table_types = Union[TABLE_LIST]
+except:
+	table_types = Union[
+		Activity, Asset, Assetfile, Audiofile, Candidate, Client, ColumnSchema, Computer,
+		Config, CustomColumn, CutItem, Cutlist, Department, GitLog, Movie, Note,
+		PlayItem, Playlist, Position, Project, ProjectCost, ProjectFile, ProjectService,
+		PublishEvent, Renderjob, Reply, Retired, Role, Scene, SchemaColumnDefault, Sequence,
+		Service, Shot, Shotgroup, Skattefunn, Slate, SmLightSetup, Software, SoftwareAssignment,
+		Stuff, Take, Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, User,
+		UserService, Version
+	]
 
 if 0:
 	# Some code for testing in IDE

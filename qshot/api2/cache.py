@@ -352,7 +352,15 @@ class TagCacheNew(TagCacheOld):
 
 
 class ProjectCache(object):
-	"""New cleaned up version of ProjectCache with several improvements:
+	"""
+		huh?
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_more_projects_hack')
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_projects_from_lastyear')
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_testprojects')
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_first_projects')
+		qshot.RAISE_HELL('deprecated: ProjectCache.count_users')
+		
+	New cleaned up version of ProjectCache with several improvements:
 
 	* Fetches data for ALL projects EVER
 	* No funky helper methods

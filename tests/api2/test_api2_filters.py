@@ -28,7 +28,7 @@ if 'api2' in __file__:
 	import qshot.api2.query_condition as query_condition
 else:
 	import qshot.api as api
-	from qshot.api._base import Operators as op
+	from qshot.api import Operators as op
 	import qshot.api.query_condition as query_condition
 
 

@@ -364,10 +364,9 @@ def _demo():
 
 	explorer = ShotExplorerWidget(
 		mainWidget,
-		APPX=app,
-		parentPageEvilHack=mainWidget,
+		parentPageEvilHack = mainWidget,
 		#rootdir=os.path.dirname(__file__),
-		SUBTAB_ARGS={
+		SUBTAB_ARGS = {
 			'page_type': 'Shot',
 			'app_id': 's;ldkslk',
 			'project': project,

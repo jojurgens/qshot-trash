@@ -40,7 +40,7 @@ class EmailForm(QtGui.QWidget):
 		self.show()
 		self.setEnabled(True)
 
-		from qshot.api._base import resolve_one
+		from qshot.api import resolve_one
 		note = resolve_one('Note', self.currentNoteId())
 		recipients = {}
 		for t in note.tasks:

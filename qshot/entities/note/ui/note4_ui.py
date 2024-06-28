@@ -940,7 +940,6 @@ class Ui_Form(object):
 		self.button_reply.setText(_translate("Form", "Reply", None))
 		self.button_close_note.setText(_translate("Form", "Close", None))
 		self.button_reopen_note.setText(_translate("Form", "Re-Open Note", None))
-		self.f_closed_by.setText('')
 		self.xx_lineEdit_7.setText(_translate("Form", "_row6b_toolsEditClose", None))
 		self.noteAttachmentsWidget_placeholder.setText(_translate("Form", "noteAttachmentsWidget", None))
 		self._replyBoxes_placeholder.setText(_translate("Form", "replyBoxes", None))

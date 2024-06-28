@@ -20,7 +20,7 @@ if 'api2' in __file__:
 else:
 	import qshot.api as api
 	import qshot.api.task as api_task
-	from qshot.api._base import Operators as op
+	from qshot.api import Operators as op
 
 
 PROJECTNAME = 'PLOINK'

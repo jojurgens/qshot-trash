@@ -5,20 +5,20 @@ from qshot.qsix import reload
 import qshot.config
 
 if __name__=='__main__':
-    if qshot._API2:
-        from qshot.api2 import rest # <- this file
+    if 'api2' in __file__:
+        import qshot.api2.rest as this# <- this file
     else:
-        from qshot.api import rest # <- this file
+        import qshot.api.rest as this# <- this file
 
-    fekk = rest.find({
-        "add_custom_columns": True,
-        "filters": [["year", "larger_or_equal", 2022]],
-        "columns": ["id", "code", "name", "year", "project_type", "status", "qshot"],
-        "debug": True,
-        "entity_type": 'Project'
-    })
-    import sys
-    sys.exit(0)
+        fekk = this.find({
+            "add_custom_columns": True,
+            "filters": [["year", "larger_or_equal", 2022]],
+            "columns": ["id", "code", "name", "year", "project_type", "status", "qshot"],
+            "debug": True,
+            "entity_type": 'Project'
+        })
+        import sys
+        sys.exit(0)
 
 import qshot
 from ..find import find as api_find

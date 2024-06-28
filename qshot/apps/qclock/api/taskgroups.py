@@ -8,6 +8,7 @@ from qshot.qsix import map2
 from qshot import loggers
 from qshot import icons2 as qicons
 from qshot.sql.helpers import execute_query
+
 from . import queries
 from .. import config
 from ..config import columnkeys as _
@@ -256,14 +257,14 @@ def get_user_tasks(user_id):
 
 @qshot.catch_errors
 def _get_project_icon(project):
-	from qshot.api import project as api_project
+	from qshot import api
 	if qshot.REST:
 		# fix later...
 		return
 	if project[_.project_is_qshot]:
-		return api_project.guess_project_icon(project)
+		return api.project.guess_project_icon(project)
 	else:
-		return api_project.guess_project_icon(project)
+		return api.project.guess_project_icon(project)
 
 @qshot.catch_errors
 def _get_activity_type_icon(ac):

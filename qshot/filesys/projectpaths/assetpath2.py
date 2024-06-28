@@ -32,7 +32,7 @@ from qshot import Path, constants
 import qshot.lib.helpers as h
 
 class ResolvePathError(Exception):
-	pass	
+	pass
 
 BUNNY_ROOT = '//storage01/pipeline/pipeline/test_projects/qshot_test_projects2/big_buck_bunny'
 _TEST_DATA = {
@@ -92,8 +92,7 @@ def _test_expand():
 	assert 'c:/mYpRoJeCt/asset/balle/boll.mb' == expand('c:\\mYpRoJeCt\\', 'C:/MYPROJECT\\asset/balle\\boll.mb')
 
 def _resolve(entity):
-	import time
-	from qshot.api._base import resolve
+	from qshot.api import resolve
 
 	if isinstance(entity, (int, long)):
 		return resolve('Asset', entity)
@@ -111,9 +110,7 @@ def _resolve(entity):
 def assetpath_from_entity(asset, step='', default_devfile=False,
                           default_pubfile=False, db=True):
 	# This is used by `qscripts/apps/maya/events.py`!!!
-	tm = time.time()
 	if db:
-		asset_arg = asset # debug
 		asset = _resolve(asset)
 	##if qshot.DEV:
 	##	qshot.PRINT((u'    Resolved db in %s sec: %s, %s/%i'

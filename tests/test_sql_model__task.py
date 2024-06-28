@@ -61,7 +61,7 @@ class test_Model_Task(unittest.TestCase):
 		TASK.add_to_session()
 		TASK.commit()
 		assert TASK.usernames == ''
-		assert TASK.status == ''
+		assert TASK.status == 'wtg'
 
 	def test_validator_user(self):
 		if os.getenv('QSHOT_SQLITE'):

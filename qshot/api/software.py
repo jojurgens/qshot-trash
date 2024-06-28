@@ -1,12 +1,11 @@
 import time
 import qshot
 import qshot.core.exceptions as exc
-from qshot.lib.helpers import str_safe
 from qshot.sql.model import User, Software, SoftwareAssignment
 import qshot.sql.helpers as sqh
 
 if __name__=='__main__':
-	import qshot.api.software as this
+	import qshot.api.software as this  # noqa
 	#this.maintenance()
 	#users = User.find(User.login.in_([
 	#	'raymond.kreppene', 'didrik.sorensen', 'Kristian.karijord'

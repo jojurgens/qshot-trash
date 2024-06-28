@@ -27,7 +27,6 @@ from qshot.qsix import basestring, range2
 import qshot.api
 import qshot.lib.helpers as h
 from qshot.core import app_2022
-from qshot.api import taskwork as api_taskwork
 
 from . import __version__, __minor_version__
 from . import config
@@ -728,7 +727,7 @@ class QClock(app_2022.CoreApp):
 		if qshot.REST:
 			result = qshot._api_request('qclock/copy_previous_week', params)
 		else:
-			result = api_taskwork.copy_previous_week(**params)
+			result = qshot.api.taskwork.copy_previous_week(**params)
 
 		if result['new']:
 			self.refresh_context(why='copied previous week', qclock_entries=True)
@@ -791,8 +790,8 @@ class QClock(app_2022.CoreApp):
 			if qshot.REST:
 				qshot.request('qclock/retire', {'entity_type': 'TaskWork', 'ids': ids})
 			else:
-				from qshot.api.retire import retire
-				retire('TaskWork', ids)
+				qshot.api.retire.retire_taskwork(ids)
+
 		self.window.somethingHappened.emit(events.retired_taskworks, ids)
 		self.refresh_context(why=events.retired_taskworks, qclock_entries=True)
 

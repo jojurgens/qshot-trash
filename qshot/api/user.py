@@ -257,7 +257,7 @@ def _resolve_username_test():
 											 u'Simon Dahle Nyhus',
 											 u'Simon Dahle Nyhus']
 
-	from qshot.api._base import resolve_user
+	from qshot.api import resolve_user
 	_RESOLVE_USERNAME_DEBUG = False
 
 	result2 = []

@@ -9,9 +9,14 @@ __all__ = [
 	'TagCacheOld', 'TagCacheNew', 'GigaCache'
 ]
 
+import sys
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 if __name__ == '__main__':
-	import sys
-	from qshot.api.cache import ProjectCache as _ProjectCache
+	from qshot.api import ProjectCache as _ProjectCache # noqa
 	prjojeccocects = _ProjectCache().by_code()
 	sys.exit()
 
