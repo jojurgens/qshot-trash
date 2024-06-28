@@ -15,7 +15,7 @@ else:
     import qshot.api.query2._testdata as testdata
 
 
-##from qshot.api._base import Operators
+##from qshot.api import Operators
 def is_single_clause_list(item): # item = subitem
     return (
         isinstance(item, list)

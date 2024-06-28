@@ -11,7 +11,7 @@ import unittest
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-from qshot import startup
+from qshot import startup as st
 import qshot.sql.model_sqlite as m
 import qshot.sql.helpers as sqh
 
@@ -66,7 +66,6 @@ class TestLoggedInUser(unittest.TestCase):
 		assert st.LoggedInUser.user is user
 
 	def test_set_user(self):
-		from qshot import startup as st
 		user = m.User(code='bobby.bang', login='foo', email='bobby@bang.se')
 		user.add_to_session(True)
 		st.LoggedInUser._USERNAME = 'foo'

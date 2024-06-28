@@ -148,8 +148,8 @@ if __name__=='__main__':
 	# duplicates:
 	#     Animasjon - Cg supervisor (127110) - 2023-05-30, 2.0 h - tg: 46: Animasjon / Cg supervisor (464310)) (1954) - task tg: 46: Animasjon / Cg supervisor (464310)) (1954)
 	#     Animasjon - Cg supervisor (127806) - 2023-05-30, 0 h - tg: 46: Animasjon / Cg supervisor (464310)) (1954) - task tg: 46: Animasjon / Cg supervisor (464310)) (1954)
-	from qshot.api.taskgroup import create_studio_task
-	create_studio_task(**{
+	from qshot.api import taskgroup
+	taskgroup.create_studio_task(**{
 		'category': 'Animasjon',
 		'label': 'Cg supervisor',
 		'project_code': 'sabeltann2',

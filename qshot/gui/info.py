@@ -1,5 +1,6 @@
 from __future__ import division
 import qshot
+from qshot import api
 from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.config.tasks as config_tasks
@@ -278,7 +279,6 @@ def task_row(self, task, doc):
 	         '<td><img src="file:///{icon}"> {user}</td></tr>').format(**task_data)
 
 
-from qshot.api._base import verbose_name
 class StatusBarInfo(object):
 	def __init__(self, pageType, entities, selected, ):
 		self.pageType = pageType
@@ -315,7 +315,7 @@ class StatusBarInfo(object):
 		if what=='assetfile':
 			what = 'item' if count_all==1 else 'items'
 		else:
-			what = verbose_name(self.pageType, plural=count_all != 1).lower()
+			what = api.verbose_name(self.pageType, plural=count_all != 1).lower()
 
 		if count_all==0:
 			text = ['']

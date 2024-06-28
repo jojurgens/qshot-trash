@@ -1,5 +1,5 @@
 from __future__ import print_function
-from qshot.api._base import resolve
+from qshot.api import resolve
 from qshot.qsix import long
 
 

@@ -382,7 +382,7 @@ class NoteApplication(qshot.core.Application):
 			for k in ('code','id','projectname','project'):
 				entity[k]
 		except:
-			from qshot.api._base import resolve_one
+			from qshot.api import resolve_one
 			entity = resolve_one(entity['entity_type'], entity)
 			entity = entity.extract()
 		"""

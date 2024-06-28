@@ -1,15 +1,20 @@
 from __future__ import absolute_import
-from qshot.qsix import basestring
-
-__all__ = ['ENTITY_TYPES', '_get_class',
-
-           'AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',
-           'GalleryList', 'MovieEntity', 'MovieList', 'NoteEntity', 'NoteList',
-           'ProjectEntity', 'ProjectList', 'SequenceEntity', 'SequenceList', 'ShotEntity',
-           'ShotList', 'TakeEntity', 'TakeList', 'TaskEntity', 'TaskList', 'UserEntity',
-           'UserList', 'VersionEntity', 'VersionList', 'dict_to_entity']
+from qshot.qsix import basestring 
+__all__ = [
+	'ENTITY_TYPES', '_get_class',
+	'AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',
+	'GalleryList', 'MovieEntity', 'MovieList', 'NoteEntity', 'NoteList',
+	'ProjectEntity', 'ProjectList', 'SequenceEntity', 'SequenceList', 'ShotEntity',
+	'ShotList', 'TakeEntity', 'TakeList', 'TaskEntity', 'TaskList', 'UserEntity',
+	'UserList', 'VersionEntity', 'VersionList', 'dict_to_entity'
+]
 
 import sys, time
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 import qshot
 import qshot.thumbnail
 import qshot.config.tasks as config_tasks
@@ -560,7 +565,7 @@ class VersionList(EntityList):
 			return []
 		relation_column = relation_column or link_type.lower()+'_id' # shot_id
 
-		this_side_versions = dict((x[relation_column],x) for x in self._raw)
+		__this_side_versions = dict((x[relation_column],x) for x in self._raw)
 		ids = list(map(
 			str, [x[relation_column] for x in self._raw if x[relation_column]]
 		))

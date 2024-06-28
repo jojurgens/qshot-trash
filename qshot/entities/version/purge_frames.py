@@ -16,7 +16,7 @@ if __name__=='__main__':
 import qshot
 from qshot.qsix import map2, raw_input
 from qshot import Path, __version__, USERNAME, constants as c
-from qshot.api._base import resolve
+from qshot.api import resolve
 import qshot.sql.model as m
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE

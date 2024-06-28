@@ -13,7 +13,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
-from qshot.api._base import resolve
+from qshot.api import resolve
 from qshot.sql.model import Project, Sequence, Shot, Version
 import qshot.config.naming as qname
 

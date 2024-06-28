@@ -15,7 +15,6 @@ from qshot.gui.widgets import combo as combo3
 from  qshot.gui.sidebar import sidebar_comborow
 from qshot.config.tasks import step_status_config
 from qshot.qsix import basestring
-from qshot.api._base import Operators as op
 from qshot import constants as c
 
 class UsersPerStepThread(NoCrashThread):

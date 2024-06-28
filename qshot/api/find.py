@@ -3,10 +3,13 @@ from qshot.qsix import basestring, long, unicode
 
 __all__ = ['find', 'find_one', 'repr_']
 
-import time
-import datetime as _dt
+import sys, time
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 import warnings
-from qshot.sql import SQA_2
 from qshot.sql._sqlalchemy_imports import BinaryExpression
 from qshot.core.exceptions import (
 	ArgumentError, FilterError, FindOneError, QueryRefactorError

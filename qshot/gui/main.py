@@ -53,6 +53,7 @@ from qshot.qsix import basestring, map2, unicode
 qshot._QGRID_ENTITY = False
 
 import _qshot_bootstrap
+from qshot import api
 from qshot.lib import qdebug
 from qshot import constants as c
 from qshot import loggers
@@ -320,7 +321,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def setWindowTitle(self, title=''):
-		from qshot.api._base import verbose_name
 		if title in (None, '', 'Qshot'):
 			pageType = (
 				self.pageManager.currentPage().page_type
@@ -345,7 +345,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 					pageTypeText = nice
 
 			if not pageTypeText:
-				pageTypeText = verbose_name(
+				pageTypeText = api.verbose_name(
 					pageType, plural=True, default=pageType, spaces=True
 				)
 

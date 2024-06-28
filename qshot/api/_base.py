@@ -1,4 +1,3 @@
-from __future__ import print_function
 import six
 from qshot.qsix import basestring, long, map2
 
@@ -18,6 +17,11 @@ import re
 import six
 import sqlalchemy
 from sqlalchemy.orm.base import instance_state
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 
 import qshot
 import qshot.constants as c

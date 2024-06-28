@@ -32,7 +32,7 @@ from qshot import Path, constants
 import qshot.lib.helpers as h
 
 class ResolvePathError(Exception):
-	pass	
+	pass
 
 BUNNY_ROOT = '//storage01/pipeline/pipeline/test_projects/qshot_test_projects2/big_buck_bunny'
 _TEST_DATA = {
@@ -93,7 +93,7 @@ def _test_expand():
 
 def _resolve(entity):
 	import time
-	from qshot.api._base import resolve
+	from qshot.api import resolve
 
 	if isinstance(entity, (int, long)):
 		return resolve('Asset', entity)

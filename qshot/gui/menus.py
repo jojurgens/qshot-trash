@@ -450,7 +450,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 		pageconf = self.parentPage.config_page # type: qshot.gui.pages.page_config.PageConfig
 		if pageconf.has_retire:
-			from qshot.api._base import verbose_name
+			from qshot.api import verbose_name
 			self.addSeparator()
 			self.makeAction(
 			    "Delete " + verbose_name(self.entity_type, plural=len(self.selected)>1),

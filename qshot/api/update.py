@@ -7,6 +7,10 @@ __all__ = ['batch_update', 'batch_update2', 'set_column_value']
 import os, time, sys
 import datetime as dt
 
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb
 	import MySQLdb.cursors
@@ -266,8 +270,6 @@ def _update_declarative(
 	"""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
-	if qshot._API2:
-		qshot.RAISE_HELL('Shouldnt have made it here')
 
 	# Todo: Maybe merge this with set_value()
 	LOG.info(u'Update %s: ' % changes)

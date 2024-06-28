@@ -9,10 +9,7 @@ from qshot.lib import qdebug
 from qshot.sql.model import Task, TaskGroup, User
 from qshot.api import taskwork as api_taskwork
 from qshot.lib import qdebug
-if qshot._API2:
-	from qshot.api2.rest import util as rest_util
-else:
-	from qshot.api.rest import util as rest_util
+from qshot.api import rest as api_rest
 from qshot.sql.helpers import replace_sessions
 
 LOG = loggers.getLogger(__name__)
@@ -154,7 +151,7 @@ def find_or_create_taskwork(
 	result = api_taskwork.find_or_create(
 	    user=user, task=task,  date=date, taskgroup=taskgroup, **swallow
 	)
-	return rest_util.cleanup_entities([result])[0]
+	return api_rest.util.cleanup_entities([result])[0]
 
 def _log_save_taskworks(what, user, value, task, date, taskgroup):
 	try:
@@ -230,7 +227,7 @@ def save_taskworks(
 	else:
 		LOG.debug('[tw save] Updated TaskWork %s' % work.id)
 
-	data = rest_util.cleanup_entities([work])[0]
+	data = api_rest.util.cleanup_entities([work])[0]
 	data.update({
 	    'id':        work.id, # backwards compatibility hack
 	    'taskwork':  qshot._entity_hash(work),
