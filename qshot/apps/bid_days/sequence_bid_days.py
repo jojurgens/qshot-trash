@@ -35,9 +35,17 @@ if __name__=='__main__':
 import qshot
 from qshot.lib.prettytable import PrettyTable
 from qshot import loggers
+from qshot.lib.helpers import plural
 from qshot.sql.model import Project, Sequence, Shot, Task
-from qshot import api
-from qshot.api import db
+
+API2 = False
+if 'dev' in __file__ and qshot.__version__.startswith('3'):
+	from qshot import api2 as api
+	from qshot.api2 import db
+	API2 = True
+else:
+	from qshot import api
+	from qshot.api import db
 
 if qshot.TYPE_CHECKING:
 	from typing import Union, Optional as opt
@@ -60,13 +68,13 @@ PRINT_TABLE = True
 
 def update_bid_days(
 	    project: tp.ResolvableProject,
-		step='anim',
+		step = 'anim',
 	    sequences: opt[list[tp.ResolvableSequence]] = None,
-	    update_sequence_length=False,
-	    echo=True,
-	    commit=True,
-	    get_calculations=False,
-		dry_run=False
+	    update_sequence_length = False,
+	    echo = True,
+	    commit = True,
+	    get_calculations = False,
+		dry_run = False
 	):
 	"""
 	Sets bid days on sequence tasks. This is then copied to the corresponding tasks on shots.
@@ -111,45 +119,48 @@ def update_bid_days(
 				s.cut_in += randint(-5, 5)
 				s.cut_out += randint(-5, 5)
 	"""
-
+	# print stuff
 	if not get_calculations:
+		seq_count = len(sequences)
+		shot_count = len(shot_ids)
 		print(CYAN + (
-			f'Found {len(sequences)} sequence{{s}}'
-			f' with {len(shot_ids)} shot{{ss}} in {time.time()-tm:.3f} sec'.format(
-				s='' if len(sequences)==1 else 's',
-				ss='' if len(shot_ids)==1 else 's'
-			)))
+			f"Found {plural(seq_count, 'sequence')}"
+			f" with {plural(shot_count, 'shot')}"
+			f" in {time.time()-tm:.3f} sec"
+		))
+		del seq_count, shot_count#, s, ss
 
 	if update_sequence_length:
+		# Update sequence length
 		if not get_calculations:
 			print('Setting the combined length of all shots as length of sequence')
 		seq_length_changes = set_sequence_length(project.code, sequences)
 
 	changes = []
-	sequence_bids = []
+	sequence_bids: list[SeqBidDays] = []
 	for seq in sequences:
+		# Calculate new bid values for each sequence
 		seq_bid = SeqBidDays(seq, step, echo, get_calculations)
 		sequence_bids.append(seq_bid)
 		changes.extend(seq_bid.changes)
 
 	if get_calculations:
-		#return '\n\n\n\n'.join(anim_bids)
 		return sequence_bids
 
 	if changes:
 		LOG.info('set_layout_anim_bid...\n\t%s' % '\n\t'.join(sorted(changes)))
 		if commit:
-			msg='Updating %i sequence tasks' % len(changes)
+			msg = 'Updating %i sequence tasks' % len(changes)
 			print('\n'+msg); LOG.info(msg)
 			project.commit()
 		else:
-			print('\nFound changes on %i sequence tasks' % len(changes))
+			print(f'\nFound changes on {len(changes)} sequence tasks')
 			print('COMMIT is False, so no changes saved')
 	else:
 		print('\nFound no changes on sequence tasks, but checking shots in any case')
 
 	# Finally, copy the bid days from seqs to shots
-	projectname = project.code
+	projectcode = project.code # transaction poo poo
 	if len(sequences) < 10:
 		for seq in sequences:
 			copy_seq_to_shot(project.code, seqname=seq.code, commit=commit)
@@ -157,9 +168,7 @@ def update_bid_days(
 		copy_seq_to_shot(project.code, commit=commit)
 
 	tm = time.time()-tm
-	msg = 'Finished update_bid_days on {} in {:.1f} sec'.format(projectname, tm)
-	msg2 = f'Finished update_bid_days on {projectname} in {tm:.1f} sec'
-	assert msg==msg2
+	msg = f'Finished update_bid_days on {projectcode} in {tm:.1f} sec'
 	LOG.debug(msg)
 	print(msg)
 	return changes
@@ -169,10 +178,10 @@ class SeqBidDays(object):
 		    self,
 			sequence: Sequence,
 			step: str,
-			print_table=True,
-			get_calculations=False,
-			dry_run=False,
-			run=True
+			print_table = True,
+			get_calculations = False,
+			dry_run = False,
+			run = True
 		):
 		self.changes = []
 		self.sequence = sequence
@@ -199,8 +208,14 @@ class SeqBidDays(object):
 			self.main()
 
 	def main(self):
+
+		# Calculate bid days for each shot.
+		#`seq_bid_days` the sum of this for all shots in the sequence.
 		self.seq_bid_days = self.get_bid_days()
+
 		if self.seq_bid_days==0:
+			# Abort if no bid days on shots (usually happens if all shots are omitted,
+			# have no length or no bid days value)
 			print(
 				f'{self._prefix} Sec per Day has not been set for {self.step}'
 				f' on {self.sequence.code} - skipping...'
@@ -268,7 +283,7 @@ class SeqBidDays(object):
 	def get_bid_days(self):
 		# type: () -> float
 		"""
-		Calculates the bid days for each shot individuual shots by dividing the length
+		Calculates the bid days for each shot individual shots by dividing the length
 		in seconds by the shot's `sec_per_day` attribute (or a default value if not set).
 		The bid days for the sequence is the sum of the bid days for all shots in the sequence.
 		"""
@@ -350,7 +365,7 @@ class SeqBidDays(object):
 
 		if round(self.seq_bid_days, 2) != round(self.seq_task.bid_days or 0, 2):
 			text.append(
-				f'Bid on {self.seq_task.code} need to be changed'
+				f'Bid on {self.seq_task.code} needs to be changed'
 				f' from {self.seq_task.bid_days or 0:.2f} to {self.seq_bid_days:.2f} days'
 			)
 		else:
@@ -377,6 +392,7 @@ class SeqBidDays(object):
 		days_adjust = set([t.days_adjust or 0 for t in self.shot_tasks.values()])
 		if days_adjust:
 			if len(days_adjust) > 1:
+				print(self._prefix + ' Foind more than one days_adjust value. Using the highest one')
 				days_adjust = max(days_adjust)
 				#raise SomeException(f'Multiple days_adjust values on {self.sequence}')
 			else:
@@ -410,34 +426,37 @@ def copy_seq_to_shot(projectname:str, seqname:str=None, commit=True):
 
 	# Fetch all sequences in the project
 	if seqname:
-		seqs = api._fnd('Sequence', code=seqname, projectname=projectname)#, precommit=False)
+		seqs = api._fnd('Sequence', code=seqname, projectname=projectname)
 	else:
-		seqs = api._fnd('Sequence', projectname=projectname)#, precommit=False)
+		seqs = api._fnd('Sequence', projectname=projectname)
 
-	if not seqs:
-		LOG.warn('API: Found no sequences')
-		return
-
-	if not seqs:
+	if not seqs.execute(): # wing len
 		LOG.warn('API: Found no sequences')
 		return
 
 	# Fetch all shots and tasks related to the sequences, filtering tasks by step 'layout' or 'anim'
+	# ToDO: Should we create missing shot tasks here?
 	shots = seqs.shots
 	seqs.tasks
-	shot_tasks = shots.tasks ## absurdly heavy query - fix this!
+	shot_tasks = shots.tasks ## absurdly heavy query unless seqname is passed - fix this!
 	anim_layout_tasks = [t for t in shot_tasks if t.step in ('layout', 'anim')]
 
 	UPDATES = []
 	for shottask in anim_layout_tasks:
 		# For each shot task, find the corresponding task in the parent sequence
 		# with the same step
-		seqtasks = [
-			x for x in shottask._shot._sequence._tasks
-			if x.step == shottask.step and x.master_task is not False
-		]
+		if qshot.__version__.startswith('3') and not API2:
+			seqtasks = [
+				x for x in shottask._shot._sequence._tasks
+				if x.step == shottask.step and x.master_task is not False
+			]
+		else:
+			seqtasks = [
+				x for x in shottask.shot.sequence.tasks
+				if x.step == shottask.step and x.master_task is not False
+			]
 
-		if len(seqtasks)==1:
+		if len(seqtasks)==1: # [t.code for t in seqtasks]
 			# When, bid_days, worked or remaining have different value on the seq_task
 			# and the shottask, copy that value from seq_task  to shottask
 			shotchange = {}
@@ -460,13 +479,21 @@ def copy_seq_to_shot(projectname:str, seqname:str=None, commit=True):
 					'_metadata': seqtasks[0]._metadata
 					})
 				UPDATES.append(shotchange)
+		elif seqtasks:
+			LOG.warn(
+				f'API: Found {len(seqtasks)} sequence tasks for'
+				f' {shottask.shot.sequence.code}/{shottask.step}.'
+				f' Expected one. Skipping, sorry...'
+			)
 
 	if not UPDATES:
 		LOG.debug('No changes to shot tasks')
 	elif commit and UPDATES:
 		LOG.info(f'Update {len(UPDATES)} shots')
-		LOG.info(f'Update {len(UPDATES)} shots')
-		result = db.batch_update2(UPDATES, commit_for_real=True)
+		if API2:
+			result = db.batch_update(UPDATES, recycle=False)
+		else:
+			result = db.batch_update2(UPDATES, recycle=False)
 		LOG.debug('Updated shots')
 		return result
 	return UPDATES

@@ -37,7 +37,9 @@ class TransferBidDialog(qt.QDialog):
 
 	def transfer(self):
 		command = (
-			r'C:\Python37\python.exe {script} -step {step} -seq1 {seq1} -seq2 {seq2} -value {value} -keep_open {test_db}'
+			# transfer_bid.py -step str -seq1 int -seq2 int -value float
+			r'C:\Python37\python.exe {script} -step {step}'
+			' -seq1 {seq1} -seq2 {seq2} -value {value} -keep_open {test_db}'
 			.format(
 				script = os.path.join(os.path.dirname(__file__), 'transfer_bid.py'),
 				step = 'layout' if self.step_layout.isChecked() else 'anim',

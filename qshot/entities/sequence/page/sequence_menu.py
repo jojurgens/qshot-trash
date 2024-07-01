@@ -16,6 +16,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self._log.debug('')
+		showDebugTooltip = False
 		makeAction(
 			self, 'Jump to ShotList',
 			callback = self._jumpToShot,
@@ -27,45 +28,60 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self, 'Update Sequence Bids',
 			callback = lambda: self._bidDaysCommand(get_calculations=False),
 			icon = qta2.icon('ph.plus-minus-bold'),
-			tooltip = 'Update Layout & Anim bid days on selected sequences'
-		)
+			tooltip = (
+				'Update Layout & Anim bid days on selected sequences %s' % (
+					'<br><br><tt>sequence_bid_days.py -project -sequences -steps</tt>'
+					if showDebugTooltip else ''
+				))
+			)
+
 		makeAction(
 			self, 'Show Bid Calculations',
 			callback = lambda: self._bidDaysCommand(get_calculations=True),
 			icon = qta2.icon('ph.plus-minus-bold'),
 			tooltip = (
 				'Preview calculations that will be made when updating'
-				'\nLayout & Anim bid days on selected sequences'
+				' Layout & Anim bid days on selected sequences. %s' % (
+					'<br><br><tt>sequence_bid_days.py -project -sequences -steps -get_calculations/tt>'
+					if showDebugTooltip else ''
+				))
 			)
-		)
+
 		self.addSeparator()
+
+		bidDaysToolTip = (
+			'<br><tt>apply_bid.py -step:str -sequence:int -value:float</tt>'
+			if showDebugTooltip else ''
+		)
+		bidDaysToolTip = ('<br>' if showDebugTooltip else '\n').join([
+			'Set a specific bid days value on the sequence.',
+			'This will update the `sec per day` values on shots',
+			'in order to reach the desired Bid Days value for',
+			'the whole sequence.',
+			bidDaysToolTip
+		]).strip()
 
 		makeAction(
 			self, 'Set Layout Bid Days',
 			callback = lambda: self._applyBid('layout'),
 			icon = qta2.icon('ph.plus-minus-bold'),
-			tooltip = '\n'.join([
-				'Set a specific bid days value on the sequence.'
-				'This will update the sec per day values on shots',
-				'in order to reach the desired Bid Days value for',
-				'the whole sequence'
-			])
+			tooltip = bidDaysToolTip
 		)
 		makeAction(
 			self, 'Set Anim Bid Days',
 			callback = lambda: self._applyBid('anim'),
 			icon = qta2.icon('ph.plus-minus-bold'),
-			tooltip = (
-				'Update the sec per day values on shots in order to reach a specific'
-				' Bid Days value for the whole sequence'
-			)
+			tooltip = bidDaysToolTip
 		)
 
 		makeAction(
 			self, 'Transfer Bid Days',
 			callback = lambda: self._transferBid(),
 			icon = qta2.icon('ph.plus-minus-bold'),
-			tooltip = 'Move bid days from one sequence to another'
+			tooltip = 'Move bid days from one sequence to another %s' % (
+				'<br><br><tt>transfer_bid.py -step:str -seq1:int -seq2:int -value:float</tt>'
+				 if showDebugTooltip else ''
+			)
 		)
 		self.addSeparator()
 
@@ -119,7 +135,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		seqs = self.selectedEntities()
 		from qshot.actions.run_script import bid_days_command
 		bid_days_command(
-			projectcode=seqs[0]['project']['code'],
+			projectcode = seqs[0]['project']['code'],
 			sequences = ','.join([q['code'] for q in seqs]),
 			get_calculations = get_calculations
 		)
