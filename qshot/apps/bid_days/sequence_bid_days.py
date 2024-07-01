@@ -150,7 +150,11 @@ def update_bid_days(
 
 	# Finally, copy the bid days from seqs to shots
 	projectname = project.code
-	copy_seq_to_shot(project.code, commit=commit)
+	if len(sequences) < 10:
+		for seq in sequences:
+			copy_seq_to_shot(project.code, seqname=seq.code, commit=commit)
+	else:
+		copy_seq_to_shot(project.code, commit=commit)
 
 	tm = time.time()-tm
 	msg = 'Finished update_bid_days on {} in {:.1f} sec'.format(projectname, tm)
@@ -393,7 +397,7 @@ class SeqBidDays(object):
 			_set_value(self.seq_task, 'bid_days', 0)
 
 
-def copy_seq_to_shot(projectname:str, commit=True):
+def copy_seq_to_shot(projectname:str, seqname:str=None, commit=True):
 	""""
 	Copies sequence bid day values back to corresponding shot tasks. For example,
 	the bid_days, worked and remain values on a sequence anim task is copied to all
@@ -405,7 +409,14 @@ def copy_seq_to_shot(projectname:str, commit=True):
 		warnings.warn('commit is False, so no changes will be applied')
 
 	# Fetch all sequences in the project
-	seqs = api._fnd('Sequence', projectname=projectname)#, precommit=False)
+	if seqname:
+		seqs = api._fnd('Sequence', code=seqname, projectname=projectname)#, precommit=False)
+	else:
+		seqs = api._fnd('Sequence', projectname=projectname)#, precommit=False)
+
+	if not seqs:
+		LOG.warn('API: Found no sequences')
+		return
 
 	if not seqs:
 		LOG.warn('API: Found no sequences')
