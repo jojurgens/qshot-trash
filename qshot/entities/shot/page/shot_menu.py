@@ -31,6 +31,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	def add_items_first(self, showColumnName=True):
+		if len(self.selected) > 1:
+			action = self._addMultiEdit()
+			if action:
+				self.addSeparator()
 
 		if self.first.sourcedata['entity_type'] in ('Shot', 'Version'):
 			self.makeAction(
@@ -70,7 +74,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					icon = qicons.apps.vlc,
 					parent = playbackMenu
 				)
-		super(ViewContextMenu, self).add_items_first(showColumnName=False)
+		super(ViewContextMenu, self).add_items_first(showColumnName=False, multiEdit=False)
 
 
 	def add_items(self):
