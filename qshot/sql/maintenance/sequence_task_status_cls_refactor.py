@@ -326,7 +326,7 @@ def do_rest_of_tha_thang(CHANGES, projectname, _ptable, commit, dry_run, changed
 		print("NO CHANGES on project '%s'" % projectname)
 
 	if (CHANGES or changed_seq_status) and commit and not dry_run:
-		api.batch_update2(list(CHANGES.values()))
+		api.batch_update2(list(CHANGES.values()), recycle=False)
 
 	if changed_seq_status and not dry_run:
 		qshot.api.TaskEntity.commit()

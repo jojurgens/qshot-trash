@@ -614,11 +614,14 @@ class Entity(_basebase):
 		if not self._UPDATES:
 			warnings.warn('No changes to save')
 			return {}
-		result = _db.batch_update2(list(self._UPDATES.values()),
-		                           events = events,
-		                           callback = callback,
-		                           commit_for_real = commit_for_real,
-		                           batch_update_activity = batch_update_activity)
+		result = _db.batch_update2(
+			list(self._UPDATES.values()),
+			events = events,
+			callback = callback,
+			commit_for_real = commit_for_real,
+			batch_update_activity = batch_update_activity,
+			recycle = True
+		)
 		self._UPDATES.clear()
 		return result
 

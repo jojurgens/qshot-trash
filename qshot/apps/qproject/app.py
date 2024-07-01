@@ -156,6 +156,7 @@ class ProjectApp(app_2022.CoreApp):
 				'project_id': data['id'],
 			},
 			commit_for_real=True,
+			recycle=True
 		)
 		self.context.project.update(data)
 		self.refresh_context(project=self.context.project)

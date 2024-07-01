@@ -187,7 +187,9 @@ class Form(object):
 				'id': self.current_entity['id']
 			})
 			result = api.batch_update(
-				[changed_values], secret='NisseBolle'
+				[changed_values],
+				secret='NisseBolle',
+				recycle=True
 			) # todo: return whole record
 
 			try:

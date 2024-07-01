@@ -40,7 +40,7 @@ class test_Api_Update(unittest.TestCase):
 		    'description': 'foobar',
 		    'type': 'whatever'
 		}]
-		result = db.batch_update2(update)
+		result = db.batch_update2(update, recycle=True)
 
 		assert result['changed'][0]['columns'] \
 		       == {'description': {'new_value': 'foobar', 'old_value': None},
