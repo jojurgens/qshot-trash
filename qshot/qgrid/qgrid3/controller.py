@@ -104,6 +104,7 @@ class Controller(QtCore.QObject):
 		         showColumnBorders    = True,
 		         showTree             = True,
 		         showBottomBorder     = True,
+		         qsettingsRefactorHack2024 = None,
 
 		         colors = None, # not implemented
 ##	             dark = True,
@@ -203,7 +204,9 @@ class Controller(QtCore.QObject):
 		#	qshot.RAISE_HELL('additionalGridConfigOptionsOhMyGodWhatAmess')
 		self.gridConfig.update(additionalGridConfigOptionsOhMyGodWhatAmess)
 
-		self.savedSettings = _qgrid_preferences.GridPreferences(self)
+		self.savedSettings = _qgrid_preferences.GridPreferences(
+			self, qsettingsRefactorHack2024
+		)
 
 		self._initialLoadDone = False
 

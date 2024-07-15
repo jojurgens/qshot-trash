@@ -11,11 +11,12 @@ _LOG = loggers.getLogger('qshot.PREFS.grid')
 
 
 class GridPreferences(object):
-	def __init__(self, parent):
+	def __init__(self, parent, qsettingsRefactorHack2024=None):
 		_LOG.nag("Init GridPreferences for '%s'" % parent.objectName())
 		self._grid = parent
 		self.objectName = parent.objectName()+'/GridPreferences'
 		self.app18 = qshot.connect_app2018(self, parent.appGrid)
+		self._qsettingsRefactorHack2024 = qsettingsRefactorHack2024
 
 		self.setDefaults()
 		settings = self.savedSettings()
@@ -64,11 +65,18 @@ class GridPreferences(object):
 
 	def savedSettings(self, qsettings=None):
 		tm = time.time()
-		if not self.app18:
-			return {}
-		if not self.app18.preferences2018:
-			return {}
-		settings = self.app18.preferences2018.get(self._grid.objectName(), {})
+		if self._qsettingsRefactorHack2024:
+			from qshot.qt.QtCore import QSettings
+			qsettings = QSettings(*self._qsettingsRefactorHack2024)
+			settings = {k: qsettings.value(k) for k in qsettings.allKeys()}
+			if 'GRID-DEMO-2024' in settings:
+				settings = settings['GRID-DEMO-2024'] # eh...
+		else:
+			if not self.app18:
+				return {}
+			if not self.app18.preferences2018:
+				return {}
+			settings = self.app18.preferences2018.get(self._grid.objectName(), {})
 
 		# Do some cleanup of saved column values
 		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
@@ -82,7 +90,8 @@ class GridPreferences(object):
 		settings['appliedDefaultGrouping'] = True
 
 		# Deb hack
-		self.app18.preferences2018._fix_string_bools(settings)
+		if hasattr(self.app18.preferences2018, '_fix_string_bools'):
+			self.app18.preferences2018._fix_string_bools(settings)
 		_LOG.debug('Read grid settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 
