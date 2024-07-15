@@ -6,9 +6,8 @@ __all__ = ['Controller']
 import sys, time
 import warnings
 
-from qshot.qt import QtGui, QtCore
-from qshot.qt.QtCore import Qt
-
+import qshot.qt
+from qshot.qt import QtGui, QtCore, Qt
 
 import qshot
 import qshot.config as _qsconfig
@@ -32,6 +31,9 @@ from . import GLOBAL_GRID_OPTIONS
 from qshot import loggers
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 _LOADLOG.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid_loading'])
+
+if qshot.TYPE_CHECKING:
+	from qshot import qgrid
 
 class Controller(QtCore.QObject):
 	# Use __log, not __log as we may want to see log statements from subclasses
@@ -272,7 +274,7 @@ class Controller(QtCore.QObject):
 				columns = columnConfig,
 				columnOrder = self.savedSettings.get('columnOrder'),
 				gridConfig = self.gridConfig
-			) # type: qgrid_columns.ColumnList
+			) # type: qgrid.ColumnList
 
 	def _setupModel(self, caller=''):
 		_LOADLOG.debug('%s - Create model (%s)' % (self._logName, self._classes['Model']))
@@ -632,7 +634,7 @@ class Controller(QtCore.QObject):
 
 	''' # deprecate24
 	def _updateRowsOnControllerDEPRECATED(self, rows, insertNew=False, refreshModel=True):
-		"" Not much used - pretty much only when adding thumbnails ""
+		"""Not much used - pretty much only when adding thumbnails"""
 		if CRASHY.deprecateInjectGrid:
 			if 'dev' in __file__:
 				raise ArithmeticError('FUCK THIS FUUUUUUUUUCK')

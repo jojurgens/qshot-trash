@@ -14,7 +14,7 @@ import qshot.core.support
 from qshot import loggers
 from . import config as qgrid_config
 from . import data as qgrid_data
-from . config import CRASHY
+from . config import CRASHY, REFACTOR_2024
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
 if qshot.TYPE_CHECKING:
@@ -47,6 +47,11 @@ def _cast(cls, obj):
 
 
 class TreeItem(object):
+	if qshot._NAVIGATION_HELPER:
+		# This class, as well as RootItem and GroupItem, is inited by...
+		qgrid.model.TreeModel.__init__
+		qgrid.store.RowStore.createItems
+
 	_COUNT_CALLS = False
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
 	             isGroupingRow=False, caller=''):
@@ -120,11 +125,12 @@ class TreeItem(object):
 			else:
 				return result
 		else:
-			# Cheap hack to help us identify items while debugging
-			try:
-				self.ID = dict((k, rowDataX.get(k)) for k in ('id','code','entity_type'))
-			except:
-				pass
+			if not REFACTOR_2024.deprecate_ID_attribute:
+				# Cheap hack to help us identify items while debugging
+				try:
+					self.ID = dict((k, rowDataX.get(k)) for k in ('id','code','entity_type'))
+				except:
+					pass
 			return colConfigX, rowDataX, cellDataX
 
 	@property
@@ -273,8 +279,10 @@ class TreeItem(object):
 class RootItem(TreeItem):
 	def __init__(self, *args, **kwargs):
 		super(RootItem, self).__init__(*args, **kwargs)
-		self.ROOT = True
-		self.ID = 'root'
+		if not REFACTOR_2024.deprecate_item_ROOT_attribute:
+			self.ROOT = True
+		if not REFACTOR_2024.deprecate_ID_attribute:
+			self.ID = 'root'
 
 	def childRows(self):
 		"""Returns all rows (not child groups) under this group. """
@@ -292,14 +300,23 @@ class RootItem(TreeItem):
 
 
 class GroupItem(RootItem):
-	def __init__(self, rowObject, groupLevel, groupSortValue, groupDefinition, groupKey, caller=''):
+	def __init__(
+			self,
+			rowObject,  # type: dict | qgrid.GroupingRow
+			groupLevel,  # type: int
+			groupSortValue,  # type: str
+			groupDefinition,  # type: GroupDefinition
+			groupKey,  # type: str
+			caller=''
+		):
 		self.groupLevel = groupLevel
 		self.groupDefinition = groupDefinition
 		self.groupSortValue = groupSortValue
 		self.groupKey = groupKey
 		super(GroupItem, self).__init__(rowObject, parent=None, root=False,
 		                                displayData=None, isGroupingRow=True, caller=caller)
-		self.ROOT = False
+		if not REFACTOR_2024.deprecate_item_ROOT_attribute:
+			self.ROOT = False
 
 	def __repr__(self):
 		return ("<GroupItem '%s' at %s>'"
@@ -373,7 +390,17 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				return item.rowObject.value
 			except:
 				return item.rowObject['code']['value']
-		colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index, caller='Model.data')
+
+		if REFACTOR_2024.use_item_getRowData:
+			item2, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
+			if REFACTOR_2024.use_item_getRowData_validate:
+				colConfigX2, rowDataX2, cellDataX2 = item.rowInfo(index2017=index, caller='Model.data')
+				assert item is item2
+				assert colConfigX is colConfigX2
+				assert rowDataX is rowDataX2
+				assert cellDataX == cellDataX2 # not assert is!
+		else:
+			colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index, caller='Model.data')
 
 		if role == Qt.DisplayRole:
 			return cellDataX['display']
@@ -404,7 +431,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if self.DESTROYED:
 			qshot.RAISE_HELL('object is destroyed')
 
-		item = index.internalPointer()
+		item = index.internalPointer()  # type: qgrid.TreeItem
 		if not item.__dict__:
 			if _DIE_ON_EXCEPTIONS:
 				raise ModelFuckFail("Item dict is empty") # 2023-05-30 85712a5320786902817b3674e9827ec1dc2e980e
@@ -644,7 +671,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		# Deleted old Model.getItem() debug code - PySide crashes in 2016 (072282f69e1320dc1a69ab45f2f6c149a58071a7)
 		if self.DESTROYED:
 			print('getItem: object is destroyed')
-		item = index.internalPointer()
+		item = index.internalPointer()  # type: qgrid.TreeItem
 		if item is None:
 			return self.rootItem
 		else:
