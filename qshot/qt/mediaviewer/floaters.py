@@ -392,9 +392,12 @@ class FloatersWindow(QtGui.QDialog):
 		self.currentPos = 0
 
 	def show(self):
-		geo = QtGui.QDesktopWidget().screenGeometry()
+		if qshot.qt._PYQT4:
+			geo = QtGui.QDesktopWidget().screenGeometry()
+		else:
+			geo = QtGui.QApplication.primaryScreen().availableGeometry()
 		self.resize(geo.width(), geo.height())
-		self.move(0,0)
+		self.move(0, 0)
 		super(FloatersWindow, self).show()
 
 	def close(self, deleteViewers=True):

@@ -43,16 +43,11 @@ from .lib.qdebug import (
     RAISE_HELL, catch_errors
 )
 
-if DEBUGMODE:
-	from qshot.lib.daniels_funky_wrapper import request, _api_request
-else:
-	try:
-		from qshot.lib.daniels_funky_wrapper import request, _api_request
-	except Exception as err:
-		#import socket
-		#print('Failed to import daniels_funky_wrapper. HostName: %s, error: %s'
-		#	  % (socket.gethostname(), repr(err)))
-		pass
+
+def _api_request(endpoint, *args, **kwargs):
+	from qshot.lib.daniels_funky_wrapper import _api_request
+	return _api_request(endpoint)
+request = _api_request
 
 _POSTGRES = False
 _database_config = None
@@ -87,7 +82,7 @@ _NAVIGATION_HELPER = False
 """Used for code that will never be reached that is simply there to make navigation around the ide easier"""
 
 _PPATHS_REFACTOR = True
-_QGRID = 3 if 'dev' in __file__.lower() else 2
+_QGRID = 2 # 3 if 'dev' in __file__.lower() else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
