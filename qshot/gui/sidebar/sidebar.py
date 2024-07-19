@@ -228,6 +228,8 @@ class SideBar(object):
 		_afterSideBarBuild(). Task Sidebar applis prefs in diferent way
 
 		"""
+		assert not isinstance(app, basestring)
+		assert isinstance(objectName2018, basestring)
 		self.DICT = self.__dict__
 		if secretArgument!=92232372309:
 			qshot.RAISE_HELL('secretArgument')

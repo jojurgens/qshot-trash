@@ -120,11 +120,12 @@ class FormLineEdit(QtGui.QLineEdit):
 		if (self.objectName()=='w_code'
 			and 'CreateProject' not in str(qshot.get_app(self)) # lazy bastard
 			and self._defaultValue
-			and text!=self._defaultValue):
+			and text != self._defaultValue
+		):
 			project_code_warning = (
 				"Are you sure you want to change the project code?"
 				" This may cause a boatload of problems."
-				"\nIf you just created this project and no folders have been created"
+				"\n\nIf you just created this project and no folders have been created"
 				" on the server yet, it should be safe. If in doubt, ask Pipe!"
 			)
 			reply = QtGui.QMessageBox.question(

@@ -2,7 +2,6 @@
 
 '''Bunch of general purpose tools.'''
 from __future__ import print_function, division, absolute_import
-from six.moves import reduce
 from qshot.qsix import basestring, long, unicode
 
 import os, sys
@@ -378,18 +377,20 @@ def wordwrap(text, width=79, remove_existing_breaks=False):
 		text =  text.replace('\n',' ')
 		text =  text.replace('\r\r','\n\n')
 		text = ' '.join([x.strip() for x in text.split(' ') if x])
-	try:
+
+	if sys.version_info.major==3:
 		from functools import reduce
-	except:
-		pass
-	return reduce(lambda line, word, width=width: '%s%s%s' %
-		          (line,
-		           ' \n'[(len(line)-line.rfind('\n')-1
-		                  + len(word.split('\n',1)[0]
-		                        ) >= width)],
-		           word),
-		          text.split(' ')
-		          )
+
+	return reduce(
+		lambda line, word, width=width: '%s%s%s' % (
+			line,
+			' \n'[(
+				len(line) - line.rfind('\n') - 1 + len(word.split('\n', 1)[0]) >= width
+			)],
+			word
+		),
+		text.split(' ')
+	)
 
 
 def dict_update(orig, new):

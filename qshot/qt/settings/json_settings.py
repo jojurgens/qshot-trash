@@ -7,7 +7,6 @@ import qshot
 from qshot import Path, loggers
 from qshot.qt import QtCore, Qt
 from qshot.qt.settings import helpers
-##from qshot.qt.settings.qsettings import , allKeysValues, LOG, QSettingsOverride
 from .qsettings import getQSettings, allKeysValues
 from . import helpers
 

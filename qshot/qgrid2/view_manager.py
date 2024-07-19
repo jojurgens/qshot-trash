@@ -90,7 +90,7 @@ class ViewManager(object):
 	def parent(self):
 		return self._parent
 
-	def updateViews(self, model, groupBy='', sortBy='', sort=True, **kwargs):
+	def updateViews(self, model, groupBy='', sortBy='', sort=True, **swallow):
 		if REFACTOR_2024.dont_swallow and swallow:
 			raise Exception('I swallowed')
 		self._log.debug('')

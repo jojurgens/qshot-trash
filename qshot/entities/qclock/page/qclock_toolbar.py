@@ -238,8 +238,8 @@ class WeekCombo(qtw.Combo):
 	def __init__(self, parent):
 		super(WeekCombo, self).__init__(parent)
 		self.date_to_index_map = {}  # Added to map date ranges to indices
-##		if qshot.DEBUGMODE:
-##			self.setToolTip('qshot.entities.qclock.page.qclock_toolbar.WeekCombo')
+		if qshot.DEBUGMODE:
+			self.setToolTip(__name__.replace('/', '.')  + '.WeekCombo')
 		today = dt.date.today()
 		currentWeek = today.isocalendar()[1]
 		for year in (2023, 2024):
@@ -270,16 +270,12 @@ class WeekCombo(qtw.Combo):
 			item = self.model().item(i)
 			week_dates = item.data(Qt.UserRole)
 			if date >= week_dates[0] and date <= week_dates[1]:
-				print(i, week_dates[0] <= week_dates[1], week_dates)
 				self.setCurrentIndex(i)
 				break
 
 	def stepWeek(self, direction):
 		idx = self.currentIndex()
 		self.setCurrentIndex(idx + direction)
-##		dates = self.currentData()
-##		self.selectWeekByStartDate(dates[0])
-##		self.setCurrentIndex(idx + direction)
 
 	def _currentIndexCHanged(self, num):
 		item = self.model().item(num)
