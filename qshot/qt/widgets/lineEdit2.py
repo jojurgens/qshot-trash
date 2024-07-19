@@ -272,7 +272,6 @@ class FunkyFloatEdit(QtGui._OrigQDoubleSpinBox):
 	def event(self, event):
 		# type: (QtCore.QEvent) -> bool
 		text = self.text()
-		print(text)
 		if event.type() == QtCore.QEvent.KeyPress:
 			# FixMe: Can't get deleting text and then pressing tab to work, at least
 			# not when widget is in a view.
@@ -282,7 +281,7 @@ class FunkyFloatEdit(QtGui._OrigQDoubleSpinBox):
 			if event.key() in (
 			    Qt.Key_Return,
 			    Qt.Key_Enter,
-			    Qt.Key_Tab, #Qt.Key_Delete,
+			    Qt.Key_Tab # Qt.Key_Delete,
 			):
 				if text=='':
 					self.setValue(0)
@@ -293,7 +292,6 @@ class FunkyFloatEdit(QtGui._OrigQDoubleSpinBox):
 			else:
 				wrongSeparator = '.' if self._localeSeparator==',' else ','
 				if event.text()==wrongSeparator:
-					print('convert separator')
 					event = QtGui.QKeyEvent(
 						QtCore.QEvent.KeyPress, Qt.Key_Comma, event.modifiers(), ','
 					)

@@ -37,11 +37,11 @@ from . import columns as qgrid_columns
 from . import methods as qgrid_methods
 from . import constants as qconst
 from . import view_header
-from . config import LOGLEVELS
+from . config import LOGLEVELS, REFACTOR_2024
 from . import view_plugins
 
 if qshot.TYPE_CHECKING:
-	from . import model as qgrid_model
+	from qshot import qgrid
 
 def _cast(cls, obj):
 	# type: (...) -> TreeView
@@ -85,7 +85,7 @@ class _GroupingMixin(object):
 			self.blockSignals(False)
 
 		columns = self.columns()
-		firstColumn = columns.get(0)
+		firstColumn = columns.get(0) # type: qgrid.Column
 		if firstColumn.code not in (_qgconf.firstColName, _qgconf.firstColNameDeprecated):
 			return
 
@@ -121,12 +121,12 @@ class _GroupingMixin(object):
 		model = self.model()
 
 		def iterChildren(self, parentIndex):
-			model = self.model() # type: qgrid_model.TreeModel
+			model = self.model() # type: qgrid.TreeModel
 			rowCount = model.rowCount(parentIndex)
 			for rowNum in range2(rowCount):
 				# Removed bunch of debug printing from here - 072282f69e1320dc1a69ab45f2f6c149a58071a7
 				childIndex = model.index(rowNum, 0, parentIndex, caller='View.spanAll-1')
-				childItem = childIndex.internalPointer() # type: qgrid_model.TreeItem # type: ignore
+				childItem = childIndex.internalPointer() # type: qgrid.TreeItem # type: ignore
 				childCount = childItem.childCount()
 				if childCount:
 					for x in iterChildren(self, childIndex):
@@ -137,20 +137,20 @@ class _GroupingMixin(object):
 		for g1_rowNum in range2(model.rowCount(QtCore.QModelIndex())):
 
 			g1_index = model.index(g1_rowNum, 0, caller='View.spanAll-2')
-			item_g1  = g1_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
+			item_g1  = g1_index.internalPointer() # type: qgrid.TreeItem # type: ignore
 
 			if item_g1.isGroupingRow:
 				self.setFirstColumnSpanned(g1_rowNum, QtCore.QModelIndex(), True)
 
 				for g2_rowNum in range2(model.rowCount(g1_index)):
 					g2_index = model.index(g2_rowNum, 0, g1_index, caller='View.spanAll-3')
-					item_g2  = g2_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
+					item_g2  = g2_index.internalPointer() # type: qgrid.TreeItem # type: ignore
 					if item_g2.isGroupingRow:
 						self.setFirstColumnSpanned(g2_rowNum, g1_index, True)
 
 					for g3_rowNum in range2(model.rowCount(g2_index)):
 						g3_index = model.index(g3_rowNum, 0, g2_index, caller='View.spanAll-4')
-						item_g3  = g3_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
+						item_g3  = g3_index.internalPointer() # type: qgrid.TreeItem # type: ignore
 						if item_g3.isGroupingRow:
 							self.setFirstColumnSpanned(g3_rowNum, g2_index, True)
 
@@ -266,7 +266,7 @@ class _DragDropMixin(QtCore.QObject):
 					print('not indexAt', self.cursor().pos())
 				return
 
-			itemAt = indexAt.internalPointer() # type: qgrid_model.TreeItem
+			itemAt = indexAt.internalPointer() # type: qgrid.TreeItem
 			if itemAt and not itemAt.isGroupingRow:
 				colConfigX, cellDataX, rowDataX = itemAt.rowInfo(
 					returnWhat = ['col', 'cell', 'row'],
@@ -1196,6 +1196,13 @@ class _ViewBase(_DragDropMixin):
 		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(
 			index2017=indexAt, caller='_ViewBase.cellUnderMouse'
 		)
+		if 'dev' in __file__.lower():
+			ballz = itemAt.rowObject.getRowData(indexAt, itemAt)
+			item2, colConfigX2, rowDataX2, cellDataX2 = ballz
+			assert itemAt is item2
+			assert colConfigX is colConfigX2
+			assert rowDataX is rowDataX2
+			assert cellDataX == cellDataX2 # not assert is!
 		return {
 			'index': indexAt,
 			'item': itemAt,
@@ -1286,7 +1293,7 @@ class _ViewBase(_DragDropMixin):
 
 		rows = []
 		for index in indexes:
-			item = index.internalPointer()
+			item = index.internalPointer()  # type: qgrid.TreeItem
 			tm = timeit('internalPointer', tm)
 
 			if item.isGroupingRow:
@@ -1320,6 +1327,7 @@ class _ViewBase(_DragDropMixin):
 		return self.selectionModel().selectedRows()
 
 	def getSelectedItems(self): # rename
+		# type: () -> list[qgrid.TreeItem]
 		self = _cast(TreeView, self)
 		if LOGLEVELS['View.getSelected']:
 			self._log.debug('')
@@ -1357,8 +1365,8 @@ class _ViewBase(_DragDropMixin):
 		# debug use only:
 		try:
 			# misc debug data to use with tracebacks
-			_DEBUG_SELECTED = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
 			_DEBUG_CONTROLLER_NAME = self.CONTROLLER._name
+			_DEBUG_SELECTED = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
 		except:
 			pass
 
@@ -1378,8 +1386,7 @@ class _ViewBase(_DragDropMixin):
 				if 'values' not in cellContextMenuArgs:
 					cellContextMenuArgs['values'] = None
 				try:
-					if qshot.TYPE_CHECKING:
-						# navigation helpers
+					if qshot._NAVIGATION_HELPER:
 						from qshot.entities.taskwork.page.activity_column import ActivityMenu       # type: ignore
 						from qshot.gui.widgets.value_widgets import SimpleCellValueMenu             # type: ignore
 						from qshot.entities.taskworkpivot.page.activity_column import ActivityMenu  # type: ignore
@@ -1390,9 +1397,7 @@ class _ViewBase(_DragDropMixin):
 						**cellContextMenuArgs
 					)
 				except TypeError:
-					# stupid debugging:
-					if qshot.TYPE_CHECKING:
-						# navigation helpers
+					if qshot._NAVIGATION_HELPER:
 						from qshot.gui.widgets.value_widgets2 import SimpleCellValueMenu # type: ignore
 						from qshot.gui.widgets.value_widgets import CustomListMenu # type: ignore
 
@@ -1761,7 +1766,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		# code here, is there? Should all be done by _mouseReleaseEvent
 		if not _qgrid_config.CLICK:
 			return
-		item = index.internalPointer()
+		item = index.internalPointer()  # type: qgrid.TreeItem
 		columnConfig = item.columnConfig(index)
 		row, col = index.row(), index.column()
 
@@ -1800,7 +1805,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		# show contextMenu if required
 		if not _qgrid_config.DOUBLECLICK:
 			return
-		item = index.internalPointer()
+		item = index.internalPointer()  # type: qgrid.TreeItem
 		if item.isGroupingRow:
 			# Implement Expand/Collapse here, Man'
 			return
@@ -2156,10 +2161,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		self.isEditing = False
 		super(TreeView, self).editorDestroyed(editor)
 
-	# A few helper methods to stop PyLance from being such a pain in the butt
+	# A few helper methods to stop PyLance from being such a pain in the butthole
 	def model(self):
-		model = super(TreeView, self).model() # type: qgrid_model.TreeModel
-		return model # type: qgrid_model.TreeModel
+		model = super(TreeView, self).model() # type: qgrid.TreeModel
+		return model # type: qgrid.TreeModel
 
 
 

@@ -70,15 +70,16 @@ def emitSaveTaskSignal(self, what, column, value):
 
 
 if 0:
-	import qshot.gui.pages.entity_grid as grid
-	import qshot.gui.pages.entity_grid_save_refactor as gridsave
+	import qshot.api.update as api_update # noqa
+	import qshot.gui.pages.entity_grid as grid # noqa
+	import qshot.gui.pages.entity_grid_save_refactor as gridsave  # noqa
 	from qshot.api import update as api_update
 
 	# normal boring save
-	grid.PageGrid._onDataChanged
-	gridsave.GRID_onDataChanged
-	api_update.set_column_value
-	api_update.batch_update2
+	grid.PageGrid._onDataChanged  # noqa
+	gridsave.GRID_onDataChanged  # noqa
+	api_update.set_column_value  # noqa
+	api_update.batch_update2  # noqa
 
 
 def GRID_onDataChanged(self,     # type: entity_grid.EntityGrid

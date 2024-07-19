@@ -252,7 +252,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		        },
 		)
 
-	def add_items_first(self, showColumnName=True):
+	def add_items_first(self, showColumnName=True, multiEdit=True):
 		"""
 		Adds various actions to the context menu, depending on various
 		conditions related to the data type, editability, and other properties
@@ -322,22 +322,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			    icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'),
 			)
 
-		elif len(self.selected) > 1:
-			if (conf.datatype in ('str', 'int', 'float')
-			    and conf.editable
-			    and conf.multiEdit
-			    and conf.code != 'code'):
-				self.makeAction(
-				    'Edit %s...' % conf.nicename,  # show_multi_edit_gui
-				    lambda *x: self.show_multi_edit_gui(),
-				    icon=qicons.actions.pencil_outline,
-				)
-			elif conf.datatype == 'tags' and conf.editable and conf.multiEdit:
-				self.makeAction(
-				    'Edit %s...' % conf.nicename,  # show tag edit gui
-				    lambda *x: self.show_multi_edit_gui('tags'),
-				    icon=qicons.actions.pencil_outline,
-				)
+		elif len(self.selected) > 1 and multiEdit:
+			self._addMultiEdit()
 		else:
 			# Add menuItem with column title
 			if conf.code!='thumbnail' and showColumnName:
@@ -366,6 +352,26 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self._addCopyMenu()
 		self._addSelectionMenu()
 		self._addPushMenus()
+
+	def _addMultiEdit(self):
+		action = None
+		conf = self.first.kolumnConfig
+		if (conf.datatype in ('str', 'int', 'float')
+			and conf.editable
+			and conf.multiEdit
+			and conf.code != 'code'):
+			action = self.makeAction(
+				'Edit %s...' % conf.nicename,  # show_multi_edit_gui
+				lambda *x: self.show_multi_edit_gui(),
+				icon=qicons.actions.pencil_outline,
+			)
+		elif conf.datatype == 'tags' and conf.editable and conf.multiEdit:
+			action = self.makeAction(
+				'Edit %s...' % conf.nicename,  # show tag edit gui
+				lambda *x: self.show_multi_edit_gui('tags'),
+				icon=qicons.actions.pencil_outline,
+			)
+		return action
 
 	def _addCreateFilesActions(self):
 		import qshot.filesys.create_files_gui as cr

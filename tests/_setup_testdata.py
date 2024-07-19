@@ -313,7 +313,8 @@ def taskgroups(data):
 				qshot_type = tgd.qshot_type,
 				asset_type = tgd.asset_type,
 				step = '',
-				commit = False
+				commit = False,
+				return_type = 'declarative',
 				#start_date = start_date,
 				#end_date = end_date,
 				#ended = ended,
@@ -339,13 +340,23 @@ def taskgroups(data):
 	#	commit = True
 	#)
 	import qshot.apps.qclock.api.write as qclock_write
-
-	task = api_taskgroup.create_studio_task(
-	    user = data['users']['frank'],
-	    taskgroup = taskgroups[0],
-	    project = data['project'],
-	    error_callback = None
-	)
+	try:
+		task = api_taskgroup.create_studio_task(
+			user = data['users']['frank'],
+			taskgroup = taskgroups[0],
+			project = data['project'],
+			error_callback = None
+		)
+	except:
+		task = qclock_write.create_missing_studio_tasks(
+			user_id = data['users']['frank']['id'],
+			taskgroup_id = taskgroups[0]['id'],
+			project_id = data['project']['id'],
+			project_code = data['project']['code'],
+			category = taskgroups[0]['category'],
+			label = taskgroups[0]['label'],
+			error_callback = None
+		)
 
 	qclock_write.find_or_create_taskwork(
 		user = data['users']['frank'],

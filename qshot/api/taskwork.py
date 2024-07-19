@@ -321,15 +321,15 @@ def _validate_taskgroup(taskgroup, task, entity):
 						'asset or sequence set on task that shouldnt have any', locals().copy()
 					)
 		'''
-		for k, entries in errors.items():
-			if entries:
-				raise TaskWorkError('Validate taskgroup fucking failed: ' + k)
-		for k, entries in warnings.items():
-			if entries:
-				try:
-					raise TaskWorkError('Validate taskgroup warning: ' + k)
-				except:
-					qshot.report_exception(force=True, level='warn')
+	for k, entries in errors.items():
+		if entries:
+			raise TaskWorkError('Validate taskgroup fucking failed: ' + k)
+	for k, entries in warnings.items():
+		if entries:
+			try:
+				raise TaskWorkError('Validate taskgroup warninkk: ' + k)
+			except:
+				qshot.report_exception(force=True, level='warn')
 
 
 def _log_find_or_create(wat, loc):

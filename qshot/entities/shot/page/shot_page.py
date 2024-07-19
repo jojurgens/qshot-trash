@@ -161,6 +161,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			super(Page, self)._command_delegator(what, args)
 
 	def _qtTest(self):
+		import qshot.gui.tests.test_pages
 		QTest = qshot.qt._import_qtest()
 
 		dlg = self._mainWindow.create.showCreateShot()
@@ -171,32 +172,35 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		seqlist.selectByValue2023([seq])
 		QtGui.qApp.processEvents()
 		"""
-		# Display contextMenu by right clicking
-		view = self.pageGrid.VIEW
-		index = view.model().index(0, 0)
-		rect = view.visualRect(index)
-		QTest.mouseClick(view.viewport(), Qt.RightButton, Qt.NoModifier, rect.center())
+		if qshot.gui.tests.test_pages.TEST_CONTEXTMENUS:
+			# Display contextMenu by right clicking
+			view = self.pageGrid.VIEW
+			index = view.model().index(0, 0)
+			rect = view.visualRect(index)
+			QTest.mouseClick(view.viewport(), Qt.RightButton, Qt.NoModifier, rect.center())
 
 
 		# Actually clicking on items in the menu seems to be a bit complicated,
-		# since view is exec'ing it an not actually returning anything. Doesn\t
+		# since view is exec'ing it and not actually returning anything. Doesn't
 		# matter - we'll build the menu here and activate some submenus where applicable
 		self.reloadGridFromPage()
-		try:
-			menuClass = self._config_overrides.get(c.PAGE_CLASSES, {}).get(c.QGRID_MENU)
-			menu = menuClass(view)
-			menu.show()
-			QtGui.qApp.processEvents()
 
-			if hasattr(menu, '_qtTest'):
-				if qshot._NAVIGATION_HELPER:
-					from qshot.entities.shot.page.shot_menu import ViewContextMenu
-					ViewContextMenu._qtTest
-				menu._qtTest()
-				menu.close()
-				menu.deleteLater()
-		except AttributeError:
-			# Life's too short
-			pass
+		if qshot.gui.tests.test_pages.TEST_CONTEXTMENUS:
+			try:
+				menuClass = self._config_overrides.get(c.PAGE_CLASSES, {}).get(c.QGRID_MENU)
+				menu = menuClass(view)
+				menu.show()
+				QtGui.qApp.processEvents()
+
+				if hasattr(menu, '_qtTest'):
+					if qshot._NAVIGATION_HELPER:
+						from qshot.entities.shot.page.shot_menu import ViewContextMenu
+						ViewContextMenu._qtTest
+					menu._qtTest()
+					menu.close()
+					menu.deleteLater()
+			except AttributeError:
+				# Life's too short
+				pass
 
 

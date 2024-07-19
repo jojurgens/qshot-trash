@@ -346,6 +346,7 @@ if '-sqlite' in sys.argv or 'sqlite_file' in sys.argv:
 		'Running with SQlite. Stetting default project to `demo_project`'
 	)
 	default_projects['default'] = default_projects['demo_project']
+	default_projects['alternate'] = default_projects['demo_project']
 else:
 	default_projects['default'] = default_projects['spermageddon']
 	default_projects['alternate'] = default_projects['sabeltann2']

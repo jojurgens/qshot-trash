@@ -55,17 +55,17 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		"""
 		Constructor for the FunkyCore class.
 
-		:param parent: The parent widget of the window.
+		:param parent: The parent widget of the window (optional).
 		:param app: A ``qshot.core.app.Application`` instance (optional).
-		:param windowId: An identifier used when saving preferences.
+		:param windowId: An identifier used when saving preferences. For example `('qshot', 'main')`
 		:param icon: The path to the window icon.
-		:param buildWindow: If True, build the window upon creation.
-		:param centered: If True, center the window on the screen.
-		:param hideOnClose: If True, hide the window instead of closing it.
-		:param showWindow: If True, show the window upon creation.
+		:param buildWindow: Build the window upon creation.
+		:param centered: Center the window on the screen.
+		:param hideOnClose: Hide the window instead of closing it.
+		:param showWindow: Show the window upon creation.
 		:param processGroupId: A unique identifier used for grouping multiple instances of the same window in the Windows TaskBar.
-		:param autoSaveSettings: If True, automatically save window settings.
-		:param autoRestoreSettings: If True, automatically restore window settings.
+		:param autoSaveSettings: Automatically save window settings. when it's closed.
+		:param autoRestoreSettings: Automatically restore window settings.
 		"""
 		self._super.__init__(self, parent)
 

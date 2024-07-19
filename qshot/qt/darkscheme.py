@@ -259,7 +259,7 @@ class DarkScheme(object):
 			if isinstance(values, int):
 				values = values,values,values
 			brush = Qg.QBrush(Qg.QColor(*values))
-			brush.setStyle(Qt.SolidPattern)
+			self._setSolidPattern(brush)
 			for what in whats:
 				self.palette.setBrush(QPalette.Disabled, what, brush)
 
@@ -283,23 +283,22 @@ class DarkScheme(object):
 
 		def setBrush(whats, values):
 			brush = Qg.QBrush(Qg.QColor(*values))
-			brush.setStyle(Qt.SolidPattern)
+			self._setSolidPattern(brush)
 			for what in whats:
 				self.palette.setBrush(QPalette.Active, what, brush)
 		palette = widget.palette()
 
 		brush = Qg.QBrush(self.getColor('viewBackground'))
-		brush.setStyle(Qt.SolidPattern)
+		self._setSolidPattern(brush)
 		palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
 
 		brush = Qg.QBrush(self.getColor('viewBackground'))
-		brush.setStyle(Qt.SolidPattern)
+		self._setSolidPattern(brush)
 		palette.setBrush(Qg.QPalette.Inactive, Qg.QPalette.Base, brush)
 
 		# grid background when disabled (doesnt cover row colors)
 		brush = Qg.QBrush(Qg.QColor(1,1,250))
-
-		brush.setStyle(Qt.SolidPattern)
+		self._setSolidPattern(brush)
 		palette.setBrush(Qg.QPalette.Disabled, Qg.QPalette.Base, brush)
 
 		# Focus border color rgb(87,102,124)

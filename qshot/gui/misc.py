@@ -29,8 +29,6 @@ from qshot.qt import qtawesome
 
 LOG = loggers.getLogger(__name__)
 
-CREDENTIALS = credentials.rest_credentials()
-
 if qshot.TYPE_CHECKING:
 	from qshot.gui.main import QshotWindow
 	from qshot.application import QshotApp
@@ -679,6 +677,7 @@ class ApiVersionMenu(QtGui.QMenu):
 		self._addActions(qclock)
 
 	def _addActions(self, qclock):
+		CREDENTIALS = credentials.rest_credentials()
 		actions = []
 
 		rest_enabled = qshot.REST or not qclock
@@ -740,6 +739,7 @@ class ApiVersionMenu(QtGui.QMenu):
 			base.EntityBase._session = session.SESSION
 
 	def useapi(self, url, from_where):
+		CREDENTIALS = credentials.rest_credentials()
 		qshot.REST = True
 		CREDENTIALS.set_url(url, from_where),
 

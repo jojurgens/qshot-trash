@@ -7,9 +7,21 @@ if __name__=='__main__':
 		import qshot.api2.retire as this  # noqa
 	else:
 		import qshot.api.retire as this  # noqa
+
+	from qshot.sql.model import TaskWork
 	#from qshot.sql import events
 	#events.NO_EVENTS2 = True
-
+	taskworks = [
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-04', hours=7.5, id=121118),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-12', hours=7.5, id=121121),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-14', hours=7.5, id=121123),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-04', hours=7.5, id=121568),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-12', hours=7.5, id=121571),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-14', hours=7.5, id=121573),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Yaprak\2023-04-04', hours=7.5, id=122677)
+	]
+	for tw in taskworks:
+		qshot.api.retire.retire_taskwork(tw)
 	sys.exit(0)
 
 from qshot import loggers

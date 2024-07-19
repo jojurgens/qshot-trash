@@ -283,7 +283,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
 		print("NO CHANGES on project '%s'" % projectname)
 
 	if (CHANGES or changed_seq_status) and commit and not dry_run:
-		api.batch_update2(list(CHANGES.values()))
+		api.batch_update2(list(CHANGES.values()), recycle=False)
 	if changed_seq_status and not dry_run:
 		seq.commit()
 

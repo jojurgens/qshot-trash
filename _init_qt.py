@@ -380,14 +380,15 @@ def show_qshot_splashscreen(
                     return qapp, None
 
     # Resize the image if needed
-    if not _QT6 and splash_pix:
-        # figure out later
+    if _PYQT4:
         screenGeometry = QtGui.QDesktopWidget().screenGeometry()
+    else:
+        screenGeometry = QtGui.QApplication.primaryScreen().availableGeometry()
         if screenGeometry.width() < 2000 and max_dimensions != (None, None):
-            splash_pix = splash_pix.scaled(max_dimensions[0],
-                                           max_dimensions[1],
-                                           Qt.KeepAspectRatio,
-                                           Qt.SmoothTransformation)
+            splash_pix = splash_pix.scaled(
+                max_dimensions[0], max_dimensions[1],
+                Qt.KeepAspectRatio, Qt.SmoothTransformation
+            )
 
     if not splash_pix:
         _applyStyle(applyStyle)

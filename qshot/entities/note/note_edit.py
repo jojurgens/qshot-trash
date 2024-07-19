@@ -471,7 +471,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 					raise qshot.exc.HandledError('that pesky note/versions bug just happened')
 				except:
 					qshot.RAISE_HELL('that pesky/note versions bug just happened')
-					qshot.report_exception()
+					qshot.report_exception(level='warn')
 			else:
 				if len(note['versions'])>1:
 					warnings.warn('Note is connected to more than 1 version')

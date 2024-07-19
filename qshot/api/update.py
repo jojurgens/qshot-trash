@@ -54,6 +54,7 @@ def batch_update(
         events = None,
         callback = None,
         commit_for_real = None,
+        recycle = True,
         batch_update_activity = None
     ):
 	"""
@@ -108,8 +109,10 @@ def batch_update(
 		raise qshot.exc.ArgumentError('events cannot be used when declarative is False')
 
 	if declarative:
-		result = _update_declarative(entity_type, changes, events,
-		                             commit=True, precommit=precommit)
+		result = _update_declarative(
+		    entity_type, changes, events,
+		    commit=True, precommit=precommit, recycle=recycle
+		)
 	else:
 		raise DeprecationWarning('raw update no no')
 
@@ -167,6 +170,7 @@ def batch_update2(changes,
                   callback = None,
                   commit_for_real = True,
                   batch_update_activity = None,
+                  recycle = True,
                   use_api2 = False,
                   **swallow):
 	"""
@@ -197,6 +201,8 @@ def batch_update2(changes,
 	typecheck(activity, dict)
 	typecheck(events, bool)
 	typecheck(precommit, bool)
+	if commit_for_real is False:
+		qshot.RAISE_HELL('commit_for_real')
 
 	changes_by_type = {}
 	for entry in changes:
@@ -218,17 +224,27 @@ def batch_update2(changes,
 
 	result = {constants.CHANGED2: [], constants.UNCHANGED2: []}
 	for entity_type, entity_changes in changes_by_type.items():
-		enttype_result = batch_update(entity_type, changes=entity_changes,
-		                              activity=activity, precommit=precommit,
-		                              events=events, callback=callback,
-		                              commit_for_real=commit_for_real,
-		                              batch_update_activity=batch_update_activity)
+		enttype_result = batch_update(
+		    entity_type,
+		    changes=entity_changes,
+		    recycle=recycle, activity=activity, precommit=precommit,
+		    events=events, callback=callback,
+		    commit_for_real=commit_for_real,
+		    batch_update_activity=batch_update_activity
+		)
 		result[constants.CHANGED2].extend(enttype_result[qc.api_changedvalue])
 		result[constants.UNCHANGED2].extend(enttype_result[constants.UNCHANGED])
 	return result
 
 
-def _update_declarative(entity_type, changes, events=True, commit=True, precommit=False):
+def _update_declarative(
+        entity_type, # type: str
+        changes, # type: list[dict]
+        events = True,
+        commit = True,
+        precommit = False,
+        recycle = True
+    ):
 	"""
 	Perform given changes, using qshot.sql.model. ::
 
@@ -260,11 +276,13 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	# Todo: Maybe merge this with set_value()
 	LOG.info(u'Update %s: ' % changes)
 
-	# Replace SqlAlchemy sessions. We always do this before any write, just to
-	# be on the safe side, since things will go spectacularly wrong if database
-	# connection has been broken since last read/write - plus doing this is faster
-	# than SqlAlchemy suddenly deciding to re-fetch hundreds of previously fetchd records.
-	sqh.replace_sessions(caller='api._update_declarative')
+	if recycle:
+		# Replace SqlAlchemy sessions. We always do this before any write, just to
+		# be on the safe side, since things will go spectacularly wrong if database
+		# connection has been broken since last read/write - plus doing this is faster
+		# than SqlAlchemy suddenly deciding to re-fetch hundreds of previously fetchd records.
+		# TODO 2024: This is AMAZINGLY bad design and needs to be changed!
+		sqh.replace_sessions(caller='api._update_declarative')
 
 	kwargs = locals().copy()
 	del changes, events, commit
@@ -409,7 +427,8 @@ def set_column_value(entity_type, # type: str
 	for id in ids:
 		changes.append({'entity_type': entity_type, 'id': id, column: value})
 
-	result = batch_update2(changes, precommit=False)
+	result = batch_update2(changes, precommit=False, recycle=True)
+
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':
 		result = [r['record'].extract() for r in result[constants.CHANGED2]]

@@ -9,7 +9,6 @@ __all__ = [
 	'ShotList', 'TakeEntity', 'TakeList', 'TaskEntity', 'TaskList', 'UserEntity',
 	'UserList', 'VersionEntity', 'VersionList', 'dict_to_entity'
 ]
-__all__.append('ENTITY_TYPES')
 
 import sys, time
 
@@ -818,7 +817,13 @@ class TaskEntity(Entity):
 		self.status_name, self.status_icon, self.weight = \
 		    config_tasks.get_status_name_icon_weight(self.status)
 		self.step_icon = config_tasks.get_step_icon(self.step)
-		self
+
+	def __repr__(self):
+		text = u'<TaskEntity {projectname}/{code}/{id}>'.format(**self.__dict__)
+		if sys.version_info.major==2:
+			return text.encode(errors='replace')
+		else:
+			return text
 
 	@property
 	def entity(self):

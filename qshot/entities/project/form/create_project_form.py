@@ -470,7 +470,10 @@ class CreateProjectWidget(entity_form.FormWidget):
 					w = w # type: QtGui.QComboBox # type: ignore
 					#idx = randint(1, w.model().rowCount())
 					#print(w.objectName(), w.model().rowCount(), idx)
-					w.setCurrentIndex(randint(1, w.model().rowCount()-1))
+					try:
+						w.setCurrentIndex(randint(1, w.model().rowCount()-1))
+					except:
+						pass
 		values = self._getFormWidgetValues(force=True)
 		self.validate(values)
 

@@ -50,6 +50,23 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'backgroundColor': qtstyle.colors.editSummary.gridBackground
 		}
 
+		if qshot.DEBUGMODE:
+			# ToDo # 20240717: Disabled editing version layers. This needs a mega refacor and cleanup
+			layerColumn = (
+				'layer', 'Layer', 'str',  True, {
+		         'cellDelegateClass': qgrid.delegates.ComboDelegate,
+		         'validateColumn': layerValidator,
+		         'cellDelegateArgs': {
+		             'listGetter': get_layers,
+		             'allow_custom': False,
+		             'whatsThisThing': 'Asset Type',
+		             #'after_delegate_setvalue': invalidate_layer_cache,
+		             'listWidth': 80
+		         }
+			})
+		else:
+			layerColumn = ('layer', 'Layer', 'str',  True, {})
+
 		_columns_config = [
 		    # code              name      type         edit    config
 		    ('thumbnail',       '',       'filmstrip', False,  {'width':20}),
@@ -69,17 +86,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ('seqname',         'Sequence',         'str',    True,     {'hidden': True,'wordwrap': True}),
 		    ('shotname',        'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True}),
 		    ('step',            '',                 'str',    True,     {'hidden': True, 'wordwrap': True}),
-		    ('layer',           'Layer',            'str',  True, {
-		        'cellDelegateClass': qgrid.delegates.ComboDelegate,
-		        'validateColumn': layerValidator,
-		        'cellDelegateArgs': {
-		            'listGetter': get_layers,
-		            'allow_custom': False,
-		            'whatsThisThing': 'Asset Type',
-		            #'after_delegate_setvalue': invalidate_layer_cache,
-		            'listWidth': 80
-		        }
-		    }),
+		    layerColumn,
+
 		    ('name',           'Name',            'str',    True,     {'hidden': True,'wordwrap': True}),
 		    ('code',           'Code',            'str',    True,     {'html': True, 'dataSetter': dataSetter_code}),
 		    tagEditor.TagColumn1(),
@@ -272,19 +280,22 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 
 def layerValidator(widget, rowData, value):
+	# The layer validator is disgustingly outdated, just ignore it for now...
+	# Actyally, we probably have NO use for it whatsoever - but keeping this for reference
+	return True, value, ''
+"""
 	valid, message = cnf_layers.validate_layer_name(
                                     rowData['project'], value)
 	if not valid:
 		question = (message+'\n\nDo you want to ignore all the rules and just'
 		            ' rename the bloody layer?')
 
-		qmsg = QtGui.QMessageBox
-		reply = qmsg.question(widget, 'Edit name', question,
-		                      qmsg.Ok | qmsg.Cancel, qmsg.Ok)
-		if reply==qmsg.Cancel:
+		from qshot.qt.QtGui import QMessageBox
+		reply = QMessageBox(widget, 'Edit name', question)
+		if reply==QMessageBox.Cancel:
 			return False, None, ''
 	return True, value, ''
-
+	"""
 def dataSetter_code(item, rowObject, colConfig, rowData):
 	#if rowData['']
 	if (rowData['project']['path_template'] or 0) < 2023:

@@ -835,10 +835,16 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def runTest(self, what, state=None):
 		if what=='runAllPageTests':
-			clock = self.showQClock(test=True)
-			QtGui.QApplication.processEvents()
-			time.sleep(0.2)
-			clock.close()
+			showQClock = True
+			if '-sqlite' in sys.argv:
+				from qshot.apps.qclock.api import _sqlite_check
+				if not _sqlite_check(strict=False):
+					showQClock = False
+			if showQClock:
+				clock = self.showQClock(test=True)
+				QtGui.QApplication.processEvents()
+				time.sleep(0.2)
+				clock.close()
 
 		from qshot.gui import tests as qt_tests
 		qt_tests.run(self, what)

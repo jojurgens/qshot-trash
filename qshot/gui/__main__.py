@@ -80,17 +80,22 @@ if __name__=='__main__':
 	while not os.path.exists(x + '/_qshot_bootstrap.py'):
 		x = os.path.dirname(x)
 	sys.path.insert(1, x)
-	import _qshot_bootstrap
 
 	# Various args that should be passed on commandline to decide logging setup etc.
+	# Ususally QShot will be started from qshot_main.pyw, in which case this isn't hit,
+	# so leave it on by default
 	sys.argv.extend([
-		#'-log_broadcast',
+		'-log_broadcast',
 		# '-testdb',
-		#'-log_prints',
-		'-log_to_stdout',
-		'-loglevel', 'INFO',
+		'-log_prints',
+		#'-log_to_stdout',
+		'-loglevel', 'DEBUG',
 		'-logwindow'
 	])
+
+	# _qshot_bootstrap must be imported AFTER modding sys.argv,
+	# since logging is set up on first import:
+	import _qshot_bootstrap
 
 	args = _qshot_bootstrap.global_argparse().parse_known_args()[0]
 	if args.logfile:
@@ -112,6 +117,7 @@ if MAC or FAKE_MAC:
 
 if __name__=='__main__':
 	if LOG_TO_FILE:
+		# FIXME: Test if this still works! Should just be a sys.argv, I guess
 		from _qshot_bootstrap import setup_logging_output
 		setup_logging_output(logfile=LOG_TO_FILE)
 

@@ -7,12 +7,16 @@ LOG = loggers.getLogger('qshot.SETTINGS')
 
 def settings_path(group, name, python_version=sys.version_info.major):
 	# type: (str, str, str) -> Path
-	ext = 'py' if format=='python' else format
 	assert isinstance(python_version, int)
+	if group=='demos':
+		path_tpl = '%userprofile%/_qshot/settings/qshot3-py{python_version}/{group}/{name}.json'
+	else:
+		path_tpl = '%userprofile%/_qshot/settings/qshot3-py{python_version}/{group}-{name}.json'
+
 	path = Path(
-		'%userprofile%/_qshot/settings/qshot3-py{python_version}/{group}-{name}.json'
-		.format(py_version=sys.version_info.major, **locals())
-		).expandvars()
+		path_tpl.format(py_version=sys.version_info.major, **locals())
+	).expandvars()
+
 	return path
 
 def get_settings_debugdata(app):

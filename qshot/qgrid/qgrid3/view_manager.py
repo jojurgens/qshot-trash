@@ -46,7 +46,7 @@ class ViewManager(object):
 		self.controller = controller  # type: qgrid.Controller
 		self.gridConfig = gridConfig
 		self.currentViewType = ''
-		self.currentView = None  # type: qgrid.TreeView|_qgrid_view.ListView # type: ignore
+		self.currentView = None  # type: qgrid.TreeView|qgrid.ListView # type: ignore
 		self._parentName2018 = parentName2018
 
 		self.setupTreeViews()
@@ -79,7 +79,7 @@ class ViewManager(object):
 
 		self.boxView = _qgrid_view.ListView(
 			objectName2018=self._parentName2018+'/LstView', **args
-		) # type: _qgrid_view.ListView
+		) # type: qgrid.ListView
 		self.boxView.setModel(self.controller.MODEL)
 
 	def parent(self):

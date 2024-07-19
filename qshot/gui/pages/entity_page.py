@@ -16,6 +16,7 @@ import qshot.application
 import qshot.gui.menus
 from qshot.qgrid import constants as qgconst
 from qshot.lib import qdebug
+from qshot.gui.tests.test_pages import CRASHPRINT
 from . import _stuff
 from . import page_config
 from . import entity_grid
@@ -866,23 +867,39 @@ class EntityPage(object):
 ##		if isinstance(gridSelectionData, list):
 ##			gridSelectionData = gridSelectionData[0] # da fuck - bug on qshot.entities.shot.form.shotform.DetailsPanel.signal_detailsPageLoaded
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
+		if CRASHPRINT: self._log.debug('crashBoom 0398039')
 
 		if self.GUI.sub_tabs or self.rightPane:
 			if self.page_type == 'PublishFile':
 				return
+			if CRASHPRINT: self._log.debug('crashBoom 322233 - start loadSubtabs')
 			self.loadManager.loadSubtabs(rows)
+			if CRASHPRINT: self._log.debug('crashBoom 322234 - finished loadSubtabs')
 
 		# Populate note and info panels in the right panel. This should be done somewhere else
 		notePanel = self.notePanel()
+		if CRASHPRINT: self._log.debug('crashBoom 24322')
 		infoPanel = self.infoPanel()
+		if CRASHPRINT: self._log.debug('crashBoom 424424')
 		notesVisible = notePanel and notePanel.isVisible() and notePanel.width() > 30
+		if CRASHPRINT: self._log.debug('crashBoom 3223e4')
 		infoVisible = infoPanel and infoPanel.isVisible() and infoPanel.width() > 30
+		if CRASHPRINT: self._log.debug('crashBoom 3232')
 		firstrow = rows[0] if rows else {}
+		if CRASHPRINT: self._log.debug('crashBoom 34563265')
 
 		if notesVisible or infoVisible:
+			if CRASHPRINT: self._log.debug('start loadNotes') # possible crashiness here
 			self.loadManager.loadNotes(firstrow)
+			if CRASHPRINT: self._log.debug('end loadNotes') # possible crashiness here
 		if infoVisible:
+			if CRASHPRINT: self._log.debug('start infoPanel load') # possible crashiness here
 			infoPanel.load(firstrow, notePanel.NoteApp.context.notes)
+			if CRASHPRINT: self._log.debug('end infoPanel load') # possible crashiness here
+		if CRASHPRINT:
+			self._log.debug('HEY! I didnt crash!')
+		else:
+			self._log.nag('_after_grid_selection_changed_DATA end')
 
 
 	def receivedDrop(self, view, rowData, dropped):
