@@ -1,5 +1,5 @@
 from __future__ import absolute_import
-from qshot.qsix import basestring 
+from qshot.qsix import basestring
 
 __all__ = [
 	'ENTITY_TYPES', '_get_class',
@@ -11,10 +11,6 @@ __all__ = [
 ]
 
 import sys, time
-
-if '-api2' in sys.argv and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
 
 import qshot
 import qshot.thumbnail

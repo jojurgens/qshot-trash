@@ -251,7 +251,9 @@ class UserListMenu(QtGui.QMenu):
 				continue
 			ac = qth.makeAction(
 				menu, usr['name'],
+				# did we have a problem with partial on Mac? Cant remember
 				partial(self.userSelected, usr),
+				#lambda *x: partia(self.userSelected, usr),
 				qicons.shotgun.HumanUser,
 				checkable=True
 			)

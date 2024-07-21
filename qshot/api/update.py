@@ -15,8 +15,6 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb.cursors
 
 import qshot
-if qshot._API2:
-	qshot.RAISE_HELL('Shouldnt have made it here')
 
 from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
@@ -84,6 +82,7 @@ def batch_update(
             commit_for_real = True
 		)
 	"""
+
 	# deprecated:
     ##By default, the updates are done through SqlAlchemy. If ``declarative`` is
     ##False, they will be executed as raw SQL statements. This is a lot faster than
@@ -171,7 +170,6 @@ def batch_update2(changes,
                   commit_for_real = True,
                   batch_update_activity = None,
                   recycle = True,
-                  use_api2 = False,
                   **swallow):
 	"""
 	Same as ``batch_update()``, but can make changes to entities of different

@@ -27,7 +27,6 @@ model.
    https://docs.sqlalchemy.org/en/latest/core/inspection.html
 
 """
-from __future__ import print_function
 __version__ = '1.0.0b2-dev'
 import datetime
 import inspect

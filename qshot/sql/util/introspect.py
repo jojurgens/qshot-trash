@@ -74,7 +74,46 @@ _qs4_compatibility = True
 _qs4_compatibility = True
 
 def get_column_metadata(class_, colname, detailed=True):
-	'''Returns dict with various info about a column.
+
+	""" 
+    Retrieves metadata for a specified column, such as its type, default values, nullability, and relationship
+    details, and packages this information into a dict. The level of detail in the returned metadata can be
+    controlled by the `detailed` parameter.
+
+    Parameters:
+        class_ (Base): An SQLAlchemy model class from which to retrieve column metadata.
+        colname (str): The name of the column for which metadata is requested.
+        detailed (bool, optional): If True, returns detailed metadata, including relationship information and defaults.
+                                   If False, returns basic metadata like name and type. Default is True.
+
+    Returns a dict containing metadata about the column. 
+	
+	- 'name': The name of the column or relationship.
+	- 'type': Data type of the column or the type of relationship.
+	- 'nullable': Indicates if the column can have null values (True/False).
+	- 'default': The default value set for the column, if any.
+	- 'primaryjoin' (relationships only): Describes the SQL join condition for relationships.
+	- 'uselist' (relationships only): Indicates if the relationship returns a list 
+	   (True for one-to-many or many-to-many relationships).
+	- 'many_to_many' (relationships only): Indicates if it is a many-to-many relationship (True/False).
+	- 'relationship' (relationships only): A dict with detailed information about the relationship, such as:
+		- 'other_side': The tablename of the related entity.
+		- 'primaryjoin': A list describing the join condition.
+		- 'backref': Name of the back-reference, if any.
+		- 'back_populates': Which attribute in the related entity points back to this entity.
+		- 'secondary': The secondary table involved in a many-to-many relationship.
+		- 'relationship_type': Descriptive string of the relationship type ('one_to_many', 'many_to_one', etc.).
+		
+    Raises:
+        AttributeError: If `colname` is not a valid column or attribute of `class_`.
+
+    Examples:
+        >>> get_column_metadata(User, 'email', False)
+        {'name': 'email', 'type': 'String'}
+        >>> get_column_metadata(User, 'email')
+        {'name': 'email', 'type': 'String', 'nullable': True, 'default': None, 'primaryjoin': {}}
+   
+		
 	Adapted from http://stackoverflow.com/a/6040291/378409 ::
 
 	    >>> get_column_metadata(m.Asset, 'code', False)
@@ -100,7 +139,7 @@ def get_column_metadata(class_, colname, detailed=True):
 	     'primaryjoin': ['Asset.project_id', 'Project.id'],
 	     'type': 'one_to_many'}
 
-	'''
+	"""
 	def _get_column_metadata(class_, colname):
 		mapper = class_mapper(class_)
 		prop = class_mapper(class_).get_property(colname)

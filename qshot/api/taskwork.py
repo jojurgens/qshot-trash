@@ -1,6 +1,11 @@
 # pyright: reportGeneralTypeIssues=false
 __all__ = ['find_or_create', 'copy_previous_week']
 import os, time, sys
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 import pprint
 import datetime as dt
 from datetime import datetime, date
@@ -24,10 +29,6 @@ if qshot.TYPE_CHECKING:
 	import qshot.sql.model as m
 	import qshot.sql.model_task as mt
 	from .entitylist import *
-
-if '-api2' in sys.argv and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
 
 LOG = loggers.getLogger(__name__)
 

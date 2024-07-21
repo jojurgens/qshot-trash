@@ -39,7 +39,7 @@ find('User', [
 from __future__ import absolute_import
 from qshot.qsix import basestring, long
 
-__all__ = ['find', 'find_one', 'repr_']
+__all__ = ['find', 'find_one']
 
 import sys, time
 
@@ -597,10 +597,3 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 		_log.info('Filter by linked entity (shot)')
 		QUERY_ARGS['expressions'].append(
 		    TABLE.shot_id == ARGS['shot'])
-
-
-
-def repr_(entity):
-	text = u"%s(code='%s', id=%s)" \
-			  % (entity['entity_type'], entity['code'][:20], entity['id'])
-	return text

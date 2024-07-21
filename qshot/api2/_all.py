@@ -47,10 +47,9 @@ if __prnt__: _tm = _print_time('sql.model', _tm)
 
 # ......................................................................................
 import qshot as _qshot
-if _qshot._API2 and 'api2' not in __file__:
-	_qshot.RAISE_HELL('FUCK this mess')
-if not _qshot._API2 and 'api2' in __file__:
-	_qshot.RAISE_HELL('FUCK this mess')
+if ('-api2' in sys.argv or os.getenv('UNITTEST_API2')) and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 from ._base import *
 if __prnt__: _tm = _print_time('api._base', _tm)

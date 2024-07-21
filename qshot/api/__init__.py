@@ -22,10 +22,12 @@ def _is_entitylist(arg):
 	except:
 		return False
 
-
 def repr_(entity):
-	text = u"%s(code='%s', id=%s)" \
-			  % (entity['entity_type'], entity['code'][:20], entity['id'])
+	text = u"%s(code='%s', id=%s)" % (
+		entity['entity_type'], entity['code'][:20], entity['id']
+	)
+	if not qshot._PY3:
+		return text.encode('utf-8')
 	return text
 
 def _rest_find_projects_test(args):

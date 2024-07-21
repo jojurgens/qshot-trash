@@ -551,7 +551,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 			raise qshot.exc.ArgumentError("Subshot names can't end with 'a'")
 
 
-	from . import duplicate as api_duplicate
+	from qshot.api import duplicate as api_duplicate
 	parent = base.resolve('Shot', parent)
 
 	children = []
@@ -567,7 +567,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 
 	# Project specific hack to make this work on Solan 3
 	if parent.projectname=='solan3':
-		from . import task as api_task
+		from qshot.api import task as api_task
 		for step in ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
 		             'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'vfx_sim', 'comp', 'textless'):
 			for child in children:
