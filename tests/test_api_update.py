@@ -12,7 +12,7 @@ sys.path.pop(0)
 
 from qshot.qsix import long
 from qshot.api import db
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 import qshot.api._base as base
 import qshot.api.update as db
 from qshot.lib.qdebug.helpers import assert_raises, run_test

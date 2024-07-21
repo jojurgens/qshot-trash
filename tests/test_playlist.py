@@ -1,13 +1,16 @@
-import os, time
+import os, sys
 import datetime as dt
 import unittest
 
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
+sys.path.insert(0, os.path.dirname(__file__))
+import _setup_testdata, _bootstrap # type: ignore
+_bootstrap.unittesting_bootstrap()
+sys.path.pop(0)
 
-import _qshot_bootstrap
-_qshot_bootstrap.setup_test_environment()
 import qshot
-from qshot.sql.helpers import print_query
 import qshot.sql.model as m
 
 SHOTS = [{'code': 'q046.0_s001.0', 'edit_in':   0, 'edit_out':  53, 'cut_in': 1001, 'cut_out': 1055},

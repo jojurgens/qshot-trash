@@ -14,7 +14,7 @@ import qshot
 from qshot import constants as c
 import qshot.api as api
 from qshot.api import task as api_task
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 
@@ -179,7 +179,7 @@ class _MakeLotsOfStuff(object):
 
 def _setUp(slef):
 	if os.environ['QSHOT_SQLITE']=='True':
-		m.set_sqlite_session()
+		qshot.sql.session._setup_sqlite_session()
 	_setup_testdata.create_current_user()
 	create = _MakeLotsOfStuff().create_stuff()
 	for k in ('project','seqs','shots','assets','users','tasks'):

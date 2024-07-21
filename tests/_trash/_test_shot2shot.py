@@ -5,7 +5,7 @@ os.environ['QSHOT_SQLITE'] = 'True'
 import unittest
 import json
 import warnings
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 import qshot.sql.events
 #qshot.sql.events.NO_EVENTS2 = True
 from qshot.api import _base as api_base

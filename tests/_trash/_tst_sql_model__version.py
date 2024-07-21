@@ -3,8 +3,8 @@ import os
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-import qshot.sql.model_sqlite as m
-from qshot.lib.qdebug.helpers import assert_raises, run_test
+import qshot.sql.model as m
+from qshot.lib.qdebug.helpers import run_test
 
 sys.path.insert(0, os.path.dirname(__file__))
 from tests import _setup_testdata

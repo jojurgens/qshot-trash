@@ -522,13 +522,6 @@ def create_demo_project(
 	taskworks = True
 	):
 	import qshot
-	if os.getenv('QSHOT_SQLITE'):
-		# When creating an SqLite session, the model must be imported BEFORE the
-		# session, or tables won't be created correctly
-		# 2023-04: Not sure if this is still true, at least it isn't in qshot 4
-		import qshot.sql.model_sqlite as m
-	else:
-		import qshot.sql.model as m
 	import qshot.sql.model as m
 
 	code = name.replace(' ', '_').lower()

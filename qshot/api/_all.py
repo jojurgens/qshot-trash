@@ -42,13 +42,6 @@ import _qshot_bootstrap
 _qshot_bootstrap.CustomImports.sqalchemy()
 if __prnt__: _tm = _print_time('import sqlalchemy', _tm)
 
-if os.getenv('QSHOT_SQLITE'):
-	# When creating an SqLite session, the model must be imported BEFORE the
-	# session, or tables won't be created correctly
-	# 2023-04: Not sure if this is still true, at least it isnt in qshot 4
-	import qshot.sql.model_sqlite as m
-	import qshot.sql.model_sqlite as model
-
 import qshot.sql.session as _session
 ##if __prnt__: _tm = _print_time('sql.session', _tm)
 

@@ -85,8 +85,8 @@ def init(
 	    print_connect = False
 	):
 	sqlite = sqlite_in_memory or sqlite_path not in (None, '')
-##	if not sqlite:
-##		raise Exception("SQLITE")
+	if not sqlite and os.getenv('QSHOT_SQLITE'):
+		raise Exception("SQLITE")
 	if qshot.REST_NO_SQLA and not sqlite:
 		qshot.RAISE_HELL('rest')
 
@@ -200,14 +200,16 @@ def setup_session(print_connect=False):
 			from . import events
 			events.NO_EVENTS2 = True
 
-# FixMe: Tis ought to be redundant, but unittests need it
-# ONLY Used by api2/qshot4
-def setup_sqlite_session(in_memory = True,
-                         dbpath = qshot.database_config().sqlite_path,
-                         echo = False,
-                         create = True,
-                         test_db = False,
-                         events = False):
+def _setup_sqlite_session(
+	    in_memory = True,
+	    dbpath = qshot.database_config().sqlite_path,
+	    echo = False,
+	    create = True,
+	    test_db = False,
+	    events = False
+	):
+	# FixMe: This ought to be redundant, but unittests still need it
+	# ONLY Used by api2/qshot4
 	if os.getenv('LIVE_UNITTESTS'):
 		raise EnvironmentError('Not supposed to use SqLite now')
 	import qshot.sql.events as events

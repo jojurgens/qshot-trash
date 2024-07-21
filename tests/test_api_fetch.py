@@ -11,7 +11,7 @@ sys.path.pop(0)
 
 import qshot
 import qshot.api as api
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 import qshot.sql.session
 from qshot.lib.qdebug import assert_raises, run_test
 
@@ -30,16 +30,16 @@ class _fetchtst(unittest.TestCase):
 
 		We don't need to run this with every test method; only after running
 		methods that change the data"""
-		tm = time.time()
-		SESSION['session'] = m.set_sqlite_session()
+		##tm = time.time()
+		SESSION['session'] = qshot.sql.session._setup_sqlite_session()
 
 		_setup_testdata.create_current_user()
 		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)
 		_setup_testdata.shots_with_tasks(SESSION['data'], commit=False)
 		_setup_testdata.assets_with_tasks(SESSION['data'], commit=False)
 		_setup_testdata.takes_with_versions(SESSION['data'], commit=True)
-		#SESSION['data'] = SESSION['data']
-		#print('init session', round(time.time()-tm, 3))
+		##SESSION['data'] = SESSION['data']
+		##print('init session', round(time.time()-tm, 3))
 
 
 def _test_assert_is_one_to_many(obj):

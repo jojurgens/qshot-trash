@@ -12,7 +12,7 @@ os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 from qshot import startup as st
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 
 class test_stuff(unittest.TestCase):
@@ -38,7 +38,7 @@ class test_stuff(unittest.TestCase):
 class TestLoggedInUser(unittest.TestCase):
 
 	def setUp(self):
-		m.set_sqlite_session()
+		qshot.sql.session._setup_sqlite_session()
 		sqh.replace_sessions()
 
 		self.username = os.getenv('USERNAME', os.getenv('USER'))

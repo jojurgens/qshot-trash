@@ -19,7 +19,7 @@ def start_session(create_stuff=True):
 	tm = time.time()
 	SESSION = {}
 	if os.getenv('QSHOT_SQLITE'):
-		SESSION['session'] = qshot.sql.session.setup_sqlite_session()
+		SESSION['session'] = qshot.sql.session._setup_sqlite_session()
 		create_current_user()
 
 	if create_stuff:

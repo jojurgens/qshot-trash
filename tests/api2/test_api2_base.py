@@ -6,18 +6,16 @@ import unittest
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-import qshot
-import _qshot_bootstrap
-_qshot_bootstrap.setup_test_environment()
-
 sys.path.insert(0, os.path.dirname(__file__))
 import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
-#_setup_testdata.create_current_user()
 sys.path.pop(0)
 
+import qshot
 import qshot.sql.session
 import qshot.sql.model as m
+from qshot.lib.qdebug import assert_raises
+
 if 'api2' in __file__:
 	from qshot import api2 as api
 	import qshot.api2._base as base
@@ -26,7 +24,6 @@ else:
 	from qshot import api
 	import qshot.api._base as base
 	import qshot.api.db as db
-from qshot.lib.qdebug import assert_raises
 
 
 
@@ -108,7 +105,7 @@ class test_Api_Resolve(unittest.TestCase):
 
 class test_Api_db(unittest.TestCase):
 	def test_execute(self):
-		qshot.sql.session.setup_sqlite_session()
+		qshot.sql.session._setup_sqlite_session()
 		result = db.execute_query('SELECT * FROM project')
 		assert result == []
 
