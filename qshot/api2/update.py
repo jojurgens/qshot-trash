@@ -3,18 +3,18 @@ from qshot.qsix import basestring, long
 
 __all__ = ['batch_update', 'set_column_value']
 
-import os, sys, time
+import os, sys
 import datetime as dt
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb
 	import MySQLdb.cursors
 
 import qshot
-
-if '-api2' in sys.argv  and 'api2' not in __file__:
-	qshot.RAISE_HELL('This was meant to be api2')
-
 from qshot.sql.schema import SCHEMA
 from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
@@ -51,6 +51,7 @@ def _update_entities(entity_type,
                      events = None,
                      callback = None,
                      recycle = True,
+                     batch_update_activity = None,
                      **secret_debug_arguments):
 	"""
     Makes database updates to any number of entities of the same type.
@@ -105,29 +106,43 @@ def _update_entities(entity_type,
 	if not declarative and events:
 		raise qshot.exc.ArgumentError('events cannot be used when declarative is False')
 
-	result = _update_declarative(
-	    entity_type, changes, events,
-	    commit=True, precommit=precommit, recycle=recycle
-	)
+
+	if declarative:
+		result = _update_declarative(
+		    entity_type, changes, events,
+		    commit=True, precommit=precommit, recycle=recycle
+		)
+	else:
+		raise DeprecationWarning('raw update no no')
+
 
 	# -------------------------------------------------------------------------
-	if activity or 'batch_update_activity' in secret_debug_arguments:
-		ac = _save_activity(entity_type, result[constants.CHANGED],
-		                    activity, secret_debug_arguments)
+	if activity or batch_update_activity:# ' in secret_debug_arguments:
+		qshot.RAISE_HELL('Activity currently not supported')
+		activity_record = None
+		"""
+		ac = _save_activity(
+		    entity_type,
+		    result[constants.CHANGED],
+		    activity or batch_update_activity,
+		    secret_debug_arguments
+		)
 		activity_record, activity_data = ac
 		result[constants.ACTIVITY_DATA] = activity_data
+		"""
 	else:
 		activity_record = None
 
 	# From 3.13:
 	"""
-		if result[qc.api_changedvalue] and activity:
+	if result[constants.CHANGED] and activity_record:
+		# From 3.13:
 		# Is this ever used? Perhaps overkill to support this here
 		#qshot.RAISE_HELL('So... we ARE creating activities from api.db.batch_update')
 		activity = activity.copy()
 		activity.setdefault('data',{})
 		activity['data']['changes'] = sorted(
-			result[qc.api_changedvalue],
+			result[constants.CHANGED],
 			key=lambda x: (x[qc.ENTITY_TYPE], x['code']),
 		)
 		if not activity.get('name') and not activity.get('code'):
@@ -141,13 +156,14 @@ def _update_entities(entity_type,
 		activity_record = FEEDTABLE(**activity)
 		activity_record.add_to_session()
 	"""
-	# -------------------------------------------------------------------------
+	#if commit_for_real:
 
-	# Do commit
+	import qshot.sql.model as m
 	m.commit(events=events)
 
 	# TODO: Should we return records, or just extracted data?
 
+	"""
 	# We have kept the actual SqlAlchemy records up til this point, as
 	# _save_activity() needs them, but we *probably* don't want to return
 	# them, as that won't work with a Rest system - and I'm not sure what use
@@ -156,7 +172,7 @@ def _update_entities(entity_type,
 	# where it's currently used
 	if activity_record:
 		activity_data['id'] = activity_record.id
-
+	"""
 	if callback:
 		callback(entity_type=entity_type,  changes=changes,
 		         declarative=declarative, events=events, result=result)
@@ -194,14 +210,16 @@ def batch_update(
 	"""
 
 	typecheck(changes, (list, tuple))
-	typecheck(activity, dict)
+	typecheck(activity, (dict, basestring))
 	typecheck(events, bool)
 	typecheck(precommit, bool)
 
 	changes_by_type = {}
-	for entry in changes:
+	for entry in changes: 
 		if isinstance(entry, (list, tuple)):
-			# Entries passed as list/tuple - ('Project', 1, 'code', 'BigBunny')
+			# NOT oficially supported and crrently only used by some unittests:
+			#  Pass changes as list/tuple of entity type, id, column and value - 
+			#  eg ('Project', 1, 'code', 'BigBunny')
 			if not os.getenv('RUNNING_UNITTEST'):
 				# Not sure if we gonna keep this. It's pretty smooth though
 				# Not used anywhere, appearently...
@@ -229,11 +247,16 @@ def batch_update(
 
 	for entity_type, entity_changes in changes_by_type.items():
 		enttype_result = _update_entities(
-		    entity_type,
-		    changes=entity_changes,
-		    recycle=recycle, activity=activity, precommit=precommit,
-		    events=events, callback=callback,
-		    **secret_debug_arguments
+		    entity_type = entity_type,
+			changes = entity_changes,
+		    activity = activity,
+		    precommit = precommit,
+		    declarative = True,	 
+		    events = events,
+		    callback = callback,
+			recycle = recycle,
+			#commit_for_real = commit_for_real,
+			#batch_update_activity = batch_update_activity
 		)
 		result[constants.CHANGED].extend(enttype_result[constants.CHANGED])
 		result[constants.UNCHANGED2].extend(enttype_result[constants.UNCHANGED])
@@ -242,14 +265,14 @@ def batch_update(
 			result[constants.ACTIVITY_DATA].append(activity_result)
 	return result
 
-
+"""
 def _save_activity(entity_type, changes, activity, secret_debug_arguments):
 	# This needs a lot more work
 	def __ugly_debug(activity):
 		if activity:
 			# Still debugging activity functionality, so using `batch_update_activity` as
 			# argument in gui/api code, to make finding usages easier
-			qshot.RAISE_HELL('activity')
+			##qshot.RAISE_HELL('activity')
 			if secret_debug_arguments.get('batch_update_activity'):
 				raise qshot.ArgumentError("can't pass both 'activity' and 'batch_update_activity'")
 		else:
@@ -328,10 +351,14 @@ def _save_activity(entity_type, changes, activity, secret_debug_arguments):
 	# We may support saving multiple activites in the future, so maybe we
 	# should just return list here
 	return activity_record, ac_data
-
+"""
 def _update_declarative(
-        entity_type, changes, 
-        events=True, commit=True, precommit=False, recycle=True
+        entity_type, # type: str
+        changes, # type: list[dict]
+        events = True,
+        commit = True,
+        precommit = False,
+        recycle = True
     ):
 	"""
 	Perform given changes, using qshot.sql.model. ::
@@ -373,7 +400,7 @@ def _update_declarative(
 		sqh.replace_sessions(caller='api._update_declarative')
 
 	kwargs = locals().copy()
-	del changes, events, commit, recycle
+	del changes, events, commit
 
 	# Check if events should be logged
 	if kwargs['events'] is not None:
@@ -532,10 +559,7 @@ def set_column_value(entity_type, # type: str
 	for id in ids:
 		changes.append({'entity_type': entity_type, 'id': id, column: value})
 
-	if 'api2' in __file__:
-		result = _api2_batch_update(changes, precommit=False)
-	else:
-		result = batch_update(changes, precommit=False)
+	result = batch_update(changes, precommit=False, recycle=True)
 
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':
@@ -568,7 +592,9 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Non
 	so we may want to get rid of it. On the other hand, any direct modification
 	of SqlAlchemy objects should be rerouted through here, for easier debug.
 	"""
-	LOG.info(u"_set_record_value(%s, %s, %s')" % (record, column, value))
+	if column not in ('updated_at', 'updated_by_str'):
+		LOG.info(u"_set_record_value(%s, %s, %s')" % (record, column, value))
+
 	if value == qshot.NULL:
 		return qshot.NULL, None
 	if placeholder_hack:

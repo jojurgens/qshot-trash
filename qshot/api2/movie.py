@@ -372,10 +372,20 @@ def _sync_movies_versions(projectname, step=qshot._NO_VALUE):
 	def activity(changes=None, result=None, **kwargs):
 		changes
 
-	movie_result   = db.batch_update(updates_movie,
-	                                 callback=activity, events=False)
-	version_result = db.batch_update(updates_version,
-	                                 callback=activity, events=False)
+	updates_movie_result = db.batch_update(
+		'Movie', updates_movie,
+		declarative = _DECLARATIVE,
+		callback = activity,
+		events = False,
+		recycle = False
+	)
+	updates_version_result = db.batch_update(
+		'Version', updates_version,
+		declarative = _DECLARATIVE,
+		callback = activity,
+		events = False,
+		recycle = False
+	)
 
 	result= {
 	    'Version': {'updates': updates_version, 'result': updates_version_result},

@@ -1,12 +1,14 @@
 # pyright: reportPossiblyUnboundVariable=true
 # pyright: reportUnusedImport=false
-from __future__ import absolute_import
 
+from __future__ import absolute_import as _absolute_import
 import time, os, sys
 
-if '-api2' in sys.argv  and 'api2' not in __file__:
-	import qshot as _qshot
-	_qshot.RAISE_HELL('This was meant to be api2')
+
+if ('-api2' in sys.argv or os.getenv('UNITTEST_API2')) and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 
 _tm_total = time.time()
 __prnt__ = os.getenv('PRINT_IMPORT_API_TIMING')=='1'
@@ -27,12 +29,6 @@ import _qshot_bootstrap
 _qshot_bootstrap.CustomImports.sqalchemy()
 if __prnt__: _tm = _print_time('import sqlalchemy', _tm)
 
-if os.getenv('QSHOT_SQLITE'):
-	# When creating an SqLite session, the model must be imported BEFORE the
-	# session, or tables won't be created correctly
-	# 2023-04: Not sure if this is still true, at least it isnt in qshot 4
-	import qshot.sql.model_sqlite as m
-	import qshot.sql.model_sqlite as model
 import qshot.sql.events as events
 if __prnt__: _tm = _print_time('sql.events', _tm)
 
@@ -47,9 +43,6 @@ if __prnt__: _tm = _print_time('sql.model', _tm)
 
 # ......................................................................................
 import qshot as _qshot
-if ('-api2' in sys.argv or os.getenv('UNITTEST_API2')) and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
 
 from ._base import *
 if __prnt__: _tm = _print_time('api._base', _tm)

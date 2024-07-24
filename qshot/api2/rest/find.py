@@ -10,15 +10,15 @@ if __name__=='__main__':
     else:
         import qshot.api.rest as this# <- this file
 
-        fekk = this.find({
-            "add_custom_columns": True,
-            "filters": [["year", "larger_or_equal", 2022]],
-            "columns": ["id", "code", "name", "year", "project_type", "status", "qshot"],
-            "debug": True,
-            "entity_type": 'Project'
-        })
-        import sys
-        sys.exit(0)
+    fekk = this.find({
+        "add_custom_columns": True,
+        "filters": [["year", "larger_or_equal", 2022]],
+        "columns": ["id", "code", "name", "year", "project_type", "status", "qshot"],
+        "debug": True,
+        "entity_type": 'Project'
+    })
+    import sys
+    sys.exit(0)
 
 import qshot
 from ..find import find as api_find

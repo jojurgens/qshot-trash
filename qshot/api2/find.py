@@ -36,12 +36,18 @@ find('User', [
 )
 """
 
-from qshot.qsix import basestring, long, unicode
+from __future__ import absolute_import
+from qshot.qsix import basestring, long
 
-__all__ = ['find', '_fnd', 'find_one']
+__all__ = ['find', 'find_one']
 
-import time as _time
-from qshot.sql._sqlalchemy_imports import BinaryExpression as _BinaryExpression, or_ as _or
+import sys as _sys, time as _time
+
+if '-api2' in _sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
+from qshot.sql._sqlalchemy_imports import BinaryExpression as _BinaryExpression
 from qshot.core.exceptions import (
 	ArgumentError, FilterError, FindOneError, QueryRefactorError
 )
@@ -49,6 +55,7 @@ from qshot.core.exceptions import (
 import qshot as _qshot
 from qshot import constants as _c
 import qshot.sql.model as _m
+from qshot.sql._sqlalchemy_imports import or_
 
 from . import query as _api_query
 from . import query_debug as _query_debug
@@ -65,11 +72,6 @@ from qshot import loggers as _loggers
 _log = _loggers.getLogger(__name__)
 
 _NULL = _qshot.NULL
-
-from ._base import Operators as op
-ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
-	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
-)
 _QSHOT_VERSION = _qshot.__version__
 
 def find_one(entity_type, *args, **kwargs):
@@ -602,8 +604,8 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 						"""
 						_log.info('Add _NULL binary expression: %s=%s' % (k, value))
 						QUERY_ARGS['expressions'].append(
-						    _or(instrumented_attribute==None,
-						        instrumented_attribute==''))
+						    or_(instrumented_attribute==None, instrumented_attribute=='')
+						)
 					else:
 						_log.nag('Add binary expression: %s=%s' % (k, value))
 						QUERY_ARGS['expressions'].append(instrumented_attribute==value)

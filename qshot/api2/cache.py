@@ -4,6 +4,12 @@
 #       but this needs to be fixed!
 from qshot.qsix import basestring, long, map2
 
+import sys
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 if __name__=='__main__':
 	if 'api2' in __file__:
 		import qshot.api2.cache as this

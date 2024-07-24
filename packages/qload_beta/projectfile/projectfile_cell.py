@@ -1,5 +1,5 @@
 import time
-import qshot
+
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config.tasks as config_tasks

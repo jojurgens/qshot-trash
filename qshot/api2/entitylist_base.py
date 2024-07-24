@@ -1,7 +1,13 @@
+from __future__ import absolute_import as _absolute_import
 from qshot.qsix import basestring, UserList, long, unicode
 __all__ = ['Entity','EntityList']
 
-import os, time, sys, warnings
+import os, sys, time
+import warnings
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 import qshot as _qshot
 #from qshot import API_MOVE_RELATIONS as MOVE_RELATIONS

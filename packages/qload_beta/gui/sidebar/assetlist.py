@@ -1,6 +1,5 @@
-import warnings
-
 from qload import load
+
 import qshot
 import qshot.config.tasks
 import qshot.config.tasks.status as cnf_status

@@ -4,9 +4,9 @@ __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_reply_mail', 'send_note_mail'
 
 if __name__ == '__main__':
 	if 'api2' in __file__:
-		import qshot.api2.mail as this
+		import qshot.api2.mail as this  # noqa
 	else:
-		import qshot.api.mail as this
+		import qshot.api.mail as this  # noqa
 
 	this.send_mail({
         'attachments': [{

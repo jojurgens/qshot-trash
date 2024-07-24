@@ -1,10 +1,21 @@
-from __future__ import print_function, absolute_import
-from qshot.qsix import map2
-
+from __future__ import absolute_import as _absolute_import
 """Most of the fetch methods are deprecated and will be removed soon"""
 
+__all__ = [
+	'ENTITY_TYPES', '_get_class',
+	'AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',
+	'GalleryList', 'MovieEntity', 'MovieList', 'NoteEntity', 'NoteList',
+	'ProjectEntity', 'ProjectList', 'SequenceEntity', 'SequenceList', 'ShotEntity',
+	'ShotList', 'TakeEntity', 'TakeList', 'TaskEntity', 'TaskList', 'UserEntity',
+	'UserList', 'VersionEntity', 'VersionList', 'dict_to_entity'
+]
 
-import time
+import sys, time
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 import qshot
 import qshot.thumbnail
 import qshot.config.tasks as config_tasks
@@ -325,6 +336,14 @@ class TaskEntity(_entities.TaskEntity):
 	def note_count(self):
 		return eval(self.DATA['_note_count']) if self.DATA['_note_count'] else {}
 
+	def __repr__(self):
+		text = u'<TaskEntity {projectname}/{code}/{id}>'.format(**self.__dict__)
+		if sys.version_info.major==2:
+			return text.encode(errors='replace')
+		else:
+			return text
+
+
 	@property
 	def entity(self):
 		link_type = self.DATA['link_type']
@@ -439,8 +458,10 @@ class NoteList(_entities.NoteList):
 		connection = connection or _db.ConnectionWrapper()
 
 		note_dict_keys = list(notedict.keys())
-		replies = connection._execute_query('SELECT * FROM Reply where note_id IN (%s)'\
-		                                   % ','.join(map2(str, note_dict_keys)))
+		replies = connection._execute_query(
+			'SELECT * FROM Reply where note_id IN (%s)'\
+			% ','.join(map(str, note_dict_keys))
+		)
 
 		for rep in replies:
 			note = notedict[rep['note_id']]

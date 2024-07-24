@@ -24,7 +24,7 @@ def update(changes):
              {'type': 'Task', 'id': 2, 'comment': 'hello', 'status': 'wtg'},
              {'entity_type': 'Shot', 'id': 221, 'cut_in': 22}]
     """
-    from qshot import api
+    # type: (list) -> dict
     by_type = {}
     if isinstance(changes, dict):
         changes = [changes]

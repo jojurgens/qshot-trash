@@ -1,9 +1,13 @@
 # -*- coding: utf-8-*-
 
+import sys
 from datetime import date
 
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 if __name__=='__main__':
-	import sys
 	from qshot.sql.model import TaskGroup
 	taskgroups = TaskGroup.find(joined_load=['taskgroupdefault'])
 	foo = ('*******************************', '', None)
@@ -39,8 +43,10 @@ from . import taskgroup_debug
 from ._base import resolve
 
 if qshot.TYPE_CHECKING:
-	from qshot._typing import *
-
+	from typing import Callable
+	from qshot.sql.model import *
+	from .typehint_helpers import *
+from qshot import loggers
 
 LOG = loggers.getLogger(__name__)
 
