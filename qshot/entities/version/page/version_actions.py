@@ -54,7 +54,7 @@ def open_assdir_hack(widget, versions):
 		from qshot.filesys import PROJECTPATHS_NEEDFIX
 		asspath = Path(
 			r'\\qfile02\rendertemp\{prj}\output\{step}\{seq}\shots'
-			'\{shot}\{vname}'.format(
+			r'\{shot}\{vname}'.format(
 				seq=v['seqname'],
 				prj=v['projectname'],
 				step=v['step'],

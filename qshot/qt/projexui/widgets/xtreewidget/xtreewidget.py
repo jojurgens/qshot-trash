@@ -39,7 +39,7 @@ from .xtreewidgetitem import XTreeWidgetItem
 
 ##from .xloaderitem import XLoaderItem
 
-COLUMN_FILTER_EXPR = re.compile('((\w+):([\w,\*]+|"[^"]+"?))')
+COLUMN_FILTER_EXPR = re.compile(r'((\w+):([\w,\*]+|"[^"]+"?))')
 
 ARROW_STYLESHEET = """
 QTreeView::branch,

@@ -703,7 +703,7 @@ def retire_taskwork(rec, commit=True):
 	rec.user = None
 	rec.retired = True
 	if '(RETIRED)' not in rec.code:
-		rec.code =  rec.code+'(RETIRED)'
+		rec.code += '(RETIRED)'
 	if commit:
 		rec.commit(catch_errors=False)
 	return retiree

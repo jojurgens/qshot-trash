@@ -63,9 +63,10 @@ def database_config():
 		_database_config = DatabaseConfig()
 	return _database_config
 
-
-##_startup.startup()
-##del _startup
+_CRASHPRINT = DEBUGMODE
+def crashprint(x):
+	if _CRASHPRINT:
+		print(':crsh: '+x)
 
 # ==============================================================================
 
