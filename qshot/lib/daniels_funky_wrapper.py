@@ -68,6 +68,9 @@ class DanielsFunkyWrapper(object):
 		return json.loads(str_payload)
 
 	def _call(self, request, data, timeout, decoder=None):
+		"""Run given ``urllib.request.Request`` and handle any errors. Returns fetched data."""
+		if qshot._NAVIGATION_HELPER:
+			credentials.API_CREDENTIALS
 		LOG.debug('Send request to %s' % request.original_url)
 		LOG.debug('Post body: %s' %  _dict_to_str(data))
 		start = time.time()
@@ -90,11 +93,11 @@ class DanielsFunkyWrapper(object):
 
 		# NOTE: Swallow bitter pills here if you want...
 		except HTTPError as e:
-			LOG.error('ERROR %s' % e)
-			raise
+			LOG.error('HTTPError {code}: {msg} ({url})'.format(**e.__dict__))
+			raise e
 		except Exception as e:
 			LOG.error('ERROR %s' % e)
-			raise
+			raise e
 
 		finally:
 			end = time.time()
@@ -127,12 +130,31 @@ def _json_serialize(obj):
 
 _URL_OVERIDE_WARNING = 0
 
-def request(endpoint, *args, **kwargs):
+def request(
+	    endpoint,
+	    swallow_errors = False,
+	    report_errors = True,
+	    *args, **kwargs
+	):
+	"""
+	{'columns': ('id',
+             'tb',
+             'code',
+             'name',
+             'shortname',
+             'login',
+             'email',
+             'active',
+             'assign_tasks',
+             'location',
+             'payment_type'),
+	'filters': [['login', 'is', 'jo.jurgens']]}
+	"""
 	echo = kwargs.pop('echo', True)
 	return_data = kwargs.pop('return_data', True)
 
 	if 'base_url' in kwargs:
-		base_url = kwargs.pop('base_url')
+		base_url = kwargs.pop('base_url') # eg 'https://api.qvisten.no/qapi-dev/v1'
 		LOG.debug('Using base_url passed to function: ' + base_url)
 	else:
 		base_url = CREDENTIALS.api_url
@@ -158,20 +180,26 @@ def request(endpoint, *args, **kwargs):
 	else:
 		_dprint('INFO: %s' % url, echo)
 
-	if params:
-		if kwargs.pop('sending_email_dont_swallow_errors_2023', False):
-			result = client.post(url, params)
+	def _do_request(url, params):
+		if params:
+			return client.post(url, params)
 		else:
-			try:
-				result = client.post(url, params)
-			except Exception as err:
-				print(repr(err))
-				qshot.report_exception(logger=None)
-				LOG.error('SERVER ERROR: ' + repr(err))
-				return {}
+			return client.get(url)
+
+	if swallow_errors:
+		try:
+			# eg https://api.qvisten.no/qapi-dev/v1/qclock/qshot/users
+			result = _do_request(url, params)
+		except HTTPError as err:
+			print(repr(err))
+			if report_errors:
+				qshot.report_exception()
+				LOG.error('request error:: ' + repr(err))
+			return {}
 	else:
-		result = client.get(url)
-		LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
+		result = _do_request(url, params)
+
+	LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
 
 	if isinstance(result, dict) and result.get('QAPI_ERROR'):
 		# FixMe: Return actual error and stuff from QAPi, handle higher up
@@ -205,7 +233,7 @@ _api_request = request
 
 
 if __name__=='__main__':
-	request('qclock/fleskesaldo/53')#, base_url='https://api.qvisten.no/qapi/v1')
+	_api_request('qclock/fleskesaldo/53')#, base_url='https://api.qvisten.no/qapi/v1')
 
 """
 Jo's corner: Rant City

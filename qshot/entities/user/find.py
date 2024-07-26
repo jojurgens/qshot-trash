@@ -32,8 +32,11 @@ class CachedQueries(object):
 			columns += extra_columns
 
 		if qshot.REST:
-			users = qshot._api_request('qclock/qshot/users',
-									   columns=columns, filters=[])
+			users = qshot._api_request(
+				'qclock/qshot/users',
+				post=True,
+				columns=columns, filters=[]
+			)
 		else:
 			querystr = (
 				"SELECT %s FROM User WHERE retired=false ORDER BY code" %
