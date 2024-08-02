@@ -348,7 +348,7 @@ class EntityPage(object):
 		)
 
 		self.gui = self.GUI = guiClass(
-			self, 
+			self,
 			APPX = self.app18,
 			parentName2018 = self.objectName2018
 		) # type: entity_page_gui.EntityPage_Gui
@@ -1011,6 +1011,7 @@ class EntityPage(object):
 		# New Command thing that includes entities and stuff with args and
 		# auto discovers what action to run.
 		# Don't think this is used much yet
+		import qshot
 		args = args or {}
 		args = {
 		    'entities': self.entities(),
