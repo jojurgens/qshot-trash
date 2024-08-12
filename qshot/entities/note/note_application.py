@@ -43,13 +43,14 @@ class NoteApplicationSignals(QtCore.QObject):
 class NoteContext(qshot.context.Context):
 	_log = loggers.getLogger(_NOTES_LOGNAME+'NoteContext')
 
-	def __init__(self, entity,
-	             notes=None,  # type: list[dict]
-	             current_note=None, # type: dict
-	             app=None,
-	             force_include_notes=None, # type: list[int]
-	             show_shotnotes = False
-	             ):
+	def __init__(
+	        self, entity,
+	        notes=None,  # type: list[dict]
+	        current_note=None, # type: dict
+	        app=None,
+	        force_include_notes=None, # type: list[int]
+	        show_shotnotes = False
+	    ):
 		self._log.debug('NoteContext: %s' % entity['_STR'])
 		super(NoteContext, self).__init__(entity, entity['project'])
 		if notes:
@@ -101,25 +102,27 @@ class NoteContext(qshot.context.Context):
 		FIND = self.appx.find_notes_by_linked_entity
 		if self.entity_type=='PlayItem':
 			# Find notes on the version that this PlayItem uses
-			#try:
 			linked_entity = {
 			    'entity_type': 'Version',
 			    'id': self.entity['version_id'],
-			    #'shot_id': self.entity['shot_id']
-			    }
+			}
 			if self.entity['shot_id']:
 				linked_entity['shot_id'] = self.entity['shot_id']
 			else:
 				# Huh, PlayItems only linked to version and not to shot? Must be bug
 				linked_entity['shot_id'] = self.entity['version']['shot_id']
-			notes = FIND('Version', linked_entity,
-			             show_shotnotes=self._show_shotnotes,
-			             force_include_notes=self._force_include_notes)
+			notes = FIND(
+			    'Version', linked_entity,
+			    show_shotnotes = self._show_shotnotes,
+			    force_include_notes = self._force_include_notes
+			)
 		else:
-			notes = FIND(self.entity_type,
-			             self.entity,
-			             show_shotnotes=self._show_shotnotes,
-			             force_include_notes=self._force_include_notes)
+			notes = FIND(
+			    self.entity_type,
+			    self.entity,
+			    show_shotnotes = self._show_shotnotes,
+			    force_include_notes = self._force_include_notes
+			)
 		if closed:
 			return notes
 		else:

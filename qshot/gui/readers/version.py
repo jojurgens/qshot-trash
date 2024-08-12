@@ -358,11 +358,11 @@ def get_versions(filters, query_name='q::READ_find_versions'):
 
 
 def _add_data_to_versions(
-	versions, # type: list[dict] | qshot.api.VersionList
-	set_project = False,
-	get_summary = False,
-	add_linked_shots = False,
-	extract_errors = False
+	    versions, # type: list[dict] | qshot.api.VersionList
+	    set_project = False,
+	    get_summary = False,
+	    add_linked_shots = False,
+	    extract_errors = False
 	):
 	"""
 	Gather various behind-the-scenes setting of data on version in one place.
@@ -419,7 +419,7 @@ def _add_data_to_versions(
 		shot_ids = [v['shot_id'] for v in versions if v['shot_id']]
 		if shot_ids:
 			shot_ids = ','.join(map2(str, set(shot_ids)))
-			tm = time.time()
+			#tm = time.time()
 			shots_on_versions = api.execute_query(
 		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
 			##print '    Shots in versions query: %s sec' % round(time.time()-tm, 3)

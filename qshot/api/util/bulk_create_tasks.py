@@ -13,10 +13,13 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	sys.path.insert(1, x)
 
-from qshot.api import _fnd
 from qshot.qsix import raw_input
-from qshot.api import _create_task
 from qshot.config.tasks import get_steps
+from qshot import api2
+from qshot.api2 import _create_task
+from qshot.config.tasks import get_steps_all
+
+STEPS = get_steps_all()
 
 import qshot.sql.events
 qshot.sql.events._FUCKING_USERNAME_HACKSHIT = 'Qshot'
@@ -25,13 +28,17 @@ qshot.sql.events._FUCKING_USERNAME_HACKSHIT = 'Qshot'
 
 def _get_stuff(entity_type, project_id, entity_ids=None):
 	if entity_ids:
-		entities = _fnd(entity_type, [['id','is', entity_ids],
-		                              ['status', 'is_not', 'omt']])
+		entities = api2._fnd(
+			entity_type, [['id','is', entity_ids],
+						  ['status', 'is_not', 'omt']]
+		)
 	else:
-		entities =  _fnd(entity_type, [['project_id','is', project_id],
-		                              ['status', 'is_not', 'omt']])
-	#tasks = entities.fetch_tasks()
+		entities = api2._fnd(
+			entity_type, [['project_id','is', project_id],
+						  ['status', 'is_not', 'omt']]
+		)
 	tasks = entities.tasks
+	tasks = entities.tasks # type: api2.entitylist.TaskList
 	if tasks:
 		steps = get_steps(entity_type, tasks[0].projectname)
 	else:
@@ -39,6 +46,7 @@ def _get_stuff(entity_type, project_id, entity_ids=None):
 	return entities, tasks, steps
 
 def _check_entity(ent, tasks_by_step, steps, tasks_create, count):
+	# type: (ShotEntity, dict[str, TaskEntity], list[str], dict, int) -> None
 	if ent.status=='omt':
 		return
 	for step in steps:
@@ -49,12 +57,14 @@ def _check_entity(ent, tasks_by_step, steps, tasks_create, count):
 
 def get_missing_tasks(entity_type, project_id, entity_ids=None, steps=None):
 	entities, tasks, all_steps = _get_stuff(entity_type, project_id)
-	if steps and steps!=['']:
-		steps2 = [st for st in all_steps if st.code in steps]
-		steps = steps2
-	else:
-		steps = all_steps
 
+	# hm... applying to those steps that have tasks already?
+	# This makes little sense
+	##if steps and steps!=['']:
+	##	steps2 = [st for st in all_steps if st.code in steps]
+	##	steps = steps2
+	##else:
+	##	steps = all_steps
 	tasks_by_entity = {}
 	for t in tasks:
 		tasks_by_entity.setdefault(t.entity.id, {})
@@ -68,6 +78,7 @@ def get_missing_tasks(entity_type, project_id, entity_ids=None, steps=None):
 	return tasks_create, count
 
 def run(entity_type, project_id, entity_ids=None, steps=None, interactive=True):
+	steps = [STEPS[st] for st in steps]
 	tasks_create, count = get_missing_tasks(entity_type, project_id, entity_ids, steps)
 
 	for k in sorted(tasks_create.keys()):
@@ -75,10 +86,19 @@ def run(entity_type, project_id, entity_ids=None, steps=None, interactive=True):
 		print('Missing task: %s_%s' % (entity.code, step))
 
 	print('-'*100)
-	print('Found %i %ss with %i missing tasks on %i different steps'
-           % (len(set(count['entities'])), entity_type.lower(),
-              len(tasks_create),
-              len(set(count['steps']))))
+	entity_count = len(set([e.id for e in count['entities']]))
+	task_count = len(tasks_create)
+	step_count = len(set(count['steps']))
+	print(
+		'Found {entity_count} {etype}{e_s} with {task_count} missing tasks'
+		' on {step_count} step{s_s}'
+		.format(
+			etype = entity_type.lower(),
+			e_s = 's' if entity_count > 1 else '',
+			t_s = 's' if task_count > 1 else '',
+			s_s = 's' if step_count > 1 else '',
+			**locals()
+		))
 
 	if not tasks_create:
 		if interactive:
@@ -93,24 +113,38 @@ def run(entity_type, project_id, entity_ids=None, steps=None, interactive=True):
 
 def do_it(tasks):
 	result = []
-	for i, (entity, step) in enumerate(sorted(tasks.values())):
+	for i, entity_code in enumerate(sorted(tasks.keys())):
+		entity, step = tasks[entity_code]
 		if entity.status!='omt':
-			result.append(_create_task(entity, step, status='wtg'))
+			result.append(
+				_create_task(entity, step, status='wtg')
+			)
 			print('%i of %i: %s' % (i+1, len(tasks), result[-1]))
 	return result
 
 if __name__=='__main__':
-	#run('Shot', 1509)
+	from _qshot_bootstrap import global_argparse
+	parser = global_argparse()
+	parser.add_argument('-link_type', help='Type of entity to create tasks for')
+	parser.add_argument('-project_id', type=int, help='Project id')
+	parser.add_argument('-steps', help='Specific steps to create tasks for', default='')
+	args = parser.parse_args()
 
-	if len(sys.argv) > 1 and len(sys.argv)!=3 and sys.argv[1]!='-database':
-		tasks = _fnd('Task', link_type='Shot', step='anim', project_id=1008)
-		for t in tasks:
+	if args.project_id:
+		#if len(sys.argv) > 1 and len(sys.argv)!=3 and sys.argv[1]!='-database':
+		run(
+			entity_type = args.link_type,
+			steps = [x for x in args.steps.split(',') if x],
+			project_id = int(args.project_id),
+			interactive=False
+		)
+		"""for t in tasks:
 			t.setattr('bid_days', 3.5)
 		t.commit()
 		link_type, project_id, steps = sys.argv[1:]
 		project_id = int(project_id)
 		steps = steps.split(',')
-		run(link_type, project_id, steps=steps, interactive=False)
+		run(link_type, project_id, steps=steps, interactive=False)"""
 	else:
 		while 1:
 			print('-'*80)

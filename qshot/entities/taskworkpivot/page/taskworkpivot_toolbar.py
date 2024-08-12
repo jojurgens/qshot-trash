@@ -133,7 +133,7 @@ class ToolBar(toolbar3.ToolBar):
 			dates = list(set([(x['year'], x['month']) for x in entities]))
 			users = list(set([x['user']['id'] for x in entities]))
 			if len(dates) != 1 or len(users) != 1:
-				self.app18.show_warning(
+				self._mainWindow.showWarning(
 					'Please make sure only a single user/month is loaded, or select a '
 					'row for the user you want to add an activity to'
 				)
@@ -146,7 +146,7 @@ class ToolBar(toolbar3.ToolBar):
 			user = qshot._entity_hash(qshot.LoggedInUser.data)
 
 		if not date:
-			self.app18.show_warning('Select a month first')
+			self._mainWindow.showWarning('Select a month first')
 			return
 
 		# Use current day if selected entry is in current month,

@@ -100,8 +100,8 @@ class LoadManager(object):
 
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		h.setStyleSheet('')
-		if not self.pageConfig.is_subtab and hasattr(self.page.app18.window, 'statusbar_contents'):
-			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
+		if not self.pageConfig.is_subtab and hasattr(self.page._mainWindow, 'statusbar_contents'):
+			self.page._mainWindow.statusbar_contents.setStatusbarInfo(self.page, None)
 		self._logload.nag(self.__class__.__name__+".load() done")
 
 	def managerReload(
@@ -254,6 +254,7 @@ class EntityPage(object):
 		self.project = project
 		self.projectname = project['code'] if project else ''
 		self._parentPage = parentPage
+		self._mainWindow = APPX.window
 
 
 		# _internal['built'] will be set to True when page contents
@@ -326,7 +327,7 @@ class EntityPage(object):
 			return 'Page: %s' % self.page_type
 
 	def buildPage(self, subtabNameHack=False):
-		if getattr(self.app18.window, 'BUILDING_WINDOW', False):
+		if getattr(self._mainWindow, 'BUILDING_WINDOW', False):
 			# Catch errors while windows is opening, so that we actually
 			# manage to create the windows
 			try:
@@ -455,7 +456,8 @@ class EntityPage(object):
 
 	reloadGridFromPage = lambda slf, *x, **xx: slf.reload(*x, **xx)
 	def reload(
-		    self, caller='',
+		    self,
+		    caller = '',
 		    clear = False,
 		    filters = None,
 		    force_load = None, # decrepating
@@ -779,9 +781,9 @@ class EntityPage(object):
 			self._logload.debug('clear page')
 			self.clear()
 		else:
-			if hasattr(self.app18, 'gui'):
-				self.app18.gui.setBusyCursor(3000)
-			##self.clear()
+			if hasattr(self, '__mainWindow'):
+				self._mainWindow.setBusyCursor(3000)
+
 			if hasattr(self.pageGrid.view3(), 'header'):
 				self.pageGrid.view3().header().setDisabledStyleSHeet(True)
 
@@ -789,8 +791,8 @@ class EntityPage(object):
 			self.loadManager.gigaLoad(filters=filters,
 			                          caller=caller)
 
-			if hasattr(self.app18, 'gui'):
-				self.app18.gui.setArrowCursor()
+			if hasattr(self, '__mainWindow'):
+				self._mainWindow.setArrowCursor()
 
 			if hasattr(self.pageGrid.view3(), 'header'):
 				self.pageGrid.view3().header().setDisabledStyleSHeet(False)
@@ -1012,6 +1014,7 @@ class EntityPage(object):
 		# auto discovers what action to run.
 		# Don't think this is used much yet
 		import qshot
+
 		args = args or {}
 		args = {
 		    'entities': self.entities(),
@@ -1039,6 +1042,8 @@ class EntityPage(object):
 			raise NotImplementedError('signal_from_subtab_2019')
 
 	def _command_delegator(self, what, args):
+		import qshot
+
 		self._log.debug(what)
 		if 'tm' in args:
 			self._log.info('_command_delegator {0:.3f} sec: {1}, {2}'
@@ -1056,7 +1061,7 @@ class EntityPage(object):
 		elif what == 'open_dir_2018':
 			entities = args.pop('entities', self._pageSelectedEntities())
 			if not entities:
-				self.app18.show_warning('Nothing selected.')
+				self._mainWindow.showWarning('Nothing selected.')
 				return
 			self.app18.open_dir(entities, **args)
 
@@ -1138,7 +1143,7 @@ class EntityPage(object):
 			##dlg.page.gui.page_layout.grid_mainLayout.insertWidget(1, label)
 			##dlg.show()
 			##self._pageWindows[c.EDIT_CUSTOM_COLUMNS] = dlg
-			page = self.app18.window.setPage('ColumnSchema')
+			page = self._mainWindow.setPage('ColumnSchema')
 			page.toolBar.projectButton.setProject(self.project)
 
 		elif what == c.EXPORT_CSV:
@@ -1196,9 +1201,15 @@ class EntityPage(object):
 			self.__dict__.setdefault('entityPageDialogs', {})
 			key = (args['entity_type'].lower(), self.project['code'])
 
-			if key not in self.entityPageDialogs: # type: ignore
+			if key not in self.entityPageDialogs:# type: ignore #  or qshot.DEBUGMODE:
+				tm = time.time()
+				self._log.debug('Showing %s window' % args['entity_type'])
 				import qshot.application
 				func = getattr(qshot.application.EntityWindow, args['entity_type'].lower())
+				if qshot._NAVIGATION_HELPER:
+					qshot.application.EntityWindow.shot
+					qshot.application.EntityWindow.launch
+
 				dlg = func(
 					parent=self.widget,
 					projectname=self.project['code'],
@@ -1208,7 +1219,11 @@ class EntityPage(object):
 					width=900,
 				    height=1000,
 				    dark=False,
-					exec_=False)
+					exec_=False,
+					parentApp=self.app18
+				)
+				self._log.debug('Window built in %.2f sec' % (time.time()-tm))
+				tm = time.time()
 				if args.get('guiMessage'):
 					label = QtGui.QLabel(args['guiMessage'])
 					label.setStyleSheet('color:yellow;font-size:12px')
@@ -1217,6 +1232,7 @@ class EntityPage(object):
 				#dlg.setModal(True)
 				#dlg.setWindowTitle('Add %ss' % args['entity_type'].lower())
 				self.entityPageDialogs[key] = dlg
+				self._log.debug('Window shown in %.3f sec' % (time.time()-tm))
 			self.entityPageDialogs[key].show()
 
 		elif hasattr(self, what):
@@ -1225,7 +1241,7 @@ class EntityPage(object):
 			method(**args)
 
 		else:
-			self.app18.window._command_delegator(what, args)
+			self._mainWindow._command_delegator(what, args)
 
 	#--------------------------------------------------------------------------
 	def __commands(self): pass
@@ -1237,7 +1253,7 @@ class EntityPage(object):
 	def showAppMessage(self, what, title, message):
 		"""what = info, warning, critical - or popup"""
 		if what=='popup':
-			self.app18.window.showPopup(message)
+			self._mainWindow.showPopup(message)
 		else:
 			self.app18.app_command(
 				c.signal_showAppMessage,
@@ -1289,7 +1305,7 @@ class EntityPage(object):
 			elif mimedata.hasUrls():
 				paths = [url.toLocalFile() for url in mimedata.urls()]
 			else:
-				self.app18.show_warning('No image found in memory')
+				self._mainWindow.showWarning('No image found in memory')
 				return
 
 			# Add the image to Qshot. This just uses the same code as the drag'n drop
@@ -1319,7 +1335,7 @@ class EntityPage(object):
 				entity_id = entity['id'],
 				source = paths,
 				fit = fit,
-				error_callback = lambda *x: self.app18.show_error(*x),
+				error_callback = lambda *x: self._mainWindow.showError(*x),
 				target_width = w,
 				target_height = h
 			)
@@ -1336,7 +1352,7 @@ class EntityPage(object):
 						ent['id'], result[0] if result else None
 					)
 			except Exception as err:
-				self.app18.show_error(err)
+				self._mainWindow.showError(err)
 				self.app18.raise_exception(err)
 
 	_pageOpenDir2021 = lambda slf, *x, **xx: slf.openDir(refactor2021=True, *x, **xx)
@@ -1407,7 +1423,7 @@ class EntityPage(object):
 
 			def callback(records):
 				self._log.debug('After save callback')
-				self.app18.window.create.entitiesCreated(records)
+				self._mainWindow.create.entitiesCreated(records)
 
 			import qshot.gui.create_entities as cr
 			gui = cr.show_dialog(self.widget, self.app18, self.page_type,
@@ -1494,6 +1510,6 @@ class EntityPage(object):
 				QTest.mouseClick(button, Qt.LeftButton)
 				QtGui.QApplication.processEvents() # ok
 				time.sleep(qshot.gui.tests.DIALOG_SLEEP)
-				dlg = self.app18.window.create.dialogs.get(self.page_type.lower())
+				dlg = self._mainWindow.create.dialogs.get(self.page_type.lower())
 				if dlg:
 					dlg.close()

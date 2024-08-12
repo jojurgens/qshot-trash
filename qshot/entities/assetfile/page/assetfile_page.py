@@ -168,7 +168,7 @@ class Page(entity_page.EntityPage):
 			message =  ('No %s' % ent) if len(self._parentEntities)==1 else ('Multiple %ss'%ent)
 			message += (' selected.\n'
 			            'Select a single %s before adding files') % ent
-			self.app18.show_error(message, 'Can\'t add item')
+			self._mainWindow.showError(message, 'Can\'t add item')
 			return
 
 		if link_type=='Project':
@@ -272,7 +272,7 @@ class Page(entity_page.EntityPage):
 
 		viewer = gallery_viewer.load(self, images, startAt, newWindow=newWindow)
 		viewer.signal_command.connect(self._command_delegator)
-		self.app18.window.saveSettingsSignal.emit(False)
+		self._mainWindow.saveWindowSettings()
 
 	def _command_delegator(self, what, args):
 		self._log.debug(what)

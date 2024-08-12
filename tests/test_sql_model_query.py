@@ -1,6 +1,8 @@
 import os
-os.environ['QSHOT_SQLITE'] = 'True'
 import unittest
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh

@@ -107,7 +107,7 @@ class PanelManager(object):
 
 	def _mainWindow(self):
 		qshot.RAISE_HELL('_manWindow')
-		widget = self._mainPage().app18.window
+		widget = self._mainPage()._mainWindow
 		return widget
 	mainWindow = property(_mainWindow) # qshot.gui.main.QshotWindow
 

@@ -5,6 +5,7 @@ from qshot.qt.color import Color2
 import qshot.entities.shot.page.shot_columns as shot_columns  # @import_error_wtf 2019-10-10
 import qshot.gui.columns.path_columns as path_columns
 import qshot.entities.version.page.version_cell as version_cell
+import qshot.entities.version.page.version_metadata as versionmeta
 import qshot.gui.columns.status as stepstatus
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.path_columns as path_columns
@@ -52,13 +53,13 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		    ('Version.newest',         'Version\nDate',                   'datetime' , False, {'hidden': False, 'columnGroup': 'Version'}),
 		    ('Version._metadata',      'Version\nData',                   'str'      , False, {'hidden': True,
 		                                                                                       'html': True,
-		                                                                                       'dataSetter': version_cell.dataSetter_versionMetaData,
+		                                                                                       'dataSetter': versionmeta.dataSetter_versionMetaData,
 		                                                                                       'textColor': Color2('lightgrey')}),
 		    #('Version.path_movie',     'Version\nMovie Path',             'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
 		    #path_columns.PathColumn('Version.path_movie', 'Version\nMovie Path', datatype='str', columnGroup='Version', editable=False),
 		    #path_columns.PathColumn('Version.path_base',  'Version\nPath', datatype='str', columnGroup='Version', editable=False),
 
-		    #('Version.path_base',      'Version\nPath',                   'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+		    ('Version.path_base',      'Version\nPath',                   'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
 		    #('Version.path_fullres',   'Version\nPath_fullres',           'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
 		    #('Version.path_proxy',     'Version\npath_proxy',             'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
 		    #('Version.path_root',      'Version\npath_root',              'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
@@ -127,7 +128,7 @@ class ColumnConfig(shot_columns.ColumnConfig):
 
 	def dataSetter_versionMetaData(x, xx, colConfigX, rowDataX):
 		version = rowDataX['version']
-		return version_cell.dataSetter_versionMetaData(x, xx, colConfigX, version)
+		return versionmeta.dataSetter_versionMetaData(x, xx, colConfigX, version)
 
 	def insert_task_columns(self, insert_after):
 		return

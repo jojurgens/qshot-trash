@@ -14,10 +14,8 @@ if TYPE_CHECKING:
 	import sqlalchemy.engine.base
 	import sqlalchemy.orm.session
 
-import os, sys, time
+import os, time
 import datetime as dt
-import warnings
-import sys
 import sqlalchemy
 import sqlalchemy.orm
 import qshot
@@ -41,14 +39,14 @@ _LOG = loggers.getLogger(__name__)
 _dbconfig = qshot.database_config()
 _dbconfig.init(caller='session')
 
-def get_engine(database  = _dbconfig.database, # type: str
-			   sqlite_in_memory = _dbconfig.sqlite_in_memory, # type: bool
-			   sqlite_path = _dbconfig.sqlite_path, # type: str
-			   sqlite_overwrite = False,
-			   echo      = False,
-			   create    = False,
-			   ):
-
+def get_engine(
+	    database = _dbconfig.database, # type: str
+	    sqlite_in_memory = _dbconfig.sqlite_in_memory, # type: bool
+	    sqlite_path = _dbconfig.sqlite_path, # type: str
+	    sqlite_overwrite = False,
+	    echo = False,
+	    create = False,
+	):
 	if database == 'sqlite':
 		if sqlite_path:
 			if sqlite_in_memory:
@@ -76,16 +74,19 @@ def get_engine(database  = _dbconfig.database, # type: str
 	return engine # type: sqlalchemy.engine.base.Engine
 
 
-def init(database  = _dbconfig.database,
-         sqlite_in_memory = _dbconfig.sqlite_in_memory,
-         sqlite_path = _dbconfig.sqlite_path,
-         sqlite_overwrite = False,
-         echo      = False,
-         create    = False,
-         event_logging = True,
-		 print_connect = False
-		 ):
+def init(
+	    database = _dbconfig.database,
+	    sqlite_in_memory = _dbconfig.sqlite_in_memory,
+	    sqlite_path = _dbconfig.sqlite_path,
+	    sqlite_overwrite = False,
+	    echo = False,
+	    create = False,
+	    event_logging = True,
+	    print_connect = False
+	):
 	sqlite = sqlite_in_memory or sqlite_path not in (None, '')
+##	if not sqlite:
+##		raise Exception("SQLITE")
 	if qshot.REST_NO_SQLA and not sqlite:
 		qshot.RAISE_HELL('rest')
 
@@ -198,6 +199,37 @@ def setup_session(print_connect=False):
 			# Just to be on the safe side
 			from . import events
 			events.NO_EVENTS2 = True
+
+# FixMe: Tis ought to be redundant, but unittests need it
+# ONLY Used by api2/qshot4
+def setup_sqlite_session(in_memory = True,
+                         dbpath = qshot.database_config().sqlite_path,
+                         echo = False,
+                         create = True,
+                         test_db = False,
+                         events = False):
+	if os.getenv('LIVE_UNITTESTS'):
+		raise EnvironmentError('Not supposed to use SqLite now')
+	import qshot.sql.events as events
+	import qshot.sql.model as m
+	global SESSION
+	os.environ['QSHOT_SQLITE'] = '1'
+	session = init(database='sqlite',
+	               sqlite_path=os.getenv('SQLITE_PATH'),
+	               sqlite_in_memory=not os.getenv('SQLITE_PATH'),
+	               create=True, echo=False)
+	SESSION = session
+	events.NO_EVENTS2 = True
+	#events.EventLog._session = session
+	qshot.startup.LoggedInUser._USER = None
+
+	for table in m.TABLES.values():
+		table._session = session
+	if echo:
+		print('setup_sqlite_session > %s' % SESSION)
+		print('sqlite session:', str(session).split(' ')[-1][:-1])
+	return session
+
 
 if __name__=='__main__':
 	init(create=True, echo=False)

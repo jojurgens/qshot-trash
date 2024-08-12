@@ -316,8 +316,6 @@ class PlayList(sdict):
 
 	def set_shotstring(self, shot, audio_string='', head=0, tail=0, unc=False, rvpush=False):
 		self._log.debug('')
-		if not isinstance(shot, dict):
-			raise TypeError('Shot definition must be dict')
 		if audio_string not in ('',None,-1,qshot._NO_VALUE):
 			raise DeprecationWarning('audio_string')
 		self.set_shot_audio(shot)

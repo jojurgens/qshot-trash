@@ -221,6 +221,7 @@ class GridLoader(object):
 					query_timing=entity_list._timing['execute']['execute'],
 			)))
 		if not entity_list:
+			# FixMe: SHotDetails grid not clearing (fullgass q82)
 			self._loadprog.debug('Nothing found; clear grid and abort')
 			self.DADDY.page._clearPage()
 			return
@@ -451,7 +452,8 @@ class GridLoader(object):
 						s[col.code] = ''
 
 		self._timer.finish_timer(
-			'populate_versions', 'Injected versions into grid (strategy: %s, %i entites)' % (strategy, len(entity_list))
+			'populate_versions',
+			'Injected versions into grid (strategy: %s, %i entites)' % (strategy, len(entity_list))
 		)
 
 

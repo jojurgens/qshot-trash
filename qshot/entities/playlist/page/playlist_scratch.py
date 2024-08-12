@@ -7,15 +7,17 @@ from qshot.sql.model import PlayItem, Playlist, Shot, Version
 
 #box.content.selectedEntities()
 def pageReceivedDrop(self, view, rowData, dropped):
+	# type(entity_page.EntityPage, qshot.qgrid.view.TreeView, dict, dict) -> list[PlayItem]
 	isinstance(self, entity_page.EntityPage)
 	box = self.sidebar.sideBarWidget.boxes['sbrev_playlists']
-	slectedPlaylist = box.content.selectedEntities()
-	if not slectedPlaylist:
+	selectedPlayList = box.content.selectedEntities()
+
+	if not selectedPlayList:
 		QtGui.QMessageBox.warning(self.widget, 'Warny warning', 'No playlist selected')
 		return
-	slectedPlaylist = slectedPlaylist[0]
+	selectedPlayList = selectedPlayList[0]
 
-	playlist = Playlist.find_one(Playlist.id==slectedPlaylist['id'])
+	playlist = Playlist.find_one(Playlist.id==selectedPlayList['id'])
 	items = []
 	start_count = len(playlist.play_items)+1
 
@@ -55,7 +57,8 @@ def pageReceivedDrop(self, view, rowData, dropped):
 		self.showAppMessage('warning', 'No fun', 'None of the dropped data appear to be Qshot versions or shots')
 	else:
 		item.commit()
-		self.reloadGridFromPage()
+		self.reloadGridFromPage()#include_ids=[it.id for it in items])
+	return items
 
 
 import qshot.thumbnail
@@ -200,4 +203,4 @@ def createPlaylist(page):
 
 def setDefaultLayout(page):
 	page.pageGrid.setGroupingNEW('seqname')
-	page.pageGrid.view3().sort('name')
+	page.pageGrid.view3().sort('name') # fails when not number!

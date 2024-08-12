@@ -68,13 +68,13 @@ class Page(shot_page.Page):# EntityPage
 		import qshot.entities.take.page.take_actions as take_actions
 		selection = self.selectedEntities()
 		if not selection:
-			self.app18.show_warning('Nothing selected')
+			self._mainWindow.showWarning('Nothing selected')
 			return
 		gui = take_actions.show_qtake2(self.widget, selection[0])
 		gui.slateUpdatedSignal.connect(self.slateUpdated)
 		gui.takesUpdatedSignal.connect(self.takeUpdated)
 		gui.takeCreatedSignal.connect(self.takeCreated)
-		self.app18.window._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
+		self._mainWindow._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
 		return gui
 
 	def slateUpdated(self, data):

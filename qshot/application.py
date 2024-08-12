@@ -18,6 +18,8 @@ if 'FUCK YOU' in __file__.lower():
 else:
 	_base = qshot.core.Application
 
+LOG = loggers.getLogger(__name__)
+
 class QshotApp(_base):
 	_app_id_2018 = ['Qshot', qshot.__id2__]
 
@@ -289,12 +291,13 @@ EntityWindowApp._cls_preferences = QshotPreferences
 
 class EntityWindow(QtGui.QDialog):
 	def __init__(self, parent, pageClass, conditions=None, projectname='kardemommeby',
-				 hideOnClose=False,  **kwargs):
+				 hideOnClose=False, parentApp=None, **kwargs):
 		super(EntityWindow, self).__init__(parent)
 		self.resize(kwargs.pop('width', 1280), kwargs.pop('height', 800))
 
 		self._tm = time.time()
 		self.app18 = qshot.connect_app2018(self, EntityWindowApp(), 'EntityWindow')
+		self.app18.window = parentApp.window if parentApp else None
 		self.conditions = conditions or {}
 		self.hideOnClose = hideOnClose
 
@@ -336,6 +339,7 @@ class EntityWindow(QtGui.QDialog):
 
 	@classmethod
 	def launch(cls, pageClass, exec_=True, icon=None, windowTitle='', dark=True, **kwargs):
+		LOG.debug('EntityWindow.launch %s' % pageClass.page_type)
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 		qshot._RUNNING_QLOAD_FILTHY_MAP_ENTITY_HACK = True # auto map entity
 		try:
@@ -362,6 +366,7 @@ class EntityWindow(QtGui.QDialog):
 			from qshot.qt import set_windows_app_id
 			set_windows_app_id('EntityWindow')
 			qapp.exec_()
+		LOG.debug('EntityWindow.launch %s done' % pageClass.page_type)
 		return instance
 
 	@classmethod
@@ -377,6 +382,11 @@ class EntityWindow(QtGui.QDialog):
 	@classmethod
 	def shot(cls, **kwargs):
 		from qshot.entities.shot.page import shot_page as page
+		return cls.launch(page.Page, **kwargs)
+
+	@classmethod
+	def playlist(cls, **kwargs):
+		from qshot.entities.playlist.page import playlist_page as page
 		return cls.launch(page.Page, **kwargs)
 
 	@classmethod

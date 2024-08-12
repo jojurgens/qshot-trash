@@ -242,6 +242,16 @@ class DarkScheme(object):
 			QApplication.setPalette(cbPalette, 'QtGui.QComboBox')
 		LOG.debug('generateScheme done')
 
+	def _setSolidPattern(self, brush):
+		# possibly redundant, but anyway
+		try:
+			brush.setStyle(Qt.SolidPattern)
+		except:
+			try:
+				brush.setStyle(Qt.BrushStyle.SolidPattern)
+			except:
+				# oh what the fuck
+				print('Failed to set Qt.BrushStyle.SolidPattern')
 
 	def applyDisabledColors(self):
 		paletteColors = qtcolors._paletteColors()
@@ -266,7 +276,6 @@ class DarkScheme(object):
 		setBrush([QPalette.BrightText], (255, 255, 255))
 		setBrush([QPalette.ToolTipBase], (255, 255, 220))
 		setBrush((QPalette.Shadow, QPalette.ToolTipText), (0, 0, 0))
-
 
 	def applyViewScheme(self, widget):
 		'''Apply dark scheme to View widgets (TreeView etc)'''

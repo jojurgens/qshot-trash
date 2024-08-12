@@ -1,17 +1,12 @@
-from __future__ import division, absolute_import
-
 import time
 import qshot
 from qshot import qgrid
 from qshot import constants as c
-from qshot.lib.qpath import pathstr
 from qshot.qt.color import Color2
 import qshot.qt.style as qtstyle
 
 import qshot.icons2 as qicons
 import qshot.entities.version.summary as summary
-from .version_metadata import _extract_metadata, dataSetter_playblast, dataSetter_date, dataSetter_versionMetaData
-
 _COLORS = {
     'grey': Color2('grey'),
     'red': Color2('grey'),
@@ -49,15 +44,11 @@ class VersionErrorsColumn(qgrid.columns.Column):
 
 		errors = sorted([x for x in version['_errors'].split(c.TAG_SEPARATOR) if x])
 
-		result = {'value':'', 'display': '', 'sort': ''}
-
 		error_text = []
 		for line in errors:
 			if line.startswith('1:'):
-				##error_text.append('<font color=orange>%s</font>'%line[2:])
 				error_text.append(line[2:])
 			elif line.startswith('2:'):
-				##error_text.append('<font color=yellow>%s</font>'%line[2:])
 				error_text.append(line[2:])
 			else:
 				error_text.append(line[2:])
@@ -99,12 +90,13 @@ class VersionColumn(qgrid.columns.Column):
 		if VERSION in (None, [], {}):
 			return self._empty
 		if VERSION == 'deferred_load':
-			return {'value':   'deferred_load',
-			        'display': '',
-			        'edit':    'deferred_load',
-			        'group':   'deferred_load',
-			        'sort':    'deferred_load',
-			        'hello':   'qewr2r21'
+			return {
+				'value':   'deferred_load',
+				'display': '',
+				'edit':    'deferred_load',
+				'group':   'deferred_load',
+				'sort':    'deferred_load',
+				'hello':   'qewr2r21'
 			}
 
 		self.value = VERSION
@@ -112,8 +104,9 @@ class VersionColumn(qgrid.columns.Column):
 
 		# todo: Default version sorting is by date - add more sort options, like Tasks used to have
 		self.value_sort = str(VERSION['newest'])
-
-		if 'versions' in rowDataX and rowDataX['entity_type'] != 'PlayItem':
+		"""
+		if 'versions' in rowDataX:# and rowDataX['entity_type'] != 'PlayItem':
+			# Usually in shot page
 			if rowDataX['versions']=='deferred_load' and rowDataX['entity_type']=='Shot':
 				# `versions` is not supposed to be set on shots - just ignore for now
 				all_versions =  rowDataX[colConfigX.code]
@@ -123,22 +116,24 @@ class VersionColumn(qgrid.columns.Column):
 			all_versions = rowDataX['versions']
 		else:
 			all_versions = rowDataX[colConfigX.code]
-
-		summary_html, summary_data = \
-		    summary.get_version_summary(rowDataX[colConfigX.code], all_versions)
+		"""
+		summary_html, summary_data = summary.get_version_summary(
+			rowDataX[colConfigX.code],
+			rowDataX[colConfigX.code]
+		)
 
 		self.set_color()
 		self._cellTime = time.time()-tm
 
 		entry = {
-			    'value':   VERSION,
-		        'summary_data': summary_data,
-			    'display': summary_html,
-		        'edit':    None,
-		        'group':   data['code'],
-		        'sort':    str(data[colConfigX.code]['newest']),
-		        'hello':   'qewr2r2'
-			}
+		    'value':   VERSION,
+	        'summary_data': summary_data,
+		    'display': summary_html,
+	        'edit':    None,
+	        'group':   data['code'],
+	        'sort':    str(data[colConfigX.code]['newest']),
+	        'hello':   'qewr2r2'
+		}
 		return entry
 
 	def set_color(self):
@@ -151,9 +146,6 @@ class VersionColumn(qgrid.columns.Column):
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
 		return summary.get_tooltip(rowDataX['version_latest'])
 
-	def inject(self, value, *swallow):
-		self._rowSourceData['version_latest'] = value
-
 	def serializeColumnValue(self, row):
 		if row['entity_type'] in ('CutItem', 'PlayItem'):
 			version = row['version']
@@ -165,12 +157,14 @@ class VersionColumn(qgrid.columns.Column):
 		return version['path_fullres'] or version['path_proxy']
 
 
+# Show warning in shot column on versions that arent klinked to shots
+# This must be reimplemeted as a column
+"""
 class EntityCell(qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
 
 	def setCellData(self):
-		tm = time.time()
-
+		qshot.RAISE_HELL('And here i thoght that this was deprecatwed')
 		shot = self._rowSourceData['shot']
 		if shot:
 			self.value_display = shot['code']
@@ -180,9 +174,7 @@ class EntityCell(qgrid.data.Cell):
 			self.value_display = 'Error: Not linked to shot'
 			self.value_sort = 'Error: Not linked to shot'
 			self.value = 'Error: Not linked to shot'
-
-		self._cellTime = time.time()-tm
-
+"""
 
 class VersionMasterDelegate(qgrid.delegates.CheckBoxDelegate):
 	_icons = {}
@@ -192,15 +184,15 @@ class VersionMasterDelegate(qgrid.delegates.CheckBoxDelegate):
 		if itemX.isGroupingRow:
 			return
 
-		step = (rowDataX['step'] \
-		        if rowDataX['master'] else 'none')
+		step = rowDataX['step'] if rowDataX['master'] else 'none'
 		if step not in self._icons:
 			self._icons[step] = self._get_master_icon(step)
 		cellDataX['display'] = self._icons[step]
 
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
-		qgrid.delegates.ImageDelegate.paint(self, painter, option, index,
-		                                    self._icons[step] )
+		qgrid.delegates.ImageDelegate.paint(
+			self, painter, option, index, self._icons[step]
+		)
 
 	def _get_master_icon(self, step):
 		if step in ('','none',None):
@@ -212,18 +204,3 @@ class VersionMasterDelegate(qgrid.delegates.CheckBoxDelegate):
 		else:
 			icon = qicons.gui.checkbox_12_grey
 		return icon
-
-
-class VersionErrorCell(qgrid.data.Cell):
-	def set_data(self):
-		tm = time.time()
-
-		data = self._celldata
-		self.value = data and data or ''
-		self.value_display = ''
-		if self.value:
-			self.value_display = self.value_edit = ', '.join(self.value)
-		self.value_sort = self.value_display
-
-		self._time = time.time()-tm
-		return self.value_display

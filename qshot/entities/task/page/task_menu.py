@@ -184,10 +184,21 @@ class TaskSummaryMenu(qshot.gui.menus.ViewContextMenu):
 		statuses = config_tasks.get_statuses('Task', self.projectname, self.step)
 
 		for status in statuses:
-			qth.makeAction(self.parent_menu,
-		                   status.name,
-		                   lambda x, code=status.code: self.emit_signal('status', code),
-		                   status.icon)
+			accelerators = {
+				'In Progress': '&In Progress',
+				'To Approval': '&To Approval',
+				'Approved':    '&Approved',
+				'Final':       '&Final',
+				'Ready':       'R&eady',
+				'View':        '&View',
+				'Rejected':    '&Rejected'
+			}
+			qth.makeAction(
+				self.parent_menu,
+				accelerators.get(status.name, status.name),
+				lambda x, code=status.code: self.emit_signal('status', code),
+				status.icon
+			)
 
 		if show_clear:
 			self.parent_menu.addSeparator()

@@ -152,13 +152,13 @@ class Page(entity_page.EntityPage):
 		rows = [row for row in rows if row['hours']]
 
 		if not valid:
-			if not self.app18.window.showInfo(
+			if not self._mainWindow.showInfo(
 				message='\n'.join(message),
 				title="Not much to do here'"
 			):
 				return
 		else:
-			if not self.app18.window.showQuestion(
+			if not self._mainWindow.showQuestion(
 			    text=message + '\nAre you sure you want to bla bla bla and so on?',
 			    title='Submitarooni!',
 			    moveToCursor=False,

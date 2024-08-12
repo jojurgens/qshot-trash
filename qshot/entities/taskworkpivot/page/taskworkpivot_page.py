@@ -99,13 +99,13 @@ class Page(entity_page.EntityPage):
 		valid, message = taskwork_approval.hours_page_message(rows2)
 
 		if not valid:
-			if not self.app18.window.showInfo(
+			if not self._mainWindow.showInfo(
 				message = message,
 				title = "Not much to do here'"
 			):
 				return
 		else:
-			if not self.app18.window.showQuestion(
+			if not self._mainWindow.showQuestion(
 				text = message + 'Are you sure you want to bla bla bla and so on?',
 			    title = 'Submitarooni!',
 			    moveToCursor = False,
@@ -136,7 +136,7 @@ class Page(entity_page.EntityPage):
 			taskworkpivot_page.Page._setStatus
 
 
-		if not self.app18.window.showQuestion(
+		if not self._mainWindow.showQuestion(
 			text='Are you sure you want to bla bla bla and so on?',
 			title='Just Chekin',
 			exec_=True
@@ -148,7 +148,7 @@ class Page(entity_page.EntityPage):
 			rows = self._pageGridData()
 			user_ids = [row['user']['id'] for row in rows]
 			if len(set(user_ids)) > 1:
-				self.app18.show_warning(
+				self._mainWindow.showWarning(
 					'Can only batch approve one user at a time, unless specific rows are selected'
 				)
 				return

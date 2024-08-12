@@ -1,18 +1,12 @@
 import qshot
 from qshot import qgrid
 import qshot.gui.columns.status
-from qshot.entities.version.page.version_cell import (EntityCell,
-                                                      VersionMasterDelegate)
-##import qshot.entities.version.page.version_cell as version_cell
-import qshot.entities.version.page.version_metadata as vcell
-##import _extract_metadata, dataSetter_playblast, dataSetter_date, dataSetter_versionMetaData
-
 import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot.qt.color import Color2
 import qshot.qt.style as qtstyle
 import qshot.config.layers as cnf_layers
 import qshot.gui.widgets.tagEditor as tagEditor
-
+import qshot.entities.version.page.version_metadata as versionmeta
 
 from qshot import loggers
 DEV = qshot.DEBUGMODE
@@ -33,7 +27,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	def _stupidMovColumn(self, datatype='str', **kwargs):
 		if datatype=='datetime':
-			kwargs.setdefault('dataSetter', vcell.dataSetter_date)
+			kwargs.setdefault('dataSetter', versionmeta.dataSetter_date)
 		elif datatype=='str':
 			kwargs.setdefault('wordwrap', True)
 		kwargs.setdefault('hidden', True)
@@ -42,6 +36,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		return kwargs
 
 	def __init__(self, project, gridConfig):
+		from qshot.entities.version.page.version_cell import VersionMasterDelegate
+
 		self._log.debug('')
 		_audit_column = {
 			'hidden': True,
@@ -55,7 +51,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		}
 
 		_columns_config = [
-		    # code              name      type       edit    config
+		    # code              name      type         edit    config
 		    ('thumbnail',       '',       'filmstrip', False,  {'width':20}),
 		    ('id',              '',       'id',        False,  {'hidden': True, 'textColor': Color2('grey')}),
 
@@ -65,19 +61,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('projectname',    'Project', 'str',        _EDIT,  ({'alwaysVisible': True}
 																 if project['code']=='all_versions'
 																 else _audit_column)),
-		    ##('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ##('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-            ##
-		    ('master',          '',    'bool',      True,   {'cellDelegateClass':  VersionMasterDelegate,
-		                                                     'width': 22,
-		                                                     'offsetLeft': 2,
-		                                                     'offsetTop': 5}),
+		    ('master',          '',       'bool',       True,  {'cellDelegateClass':  VersionMasterDelegate,
+																'width': 22, 'offsetLeft': 2, 'offsetTop': 5}),
 
-		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig,
-												  cellProgressBar=False),
+		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig, cellProgressBar=False),
 
 		    ('seqname',         'Sequence',         'str',    True,     {'hidden': True,'wordwrap': True}),
-		    ('shotname',        'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
+		    ('shotname',        'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True}),
 		    ('step',            '',                 'str',    True,     {'hidden': True, 'wordwrap': True}),
 		    ('layer',           'Layer',            'str',  True, {
 		        'cellDelegateClass': qgrid.delegates.ComboDelegate,
@@ -116,14 +106,14 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 			('_metadata',      'MetaData',      'str',      _EDIT,    {'hidden': True,
 																	   'html': True,
-																	   'dataSetter': vcell.dataSetter_versionMetaData,
+																	   'dataSetter': versionmeta.dataSetter_versionMetaData,
 																	   'textColor': Color2('lightgrey')}),
 
 		    ('oldest',         'Oldest frame',  'datetime', DEV,      {'hidden': False, 'columnGroup': 'Files'}),
 		    ('newest',         'Newest frame',  'datetime', DEV,      {'hidden': False, 'columnGroup': 'Files'}),
 
 		    ('size',           'Size',          'int',      False,    {'hidden': True,
-																	   'dataSetter': vcell.dataSetter_versionSize,
+																	   'dataSetter': versionmeta.dataSetter_versionSize,
 																	   'columnGroup': 'Files'}),
 		    ('_render_passes', 'Render Passes', 'str',      False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',    'str',      False,    {'hidden': True, 'columnGroup': 'Files'}),
@@ -177,7 +167,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			if isinstance(col, tuple) and col[-1].get('columnGroup')=='Playblast':
 				col[-1].update({
 					'hidden': True,
-					'dataSetter': vcell.dataSetter_playblast,
+					'dataSetter': versionmeta.dataSetter_playblast,
 					'backgroundColor': Color2((49, 55, 58))})
 
 		columns_width = {'_html_summary_dates': 108,

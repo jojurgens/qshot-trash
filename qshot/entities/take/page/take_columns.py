@@ -9,12 +9,9 @@ from qshot import qgrid
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
-import qshot.config as CONFIG
-import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.tagEditor as tagEditor
-import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
-from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate, VersionColumn
+from qshot.entities.version.page.version_cell import VersionColumn
 
 class TakeColorDelegate(qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
@@ -38,19 +35,6 @@ EDIT = qshot.USERNAME == 'jo.jurgens'
 class VersionMasterDelegate(qgrid.delegates.CheckBoxDelegate):
 	iconOn  = qicons.gui.checkbox_12_green
 	iconOff = qicons.gui.transparent
-	"""
-	_icons = {}
-	def __init__(self, *args, **kwargs):
-		self._icons = [qicons.gui.transparent, qicons.gui.checkbox_12_green]
-		super(VersionMasterDelegate, self).__init__(*args, **kwargs)
-
-	def paint(self, painter, option, index):
-		cell = self.getData(index, True)
-		icon = self._icons[1 if cell.value else 0]
-		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
-		qgrid.delegates.ImageDelegate.paint(self, painter, option,
-		                                          index, cell, icon)
-	"""
 
 class ColumnConfig(qgrid.columns.ColumnConfig3):
 	_insertCustomColumnsAfter = 'tagstr'
@@ -94,13 +78,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		                                                                                 'offsetLeft': 2,
 		                                                                                 'offsetTop': 5}),
 		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig),
-		    ('name',                    '',                 'str',      True,   SM,     {'private': SM,
-		                                                                                 'html': True,
-		                                                                                 'cellClass': TakeCodeCell,
-		                                                                                 'cellDelegateClass':qgrid.delegates.HtmlDelegate}),
-		    ('code',                    '',                 'str',      False,  K5,     {'html': True,
-		                                                                                 'cellClass': TakeCodeCell,
-		                                                                                 'cellDelegateClass':qgrid.delegates.HtmlDelegate}),
+			TakeCodeCell('code', html=True, cellDelegateClass=qgrid.delegates.HtmlDelegate),
+			TakeCodeCell('name', html=True, cellDelegateClass=qgrid.delegates.HtmlDelegate, private=SM),
 		    ('takenum',                 'Take num',         'int',       False, HIDE,   {'cellDelegateClass': TakeColorDelegate,
 		                                                                                 'private': NOT_SM}),
 		    ('layer',                   '',                 'str',      True,   SHOW,   {'cellDelegateClass':TakeColorDelegate}),
@@ -182,31 +161,39 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		shot_columns.setColumnColors(self)
 
 
-class TakeCodeCell(qgrid.data.Cell):
-	def setCellData(self):
+class TakeCodeCell(qgrid.columns.Column):
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		# slate: A056 take: C016 date: 160331 R10R
 		# A056C016_160331_R10R
-		key = self._columnConfig.code
-		code = self._rowSourceData[key]
+		key = colConfigX.code
+		code = rowDataX[key]
 		tokens = code.split('_')
-		if self._rowSourceData['projectname'] == 'NOT_SMen4':
-			if ' - ' in code and self._rowSourceData['status'] in('ip','rej'):
+		"""
+		if rowDataX['projectname'] == 'NOT_SMen4':
+			if ' - ' in code and rowDataX['status'] in('ip','rej'):
 				seq, code = code.split(' - ')
-				text = ('<font color=grey>seq {seq} - <font color=lightblue>{slate}</font>'
+				text = (
+					'<font color=grey>seq {seq} - <font color=lightblue>{slate}</font>'
 			            '<font color=#3c6> {take}</font> '
-			            '<font color=#cf6>{date}</font> {whatev}').format(seq=seq,
-			                                                              slate=code[:4],
-			                                                              take=code[4:8],
-			                                                              date=code[9:15],
-			                                                              whatev=code[16:])
+			            '<font color=#cf6>{date}</font> {whatev}').format(
+							seq=seq,
+							slate=code[:4],
+							take=code[4:8],
+							date=code[9:15],
+							whatev=code[16:]
+						)
 			else:
-				text = ('<font color=grey><font color=lightblue>{slate}</font>'
-			            '<font color=#3c6> {take}</font> '
-			            '<font color=#cf6>{date}</font> {whatev}').format(slate=code[:4],
-			                                                             take=code[4:8],
-			                                                             date=code[9:15],
-			                                                             whatev=code[16:])
-		elif len(tokens)==4:
+				text = (
+					'<font color=grey><font color=lightblue>{slate}</font>'
+					'<font color=#3c6> {take}</font> '
+					'<font color=#cf6>{date}</font> {whatev}').format(
+						slate=code[:4],
+						take=code[4:8],
+						date=code[9:15],
+						whatev=code[16:]
+					)
+					"""
+		if len(tokens)==4:
 			seq, shot, layer, take = tokens
 			text = ('<font color=grey><font color=lightblue>{seq}_<b>{shot}</b></font>_'
 		            '<font color=#3c6>{layer}</font>_'
@@ -215,17 +202,20 @@ class TakeCodeCell(qgrid.data.Cell):
 		else:
 			try:
 				if tokens[0][0]+tokens[0][4] + tokens[1][0]+tokens[1][4]==u'q.s.':
-					text = ('<font color=lightblue>{0}_<b>{1}</b></font><font color=#cf6>_{2}</font>'
-				            .format(tokens[0], tokens[1], '_'.join(tokens[2:])))
+					text = (
+						'<font color=lightblue>{0}_<b>{1}</b></font><font color=#cf6>_{2}</font>'
+						.format(tokens[0], tokens[1], '_'.join(tokens[2:]))
+					)
 				else:
 					text = code
 			except:
 				text = code
 
-		self.value_display = text
-		self.value_sort = code
-		return text
-
+		return {
+			'value': code,
+			'display': text,
+			'hello':   'qewr23r21'
+		}
 
 ##		    ('Shot>title',              'Title',            'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': NOT_SM}),
 ##		    ('Shot>id',                 'Database Id',      'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),

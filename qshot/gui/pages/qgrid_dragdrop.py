@@ -73,7 +73,7 @@ if 1:
 		            entity_id = entity_id,
 		            source = dropped['droppedFiles'][0] if isinstance(dropped, dict) else dropped,
 		            fit = fit,
-		            error_callback = lambda *x: self.app18.show_error(*x),
+		            error_callback = lambda *x: self._mainWindow.showError(*x),
 		            target_width = w,
 		            target_height = h)
 		thumbnail_data = thm.create_from_drop(**args)
@@ -314,7 +314,7 @@ def _setupVersionDragFiles(entity_type, what, entities):
 
 	if isinstance(entities, dict):
 		entities = [entities]
-	files, passes = [], []
+	files, passes, deferred = [], [], []
 	for entity in entities:
 		if entity_type in ('Shot', 'Version', 'Take'):
 			if entity_type in ('Shot', 'Take'):
@@ -324,11 +324,13 @@ def _setupVersionDragFiles(entity_type, what, entities):
 
 		if not version:# or version=='deferred_load':
 			return
+		if version=='deferred_load':
+			deferred.append(entity)
 
-		if what == 'movie':
-			if 'path_movie' not in version:
-				qshot.RAISE_HELL("'path_movie' not in version")
-			elif version['path_movie']:
+		elif what == 'movie':
+			#if 'path_movie' not in version:
+			#	qshot.RAISE_HELL("'path_movie' not in version")
+			if version.get('path_movie'):
 				files.append(extract_path(version, movie=True))
 
 		elif what in ('imageSequence_firstFrame',
@@ -359,6 +361,8 @@ def _setupVersionDragFiles(entity_type, what, entities):
 			files.append(thm['thumbnail_path'] % size)
 		else:
 			raise Exception('Unknown what: %s' % what)
+	if not files and deferred:
+		raise Exception('Trying to drag entities with deferred versions')
 	return files
 
 class DragDropOptionsDialog(QtGui.QDialog):

@@ -1,14 +1,23 @@
 from qshot.config import naming
 from qshot.config.tasks import get_steps_all
+from qshot.lib.qtemplates.util import normpath
+
+2
 ##from qshot.lib.qtemplates.resolve.version import is_versionnumber
 ##from qshot.lib.qtemplates.resolve.version import get_versiondata
 _STEPS = get_steps_all()
 _PRINT = False
+_DEBUG = 'master' not in __file__
 
 def resolve_versiondata(path, error_callback=None, error_handling='lax', quiet=True):
 	# type: (str, Callable[dict], Literal['ignore', 'lax', 'strict']) -> dict
 	"""
-	Updated to work with 2023 path template - from Sabeltann 2 and onwards.
+	Exctracts various version data by parsing the path to a version and
+	making some educaed guesses. This is a VERY hand crafted and hacky
+	solution that works with most Qvisten version paths s of 2024, but will
+	need to be kept up to date in the future.
+
+	Updated to work with the 2023 path template - from Sabeltann 2 and onwards.
 	Silently compensates for some common errors in Sabel version paths unless
 	`error_handling` is `'strict'`.
 
@@ -18,6 +27,7 @@ def resolve_versiondata(path, error_callback=None, error_handling='lax', quiet=T
 
 	Also, this currently expects a filepath, NOT a folderpath!
 	"""
+
 
 	# Some folders on Sabeltann2 have wrong or folder structure. For known
 	# cases, we'll just modify that path here to conform to the correct
@@ -33,11 +43,15 @@ def resolve_versiondata(path, error_callback=None, error_handling='lax', quiet=T
 		path = path.replace('/shots/', '/')
 
 	# Also, some steps have the footage inside a 'preview' folder, while some don't
-	# BUT we also have preview as a step, fuck me
+	# BUT we also have preview as a step, but of course
 	if '/preview/' in path and 'output/preview' not in path:
 		warnings.append("'preview' folder found in path")
 		path = path.replace('/preview/', '/')
 
+	# Split the path. If everything is correct - AND this is a file path, not a folder path -
+	# all the different elements should fall gracefully into place
+	# fixme: Try to guess if we were passed a file or a folder.
+	#        We could of course check on disk, but that's highly inefficient IO wise
 	splittety_splot = path.replace('\\', '/').split('/')
 	outdir, stepdir, seqdir, shotdir, layerdir, versiondir, filename = splittety_splot[-7:]
 
@@ -56,13 +70,8 @@ def resolve_versiondata(path, error_callback=None, error_handling='lax', quiet=T
 
 	if _PRINT:
 		print('\n'.join((
-			'\n outdir:  {outdir}',
-			'  step:  {stepdir}',
-			'    seq:  {seqdir}',
-			'   shot:  {shotdir}',
-			'  layer:  {layerdir}',
-			'version:  {versiondir}',
-			'filename: {filename}',
+			'\n outdir:  {outdir}', '   step:  {stepdir}', '    seq:  {seqdir}',
+			'   shot:  {shotdir}', '  layer:  {layerdir}', 'version:  {versiondir}', 'filename: {filename}',
 		)).format(**locals()))
 
 	if outdir != outdir:
@@ -76,11 +85,12 @@ def resolve_versiondata(path, error_callback=None, error_handling='lax', quiet=T
 
 	if not naming.is_seqname(seqdir):
 		# As long as the seqname starts with a q, we'll just assume it is a
-		# sequence - only spelled wrong - and move on
-		#   N:/sabeltann2/feature/output/anim/q0505.0/q505.0_s001.0/main/v004/q505.0_s001.0-anim-main-v004-beauty.%05d.%s
-		#                                     -------
+		# sequence - only spelled wrong - and move on. For  example
+		# N:/sabeltann2/feature/output/anim/q0505.0/q505.0_s001.0/...
+		#                                    ^^^^
 		if seqdir[0] != 'q':
 			errors.append('Sequence folder: %s' % seqdir)
+			seqdir = ''
 
 	if not naming.is_shotname(shotdir):
 		errors.append('Shot folder: %s' % shotdir)
@@ -232,7 +242,7 @@ if __name__=='__main__':
 				  "'preview' folder found in path",
 				  'layer folder missing'],
 		code='q017.0_s001.0-layout-main-v001'
-		) # extra shots folder, no 'beauty' in filename, underscore in front of version
+	) # extra shots folder, no 'beauty' in filename, underscore in front of version
 
 	test(
 		'block/q412.0/shots/q412.0_s001.0/v001/preview/q412.0_s001.0_block_v001.%05d.%s',
@@ -243,13 +253,15 @@ if __name__=='__main__':
 			"'preview' folder found in path",
 			'layer folder missing'
 			],
-		) # shots & preview folders
+	) # shots & preview folders
+
 	test(
 		'block/q901.1/shots/q901.1_s001.0/main/v003/q901.1_s001.0-block-main-v003-beauty.%05d.%s',
 		step='block', seq='q901.1', shot='q901.1_s001.0', layer='main', version='v003',
 		code='q901.1_s001.0-block-main-v003',
 		warnings=["'shots' folder found in path"]
-		) # shots folder
+	) # shots folder
+
 	test(
 		'block/q510.0/q510.0_s001.0/main/v001/q510.0_s001.0-block-main-v001-beauty.%05d.%s',
 		step='block', seq='q510.0', shot='q510.0_s001.0', layer='main', version='v001',
@@ -267,19 +279,20 @@ if __name__=='__main__':
 		step='anim', seq='q301.0', shot='q301.0_s003.0', layer='main', version='v001',
 		code='q301.0_s003.0-anim-main-v001',
 		warnings=["'shots' folder found in path"]
-		) # shots folder
+	) # shots folder
 
 	test(
 		'anim/q402.0/q402.0_s001.0/main/v001/q402.0_s001.0-anim-main-v001-beauty.%05d.%s',
 		step='anim', seq='q402.0', shot='q402.0_s001.0', layer='main', version='v001',
 		code='q402.0_s001.0-anim-main-v001'
 		)
+
 	test(
 		'anim/q0505.0/q505.0_s001.0/main/v004/q505.0_s001.0-anim-main-v004-beauty.%05d.%s',
 		step='anim', seq='q0505.0', shot='q505.0_s001.0', layer='main', version='v004',
 		code='q505.0_s001.0-anim-main-v004',
 		warnings=['Wrong seq folder name: q0505.0']
-		) # typo in seqdir name
+	) # typo in seqdir name
 
 	test(
 		'cfxsim/q009.0/q009.0_s015.0/main/v001/q009.0_s015.0-cfxsim-main-v001.%05d.%s',
@@ -292,6 +305,7 @@ if __name__=='__main__':
 		step='animcache', seq='q001.0', shot='q001.0_s001.0', layer='main', version='v001',
 		code='q001.0_s001.0-animcache-main-v001'
 	)
+
 	test(
 		'animcache/q401.0/shots/q401.0_s001.0/main/v001/q401.0_s001.0-animcache-main-v001.%05d.%s',
 		step='animcache', seq='q401.0', shot='q401.0_s001.0', layer='main', version='v001',
@@ -305,6 +319,7 @@ if __name__=='__main__':
 		code='q018.0_s001.0-assetsim-main-v001',
 		warnings=["'shots' folder found in path", "'preview' folder found in path"]
 	) # deprecated step
+
 	test(
 		'cache_anim/q018.0/shots/q018.0_s001.0/main/v001/preview/q018.0_s001.0_cache_anim_v001.%05d.%s',
 		step='cache_anim', seq='q018.0', shot='q018.0_s001.0', layer='main', version='v001',
@@ -341,17 +356,20 @@ if __name__=='__main__':
 		step='preview', seq='q069.5', shot='q069.5_s001.0', layer='main', version='v001',
 		code='q069.5_s001.0-preview-main-v001'
 	)
+
 	test(
 		'render/q017.0/q017.0_s001.0/main/v001/q017.0_s001.0-render-main-v001.%05d.%s',
 		step='render', seq='q017.0', shot='q017.0_s001.0', layer='main', version='v001',
 		code='q017.0_s001.0-render-main-v001'
-		)
+	)
+
 	test(
 		'render/q401.0/shots/q401.0_s001.0/main/v001/q018.0_s003.0-fg-v003.%05d.%s',
 		step='render', seq='q401.0', shot='q401.0_s001.0', layer='main', version='v001',
 		code='q401.0_s001.0-render-main-v001',
 		warnings=["'shots' folder found in path"]
 	) # shots folder
+
 	test(
 		'render/q027.0/q027.0_s003.0/qudini_renderlayer1/v011/q027.0_s003.0-render-qudini_renderlayer1-v011.%05d.%s',
 		step='render', seq='q027.0', shot='q027.0_s003.0', layer='main', version='v011',

@@ -18,11 +18,23 @@ TEMPLATE = """
 # Auto generated on {date}
 # qshot {version}
 
-from __future__ import print_function
+from qshot import sdict
+
+class Schema(sdict):
+	def __init__(self, tablename, data):
+		self.__dict__ = data.copy()
+		self.__tablename__ = tablename
+
+	def __repr__(self):
+		return "<Schema '%s' (%i columns)>" % (self.__tablename__, len(self.keys()))
+
+	def keys(self, lowercase=True):
+		keys = super(Schema, self).keys()
+		return [k for k in keys if k != '__tablename__']
 
 SCHEMA = {schema_data}
 
-# We dont save default data to schema.py, in order to save some space
+# We don't save default data to schema.py, in order to save some space
 # Restore any keys that have been removed
 def restore_attrs(schema):
 	for typ, columns in schema.items():
@@ -31,8 +43,12 @@ def restore_attrs(schema):
 				data['nullable'] = True
 
 			if data.get('relationship'):
-				for k in ['_primaryjoin', 'back_populates', 'backref',
-				          'primaryjoin', 'primaryjoin_str', 'secondary']:
+				for k in [
+					'back_populates',
+					'backref',
+					'primaryjoin',
+					'secondary'
+				]:
 					if k not in data['relationship']:
 						data['relationship'][k] = None
 			else:
@@ -43,6 +59,7 @@ def restore_attrs(schema):
 					data[k] = None
 	return schema
 restore_attrs(SCHEMA)
+
 
 if __name__ == '__main__':
 	import sys
@@ -56,11 +73,17 @@ if __name__ == '__main__':
 		tbl.align['length'] = 'r'
 
 		for entry in schema.values():
-			rowdata = dict((k, entry.get(k)) for k in ('name', 'type', 'length', 'info'))
+			rowdata = dict((k, entry.get(k) or '') for k in ('name', 'type', 'length', 'info'))
 			if entry['relationship']:
 				rowdata['uselist'] = entry['relationship']['uselist']
-				rowdata['primaryjoin'] = entry['relationship']['primaryjoin_str']
-				rowdata['secondary'] = entry['relationship']['secondary']
+				if entry['relationship_type']=='m2m':
+					pjoin = entry['relationship']['primaryjoin2']
+				else:
+					pjoin = entry['relationship']['primaryjoin']
+				rowdata['primaryjoin'] = '%s.%s  %s.%s' % (
+					     pjoin[0][0],  pjoin[0][1],  pjoin[1][0],  pjoin[1][1]
+					)
+				rowdata['secondary'] = entry['relationship']['secondary'] or ''
 			row = [rowdata.get(k, '') for k in headers]
 			tbl.add_row(row)
 		print(name.upper())
@@ -72,6 +95,7 @@ if __name__ == '__main__':
 		for k in sorted(SCHEMA.keys()):
 			print_schema(k, SCHEMA[k])
 """.strip()
+
 
 
 def main():

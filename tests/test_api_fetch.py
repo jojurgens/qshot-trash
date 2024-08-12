@@ -1,26 +1,21 @@
-# -*- coding: utf-8-*-
-from __future__ import print_function
-import os,sys, time
+import os, sys, time
+import unittest
+
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
-
-SESSION = {}
-SQLITE = True
-if SQLITE:
-	os.environ['QSHOT_SQLITE'] = 'True'
-import unittest
-import qshot
-import qshot.api as api
-import qshot.sql.model_sqlite as m
-import qshot.sql.session
-from qshot.core.exceptions import SchemaError
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
 _setup_testdata.create_current_user()
 sys.path.pop(0)
 
-from qshot.lib.qdebug.helpers import assert_raises, run_test
+import qshot
+import qshot.api as api
+import qshot.sql.model_sqlite as m
+import qshot.sql.session
+from qshot.lib.qdebug import assert_raises, run_test
+
+SESSION = {}
 
 class _fetchtst(unittest.TestCase):
 
@@ -36,9 +31,7 @@ class _fetchtst(unittest.TestCase):
 		We don't need to run this with every test method; only after running
 		methods that change the data"""
 		tm = time.time()
-		if SQLITE:
-			#SESSION['session'] = qshot.sql.session.init(create=True)
-			SESSION['session'] = m.set_sqlite_session()
+		SESSION['session'] = m.set_sqlite_session()
 
 		_setup_testdata.create_current_user()
 		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)

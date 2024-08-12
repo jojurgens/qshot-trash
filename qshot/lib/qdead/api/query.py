@@ -1,3 +1,35 @@
+"""
+Connect to Deadline's MongoDB database and perform various operations on it.
+
+## Classes
+
+- `SortedDict`: A subclass of `OrderedDict` that sorts its keys.
+- `Job`: Represents a job in the Deadline system. Inherits from `SortedDict`.
+- `Props`: Represents the properties of a Deadline job. Inherits from `SortedDict`.
+
+## Functions
+
+- `mongo_connect()`: Connects to the MongoDB database and initializes global variables.
+- `deadline_connect()`: Connects to the Deadline server.
+- `find_jobs()`: Queries the Deadline MongoDB database directly, bypassing the limitaions of Deadline's API.
+
+## Usage
+
+```python
+jobs = find_jobs(user='jo.jurgens')
+for j in jobs:
+    jprops = j.Props
+    if isinstance(jprops.Ex7, int):
+        print(j._id, jprops.Name, jprops.Ex6, type(jprops.Ex6))
+```
+
+* The Job class has a save method that saves the job back to the Deadline API.
+  This is necessary because injecting values directly into MongoDB can cause issues with Deadline.
+
+* The find_jobs function supports all MongoDB filters and is equivalent to using pymongo's find method.
+
+"""
+
 __all__ = ['mongo_connect', 'find_jobs']
 
 import sys
@@ -39,7 +71,7 @@ def deadline_connect():
 		import Deadline.DeadlineConnect # type: ignore
 	except ImportError:
 		sys.path.append(r'\\qfile02\repository\api\python')
-			
+
 	from Deadline.DeadlineConnect import DeadlineCon as Connect # type: ignore
 	return Connect('deadline.qvisten.no', 8082)
 
@@ -58,7 +90,7 @@ class Job(SortedDict):
 	def __init__(self, data):
 		super(Job, self).__init__(data)
 		self.Props = Props(self.Props)
-		
+
 	def save(self, data, setLastWriteTime=True):
 		"""
 		We need to save the job back with Deadline API, as injecting values
@@ -72,7 +104,7 @@ class Job(SortedDict):
 		fetching the job AGAIN with Deadline api
 
 		FixMe: Maybe using REST api is more efficient here?
-		FixMe: Switch to OpenCue
+		FixMe: Switch to OpenCue.
 		"""
 		dead = deadline_connect()
 		deadline_api_job = dead.Jobs.GetJob(self._id)
@@ -80,11 +112,11 @@ class Job(SortedDict):
 			deadline_api_job['Props'].update(data.pop('Props'))
 		if data:
 			deadline_api_job.update(data)
-			
+
 		result = dead.Jobs.SaveJob(deadline_api_job)
-		
+
 		if result != 'Success':
-			# Deadline api doesn't raise exceptions - it just returns 
+			# Deadline api doesn't raise exceptions - it just returns
 			# the error as a string. Good grief...
 			raise RuntimeError(result)
 		return deadline_api_job
@@ -130,6 +162,8 @@ def find_jobs(filters=None, projection=None, skip=0, limit=0, sort=None,
     Deadline's severly limited api. This supports all MongoDb filters, and is
     equivalent to using pymongo's find method - just a little more convenient.
 
+    https://pymongo.readthedocs.io/en/stable/api/pymongo/collection.html#pymongo.collection.Collection.find
+
     The `filter` argument is a Json dict document that all results
     must match. For example:
 
@@ -153,15 +187,19 @@ def find_jobs(filters=None, projection=None, skip=0, limit=0, sort=None,
       operation. If the specified time is exceeded, the operation will be
       aborted
 
+   - ``simplify`` (optional): Leave out some data from the returned jobs that one rarely has any use for. Primarily MonTue Wed etc
+    - ``kwargs``:  key/value pairs that are compiled to a filters dict.
+       For example ``find_jobs(name='My Render Test')`` is equivalent to
+      ``find_jobs({"Props.Name": "My Render Test"})``
 
     See https://pymongo.readthedocs.io/en/stable/api/pymongo/collection.html#pymongo.collection.Collection.find
     for more. Note that all arguments to ``find`` are supported here
     """
-	 
+
     #- ``kwargs``:  key/value pairs that are compiled to a filters dict.
     #   For example ``find_jobs(name='My Render Test')`` is equivalent to
     #  ``find_jobs({"Props.Name": "My Render Test"})``
-	
+
 	##    - ``simplify`` (optional): Leave out some data from the returned jobs
 	##             that one rarely has any use for. Primarily MonTue Wed etc
 
@@ -220,7 +258,7 @@ def _validate_filters(filters):
 
 if __name__=='__main__':
 	jobs = find_jobs({'Props.User': 'jo.jurgens'})
-	for j in jobs:                              
+	for j in jobs:
 		jprops = j.Props
 		if isinstance(jprops.Ex7, int):
 			#j.update({'$set': {'jprops.Ex6', str(jprops.Ex6)}})

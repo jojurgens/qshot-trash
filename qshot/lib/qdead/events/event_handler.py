@@ -47,7 +47,7 @@ handle_event(
 # Generally, stuff works something like this:
 #
 # * It first extracts metadata from the job's properties. This should already have
-# been set by `qshot_util.set_qshot_metadata`
+# been set by `qdead.qshot_util.set_qshot_metadata`
 #
 # * If the 'animpublish.render' property in the metadata is 'False', it logs a
 # warning message and returns the current result without making any changes.
@@ -58,9 +58,11 @@ handle_event(
 #
 # * It skips jobs whose type is 'qshot', since we don't track status on those
 #
-# * If a Qshot Version and/or Task id is defined on the job, it attempts to find the corresponding Qshot entities.
-# WHen succesful, it calls the `set_status` function with
-# the current job status, which will update the status on the task/version.
+# * If a Qshot Version and/or Task id is defined on the job, it attempts to find the
+#   corresponding Qshot entities.
+#
+# * WHen succesful, it calls the `set_status` function with
+#   the current job status, which will update the status on the task/version.
 
 
 import os, sys, time
@@ -88,14 +90,11 @@ import qshot.api as qshot_api
 
 LOG = logging.getLogger('qdead.event_handler')
 
-# {"job_id": "634d5804cf4d4b01b3c703df", "task_id": "265705",
-# "version_id": "214455", "debug": true,
-#"event": "OnJobResumed", "shot_id": "50486"}
 def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None,
 				 qstatus_version='', qstatus_host='', **swallow):
 	for x in ('id', '_id'):
 		if not job_id and x in swallow:
-			LOG.error('Seems this has been called with %s argument instead of job_id' % x)
+			LOG.debug('Seems this has been called with %s argument instead of job_id' % x)
 			job_id = swallow[x]
 	del swallow
 

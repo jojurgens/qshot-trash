@@ -1,4 +1,8 @@
 import os
+
+import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment()
+
 import qshot.sql.model as m
 from qshot.qsix import range2
 

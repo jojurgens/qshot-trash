@@ -55,7 +55,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		    ##                                                'cellDelegateClass': fcell.ProjectFileIconDelegate}),
 		    ('name',          'Revision',  'str',  False,  {'width':150,
 		                                                    'hidden': True,
-		                                                    'cellClass': fcell.ProjectFilesIconCell,
+		                                                    #'cellClass': fcell.ProjectFilesIconCell, # BROKEN!
 		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),
 		    ('publish',       '',         'bool',  False,  {'hidden':True, 'width':30}),
 		    ('snapshot',      '',         'bool',  False,  {'hidden':True, 'width':30}),

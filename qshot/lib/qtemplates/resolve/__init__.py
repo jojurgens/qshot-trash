@@ -1,8 +1,12 @@
 from . import project, version, asset, shot
 
 from .project import resolve_project, split_projectdir
-##from .version  import resolve_version
+##from .version_2023 import resolve_versiondata
 from . import version as _resolve_version_old
+
+if False:
+	from . import version_2023 as _resolve_version_new # avpid circular import
+
 
 _OLD_PATHS = [x for x in (
 	'2019 2023_aukrust 2023_sovgodt 23 KT3familievogn Kardemommeby Prod. 2a annonser aquafigure_demo_app arctic_aqua arctic_aqua_screen'
@@ -22,6 +26,7 @@ _OLD_PATHS = [x for x in (
 
 
 def resolve_versiondata(path, sqlalchemy=False, template_version=None, error_callback=None, error_handling='lax'):
+	# type: (str, bool, str, callable, str) -> _resolve_version_new.ResolvedVersionData
 	from . import version_2023 as _resolve_version_new # avpid circular import
 
 	path = str(path).replace('\\', '/')

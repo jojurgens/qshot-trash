@@ -2,7 +2,7 @@ from __future__ import print_function, absolute_import
 
 from qshot.qsix import basestring, unicode
 
-__all__ = ['RowDataX', 'DisplayData', 'GroupingRow', 'Cell']
+__all__ = ['RowDataX', 'DisplayData', 'GroupingRow']
 
 import time
 import datetime as dt
@@ -21,13 +21,6 @@ if qtm.OPTIONS[qtm.QGRID_DATA]:
 
 MEMORY_LEAK_FIX = True # true since May 2018
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
-
-
-class Cell(object):
-	"""Placeholder for old deprecateed incompetence"""
-
-	def __init__(self, *args, **kwargs):
-		self
 
 
 class RowDataX(sdict):

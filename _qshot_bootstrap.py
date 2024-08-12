@@ -1,4 +1,4 @@
-__version__ = '3.16.0n'
+__version__ = '3.16.1'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
@@ -823,19 +823,23 @@ def setup_logging_output(
 	setup_logging_output(**locals())
 
 
-def setup_test_environment(username='', sqlite=True):
+def setup_test_environment(username='', sqlite=True, testdb=False):
 	from qshot.sql.database import DatabaseConfig
+	if testdb or os.getenv('MYSQL_UNITTEST')=='True':
+		os.environ['QSHOT_TEST_DB'] = '1'
+		sqlite = False
 	if sqlite:
 		os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
 	DatabaseConfig(sqlite=sqlite).init()
 
-	import qshot.startup
-	user = qshot.startup.create_default_user(name=username)
-
 	import qshot.sql.events as e
 	e.NO_EVENTS2 = True
-	return user
+
+	if sqlite:
+		import qshot.startup
+		user = qshot.startup.create_default_user(name=username)
+		return user
 
 def locate_imagemagick():
 	local_dir = 'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1'

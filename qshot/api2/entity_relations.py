@@ -662,9 +662,10 @@ class EntityRelations(_Base):
 		link_column = parent_type.lower()
 		if not use_cache or link_column not in entity.DATA:
 			link_id = entity.DATA[link_column+'_id']
-			if link_id is not None:
-				parent_ent = _find_one(parent_type,
-									   id=entity.DATA[link_column+'_id'])
+			if link_id:
+				parent_ent = _find_one(
+					parent_type, id=entity.DATA[link_column+'_id']
+				)
 			else:
 				parent_ent = None
 			entity.set_relationship_attr(link_column, parent_ent, use_list=False)
@@ -685,11 +686,13 @@ class EntityListRelations(_Base):
 		linked_ids = [ent.DATA[relation_column] for ent in self if ent.DATA[relation_column]]
 		other_side = _fnd(link_type, [['id', op.IS, list(set(linked_ids))]])
 
-		merge_parents_children(parents = other_side,
-		                             attr_on_parent = None,  # o2o only
-		                             children = self,
-		                             attr_on_child = link_type.lower(),
-		                             match_on = relation_column)
+		merge_parents_children(
+			parents = other_side,
+			attr_on_parent = None,  # o2o only
+			children = self,
+			attr_on_child = link_type.lower(),
+			match_on = relation_column
+		)
 
 		return other_side
 
@@ -823,13 +826,17 @@ class TaskMixin(object):
 	# unittest 78393
 	# todo: handle when empty shotlist, no tasks, etc
 	# calls reader2._fetch_linked_tasks()
-	def fetch_tasks(self, columns='all',
-	                step = None,
-	                status = None,
-	                user = None,
-	                print_=False,
-	                _inject_debug_data=None,
-	                caller=''):
+	def fetch_tasks(
+		    self,
+		    columns = 'all',
+		    step = None,
+		    status = None,
+		    user = None,
+		    print_ = False,
+		    _inject_debug_data = None,
+		    _return_locals = 'dev' not in __file__.lower(),
+		    caller=''
+		):
 		"""Pretty sure this is totally redundant. Will deprecate this, but
 		keeping it for a while since having an alternative way of fetching stuff
 		is useful when unittesting"""
@@ -847,12 +854,14 @@ class TaskMixin(object):
 			entities = [self]
 
 		TM = tm = time.time()
-		taskresult = taskread.fetch_linked_tasks(self.entity_type, entities,
-												 step = step, status = status,
-												 user = user,
-												 columns = columns,
-												 caller = '_TaskMixin.fetch_tasks',
-												 _return_locals = True)
+		taskresult = taskread.fetch_linked_tasks(
+			self.entity_type, entities,
+			step = step, status = status,
+			user = user,
+			columns = columns,
+			caller = '_TaskMixin.fetch_tasks',
+			_return_locals = _return_locals
+		)
 		all_tasks = entitylist.TaskList()
 		if taskresult:
 			all_tasks._dicts_to_entities(taskresult['data'])

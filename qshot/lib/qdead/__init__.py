@@ -1,7 +1,7 @@
 import os
 
 __title__ = 'QDead'
-__version__ = '1.0.1-beta1'
+__version__ = '2.0-beta1'
 __description__ = ''
 __packagedir__ = os.path.dirname(os.path.realpath(__file__))
 __basedir__ = os.path.dirname(__packagedir__)
