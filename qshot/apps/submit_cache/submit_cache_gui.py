@@ -1,23 +1,25 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons
+import qshot.qt.qtwidgets2 as qtw
 from . import submit_cache_dialog_ui as ui
-from qshot.qsix import reload
 
-##try:
-##	from . import submit_cache_gui as gui
-##except ValueError:
-##	# Fuck Python 3
-##	sys.path.insert(0, '../')
-##	from submit_cache import submit_cache_gui as gui
-##	sys.path.pop(0)
 
 class SubmitCacheDialog(QtGui.QDialog):
 	_checkBoxState = {'cache': True}
 	#_qcacheVersion = QCACHE_DEFAULT_VERSION
 
-	def __init__(self, parent, projectname, mayaScenes, env, qcache_config,
-				 showQuestion=False, message='', flags=None, buildCommandCallable=None):
+	def __init__(
+		    self,
+		    parent, # type: QtGui.QWidget
+		    projectname, # type: str
+		    mayaScenes, # type: list[str]
+		    env, # type: dict
+		    qcache_config, # type: dict
+		    showQuestion=False,
+		    message='',
+		    flags=None, # type: list[str]
+		    buildCommandCallable=None # type: Callable
+		):
 		super(SubmitCacheDialog, self).__init__(parent)
 		self.setWindowTitle('Submit Cache')
 		self.setObjectName('SubmitCache-%s' % projectname)
@@ -28,8 +30,9 @@ class SubmitCacheDialog(QtGui.QDialog):
 		self._buildCommandCallable = buildCommandCallable # hack, I know
 
 		qcacheVersions = qcache_config['values'][:]
-		qcacheDefault = qcache_config['versions'].get(projectname,
-													  qcache_config['versions']['default'])
+		qcacheDefault = qcache_config['versions'].get(
+			projectname, qcache_config['versions']['default']
+		)
 		if qcacheDefault not in qcacheVersions:
 			qcacheVersions.append(qcacheDefault)
 
@@ -78,7 +81,8 @@ class SubmitCacheDialog(QtGui.QDialog):
 
 		self.argMenu = HistoryMenu(self, self.objectName()+'/ArgMenu')
 		self.argMenu.somethingSelected.connect(
-			lambda text: callback(widget, text))
+			lambda text: callback(widget, text)
+		)
 		def showContextMenu(position):
 			globalPosition = widget.mapToGlobal(position)
 			self.argMenu.exec_(globalPosition)
