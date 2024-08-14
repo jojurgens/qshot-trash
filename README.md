@@ -2,6 +2,70 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.16.2
+
+* submit_cache
+  - auto build options gui from list of flags
+  - works with fullgass/qcache 2
+* Don't use old Version.get() when resolving thumbnails. 
+  This should stop thumbnails from being unnecessarily regenerated when scanning versions
+* api 
+  - taskwork: Avoid sending stupid RollBar reports for EVERY taskwork with wrongness - only report at the end
+  - update `recycle` argument
+  - SQlite fixes
+* Bid days: Only update specific sequences
+* Show multi-edit first in contextmenus (before playback in shot menus)
+* QApi credentials cleaning & docs; better error catching/reporting on failed requests
+* Qt:
+  - QWebView/QtWebEngineWidgets compatibility (disabled in Qt 6)
+  - Cleanup/rename `_init_qt()`
+  - PageTests logging, try to figure out crash while running tests; avoid _lastLoadARgs error on subtabs
+* Fixes:
+  - Deprecate some TaskGroupDefault columns (fm, errors)
+  - Don't fail setting random Create Project values when missing defaults in database (resolution)
+  - Qt Desktop screenGeometry 
+  - qshot.request()/_api_request() (delays importing funky wrapper)
+  - Don't die if fetching columns for none-existent project
+  - Lower RollBar level for pesky note bug 
+  - qt darkScheme setSolidPattern
+  - Disabled editing version layers.
+* QGrid: 
+  - Cleamup Copy Data; toggle all/visible columns 
+  - Deprecating some old trash, cleaning 
+  - Standalone prefs saving
+
+# 3.16.1
+August 12, 2024
+* Rv
+  - New Rv cutlist builder for PlayList with better handling of handles.
+  - Updating PlayList to use api2.
+  - Refactored reader to also fetch shots.
+  - Some careful and polite cleaning of main playlist class
+* GUI
+  - Cleaned VersionSummary a bit
+  - version code colors
+  - deprecated old qgrid.data.Cell class
+  - Launch PlayListWindow from shot page
+  - Fix Note save; app messageBoxes, active users in taskwork page
+  - Fix Shot details spacing of boxes; moved some old SM comment boxes
+  - Fail correctly when dragging shots with no versions (deferred)
+  - Fix qdead import wrongness
+  - Fix note replies height
+* Render Page: 
+  - Updated to use qgraf code for finding bathes
+  - Grafana links in render page
+  - some cleaning and fixes all over
+* Sql/Api
+  - api/model repr
+  - Better version resolver for 2023 paths
+  - QApi/Mac submit hours
+  - Backport Qshot 4 api to Qshot 3
+  - Schema: Removed primaryjoin_str
+  - Schema: Radded primaryjoin2 on m2m relationships for compatibility with api2
+  - Unittest database init fixes - ensure using SQLite
+  - Updated bulk_create_tasks.py
+  - Added Note.closed_by
+
 # 3.16.0
 First official Python 3 release
 Replaced QSettings with JsonSettings. Mega refactor of lots of prefs saving>

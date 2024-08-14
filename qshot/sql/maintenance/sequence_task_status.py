@@ -548,8 +548,5 @@ if __name__=='__main__':
 	if len(sys.argv)>1:
 		run(sys.argv)
 	else:
-		run('bukkene')
-		run('spermageddon')
-		run('pusling')
-		run('kardemommeby')
-		run('heltsuper')
+		run('fullgass')
+		run('sabeltann2')

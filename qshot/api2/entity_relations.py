@@ -846,7 +846,7 @@ class TaskMixin(object):
 		# todo, real filters! - maint.task_set_thumbnail_shot() needs better task fetching
 		#from qshot.api import TaskList # circular import errors are the best!
 
-##		etype = self.entity_type.lower()
+		etype = self.entity_type.lower()
 
 		if 'List' in str(self.__class__.__bases__[0]):
 			entities = self

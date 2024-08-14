@@ -620,12 +620,16 @@ class StatusWindow(qtwindow.FunkyWindow):
 		settings.setValue('selectedTab', self.tabWidget.currentIndex())
 		return settings
 
+	@qshot.catch_errors
 	def restoreWindowSettings(self):
 		settings = super(StatusWindow, self).restoreWindowSettings()
 		if settings:
-			selectedTab = settings.value('selectedTab', None)
-			if selectedTab and not self._ignoreSavedTabIndex:
-				self.tabWidget.setCurrentIndex(selectedTab)
+			try:
+				selectedTab = settings.value('selectedTab', None)
+				if selectedTab and not self._ignoreSavedTabIndex:
+					self.tabWidget.setCurrentIndex(selectedTab)
+			except:
+				pass
 
 	def showEvent(self, event):
 		self.restoreWindowSettings() # huh?

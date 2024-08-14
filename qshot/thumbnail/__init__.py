@@ -37,10 +37,16 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 		return None
 	if entity=='deferred_load':
 		return {}
+
 	if isinstance(entity, basestring):
 		thumbnail_str = entity # type: str
+	elif isinstance(entity, dict):
+		thumbnail_str = entity.get('_thumbnail', '') # type: str
 	else:
-		thumbnail_str = entity.get('_thumbnail', {}) # type: str
+		try:
+			thumbnail_str = entity._thumbnail # type: str # type: ignore
+		except:
+			thumbnail_str = ''
 
 	if thumbnail_str in (None, {}, 'deferred', ''):
 		return {}

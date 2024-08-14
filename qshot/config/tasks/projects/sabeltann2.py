@@ -106,13 +106,10 @@ for _st in PIPELINE_STEPS.steps.Shot:
     if _st != 'editorial':
         _TASK_STATUS[_st] = STATUS_SHOT[:]
 
-# Custom steps for editorial
 _TASK_STATUS.editorial = [
     'wtg',   # Not Ready
     'rdy',   # Ready
-    'urg',   # Urgent
     'ip',    # In Progress
-    'smhld', # On Hold
 
     'audio_error',
     'edit_error',
@@ -120,18 +117,12 @@ _TASK_STATUS.editorial = [
     'merge_shots',
     'split_shots',
     'length_change',
-    'missing',
     'new',
-    'test',
-    'anim_ready',
-    'unknown',
 
-    'tchk',  # TeckCheck
-    'tfix',  # TechFix
-    'wish',  # WishList
+    'rej',   # Rejected
+    'apr',   # Approved
     'fin',   # Final
     'omt'    # Omit
-
 ]
 
 # Steps that wil have Deadline statuses

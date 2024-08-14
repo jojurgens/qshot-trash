@@ -165,7 +165,7 @@ def scan_shot(project, # type: ResolvableProject
 
 	# Resolve name strings, ids or dicts to db_records, or use given db_record
 	if project:
-		project = api.resolve('Project', project)
+		project = api.resolve_one_strict('Project', project)
 	shot = api.resolve(
 		'Shot', shot, project=project, joinedload=['versions']
 	) # type: ResolvableEntity
@@ -191,8 +191,9 @@ def scan_shot(project, # type: ResolvableProject
 			)
 			if not render_rootdir: # doesn't exist
 				LOG.warn(
-					_failwhale('Could not find render rootdir', instafail)
-				)
+					_failwhale(
+						'Could not find render rootdir: %s' % render_rootdir, instafail
+				))
 				return []
 		# look for version folders in render_rootdir
 		render_dirs = get_subdirs(step, render_rootdir, dirname_match)
@@ -349,11 +350,12 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 			LOG.info('INFO: Finished updating %s' % task)
 
 
-def I_HATE_THUMBNAILS(create_thumbnails,  # type: bool | None
-					  refresh_thumbnail,  # type: bool | None
-					  db_versions_new,	# type: list[Version]
-					  db_versions_updated # type: list[Version]
-					  ):
+def I_HATE_THUMBNAILS(
+	    create_thumbnails,  # type: bool | None
+	    refresh_thumbnail,  # type: bool | None
+	    db_versions_new,  # type: list[Version]
+	    db_versions_updated  # type: list[Version]
+	):
 	if create_thumbnails is not False and db_versions_new:
 		for v in db_versions_new:
 			create_refresh_thumbnails(v, 'New version')
@@ -367,9 +369,11 @@ def I_HATE_THUMBNAILS(create_thumbnails,  # type: bool | None
 			if hasattr(v, 'REFRESH_FUCKING_THUMBNAIL'):
 				create_refresh_thumbnails(v, 'Fix exr/jpg')
 			else:
+				#if v.id in (284285, 308861):
+				#	v
 				thumb = qshot.thumbnail.extract_thumbnail(v)
 				if not thumb:
-					# Not sure, but something's awfully swewy awound here
+					# Not sure, but something's awfully scwewy awound here
 					thumb = qshot.thumbnail.extract_thumbnail(v) # da fok what
 				if not thumb:
 					create_refresh_thumbnails(v, 'No thumbnail data')
@@ -392,9 +396,10 @@ def create_refresh_thumbnails(v, why):
 	LOG.info('Create/refresh thumbnail: %s on %s' % (why, v.code))
 	import qshot.thumbnail as thumbnail_party
 	try:
-		thumbnail_party.create_filmstrip2([v], refresh=True)
+		result = thumbnail_party.create_filmstrip2([v], refresh=True)
 	except Exception as err:
 		print(repr(err))
 		qshot.RAISE_HELL(err)
 	print('-' * 100)
 	sys.stdout.flush()
+

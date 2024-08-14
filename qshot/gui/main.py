@@ -11,7 +11,7 @@
 #     misc.py -> debugmenu
 #     bootstrap.py -> argparse
 #     qt_init -> spashscreen
-#     apir.retire
+#     api.retire
 #     shotfolder menus
 #     stateful2 > tabWidget
 #     step_status_config,

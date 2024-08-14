@@ -137,6 +137,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 
 	def get(self, key, default=qshot._NO_VALUE):
+		qshot.RAISE_HELL('This function acts strangely at times and is being deprecated!')
 		if key=='missing':
 			# temp hack for backwards compatibility
 			return self._missing_frames in (None, '')
