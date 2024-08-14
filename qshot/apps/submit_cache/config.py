@@ -23,6 +23,8 @@ COMMAND_FLAGS = {
 	   'runup',
    )
 }
+for prj in ('heltsuper', 'spermageddon', 'bukkene'):
+	COMMAND_FLAGS[prj] = COMMAND_FLAGS['sabeltann2']
 
 PACKAGES = [
 	'studio', 'qcache', 'qudini', 'qsd', 'qhda', 'qpublish'
