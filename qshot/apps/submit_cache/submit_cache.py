@@ -30,15 +30,8 @@ try:
 except ValueError:
 	# Adjust sys.path to import module in a Python 3 environment
 	sys.path.insert(0, '../')
-	from submit_cache import submit_cache_gui as gui  # Ignore type checking
+	from submit_cache import submit_cache_gui as gui  # type: ignore
 	sys.path.pop(0)
-
-FLAGS = ('cache', 'assetsim', 'runup', 'groom', 'assets',
-		 'stichGroom', 'stichAssetsim', 'args')
-
-_RUN_IN_SUBPROCESS = False  # Configuration flag to control subprocess execution
-
-QCACHE_DEFAULT_VERSION = '1.8.12'  # Default version of the cache, might be overridden by env settings
 
 def submit_cache(
 	    entities, # type: list[dict]
@@ -107,9 +100,8 @@ def submit_cache(
 		env = env,
 		qcache_config = pkg.QCACHE,
 		showQuestion = show_question,
-	    flags = FLAGS,
+		flags = config.COMMAND_FLAGS.get(projectname, config.COMMAND_FLAGS['default']),
 		buildCommandCallable = build_commands,
-		submitCallable = _do_submit(commands),
 		message = message
 	)
 	if dialog.exec_():  # User confirmed the dialog
@@ -134,6 +126,10 @@ def submit_cache(
 def build_commands(projectname, maya_scenes, options, env, qcache_version):
 	# Filter relevant flags from options that are neither 'assets' nor 'args',
 	#then concatenate flags into a command line string
+	command_flags = COMMAND_FLAGS.get(projectname, COMMAND_FLAGS['default'])
+	flags = [
+		x for x in command_flags if options.get(x)
+	]
 	argstring = '--' + (' --'.join(flags)) if flags else ''
 	del flags
 
@@ -210,12 +206,12 @@ def _demo():
 	# Call the submit_cache function with demo data
 	submit_cache(
 		[{
-			'code': u'q999.0_s001.0',  # Unique identifier for the cache item
-			'seqname': 'q999.0',  # Sequence name associated with the cache
+			'code': u'q601.0_s004.0',  # Unique identifier for the cache item
+			'seqname': 'q601.0',  # Sequence name associated with the cache
 			'entity_type': 'Shot',  # Type of entity being cached
 			'project': qshot.config.default_projects['fullgass'],  # Project configurations
 			'scenename': 'q999.0_anim.ma',  # Name of the scene file
-			'id': 59323,  # Unique ID for tracking or reference
+			'id': 61694,  # Unique ID for tracking or reference
 			'projectname': u'fullgass',  # Name of the project
 		}],
 		widget=None,  # GUI widget if any (None if running headless)
