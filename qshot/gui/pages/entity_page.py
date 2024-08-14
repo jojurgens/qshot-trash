@@ -1014,6 +1014,7 @@ class EntityPage(object):
 		# auto discovers what action to run.
 		# Don't think this is used much yet
 		import qshot
+		import qshot.actions
 
 		args = args or {}
 		args = {
@@ -1029,7 +1030,6 @@ class EntityPage(object):
 			self.widget.signal_command.emit('showCreateShot', args)
 		else:
 			qshot.RAISE_HELL(name)
-			import qshot.actions
 			func = getattr(qshot.actions, name)
 			func(self.widget, **args)
 

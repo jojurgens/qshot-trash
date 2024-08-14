@@ -83,7 +83,7 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	languages     = sq.Column(sq.Unicode(128), default=u'')
 	start_date    = sq.Column(sq.DateTime)
 	end_date      = sq.Column(sq.DateTime)
-	payment_type  = sq.Column(sq.String(13)) # longest is Lichtenstein, unless someone insists on The United Kingdom of Great Britain and Northern Ireland
+	payment_type  = sq.Column(sq.String(13), default='')
 	data = sq.Column(sq.Text)
 
 
