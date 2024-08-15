@@ -7,11 +7,13 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 sys.path.insert(0, os.path.dirname(__file__))
 import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
+#_setup_testdata.create_current_user()
 sys.path.pop(0)
 
 import qshot
 import qshot.sql.session
 import qshot.sql.model as m
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 if 'api2' not in __file__:
 	import qshot.api as api
@@ -26,7 +28,6 @@ else:
 	from qshot.api2.entity_relations import _get_fetch_method
 	from qshot.api2.entitylist import SequenceEntity
 
-SESSION = {} # filthy... reused by test_api_fetch_o2m
 
 class _fetchtst(unittest.TestCase):
 
@@ -45,7 +46,7 @@ class _fetchtst(unittest.TestCase):
 
 class Test_one_sided(_fetchtst):
 	def test_created_by(self):
-		if 0: # nav helper
+		if qshot._NAVIGATION_HELPER:
 			UserEntity.created_by
 		user_id = qshot.LoggedInUser.id
 		thing = m.Project(code='unittest')

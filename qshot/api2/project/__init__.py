@@ -1,5 +1,6 @@
+# pyright: reportUnusedImport=false
 import sys as _sys
-import qshot as _qshot
+
 if 'api2' in __file__  or '-api2' in _sys.argv:
 	from ...api2.project.create import create_project, create_default_project
 	from ...api2.project.validate import ValidateProject, check_similar_names

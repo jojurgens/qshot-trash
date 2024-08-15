@@ -21,11 +21,13 @@ import qshot.thumbnail
 import qshot.config.tasks as config_tasks
 from .entitylist_base import EntityList, Entity
 from qshot.sql.helpers import json_decode
+import qshot.filesys.version_path as version_path
 from . import find as _find
 from . import _base
 from . import db as _db
 from ._entities import entities as _entities
 from ._entities.entities import *
+from .cache import ProjectCache
 RELX = qshot.RELX # backwards compatibility stupidity
 
 
@@ -298,20 +300,31 @@ class VersionEntity(_entities.VersionEntity):
 
 	def __init__(self, *args, **kwargs):
 		super(VersionEntity, self).__init__(*args, **kwargs)
-		self.path_proxy = self.path() # backw compatibility
-		self.path_fullres = self.path(True) # backw compatibility
-
-	@qshot.catch_errors
-
-
-	#@qshot.catch_errors
-	def path(self, fullres=False, splitroot=False, insert_framenumber=False):
 		try:
-			import qshot.filesys.version_path as version_path
-			return version_path.get_path(self, fullres=fullres, splitroot=splitroot,
-										 insert_framenumber=insert_framenumber)
+			# Oh man, the n+1 to end all n+1s.
+			# Setting the paths on Version initialization would bang
+			# the database twice per version in order to fetch the project!
+			# Before, init 2146 versions: 50 seconds
+			# After: 0.7 sec
+			path_data = {
+				'_filetypes': self.DATA['_filetypes'],
+				'path_base': self.DATA['path_base'],
+				'path_movie': self.DATA['path_movie'],
+				'path_root': self.DATA['path_root'],
+				'step': self.DATA['step'],
+				'project': {
+					'path_root': ProjectCache.get(self.DATA['project_id']).path_root
+				}
+			}
+			self.path_proxy = version_path.get_path(path_data, fullres=False)
+			self.path_fullres = version_path.get_path(path_data, fullres=True)
 		except Exception as err:
-			return repr(err)
+			print(repr(err))
+
+	def path(self, fullres=False, splitroot=False, insert_framenumber=False):
+		return version_path.get_path(
+			self, fullres=fullres, splitroot=splitroot, insert_framenumber=insert_framenumber
+		)
 	_path2022 = path
 
 

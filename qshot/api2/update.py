@@ -352,6 +352,7 @@ def _save_activity(entity_type, changes, activity, secret_debug_arguments):
 	# should just return list here
 	return activity_record, ac_data
 """
+
 def _update_declarative(
         entity_type, # type: str
         changes, # type: list[dict]

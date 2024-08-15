@@ -256,3 +256,4 @@ def submit_to_db(self, rows, status):
 		elif hasattr(self.app18, 'reloadGridFromPage'):
 			self.reloadGridFromPage()
 
+

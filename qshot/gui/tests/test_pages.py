@@ -4,10 +4,11 @@ __all__ = ['doPageTest', 'runAllPageTests']
 
 import sys
 import qshot
+from qshot import _CRASHPRINT
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 QTest = qshot.qt._import_qtest()
-from qshot.gui import main
+from qshot import loggers
 from qshot import loggers
 if qshot.TYPE_CHECKING:
 	from qshot.gui import main
@@ -58,36 +59,36 @@ def doPageTest(page):
 		splitter = page.GUI.page_layout.centerSplitter
 		hSplitSize = splitter.sizes()
 		if hSplitSize[1] < 40:
-			if CRASHPRINT: LOG.debug('crashtest i23e90id39eu')
+			if _CRASHPRINT: LOG.debug('crashtest i23e90id39eu')
 			splitter.setSizes([hSplitSize[0]//2,hSplitSize[0]//2])
 			QtGui.QApplication.processEvents()
-			if CRASHPRINT: LOG.debug('crashtest wfwqefqwf')
+			if _CRASHPRINT: LOG.debug('crashtest wfwqefqwf')
 
 		# attempt to make RightTab visible by setting QSplitter sizes
 		splitter = page.GUI.page_layout.mainSplitter
 		vSplitSize = splitter.sizes()
-		if CRASHPRINT: LOG.debug('crashtest adfwasgsafg')
+		if _CRASHPRINT: LOG.debug('crashtest adfwasgsafg')
 		QtGui.QApplication.processEvents()
-		if CRASHPRINT: LOG.debug('crashtest fawsrgq323')
+		if _CRASHPRINT: LOG.debug('crashtest fawsrgq323')
 		if vSplitSize[1] < 40:
 			splitter.setSizes([vSplitSize[0]//2,vSplitSize[0]//2])
-			if CRASHPRINT: LOG.debug('crashtest f34rgg')
+			if _CRASHPRINT: LOG.debug('crashtest f34rgg')
 			QtGui.QApplication.processEvents()
-			if CRASHPRINT: LOG.debug('crashtest 3ryhh6456')
+			if _CRASHPRINT: LOG.debug('crashtest 3ryhh6456')
 
 		# todo: Fix load when tab is first shown
 		for i, tab in enumerate(page.sub_tabs.tabs.values()):
 			if not hasattr(qshot.qt, '_RUNNING_QTEST'):
 				return
 			LOG.debug(' ** Set subtab %s' % tab)
-			if CRASHPRINT: LOG.debug('crashtest wedf3rd332t')
+			if _CRASHPRINT: LOG.debug('crashtest wedf3rd332t')
 			page.sub_tabs.setCurrentWidget(tab)
 			QtGui.QApplication.processEvents()
-			if CRASHPRINT: LOG.debug('crashtest 32233er333')
+			if _CRASHPRINT: LOG.debug('crashtest 32233er333')
 			view.clearSelection()
-			if CRASHPRINT: LOG.debug('crashtest 345t355345')
+			if _CRASHPRINT: LOG.debug('crashtest 345t355345')
 			view.selectRows(0)
-			if CRASHPRINT: LOG.debug('crashtest 45535t')
+			if _CRASHPRINT: LOG.debug('crashtest 45535t')
 		LOG.debug(' ** Finished subtab tests on %s' % page.page_type)
 
 
@@ -96,6 +97,7 @@ def runAllPageTests(
 	    callback=None,
 	    noJusthisPage=None
 	):
+	from qshot.gui import main
 	from qshot.config.projects import default_projects
 	from qshot.apps import qproject
 

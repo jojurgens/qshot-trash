@@ -13,6 +13,7 @@ import qshot
 import qshot.sql.session
 import qshot.sql.model as m
 from qshot.lib.qdebug import assert_raises, run_test
+
 if 'api2' in __file__:
 	import qshot.api2 as api
 else:
@@ -84,22 +85,19 @@ class test_Api_MapEntity(unittest.TestCase):
 		assert isinstance(shots[0], api.ShotEntity)
 
 
-	def test_1_avoid_errors_when_wingdb_calls_len(self):
+	def test_avoid_errors_when_wingdb_calls_len(self):
 		shots = api._fnd('Shot', code='abc', map_entity=False)
 		assert shots._raw is None
 		assert len(shots)==1
 
-	def test_1_lazy_execute(self):
+	def test_lazy_execute(self):
 		shots = api._fnd('Shot', code='abc', map_entity=False)
 		assert shots._raw is None
 		assert isinstance(shots[0], dict)
 
 		shots = api._fnd('Shot', code='abc', map_entity=True)
 		assert shots._raw is None
-		assert isinstance(shots[0], api.ShotEntity)
-
-def run():
-	run_test(test_Api_MapEntity)
+		assert isinstance(shots[0], api.entitylist.ShotEntity)
 
 if __name__=='__main__':
-	run()
+	unittest.main()

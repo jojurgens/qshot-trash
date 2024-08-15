@@ -33,7 +33,6 @@ for j in jobs:
 __all__ = ['mongo_connect', 'find_jobs']
 
 import sys
-import datetime as dt
 from collections import OrderedDict
 import logging
 

@@ -4,7 +4,7 @@
 # as hell, and reportGeneralTypeIssues altogether risks hiding other errors.
 # So we simply don't spescify type for filter value arguments. Life's too short.
 
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import
 from qshot.qsix import basestring, long, map2
 
 
@@ -184,7 +184,7 @@ def do_condition(table, condition, cond_joins, debug=None):
 				# `"Asset".type = :type_1`, while we'll add `Project.assets` to the
 				# list of columns to join on. `query.QuerySet` sets up the join after
 				# all conditioons have been turned into query expressions.
-				expression, join = _do_relational(table, cond)
+				expression, join = _do_relational(table, cond) # assert(table.__tablename__,cond)==('Shot', {'operator': 'all', '_hello': 'kardemommeby/Shot-page[0]/SideBar/bx/seqlist/e891', 'conditions': [['sequence', 'is', [{'id': 3633, 'code': 'q007.0', 'entity_type': 'Sequence'}]]], 'join_path': 'sequence.Sequence.id'})
 
 				if expression is not None: # Just `if expression` won't work here - MUST test against None
 					expr_list.append(expression)
@@ -293,6 +293,24 @@ def _do_relational(table, cond):
                 'operator': 'all',
             }
 			"""
+			# leftover from clean branch
+			"""
+			from .find import AGGRESSIVE_REFACTOR
+			if (
+				isinstance(cond[CONDITIONS][0][2], dict)
+				and 'id' in cond[CONDITIONS][0][2]
+			) or (
+			    # ugly fix for a bug that happemed on the api-clean branch, and is
+			    # gone with the filter refactor branch. Just to stop QShot from
+			    # failing when we're at thispoint in the developmeng
+				AGGRESSIVE_REFACTOR is False
+				and isinstance(cond[CONDITIONS][0][2], list)
+				and len(cond[CONDITIONS][0][2]) == 1
+				and isinstance(cond[CONDITIONS][0][2][0], dict)
+				and 'id'    in cond[CONDITIONS][0][2][0]
+			):
+			"""
+
 			# cheap one2many hack
 			# we handle these further down as well - if condition is missing
 			# c.JOIN_PATH, it won't be picked up here. Will be deprecated
@@ -380,7 +398,7 @@ def build_single_clause(table, single_condition):
 	if attr=='projectname':
 		# You really should use project_id, not projectname. But this is Qshot,
 		# so anything goes
-		LOG.warn('Using projectname in filter')
+		warnings.warn('Using projectname in filter is slower than using project_id')
 	elif attr=='project_id' and isinstance(value, basestring):
 		# Hm... Seems there are some cases where passed `project_id` value
 		# is actually a string (projectname, or simply wrong type?). Just
@@ -872,7 +890,8 @@ def _any_or_none2(field, comparison, value):
 		value = value[0]
 
 	if isinstance(value, list):
-		qshot.RAISE_HELL(message, force=False, exception_class=None, echo=False)
+		# huh? 
+		## qshot.RAISE_HELL(errormessage, force=False, exception_class=None, echo=False)
 		valuelist = list(value[:])
 		for i, x in enumerate(valuelist):
 			if x in ('- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):

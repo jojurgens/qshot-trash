@@ -1,7 +1,6 @@
 
 from qshot.qsix import unicode
-from qshot import PACKAGE_ROOT
-from qshot.qt import QtCore, QtGui, _PYQT4
+from qshot.qt import QtCore, QtGui, _PYQT4, _ENABLE_WEBVIEW
 def tr(x, text, *xxx):
 	return text
 
@@ -11,9 +10,11 @@ utf = unicode
 _fromUtf8 = unicode
 
 if _PYQT4:
-	from  PyQt4.QtWebKit import QWebView as QWebEngineView
-else:
+	from  PyQt4.QtWebKit import QWebView as QWebEngineView # type: ignore
+elif _ENABLE_WEBVIEW:
 	from qtpy.QtWebEngineWidgets import QWebEngineView
+else:
+	from qshot.qt import QWebViewPlaceHolder as QWebEngineView
 
 
 class Ui_Form(object):

@@ -3,15 +3,15 @@ from __future__ import print_function, absolute_import
 
 """This is still in use, but it's old shitcode that should be completely rewritten"""
 
-import time, warnings
+import time
 import qshot
 from qshot import api
-from qshot.qt import Qt, QtGui as qg, QtCore as qc
-from qshot.qt import Qt, QtGui, QtCore
+from qshot.qt import  QtGui as qg, QtCore as qc
+from qshot.qt import  QtGui, QtCore
 import qshot.sql.model as m
 import qshot.gui.widgets.tagEditor
-import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
+
 
 
 from qshot import loggers
@@ -142,7 +142,7 @@ class AssetTab(QtGui.QWidget):
 	##			commit = False)
 	##	from qshot.sql.model import Asset
 	##	Asset.commit()
-
+	"""
 	def ____clearAllAssets(shotPanel):
 		reply = qg.QMessageBox.question(menu, "Remove assets from shot",
 										'Do you want to remove puppets, set and prop from the selected shots?',
@@ -155,7 +155,7 @@ class AssetTab(QtGui.QWidget):
 				s.assets = []
 			m.Shot.commit()
 			menu.parent().topLevelWidget().currentPage().pageGrid.reload()
-
+	"""
 	def clear(self):
 		if not hasattr(self, 'boxes'):
 			# gui not completely built yet
@@ -333,7 +333,6 @@ def save_asset_mainfunction(parent, project_id, shot_id, assets, asset_type='', 
 		Details.saveAssets > scratch.save_assets_scratch > assetboxes.save_asset_mainfunction()
 	"""
 	LOG.info('')
-	tm = time.time()
 
 	if not assets:
 		SHOT = m.Shot.find_one(m.Shot.id==shot_id)
@@ -372,9 +371,6 @@ def save_asset_mainfunction(parent, project_id, shot_id, assets, asset_type='', 
 			if reply == qg.QMessageBox.Cancel:
 				return None, False
 
-		#from qshot.gui.create_entities import CreateAsset
-		from qshot.sql.model import Asset, Project
-		project = Project.find_one(Project.id==project_id)
 		asset_type = asset_type.lower().replace('asset_','').capitalize()
 		import qshot.gui.create_entities as cr
 

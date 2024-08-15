@@ -46,7 +46,7 @@ from .lib.qdebug import (
 
 def _api_request(endpoint, *args, **kwargs):
 	from qshot.lib.daniels_funky_wrapper import _api_request
-	return _api_request(endpoint)
+	return _api_request(endpoint, *args, **kwargs)
 request = _api_request
 
 _POSTGRES = False
@@ -63,9 +63,10 @@ def database_config():
 		_database_config = DatabaseConfig()
 	return _database_config
 
-
-##_startup.startup()
-##del _startup
+_CRASHPRINT = DEBUGMODE
+def crashprint(x):
+	if _CRASHPRINT:
+		print(':crsh: '+x)
 
 # ==============================================================================
 

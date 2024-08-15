@@ -341,8 +341,8 @@ def get_shot_path(state, shot, what='', stepOverride2024=''):
 
 
 def _demo():
-	import _init_qt
-	qapp = _init_qt.startup()
+	from _init_qt import _init_qt
+	qapp = _init_qt()
 
 	from qshot.qt import all as qt
 	from qshot.lib.qdebug.widgets import make_debug_hotkeys

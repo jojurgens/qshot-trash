@@ -1,12 +1,8 @@
 import datetime as dt
 import qshot
-from qshot.qt import QtGui
 
 from qshot import api
 import qshot.sql.model as m
-
-#from qshot.entities.shot.page.shot_actions import *
-import qshot.entities.shot.form.shotform_assetboxes as assetboxes
 
 from qshot import loggers
 from qshot.qsix import basestring, long, map2

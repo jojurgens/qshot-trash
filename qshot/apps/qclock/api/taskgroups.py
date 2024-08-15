@@ -185,7 +185,7 @@ def _stupid_ammefri_hack(user, taskgroups):
 
 	ids = (
 		[x[0] for x in freelancers]
-		if user['payment_type'].lower() == 'invoice'
+		if str(user['payment_type']).lower() == 'invoice'
 		else [x[0] for x in employees]
 	)
 

@@ -80,13 +80,13 @@ class PublishEventList(xtree.XTreeWidget):
 		entities = []
 		for it in items: # it = items[0]
 			key = it.data(1, QtCore.Qt.EditRole)
+			if not key:
+				continue
 			if key in ('Favorites', 'Recent', 'References'):
 				self.entitySelectionChanged.emit([key])
 				return
-			if not key:
-				continue
-			if qshot.qt._PYSIDE:
-				# PySide/PyQt incompatibility - tuple is cast to list
+			if not isinstance(key, tuple):
+				qshot.RAISE_HELL('Expected tuple')
 				key = tuple(key)
 
 			entities.append(self.lazyAssModelHack[key])

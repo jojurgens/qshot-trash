@@ -1,50 +1,28 @@
 """
-There are several ways of controlling which MySQL database Qshot should use
+Qshot uses a credentials file for database and QApi connections. You
+can override the credentials file by saving a local copy, using
+command-line arguments, or setting environment variables. Databases can be
+switched at startup with command-line arguments or environment variables.
+SQLite can be used for testing, with options to persist data to disk,
 
-Use a credentials file. By default, Qshot will read database credentials from
-*\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py*
-on Windows, and from *$HOME/Library/Application Support/qvisten/qmenu on Mac*.
-
-You can also save local copy of this file as %USERPROFILE%\_qshot\database_settings.py
-- or specify an override by calling Qshot with `-credentials <path>`, OR by setting a
-`QSHOT_CREDENTIALS_FILE` environent variable.
-
-You can also change what database is used with environment varables or commandline arguments:
-
-* Call Qshot with `-database mysql://user:password@hostname:port/database_name``
-  or put the database url in an env var: ``QSHOT_MYSQL_URL``.
-
-* Call Qshot with `-testdb`` - or set the env var ``QSHOT_TEST_DB=1``.
-  This will make Qshot switch to using the standard test database (currently
-  qshot4_dev)  on the same server as the main database.
-
-Note that the database must be selected on startup - it can NOT be changed during a
-Qshot session.
-
-For testing with SqLite, pass `-sqlite`` or set ``QSHOT_SQLITE=1``.
-
-To persist the SqLite database to disk, also pass `-sqllite_file <path>`
- or set ``QSHOT_SQLITE_FILE=<path>`. Note that not all of Qshot will work
-properly with SqLite unless you do this.
-
-| Cmd arg     | Env var          | Info                        |
-| ----------- | ---------------- | ----------------------------|
-| database    | QSHOT_DATABASE   | MySQL URL                   |
-| testdb      | QSHOT_TEST_DB    | Use test database           |
-| sqlite      | QSHOT_SQLITE     | Use SQLite                  |
-| sqlite_file | QSHOT_SQLITE_FILE| Path to SQLite db file      |
+See qshot/core/credentials.md for more...
 """
 
-from __future__ import print_function
 import os
 import sys
 import logging
 import _qshot_bootstrap
-import qshot
 from qshot.lib.helpers import import_file
 LOG = logging.getLogger(__name__)
 
 _CREDENTIALS_MODULE = None
+_DEFAULT_API_URL_INDEX = 0
+
+# Set url to prod if this is qshot-master. Otherwise set it to api-dev
+# _DEFAULT_API_URL_INDEX  = (
+#	1 if 'master' not in __file__ # https://api.qvisten.no/qapi-dev/v1
+#	else 0 # https://api.qvisten.no/qapi/v1
+#)
 
 class _foop:
 	DATABASE_SETTINGS = {
@@ -74,6 +52,7 @@ def import_credentials(verbosity=1):
 	    if the settings are not found.
 	"""
 	database_settings = None
+
 	# Check if the credentials have already been imported
 	global _CREDENTIALS_MODULE
 
@@ -218,11 +197,8 @@ def rest_credentials(verbosity=1):
 	# Import the credentials from the database settings file
 	foo = import_credentials()
 
-	# Set url to prod if this is qshot-master. Otherwise set it to api-dev
-	url  = (
-		foo.API_URLS[1] if 'master' not in __file__ # https://api.qvisten.no/qapi-dev/v1
-		else foo.API_URLS[0] # https://api.qvisten.no/qapi/v1
-	)
+
+	url = foo.API_URLS[_DEFAULT_API_URL_INDEX]
 	name = name or foo.API_NAME
 	key  = key or foo.API_KEY
 	from_where = 'database_settings.py'

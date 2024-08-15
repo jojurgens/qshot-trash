@@ -252,6 +252,10 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
        entities by name. For example, resolving shot *'seq1_shot1'* may yield
        multiple shots from different projects with the same name, whereas asking
        a shot of that name on *'MyMovie'* will result in just one shot.
+
+	This function resolves and returns a single entity based on patterns, swallowing
+	extra kwargs. It handles various types or empty patterns gracefully, either returning
+	the input directly or raising specific exceptions.
 	"""
 	args = locals().copy()
 	args.pop('swallow','')
@@ -294,13 +298,18 @@ def resolve_one_strict(
     ):
 	# type: (...) -> tp.table_types
 	"""
-    Stupid fucking Visual Studio Code type checker
+    Stupid Visual Studio Code type checker
+
+	Strictly resolves and return a single entity based on patterns. It enforces
+    type integrity, raising a TypeError for invalid inputs and ensuring a single
+	entity match.
+
 	"""
 	args = locals().copy()
 	from .entitylist_base import EntityList
 
 	# User may actually be passing an SqlAlchemy object in the first place...
-	if isinstance(patterns, m.TABLE_LIST):
+	if any([isinstance(patterns, table) for table in m.TABLE_LIST]):
 		return patterns
 
 	if patterns in (None, '', -1):
@@ -419,7 +428,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		if isinstance(project, (int, long)):
 			project_id = project
 		else:
-			project = resolve_one('Project', project, connection=connection)
+			project = resolve_one_strict('Project', project) # type: m.Project
 			project_id = project['id']
 
 	for pattern in patterns:
@@ -615,7 +624,7 @@ def resolve_user(pattern, records=None, errors='strict'):
 	"""
 	if pattern is qshot.NULL:
 		return None
-	table = m.User
+
 	if isinstance(pattern, m.User):
 		return pattern
 	if isinstance(pattern, (int, long)):

@@ -53,8 +53,20 @@ def fetch_raw_taskworks(
 		# while we need to uuse full QShot api filters for the TaskWork page.
 		# Will clean this up soon(ishly)
 		from qshot.api import find
-		taskworkFind = find('TaskWork', qshot_filters, query_name='fetch_raw_taskworks')
-		where = taskworkFind._queryset.format_query().split('WHERE ')[-1]
+
+		# ERROR - py27 in api-alpha branch: `Don't know how to literal-quote value datetime.date(2024, 5, 1)`
+		"""
+		{'conditions': [{'conditions': [['date', 'larger_or_equal', datetime.date(2024, 5, 1)],
+                                        ['date', 'smaller_or_equal', datetime.date(2024, 5, 31)]],
+                 'hello': 'di30i30iqw23',
+                 'operator': 'all'},
+                ['hours', 'larger', 0],
+                ['hours', 'is_not', None]],
+				'operator': 'all'}
+		"""
+		qshot_filters2 = qshot_filters.copy()
+		taskworkFind = find('TaskWork', qshot_filters2, query_name='fetch_raw_taskworks')
+		where = taskworkFind._queryset.format_query().split('WHERE ')[-1] # print(taskworkFind._queryset.query)
 		qshot_clauses = taskworkFind._queryset.format_query().split('WHERE')[-1]
 
 		querystr = (

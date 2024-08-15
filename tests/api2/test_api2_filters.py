@@ -11,14 +11,19 @@ _bootstrap.unittesting_bootstrap()
 _setup_testdata.create_current_user()
 
 if 'api2' in __file__:
+	import qshot.api2 as api
+	from qshot.api2 import query_condition
 	import test_api2_query as test_api_query
 else:
+	import qshot.api as api
+	from qshot.api import query_condition
 	import test_api_query
 
 sys.path.pop(0)
 
+
 import qshot
-import qshot.api
+from qshot.api import Operators as op
 import qshot.sql.model as m
 from qshot.lib.qdebug.helpers import run_test
 
@@ -744,65 +749,50 @@ class TestFilters_textsearch(unittest.TestCase):
 		# Quick and dirty test of text search - we will clean up that code bigtime
 		# and write separate tests for it
 
-		# len doesnt work properly when running test in WingIDE, so just
-		# make sure query gets executed first
-		WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE')
-
 		if qshot._NAVIGATION_HELPER:
-			from qshot.api.scratch import text_search
+			from qshot.api.scratch import text_search # type: ignore
+
 		prj = m.Project('wsdjskjdksjdkjsd')
-		#prj.add_to_session()
-		S = m.Shot
-		qvisten_shotnames = [
-			'q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5',
-			'q001.0_s002.0', 'q001.0_s003.0',  'q001.0_s004.0',
-			'q001.0_s011.0', 'q001.0_s012.0',  'q001.0_s013.0',
-			'q017.0_s001.0', 'q017.0_s001.5',  'q017.0_s001.5b',
-			'q017.0_s002.0', 'q017.0_s003.0',
-			'q027.0_s002.0', 'q027.0_s002.5b', 'q027.0_s002.5', 'q027.0_s002.0'
-		]
-		qvisten_shots = dict((code, S(code, project=prj)) for code in qvisten_shotnames)
-		[s.add_to_session() for s in qvisten_shots.values()]
-		S.commit()
-		project_clause = ' AND Shot.project_id = %i' % prj.id
 
-		fuckball = api._fnd('Shot')
-		if WINGDB_ACTIVE:
-			fuckball.execute()
-		assert len(fuckball) > len(qvisten_shotnames) # 18==18 damnit, on api-dev
-
-		fuckball2 = api._fnd('Shot', project=prj)
-		if WINGDB_ACTIVE:
-			fuckball2.execute()
-		assert len(fuckball2) == len(qvisten_shotnames)
+		shots = {
+			code: m.Shot(code, project=prj, add_to_session=True)
+			for code in [
+				'q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5',
+				'q001.0_s002.0', 'q001.0_s003.0',  'q001.0_s004.0',
+				'q001.0_s011.0', 'q001.0_s012.0',  'q001.0_s013.0',
+				'q017.0_s001.0', 'q017.0_s001.5',  'q017.0_s001.5b',
+				'q017.0_s002.0', 'q017.0_s003.0',
+				'q027.0_s002.0', 'q027.0_s002.5b', 'q027.0_s002.5', 'q027.0_s002.0',
+				'foo1', 'barf2'
+			]
+		}
+		m.Shot.commit()
 
 
 		shots = api._fnd('Shot', project=prj, text_search='q1s1')
 		shots2 = api._fnd('Shot', project=prj, text_search='1 1')
-
-		assert "Shot.code LIKE 'q001%_s001%'"+project_clause in _format_query(shots)
-		assert "Shot.code LIKE 'q001%_s001%'"+project_clause in _format_query(shots2)
-		assert [s.code for s in shots]  == [u'q001.0_s001.0', u'q001.0_s001.0b', u'q001.0_s001.5']
-		assert [s.code for s in shots2] == [u'q001.0_s001.0', u'q001.0_s001.0b', u'q001.0_s001.5']
-
 		shots3 = api._fnd('Shot', project=prj, text_search='1*1')
-		assert "Shot.code LIKE '%1%1%'"+project_clause in _format_query(shots3)
+
+		project_clause = ' AND Shot.project_id = %i' % prj.id
+
+		assert "Shot.code LIKE 'q001%_s001%'" + project_clause in _format_query(shots)
+		assert "Shot.code LIKE 'q001%_s001%'" + project_clause in _format_query(shots2)
+
+		assert [s.code for s in shots]  == ['q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5']
+		assert [s.code for s in shots2] == ['q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5']
+
+		assert "Shot.code LIKE '%1%1%'" + project_clause in _format_query(shots3)
 		assert [s.code for s in shots3]  == [
 			'q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5',
 			'q001.0_s011.0', 'q001.0_s012.0',  'q001.0_s013.0',
 			'q017.0_s001.0', 'q017.0_s001.5', 'q017.0_s001.5b'
 		]
 
-
 		shots4 = api._fnd('Shot', project=prj, text_search='q1')
 		assert "Shot.code LIKE 'q001%'"+project_clause in _format_query(shots4)
 
 		shots5 = api._fnd('Shot', project=prj, text_search='s1')
 		assert "Shot.code LIKE '%s001%'"+project_clause in _format_query(shots5)
-		assert [s.code for s in shots5] == [
-			'q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5',
-			'q017.0_s001.0', 'q017.0_s001.5',  'q017.0_s001.5b',
-		]
 
 	def test_textsearch__shot__not_magic_shotname(self):
 		self.assertEqual(

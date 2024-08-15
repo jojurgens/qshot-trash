@@ -298,11 +298,11 @@ class FetchManyToMany(object):
 		if not this_ids:
 			from . import entitylist
 			entitylist_class, entity_class = entitylist.ENTITY_CLASSES[other_type]
-			return entitylist_class(empty=True)
+			self.RESULT = entitylist_class(empty=True)
+			return # entitylist_class(empty=True)
 
 		#----------------------- GET LINKED ENTITIES ---------------------------
 		# todo: could use linked entities here
-		tm = time.time()
 
 		there_backref = entity.entity_type.lower()+'s'# eg 'tasks' (User.tasks)
 		here_backref  = other_type.lower()+'s'        # eg 'users' (Task.users)
@@ -327,6 +327,7 @@ class FetchManyToMany(object):
 		# Constructing a query with thousands of ids in clause is crazy slow,
 		# so we gonna hack real good here - just construct a fake clause, then
 		# format it and replace with real ids in querystring text
+		# FixMe: Is it still slow in Sqa 1.3+?
 		if self._FUNKY_SPEEDUP_REFACTOR:
 			# join2 - eg ['tasks>#>Task.id', op.IS, [1, 2, 3]]
 			all_linked_entities_filters = [[ugliness, op.IS, [123, 456, 789, 666]]]
@@ -657,6 +658,8 @@ class EntityRelations(_Base):
 		By default, once the related entity has been fetched, this method will
 		return the previously fetched entity rather than querying the database
 		each time, unless ``use_cache`` is ```False``.`
+		
+		# FixME: Some kind of n+1 warning system when this gets banged very rapidly
 		"""
 		#print("_getParent('{parent_type}', {use_cache})".format(**locals()))
 		link_column = parent_type.lower()
@@ -677,7 +680,7 @@ class EntityListRelations(_Base):
 	def _fetch_child_links_m2o(self, link_type, relation_column=''):#, attr_this_side=''):
 		from .entitylist_base import EntityList
 		if isinstance(self, EntityList) and self._raw == []:
-			# FixMe: Meant to return correct EntityList type here, even though it's empty. 
+			# FixMe: Meant to return correct EntityList type here, even though it's empty.
 			return return_class(empty=True)
 			return []
 

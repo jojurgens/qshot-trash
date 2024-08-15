@@ -5,10 +5,6 @@ import qshot.gui.pages.playback as playback
 import qshot.entities.playlist.page.playlist_scratch as scratch
 import qshot.entities.playlist.page.playlist_version_form as version_form
 from qshot.qt import QtGui, QtCore, Qt, _PYQT4
-if _PYQT4:
-	from PyQt4.QtWebKit import QWebView as QWebEngineView # type: ignore
-else:
-	from qtpy.QtWebEngineWidgets import QWebEngineView
 
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
@@ -49,7 +45,17 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 
 	def _buildRightPane(self):
 		super(Page, self)._buildRightPane()
-		webWidget = QWebEngineView(self.widget)
+
+		if qshot.qt._PYQT4:
+			from PyQt4 import QtWebKit # type: ignore
+			webWidget = QtWebKit.QWebView(self)
+		elif qshot.qt._ENABLE_WEBVIEW:
+			from qtpy.QtWebEngineWidgets import QWebEngineView
+			webWidget = QWebEngineView(self)
+		else:
+			from qshot.qt import QWebViewPlaceHolder
+			webWidget = QWebViewPlaceHolder(self)
+
 		webWidget.setObjectName('assetWebView')
 		self.rightPane.tabWidget.addTab(webWidget,
 		                                qicons.icons.publish.getQIcon(),

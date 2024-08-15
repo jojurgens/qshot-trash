@@ -11,7 +11,7 @@
 #     misc.py -> debugmenu
 #     bootstrap.py -> argparse
 #     qt_init -> spashscreen
-#     apir.retire
+#     api.retire
 #     shotfolder menus
 #     stateful2 > tabWidget
 #     step_status_config,
@@ -1051,6 +1051,9 @@ class PageLoader(object):
 
 			if page in ('emptyWidget', None, ''):
 				page = 'Help'
+			if qshot.qt.FUCK_QT6 and page=='Help':
+				page = 'Project'
+
 			self._log.debug('set initial page: %s' % page)
 			_SPLASHSCREEN._showSplashMessage('Build %s page' % page)
 			self._setPage(page)

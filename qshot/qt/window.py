@@ -367,27 +367,28 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		if pos:
 			pos = list(map(int, pos)) # huh
 			self.move(*pos)  # Restore window position
-			geometry = self.geometry()  # Get the current geometry after moving
-			availableGeometry = QtGui.QApplication.desktop().availableGeometry()  # Get available screen geometry
-			adjustPos = False
+			if not qshot.qt.FUCK_QT6:
+				geometry = self.geometry()  # Get the current geometry after moving
+				availableGeometry = QtGui.QApplication.desktop().availableGeometry()  # Get available screen geometry
+				adjustPos = False
 
-			# Adjust if the window is off-screen (or almost off-screen) vertically
-			if geometry.top() > availableGeometry.bottom() - 200:
-				pos[1] = availableGeometry.bottom() - 200  # move window up a little
-				adjustPos = True
-			elif geometry.top() < availableGeometry.top():
-				pos[1] = 0  # Adjust position to top of the screen
-				adjustPos = True
+				# Adjust if the window is off-screen (or almost off-screen) vertically
+				if geometry.top() > availableGeometry.bottom() - 200:
+					pos[1] = availableGeometry.bottom() - 200  # move window up a little
+					adjustPos = True
+				elif geometry.top() < availableGeometry.top():
+					pos[1] = 0  # Adjust position to top of the screen
+					adjustPos = True
 
-			# Check if the window is off-screen horizontally
-			if geometry.right() < availableGeometry.left() + 200:
-				pos[0] = 100  # Move whole window so that left side is on left edge of monitor
-				adjustPos = True
-			elif geometry.left() > availableGeometry.right() - 200:
-				pos[0] = availableGeometry.right() - 400  # Adjust position so more of window is visble on the right
-				adjustPos = True
-			if adjustPos:
-				self.move(*pos)  # Apply the adjusted position
+				# Check if the window is off-screen horizontally
+				if geometry.right() < availableGeometry.left() + 200:
+					pos[0] = 100  # Move whole window so that left side is on left edge of monitor
+					adjustPos = True
+				elif geometry.left() > availableGeometry.right() - 200:
+					pos[0] = availableGeometry.right() - 400  # Adjust position so more of window is visble on the right
+					adjustPos = True
+				if adjustPos:
+					self.move(*pos)  # Apply the adjusted position
 		return size, pos
 
 
