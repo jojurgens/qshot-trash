@@ -13,6 +13,8 @@ import qshot.qt.omnibar.loader as loader
 import qshot.qt.omnibar.constants as constants
 from qshot import loggers
 from qshot.config.projects import project_departments, project_types
+if qshot.TYPE_CHECKING:
+	from qshot.api import ProjectEntity
 
 LOG = loggers.getLogger(__name__)
 START_YEAR = 2023
@@ -30,48 +32,62 @@ class NicelySortedProjects(object):
 	_departments = None
 
 	def __init__(self):
-		import qshot.api.cache as api_cache # lazy import
-		self.projects = api_cache.ProjectCache()._all
+		# Get list of all Project entities
+		self.projects = api.cache.ProjectCache()._all
+
 		self.alphabetized_active = {}
 		self.alphabetized_inactive = {}
 		self.alphabetized_all = {}
 
+		# Initialize departments if not already set
 		if not self.__class__._departments:
 			self.__class__._departments = project_departments()
+		#{1: {'label': 'Drift', 'order': 4, 'value': 1},
+		# 2: {'label': 'Drama', 'order': 1, 'value': 2},
+		# 3: {'label': 'Xtnd', 'order': 2, 'value': 3},
+		# 4: {'label': 'Games', 'order': 3, 'value': 4}}
 		self._departments_by_key = {dep['value']: dep for dep in self._departments}
 		projects_sorted = self._initialSort()
 
 		today = dt.date.today()
 		active, inactive, new, updated = [], [], [], []
 		for p in self.projects:
-			if p.status=='Active':
+			# Classify projects as active or inactive based on their status
+			if p.status == 'Active':
 				active.append(p)
 			else:
 				inactive.append(p)
+
+			# Skip sorting by date if running with SqLite
 			if '-sqlite' not in sys.argv and '-sqlite_file' not in sys.argv:
-				# cant sort by date. Deal with it later...
 				if p.created_at and (today - p.created_at.date()).days <= _NEW_MAX_DAYS:
 					new.append(p)
 				elif p.updated_at and (today - p.updated_at.date()).days <= _UPDATED_MAX_DAYS:
 					updated.append(p)
+
+		# Sort new and updated projects by their creation or update date, in descending order
 		self.new_projects = sorted(new, key=lambda x: (x.created_at), reverse=True)
 		self.updated_projects = sorted(updated, key=lambda x: (x.updated_at), reverse=True)
 
+		# Initialize ordered list with top-level projects and separators
 		self.ordered = [
 			(None, projects_sorted.pop('top1')),
 			(None, None), # separator
 			(None, projects_sorted.pop('top2')),
 			(None, None), # separator
 		]
+
+		# Append new and updated projects to the ordered list if they exist
 		if self.new_projects or self.updated_projects:
 			if self.new_projects:
 				self.ordered.append(('New Projects', self.new_projects))
 			if self.updated_projects:
 				self.ordered.append(('Updated Projects', self.updated_projects))
-			self.ordered.append((None, None)) # separator
+			self.ordered.append((None, None))  # Separator
 
+		# Sort projects by department and append to the ordered list
 		for dep in sorted(self._departments_by_key.values(), key=lambda x: x['order']):
-			depname = dep['label']#
+			depname = dep['label']
 			if depname in ('Xtnd', ):
 				xtnd_projects = projects_sorted.pop(depname)
 				active_projects   = sorted(
@@ -91,33 +107,35 @@ class NicelySortedProjects(object):
 				projects2 = self.active_inactive_sort(projects)
 				self.ordered.append((depname, projects2))
 
-		self.ordered.append((None, None)) # separator
+		self.ordered.append((None, None))  # Separator
 
+		# Append remaining unsorted projects to the ordered list
 		for label in sorted(projects_sorted.keys()):
 			if label not in ('Test Projects', 'Old Projects'):
 				projects = projects_sorted[label]
 				self.ordered.append((label, projects))
 
-		self.ordered.append((None, None)) # separator
+		self.ordered.append((None, None))  # Separator
 		self.ordered.append(('Old Projects', projects_sorted.pop('Old Projects')))
 		self.ordered.append(('Test Projects', projects_sorted.pop('Test Projects')))
 
+		# Alphabetize and categorize active and inactive projects
 		for projects, targetlist, split in (
 			(active, self.alphabetized_active, False),
 			(inactive, self.alphabetized_inactive, True)
 			):
 			for p in projects:
-				name   = (p.name or p.code or 'ZZZZ').upper()
+				name = (p.name or p.code or 'ZZZZ').upper()
 				letter = (p.name or p.code or 'ZZZZ')[0].upper()
 				if split:
 					if name.startswith('SOLAN'):
 						letter = 'So'
-					elif letter=='S':
+					elif letter == 'S':
 						if name[1] in list('PQRSTUVWYYZ'):
 							letter = 'St-Sz'
 						else:
 							letter = 'Sa-Sn'
-					elif letter=='K':
+					elif letter == 'K':
 						if name[1] in list('NOPQRSTUVWXYZ'):
 							letter = 'Kn-Kz'
 						else:
@@ -129,6 +147,20 @@ class NicelySortedProjects(object):
 				self.alphabetized_all[letter].append(p)
 
 	def _initialSort(self):
+		"""
+		Sorts the list of projects into predefined categories based on project attributes.
+
+		This method categorizes projects into several predefined categories such as
+		'top1', 'top2', 'Old Projects', 'Test Projects', and department-based categories.
+		Projects are sorted based on attributes like `submenu`, `show_first_in_projectmenu`,
+		and `show_in_main_projectmenu`. It also handles exceptions where sorting may fail,
+		collecting those projects into an error list.
+
+		Returns:
+			dict: A dict where keys are category labels (e.g., 'top1', 'Drift') and
+				  values are lists of projects sorted into those categories.
+		"""
+		# type: () -> dict[str, ProjectEntity]
 		ERRORS = []
 		projects_sorted = {
 			'top1': [],
@@ -137,14 +169,18 @@ class NicelySortedProjects(object):
 			'Old Projects': [],
 			'Test Projects': [],
 		}
+		# Add departments as keys to the sorted projects dictionary
 		projects_sorted.update({dep['label']: [] for dep in self._departments})
 
+		# Iterate over each project to categorize them
 		for p in self.projects:
-			subMenu = getattr(p, 'submenu', '') or ''
+			subMenu = getattr(p, 'submenu', '') or ''  # Get submenu attribute, default to empty string if not found
 
+			# Reset submenu for specific categories
 			if subMenu in ('Qore', 'Short Form', 'Xtnd'):
 				subMenu = ''
 
+			# Categorize project into Old Projects, Test Projects, or by submenu
 			if subMenu == 'Old Projects':
 				projects_sorted['Old Projects'].append(p)
 			elif subMenu == 'Test Projects':
@@ -153,44 +189,67 @@ class NicelySortedProjects(object):
 				projects_sorted.setdefault(p.submenu, [])
 				projects_sorted[p.submenu].append(p)
 			elif getattr(p, 'show_first_in_projectmenu', False):
+				# Projects flagged to appear first in the project menu
 				projects_sorted['top1'].append(p)
-
 			elif getattr(p, 'show_in_main_projectmenu', False) or os.getenv('QSHOT_SQLITE'):
+				# Projects flagged to appear in the main project menu or when running with SqLite
 				projects_sorted['top2'].append(p)
-
 			else:
+				# Default sorting into department categories or into the 'Drift' category if department lookup fails
 				if (p.year or 1900) >= START_YEAR or (p.status or '').lower() == 'active':
 					try:
 						deptname = (
 							self._departments_by_key.get(p.department, {})
-							.get('label', 'Drift')
+							.get('label', 'Drift')  # Default to 'Drift' if department label is not found
 						)
 						projects_sorted[deptname].append(p)
 					except:
-						ERRORS.append(p)
+						ERRORS.append(p)  # Capture projects that cause sorting errors
+
 		if ERRORS:
+			# Raise an alert if there were errors during sorting
 			qshot.RAISE_HELL('ProjectMenu errors')
 
 		return projects_sorted
 
+
 	def active_inactive_sort(self, projects):
+		"""Sort projects alphabetically by name or code"""
 		projects = sorted(projects, key=lambda x: (x.name or x.code).lower())
 		active = []
 		inactive = []
 		for p in projects:
+			# Separate active and inactive projects
 			if p.status == 'Active':
 				active.append(p)
 			else:
 				inactive.append(p)
 		return active + [None] + inactive
 
-
-FUNKY_PROJECTCACHE2 = True
 class ProjectMenu(QtGui.QMenu):
+	"""
+	A custom project menu that displays projects sorted into categories, with support
+	for project selection, icons, and an omnibar search feature.
+
+	Attributes:
+		projectMenuChanged (pyqtSignal): Signal emitted when a project is selected.
+		_projectTypes (dict): Dictionary of project types for determining icons.
+	"""
+
 	projectMenuChanged = QtCore.pyqtSignal(object)
 	_projectTypes = project_types(as_dict=True)
 
 	def __init__(self, parent, button=None, insertFirst=None, objectName='ProjectMenu'):
+		"""
+		Initializes the ProjectMenu with a parent widget, optional button, and initial
+		projects to insert.
+
+		Args:
+			parent (QtGui.QWidget): The parent widget.
+			button (QtGui.QPushButton, optional): A button that will trigger this menu.
+			insertFirst (list, optional): Initial projects to insert into the menu.
+			objectName (str, optional): The object name for the menu.
+		"""
 		LOG.debug('Build ProjectMenu')
 		assert parent is not None
 		super(ProjectMenu, self).__init__(parent)
@@ -201,6 +260,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.button = button
 		self._icons = IconCache()
 
+		# Set the menu to the button if the button is provided
 		if button:
 			self.button.setMenu(self)
 
@@ -208,16 +268,18 @@ class ProjectMenu(QtGui.QMenu):
 		self.projectlist = NicelySortedProjects()
 		self.selectedProject = None
 
+		# Build the omnibar for project search and add it to the menu
 		self.omnibar = self._buildOmniBar()
 		wac = QtGui.QWidgetAction(self)
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
 
+		# Add initial projects to the menu if provided
 		if insertFirst:
 			self._addProjectActions(self, insertFirst)
 			self.addSeparator()
 
-
+		# Add ordered projects and submenus to the menu
 		for label, projects in self.projectlist.ordered:
 			if label in ('alphabetized', 'error'):
 				continue
@@ -233,6 +295,7 @@ class ProjectMenu(QtGui.QMenu):
 				subMenu.projectMenuChanged.connect(self._projectSelected)
 		self.addSeparator()
 
+		# Add alphabetized project lists to the menu
 		for label, alphabetized in (
 			('All',        self.projectlist.alphabetized_all),
 			('All Active', self.projectlist.alphabetized_active)
@@ -247,8 +310,18 @@ class ProjectMenu(QtGui.QMenu):
 				letterSubMenu.projectMenuChanged.connect(self._projectSelected)
 				bolle.addMenu(letterSubMenu)
 
-
 	def setProject(self, project, blockSignals=True, setButtonText=True):
+		"""
+		Sets the selected project and updates the button text and icon.
+
+		Args:
+			project (ProjectEntity, dict or str): The project dictionary or project name.
+			blockSignals (bool, optional): Whether to block signals during the update.
+			setButtonText (bool, optional): Whether to update the button text.
+
+		Returns:
+			ProjectEntity: The selected project.
+		"""
 		if isinstance(project, dict):
 			self.selectedProject = project
 		else:
@@ -262,24 +335,51 @@ class ProjectMenu(QtGui.QMenu):
 		return self.selectedProject
 
 	def project(self):
+		"""
+		Returns the currently selected project."""
 		return self.selectedProject
 
 	def clearProject(self, blockSignals=True):
+		"""
+		Clears the currently selected project.
+
+		Args:
+			blockSignals (bool, optional): Whether to block signals during the update.
+		"""
 		self.selectedProject = None
 
 	def findProject(self, project): # 3.0 only
+		"""
+		Finds a project by its name or ID.
+
+		Args:
+			project (str): The project name or ID.
+
+		Returns:
+			ProjectEntity: The found project, or a default project if not found.
+		"""
 		try:
-			import qshot.api.cache as api_cache # lazy import
-			return api_cache.ProjectCache.get(project)
+			return api.cache.ProjectCache.get(project)
 		except:
-			# probably unittesting and given project doesnt exist. Or it's been
-			# renamed or deleted. Doesn't matter
+			# Return a default project if the given project doesn't exist,
+			# has been renamed, or deleted. This usually happens during unittesting.
 			import qshot.config
 			return qshot.config.default_projects['default']
 
 	def _addProjectActions(self, parent, projects, showYear=False, forceShowYear=False):
-		# type: (QtGui.QMenu, list[qshot.api.ProjectEntity], bool, bool) -> None
+		# type: (QtGui.QMenu, list[ProjectEntity], bool, bool) -> None
+		"""
+		Adds project actions to the menu.
+
+		Args:
+			parent (QtGui.QMenu): The parent menu to which the actions will be added.
+			projects (list[ProjectEntity]): The list of projects to add.
+			showYear (bool, optional): Whether to show the project year. Default False.
+			forceShowYear (bool, optional): Whether to force showing the project year. Default False.
+		"""
 		tm = time.time()
+
+		# Inner function to add an action for a specific project
 		def add_action(self, parent, prj):
 			name = _projectText(prj)
 			if prj['year'] and (forceShowYear or (showYear and prj['year'] != CURRENT_YEAR)):
@@ -290,6 +390,8 @@ class ProjectMenu(QtGui.QMenu):
 			ac = qth.makeAction(parent, name, callback, icon)
 			ac._DATA = prj
 			return ac
+
+		# Add actions for each project or add a separator if the project is None
 		for prj in projects:
 			if not prj:
 				parent.addSeparator()
@@ -301,15 +403,20 @@ class ProjectMenu(QtGui.QMenu):
 		)
 
 	def _getIcon(self, prj):
+		"""
+		Gets the icon for a project based on its type and department.
+		Returns QIcon, or None if no icon is found.
+		"""
 		# move up to NicelySortedProjects
 		if prj['code']=='qvisten_assets':
 			return None
 
 		try:
-			icon =  api.project.get_project_icon(prj)
+			icon = api.project.get_project_icon(prj)
 			if icon in self._icons:
 				return self._icons[icon]
 			else:
+				# Determine the icon based on the project department if no specific icon is found
 				if not icon:
 					if prj['department']==2: # drama
 						icon = qicons.Icon(self._projectTypes['Short Film']['icon'])
@@ -326,18 +433,27 @@ class ProjectMenu(QtGui.QMenu):
 			qshot.report_exception()
 
 	def _projectSelected(self, project, icon):
+		# type: (ProjectEntity, QtGui.QIcon) -> None
+		"""
+		Handles the selection of a project from the menu, by calling `self.setProject`
+		and emitting `self.projectMenuChanged`.
+		"""
 		LOG.debug('Selected %s' % _projectText(project))
 		self.setProject(project)
 		self.projectMenuChanged.emit(project)
 
 	def _buildOmniBar(self):
-		# Same code in qshot.gui.widgets.loginWidget, qshot.gui.widgets.projectmenu
+		"""
+		Builds the omnibar widget for searching and selecting projects
+		"""
+		# Similar code is used in other parts of the application (loginWidget, projectmenu)
 		tm = time.time()
 		self._omniBarLoader = _DataLoader()
 		bar = omnibar.Omnibar(self, self._omniBarLoader, autoClose=False)
 		bar._view.setMinimumWidth(250)
 		bar._view.setMaximumHeight(600)
 
+		# Connect the selection signal to the project selection handler
 		def somethingSelected(slef, project):
 			icon = slef._getIcon(project)
 			slef._projectSelected(project, icon)
@@ -348,9 +464,11 @@ class ProjectMenu(QtGui.QMenu):
 		return bar
 
 	def showEvent(self, e):
+		"""
+		Overrides the showEvent to set focus on the omnibar when the menu is shown.
+		"""
 		self.omnibar.setFocus()
 		super(ProjectMenu, self).showEvent(e)
-
 
 
 class ProjectSubMenu(ProjectMenu):

@@ -20,14 +20,6 @@ if 1:
 			# Should only happen in one place
 			self._log.debug('custom_search_filter')
 
-			# tried to implement Qshot url system. Doesn't work at all. Keep this for reference:
-			##if customSearch.text().startswith('qshot://'):
-			##	filters.update({
-			##	    'url': True,
-			##		'custom_search_filter': True,
-			##	    c.sidebar_textSearch: customSearch.text()})
-			##	return filters
-
 			key, value = self.gui.customSearch.lineEdit.text().split(':')
 			filters = {
 			    'conditions': {
