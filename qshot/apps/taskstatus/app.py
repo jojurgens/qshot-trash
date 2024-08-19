@@ -224,7 +224,6 @@ class Reader(object):
 		'summary_statuses': {'DONE': [<Status wish>, ... <Status apr>, ...
 
 		"""
-
 		sw = self.APP.stopwatch
 		with sw.timer('Reader.get_data'):
 			if snapshot_filename:

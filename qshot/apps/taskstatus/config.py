@@ -29,7 +29,8 @@ DEFAULT_IGNORE = {
 }
 
 TOTAL_SHOTS = {
-    'kutoppen': 1055
+    'kutoppen': 1055,
+	'sabeltann2': 1053
 }
 TOTAL_FRAMES = {
     'elias': 107014,
@@ -43,7 +44,8 @@ TOTAL_FRAMES = {
 	'kardemommeby': 105120, # 73
 	'heltsuper': 102960, # 71.5
 	'rekorden': 13694,
-	'jul21': 878
+	'jul21': 878,
+	'sabeltann2': 102118
 }
 COUNT_TOTAL_FRAMES = False
 

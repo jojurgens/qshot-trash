@@ -5,8 +5,8 @@ qshot
 # 3.16.2
 
 * submit_cache
-  - auto build options gui from list of flags
-  - works with fullgass/qcache 2
+  - Auto build options gui from list of flags
+  - Works with fullgass/qcache 2
 * Don't use old Version.get() when resolving thumbnails. 
   This should stop thumbnails from being unnecessarily regenerated when scanning versions
 * api 

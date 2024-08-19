@@ -129,6 +129,7 @@ class Preferences(object):
 
 	def set_preference_value(self, key, value):
 		self._settings.set_preference_value(key, value)
+		self.__dict__[key] = value
 
 	def save_preferences(self):
 		import qshot.qt.settings as qtsettings # no circle jerk here, thank you

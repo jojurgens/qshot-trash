@@ -72,6 +72,19 @@ def two_projects_with_assets(commit=True):
 
 def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	# type# (bool, int, dict) -> dict[str: list[m.EntityBase]]
+
+	"""
+	{
+		'project': Project(code='project'),
+		'seq1': Sequence('seq1'),
+		'seq2': Sequence('seq2'),
+		'shots1': [Shot('q001.0_s001.0'), Shot('q001.0_s002.0'), Shot('q001.0_s003.0'),
+				   Shot('q001.0_s004.0'), Shot('q001.0_s005.0')],
+		'shots2': [Shot('q002.0_s001.0'), Shot('q002.0_s002.0'), Shot('q002.0_s003.0'),
+				   Shot('q002.0_s004.0'), Shot('q002.0_s005.0')],
+		'users': {'frank': User('frank', id=3), 'ollie': User('ollie', id=4)}
+	}
+	"""
 	project_args = project_args or {}
 
 	for k, v in [('path_root','c:/project')]:
@@ -118,7 +131,7 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	    'shots1': shots1,
 	    'shots2': shots2
 	}
-	create_users(data)
+	data['users'] = create_users(data)
 	return data
 
 def create_users(data, commit=False):
