@@ -4,7 +4,7 @@ import os, sys
 sys.argv.extend([
 	'-log_to_stdout',
 	'-log_format_template',
-	'%(levelname)-6s%(funcName)25s %(message)-120s - %(name)-45s - %(pathname)s:%(lineno)s'
+	'%(levelname)-6s%(funcName)25s %(message)-120s # %(name)s:%(lineno)s'
 ])
 if '-loglevel' not in sys.argv:
 	sys.argv.extend(['-loglevel', 'DEBUG'])
@@ -16,22 +16,11 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	sys.path.insert(1, x)
 
-if os.getenv('USERNAME')=='jo.jurgens':
+if os.getenv('USERNAME')=='jo.jurgens' or '-wing' in sys.argv:
 	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\lib\qdebug')
 	from helpers import wing # type: ignore
 	wing()
 	sys.path.pop(0)
-
-#-project sabeltann2 -steps slaprender -shots q017.0_s011.0 -loglevel DEBUG -skip_thumbnails -manifest \storage.qvisten.no\film\sabeltann2\feature\output\slaprender\q017.0\q017.0_s011.0\main\v012\_submitdata_2024-03-12_02.49.24.json -render_dirs \storage.qvisten.no\film\sabeltann2\feature\output\slaprender\q017.0\q017.0_s011.0\main\v012 -log_to_stdout
-# -project sabeltann2 -steps render -shots q027.0_s001.0 -loglevel DEBUG
-# -project sabeltann2 -steps cfxsim slaprender -shots q027.0_s002.0 -loglevel DEBUG
-# -project spermageddon -steps render -shots q093.0_s011.0 -loglevel DEBUG
-#  -project spermageddon -steps assetsim render comp anim2d crowdsim vfx cache_anim preview -shots q020.0_s001.0 -loglevel DEBUG
-# -project sabeltann2 -steps render -shots q401.0_s001.0 -loglevel DEBUG
-# -project sabeltann2 -steps cache_anim -shots q015.0_s001.0 -loglevel DEBUG -log_broadcast -log_to_stdout -
-# -project sabeltann2 -steps slaprender -shots q018.0_s003.0 -loglevel DEBUG
-
-# -project spermageddon -steps render -shots q093.0_s011.0 -loglevel DEBUG -skip_thumbnails -manifest "//storage.qvisten.no/film/spermageddon/feature/output/render/q093.0/shots/q093.0_s011.0/set-v002/_submitdata_2024-02-13_10.10.34.json" -render_dirs "//storage.qvisten.no/film/spermageddon/feature/output/render/q093.0/shots/q093.0_s011.0/set-v002"
 
 INSTAFAIL = 'qscripts' in __file__
 if INSTAFAIL:
@@ -47,7 +36,7 @@ if qshot.TYPE_CHECKING:
 	from qshot.sql.model import Project, Shot
 	from qshot.api.typehint_helpers import ProjectEntity, ShotEntity
 
-LOG = loggers.getLogger(__name__)
+LOG = loggers.getLogger('qshot.apps.scan_versions')
 
 ##import rich.logging
 ##rich_handler = rich.logging.RichHandler()
@@ -150,7 +139,7 @@ def run(
 	from qshot.apps.scan_versions import SCAN_ERRORS
 
 	# Resolve project to an SqlAlchemy record
-	project = api.resolve('Project', args.project)
+	project = api.resolve_one_strict('Project', args.project) # type: m.Project
 
 	# Check if steps is a comma separated string and convert to list
 	if len(steps) == 1 and ',' in steps[0]:
@@ -189,7 +178,9 @@ def run(
 		LOG.debug('render_dirs: %s' % render_dirs)
 
 	found_versions = []
-	for shot_id in shot_ids:
+	for i, shot_id in enumerate(shot_ids):
+		LOG.debug('................................................................')
+		LOG.info('Scanning %i of %i shots' % (i+1, len(shot_ids)))
 		for step in steps:
 			scan_args = {
                 'project': project_id,
@@ -219,6 +210,8 @@ def run(
 		# Reconnect to the database for each shot, as the `scan_shot` function may run for a long time
 		qshot.sql.helpers.replace_sessions()
 
+	LOG.debug('Finished scanning %i of %i shots' % (i+1, len(shot_ids)))
+
 	# If there were any errors during scanning, print them and raise a `RuntimeError`
 	if SCAN_ERRORS:
 		print('*'*100)
@@ -230,10 +223,6 @@ def run(
 
 
 if __name__ == '__main__':
-	if '-wing' in sys.argv or 'dev' in __file__:
-		import qshot
-		qshot.wing()
-
 	# Add this version of Qshot to top of sys.path when running this file directly
 	import os
 	x = os.path.dirname(__file__)

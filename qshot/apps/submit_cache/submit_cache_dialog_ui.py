@@ -67,37 +67,16 @@ class Ui_Dialog(object):
 		self.horizontalLayout_3.addWidget(self.w_qcache_version)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_3)
 
-		self.groupBox = QtGui.QGroupBox(self.widget)
-		self.groupBox.setObjectName(_fromUtf8("groupBox"))
+		self.optionsGroupBox = QtGui.QGroupBox(self.widget)
+		self.optionsGroupBox.setObjectName(_fromUtf8("optionsGroupBox"))
 
-		self.verticalLayout = QtGui.QVBoxLayout(self.groupBox)
-		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+		self.verticalLayout_5 = QtGui.QVBoxLayout(self.optionsGroupBox)
+		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
 
-		self.w_cache = QtGui.QCheckBox(self.groupBox)
-		self.w_cache.setChecked(True)
-		self.w_cache.setObjectName(_fromUtf8("w_cache"))
-		self.verticalLayout.addWidget(self.w_cache)
-
-		self.w_assetsim = QtGui.QCheckBox(self.groupBox)
-		self.w_assetsim.setObjectName(_fromUtf8("w_assetsim"))
-		self.verticalLayout.addWidget(self.w_assetsim)
-
-		self.w_groom = QtGui.QCheckBox(self.groupBox)
-		self.w_groom.setObjectName(_fromUtf8("w_groom"))
-		self.verticalLayout.addWidget(self.w_groom)
-
-		self.w_runup = QtGui.QCheckBox(self.groupBox)
-		self.w_runup.setObjectName(_fromUtf8("w_runup"))
-		self.verticalLayout.addWidget(self.w_runup)
-
-		self.w_stichAssetsim = QtGui.QCheckBox(self.groupBox)
-		self.w_stichAssetsim.setObjectName(_fromUtf8("w_stichAssetsim"))
-		self.verticalLayout.addWidget(self.w_stichAssetsim)
-
-		self.w_stichGroom = QtGui.QCheckBox(self.groupBox)
-		self.w_stichGroom.setObjectName(_fromUtf8("w_stichGroom"))
-		self.verticalLayout.addWidget(self.w_stichGroom)
-		self.verticalLayout_2.addWidget(self.groupBox)
+		self.optionsLayout = QtGui.QVBoxLayout()
+		self.optionsLayout.setObjectName(_fromUtf8("optionsLayout"))
+		self.verticalLayout_5.addLayout(self.optionsLayout)
+		self.verticalLayout_2.addWidget(self.optionsGroupBox)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
@@ -172,9 +151,9 @@ class Ui_Dialog(object):
 
 		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_2.addItem(spacerItem)
-		self.groupBox.raise_()
 		self.w_assets.raise_()
 		self.w_args.raise_()
+		self.optionsGroupBox.raise_()
 		self.horizontalLayout_4.addWidget(self.widget)
 
 		self.groupBox_2 = QtGui.QGroupBox(self.mainWidget)
@@ -213,15 +192,7 @@ class Ui_Dialog(object):
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Submit Your Shit", None))
 		self.label_3.setText(_translate("Dialog", "QCache:", None))
-		self.groupBox.setTitle(_translate("Dialog", "Options", None))
-		self.w_cache.setText(_translate("Dialog", "Cache", None))
-		self.w_assetsim.setText(_translate("Dialog", "AssetSim", None))
-		self.w_groom.setText(_translate("Dialog", "Groom", None))
-		self.w_runup.setText(_translate("Dialog", "Manual RunUp", None))
-		self.w_stichAssetsim.setToolTip(_translate("Dialog", "Submit assetsim stitch job", None))
-		self.w_stichAssetsim.setText(_translate("Dialog", "Stitch AssetSim", None))
-		self.w_stichGroom.setToolTip(_translate("Dialog", "Submit groom stich job", None))
-		self.w_stichGroom.setText(_translate("Dialog", "Stitch Groom", None))
+		self.optionsGroupBox.setTitle(_translate("Dialog", "Options", None))
 		self.label_2.setText(_translate("Dialog", "Assets:", None))
 		self.label_4.setText(_translate("Dialog", "Extra Arguments:", None))
 		self.w_args.setToolTip(_translate("Dialog", "<pre>\n"
@@ -271,7 +242,7 @@ class Ui_Dialog(object):
 "  -fake, --debug_fakerun\n"
 "                        Run without actually writing any files</pre>", None))
 		self.groupBox_2.setTitle(_translate("Dialog", "Commands", None))
-		self.scenePath.setPlainText(_translate("Dialog", "c:\\python27\\python.exe S:\\pipeline\\qscripts\\qcache\\qcache-1.8.5\\qcache\\submit\\submit_cache_to_qube.py  --projectname \"kardemommeby\"  --shots \"q009.0_s002.0\"  --animfile \"N:/kardemommeby/feature/footage/q009.0/anim/q009.0_s001tos008.5_anim.ma\"  --cache --bootstrap", None))
+		self.scenePath.setPlainText(_translate("Dialog", "foo", None))
 
 from qshot.entities.note.widgets.text import AutoSizeTextEdit
 

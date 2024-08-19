@@ -55,17 +55,17 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		"""
 		Constructor for the FunkyCore class.
 
-		:param parent: The parent widget of the window.
+		:param parent: The parent widget of the window (optional).
 		:param app: A ``qshot.core.app.Application`` instance (optional).
-		:param windowId: An identifier used when saving preferences.
+		:param windowId: An identifier used when saving preferences. For example `('qshot', 'main')`
 		:param icon: The path to the window icon.
-		:param buildWindow: If True, build the window upon creation.
-		:param centered: If True, center the window on the screen.
-		:param hideOnClose: If True, hide the window instead of closing it.
-		:param showWindow: If True, show the window upon creation.
+		:param buildWindow: Build the window upon creation.
+		:param centered: Center the window on the screen.
+		:param hideOnClose: Hide the window instead of closing it.
+		:param showWindow: Show the window upon creation.
 		:param processGroupId: A unique identifier used for grouping multiple instances of the same window in the Windows TaskBar.
-		:param autoSaveSettings: If True, automatically save window settings.
-		:param autoRestoreSettings: If True, automatically restore window settings.
+		:param autoSaveSettings: Automatically save window settings. when it's closed.
+		:param autoRestoreSettings: Automatically restore window settings.
 		"""
 		self._super.__init__(self, parent)
 
@@ -367,27 +367,28 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 		if pos:
 			pos = list(map(int, pos)) # huh
 			self.move(*pos)  # Restore window position
-			geometry = self.geometry()  # Get the current geometry after moving
-			availableGeometry = QtGui.QApplication.desktop().availableGeometry()  # Get available screen geometry
-			adjustPos = False
+			if not qshot.qt.FUCK_QT6:
+				geometry = self.geometry()  # Get the current geometry after moving
+				availableGeometry = QtGui.QApplication.desktop().availableGeometry()  # Get available screen geometry
+				adjustPos = False
 
-			# Adjust if the window is off-screen (or almost off-screen) vertically
-			if geometry.top() > availableGeometry.bottom() - 200:
-				pos[1] = availableGeometry.bottom() - 200  # move window up a little
-				adjustPos = True
-			elif geometry.top() < availableGeometry.top():
-				pos[1] = 0  # Adjust position to top of the screen
-				adjustPos = True
+				# Adjust if the window is off-screen (or almost off-screen) vertically
+				if geometry.top() > availableGeometry.bottom() - 200:
+					pos[1] = availableGeometry.bottom() - 200  # move window up a little
+					adjustPos = True
+				elif geometry.top() < availableGeometry.top():
+					pos[1] = 0  # Adjust position to top of the screen
+					adjustPos = True
 
-			# Check if the window is off-screen horizontally
-			if geometry.right() < availableGeometry.left() + 200:
-				pos[0] = 100  # Move whole window so that left side is on left edge of monitor
-				adjustPos = True
-			elif geometry.left() > availableGeometry.right() - 200:
-				pos[0] = availableGeometry.right() - 400  # Adjust position so more of window is visble on the right
-				adjustPos = True
-			if adjustPos:
-				self.move(*pos)  # Apply the adjusted position
+				# Check if the window is off-screen horizontally
+				if geometry.right() < availableGeometry.left() + 200:
+					pos[0] = 100  # Move whole window so that left side is on left edge of monitor
+					adjustPos = True
+				elif geometry.left() > availableGeometry.right() - 200:
+					pos[0] = availableGeometry.right() - 400  # Adjust position so more of window is visble on the right
+					adjustPos = True
+				if adjustPos:
+					self.move(*pos)  # Apply the adjusted position
 		return size, pos
 
 

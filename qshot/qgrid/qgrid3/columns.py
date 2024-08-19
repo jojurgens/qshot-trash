@@ -760,8 +760,9 @@ class Column(DictMixin):
 			if k not in selfdict or selfdict[k] is None:
 				selfdict[k] = v
 
+		self._CODE = self.code
 		self.code = self.code or self.name
-		self.name = self.code # type: fuckling idiot
+		self.name = self.code # idiot
 		self.htmlHeaders = self.htmlHeaders or {}
 
 		if not self.nicename:

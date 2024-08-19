@@ -72,6 +72,19 @@ def two_projects_with_assets(commit=True):
 
 def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	# type# (bool, int, dict) -> dict[str: list[m.EntityBase]]
+
+	"""
+	{
+		'project': Project(code='project'),
+		'seq1': Sequence('seq1'),
+		'seq2': Sequence('seq2'),
+		'shots1': [Shot('q001.0_s001.0'), Shot('q001.0_s002.0'), Shot('q001.0_s003.0'),
+				   Shot('q001.0_s004.0'), Shot('q001.0_s005.0')],
+		'shots2': [Shot('q002.0_s001.0'), Shot('q002.0_s002.0'), Shot('q002.0_s003.0'),
+				   Shot('q002.0_s004.0'), Shot('q002.0_s005.0')],
+		'users': {'frank': User('frank', id=3), 'ollie': User('ollie', id=4)}
+	}
+	"""
 	project_args = project_args or {}
 
 	for k, v in [('path_root','c:/project')]:
@@ -118,7 +131,7 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	    'shots1': shots1,
 	    'shots2': shots2
 	}
-	create_users(data)
+	data['users'] = create_users(data)
 	return data
 
 def create_users(data, commit=False):
@@ -312,7 +325,8 @@ def taskgroups(data):
 				qshot_type = tgd.qshot_type,
 				asset_type = tgd.asset_type,
 				step = '',
-				commit = False
+				commit = False,
+				return_type = 'declarative',
 				#start_date = start_date,
 				#end_date = end_date,
 				#ended = ended,
@@ -339,16 +353,23 @@ def taskgroups(data):
 	#	commit = True
 	#)
 	import qshot.apps.qclock.api.write as qclock_write
-
-	task = qclock_write.create_missing_studio_tasks(
-	    user_id = data['users']['frank'].id,
-	    taskgroup_id = taskgroups[0],
-	    project_id = data['project'].id,
-	    project_code = data['project'].code,
-	    category = taskgroups[0].category,
-	    label = taskgroups[0].label,
-	    error_callback = None
-	)
+	try:
+		task = api_taskgroup.create_studio_task(
+			user = data['users']['frank'],
+			taskgroup = taskgroups[0],
+			project = data['project'],
+			error_callback = None
+		)
+	except:
+		task = qclock_write.create_missing_studio_tasks(
+			user_id = data['users']['frank']['id'],
+			taskgroup_id = taskgroups[0]['id'],
+			project_id = data['project']['id'],
+			project_code = data['project']['code'],
+			category = taskgroups[0]['category'],
+			label = taskgroups[0]['label'],
+			error_callback = None
+		)
 
 	qclock_write.find_or_create_taskwork(
 		user = data['users']['frank'],

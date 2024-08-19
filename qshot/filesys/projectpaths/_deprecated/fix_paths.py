@@ -41,6 +41,6 @@ def fix_path(entity_type, operation, column, entities, text, text2=''):
 
 	if updates:
 		import qshot.api.db as db
-		db.batch_update(entity_type, updates)
+		db.batch_update(entity_type, updates, recycle=False)
 
 	return updates

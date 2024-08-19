@@ -353,7 +353,7 @@ def _find_shots_by_task(entity_type, shot_query, task_filters):
 	# TODO: Some kind'a subquery or something?
 
 	from sqlalchemy.orm import aliased
-	if TYPE_CHECKING:
+	if qshot.TYPE_CHECKING:
 		from sqlalchemy.orm.util import AliasedClass
 	from . import query_condition
 	table = m.TABLES[entity_type]

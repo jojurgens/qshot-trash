@@ -1,13 +1,11 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-from qshot.qsix import long
-from qshot.qsix import map2
+from __future__ import absolute_import
+from qshot.qsix import basestring, long, map2
 
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
            'get_schema', 'fetch_custom_columns']
 
-import time
+import sys, time
 from fnmatch import fnmatch
 
 import qshot
@@ -79,7 +77,12 @@ class ColumnSchemaCache(object):
 			#	# Get the project cache if not already a CachedEntity object
 			if project=='NO_PROJECT':
 				return {}
-			project = cache.ProjectCache.get(project)
+
+			try:
+				project = cache.ProjectCache.get(project)
+			except:
+				qshot.report_exception()
+				return {}
 			key = (project['code'], link_type)
 
 		if refresh or key not in self._schemas:

@@ -270,10 +270,13 @@ class VersionGetter(QtCore.QThread):
 
 
 if qshot.qt._PYQT4:
-	from PyQt4.QtWebKit import QWebView as QWebEngineView
-	from PyQt4.QtWebKit import QWebSettings as QWebEngineSettings
-else:
+	from PyQt4.QtWebKit import QWebView as QWebEngineView # type: ignore
+	from PyQt4.QtWebKit import QWebSettings as QWebEngineSettings # type: ignore
+elif qshot.qt._ENABLE_WEBVIEW:
 	from qtpy.QtWebEngineWidgets import QWebEngineView, QWebEngineSettings
+else:
+	from qshot.qt import QWebViewPlaceHolder as QWebEngineView
+
 
 class ActivityView(QWebEngineView):
 	_log = loggers.getLogger(__name__+'.ActivityView')
@@ -283,19 +286,19 @@ class ActivityView(QWebEngineView):
 		'<div style="background-color: rgb(50,50,50); padding=0px">'
 	)
 
-
 	def __init__(self, parent, config_page=None):
 		super(ActivityView, self).__init__(parent)
 		self.config_page = config_page
 		self._webView_current_size = (0, 0)
 
-		settings = self.settings()
-		settings.setAttribute(QWebEngineSettings.PluginsEnabled, True)
+		if qshot.qt._ENABLE_WEBVIEW:
+			settings = self.settings()
+			settings.setAttribute(QWebEngineSettings.PluginsEnabled, True)
 
 		if qshot.qt._PYQT4:
 			self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
 			self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
-		else:
+		elif qshot.qt._ENABLE_WEBVIEW:
 			settings.setAttribute(QWebEngineSettings.LocalContentCanAccessRemoteUrls, True)
 			settings.setAttribute(QWebEngineSettings.LocalContentCanAccessFileUrls, True)
 			settings.setAttribute(QWebEngineSettings.AllowRunningInsecureContent, True)

@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
 # Butt ugly code. This is just a quick hack that isn't really supported any longer
 
-from __future__ import division
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION, _PYQT4
 import qshot.qt.qthelpers as qth
@@ -48,11 +47,16 @@ class Page(entity_page.EntityPage):
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(
 			    QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff
 			)
+		elif qshot.qt._ENABLE_WEBVIEW:
+			try:
+				from qtpy.QtWebEngineWidgets import QWebEngineSettings
+				self.gui.webView.settings().setAttribute(QWebEngineSettings.PluginsEnabled, True)
+				self.gui.webView.page().runJavaScript("document.body.style.overflowX = 'hidden';")
+				self.gui.webView.page().runJavaScript("document.body.style.overflowY = 'scroll';")
+			except Exception as err:
+				print('#0e4u74e90', repr(err))
 		else:
-			from qtpy.QtWebEngineWidgets import QWebEngineSettings
-			self.gui.webView.settings().setAttribute(QWebEngineSettings.PluginsEnabled, True)
-			self.gui.webView.page().runJavaScript("document.body.style.overflowX = 'hidden';")
-			self.gui.webView.page().runJavaScript("document.body.style.overflowY = 'scroll';")
+			print('Disabled webview')
 
 
 		self.loadBanner()
@@ -176,9 +180,9 @@ class Page(entity_page.EntityPage):
 		else:
 			filename = Path(filename)
 		self._filebrowser_startdir = filename.parent
-		target = (
-		    qshot.environment.storage('project_banners') / self.config_page['projectname']
-		    + filename.ext
+		target = Path(
+		    qshot.environment.storage('project_banners'),
+			self.config_page['projectname'] + filename.ext
 		)
 		filename.copy(target, overwrite=True)
 		self.loadBanner(cache=False)

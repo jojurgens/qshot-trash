@@ -1,17 +1,17 @@
 # -*- coding: utf-8-*-
-
 '''Bunch of general purpose tools.'''
-from __future__ import print_function, division, absolute_import
-from six.moves import reduce
-from qshot.qsix import basestring, long, unicode
+
+from __future__ import division, absolute_import
+from qshot.qsix import basestring, long, unicode, range2
 
 import os, sys
 import datetime as dt
-from fnmatch import fnmatch
-from . timedate import sec2str, seconds_to_string, days_in_month
-from qshot.qsix import range2
+#if sys.version_info.major==3:
+from functools import reduce
 
-def __lists():pass
+from . timedate import sec2str, seconds_to_string, days_in_month # type: ignore
+
+def __lists(): pass
 
 def list_unique(data, preserve_order=True, idfun=None):
 	'''Remove duplicate entries from list.
@@ -378,18 +378,18 @@ def wordwrap(text, width=79, remove_existing_breaks=False):
 		text =  text.replace('\n',' ')
 		text =  text.replace('\r\r','\n\n')
 		text = ' '.join([x.strip() for x in text.split(' ') if x])
-	try:
-		from functools import reduce
-	except:
-		pass
-	return reduce(lambda line, word, width=width: '%s%s%s' %
-		          (line,
-		           ' \n'[(len(line)-line.rfind('\n')-1
-		                  + len(word.split('\n',1)[0]
-		                        ) >= width)],
-		           word),
-		          text.split(' ')
-		          )
+
+
+	return reduce(
+		lambda line, word, width=width: '%s%s%s' % (
+			line,
+			' \n'[(
+				len(line) - line.rfind('\n') - 1 + len(word.split('\n', 1)[0]) >= width
+			)],
+			word
+		),
+		text.split(' ')
+	)
 
 
 def dict_update(orig, new):

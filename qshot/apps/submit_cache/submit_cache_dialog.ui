@@ -77,61 +77,13 @@
             </layout>
            </item>
            <item>
-            <widget class="QGroupBox" name="groupBox">
+            <widget class="QGroupBox" name="optionsGroupBox">
              <property name="title">
               <string>Options</string>
              </property>
-             <layout class="QVBoxLayout" name="verticalLayout">
+             <layout class="QVBoxLayout" name="verticalLayout_5">
               <item>
-               <widget class="QCheckBox" name="w_cache">
-                <property name="text">
-                 <string>Cache</string>
-                </property>
-                <property name="checked">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QCheckBox" name="w_assetsim">
-                <property name="text">
-                 <string>AssetSim</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QCheckBox" name="w_groom">
-                <property name="text">
-                 <string>Groom</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QCheckBox" name="w_runup">
-                <property name="text">
-                 <string>Manual RunUp</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QCheckBox" name="w_stichAssetsim">
-                <property name="toolTip">
-                 <string>Submit assetsim stitch job</string>
-                </property>
-                <property name="text">
-                 <string>Stitch AssetSim</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QCheckBox" name="w_stichGroom">
-                <property name="toolTip">
-                 <string>Submit groom stich job</string>
-                </property>
-                <property name="text">
-                 <string>Stitch Groom</string>
-                </property>
-               </widget>
+               <layout class="QVBoxLayout" name="optionsLayout"/>
               </item>
              </layout>
             </widget>
@@ -333,6 +285,18 @@ Debug:
             </widget>
            </item>
            <item>
+            <widget class="QGroupBox" name="groupBox">
+             <property name="title">
+              <string>Packages</string>
+             </property>
+             <layout class="QVBoxLayout" name="verticalLayout_4">
+              <item>
+               <layout class="QVBoxLayout" name="verticalLayout"/>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
             <spacer name="verticalSpacer">
              <property name="orientation">
               <enum>Qt::Vertical</enum>
@@ -347,11 +311,11 @@ Debug:
            </item>
           </layout>
           <zorder></zorder>
-          <zorder>groupBox</zorder>
           <zorder>verticalSpacer</zorder>
           <zorder>w_assets</zorder>
           <zorder>w_args</zorder>
-          <zorder>layoutWidget</zorder>
+          <zorder>optionsGroupBox</zorder>
+          <zorder>groupBox</zorder>
          </widget>
         </item>
         <item>
@@ -366,7 +330,7 @@ Debug:
               <bool>true</bool>
              </property>
              <property name="plainText">
-              <string>c:\python27\python.exe S:\pipeline\qscripts\qcache\qcache-1.8.5\qcache\submit\submit_cache_to_qube.py  --projectname &quot;kardemommeby&quot;  --shots &quot;q009.0_s002.0&quot;  --animfile &quot;N:/kardemommeby/feature/footage/q009.0/anim/q009.0_s001tos008.5_anim.ma&quot;  --cache --bootstrap</string>
+              <string>foo</string>
              </property>
             </widget>
            </item>

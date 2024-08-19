@@ -1071,7 +1071,7 @@ class _ViewBase(_DragDropMixin):
 		# type: ( int|list[QtCore.QModelIndex], bool, str) -> None
 		self._log.debug('')
 		self = _cast(TreeView, self)
-		#indexes = _cast(list, indexes) # type: list[QtCore.QModelIndex]
+		indexes = _cast(list, indexes) # type: list[QtCore.QModelIndex]
 
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
@@ -1217,12 +1217,12 @@ class _ViewBase(_DragDropMixin):
 			index2017=indexAt, caller='_ViewBase.cellUnderMouse'
 		)
 		if 'dev' in __file__.lower():
-				ballz = itemAt.rowObject.getRowData(indexAt, itemAt)
-				item2, colConfigX2, rowDataX2, cellDataX2 = ballz
-				assert itemAt is item2
-				assert colConfigX is colConfigX2
-				assert rowDataX is rowDataX2
-				assert cellDataX == cellDataX2 # not assert is!
+			ballz = itemAt.rowObject.getRowData(indexAt, itemAt)
+			item2, colConfigX2, rowDataX2, cellDataX2 = ballz
+			assert itemAt is item2
+			assert colConfigX is colConfigX2
+			assert rowDataX is rowDataX2
+			assert cellDataX == cellDataX2 # not assert is!
 		return {
 			'index': indexAt,
 			'item': itemAt,
@@ -1359,7 +1359,7 @@ class _ViewBase(_DragDropMixin):
 		self._log.debug('')
 
 		menu = QtGui.QMenu(self) # this will be overrridden below in pretty much all cases
-		menu.addAction('Foo Barf')
+		menu.addAction('Delete whole bloody movie')
 
 		if not position:
 			# position isnt passed when double clicking
@@ -1525,7 +1525,10 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 	def __init__(self, *x):
 		super(_TreeViewHeader, self).__init__(*x)
-		self.setMovable(True) # Qt5: setSectionsMovable
+		if qshot.qt._QT6:
+			self.setSectionsMovable(True)
+		else:
+			self.setMovable(True) # Qt5: setSectionsMovable
 		self.setStretchLastSection(True)
 		self._styleSheet = None
 		self._defaultFont = self.font()
@@ -1550,8 +1553,9 @@ class _TreeViewHeader(QtGui.QHeaderView):
 			super(_TreeViewHeader, self).mousePressEvent(event)
 		indexAt = self.logicalIndexAt(event.pos())
 		if _qgrid_config.SIGNALS:
-			self.signal_clickedSection.emit(indexAt,
-			                                self.model().headerData(indexAt, Qt.Horizontal))
+			self.signal_clickedSection.emit(
+				indexAt, self.model().headerData(indexAt, Qt.Horizontal)
+			)
 
 
 	def paintSection(self, painter, rect, logicalIndex):
@@ -2181,7 +2185,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		self.isEditing = False
 		super(TreeView, self).editorDestroyed(editor)
 
-	# A few helper methods to stop PyLance from being such a pain in the butt
+	# A few helper methods to stop PyLance from being such a pain in the butthole
 	def model(self):
 		model = super(TreeView, self).model() # type: qgrid.TreeModel
 		return model # type: qgrid.TreeModel

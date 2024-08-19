@@ -413,11 +413,11 @@ class _QtMailThread(object):
 
 def send_mail(to, subject, body, **kwargs):
 	kwargs.update({
-        'to':          to,
-        'subject':     subject,
-        'body':        body,
-        'sender':     'Qshot <qshot@qvisten.no>',
-        'sending_email_dont_swallow_errors_2023': True
+        'to': to,
+        'subject': subject,
+        'body': body,
+        'sender': 'Qshot <qshot@qvisten.no>',
+        'swallow_errors': False
     })
 	url = (
         'email/send/qshotmail_azure'

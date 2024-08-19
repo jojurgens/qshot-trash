@@ -204,10 +204,8 @@ def showPopup(
 
 
 if __name__=='__main__':
-    import _init_qt
-    _init_qt.startup()
-
-    qapp = QtGui.QApplication([])
+    from _init_qt import _init_qt
+    qapp = _init_qt()
 
     viggo = QtGui.QWidget(None)
     viggo.resize(800,666)

@@ -87,3 +87,4 @@ _trash
 %userprofile%/_qshot/settings/qshot3-py3/qshot-3.0.json
 %userprofile%/_qshot/settings/qshot3-py3/qshot-main.json
 %userprofile%/_qshot/settings/qshot3-py3/Qshot-qshot-3.0.json
+__pycache__

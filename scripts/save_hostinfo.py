@@ -80,11 +80,10 @@ except:
 DEV = 'dev' in __file__.lower()
 REST = MAC or 'qshot-mac' in __file__
 if REST:
-	from qshot.lib.daniels_funky_wrapper import request
+	from qshot.lib.daniels_funky_wrapper import _api_request
 else:
 	from qshot.sql.helpers import execute_query
 	from qshot.sql.model import Computer
-	from qshot.sql.helpers import print_query
 
 
 def get_rv_version():
@@ -203,7 +202,7 @@ def set_value(column, value, sql=False):
 	http_fail = ''
 	if REST and not sql:
 		PRINT(3, 'REST: qclock/qshot/save_hostinfo %s %s' % (column, value))
-		request(
+		_api_request(
 			'qclock/qshot/save_hostinfo',
 			hostname=HOSTNAME,
 			column=column,

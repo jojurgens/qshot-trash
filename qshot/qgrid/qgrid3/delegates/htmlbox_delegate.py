@@ -183,7 +183,7 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 		url = 'file:///'+img
 		doc.addResource(QtGui.QTextDocument.ImageResource,
 		                QtCore.QUrl(url), self.pixmaps[img][0])
-		url = ('<img src="%s" width=%i height=%i>'  % (url, self.imageWidth-10))
+		url = ('<img src="%s" width=%i height=%i>'  % (url, self.imageWidth-10, self.imageHeight))
 
 		html = '''
 	        <table border="0">

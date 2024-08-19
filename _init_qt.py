@@ -24,8 +24,7 @@ else:
     _SPLASHSCREEN_PATH = 'qshot_3.0_alpha' if 'beta' in __file__ and os.name=='nt' else 'qshot_3.13'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
-# switched automatically to PySide when running in Rv, and PySide2 in Maya,
-# Nuke, Houdini etc.
+# switched automatically to PySide2 when running in Maya, Nuke, Houdini, Rv, etc.
 
 import _qshot_bootstrap
 
@@ -181,12 +180,24 @@ _PYQT6 = QT_VERSION == 'PyQt6'
 _PYQT = any([_PYQT4, _PYQT5, _PYQT6])
 _PYSIDE2 = QT_VERSION == 'PySide2'
 _PYSIDE6 = QT_VERSION == 'PySide6'
-_PYSIDE = _PYSIDE2 or _PYSIDE6
 _QT5 = _PYQT5 or _PYSIDE2
 _QT6 = _PYQT6 or _PYSIDE6
-
+FUCK_QT6 = _QT6
 
 def startup(applyStyle='dark', getQtModules=False):
+    """
+    Do initial imports of Qt and create the QApplication object.
+    It's rather important that this is run at the beginning of any Qshot app's life cycle,
+    BEFORE QAPplication is instanced!
+    """
+    ## if sys.version_info.major==3 and sys.version_info.minor >= 12:
+    ##     # Avoid error: `QtWebEngineWidgets must be imported or  Qt.AA_ShareOpenGLContexts
+    ##     # must be set before a QCoreApplication instance is created`
+    ##     # Not sure what's the best solution here - just trying to get thinsg to
+    ##     # work in Py 3.12 at this point
+    ##     # Oh, never mind. Stil doesnt work...
+    ##     from qtpy.QtWebEngineWidgets import QWebEngineView # type: ignore
+
     if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
         QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
 
@@ -222,9 +233,8 @@ def startup(applyStyle='dark', getQtModules=False):
         return QtCore, QtGui, QtCore.Qt, qapp
 
     return qapp
+_init_qt = startup
 
-
-init_qt = startup
 # -----------------------------------------------------------------------------
 
 
@@ -268,7 +278,7 @@ def show_qshot_splashscreen(
     # Do the very first initial import of Qt modules.
     # We DO NOT use qshot.qt, in order to reduce the time spent before the
     # splashscreen shows (premature optimization is our specialty!)
-    QtCore, QtGui, Qt, qapp = startup(applyStyle=False, getQtModules=True)
+    QtCore, QtGui, Qt, qapp = _init_qt(applyStyle=False, getQtModules=True)
 
     X = {
         'versionColor': (66, 66, 66),
@@ -380,14 +390,15 @@ def show_qshot_splashscreen(
                     return qapp, None
 
     # Resize the image if needed
-    if not _QT6 and splash_pix:
-        # figure out later
+    if _PYQT4:
         screenGeometry = QtGui.QDesktopWidget().screenGeometry()
+    else:
+        screenGeometry = QtGui.QApplication.primaryScreen().availableGeometry()
         if screenGeometry.width() < 2000 and max_dimensions != (None, None):
-            splash_pix = splash_pix.scaled(max_dimensions[0],
-                                           max_dimensions[1],
-                                           Qt.KeepAspectRatio,
-                                           Qt.SmoothTransformation)
+            splash_pix = splash_pix.scaled(
+                max_dimensions[0], max_dimensions[1],
+                Qt.KeepAspectRatio, Qt.SmoothTransformation
+            )
 
     if not splash_pix:
         _applyStyle(applyStyle)
@@ -433,7 +444,7 @@ def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
 
     if _PYSIDE2:
         from PySide2 import QtGui, QtWidgets
-        QtCore, QtGui, Qt, qapp = startup(getQtModules=True)
+        QtCore, QtGui, Qt, qapp = _init_qt(getQtModules=True)
 
         splash_pix = QtGui.QPixmap(splash_pix_path)
         SPLASH = QtWidgets.QSplashScreen(splash_pix)
@@ -442,7 +453,7 @@ def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
         QtGui.QApplication.processEvents()
         return qapp, SPLASH
     else:
-        QtCore, QtGui, Qt, qapp = startup(getQtModules=True)
+        QtCore, QtGui, Qt, qapp = _init_qt(getQtModules=True)
         splash_pix = QtGui.QPixmap(splash_pix_path)
         SPLASH = QtGui.QSplashScreen(splash_pix)
         SPLASH.show()

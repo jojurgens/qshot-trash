@@ -29,8 +29,6 @@ from qshot.qt import qtawesome
 
 LOG = loggers.getLogger(__name__)
 
-CREDENTIALS = credentials.rest_credentials()
-
 if qshot.TYPE_CHECKING:
 	from qshot.gui.main import QshotWindow
 	from qshot.application import QshotApp
@@ -84,7 +82,7 @@ class ConfigMenu(QtGui.QMenu):
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
 
-		PROJECTS = ('bukkene', 'pusling', 'spermageddon', 'sabeltann2', 'fullgass')
+		PROJECTS = ('sabeltann2', 'fullgass')
 		for prj in PROJECTS: # dbconfig
 			qth.makeAction(
 			    history, '%s Task History' % prj.capitalize(),
@@ -679,6 +677,7 @@ class ApiVersionMenu(QtGui.QMenu):
 		self._addActions(qclock)
 
 	def _addActions(self, qclock):
+		CREDENTIALS = credentials.rest_credentials()
 		actions = []
 
 		rest_enabled = qshot.REST or not qclock
@@ -740,6 +739,7 @@ class ApiVersionMenu(QtGui.QMenu):
 			base.EntityBase._session = session.SESSION
 
 	def useapi(self, url, from_where):
+		CREDENTIALS = credentials.rest_credentials()
 		qshot.REST = True
 		CREDENTIALS.set_url(url, from_where),
 
@@ -1264,12 +1264,16 @@ class HelpPage(QtGui.QWidget):
 		self.setObjectName(what+'Page')
 		if qshot.EXECUTABLE in ('nuke','houdini'):
 			return
+
 		if qshot.qt._PYQT4:
-			from PyQt4 import QtWebKit
+			from PyQt4 import QtWebKit # type: ignore
 			self.webview = QtWebKit.QWebView(self)
-		else:
+		elif qshot.qt._ENABLE_WEBVIEW:
 			from qtpy.QtWebEngineWidgets import QWebEngineView
 			self.webview = QWebEngineView(self)
+		else:
+			from qshot.qt import QWebViewPlaceHolder
+			self.webView = QWebViewPlaceHolder(self)
 
 		layout = QtGui.QVBoxLayout(self)
 		layout.addWidget(self.webview)

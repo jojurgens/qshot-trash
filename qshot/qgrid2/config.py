@@ -9,6 +9,17 @@ firstColIndentation = 25
 firstColName = ' '
 firstColNameDeprecated = 'hack'
 
+class REFACTOR_2024:
+	betaSchmeta = 'dev' in __file__.lower()
+
+	use_item_getRowData = betaSchmeta
+	use_item_getRowData_validate = use_item_getRowData
+	getRowData_dont_require_item_argument = betaSchmeta
+	getRowData_dont_allow_columnString = betaSchmeta
+	deprecate_ID_attribute = betaSchmeta
+	deprecate_item_ROOT_attribute = betaSchmeta
+	dont_swallow = betaSchmeta
+
 DEFAULT_COLUMN_WIDTH = 50
 HEADER_DEBUG_TOOLTIPS = False
 HTML_HEADERS = {

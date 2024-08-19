@@ -23,7 +23,6 @@ class LazyWidget(QtGui.QWidget):
 		    tabName_tabLabel = ''
 		):
 		super(LazyWidget, self).__init__(parent, objectName=tabName_tabLabel[0])
-		self._log.debug('Init LazyWidget - build_method:%s, name: %s' % (build_method, tabName_tabLabel))
 		self._built = False
 		self._build_method = build_method
 		self._tabName_tabLabel = tabName_tabLabel
@@ -52,7 +51,7 @@ class LazyWidget(QtGui.QWidget):
 	def build(self):
 		tm = time.time()
 		if not self._built:
-			self._log.debug('LazyWidget.build')
+			self._log.debug('Execute LazyWidget.build()')
 			tm = time.time()
 
 			# Set self._built to True BEFORE actually building the tab, so tat we
@@ -70,9 +69,10 @@ class LazyWidget(QtGui.QWidget):
 				# changes to see how it works out
 				layout.addWidget(self.child_widget.widget)
 
-			msg = ('Bult lazy tab: %s in %.3f sec'
-			       % (self.child_widget.__class__.__name__, time.time()-tm))
-			self._log.debug(msg)
+			self._log.debug(
+				'Built lazy tab: %s in %.3f sec' % (
+					self.child_widget.__class__.__name__, time.time()-tm
+				))
 
 			loggers.MAIN_TIMING['subTabs'].setdefault(self._tabName_tabLabel[0], [])
 			loggers.MAIN_TIMING['subTabs'][self._tabName_tabLabel[0]].append(time.time()-tm)
@@ -80,10 +80,10 @@ class LazyWidget(QtGui.QWidget):
 			# Emit tabWidget tabName, tabLabel, lazyWidget, tab
 			# Picked up by Page.subTabBuilt2018()
 			tabWidget = self.parent().parent().parent()
-			self.signal_lazyWidgetBuilt.emit(tabWidget,
-			                                 self._tabName_tabLabel[0],
-			                                 self._tabName_tabLabel[1],
-						                     self, self.child_widget)
+			self.signal_lazyWidgetBuilt.emit(
+				tabWidget, self._tabName_tabLabel[0],  self._tabName_tabLabel[1],
+				self, self.child_widget
+			)
 			self._log.debug('LazyWidget.build done')
 		return self.child_widget
 
@@ -440,7 +440,14 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 		for tab in visibleTabs:
 			# Avoid loading tab when it is already loaded. This usually happens
 			# if user clicks a row that is already selected
-			if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
+			sameShit = False
+			try:
+				sameShit = self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None)
+			except:
+				# infinite recurse on some qpath thing
+				print('loadVisibleTabs infinite recurse error')
+
+			if sameShit: # and not force
 				self._log.nag('tabPanel already loaded with current data, skipping')
 				continue
 
@@ -453,7 +460,6 @@ class EntityTabWidget(qshot.qt.widgets.tabwidget.FunkyTabWidget):
 				)
 			except:
 				self._log.debug('loadVisibleTabs')
-
 
 			if TABNAMES.explore in tab.objectName() or TABNAMES.explore2 in tab.objectName() :
 				DO_LOAD(tab.loadPanel, page_type=page_type, what='', parentPageData=data)

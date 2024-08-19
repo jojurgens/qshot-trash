@@ -1,7 +1,7 @@
 
 import qshot
 import _qshot_bootstrap
-from qshot.qt import QtCore, QtGui, QtWebKit
+from qshot.qt import QtCore, QtGui
 from qshot.qsix import unicode
 
 class ActivityTab(QtGui.QWidget):
@@ -12,10 +12,13 @@ class ActivityTab(QtGui.QWidget):
 		lay = QtGui.QVBoxLayout(self)
 
 		if qshot.qt._PYQT4:
-			from PyQt4 import QtWebKit
+			from PyQt4 import QtWebKit # type: ignore
 			self.webView = QtWebKit.QWebView(self)
-		else:
+		elif qshot.qt._ENABLE_WEBVIEW:
 			from qtpy.QtWebEngineWidgets import QWebEngineView
+			self.webView = QWebEngineView(self)
+		else:
+			from qshot.qt import QWebViewPlaceHolder
 			self.webView = QWebEngineView(self)
 
 		self._threads = []

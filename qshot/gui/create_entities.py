@@ -606,8 +606,8 @@ class DialogWrapper(QtGui.QDialog):
 
 
 if __name__=='__main__':
-	import _init_qt
-	qapp = _init_qt.startup()
+	from _init_qt import _init_qt
+	qapp = _init_qt()
 	widget = DialogWrapper(None, None, 'ColumnSchema',
 	                       project='solan2',
 						   entityData={'link_type': 'Shot'})

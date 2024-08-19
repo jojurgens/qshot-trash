@@ -26,8 +26,7 @@ SELECT /* hello: 2ee21 */
 	prj.name        AS "project_name",
 	prj.department  AS "project_department",
 	prj.tb          AS "project_tb",
-	tg.fm,
-	tg.start_date, tg.end_date, tg.ended, tg.errors, tg.billable, tg.errors,
+  	tg.start_date, tg.end_date, tg.ended, tg.billable,
 	tg.project_id, tg.tb, tg.created_at, tg.updated_at, tg.created_by_str,
 	tg.updated_by_str,
 
@@ -39,7 +38,6 @@ SELECT /* hello: 2ee21 */
 	tgdef.category_label      AS "tgdef.category_label" ,
 	tgdef.number              AS "tgdef.number"         ,
 	tgdef.version             AS "tgdef.version"        ,
-	tgdef.fm                  AS "tgdef.fm"             ,
 	/*
 	tgdef.qvisten_custom      AS "tgdef.qvisten_custom" ,
 	tgdef.important           AS "tgdef.important"      ,

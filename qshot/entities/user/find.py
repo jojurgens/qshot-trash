@@ -32,8 +32,11 @@ class CachedQueries(object):
 			columns += extra_columns
 
 		if qshot.REST:
-			users = qshot._api_request('qclock/qshot/users',
-									   columns=columns, filters=[])
+			users = qshot._api_request(
+				'qclock/qshot/users',
+				post=True,
+				columns=columns, filters=[]
+			)
 		else:
 			querystr = (
 				"SELECT %s FROM User WHERE retired=false ORDER BY code" %
@@ -155,7 +158,6 @@ def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 ##			query.append("\t\tAND Task.step='%s'"%step)
 
 if __name__=='__main__':
-	print('first query:', end=' ')
 	api.execute_query('SHOW PROCESSLIST', print_query=True, print_timing=True)
 
 	users = [

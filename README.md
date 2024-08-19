@@ -2,8 +2,40 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
-# 3.16.1
+# 3.16.2
 
+* submit_cache
+  - Auto build options gui from list of flags
+  - Works with fullgass/qcache 2
+* Don't use old Version.get() when resolving thumbnails. 
+  This should stop thumbnails from being unnecessarily regenerated when scanning versions
+* api 
+  - taskwork: Avoid sending stupid RollBar reports for EVERY taskwork with wrongness - only report at the end
+  - update `recycle` argument
+  - SQlite fixes
+* Bid days: Only update specific sequences
+* Show multi-edit first in contextmenus (before playback in shot menus)
+* QApi credentials cleaning & docs; better error catching/reporting on failed requests
+* Qt:
+  - QWebView/QtWebEngineWidgets compatibility (disabled in Qt 6)
+  - Cleanup/rename `_init_qt()`
+  - PageTests logging, try to figure out crash while running tests; avoid _lastLoadARgs error on subtabs
+* Fixes:
+  - Deprecate some TaskGroupDefault columns (fm, errors)
+  - Don't fail setting random Create Project values when missing defaults in database (resolution)
+  - Qt Desktop screenGeometry 
+  - qshot.request()/_api_request() (delays importing funky wrapper)
+  - Don't die if fetching columns for none-existent project
+  - Lower RollBar level for pesky note bug 
+  - qt darkScheme setSolidPattern
+  - Disabled editing version layers.
+* QGrid: 
+  - Cleamup Copy Data; toggle all/visible columns 
+  - Deprecating some old trash, cleaning 
+  - Standalone prefs saving
+
+# 3.16.1
+August 12, 2024
 * Rv
   - New Rv cutlist builder for PlayList with better handling of handles.
   - Updating PlayList to use api2.

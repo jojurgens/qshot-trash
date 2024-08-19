@@ -2,12 +2,9 @@ from __future__ import print_function, absolute_import
 
 import datetime as dt
 import qshot
-from qshot.qt import QtGui
 
 from qshot import api
 import qshot.sql.model as m
-
-from . import shotform_assetboxes as assetboxes
 
 from qshot import loggers
 from qshot.qsix import basestring

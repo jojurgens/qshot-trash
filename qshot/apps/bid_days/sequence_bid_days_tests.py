@@ -1,9 +1,10 @@
-import os
-import time
 import unittest
+import uuid
+##os.environ['QSHOT_SQLITE'] = 'True'
+##os.environ['RUNNING_UNITTEST'] = 'True'
 
-os.environ['QSHOT_SQLITE'] = 'True'
-os.environ['RUNNING_UNITTEST'] = 'True'
+import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment()
 
 from qshot.sql.model import Project, Sequence, Shot, Task
 import qshot.apps.bid_days.sequence_bid_days as seqbid
@@ -13,8 +14,10 @@ class TestStuff(unittest.TestCase):
 	step = 'anim'
 
 	def setUp(self):
-		self.project = Project(code='prj-%s' % time.time())
-		self.sequence = Sequence(code='seq', project=self.project)
+		self.project = Project(code='prj-%s' % uuid.uuid1())
+		self.sequence = Sequence(
+			code='seq', project=self.project, projectname=self.project.code
+		)
 
 		shot_values = {'sequence': self.sequence, 'project': self.project}
 

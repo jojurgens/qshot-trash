@@ -40,8 +40,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'asset_type',
 			'step',
 			'taskgroup_count',
-			'description',
-			'comment_required',
+			'description'
 
 		],
 	    'labels': {

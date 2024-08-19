@@ -1,4 +1,4 @@
-from __future__ import division
+from __future__ import division, annotations
 import os, sys, time
 
 # --------------------------------------------------
@@ -10,33 +10,56 @@ if __name__=='__main__':
 
 import qshot.constants
 from qshot.sql.model import Sequence, Shot
-from qshot.sql.model import Project, Sequence, Shot, Task
 import qshot.apps.bid_days.sequence_bid_days as seqbid
-from qshot import api
+
+if 'dev' in __file__ and qshot.__version__.startswith('3'):
+	from qshot import api2 as api
+	from qshot import wing
+	wing()
+else:
+	from qshot import api
 
 
-def set_sec_per_day(seq, step, total_bid=None, deduct_value=None, apply=True, verbosity=0):
+if qshot.TYPE_CHECKING:
+	from typing import Union, Optional as opt
+	import qshot.api.typehint_helpers as tp
+
+
+def set_sec_per_day(
+	    seq: tp.ResolvableSequence,
+	    step: str,
+	    total_bid: opt[float] = None,
+	    deduct_value: opt[bool] = None,
+	    apply = True,
+	    verbosity = 0
+	):
 	"""
 	Adjusts the `sec_per_day` for each shot to ensure that the sum of bid
 	days for all shots aligns with the target total bid days. After applying a
 	default `sec_per_day` value to each shot, it runs `update_bid_days` in order to update
 	the sequence bid as well.
 	"""
-	seq = api.resolve_one('Sequence', seq) # type: Sequence
-	prefix = '[Apply %s shot bids]: ' % seq.code
-	shots = [s for s in seq.shots if not s.status=='omit']
-	fps = seq.project.fps or qshot.constants.FPS_DEFAULT
+	seq: Sequence = api.resolve_one('Sequence', seq)
+	prefix = '[Apply %s shot bids]:  ' % seq.code # log statement prefix
+	shots: list[Shot] = [s for s in seq.shots if not s.status=='omit']
+	fps: float = seq.project.fps or qshot.constants.FPS_DEFAULT
 
-	total_frames = sum(shot.cut_duration for shot in shots if shot.cut_duration)
+	total_frames: int = sum(shot.cut_duration for shot in shots if shot.cut_duration)
 	seq.cut_duration = total_frames
-	total_seconds = total_frames / fps
+	total_seconds: float = total_frames / fps
 	target_seconds_per_day = total_seconds / total_bid
 
 	if verbosity:
+		"""
 		print(prefix + 'Resolved %s (%s)' % (seq, seq.project))
 		print(prefix + '%i shots - total duration: %i seconds' % (len(shots), total_seconds))
 		print(prefix + 'Target bid: %s' % total_bid)
 		print(prefix + 'Setting default sec_per_day to %s on all shots' % target_seconds_per_day)
+		"""
+		print(f'{prefix} Resolved {seq} ({seq.project})')
+		print(f'{prefix} {len(shots)} shots - total duration: {total_seconds} seconds')
+		print(f'{prefix} Target bid: {total_bid}')
+		print(f'{prefix} Setting default sec_per_day to {target_seconds_per_day} on all shots')
 
 	new_bids = []
 	new_total = 0
@@ -53,13 +76,15 @@ def set_sec_per_day(seq, step, total_bid=None, deduct_value=None, apply=True, ve
 	_print_table(new_bids, step, fps)
 
 	if apply:
+		# Apply the new sec_per_day value tt each shot in sequence
 		for entry in new_bids:
 			setattr(entry['shot'], entry['column'], entry['new_value'])
 		Shot.commit()
 
-		print(prefix + 'Finished updating bids on shots - setting new bid values on sequence and tasks')
-		# This last part is kind'a redunadnt and we could have just things directly,
-		#but it's nice to ensure that all parts are working as expected
+		print(f'{prefix}Finished updating bids on shots - setting new bid values on sequence and tasks')
+
+		# This last part is kind'a redundant and we could have just updated things
+		# directly, but it's nice to ensure that all parts are working as expected
 		seqbid.update_bid_days(
 			project = seq.project,
 			sequences = [seq],
@@ -114,6 +139,7 @@ def _print_table(new_bids, step, fps):
 	return TABLE
 
 if __name__=='__main__':
+	# -step layout -sequence 4849 -value 20 -testdb
 	import argparse
 	parser = argparse.ArgumentParser()
 	parser.add_argument('-step', type=str, required=True)
@@ -123,6 +149,8 @@ if __name__=='__main__':
 	parser.add_argument('-api2', action='store_true')
 	parser.add_argument('-keep_open', action='store_true')
 	args = parser.parse_known_args()[0]
+
+	# DO IT
 	set_sec_per_day(args.sequence, args.step, args.value, apply=True, verbosity=1)
 
 

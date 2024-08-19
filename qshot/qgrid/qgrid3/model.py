@@ -56,7 +56,7 @@ class TreeItem(object):
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
 	             isGroupingRow=False):
 		self.parentItem = parent
-		# rowObjet is passed here as a dict, and stored on multple attributes,
+		# rowObject is passed here as a dict, and stored on multple attributes,
 		# but then at some point it's turned into RowData. Huh, da fok?
 		self.sourceData = rowObject # type: dict
 		self.rowObject = rowObject  # type: qgrid.RowData # duplicate
@@ -299,7 +299,7 @@ class RootItem(TreeItem):
 
 class GroupItem(TreeItem):
 	def __init__(
-		    self,
+			self,
 			rowObject, # type: dict | qgrid.GroupingRow
 			groupLevel, # type: int
 			groupSortValue, # type: str

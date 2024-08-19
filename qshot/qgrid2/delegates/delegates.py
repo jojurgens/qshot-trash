@@ -556,7 +556,7 @@ class CompleterDelegate(BaseDelegate):
 
 class ComboDelegate(BaseDelegate):
 	"""Only used by Version page"""
-
+	# ToDo # 20240717:  Disabled editing version layers. This needs a mega refactor and cleanup
 	def __init__(self, parent,
 				 allow_custom = True,
 				 listGetter = None,
@@ -643,10 +643,10 @@ class ComboDelegate(BaseDelegate):
 				# should we pass the modelIndex? It ain't persistent
 				self.after_delegate_setvalue(self.parent(), text)
 
-''' # deprecate24
-class _Combo(QtGui.QComboBox):
-	comboChanged = QtCore.Signal(str)
 
+class _Combo(QtGui.QComboBox):
+	"""Only used by ComboDelegate. Old poop code."""
+	comboChanged = QtCore.Signal(str)
 	def __init__(self, parent):
 		super(_Combo, self).__init__(parent)
 
@@ -656,20 +656,19 @@ class _Combo(QtGui.QComboBox):
 		self.currentIndexChanged.connect(lambda *x: self.close())
 
 		self.setStyleSheet("""
-	        QComboBox  {
-	            border: 1px solid transparent;
-	            border-radius: 3px;
-	            padding: 1px 1px 1px 1px;
-	            min-width: 50px;
-	            height: 20px;
-	        }
-	        QComboBox::drop-down  {
-	                    subcontrol-origin: padding;
-	                    subcontrol-position: top right;
-	                    width: 15px;
-	                    height:15px
-	                }
-
+			QComboBox  {
+				border: 1px solid transparent;
+				border-radius: 3px;
+				padding: 1px 1px 1px 1px;
+				min-width: 50px;
+				height: 20px;
+			}
+			QComboBox::drop-down  {
+				subcontrol-origin: padding;
+				subcontrol-position: top right;
+				width: 15px;
+				height:15px
+			}
 		""")
 
 	def setValue(self, value):
@@ -691,10 +690,10 @@ class _Combo(QtGui.QComboBox):
 		if e.key() == QtCore.Qt.Key_Escape:
 			self.close()
 		if e.key() == QtCore.Qt.Key_Tab:
-			print('TAB %s' % self.lineEdit().text())
+			#print 'TAB', self.lineEdit().text()
 			self.close()
 		if e.key() in (QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return):
-			print('ENTER %s' % self.lineEdit().text())
+			#print 'ENTER', self.lineEdit().text()
 			self.close()
 
 	def event(self, event):
@@ -706,11 +705,11 @@ class _Combo(QtGui.QComboBox):
 
 		if event.type() == QtCore.QEvent.KeyPress and event.key() == QtCore.Qt.Key_Tab:
 			# Can't access tab key in keyPressedEvent
+			## self.comboChanged.emit(self.lineEdit().text())
 			self.close()
 			return True
 		else:
 			return super(_Combo, self).event(event)
-'''
 
 def _show_message(widget, text, timeout=2000):
 	'''Display overlay messages. Debug only'''

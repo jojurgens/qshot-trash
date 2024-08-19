@@ -1,0 +1,1390 @@
+table	colname	count	maxlen	sqa
+Activity	id	1161405		x
+Activity	code	1161361		x
+Activity	name	1161405		x
+Activity	description	2177
+Activity	text	1123359		x
+Activity	created_at	1161405		x
+Activity	updated_at	46501		x
+Activity	retired	1161405		x
+Activity	updated_by_id	0		x
+Activity	created_by_id	289		x
+Activity	data	1024676		x
+Activity	project_id	1118926		x
+Activity	shot_id	1071430		x
+Activity	version_id	139837		x
+Activity	entity_id	1138704		x
+Activity	sequence_code	308	7	x
+Activity	sequence_id	16065		x
+Activity	task_id	0
+Activity	gallery_code	0	0
+Activity	gallery_id	0
+Activity	take_code	2610	34	x
+Activity	take_id	2617		x
+Activity	user_name	0	0
+Activity	user_id	0
+Activity	note_id	0
+Activity	playlist_id	0		x
+Activity	cutlist_id	0		x
+Activity	event_id	907218		x
+Activity	asset_id	67124		x
+Activity	date1	46157		x
+Activity	publishevent_id	18572		x
+Activity	hide	1161405
+Asset	id	12774		x
+Asset	retired	10313		x
+Asset	created_at	12749		x
+Asset	updated_at	12412		x
+Asset	sg	2303
+Asset	technique	924	14	x
+Asset	description	2411	4000	x
+Asset	project_id	11420		x
+Asset	updated_by_id	0		x
+Asset	created_by_id	17		x
+Asset	url	391	80	x
+Asset	shortname	794	16	x
+Asset	set_reuse	445	28
+Asset	__parents	18	14
+Asset	__path_thumbnail	1222	70
+Asset	__path_thumbnail_source	1222	128
+Asset	__sub_assets	4	267
+Asset	__path_master	0	0
+Asset	track_shots	12774
+Asset	priority	12774		x
+Asset	root_exists	12774		x
+Asset	root_default	12774
+Asset	rig_exists	12774
+Asset	rig_default	12774
+Assetfile	id	48197		x
+Assetfile	retired	42817		x
+Assetfile	sg	0
+Assetfile	file_created	48197		x
+Assetfile	file_modified	48197		x
+Assetfile	file_size	48197		x
+Assetfile	created_at	48197		x
+Assetfile	updated_by_id	0		x
+Assetfile	updated_at	48137		x
+Assetfile	created_by_id	1		x
+Assetfile	project_id	47903		x
+Assetfile	asset_id	31175		x
+Assetfile	sequence_id	522		x
+Assetfile	shot_id	13046		x
+Assetfile	user_id	0
+Assetfile	path_root	0	0
+Assetfile	path_base	0	0
+Assetfile	path_thumbnail_source	1913	170
+Assetfile	path_thumbnail	1913	101
+Assetfile	show_in_project_gallery	48197		x
+Assetfile	frame	9555		x
+Assetfile	data	4598		x
+Assetfile	take_id	162		x
+Assetfile	status_changed	21699		x
+Assetfile	candidate_id	17		x
+Assetfile	task_id	17140		x
+Assetfile	tagstr	20	18	x
+Assetfile	slate_id	11		x
+Assetfile	smunitsetup_id	0
+Assetfile	smlightsetup_id	2		x
+Assetfile	unitsetup_id	0
+Assetfile	lightsetup_id	0
+Audiofile	id	36657		x
+Audiofile	created_at	36657		x
+Audiofile	updated_at	12266		x
+Audiofile	retired	36657		x
+Audiofile	sg	0
+Audiofile	length	36657		x
+Audiofile	head	6637		x
+Audiofile	tail	6637		x
+Audiofile	offset_seconds	8599		x
+Audiofile	fps	36657		x
+Audiofile	file_created	36654		x
+Audiofile	shot_id	24851		x
+Audiofile	updated_by_id	0		x
+Audiofile	created_by_id	0		x
+Audiofile	offset_microseconds	36657		x
+Audiofile	take_id	6		x
+Audiofile	data	36363		x
+Candidate	id	1595		x
+Candidate	code	1595	47	x
+Candidate	created_by_str	1594	4	x
+Candidate	updated_by_str	1060	15	x
+Candidate	created_at	1594		x
+Candidate	updated_at	1060		x
+Candidate	name	1595	54	x
+Candidate	email	1594	36	x
+Candidate	phone	1525	110	x
+Candidate	retired	1595		x
+Candidate	job_ad	293	857	x
+Candidate	category	401	17	x
+Candidate	position	1594	25	x
+Candidate	tagstr	1132	40	x
+Candidate	comment	136	256	x
+Candidate	strengths	230	893	x
+Candidate	main_text	1595		x
+Candidate	additional_info	156	1000	x
+Candidate	url_cv	1486	256	x
+Candidate	url_showreel	1568	137	x
+Candidate	showreel_password	255	64	x
+Candidate	submitted	1594		x
+Candidate	from_when	1594		x
+Candidate	nationality	1491	38	x
+Candidate	city	465	42	x
+Candidate	how_find	1524	178	x
+Candidate	path_folder	0	0	x
+Candidate	path_cv	0	0	x
+Candidate	path_showreel	0	0	x
+Candidate	project_id	1595		x
+Candidate	sent_mail	643
+Candidate	updated_by_id	0		x
+Candidate	created_by_id	0		x
+Candidate	assign_to	4	11	x
+Candidate	work_permit_nor	1595		x
+Candidate	work_permit_eu	1595		x
+Candidate	language	1296	64	x
+Candidate	years_experience	1595		x
+Candidate	imdb	283	190	x
+Candidate	selfie	528	185	x
+Candidate	hidden	1595		x
+Candidate	_thumbnail	476	651	x
+Candidate	_thumbnail2	476	651	x
+Candidate	interest	242	13	x
+Candidate	interview	8		x
+Client	id	61		x
+Client	created_by_str	61	4	x
+Client	updated_by_str	0	0	x
+Client	created_at	61		x
+Client	updated_at	61		x
+Client	retired	61		x
+Client	code	61	45	x
+Client	contact	29	23	x
+Client	address	25	59	x
+Client	mail	28	37	x
+Client	phone	0	0	x
+Client	web	2	19	x
+Client	fm	61		x
+Client	about	0		x
+Client	sync_date	61		x
+Client	updated_by_id	0		x
+Client	created_by_id	0		x
+ColumnSchema	id	138		x
+ColumnSchema	code	138	58	x
+ColumnSchema	created_by_str	138	14	x
+ColumnSchema	updated_by_str	125	14	x
+ColumnSchema	created_at	138		x
+ColumnSchema	updated_at	125		x
+ColumnSchema	retired	128		x
+ColumnSchema	projectname	95	25	x
+ColumnSchema	name	138	34	x
+ColumnSchema	link_type	138	8	x
+ColumnSchema	datatype	138	9	x
+ColumnSchema	description	31	122	x
+ColumnSchema	category	78	14	x
+ColumnSchema	updated_by_id	0		x
+ColumnSchema	created_by_id	0		x
+ColumnSchema	project_id	111		x
+ColumnSchema	default_value	62	21	x
+ColumnSchema	default_visible	138		x
+ColumnSchema	gui_visible	138		x
+ColumnSchema	list_values	19		x
+ColumnSchema	tagstr	0	0	x
+ColumnSchema	editable	138		x
+ColumnSchema	number_value	0
+Computer	id	466		x
+Computer	retired	180		x
+Computer	code	461	38	x
+Computer	name	444	34	x
+Computer	category	427	23	x
+Computer	primary_owner_name	193	24
+Computer	last_login	126	19	x
+Computer	created_by_str	404	16	x
+Computer	updated_by_str	465	38	x
+Computer	created_at	439		x
+Computer	updated_at	465		x
+Computer	device_type	338	13	x
+Computer	production	91
+Computer	qshot	161	22	x
+Computer	qshot_master	155	13	x
+Computer	qshot_35	156	15	x
+Computer	rv	120	8	x
+Computer	python	170	95	x
+Computer	python_deploy	161	8	x
+Computer	python_benchmark	466		x
+Computer	ip_address	342	13	x
+Computer	last_boot_up_time	153		x
+Computer	location	189	33	x
+Computer	manufacturer	278	29	x
+Computer	number_of_processors	442		x
+Computer	processor_type	237	46	x
+Computer	raw_model	222	64	x
+Computer	human_readable_memory	372	8	x
+Computer	spiceworks_id	386	3
+Computer	spiceworks_sync	0	0
+Computer	comment	0	0
+Computer	updated_by_id	0		x
+Computer	created_by_id	0		x
+Computer	comments	3	37	x
+Computer	site	98	8
+Computer	comprank_group	211
+Computer	env_paths	1	717
+Computer	env_paths_main	1	275
+Computer	tagstr	84	18	x
+Computer	qube_groups	88	83
+Computer	pythonpath	2	80
+Computer	maya2018	116	3
+Computer	maya2019	116	3
+Computer	linux	466
+Computer	qube_description	61	18
+Computer	comprank	290	3
+Computer	maya2020	116	3
+Computer	qshot_branch	157	6	x
+Computer	fm	142
+Computer	fm_note	37	40
+Computer	gpu	121	53	x
+Computer	os	108	33	x
+Computer	maya2022	115	3
+Computer	username	125	15	x
+Computer	user_id	120		x
+Computer	workspace_id	110		x
+Computer	monthly_price	170		x
+Computer	last_login_registered	126		x
+Computer	qshot_last_launch	71	16	x
+Computer	qshot_last_launchtime	121		x
+Computer	qshot_last_launch_maya	74	12	x
+Computer	qshot_last_launchtime_maya	74		x
+Computer	data	1
+Computer	http_error	1	29	x
+Computer	ssh	449	1	x
+Computer	qclock_last_launch	70	16	x
+Computer	qclock_last_launchtime	70		x
+Config	sg	0
+Config	entity_id	5
+Config	projectname	118	21	x
+Config	category	160	29	x
+Config	key	95	34	x
+Config	code	161	34	x
+Config	value	159	1077	x
+Config	datatype	156	4	x
+Config	description	54	145	x
+Config	created_by_str	122	2	x
+Config	created_at	122		x
+Config	updated_by_str	158	2	x
+Config	updated_at	158		x
+Config	created_by_id	0		x
+Config	updated_by_id	0		x
+Config	retired	23		x
+Config	id	161		x
+Config	entity_type	25	6
+Config	type	58	12	x
+Config	username	0	0	x
+Config	qshot	161		x
+Config	project_config	161		x
+Config	environment	161		x
+Config	protected	161		x
+Config	data	2		x
+Config	project_id	0		x
+Config	user_id	0		x
+Config	deprecated	134
+CustomColumn	id	33707		x
+CustomColumn	updated_by_str	873	12
+CustomColumn	created_at	24586
+CustomColumn	updated_at	873
+CustomColumn	retired	33685		x
+CustomColumn	int_value	8475
+CustomColumn	float_value	1196
+CustomColumn	bool_value	7394
+CustomColumn	number_value	3811		x
+CustomColumn	date_value	0		x
+CustomColumn	datetime_value	0
+CustomColumn	updated_by_id	0
+CustomColumn	created_by_id	0
+CustomColumn	project_id	33707		x
+CustomColumn	schema_id	33707		x
+CustomColumn	shot_id	30883		x
+CustomColumn	asset_id	737		x
+CustomColumn	sequence_id	183		x
+CustomColumn	version_id	0		x
+CustomColumn	take_id	0		x
+CutItem	id	21383		x
+CutItem	updated_by_str	1780	11	x
+CutItem	created_at	21383		x
+CutItem	updated_at	1780		x
+CutItem	retired	21383		x
+CutItem	duration	21383		x
+CutItem	order	21383		x
+CutItem	cut_in	21383		x
+CutItem	cut_out	21383		x
+CutItem	edit_in	21383		x
+CutItem	edit_out	21383		x
+CutItem	source_in	21383		x
+CutItem	source_out	21383		x
+CutItem	audio_offset	21383		x
+CutItem	playitem_id	5615		x
+CutItem	updated_by_id	0		x
+CutItem	created_by_id	0		x
+CutItem	project_id	21383		x
+CutItem	sequence_id	21383		x
+CutItem	shot_id	21383		x
+CutItem	playlist_id	0		x
+CutItem	cutlist_id	21383		x
+CutItem	version_id	13184		x
+Cutlist	id	1763		x
+Cutlist	code	1763	23	x
+Cutlist	created_by_str	1763	16	x
+Cutlist	updated_by_str	0	0	x
+Cutlist	created_at	1763		x
+Cutlist	updated_at	0		x
+Cutlist	retired	1763		x
+Cutlist	projectname	1763	20	x
+Cutlist	_thumbnail	385	1009	x
+Cutlist	_thumbnail2	385	1009	x
+Cutlist	name	1763	23	x
+Cutlist	revision_number	1763		x
+Cutlist	status	1763	3	x
+Cutlist	duration	1763		x
+Cutlist	description	135	108	x
+Cutlist	edl	1763	150	x
+Cutlist	edl_date	1756		x
+Cutlist	xml	687	117	x
+Cutlist	xml_date	680		x
+Cutlist	movie	1763	122	x
+Cutlist	movie_date	1755		x
+Cutlist	audio	1757	117	x
+Cutlist	audio_date	1750		x
+Cutlist	qshot_version	1763	15	x
+Cutlist	playlist_id	385		x
+Cutlist	updated_by_id	0		x
+Cutlist	created_by_id	0		x
+Cutlist	project_id	1763		x
+Department	id	12		x
+Department	created_by_str	12	4	x
+Department	updated_by_str	10	2	x
+Department	created_at	12		x
+Department	updated_at	11		x
+Department	retired	12		x
+Department	fm	12		x
+Department	sync_status	0	0
+Department	sync_date	11		x
+Department	code	12	11	x
+Department	order	11		x
+Department	updated_by_id	0		x
+Department	created_by_id	0		x
+GitLog	id	6555		x
+GitLog	retired	6555		x
+GitLog	date	6555		x
+GitLog	year	3079		x
+GitLog	month	3079		x
+Movie	id	70751		x
+Movie	created_at	70751		x
+Movie	updated_at	70749		x
+Movie	retired	70747		x
+Movie	sg	0
+Movie	file_date	70751		x
+Movie	path_root	0	0	x
+Movie	size_bytes	70751		x
+Movie	updated_by_id	0		x
+Movie	created_by_id	0		x
+Movie	project_id	70751		x
+Movie	sequence_id	70751		x
+Movie	shot_id	70751		x
+Movie	file_exists	58697		x
+Movie	status	967	3	x
+Movie	age	12410		x
+Movie	info_date	67859		x
+Movie	version_id	7986		x
+Movie	width	8079		x
+Movie	height	8079		x
+Movie	_date	0
+Movie	_exists	1544
+Movie	is_master	70751		x
+Note	id	77465		x
+Note	status	28	6	x
+Note	retired	75809		x
+Note	closed	77465		x
+Note	sg	0
+Note	project_id	76270		x
+Note	attachment	4491		x
+Note	created_at	77465		x
+Note	updated_at	75060		x
+Note	created_by_id	2		x
+Note	updated_by_id	0		x
+Note	priority	44
+Note	data	214	2204
+Note	attached_files	7		x
+PlayItem	id	10321		x
+PlayItem	updated_by_str	1789	14	x
+PlayItem	created_at	10321		x
+PlayItem	updated_at	1789		x
+PlayItem	retired	9804		x
+PlayItem	duration	10321		x
+PlayItem	order	10321		x
+PlayItem	cut_in	10321		x
+PlayItem	cut_out	10321		x
+PlayItem	edit_in	10321		x
+PlayItem	edit_out	10321		x
+PlayItem	source_in	10321		x
+PlayItem	source_out	10321		x
+PlayItem	audio_offset	10321		x
+PlayItem	updated_by_id	0		x
+PlayItem	created_by_id	0		x
+PlayItem	project_id	9805		x
+PlayItem	sequence_id	9805		x
+PlayItem	shot_id	5615		x
+PlayItem	playlist_id	9762		x
+PlayItem	cutlist_id	5615		x
+PlayItem	version_id	9780		x
+PlayItem	data	0	0	x
+PlayItem	comment	110		x
+Playlist	id	622		x
+Playlist	code	622	41	x
+Playlist	created_by_str	622	14	x
+Playlist	updated_by_str	223	14	x
+Playlist	created_at	622		x
+Playlist	updated_at	223		x
+Playlist	retired	574		x
+Playlist	projectname	574	18	x
+Playlist	_thumbnail	383	1009	x
+Playlist	_thumbnail2	383	1009	x
+Playlist	name	385	16	x
+Playlist	playlist_type	385	9	x
+Playlist	status	385	3	x
+Playlist	description	135	108	x
+Playlist	duration	385		x
+Playlist	updated_by_id	0		x
+Playlist	created_by_id	0		x
+Playlist	project_id	574		x
+Position	code	574	73	x
+Position	created_by_str	574	4	x
+Position	updated_by_str	4	4	x
+Position	created_at	574		x
+Position	updated_at	571		x
+Position	retired	574		x
+Position	id	574		x
+Position	fm	574		x
+Position	name_cached	0	0	x
+Position	name_override	574		x
+Position	role_id	574		x
+Position	rolename	573	28	x
+Position	role_placeholder	574		x
+Position	user_id	574		x
+Position	username	574	36	x
+Position	user_placeholder	574		x
+Position	department_id	555		x
+Position	departmentname	555	10	x
+Position	department_placeholder	574		x
+Position	project_id	574		x
+Position	projectname	574	36	x
+Position	project_placeholder	574		x
+Position	tagstr	0	0	x
+Position	start_date	568		x
+Position	end_date	566		x
+Position	comment	23	34	x
+Position	status	568	6	x
+Position	sync_status	45	34	x
+Position	sync_date	574		x
+Position	workload	573		x
+Position	primary_position	131		x
+Position	employment_type	0	0	x
+Position	order	574		x
+Position	location_override	535	19	x
+Position	responsibility_override	574		x
+Position	updated_by_id	0		x
+Position	created_by_id	0		x
+Project	id	1408		x
+Project	name	1225	44	x
+Project	code	1288	42	x
+Project	status	1013	16	x
+Project	created_by_str	1215	35	x
+Project	updated_by_str	1162	15	x
+Project	created_at	1408		x
+Project	updated_at	1162		x
+Project	retired	1014		x
+Project	fm	263		x
+Project	tb	1310		x
+Project	sg	414
+Project	agency	233	29	x
+Project	client	711	44
+Project	description	281	1158	x
+Project	due	36
+Project	resolution	166	9	x
+Project	fps	282		x
+Project	shortname	22	7
+Project	start_date	117		x
+Project	due_date	108		x
+Project	year	1252		x
+Project	technique	812	16	x
+Project	project_type	980	17	x
+Project	pitch	937		x
+Project	crew_director	12	16
+Project	crew_art_director	6	18
+Project	crew_production_manager	35	23
+Project	project_id	125
+Project	timetracker_id	141
+Project	path_root	895	107	x
+Project	path_root_exists	1408		x
+Project	path_movie	259	187	x
+Project	path_movie_exists	1408		x
+Project	path_online	73	120	x
+Project	path_online_exists	1408
+Project	path_offline	90	125	x
+Project	path_offline_exists	1408
+Project	path_thumbnail	312	70
+Project	_thumbnail_source_exists	1322
+Project	path_thumbnail_source	311	156
+Project	tag_str	19	61	x
+Project	updated_by_id	0		x
+Project	created_by_id	53		x
+Project	timetracker_active	0
+Project	online_verified	742
+Project	youtube	9	72
+Project	vimeo	3	25
+Project	crew_supervisor	11	20
+Project	credits	5	66
+Project	crew_producer	11	34
+Project	report	288	256
+Project	size	282
+Project	file_count	282
+Project	tape	1	4
+Project	path_archive	7	69
+Project	path_tape	40	40
+Project	_thumbnail	791	760	x
+Project	_thumbnail2	791	760	x
+Project	properties	66	47	x
+Project	path_unc	136	100	x
+Project	maya_version	1	4
+Project	projectunc	0	0
+Project	qshot	1408		x
+Project	stage	0	0	x
+Project	brand	280	35	x
+Project	campaign	249	24	x
+Project	path_template	1408		x
+Project	client_id	0
+Project	department	1367		x
+Project	project_setup	0
+Project	url	15	73	x
+Project	has_server_folder	1408		x
+Project	storage_tb	1408		x
+Project	ik_cost	1408		x
+ProjectCost	id	46		x
+ProjectCost	created_by_str	46	4	x
+ProjectCost	updated_by_str	46	2	x
+ProjectCost	created_at	46		x
+ProjectCost	updated_at	46		x
+ProjectCost	retired	37		x
+ProjectCost	fm	46		x
+ProjectCost	code	46	46	x
+ProjectCost	details	46	32	x
+ProjectCost	total_cost	46		x
+ProjectCost	storage_tb	3		x
+ProjectCost	cost_per_tb	3		x
+ProjectCost	sync_date	46		x
+ProjectCost	sync_status	4	24	x
+ProjectCost	project_id	46		x
+ProjectCost	projectname	46	22	x
+ProjectCost	project_placeholder	46		x
+ProjectCost	updated_by_id	0		x
+ProjectCost	created_by_id	0		x
+ProjectFile	id	6191		x
+ProjectFile	variation	576	7	x
+ProjectFile	created_at	6191		x
+ProjectFile	updated_at	6053		x
+ProjectFile	master	0		x
+ProjectFile	retired	6177		x
+ProjectFile	published	6191		x
+ProjectFile	version	0		x
+ProjectFile	tagstr	0	0	x
+ProjectFile	file_created	6191		x
+ProjectFile	file_modified	6191		x
+ProjectFile	file_exists	6191		x
+ProjectFile	file_last_seen	6191		x
+ProjectFile	file_size_bytes	6191		x
+ProjectFile	file_size_mb	6191		x
+ProjectFile	comments	0	0	x
+ProjectFile	data	0		x
+ProjectFile	audit	0	0	x
+ProjectFile	updated_by_id	0		x
+ProjectFile	created_by_id	15		x
+ProjectFile	project_id	6189		x
+ProjectService	id	1491		x
+ProjectService	created_by_str	1491	4	x
+ProjectService	updated_by_str	0	0	x
+ProjectService	created_at	1491		x
+ProjectService	updated_at	1183		x
+ProjectService	retired	1491		x
+ProjectService	fm	1491		x
+ProjectService	code	1491	22	x
+ProjectService	project_id	1491		x
+ProjectService	_projectname	1491	4	x
+ProjectService	service_id	1491		x
+ProjectService	_servicename	1491	17	x
+ProjectService	status	1491	8	x
+ProjectService	groupname	0	0	x
+ProjectService	note	1177	52	x
+ProjectService	mail_support	1182	31	x
+ProjectService	mail_subject	1145	21	x
+ProjectService	mail_body	509		x
+ProjectService	sync_date	1491		x
+ProjectService	sync_status	323	26	x
+ProjectService	updated_by_id	0		x
+ProjectService	created_by_id	0		x
+ProjectService	service_fm	0
+ProjectService	mail_cc	667	21	x
+PublishEvent	id	119772		x
+PublishEvent	created_at	119772		x
+PublishEvent	updated_at	118105		x
+PublishEvent	retired	119770		x
+PublishEvent	name	0	0
+PublishEvent	publish	119772		x
+PublishEvent	master	119772		x
+PublishEvent	release	119772		x
+PublishEvent	public	119772		x
+PublishEvent	tagstr	0	0	x
+PublishEvent	audit	0	0	x
+PublishEvent	data	114744		x
+PublishEvent	sourcefile	0	0
+PublishEvent	updated_by_id	0		x
+PublishEvent	sourcefile_date	117820		x
+PublishEvent	snapshot_date	117588		x
+PublishEvent	created_by_id	3		x
+PublishEvent	project_id	104420		x
+PublishEvent	snapshot	119772		x
+PublishEvent	version	61883		x
+Renderjob	id	330628		x
+Renderjob	name	330628		x
+Renderjob	status	330628		x
+Renderjob	rendertype_override	2	14	x
+Renderjob	peak	58766		x
+Renderjob	cpu_use	27407		x
+Renderjob	deleted	330628		x
+Renderjob	user	330628		x
+Renderjob	groups	330628		x
+Renderjob	timesubmit	328656		x
+Renderjob	timestart	313514		x
+Renderjob	timecomplete	312222		x
+Renderjob	waiting	330628		x
+Renderjob	fucked	330628		x
+Renderjob	running	330628		x
+Renderjob	complete	330628		x
+Renderjob	chunks	330628		x
+Renderjob	api	330628		x
+Renderjob	arnold_log	330628		x
+Renderjob	dirty	330628		x
+Renderjob	shot_id	299261		x
+Renderjob	project_id	315626		x
+Renderjob	tm_timesubmit	58408		x
+Renderjob	tm_timestart	58408		x
+Renderjob	tm_timecomplete	58408		x
+Renderjob	project_done	330628		x
+Renderjob	retired	330628		x
+Renderjob	code	0	0	x
+Renderjob	created_by_str	0	0	x
+Renderjob	created_at	0		x
+Renderjob	updated_at	254371		x
+Renderjob	created_by_id	0		x
+Renderjob	updated_by_id	0		x
+Renderjob	lastupdate	254367		x
+Renderjob	version_id	44186		x
+Renderjob	priority	330628		x
+Reply	id	8945		x
+Reply	status	0	0	x
+Reply	updated_by_str	0	0	x
+Reply	created_at	8945		x
+Reply	updated_at	0		x
+Reply	retired	8933		x
+Reply	sg	0
+Reply	written_by	0	0	x
+Reply	updated_by_id	0		x
+Reply	created_by_id	0		x
+Reply	note_id	8945		x
+Reply	mail_sent	4863		x
+Retired	id	97329		x
+Retired	created_at	97329		x
+Retired	entity_id	97329		x
+Retired	data	97329		x
+Retired	updated_at	720		x
+Retired	updated_by_str	720	2	x
+Retired	updated_by_id	0		x
+Retired	created_by_id	22		x
+Retired	sg	0
+Retired	retired	97329		x
+Retired	restored	97329		x
+Role	id	76		x
+Role	code	76	28	x
+Role	created_by_str	76	4	x
+Role	updated_by_str	67	2	x
+Role	created_at	76		x
+Role	updated_at	75		x
+Role	retired	73		x
+Role	label_no	45	20	x
+Role	label_en	45	20	x
+Role	location	55	19	x
+Role	category	31	10	x
+Role	order	74		x
+Role	cost_day	57		x
+Role	description	3		x
+Role	responsibility	52		x
+Role	requirements	0		x
+Role	bonus	15		x
+Role	department_id	75		x
+Role	updated_by_id	0		x
+Role	created_by_id	0		x
+Role	fm	76		x
+Role	sync_status	0	0	x
+Role	sync_date	75		x
+Scene	id	6267		x
+Scene	created_at	6267		x
+Scene	updated_at	5415		x
+Scene	retired	6261		x
+Scene	sg	15
+Scene	description	0	0	x
+Scene	updated_by_id	0		x
+Scene	created_by_id	0		x
+Scene	project_id	6243		x
+Scene	sequence_id	6172		x
+Scene	path_root	0	0	x
+Scene	path_base	0	0	x
+SchemaColumnDefault	id	6		x
+SchemaColumnDefault	project_id	3		x
+SchemaColumnDefault	projectname	3	12	x
+SchemaColumnDefault	entity_type	6	7	x
+SchemaColumnDefault	code	0	0
+SchemaColumnDefault	column_name	6	14	x
+SchemaColumnDefault	values	6		x
+SchemaColumnDefault	retired	6		x
+SchemaColumnDefault	datatype	6	4	x
+SchemaColumnDefault	created_by_str	0	0
+SchemaColumnDefault	updated_by_str	0	0
+SchemaColumnDefault	created_at	2
+SchemaColumnDefault	updated_at	2
+SchemaColumnDefault	created_by_id	0
+SchemaColumnDefault	updated_by_id	0
+Sequence	id	4428		x
+Sequence	old_name	223	11
+Sequence	retired	3871		x
+Sequence	created_at	4253		x
+Sequence	updated_at	4345		x
+Sequence	sg	1094
+Sequence	description	961	1527	x
+Sequence	location	1496	548	x
+Sequence	time_of_day	922	71	x
+Sequence	updated_by_id	0		x
+Sequence	created_by_id	4		x
+Sequence	project_id	4322		x
+Sequence	path_root	9	56
+Sequence	shot_count	3253		x
+Sequence	cut_duration	3240		x
+Sequence	int_ext	1	3
+Sequence	screenplay	22	2186
+Sequence	movie_date	7
+Sequence	fps	0	0
+Sequence	old_code	6	5
+Sequence	animatic_2	4	1
+Sequence	animatic_3	4	18
+Sequence	char_names	1461	534	x
+Sequence	__path_thumbnail	240	95
+Sequence	__path_thumbnail_source	0	0
+Sequence	audio	1488	117	x
+Sequence	seq_grouping	163	6
+Sequence	water	0	0
+Sequence	mood	0	0
+Sequence	_thumbnail	2849	2106	x
+Sequence	_thumbnail2	2849	2106	x
+Sequence	production_order	4428		x
+Sequence	_note_count	1300	84	x
+Sequence	tagstr	381	28	x
+Sequence	current_step	674	6	x
+Service	id	12		x
+Service	created_by_str	12	4	x
+Service	updated_by_str	11	2	x
+Service	created_at	12		x
+Service	updated_at	11		x
+Service	retired	12		x
+Service	fm	12		x
+Service	code	12	19	x
+Service	type	11	7	x
+Service	order	11		x
+Service	description	11	33	x
+Service	mail_support	11	29	x
+Service	mail_cc	10	26	x
+Service	mail_subject	11	17	x
+Service	sync_date	11		x
+Service	sync_status	0	0	x
+Service	updated_by_id	0		x
+Service	created_by_id	0		x
+Shot	id	53594		x
+Shot	path_root	1461	71
+Shot	comments	880	281
+Shot	created_at	53555		x
+Shot	updated_at	53010		x
+Shot	retired	41504		x
+Shot	sg	10232
+Shot	cut_duration	53594		x
+Shot	cut_order	37015		x
+Shot	aspect_ratio	2519
+Shot	cut_in	49534		x
+Shot	cut_out	49534		x
+Shot	edit_in	53594		x
+Shot	edit_out	53594		x
+Shot	play_in	53594
+Shot	play_out	53594
+Shot	published	112	19
+Shot	updated_by_id	0		x
+Shot	created_by_id	7		x
+Shot	project_id	48953		x
+Shot	sequence_id	44105		x
+Shot	scene_id	22069		x
+Shot	_thumbnail	42553		x
+Shot	audio_offset	42219		x
+Shot	screenplay	417	8794	x
+Shot	int_ext	326	8
+Shot	fps	34932		x
+Shot	movie_duration	0	0
+Shot	movie_date	389
+Shot	movie_path	0	0
+Shot	data	0	0
+Shot	priority	53594		x
+Shot	has_dialogue	25951
+Shot	fitte	1
+Shot	shotgroup_id	1021		x
+Shot	shotgroup_name	1	23
+Shot	old_name	1120	19
+Shot	sm_mattepaint	1793	45	x
+Shot	sm_passes	933	398	x
+Shot	sm_cheese	359	18
+Shot	sm_anim	2276	761	x
+Shot	sm_set	1573	256	x
+Shot	sm_prop_anim	2212	151
+Shot	sm_prop_special	197	25
+Shot	sm_rig	2511	1111	x
+Shot	sm_camera	1516	256	x
+Shot	sm_schedule	17	6
+Shot	sm_vfx	1675	492	x
+Shot	vfx_chromakey	40410		x
+Shot	vfx_mattepainting	40406		x
+Shot	vfx_setextension	40595		x
+Shot	vfx_rigremoval	40406		x
+Shot	vfx_roto	40443		x
+Shot	vfx_cg	29446
+Shot	vfx_tracking	40407		x
+Shot	vfx_prep	29446
+Shot	vfx_comp	29446
+Shot	sm_match	1020	10
+Shot	sm_anm_cuts	888	19
+Shot	sm_breakdown_status	2315	13
+Shot	sm_puppet_count	10494
+Shot	sched_unit	1735
+Shot	sched_date	1732
+Shot	sched_anim	2914	19
+Shot	shoot_started	2683
+Shot	shoot_approved	72
+Shot	shoot_finished	2637
+Shot	rotate	35347		x
+Shot	sched_start	0
+Shot	sched_end	0
+Shot	shoot_week	4360
+Shot	comp_week	567
+Shot	dialogue	1727	512	x
+Shot	dialogue_english	1695	512	x
+Shot	vfx_deflicker	29446
+Shot	vfx_denoise	0
+Shot	vfx_backdrop	53594
+Shot	vfx_5k	29446
+Shot	ignore	0
+Shot	splitscreen	54	10
+Shot	lut	317	8
+Shot	_metadata	15	25
+Shot	xsheet_created	3433
+Shot	audio_created	5019
+Shot	xsheet_audio_offset	971
+Shot	sm_crop	1081	11
+Shot	sm_anim2	1090
+Shot	sm_exposures	1017
+Shot	sm_take_count	935
+Shot	__path_thumbnail_source	1209	120
+Shot	cut_data	16544		x
+Shot	sec_per_day	53594		x
+Shot	sched_setup_time	53594
+Shot	sched_light_time	53594
+Shot	sm_custom_light	5	19
+Shot	parent_id	51
+Shot	_cache_parent_child	90	187
+Shot	sm_shoot_comment	0	0
+Shot	vfx_3d	0
+Shot	sec_per_day_layout	53594		x
+Shot	sm_framing	152	3	x
+Shot	sm_focuspull	53401		x
+Shot	sm_cameradata	3001		x
+Shot	sm_focallength	53594		x
+Shot	slatenames	1474	36	x
+Shot	slate_count	53594		x
+Shot	var_groom	484	39	x
+Shot	var_look	250	45	x
+Shotgroup	id	476		x
+Shotgroup	code	476	13	x
+Shotgroup	created_by_str	476	6	x
+Shotgroup	updated_by_str	449	6	x
+Shotgroup	created_at	476		x
+Shotgroup	updated_at	449		x
+Shotgroup	retired	465		x
+Shotgroup	sg	0
+Shotgroup	projectname	471	17	x
+Shotgroup	name	476	157	x
+Shotgroup	count	0		x
+Shotgroup	shotnames	0	0	x
+Shotgroup	updated_by_id	0		x
+Shotgroup	created_by_id	0		x
+Shotgroup	project_id	471		x
+Shotgroup	slate_id	0
+Skattefunn	id	48372		x
+Skattefunn	date	48372		x
+Skattefunn	ac_number	43144		x
+Skattefunn	hours	48372		x
+Skattefunn	fm	40458
+Skattefunn	ac_id	40458		x
+Skattefunn	tt	7914		x
+Skattefunn	year	48372		x
+Skattefunn	month	48372		x
+Skattefunn	day	48372		x
+Skattefunn	retired	48372
+Skattefunn	skattehours	48372		x
+Skattefunn	skattefunny	48372		x
+Skattefunn	ignore	48372		x
+Skattefunn	skattecomment	151	34	x
+Skattefunn	user_id	46532		x
+Skattefunn	fm_project_id	6740		x
+Skattefunn	project_id	29574		x
+Skattefunn	sourcedata	0		x
+Slate	id	6673		x
+Slate	created_at	6673		x
+Slate	updated_at	6605		x
+Slate	retired	1155		x
+Slate	projectname	1149	19	x
+Slate	tagstr	198	37	x
+Slate	comment	6	296	x
+Slate	unit	1962	2	x
+Slate	setup	42	31	x
+Slate	hdri	810	39	x
+Slate	optitrack	1157
+Slate	moco	6673		x
+Slate	shoot_start	851		x
+Slate	shoot_end	831		x
+Slate	assetnames	879	488	x
+Slate	seqnames	1069	27	x
+Slate	shotnames	1059	237	x
+Slate	takenames	876	343	x
+Slate	seqcount	6673		x
+Slate	shotcount	6673		x
+Slate	takecount	6673		x
+Slate	animator	0	0	x
+Slate	lighting_camera	864	14	x
+Slate	camera_assistant	779	17	x
+Slate	camera	876	2	x
+Slate	lens	917	6	x
+Slate	focal_length	5869		x
+Slate	focus_dist	6673		x
+Slate	aperture	692	3	x
+Slate	rotate	6646		x
+Slate	local_shoot	6673
+Slate	local_purged	1169
+Slate	moved	1212
+Slate	machine	942	11	x
+Slate	updated_by_id	0		x
+Slate	created_by_id	42		x
+Slate	project_id	1150		x
+Slate	smunitsetup_id	0
+Slate	smlightsetup_id	4		x
+Slate	focus_pull	4191		x
+Slate	naming	6673		x
+Slate	copied	6673
+SmLightSetup	id	243		x
+SmLightSetup	code	243	39	x
+SmLightSetup	created_by_str	243	12	x
+SmLightSetup	updated_by_str	4	4	x
+SmLightSetup	created_at	243		x
+SmLightSetup	updated_at	4		x
+SmLightSetup	retired	243		x
+SmLightSetup	projectname	243	19	x
+SmLightSetup	_thumbnail	0	0	x
+SmLightSetup	_thumbnail2	0	0	x
+SmLightSetup	unit	243		x
+SmLightSetup	status	0	0	x
+SmLightSetup	location	243	22	x
+SmLightSetup	time_of_day	243	23	x
+SmLightSetup	version	243		x
+SmLightSetup	comments	0		x
+SmLightSetup	seqnames	3	13	x
+SmLightSetup	slatenames	3	27	x
+SmLightSetup	slate_count	3		x
+SmLightSetup	hdri_path	243	76	x
+SmLightSetup	updated_by_id	0		x
+SmLightSetup	created_by_id	3		x
+SmLightSetup	project_id	243		x
+Software	id	49		x
+Software	name	49	24	x
+Software	code	49	24	x
+Software	created_by_str	49	7	x
+Software	updated_by_str	49	12	x
+Software	created_at	49		x
+Software	updated_at	49		x
+Software	retired	49		x
+Software	fm	43		x
+Software	type	47	20	x
+Software	cost_nok	47		x
+Software	description	39	126	x
+Software	cost_per_tb	0		x
+Software	url	45	82	x
+Software	sync_date	43		x
+Software	sync_status	0	0	x
+Software	updated_by_id	0		x
+Software	created_by_id	0		x
+Software	_thumbnail	49	775	x
+Software	_thumbnail2	49	775	x
+SoftwareAssignment	id	1757		x
+SoftwareAssignment	code	1757	58	x
+SoftwareAssignment	active	1757		x
+SoftwareAssignment	status	1711	14	x
+SoftwareAssignment	user_id	1754		x
+SoftwareAssignment	_username	1751	48	x
+SoftwareAssignment	software_id	1754		x
+SoftwareAssignment	_softwarename	1757	24	x
+SoftwareAssignment	created_by_str	1726	12	x
+SoftwareAssignment	updated_by_str	1072	12	x
+SoftwareAssignment	created_at	1757		x
+SoftwareAssignment	updated_at	1072		x
+SoftwareAssignment	retired	1027		x
+SoftwareAssignment	created_by_id	0		x
+SoftwareAssignment	updated_by_id	0		x
+SoftwareAssignment	comment	70	9
+Stuff	id	8		x
+Stuff	code	8	62	x
+Stuff	projectname	0	0	x
+Stuff	text	6		x
+Stuff	data	3		x
+Stuff	number	0		x
+Stuff	entity_type	0	0	x
+Stuff	created_by_str	7	2	x
+Stuff	updated_by_str	0	0	x
+Stuff	created_at	6		x
+Stuff	updated_at	0		x
+Stuff	retired	8		x
+Stuff	updated_by_id	0		x
+Stuff	created_by_id	0		x
+Stuff	project_id	0		x
+Take	id	12634		x
+Take	created_at	12634		x
+Take	retired	12092		x
+Take	oldest_frame	701		x
+Take	started	7649		x
+Take	finished	9623		x
+Take	takenum	11578		x
+Take	take	2349	2
+Take	exposure_num	2366
+Take	exposures	9232		x
+Take	length_full	2580		x
+Take	length_real	9797		x
+Take	camera_motion	1107	16	x
+Take	aspect	2322
+Take	pushin	0
+Take	fps	0
+Take	omit	0
+Take	updated_at	12525		x
+Take	updated_by_id	0		x
+Take	created_by_id	105		x
+Take	project_id	12522		x
+Take	path_root	25	100
+Take	head	24
+Take	tail	21
+Take	length	0
+Take	xml	0	0
+Take	sg	0
+Take	notes	0	0	x
+Take	audio_offset	5651		x
+Take	path_base	8	102
+Take	sequence_id	7559		x
+Take	length_xsheet	9723		x
+Take	path_exposure	0	0
+Take	description	1510	178	x
+Take	created	5659		x
+Take	cut_in	6812		x
+Take	cut_out	7206		x
+Take	local_shoot	12527
+Take	moved	12524
+Take	main_layer	0
+Take	rotate	5683		x
+Take	audio_offset_dragon	0
+Take	local_purged	9828
+Take	main	6392		x
+Take	_overrides	0	0
+Take	tagstr	1852	46	x
+Take	comment_shot	0	0
+Take	cut_in_tc	1676	11	x
+Take	cut_out_tc	1676	11	x
+Take	shoot_day	965
+Take	slate_id	2508		x
+Take	slatename	2480	22	x
+Take	slate_status	2480	5	x
+Task	id	355525		x
+Task	sg	17136
+Task	created_at	355525		x
+Task	updated_at	320041		x
+Task	retired	307495		x
+Task	status_changed	297943		x
+Task	start_date	12408		x
+Task	due_date	12504		x
+Task	bid_days	78425		x
+Task	days_adjust	68430		x
+Task	worked	32563		x
+Task	remaining	78465		x
+Task	priority	330171		x
+Task	taskgroup_id	8355		x
+Task	custom_task	355041		x
+Task	duration	5969
+Task	updated_by_id	0		x
+Task	created_by_id	8		x
+Task	project_id	308651		x
+Task	sequence_id	22308		x
+Task	scene_id	41		x
+Task	shot_id	244164		x
+Task	asset_id	38353		x
+Task	progress	355525
+Task	duration_str	2121	6
+Task	estimate_str	352	13
+Task	parent_step	0	0
+Task	slate_id	0		x
+Task	tb	305188		x
+TaskGroup	id	2115		x
+TaskGroup	retired	2087		x
+TaskGroup	projectname	2081	36	x
+TaskGroup	fm	1581
+TaskGroup	tb	1881		x
+TaskGroup	work_type	11
+TaskGroup	category	27	18	x
+TaskGroup	code	2115	66	x
+TaskGroup	code2	1784	104	x
+TaskGroup	label	455	49	x
+TaskGroup	_nfi_category	2114	35	x
+TaskGroup	_nfi_name	2114	60	x
+TaskGroup	_nfi_number	2111		x
+TaskGroup	_fm_number	1566
+TaskGroup	start_date	398		x
+TaskGroup	end_date	408		x
+TaskGroup	ended	2115		x
+TaskGroup	sync_status	0	0	x
+TaskGroup	sync_date	0		x
+TaskGroup	qshot_type	1898	8	x
+TaskGroup	asset_type	249	8	x
+TaskGroup	step	511	10	x
+TaskGroup	billable	2115		x
+TaskGroup	order	1811		x
+TaskGroup	errors	126	136
+TaskGroup	created_by_str	2115	15	x
+TaskGroup	updated_by_str	2030	15	x
+TaskGroup	created_at	2115		x
+TaskGroup	updated_at	2030		x
+TaskGroup	updated_by_id	0		x
+TaskGroup	created_by_id	1		x
+TaskGroup	project_id	2081		x
+TaskGroup	taskgroupdefault_id	2089		x
+TaskGroup	custom1	1549
+TaskGroup	custom2	1204
+TaskGroup	custom3	0
+TaskGroup	taskwork_count	2115		x
+TaskGroup	taskwork_total	2115		x
+TaskGroup	comment	0	0
+TaskGroup	category_override	2115
+TaskGroup	label_override	2115
+TaskGroup	comment_required	0		x
+TaskGroupDefault	id	1766		x
+TaskGroupDefault	category	1766	35	x
+TaskGroupDefault	category_label	1766	45	x
+TaskGroupDefault	code	1766	60	x
+TaskGroupDefault	label	1766	45	x
+TaskGroupDefault	number	1762		x
+TaskGroupDefault	version	1765		x
+TaskGroupDefault	qvisten_custom	1766
+TaskGroupDefault	fm	1113
+TaskGroupDefault	qshot_type	69	8	x
+TaskGroupDefault	asset_type	41	4	x
+TaskGroupDefault	step	69	9	x
+TaskGroupDefault	description	209	36	x
+TaskGroupDefault	created_by_str	1340	10	x
+TaskGroupDefault	updated_by_str	1744	15	x
+TaskGroupDefault	created_at	1740		x
+TaskGroupDefault	updated_at	1744		x
+TaskGroupDefault	retired	1765		x
+TaskGroupDefault	important	1766
+TaskGroupDefault	taskgroup_count	1766		x
+TaskGroupDefault	category_number	1766		x
+TaskGroupDefault	comment	0	0
+TaskGroupDefault	hidden	1766		x
+TaskGroupDefault	_thumbnail	211		x
+TaskGroupDefault	_thumbnail2	211		x
+TaskGroupDefault	comment_required	1766		x
+TaskGroupDefault	updated_by_id	0		x
+TaskGroupDefault	created_by_id	0		x
+TaskWork	id	113255		x
+TaskWork	tb	1
+TaskWork	date	113255		x
+TaskWork	hours	93091		x
+TaskWork	taskgroup_id	99425		x
+TaskWork	task_id	99391		x
+TaskWork	sync_date	62662
+TaskWork	project_id	99393		x
+TaskWork	user_id	99386		x
+TaskWork	retired	99385		x
+TaskWork	updated_at	58879		x
+TaskWork	created_at	113254		x
+TaskWork	updated_by_id	0		x
+TaskWork	created_by_id	48		x
+TaskWork	fm	56753
+TaskWork	_metadata	14745		x
+TaskWork	sync_errors	184	319
+TaskWork	tidsbanken_id	0
+TaskWork	debug	1037		x
+TaskWork	hours_updated	89		x
+TaskWork	status_updated	179	19	x
+TidsBiffen	id	61396		x
+TidsBiffen	taskwork_id	60737		x
+TidsBiffen	user_id	61396		x
+TidsBiffen	sync_date	61396		x
+TidsBiffen	updated_by_str	0	0	x
+TidsBiffen	created_at	61396		x
+TidsBiffen	updated_at	0		x
+TidsBiffen	errors	0
+User	id	462		x
+User	login	238	48	x
+User	shortname	444	47	x
+User	name	458	48	x
+User	active	462		x
+User	updated_by_id	0		x
+User	updated_by_str	453	12	x
+User	created_at	461		x
+User	tb	117		x
+User	firstname	442	19	x
+User	middlename	59	14	x
+User	lastname	434	20	x
+User	code	462	47	x
+User	info	322	63	x
+User	title	0	0	x
+User	email	228	59	x
+User	long_gone	462		x
+User	updated_at	453		x
+User	email_private	100	33	x
+User	retired	418		x
+User	phone	106	16	x
+User	created_by_str	450	35	x
+User	created_by_id	7		x
+User	_read_notes	41		x
+User	bookmarks	0
+User	location	292	16	x
+User	remote	462		x
+User	tagstr	0	0
+User	intern	16
+User	superuser	4
+User	poweruser	9
+User	assign_tasks	462		x
+User	_thumbnail	276	649	x
+User	name_os	167	27
+User	settings	1
+User	aliases	7	36
+User	qshot_user	462		x
+User	postcode	450		x
+User	address	1	22	x
+User	city	0	0	x
+User	nationality	0	0	x
+User	languages	4	9	x
+User	country	0	0	x
+User	start_date	16		x
+User	end_date	16		x
+User	payment_type	51	7	x
+User	sg	155
+User	fm	172		x
+User	fm_shortname	169	28	x
+User	fm_nickname	169	19	x
+User	shotgun_status	155	3
+User	timetracker_id	40
+User	__path_thumbnail_source	90	66
+User	__path_thumbnail	90	69
+User	ms_project_name	91	27
+User	employee_id	216
+User	_thumbnail2	276	649	x
+User	data	1		x
+UserService	id	598		x
+UserService	created_by_str	598	4	x
+UserService	updated_by_str	0	0	x
+UserService	created_at	598		x
+UserService	updated_at	590		x
+UserService	fm	598		x
+UserService	code	598	47	x
+UserService	user_id	598		x
+UserService	_username	598	36	x
+UserService	service_id	598		x
+UserService	_servicename	598	19	x
+UserService	status	598	8	x
+UserService	note	588	29	x
+UserService	data	0	0	x
+UserService	start_date	58		x
+UserService	end_date	0		x
+UserService	mail_support	590	31	x
+UserService	mail_cc	373	26	x
+UserService	mail_subject	590	17	x
+UserService	mail_body	301	993	x
+UserService	meta	301	101	x
+UserService	updated_by_id	0		x
+UserService	created_by_id	0		x
+UserService	retired	598		x
+UserService	service_fm	598		x
+UserService	user_fm_name	594	20	x
+UserService	service_fm_name	598	19	x
+Version	id	292430		x
+Version	created_at	292423		x
+Version	updated_at	277178		x
+Version	retired	275911		x
+Version	sg	0
+Version	current	1		x
+Version	source_in	292402		x
+Version	source_out	292402		x
+Version	length	287913		x
+Version	head	37235		x
+Version	tail	24872		x
+Version	oldest	292406		x
+Version	newest	292406		x
+Version	movie_date	18241		x
+Version	movie_outdated	15975		x
+Version	days	105443
+Version	age_difference	109561
+Version	size	266369		x
+Version	equal_length	50373
+Version	overshoot	7794
+Version	movie	0	0	x
+Version	_id_passes	0	0
+Version	_render_passes	82471		x
+Version	_errors	88775		x
+Version	missing_frameranges	219982		x
+Version	updated_by_id	0		x
+Version	created_by_id	0		x
+Version	project_id	276747		x
+Version	sequence_id	274920		x
+Version	shot_id	275972		x
+Version	master	289775		x
+Version	version_count	0
+Version	audio_offset	35905		x
+Version	comment	23243		x
+Version	take_id	16918		x
+Version	rotate	110082		x
+Version	_metadata	166801		x
+Version	lut	1028	4
+Version	_thumbnail	288809		x
+Version	_thumbnail2	288634		x
+Version	version_number	255295		x
+Version	date_proxy	24583		x
+Version	date_fullres	0		x
+Version	date_dnxhd	107111		x
+Version	date_h264	95362		x
+Version	has_proxy	2404		x
+Version	has_fullres	0		x
+Version	has_dnxhd	106818		x
+Version	has_h264	101243		x
+Version	blast_version	290597		x
+Version	width	292430		x
+Version	height	292430		x
+Version	deep	223564		x

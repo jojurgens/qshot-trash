@@ -32,7 +32,7 @@ if __name__=='__main__':
 
 import qshot
 from qshot.qt.QtCore import QThread, Signal
-from qshot import _api_request
+from qshot.lib.daniels_funky_wrapper import _api_request
 from qshot import loggers
 from qshot.core import credentials
 CREDENTIALS = credentials.rest_credentials()
@@ -100,7 +100,9 @@ class RequestThread(QThread):
 						"end": params['date'].strftime('%Y-%m-%d')
 						})
 					response = _api_request(
-						'qclock/fleskesaldo', {
+						'qclock/fleskesaldo',
+						swallow_errors = True,
+						params = {
 							"user_id": params['user_tb'],
 							"start": "1940-04-09",
 							"end": params['date'].strftime('%Y-%m-%d')

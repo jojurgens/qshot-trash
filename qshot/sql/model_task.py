@@ -119,7 +119,6 @@ class TaskGroupDefault(EntityBase, DeclarativeBase, _b.Thumbnail_mixin):
 	category_label      = _column('category_label',  sq.String(128))  # type: str # type: ignore
 	number              = _column('number',          sq.Integer)      # type: int # type: ignore
 	version             = _column('version',         sq.Integer)      # type: int # type: ignore
-	#fm                 = _column('fm',              sq.Integer)      # type: int # type: ignore
 	description         = _column('description',     sq.String(1024)) # type: str # type: ignore
 	qshot_type          = _column('qshot_type',      sq.String(32))   # type: str # type: ignore
 	asset_type          = _column('asset_type',      sq.String(64))   # type: str # type: ignore
@@ -144,7 +143,6 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	_column_config = {
 		'docstrings': {
-			'fm':                'Filemaker/Qore id',
 			'tb':                'Tidsbanken id',
 			'category':          'Overrides TaskGroupDefault.category - queries should use value from TaskGroupDefault when empty',
 			'code':              'Overrides of TaskGroupDefault.code - queries should use value from TaskGroupDefault when empty',
@@ -184,7 +182,6 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_column = lambda k, t, cnf=_column_config, **kwargs: _make_column(k, t, cnf, **kwargs)
 
 
-	#fm              = _column('fm',               sq.Integer)         # type: int   # type: ignore
 	tb               = _column('tb',               sq.Integer)         # type: int   # type: ignore
 	category         = _column('category',         sq.String(128))     # type: str   # type: ignore
 	code             = _column('code',             sq.String(128))     # type: str   # type: ignore
@@ -530,7 +527,6 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	step            = _column('step',            sq.String(32),   no_events=True)   # type: str
 	hours           = _column('hours',           sq.Float)                          # type: float
 	comment         = _column('comment',         sq.Unicode(1024))                  # type: str
-	#fm              = _column('fm',              sq.Integer,     no_events=True)   # type: int
 	status          = _column('status',          sq.String(32),  no_events=True)    # DEPRECATE 2023.10.12
 	groupname       = _column('groupname',       sq.String(128), no_events=True)    # Deprecate?
 	_metadata       = _column('_metadata',       sq.Text)                           # type: str
@@ -576,6 +572,46 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		LOG.info("Adding TidsBiffen record '%s'" % tb.code)
 		return tb
 
+	# from qs4:
+	"""
+	def _validate_taskwork(self, **kwargs):
+		if hasattr(self, '_validation_passed'):
+			return
+		from qshot.api.taskwork import validate_taskwork, TaskWorkError
+		validated, messages = validate_taskwork(self, **kwargs)
+		if not validated:
+			raise TaskWorkError(messages)
+
+	@sq.orm.validates('hours')
+	def _validate_hours(self, key, value):
+		# type: (TaskWork, str, float) -> float
+		if value is None:
+			return 0
+		self._validate_taskwork(hours=value)
+		if self.status=='apr':
+			# Changing hours that have been approved is not allowed, and should
+			# have been caught somewhere upstairs in the gui. Just return the
+			# original value here, so that no changes are made
+			return self.hours
+		if value != self.hours:
+			self._add_sync_records('hours', value)
+			self.hours_updated = dt.datetime.now()
+		return value
+
+	@sq.orm.validates('status')
+	def _validate_status(self, key, value):
+		# type: (TaskWork, str, str) -> str
+		from qshot.config import Permissions
+		if (
+			self.status in ('chk', 'apr')
+			and qshot.LoggedInUser.data['login'] not in Permissions.approve_hours
+		):
+			return self.status
+		if self.status != value:
+			self.status_updated = dt.datetime.now()
+		return value
+	"""
+
 	@sq.orm.validates('hours')
 	def _validate_hours(self, key, value):
 		# type: (TaskWork, str, float) -> float
@@ -584,6 +620,8 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 			# have been caught somewhere upstairs in the gui. Just return the
 			# original value here, so that no changes are made
 			return self.hours
+		if value is None:
+			return 0
 		if value != self.hours:
 			self._add_sync_records('hours', value)
 			self.hours_updated = dt.datetime.now()

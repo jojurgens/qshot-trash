@@ -49,6 +49,7 @@ def _update_entities(entity_type,
                      declarative = True,
                      events = None,
                      callback = None,
+                     recycle = True,
                      **secret_debug_arguments):
 	"""
     Makes database updates to any number of entities of the same type.
@@ -103,8 +104,10 @@ def _update_entities(entity_type,
 	if not declarative and events:
 		raise qshot.exc.ArgumentError('events cannot be used when declarative is False')
 
-	result = _update_declarative(entity_type, changes, events,
-                                 commit=True, precommit=precommit)
+	result = _update_declarative(
+	    entity_type, changes, events,
+	    commit=True, precommit=precommit, recycle=recycle
+	)
 
 	# -------------------------------------------------------------------------
 	if activity or 'batch_update_activity' in secret_debug_arguments:
@@ -165,6 +168,7 @@ def batch_update(
         declarative = True,
         events = None,
         callback = None,
+        recycle = True,
         **secret_debug_arguments
     ):
 	"""
@@ -223,11 +227,13 @@ def batch_update(
 	    constants.ACTIVITY_DATA: []}
 
 	for entity_type, entity_changes in changes_by_type.items():
-		enttype_result = _update_entities(entity_type=entity_type,
-		                                  changes=entity_changes,
-		                                  activity=activity, precommit=precommit,
-		                                  events=events, callback=callback,
-		                                  **secret_debug_arguments)
+		enttype_result = _update_entities(
+		    entity_type,
+		    changes=entity_changes,
+		    recycle=recycle, activity=activity, precommit=precommit,
+		    events=events, callback=callback,
+		    **secret_debug_arguments
+		)
 		result[constants.CHANGED].extend(enttype_result[constants.CHANGED])
 		result[constants.UNCHANGED2].extend(enttype_result[constants.UNCHANGED])
 		activity_result = enttype_result.get(constants.ACTIVITY_DATA, [])
@@ -322,7 +328,10 @@ def _save_activity(entity_type, changes, activity, secret_debug_arguments):
 	# should just return list here
 	return activity_record, ac_data
 
-def _update_declarative(entity_type, changes, events=True, commit=True, precommit=False):
+def _update_declarative(
+        entity_type, changes, 
+        events=True, commit=True, precommit=False, recycle=True
+    ):
 	"""
 	Perform given changes, using qshot.sql.model. ::
 
@@ -350,20 +359,20 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	"""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
-	if qshot._API2 and 'api2' not in __file__:
-		qshot.RAISE_HELL('Shouldnt have made it here')
 
 	# Todo: Maybe merge this with set_value()
 	LOG.info(u'Update %s: ' % changes)
 
-	# Replace SqlAlchemy sessions. We always do this before any write, just to
-	# be on the safe side, since things will go spectacularly wrong if database
-	# connection has been broken since last read/write - plus doing this is faster
-	# than SqlAlchemy suddenly deciding to re-fetch hundreds of previously fetchd records.
-	sqh.replace_sessions(caller='api._update_declarative')
+	if recycle:
+		# Replace SqlAlchemy sessions. We always do this before any write, just to
+		# be on the safe side, since things will go spectacularly wrong if database
+		# connection has been broken since last read/write - plus doing this is faster
+		# than SqlAlchemy suddenly deciding to re-fetch hundreds of previously fetchd records.
+		# TODO 2024: This is AMAZINGLY bad design and needs to be changed!
+		sqh.replace_sessions(caller='api._update_declarative')
 
 	kwargs = locals().copy()
-	del changes, events, commit
+	del changes, events, commit, recycle
 
 	# Check if events should be logged
 	if kwargs['events'] is not None:

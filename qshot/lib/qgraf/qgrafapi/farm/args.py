@@ -16,7 +16,7 @@ from the user/Grafana.
 '''
 
 import datetime
-from dateutil import tz
+## from dateutil import tz # py 3.12 needs sys.path fix here, but we're not using this right now anyway
 import re
 
 _FLASK = 'qshot' not in __file__
