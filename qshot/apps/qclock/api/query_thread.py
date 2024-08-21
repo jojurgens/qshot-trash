@@ -102,11 +102,14 @@ class RequestThread(QThread):
 					response = _api_request(
 						'qclock/fleskesaldo',
 						swallow_errors = True,
-						params = {
-							"user_id": params['user_tb'],
-							"start": "1940-04-09",
-							"end": params['date'].strftime('%Y-%m-%d')
-						}
+						#params = {
+						#	"user_id": params['user_tb'],
+						#	"start": "1940-04-09",
+						#	"end": params['date'].strftime('%Y-%m-%d')
+						#}
+						user_id = params['user_tb'],
+						start = "1940-04-09",
+						end = params['date'].strftime('%Y-%m-%d')
 					)
 				self.sentRequest.emit(operation, response, params, time.time()-tm)
 				self._requests.pop(0)
