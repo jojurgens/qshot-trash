@@ -193,7 +193,7 @@ def get_dates(files=None, epochs=None):
 ##	return yeah
 
 def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
-             suffix_past='ago', suffix_future='from now'):
+             suffix_past='ago', suffix_future='from now', show_days=False):
 	'''Returns a ``datetime.timedelta`` as days, hours, minutes, seconds.'''
 	# todo: days in the future
 	import qshot.lib.helpers as hlp
@@ -245,6 +245,7 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 
 	text = ''
 	if days:
+		what = ''
 		count_weeks = {}
 		for i in range2(10):
 			for d in range2(i*7, (i+1)*7):
@@ -256,12 +257,18 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 		#	text = '2 weeks'
 		elif days >= 21 and days < 62:
 			text = '%i weeks' % count_weeks[days]
+			what = 'weeks'
 		elif days >= 62:
 			years = (days / 31) / 12
 			if years >= 2:
 				text = '%s years' % round(years, 1)
+				if years <= 1:
+					what = '1_year'
+				else:
+					what = 'years'
 			else:
 				text = '%i months' % (days // 31)
+				what = 'months'
 		elif h:
 			text = '%s, %s' % (str_days, str_hours)
 		else:
@@ -278,7 +285,10 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 			text = str_minutes
 
 	if day_diff > 0:
-		return text + ' ' + suffix_past
+		if show_days and what in ('weeks', 'months', '1_year'):
+			return text + ' ' + suffix_past + ' (%i d)' % days
+		else:
+			return text + ' ' + suffix_past
 
 	return text + ' ' + suffix_future
 
