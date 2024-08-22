@@ -1,3 +1,4 @@
+import os, sys
 import unittest
 
 class TestGui(unittest.TestCase):
@@ -7,8 +8,7 @@ class TestGui(unittest.TestCase):
 		from qshot.qt import QtGui
 		QtGui.QApplication.instance().exec_()
 
-if __name__=='__main__':
-	import os, sys
+def launch_all():
 	dirname = os.path.dirname
 
 	root = dirname(dirname(__file__))
@@ -19,3 +19,6 @@ if __name__=='__main__':
 	os.startfile(root + '/qshot/apps/qclock/__main__.py')
 	os.startfile(root + '/packages/qload/launch.py')
 	os.startfile(root + '/qshot/apps/taskstatus/taskstatus.pyw')
+
+if __name__=='__main__':
+	unittest.main()

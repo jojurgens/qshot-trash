@@ -1,4 +1,4 @@
-__version__ = '3.16.2'
+__version__ = '3.16.3-beta1'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging
@@ -825,10 +825,10 @@ def setup_logging_output(
 
 def setup_test_environment(username='', sqlite=True, testdb=False):
 	from qshot.sql.database import DatabaseConfig
-	if testdb or os.getenv('MYSQL_UNITTEST')=='True':
+	if testdb or os.getenv('MYSQL_UNITTEST'):
 		os.environ['QSHOT_TEST_DB'] = '1'
 		sqlite = False
-	if sqlite:
+	elif sqlite:
 		os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
 	DatabaseConfig(sqlite=sqlite).init()

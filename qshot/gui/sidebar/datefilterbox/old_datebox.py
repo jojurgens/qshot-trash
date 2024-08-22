@@ -313,21 +313,12 @@ class ShotVersionDateBox(VersionDateBox):
 		self.gui.w_step.finishedEditing.connect(
 			lambda *x: self._emitSignal(caller='stepCombo')
 		)
-		self.gui.enableMaxVersionAge.hide()
-		self.gui.maxVersionAge.hide()
-##		self.gui.enableDateCompare.clicked.connect(self.refreshGui)
-##		for w in [
-##			self.gui.currentStep,
-##			self.gui.otherStep,
-##			self.gui.compareWhat
-##		]:
-##			w.currentIndexChanged
+		#self.gui.enableMaxVersionAge.hide()
+		#self.gui.maxVersionAge.hide()
 
 	def _setupSignals(self):
 		super(ShotVersionDateBox, self)._setupSignals()
 		self.gui.enableDateCompare.cbClicked.connect(self._enableFiltersClicked)
-##		self.gui.enableDateCompare.clicked.connect(self.refreshGui)
-##		self.gui.enableDateCompare.clicked.connect(self._emitSignal)
 
 
 	def _enableFiltersClicked(self, state):
@@ -340,14 +331,6 @@ class ShotVersionDateBox(VersionDateBox):
 
 		self.refreshGui()
 		self._emitSignal(caller='enableFiltersClicked', force=True)
-##		pass
-##		self._log.debug('_enableFiltersClicked %s' % state)
-##		self.setActive(state)
-##		self._emitSignal(caller='enableFiltersClicked', force=True)
-##		self.gui.enableDateCompare.setDisabled(state)
-##		self.gui.enableDateCompare.setChecked(False)
-##		for w in (self.gui.currentStep, self.gui.otherStep, self.gui.compareWhat):
-##			w.setDisabled(True)
 
 	def clearSelection(self, blockSignals=True):
 		for widget in (self.gui.enableFilters, self.gui.enableDateCompare):
@@ -379,8 +362,8 @@ class ShotVersionDateBox(VersionDateBox):
 			self.gui.currentStep,
 			self.gui.otherStep,
 			self.gui.compareWhat,
-			self.gui.enableMaxVersionAge,
-			self.gui.maxVersionAge
+			#self.gui.enableMaxVersionAge,
+			#self.gui.maxVersionAge
 		]
 		for w in dateFilterWidgets:
 			w.setStyleSheet('' if dateFiltersEnabled else 'color: rgb(120,120,120)')

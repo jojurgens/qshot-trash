@@ -178,29 +178,6 @@ class Ui_Form(object):
 		self.verticalLayout_2.addLayout(self.horizontalLayout)
 		self.verticalLayout_5.addWidget(self.widget_2)
 
-		self.horizontalLayout_6 = QtGui.QHBoxLayout()
-		self.horizontalLayout_6.setSpacing(1)
-		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
-
-		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_6.addItem(spacerItem1)
-
-		self.enableMaxVersionAge = QtGui.QCheckBox(Form)
-		self.enableMaxVersionAge.setChecked(True)
-		self.enableMaxVersionAge.setAutoRepeatDelay(14)
-		self.enableMaxVersionAge.setObjectName(_fromUtf8("enableMaxVersionAge"))
-		self.horizontalLayout_6.addWidget(self.enableMaxVersionAge)
-
-		self.maxVersionAge = QtGui.QSpinBox(Form)
-		self.maxVersionAge.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.maxVersionAge.setPrefix(_fromUtf8(""))
-		self.maxVersionAge.setMinimum(1)
-		self.maxVersionAge.setMaximum(666)
-		self.maxVersionAge.setProperty("value", 14)
-		self.maxVersionAge.setObjectName(_fromUtf8("maxVersionAge"))
-		self.horizontalLayout_6.addWidget(self.maxVersionAge)
-		self.verticalLayout_5.addLayout(self.horizontalLayout_6)
-
 		self.retranslateUi(Form)
 		self.w_before_after.setCurrentIndex(2)
 		self.compareWhat.setCurrentIndex(1)
@@ -240,8 +217,6 @@ class Ui_Form(object):
 		self.otherStep.setItemText(5, _translate("Form", "slaprender", None))
 		self.otherStep.setItemText(6, _translate("Form", "render", None))
 		self.otherStep.setItemText(7, _translate("Form", "comp", None))
-		self.enableMaxVersionAge.setText(_translate("Form", "Max Version Age:", None))
-		self.maxVersionAge.setSuffix(_translate("Form", " days", None))
 
 from qshot.gui.widgets.statusCombo import StepCombo
 
