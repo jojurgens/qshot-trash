@@ -47,6 +47,13 @@ if 1:
 
 		for code, box in self.boxes.items():
 			conditions = box.getCondition('SideBar.getSidebarFilters')
+			# hackballs, version date subquery
+			try:
+				if conditions['conditions'][0].get('custom_query'):
+					seq_ids = [x['id'] for x in self.boxes['seqlist'].content.selectedEntities()]
+					conditions['conditions'][0]['custom_query']['arguments']['sequence_ids'] = seq_ids
+			except:
+				pass
 			if conditions:
 				if code == c.sb_tasks:
 					filters['qq_linked'] = {'Task': conditions}

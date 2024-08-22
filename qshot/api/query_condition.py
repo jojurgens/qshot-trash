@@ -112,9 +112,6 @@ def do_condition(E, condition, cond_joins):
 
 	The latter only occurs when this function is called recursively by itself.
 	"""
-	##clean_cond = _cleanup_condition(condition, False)
-	##if isinstance(condition, dict):
-	##	condition.pop('hello', None)
 
 	if not isinstance(condition, dict):
 		qshot.RAISE_HELL('condition aint dict, man')
@@ -147,10 +144,16 @@ def do_condition(E, condition, cond_joins):
 				if expression is not None: # *Must* check against None!
 					expr_list.append(expression)
 				if join:
+##					qshot.RAISE_HELL('shouldnt return anything, should it?')
 					cond_joins.append(join)
+
+			elif isinstance(cond, dict) and 'custom_query' in cond:
+				# handled upstairs
+				continue
 
 			elif isinstance(cond, dict) and cond.get('custom_search'):
 				# Hacky `custom_search` conditions
+				# deprecated - used for searching for subshots and renderjobs
 				custom_search_expression = do_custom_search(E, cond)
 				expr_list.append(custom_search_expression)
 			else:
@@ -181,7 +184,7 @@ def do_condition(E, condition, cond_joins):
 						    and isinstance(cond['conditions'][1], basestring)
 						    and cond['conditions'][1] in kw._operators):
 							cond['conditions'] = [cond['conditions']]
-						expression = do_condition(E, cond, cond_joins=None)
+						expression = do_condition(E, cond, cond_joins=None) # cond_joins
 
 					if expression is not None:
 						assert isinstance(expression, (sqlalchemy.sql.elements.BinaryExpression,
@@ -210,7 +213,6 @@ def _do_relational(E, cond):
 	# Oh man, this is gonna be hard 2018-07-10
 	tokens = cond[c.JOIN_PATH].split('.')
 	join_column_name   = tokens[0]
-	other_table_name = tokens[1]
 	other_table = m.TABLES[tokens[1]]
 
 	if len(tokens)==2 or tokens[2]=='id':
@@ -227,13 +229,11 @@ def _do_relational(E, cond):
 			expression = _one_to_many(E, join_column_name, 'shitboing',
 			                          cond['conditions'][0][2])
 			#expr_list.append(expression)
-			return expression, None
+			return expression, None # print(expression)
 		else:
-			join_column        = getattr(E, join_column_name)
 			# We should be able to figure out what the table on the other side
 			# is using the schema, but that isn't implemented satisfactorally yet.
 			# So just use Shotgun style column names for now - we should support that anyway
-			__scema = SCHEMA[E.__tablename__][join_column_name]
 
 			# Currently, the schema for a m2m column looks more or less like this:
 			#   {'column_info': None,
@@ -252,7 +252,7 @@ def _do_relational(E, cond):
 			#    'type': 'RelationshipProperty'}
 			expression = do_condition(other_table, cond, cond_joins=None)
 			##expr_list.append(expression)
-            ##
+			##
 			### The join will be added to query upstairs
 			##cond_joins.append(getattr(E, join_column_name))
 			return expression, getattr(E, join_column_name)

@@ -40,26 +40,25 @@ class DateBox(sidebar_box2.Box2):
 		super(DateBox, self).__init__(*args, **kwargs)
 
 	def buildBox(self):
-		self._log.debug('')
+		self._log.debug('Building dateBox')
 		self.gui = self._ui_file.Ui_Form()
 		self.gui.setupUi(self)
 
 		self.mainLayout = QtGui.QHBoxLayout()
 		self.setLayout(self.mainLayout)
-		self.gui.enableFilters.cbClicked.connect(self._enableFiltersClicked)
 
 		self.gui.w_start_date.setDate(QtCore.QDate.currentDate())
 		self.gui.w_end_date.setDate(QtCore.QDate.currentDate())
+		self._buildDebugBar()
+		self._setupSignals()
 
-		if hasattr(self.gui, 'b_setToday'):
-			self.gui.b_setToday.clicked.connect(lambda: self.setDateRange('today'))
-			self.gui.b_setThisWeek.clicked.connect(lambda: self.setDateRange('thisWeek'))
-			self.gui.b_setThisMonth.clicked.connect(lambda: self.setDateRange('thisMonth'))
+	def _setupSignals(self):
+		self.gui.enableFilters.cbClicked.connect(self._enableFiltersClicked)
 
 		self._blockingSignal = True
 		for k, v in self.gui.__dict__.items():
 			if isinstance(v, QtGui.QCheckBox):
-				if k!='enableFilters':
+				if k not in ('enableFilters', 'enableDateCompare'):
 					v.cbClicked.connect(lambda: self._emitSignal(caller=k))
 			elif isinstance(v, (QtGui.QDateEdit)):
 				v.dateChanged.connect(lambda: self._emitSignal(caller=k))
@@ -73,8 +72,12 @@ class DateBox(sidebar_box2.Box2):
 			self.gui.buttonGroup.buttonClicked.connect(
 			    lambda *x: self._emitSignal(caller='buttonGroup'))
 
+		if hasattr(self.gui, 'b_setToday'):
+			self.gui.b_setToday.clicked.connect(lambda: self.setDateRange('today'))
+			self.gui.b_setThisWeek.clicked.connect(lambda: self.setDateRange('thisWeek'))
+			self.gui.b_setThisMonth.clicked.connect(lambda: self.setDateRange('thisMonth'))
+
 		del self._blockingSignal
-		self._buildDebugBar()
 
 	def setDateRange(self, what):
 		from qshot.lib.helpers import days_in_week
@@ -98,8 +101,11 @@ class DateBox(sidebar_box2.Box2):
 		self.gui.w_end_date.setDate(end)
 		self.gui.w_end_date.setEnabled(True)
 		self.gui.w_end_date_enable.setChecked(True)
+
+		# Auto enable filters when clicking the buttons
 		self.gui.enableFilters.setChecked(True)
 		self._enableFiltersClicked(True)
+		self._log.debug('setDateRange %s - %s to %s' % (what, start, end))
 
 	def getGuiValues(self):
 		data = {}
@@ -155,9 +161,11 @@ class DateBox(sidebar_box2.Box2):
 		return self.gui.enableFilters.isChecked()
 
 	def clearSelection(self, blockSignals=True):
-		self.gui.enableFilters.blockSignals(blockSignals)
-		self.gui.enableFilters.setChecked(False)
-		self.gui.enableFilters.blockSignals(False)
+		self._log.debug('clearSelection')
+		for widget in (self.gui.enableFilters, self.gui.enableDateCompare):
+			widget.blockSignals(blockSignals)
+			widget.setChecked(False)
+			self.gui.enableFilters.blockSignals(False)
 		if not blockSignals:
 			self._emitSignal(force=True)
 		self.setInactive(True)
@@ -168,6 +176,7 @@ class DateBox(sidebar_box2.Box2):
 		# query. So experimenting with just dimming the widgets when search is
 		# incative. Unfortunately, that doesnt really work either, since most
 		# users will just think the box is disabled
+		self._log.debug('setActive %s' % state)
 		assert isinstance(state, bool)
 		#self.gui.widget.setEnabled(True)
 		for k, w in self.gui.__dict__.items():
@@ -187,6 +196,7 @@ class DateBox(sidebar_box2.Box2):
 		return self.gui.enableFilters.isChecked()
 
 	def _enableFiltersClicked(self, state):
+		self._log.debug('_enableFiltersClicked %s' % state)
 		self.setActive(state)
 		self._emitSignal(caller='enableFiltersClicked', force=True)
 
@@ -278,10 +288,15 @@ class SlateDateBox(VersionDateBox):
 
 
 class ShotVersionDateBox(VersionDateBox):
+	signal_box_changed_2015 = QtCore.pyqtSignal()
+	import qshot.gui.sidebar.datefilterbox.ui.sidebar_shotversion_date_ui as _ui_file
+
+	_filterColumn = 'newest'
 	_filterWidgets = [
 		'enableFilters', 'before_after', 'step',
 		'start_date', 'end_date', 'end_date_enable',
 	]
+
 	def __init__(self, *args, **kwargs):
 		self._previousConditions = None
 		self._previousResult = None
@@ -292,14 +307,110 @@ class ShotVersionDateBox(VersionDateBox):
 		super(ShotVersionDateBox, self).buildBox()
 		self.gui.l_step.show()
 		self.gui.w_step.show()
-		self.gui.w_step._populateStepCombo(self.config_page.page_type,
-		                                   self.config_page.project,
-		                                   playableOnly=False)
+		self.gui.w_step._populateStepCombo(
+			self.config_page.page_type, self.config_page.project, playableOnly=False
+		)
 		self.gui.w_step.finishedEditing.connect(
-				lambda *x: self._emitSignal(caller='stepCombo'))
+			lambda *x: self._emitSignal(caller='stepCombo')
+		)
+		self.gui.enableMaxVersionAge.hide()
+		self.gui.maxVersionAge.hide()
+##		self.gui.enableDateCompare.clicked.connect(self.refreshGui)
+##		for w in [
+##			self.gui.currentStep,
+##			self.gui.otherStep,
+##			self.gui.compareWhat
+##		]:
+##			w.currentIndexChanged
+
+	def _setupSignals(self):
+		super(ShotVersionDateBox, self)._setupSignals()
+		self.gui.enableDateCompare.cbClicked.connect(self._enableFiltersClicked)
+##		self.gui.enableDateCompare.clicked.connect(self.refreshGui)
+##		self.gui.enableDateCompare.clicked.connect(self._emitSignal)
+
+
+	def _enableFiltersClicked(self, state):
+		if state:
+			if self.sender() == self.gui.enableFilters and state:
+				self.gui.enableDateCompare.setChecked(False)
+				pass
+			elif self.sender() == self.gui.enableDateCompare:
+				self.gui.enableFilters.setChecked(False)
+
+		self.refreshGui()
+		self._emitSignal(caller='enableFiltersClicked', force=True)
+##		pass
+##		self._log.debug('_enableFiltersClicked %s' % state)
+##		self.setActive(state)
+##		self._emitSignal(caller='enableFiltersClicked', force=True)
+##		self.gui.enableDateCompare.setDisabled(state)
+##		self.gui.enableDateCompare.setChecked(False)
+##		for w in (self.gui.currentStep, self.gui.otherStep, self.gui.compareWhat):
+##			w.setDisabled(True)
+
+	def clearSelection(self, blockSignals=True):
+		for widget in (self.gui.enableFilters, self.gui.enableDateCompare):
+			widget.blockSignals(blockSignals)
+			widget.setChecked(False)
+			widget.blockSignals(False)
+		if not blockSignals:
+			self._emitSignal(force=True)
+		self.setInactive(True)
+
+	def setActive(self, state):
+		self.refreshGui()
+
+	def refreshGui(self):
+		dateFiltersEnabled = self.gui.enableFilters.isChecked()
+		comparisionEnabled = self.gui.enableDateCompare.isChecked()
+		dateFilterWidgets = [
+			self.gui.l_step,
+			self.gui.w_step,
+			self.gui.b_setThisMonth,
+			self.gui.b_setThisWeek,
+			self.gui.b_setToday,
+			self.gui.w_before_after,
+			self.gui.w_start_date,
+			self.gui.w_end_date,
+			self.gui.w_end_date_enable
+		]
+		comparisionWidgets = [
+			self.gui.currentStep,
+			self.gui.otherStep,
+			self.gui.compareWhat,
+			self.gui.enableMaxVersionAge,
+			self.gui.maxVersionAge
+		]
+		for w in dateFilterWidgets:
+			w.setStyleSheet('' if dateFiltersEnabled else 'color: rgb(120,120,120)')
+		for w in comparisionWidgets:
+			w.setStyleSheet('' if comparisionEnabled else 'color: rgb(120,120,120)')
+
+		if (
+			comparisionEnabled
+			and self.gui.currentStep.currentText().lower()
+			== self.gui.otherStep.currentText().lower()
+		):
+			self.gui.otherStep.setStyleSheet('color: orange')
+
+	def _emitSignal(self, caller='?', force=False):
+		self.refreshGui()
+		filtersEnabled = self.hasFilters()
+		if hasattr(self, '_blockingSignal') or (not force and not filtersEnabled):
+			return
+		self.signal_box_is_dirty.emit(filtersEnabled)
+		self.signal_box_changed_2015.emit()
+
+	# ----------------------------------------------------------------------------------
+
+	def hasFilters(self):
+		return self.gui.enableFilters.isChecked() or self.gui.enableDateCompare.isChecked()
 
 	def getCondition(self, caller='?'):
-		conditions = VersionDateBox.getCondition(self)
+		if self.gui.enableDateCompare.isChecked():
+			return self.getDateCompareCondition()
+		conditions = VersionDateBox.getCondition(self) # type: dict
 		if not conditions:
 			return
 
@@ -345,6 +456,42 @@ class ShotVersionDateBox(VersionDateBox):
 		self._previousResult = result
 		self._previousCall = time.time()
 		return result
+
+	def getDateCompareCondition(self):
+		comparision = self.gui.compareWhat.currentText().lower()
+		currentStep = self.gui.currentStep.currentText().lower()
+		otherStep = self.gui.otherStep.currentText().lower()
+		if currentStep==otherStep:
+			return {}
+		else:
+			if qshot._NAVIGATION_HELPER:
+				from qshot.api.query_custom import shots_w_version_date_mismatch # type: ignore
+			return {
+				'operator': 'all',
+				'conditions': [
+					#['project_id', 'is', self.config_page.project['id']],
+					#['retired', 'is', self.config_page.project['id']],
+					{
+						'custom_query': {
+							'what': 'shots_w_version_date_mismatch',
+							'arguments': {
+								'current_step': currentStep,
+								'project_id': self.config_page.project['id'],
+								'other_step': otherStep,
+								#'max_version_age': (
+								#	self.gui.maxVersionAge.value()
+								#	if self.gui.enableMaxVersionAge.isChecked()
+								#	else 0
+								#),
+								'comparision': (
+									'newer' if comparision.startswith('newer') else 'older'
+								)
+							}
+						}
+					}
+				]
+			}
+
 
 
 class GalleryDateBox(VersionDateBox):
@@ -397,16 +544,24 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	applyStyle()
 
-	versionBox = VersionDateBox(None, 'MaBox', {})
-	versionBox.show()
+##	class Config:
 
-	slateBox = SlateDateBox(None, 'MaBox', {})
-	slateBox.show()
+	shotBox = ShotVersionDateBox(
+		None, 'MaBox', qshot.sdict(page_type='Shot', project={'id': 1692})
+	)
+	def boooboo(*x):
+		print(x)
+		pprint.pprint(shotBox.getCondition())
+	shotBox.signal_box_changed_2015.connect(boooboo)
+	shotBox.show()
 
-	#shotVersionsBox = ShotVersionDateBox(None, 'MaBox', {})
-	#shotVersionsBox.show()
-
-	galleryBox = GalleryDateBox(None, 'MaBox', {})
-	galleryBox.show()
+##	versionBox = VersionDateBox(None, 'MaBox', {})
+##	versionBox.show()
+##
+##	slateBox = SlateDateBox(None, 'MaBox', {})
+##	slateBox.show()
+##
+##	galleryBox = GalleryDateBox(None, 'MaBox', {})
+##	galleryBox.show()
 
 	qapp.exec_()
