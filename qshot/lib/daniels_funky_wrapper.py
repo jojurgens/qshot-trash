@@ -35,13 +35,14 @@ def _dict_to_str(dct):
 	text = text.replace("u'", "'").replace("'", '"')
 	return text
 
-
 class DanielsFunkyWrapper(object):
 	def __init__(self, timeout=TIMEOUT):
+		# Set up the network timeout and default socket settings
 		self.timeout = timeout
 		socket.setdefaulttimeout(self.timeout)
 
 	def get(self, url, decode_json=True):
+		""" Perform a GET request"""
 		return self._call(
 		    request=self._request_factory(url=url),
 		    data=None,
@@ -51,6 +52,7 @@ class DanielsFunkyWrapper(object):
 
 	def post(self, url, data, content_type='application/json',
 	         encode_json=True, decode_json=True):
+		""" Perform a POST request"""
 		if encode_json:
 			data = json.dumps(data, default=_json_serialize)
 
@@ -65,6 +67,7 @@ class DanielsFunkyWrapper(object):
 		)
 
 	def _json_decoder(self, str_payload):
+		"""Decode a JSON-encoded string into a Python object"""
 		return json.loads(str_payload)
 
 	def _call(self, request, data, timeout, decoder=None):
@@ -76,52 +79,54 @@ class DanielsFunkyWrapper(object):
 		start = time.time()
 
 		try:
-			response = urlopen(request, data=data, timeout=timeout)
+			response = urlopen(request, data=data, timeout=timeout)  # Attempt to open the URL with the given data
 			if response.code > 299:
+				# Handle non-success status codes
 				raise HTTPError('Non 200-series return code: {} -> {}'.format(
 				    response.code,
 				    response
 				))
 
+			# Read the response data
 			incoming = response.read()
 			LOG.debug('Server returned (%s): %s' % (type(incoming), incoming))
-
 			if decoder:
+				# Decode the response if necessary
 				return decoder(incoming)
-
 			return incoming
 
 		# NOTE: Swallow bitter pills here if you want...
 		except HTTPError as e:
+			# Log HTTP errors and re-raise the exception
 			LOG.error('HTTPError {code}: {msg} ({url})'.format(**e.__dict__))
 			raise e
 		except Exception as e:
+			# Log any other exceptions and re-raise
 			LOG.error('ERROR %s' % e)
 			raise e
-
 		finally:
 			end = time.time()
 			duration = end - start
 			LOG.debug('Call completed in {:.2f} seconds'.format(duration))
 
 	def _request_factory(self, url, content_type=None):
+		# Create and configure a urllib Request object
 		r = Request(url)
 		r.add_header('Q-App-Name', CREDENTIALS.api_name)
 		r.add_header('Q-Api-Key', CREDENTIALS.api_key)
 		r.original_url = url
-
 		if content_type:
 			r.add_header('Content-Type', content_type)
-
 		return r
 
-
 def _dprint(msg, echo, level=logging.DEBUG):
+	"""Print debug messages based on echo flag"""
 	if echo and '-log_to_stdout' not in sys.argv:
 		print(msg + ' # dfw-134')
 	LOG._log(level, msg, None)
 
 def _json_serialize(obj):
+	"""Serialize specific objects to JSON-friendly formats"""
 	if isinstance(obj, dt.datetime):
 		return obj.strftime('%Y-%m-%d %H:%M:%S.%f')
 	if isinstance(obj, dt.date):
@@ -130,26 +135,35 @@ def _json_serialize(obj):
 
 _URL_OVERIDE_WARNING = 0
 
-def request(
-	    endpoint,
-	    swallow_errors = False,
-	    report_errors = True,
-	    *args, **kwargs
-	):
+def request(endpoint, *args, **kwargs):
+	# type: (str, tuple, dict) -> dict | list
 	"""
-	{'columns': ('id',
-             'tb',
-             'code',
-             'name',
-             'shortname',
-             'login',
-             'email',
-             'active',
-             'assign_tasks',
-             'location',
-             'payment_type'),
-	'filters': [['login', 'is', 'jo.jurgens']]}
+	Handle API requests with configurable options.
+
+	parameters for the API request can be provided either as a single dict passed
+	as an argument or as individual keyword arguments.::
+
+	  request('api/endpoint', {'foo': 'bar'})
+	  request('api/endpoint', foo='bar')
+
+	Extra Keyword Arguments:
+	    `base_url` (str): Custom base URL for the request. This is added in front of endpoint
+	    `swallow_errors` (bool): If True, suppress exceptions and return empty dict on error.
+	    `report_errors` (bool): If True, report errors to the error repotrter system (Rollbar, Sentry, etc).
+	    `echo` (bool): If True, print debug information.
+	    `return_data` (bool): If True, return only the 'data' part of the response.
+
+	Examples:
+	    >>> request('user/details', {'id': 123}, base_url='https://api.example.com', return_data=True)
+		{'bar': 'is_foo'}
+	    >>> request('user/details', {'id': 123}, base_url='https://api.example.com', return_data=False)
+		{'metadata': [1,2,3], 'data': {'bar': 'is_foo'}}
+
+	Returns:
+	    dict | list: The JSON response from the server or an empty dictionary on error.
 	"""
+	swallow_errors = kwargs.pop('swallow_errors', False)
+	report_errors = kwargs.pop('report_errors', True)
 	echo = kwargs.pop('echo', True)
 	return_data = kwargs.pop('return_data', True)
 
@@ -159,8 +173,12 @@ def request(
 	else:
 		base_url = CREDENTIALS.api_url
 
-	if args:
+	if 'params' in kwargs:
+		params = kwargs.pop('params')
+		assert not kwargs
+	elif args:
 		assert len(args)==1
+		assert isinstance(args[0], dict)
 		assert not kwargs
 		params = args[0]
 	else:
@@ -181,13 +199,16 @@ def request(
 		_dprint('INFO: %s' % url, echo)
 
 	def _do_request(url, params):
+		# Send a POST or GET request based on parameters
 		if params:
 			return client.post(url, params)
 		else:
 			return client.get(url)
 
+    # Handle the request with or without error swallowing
 	if swallow_errors:
 		try:
+			# Attempt the request, handling errors locally
 			# eg https://api.qvisten.no/qapi-dev/v1/qclock/qshot/users
 			result = _do_request(url, params)
 		except HTTPError as err:
@@ -197,6 +218,7 @@ def request(
 				LOG.error('request error:: ' + repr(err))
 			return {}
 	else:
+		 # Make the request without local error handling
 		result = _do_request(url, params)
 
 	LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
@@ -210,8 +232,8 @@ def request(
 			msg = 'QAPI Error - {exception}: {message}'.format(**result.get('data', result))
 		elif 'message' in result:
 			msg = result['message']
-
 		try:
+			 # Raise exception with the API error messages
 			raise Exception(msg)
 		except:
 			report_exception(logger=None)
@@ -220,15 +242,16 @@ def request(
 			else:
 				LOG.error('SERVER ERROR')
 			return {}
-
 	if return_data and isinstance(result, dict):
-		return result['data'] # type: dict | list
+		# Return data part if requested
+		return result['data']
 	else:
+		# Return full result including meta data
 		if isinstance(result, dict):
 			result['url'] = url
 			if params:
 				result['params'] = params
-		return result # type: dict | list
+		return result
 _api_request = request
 
 
