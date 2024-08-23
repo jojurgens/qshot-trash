@@ -124,7 +124,7 @@ class Box_SeqList(sidebar_box2.Box2):
 	def getBoxFilters(self): # kind'a redundant
 		slected = self.getGuiValues()['selected']
 		if slected:
-			return [['sequence', 'is', slected]]
+			return [['sequence', 'is', [x['id'] for x in slected]]]
 		return []
 
 	def extraFilterData(self):

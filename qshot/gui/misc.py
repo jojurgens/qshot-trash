@@ -396,6 +396,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		#	           qicons.actions.kill)
 
 		self.messageMenu(menu)
+		menu.addSeparator()
 
 		qth.makeAction(
 			menu, 'Database Connections...',
@@ -404,8 +405,15 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		)
 
 		apiMenu = ApiVersionMenu(self)
-		apiMenu.setTitle('API')
+		apiMenu.setTitle('Web Api')
 		self.addMenu(apiMenu)
+
+		qth.makeAction(
+			menu, 'Api 2 beta',
+			lambda x: self.appx.preferences2018.set_preference_value('api2', x),
+			checkable = True,
+			checked = self.appx.preferences2018.get('api2', False)
+		)
 
 		menu.addSeparator()
 

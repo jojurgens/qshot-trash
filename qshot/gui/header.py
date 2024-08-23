@@ -444,6 +444,9 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		menu.signal_command.connect(
 			self.signal_command
 		)
+		menu.show_about_qshot.connect(
+			lambda: misc.show_about_qshot(self._parent)
+		)
 		menu.signal_restore_defaults.connect(
 			self.appx.preferences2018.clear_preferences
 		)

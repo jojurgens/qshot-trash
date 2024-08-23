@@ -154,7 +154,6 @@ def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 ##			query.append("\t\tAND Task.step='%s'"%step)
 
 if __name__=='__main__':
-	print('first query:', end=' ')
 	api.execute_query('SHOW PROCESSLIST', print_query=True, print_timing=True)
 
 	users = [

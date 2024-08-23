@@ -8,7 +8,6 @@ class ProjectProperties(object):
 
 	_defaults = {
 	    'show_in_main_projectmenu': False,
-	    'show_in_old_projects_menu': False,
 	    'show_first_in_projectmenu': False,
 	    'path_template': 2019
 	}
@@ -16,7 +15,6 @@ class ProjectProperties(object):
 	def __init__(self, propts):
 		self._property_str = propts
 		self.show_in_main_projectmenu = None
-		self.show_in_old_projects_menu = None
 		self.path_template = None
 
 		property_dict = self._parse_properties(propts or '')

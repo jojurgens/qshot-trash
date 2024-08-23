@@ -20,14 +20,6 @@ if 1:
 			# Should only happen in one place
 			self._log.debug('custom_search_filter')
 
-			# tried to implement Qshot url system. Doesn't work at all. Keep this for reference:
-			##if customSearch.text().startswith('qshot://'):
-			##	filters.update({
-			##	    'url': True,
-			##		'custom_search_filter': True,
-			##	    c.sidebar_textSearch: customSearch.text()})
-			##	return filters
-
 			key, value = self.gui.customSearch.lineEdit.text().split(':')
 			filters = {
 			    'conditions': {
@@ -47,6 +39,13 @@ if 1:
 
 		for code, box in self.boxes.items():
 			conditions = box.getCondition('SideBar.getSidebarFilters')
+			# hackballs, version date subquery
+			try:
+				if conditions['conditions'][0].get('custom_query'):
+					seq_ids = [x['id'] for x in self.boxes['seqlist'].content.selectedEntities()]
+					conditions['conditions'][0]['custom_query']['arguments']['sequence_ids'] = seq_ids
+			except:
+				pass
 			if conditions:
 				if code == c.sb_tasks:
 					filters['qq_linked'] = {'Task': conditions}

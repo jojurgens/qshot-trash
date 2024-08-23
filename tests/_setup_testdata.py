@@ -71,18 +71,33 @@ def two_projects_with_assets(commit=True):
 
 	return projectA, projectB
 
+_COUNT_PROJECTS = 0
 def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	# type# (bool, int, dict) -> dict[str: list[m.EntityBase]]
-	project_args = project_args or {}
 
-	for k, v in [('path_root','c:/project')]:
+	"""
+	{
+		'project': Project(code='project'),
+		'seq1': Sequence('seq1'),
+		'seq2': Sequence('seq2'),
+		'shots1': [Shot('q001.0_s001.0'), Shot('q001.0_s002.0'), Shot('q001.0_s003.0'),
+				   Shot('q001.0_s004.0'), Shot('q001.0_s005.0')],
+		'shots2': [Shot('q002.0_s001.0'), Shot('q002.0_s002.0'), Shot('q002.0_s003.0'),
+				   Shot('q002.0_s004.0'), Shot('q002.0_s005.0')],
+		'users': {'frank': User('frank', id=3), 'ollie': User('ollie', id=4)}
+	}
+	"""
+	project_args = project_args or {}
+	if 'code' not in project_args:
+		global _COUNT_PROJECTS
+		_COUNT_PROJECTS += 1
+		project_args['code'] = 'unittest_project%i' % _COUNT_PROJECTS
+
+	for k, v in [('path_root','c:/'+project_args['code'])]:
 		if k not in project_args:
 			project_args[k] = v
 
-	project = m.Project(
-		project_args.pop('code', 'project'),
-		status='Active', **project_args
-	)
+	project = m.Project(status='Active', **project_args)
 	project.add_to_session()
 
 	seq1 = m.Sequence('q001.0', project=project)
@@ -119,7 +134,7 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	    'shots1': shots1,
 	    'shots2': shots2
 	}
-	create_users(data)
+	data['users'] = create_users(data)
 	return data
 
 def create_users(data, commit=False):

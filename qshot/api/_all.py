@@ -102,7 +102,7 @@ from . import requests
 #from requests import *
 if __prnt__: _tm = _print_time('requests', _tm)
 
-from .update import set_column_value, batch_update2, _set_record_value
+from .update import set_column_value, batch_update2, batch_update, _set_record_value
 
 # Moving project.py to subfolder. Deal with outdated pycs
 #from importlib.util import cache_from_source as _cache_from_source

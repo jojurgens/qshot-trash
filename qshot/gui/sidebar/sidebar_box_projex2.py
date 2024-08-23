@@ -383,8 +383,10 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
 			qshot._PY3_ERRORS.append('projexBox sorting') # if value is None
+			# TypeError '<' not supported between instances of 'NoneType' and 'NoneType'
+			selectedItems = self.selectedItems()
 			selectedData = sorted(
-				[x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
+				[x.data(MAIN_COLUMN, Qt.UserRole) for x in selectedItems]
 			)
 			self._selectionChanged.emit(selectedData)
 			return

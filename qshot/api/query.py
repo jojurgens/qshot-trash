@@ -129,6 +129,7 @@ class QuerySet(object):
 		# FANCYFILTERS TO CONDITIONS -------------------------------------------
 		# Cleanup fancyfilters and see if any joins are included (amazingly ugly hack)
 		joins, joins2 = [], []
+		custom_queries = []
 		if isinstance(fancyfilters, list) and fancyfilters:
 			if not isinstance(fancyfilters[0], list): # pragma: no cover
 				# fancyfilters should always be passed as a list containing
@@ -163,13 +164,30 @@ class QuerySet(object):
 			raise ArgumentError('fancyfilters') # pragma: no cover
 
 
+		# Look for custom queries in conditions They won't be picked up if
+		# passing fiklters rather than conditions, but chaniging this in
+		# qshot4/api2 anyway, so fuckit
+		custom_queries = []
+		if conditions:
+			for cond in conditions['conditions']:
+				if isinstance(cond, dict):
+					if 'custom_query' in cond:
+						custom_queries.append(cond['custom_query'])
+					elif cond['conditions']:
+						for x in cond['conditions']:
+							if isinstance(x, dict) and 'custom_query' in x:
+								custom_queries.append(x['custom_query'])
+##				else:
+##					cond2.append(cond)
+##			conditions['conditions'] = cond2
+
 		# **********************************************************************
-		# PROJECT SPECIFIC
-		# We may want to modify the query based on which project it is being done
-		# on, mainly to defer/undefer extra columns, but this requires that project
-		# is specified when calling find/Query. This is obviously a godawful hack
-		# and will most definitively be improved. depending on which project is
-		# passed, add or remove columns from result
+		# PROJECT SPECIFIC We may want to modify the query based on which
+		# project it is being done on, mainly to defer/undefer extra columns,
+		# but this requires that project is specified when calling find/Query.
+		# This is obviously a godawful hack and will most definitively be
+		# improved. depending on which project is passed, add or remove columns
+		# from result
 		"""
 		defer, undefer = self._defer_hack(entity_type,
 		                                  query_magic.get('project', project),
@@ -269,6 +287,13 @@ class QuerySet(object):
 				for instr_attr in cond_joins:
 					self.query = self.query.join(instr_attr)
 		# ----------------------------------------------------------------------
+		if custom_queries:
+			# fuckit, improve later
+			assert custom_queries[0]['what'] == 'shots_w_version_date_mismatch'
+			from .query_custom import shots_w_version_date_mismatch
+			self.query = shots_w_version_date_mismatch(
+				query=self.query, **custom_queries[0]['arguments']
+			)
 
 		if qq_group_by: # this should be in Base.query()  (task_sidebar_load)
 			# -- missing coverage

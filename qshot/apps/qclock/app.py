@@ -36,6 +36,7 @@ from .api import write
 from .config import constants as const, events
 from .api.query_thread import RequestThread
 from .api.taskworks import _is_missing_comment
+from qshot.lib.daniels_funky_wrapper import _api_request
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -602,7 +603,7 @@ class QClock(app_2022.CoreApp):
 
 			_task_ids = [ts['tt_id'] for ts in tasks]
 			if qshot.REST:
-				tasks = qshot._api_request('qclock/find', {
+				tasks = _api_request('qclock/find', {
 					"filters": [
 						["id", "is", _task_ids]
 					],
@@ -641,7 +642,7 @@ class QClock(app_2022.CoreApp):
 			self._log.nag('Doing task: %s' % pprint.pformat(task))
 			if qshot.REST: # use the intewebz
 				self._log.debug('Create TaskGroup on the internetz')
-				result = qshot._api_request('qclock/find_or_create_taskwork', params)
+				result = _api_request('qclock/find_or_create_taskwork', params)
 			else: # Use direct db connection
 				self._log.debug('Create TaskGroup directly')
 				from .api import write
@@ -698,7 +699,7 @@ class QClock(app_2022.CoreApp):
 			).exec_()
 
 		if qshot.REST:
-			result = qshot._api_request('qclock/create_missing_studio_tasks', **params)
+			result = _api_request('qclock/create_missing_studio_tasks', **params)
 		else:
 			from .api import write
 			result = write.create_missing_studio_tasks(
@@ -725,7 +726,7 @@ class QClock(app_2022.CoreApp):
 		}
 
 		if qshot.REST:
-			result = qshot._api_request('qclock/copy_previous_week', params)
+			result = _api_request('qclock/copy_previous_week', params)
 		else:
 			result = qshot.api.taskwork.copy_previous_week(**params)
 
@@ -955,7 +956,7 @@ class CallbackHell(object):
 
 		if qshot.REST:
 			# Send a request to save using REST API
-			work = qshot._api_request('qclock/save_taskworks', params)
+			work = _api_request('qclock/save_taskworks', params)
 		else:
 			try:
 				# Save directly to database
