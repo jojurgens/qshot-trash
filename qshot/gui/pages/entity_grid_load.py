@@ -593,7 +593,8 @@ class GridLoader(object):
 			query_name = query_name,
 			step = grid.__dict__.get('STEPSTEPSTEP'),
 			limit = limit,
-			caller = caller
+			caller = caller,
+			api2 = self.app18.preferences2018.get('api2', False) and qshot._API2_SWITCH
 		)
 		self._timer.finish_timer('fetchData', 'Fetch more stuff')
 		return result

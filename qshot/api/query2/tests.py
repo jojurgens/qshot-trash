@@ -63,9 +63,3 @@ assert converted_filterlist == [
 converted_filterlist2 = cleanup.comvert_str_clauses_to_list2(BAGGA)
 assert converted_filterlist == converted_filterlist2
 
-
-
-filterdict = convert.convert_to_clause_dict(converted_filterlist)
-black_format(filterdict)
-hoomo = find2('Shot', filterdict)
-hoomo

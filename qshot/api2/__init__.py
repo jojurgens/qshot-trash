@@ -1,13 +1,8 @@
 import os as _os, sys as _sys
 
-if ('-api2' in _sys.argv or _os.getenv('UNITTEST_API2')) and 'api2' not in __file__:
-	from ..api2._all import *
-	from ..api2._all import _gui_find, _gui_find_one, _fnd, _create_note, _create_task
-	from ..api2.find import find
-else:
-	from ._all import *
-	from ._all import _gui_find, _gui_find_one, _fnd, _create_note, _create_task
-
+from ._all import *
+from ._all import _gui_find, _gui_find_one, _fnd, _create_note, _create_task
+from .find import find
 
 def _is_entity(arg):
 	try:

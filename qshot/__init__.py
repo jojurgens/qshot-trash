@@ -100,6 +100,8 @@ _CENTER_TABWIDGET = True
 _SHOTS_USE_VERSION_AUDIO = False
 _RUNNING_QCLOCK = False
 
+_API2_SWITCH = True
+_API2_assetquery = True
 
 # Some tables have a column named 'entity_type', which tells us what
 # entity type a Version is linked to, for example. That's silly, since

@@ -96,9 +96,6 @@ def _gui_find_one(*args, **kwargs):
 	kwargs.pop('map_entity', None)
 	return _gui_find_one(map_entity=False, *args, **kwargs)
 
-def find2(*args, **kwargs):
-	# Same as find(), this is just to differentiate specific api2 usage
-	return find(*args, **kwargs)
 
 def find(entity_type,
          magic         = None,

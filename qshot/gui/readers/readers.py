@@ -5,6 +5,7 @@ import datetime as dt
 
 import qshot
 from qshot import api
+import qshot.api2
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
@@ -16,14 +17,19 @@ import qshot.config.dbconfig as dconf
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
+##def _find_w_both_apis(*args, **kwargs):
+
 if 1:
-	def get_stuff(entity_type,
-				  project,
-				  filters,
-				  step = '',
-				  limit = None,
-				  caller = '',
-				  query_name = ''):
+	def get_stuff(
+		    entity_type,
+		    project,
+		    filters,
+		    step = '',
+		    limit = None,
+		    caller = '',
+		    query_name = '',
+		    api2 = False
+		):
 		import qshot.gui.readers as rd
 
 		caller += 'reader.get_stuff > '
@@ -52,17 +58,22 @@ if 1:
 		# SHOT
 		if entity_type=='Shot':
 			try:
-				result = rd.get_shots(project = projectname,
-									  caller = caller,
-									  query_name = query_name,
-									  **filters)
+				result = rd.get_shots(
+					project = projectname,
+					caller = caller,
+					query_name = query_name,
+					api2 = api2,
+					**filters
+				)
 			except TypeError:
 				# Slate shot tab fail
-				result = rd.get_shots(project = projectname,
-									  caller = caller,
-									  query_name = query_name,
-									  conditions=filters)
-
+				result = rd.get_shots(
+					project = projectname,
+					caller = caller,
+					query_name = query_name,
+					conditions=filters,
+					api2 = api2
+				)
 
 		elif entity_type in (qshot.constants.CUTLIST_PAGETYPE,
 		                     qshot.constants.PLAYLIST_PAGETYPE):
@@ -71,12 +82,18 @@ if 1:
 											project = projectname,
 											caller = caller,
 											query_name = query_name)
+			"""
 		# SEQUENCE
 		elif entity_type=='Sequence':
-			result = api._gui_find('Sequence', filters,
-			                       projectname = projectname,
-			                       query_name=query_name)
-
+			if api2:
+				result = api2._gui_find(
+					'Sequence', filters, projectname = projectname, query_name=query_name
+				)
+			else:
+				result = api._gui_find(
+					'Sequence', filters, projectname = projectname, query_name=query_name
+				)
+			"""
 		# TAKE
 		elif entity_type=='Assetfile':
 			# Gotta lazy import this cause it sets qshot._QGRID_ENTITY to False
@@ -125,7 +142,7 @@ if 1:
 		elif entity_type=='Computer':
 			import qshot.entities.computer.page.computer_load as computer_load
 			result = computer_load.load(filters, query_name=query_name)
-
+			"""
 		elif entity_type=='Work':# and filters.get('FILEMAKER_SHITHACK'):
 			from qshot.apps.qclock_old.qshot_readers import get_fmhours_normalized
 			shithack = get_fmhours_normalized(filters)
@@ -139,10 +156,11 @@ if 1:
 			#week_dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 			return merge.get_weekview_hours({'fm': 375, 'id': 15}, this_week)
 
+			"""
 		elif entity_type=='TidsBanken':
 			if filters:
-				import qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page as fuckyou
-				return fuckyou.doDangDang(filters)
+				import qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page as toot
+				return toot.doDangDang(filters)
 			else:
 				return []
 		elif entity_type=='TaskWork':
@@ -199,7 +217,20 @@ if 1:
 				and entity_type not in ('TaskWork',)):
 				args['project'] = projectname # dbconfig
 
-			result = api._gui_find(entity_type, filters, **args)
+			if api2:
+				qshot._API2_SWITCH
+				if qshot.DEBUGMODE:
+					from copy import deepcopy
+					filters2, args2 = deepcopy(filters), deepcopy(args)
+				result = result_api2 = qshot.api2._gui_find(entity_type, filters, **args)
+				if qshot.DEBUGMODE:
+					result_api1 = api._gui_find(entity_type, filters2, **args2)
+					assert (
+						sorted([x['id'] for x in result_api2])
+						== sorted([x['id'] for x in result_api1])
+					)
+			else:
+				result = api._gui_find(entity_type, filters, **args)
 			if entity_type=='TaskWork':
 				for tw in result:
 					rd._extract_taskwork_metadata(tw)
