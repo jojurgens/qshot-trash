@@ -27,10 +27,7 @@ class ShotStatus(object):
 
         {'tasks_by_step':
             {'anim': {
-                'step_bid_days': 0,
-                'step_days_adjust': 0,
                 'step_frames': 106994,
-                'step_percent_bid': 0,
                 'step_percent_frames': 0,
                 'step_percent_status': 0,
                 'step_percent_worked': 0,
@@ -40,16 +37,10 @@ class ShotStatus(object):
                                  'seqname': 'q040.0'},
                                 ***
                                 ],
-                'step_worked': 0,
                 'tasks_by_status': {
                     'apr': {
-                        'status_bid_days': 0,
-                        'status_days_adjust': 0,
                         'status_frames': 16932,
-                        'status_percent_bid': 0,
                         'status_percent_frames': 0,
-                        'status_percent_status': 0,
-                        'status_percent_worked': 0,
                         '_status_sequences': {
                             'q002.0': {'seq_bid_days': [17.65, 17.65, 17.65, 17.65],
                                         'seq_days_adjust': [0.0, 0.0, 7.0, 7.0],
@@ -62,15 +53,12 @@ class ShotStatus(object):
                             ***
                             ],
                         'status_worked': 0,
-                        'tasks': [{'bid_days': 25.52,
-                                   'cut_duration': 67,
-                                   'days_adjust': None,
+                        'tasks': [{'cut_duration': 67,
                                    'entity_id': 26781,
                                    'seqname': 'q013.0',
                                    'shotname': 'q013.0_s035.0',
                                    'status': 'apr',
-                                   'step': 'anim',
-                                   c.TASK_OLDWORKED: 12.27},
+                                   'step': 'anim'},
 	"""
 	_log = loggers.getLogger(__name__+'.ShotStatus')
 
@@ -83,9 +71,6 @@ class ShotStatus(object):
 			raise qshot.exc.ArgumentError('summary_statuses is None')
 
 		self.total_frames = 0
-		self.total_bid_days = 0
-		self.total_days_adjust = 0
-		self.total_worked = 0
 		self.error_messages = []
 		self.projectname = projectname
 		self._printed_unknown_steps = []
@@ -103,11 +88,18 @@ class ShotStatus(object):
 		assert all([isinstance(st, basestring) for st in self._steps])
 
 		# `tasks_by_step`: Organize tasks into dict of `StepEntry` objects, keyed
-		# by step.  Each entry contains the total summmed up numbers for each step:
-		#   [_step_seqnames, _step_sequences, _step_shots, step_bid_days,
-		#    step_days_adjust, step_entity_count, step_entity_ids, step_frames1,
-		#    step_frames2, step_percent_bid, step_percent_frames, step_percent_status,
-		#    step_percent_worked, step_seqnames_short, step_worked, tasks_by_status]
+		# by step.  Each entry contains the total summmed up numbers for each step.
+        #
+		#     >>> self.tasks_by_step['anim']
+		#     <StepEntry for 'anim' at 0x21b1677e748>
+		#     >>> self.tasks_by_step['anim'].__dict__
+		#     {'_step': 'anim',
+		#      '_step_shots': [],
+		#      'step_entity_count': 0,
+		#      'step_entity_ids': [],
+		#      'step_frames1': 0,
+		#      'step_frames2': 0,
+		#      'tasks_by_status': {}}
 		## print ','.join(sorted(self.tasks_by_step.values()[0].keys()))
 		if STEP_STATUS_CLASSES:
 			self.tasks_by_step = dict((st, StepEntry(st))
@@ -163,9 +155,8 @@ class ShotStatus(object):
 		and all its tasks (keyed by step). For example: ::
 
           {'entity': {'cut_duration': 1432, 'id': 26453, 'seqname': 'q001.0'},
-           'tasks': {'anim': {'bid_days': 11.2579,
-                              'cut_duration': 1432,
-                              'days_adjust': 0.0,
+           'tasks': {
+		       'anim': {'cut_duration': 1432,
                               'entity_id': 26453,
                               'seqname': 'q001.0',
                               'shotname': 'q001.0_s001.0',
@@ -218,19 +209,14 @@ class ShotStatus(object):
         '_step_seqnames': [],
         '_step_sequences': {},
         '_step_shots': [{'seqname': 'q040.0', 'id': 26651L, 'cut_duration': 87L} ...],
-        'step_bid_days': 0,
-        'step_days_adjust': 0,
         'step_entity_count': 0,
         'step_entity_ids': [],
         'step_frames1': 106483L,
         'step_seqnames_short': [],
         'step_worked': 0,
-        'tasks_by_status': {'status_bid_days': 0,
-                            'status_days_adjust': 0,
-                            'status_entity_count': 0,
+        'tasks_by_status': {'status_entity_count': 0,
                             'status_entity_ids': [],
                             'status_frames': 0,
-                            'status_percent_bid': 0,
                             'status_seqnames_short': [],
                             'tasks': [...]}
                             ...
@@ -273,8 +259,6 @@ class ShotStatus(object):
 					tasks, etc for all tasks on current step of given status.
 
 					  {'status_bid_days': 0,
-					   'status_days_adjust': 0,
-					   'status_entity_count': 0,
 					   ...
 					   'tasks': []}"""
 					if STEP_STATUS_CLASSES:
@@ -295,15 +279,8 @@ class ShotStatus(object):
 					STATUS['_status_sequences'][seqname] = StatusSeqEntry(seqname)
 
 				# Can't just add up values on shots - must go through seqs
-				seq_entry = STATUS['_status_sequences'][seqname]
-				for k in ('cut_duration', 'bid_days', 'days_adjust', c.TASK_OLDWORKED):
-					if task.get(k) is not None:
-						if k=='cut_duration':
+				if task.get('cut_duration') is not None:
 							STATUS['status_frames'] += task['cut_duration']
-						else:
-							# this is ugly, but have to be prepared for different values
-							seq_entry['seq_'+k].append(task[k])
-
 			# self.total_frames += task['cut_duration']
 
 		if TOTAL_FRAMES_DEBUG:
@@ -342,9 +319,6 @@ class ShotStatus(object):
 
 				# Now that we have calculated totals per seq, combine that
 				# to get the totals for this step
-				for seqname, seqnumbers in STATUS['_status_sequences'].items():
-					for k in ['bid_days', 'days_adjust', c.TASK_OLDWORKED]:
-						STATUS['status_'+k] += seqnumbers['total_values']['seq_'+k]
 
 				# Make list of shortened seqnames
 				STATUS['_status_seqnames']      =  sorted(STATUS['_status_sequences'].keys())
@@ -356,8 +330,6 @@ class ShotStatus(object):
 
 				# Add status values to step entry. This will give us the total values per step
 				STEP['step_entity_count']   += STATUS['status_entity_count']
-				STEP['step_bid_days']       += STATUS['status_bid_days']
-				STEP['step_days_adjust']    += STATUS['status_days_adjust']
 				STEP['step_entity_ids']     += STATUS['status_entity_ids']
 
 				# step_frames1: Sum of cut_duration on each entity
@@ -380,12 +352,8 @@ class ShotStatus(object):
 				## '_status_shots': [{'cut_duration': 28L, 'id': 42870L, 'seqname': u'q141.0'},
 				##                   ...],
 				## '_step': '',
-				## 'status_bid_days': 10.20778,
-				## 'status_days_adjust', 'status_entity_count': 13,
 				## 'status_entity_ids': [42870 ...],
 				## 'status_frames': 1238L,
-				## 'status_percent_bid': , 'status_percent_frames': 0,
-				## 'status_percent_status', 'status_percent_worked': 0,
 				## 'status_seqnames_short': ['6', '85', '134', '141', '160'],
 				## 'status_tasks': [],
 				## 'status_worked': 15.57}
@@ -398,9 +366,6 @@ class ShotStatus(object):
 				for status in self._summary_statuses[summary_step]:
 					if status in STEP['tasks_by_status']:
 						step_status_entry = STEP['tasks_by_status'][status]
-						for k in ('bid_days', 'days_adjust', 'entity_count',
-								  'frames', c.TASK_OLDWORKED, ):
-							sum_entry['status_'+k] += step_status_entry['status_'+k]
 						for k in ('_status_seqnames', '_status_shots', 'status_entity_ids'):
 							sum_entry[k].extend(step_status_entry[k])
 
@@ -429,25 +394,6 @@ class ShotStatus(object):
 		"""
 		for seqname, seqnumbers in status_entry['_status_sequences'].items():
 			seqnumbers['total_values'] = seqnumbers.copy()
-			for k in ['seq_bid_days', 'seq_days_adjust', 'seq_worked']:
-				if len(set(seqnumbers[k])) > 1:
-					seqnumbers_sorted = sorted(set(seqnumbers[k]))
-					seqnumbers_str = ', '.join(map2(str, seqnumbers_sorted))
-
-					msg = ("Multiple '%s' values on %s/%s/%s: %s" \
-				           % (k, seqname, status_entry['_STEP'], status_entry['_STATUS'], seqnumbers_str))
-					self.error_messages.append(msg)
-					print(msg)
-
-					# For `days_adjust` and `bid_days`, use the lowest none-zero value.
-					# For worked, use highest value. It's better to get wrong numbers
-					# that make it look like we're overdue than the other way around.
-					if k=='seq_days_worked':
-						seqnumbers['total_values'][k] = seqnumbers_sorted[-1]
-					else:
-						seqnumbers['total_values'][k] = [x for x in seqnumbers_sorted if x != 0][0]
-				else:
-					seqnumbers['total_values'][k] = seqnumbers[k][0] if seqnumbers[k] else 0
 
 
 	def _get_steps(self, projectname): # Get all task steps for shots in current project, omitting those specified in DEFAULT_IGNORE (usually animatic and editorial)
@@ -494,9 +440,6 @@ class StepEntry(sdict):
 	__track = []
 	def __init__(self, step):
 		# step_entity_count: Sum of entity counts for each status
-		# step_bid_days: Sum of bid_days for each status
-		# step_days_adjust: Sum of days_adjust for each status
-		# step_entity_ids: List of all entity ids for each status
 
 		# step_frames1: Sum of cut_duration on each entity
 		# step_frames2: Sum of status_frames for each status
@@ -504,9 +447,6 @@ class StepEntry(sdict):
 		self._step_shots = []
 		self.step_entity_count = 0
 		self.step_entity_ids = []
-		self.step_bid_days = 0
-		self.step_days_adjust = 0
-		self.step_worked = 0
 		self.tasks_by_status = {}
 		self.step_frames1 = 0
 		self.step_frames2 = 0
@@ -534,9 +474,6 @@ class StatusEntry(sdict):
 		self._status_sequences = {}
 		self.status_tasks = []
 		self.status_frames = 0
-		self.status_bid_days = 0
-		self.status_days_adjust = 0
-		self.status_worked = 0
 		self.__track.append(self)
 
 	def __repr__(self):
@@ -564,9 +501,6 @@ class StatusSeqEntry(sdict):
 	__track = []
 	def __init__(self, seqname):
 		self._seqname = seqname
-		self.seq_worked = []
-		self.seq_days_adjust = []
-		self.seq_bid_days = []
 		self.__track.append(self)
 
 	def __repr__(self):
@@ -612,7 +546,7 @@ class ShotQuery(object):
 		##	omit = ''
 		querystr_tasks = """
 		    SELECT Shot.id AS entity_id, Shot.code AS shotname, Shot.seqname, Shot.cut_duration,
-		           Task.step, Task.status, Task.bid_days, Task.days_adjust, %s
+		           Task.step, Task.status
 	               FROM Shot
 	               LEFT OUTER JOIN Task ON Shot.id = Task.shot_id
 	               WHERE Shot.retired = 0
@@ -621,7 +555,6 @@ class ShotQuery(object):
 	                   AND Task.projectname = '%s'
 	                   AND Task.link_type = 'Shot'
 	                   AND Task.step NOT IN ('animatic','convert','editorial','stbrd_1','edit_1')
-		               """ % (c.TASK_OLDWORKED, projectname)
 		#.format(omit=omit)
 
 		querystr_all = ["SELECT id, seqname, cut_duration from Shot",

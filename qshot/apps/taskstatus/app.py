@@ -409,9 +409,6 @@ class Reader(object):
 						COL.entity_count:     row['status_entity_count'],
 						#COL.entity_ids:       row['status_entity_ids'],
 						COL.percent_frames:   tsconfig._float_to_int(row['status_percent_frames']),
-						'bid_days':           round(row['status_bid_days'], 1),
-						'days_adjust':        round(row['status_days_adjust'], 1),
-						c.TASK_OLDWORKED:     round(row['status_worked'], 1),
 						'projectname':        self.projectname,
 						'DISPLAY DATA hello': 'XX31e1dj'
 					}
