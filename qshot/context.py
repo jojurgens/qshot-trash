@@ -383,7 +383,9 @@ def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False,
 			return None, None if step else None
 
 	try:
-		entity = find_one(entity_type, project_id=project.id, code=entity, map_entity=True)
+		entity = find_one(
+			entity_type, project_id=project.id, code=entity, map_entity=True, api2=0
+		)
 	except qshot.exc.FindOneError:
 		raise qshot.exc.FindOneError("Found no %s named '%s' in project %s"
 		                             % (entity_type.lower(), entity, project.code))
@@ -398,7 +400,7 @@ def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False,
 			step2 = ''
 
 		if step2 and tasks:
-			tasks2  = _fnd('Task', asset_id=entity['id'], step=step2, map_entity=True)
+			tasks2  = _fnd('Task', asset_id=entity['id'], step=step2, map_entity=True, api2=0)
 		else:
 			tasks2 = None
 	else:

@@ -400,7 +400,8 @@ class GridLoader(object):
 	        map_entity = False,
 	        strategy = strategy,
 	        show_selected_step_only=selected_step_only,
-	        caller = '_loadVersions'
+	        caller = '_loadVersions',
+			api2 = self.app18.preferences2018.get('api2', False)
 	    )
 		self._timer.finish_timer(
 			'fetch_versions', 'Loaded versions (strategy: %s, %i entites)' % (strategy, len(entity_list))
@@ -582,7 +583,8 @@ class GridLoader(object):
 			result = readtake.load_takes(
 				self, self.project['code'], filters,
 				step = grid.__dict__.get('STEPSTEPSTEP'),
-				load_id = None
+				load_id = None,
+				api2 = self.app18.preferences2018.get('api2', False)
 			)
 			return 'bloody reader_compat.load_takes hack'
 

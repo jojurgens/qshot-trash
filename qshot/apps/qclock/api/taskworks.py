@@ -209,7 +209,7 @@ def _default_days_dict(week_dates, project):
 	return days
 
 
-def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False):
+def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False, api2=False):
 	"""Returns data like this...
 
 	[<TaskWorkEntry 'pipe - It / Timef?ing 2.0 / It - Timef?ring 2.0 (Jo, 2023-12-04, 0.0 hrs)'' at 0x26709894188>,
@@ -242,7 +242,7 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 			raise qshot.exc.ArgumentError('Cannot use user_id/dates arguments with qshot_filters')
 		else:
 			querystr, taskworks = queries.fetch_raw_taskworks(
-				qshot_filters=qshot_filters, return_query=True
+				qshot_filters=qshot_filters, return_query=True, api2=api2
 			)
 	else:
 		params = {

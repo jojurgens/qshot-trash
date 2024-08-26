@@ -34,7 +34,8 @@ def fetch_raw_taskworks(
 	    close=True,        # Close the database connection after the query is executed
 	    exclude_ammefri = False,
 	    qshot_filters   = None,
-	    return_query = False
+	    return_query = False,
+		api2 = False
 	):
 	# type: (...) -> list[dict]
 	LOG.debug(
@@ -65,7 +66,9 @@ def fetch_raw_taskworks(
 				'operator': 'all'}
 		"""
 		qshot_filters2 = qshot_filters.copy()
-		taskworkFind = find('TaskWork', qshot_filters2, query_name='fetch_raw_taskworks')
+		taskworkFind = find(
+			'TaskWork', qshot_filters2, query_name='fetch_raw_taskworks', api2=api2
+		)
 		where = taskworkFind._queryset.format_query().split('WHERE ')[-1] # print(taskworkFind._queryset.query)
 		qshot_clauses = taskworkFind._queryset.format_query().split('WHERE')[-1]
 

@@ -389,7 +389,7 @@ class ProjectCache(object):
 			})
 		else:
 			from .find import _fnd
-			projects = _fnd('Project', add_custom_columns=False, map_entity=True)
+			projects = _fnd('Project', add_custom_columns=False, map_entity=True, api2=0)
 			projects.execute()
 			tm2 = time.time()
 			projects.fetch_custom_columns(all_entities=True)

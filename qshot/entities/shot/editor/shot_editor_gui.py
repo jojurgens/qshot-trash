@@ -254,7 +254,7 @@ class ToolBar(QtGui.QWidget):
 			w.setEnabled(False)
 
 		from qshot import api
-		seqs = api._gui_find('Sequence', project_id=project['id'])
+		seqs = api._gui_find('Sequence', project_id=project['id'], api2=0)
 
 		self.seqCombo.model().blockSignals(True)
 		self.seqCombo.clear()

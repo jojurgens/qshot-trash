@@ -87,7 +87,6 @@ def _gui_find_one(*args, **kwargs):
 	kwargs.pop('map_entity', None)
 	return _gui_find_one(map_entity=False, *args, **kwargs)
 
-
 def _fnd(entity_type,
          magic         = None,
          fancyfilters  = None,
@@ -110,6 +109,7 @@ def _fnd(entity_type,
          map_entity     = None,
          include_retired= False,
          add_custom_columns = False,
+		 api2 = False,
          **kwargs
          ):
 	# type: (Any) -> entitylist.EntityList
@@ -156,6 +156,16 @@ def _fnd(entity_type,
 	matching the search criteria. If `map_entity` is True, these are `Entity` instances,
 	otherwise, they're dicts.
 	"""
+	if api2:
+		kwargs.update({
+			k: v for k, v in locals().copy().items()
+			if k not in ('kwargs', 'extract_thumbnails', 'api2', )
+		})
+		import qshot.api2
+		return qshot.api2.find(**kwargs)
+	elif api2 is False:
+		api2 # BREAKPOINT
+	del api2
 
 	if kwargs.get('qq_order_by'):
 		assert not order_by
@@ -430,13 +440,15 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 def _gui_find(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""
 	kwargs.pop('map_entity', None)
-	return _fnd(map_entity = False,
-				add_custom_columns = (
-					kwargs.pop('add_custom_columns', True)
-					and not kwargs.get('columns')
-					and not kwargs.get('qq_group_by')
-				),
-				*args, **kwargs)
+	return _fnd(
+		map_entity = False,
+		add_custom_columns = (
+			kwargs.pop('add_custom_columns', True)
+			and not kwargs.get('columns')
+			and not kwargs.get('qq_group_by')
+			),
+		*args, **kwargs
+	)
 
 def _gui_find_one(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""

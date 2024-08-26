@@ -31,7 +31,7 @@ _TASKWORKS_MAX_TASKCOUNT = 15000 # dbconfig
 qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
 
 
-def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
+def find_tasks(filters, limit=None, query_name='', use_seq_id=True, api2=False):
 	"""
 	When fetching tasks as individual rows in the Task page, we use find_tasks()
 	When fetching tasks for the task summary columns in the Asset, Seq and Shot pages,
@@ -52,6 +52,7 @@ def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 		'Task',
 		caller='reader.find_tasks',
 		query_name=query_name,
+		api2=api2,
 		**filters
 	)
 	if tasks:

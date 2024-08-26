@@ -41,19 +41,19 @@ def get_shots(
 			qshot._API2_SWITCH
 		from qshot import api2 as api_2
 		shotlist = api_2._gui_find('Shot', **args).execute() # type: api.ShotList
-		if qshot.DEBUGMODE:
-			# Do same query in order to compare results
-			shitlist = api._gui_find('Shot', **args).execute()
+##		if qshot.DEBUGMODE:
+##			# Do same query in order to compare results
+##			shitlist = api._gui_find('Shot', **args).execute()
 	else:
 		# Standard boring shit
 		shotlist = api._gui_find('Shot', **args) # type: api.ShotList
-		if qshot.DEBUGMODE:
-			# Do same query in order to compare results
-			from qshot import api2 as api_2
-			shitlist = api_2._gui_find('Shot', **args)
+##		if qshot.DEBUGMODE:
+##			# Do same query in order to compare results
+##			from qshot import api2 as api_2
+##			shitlist = api_2._gui_find('Shot', **args)
 
-	if qshot.DEBUGMODE:
-		assert sorted([s['id'] for s in shotlist]) == sorted([s['id'] for s in shitlist])
+##	if qshot.DEBUGMODE:
+##		assert sorted([s['id'] for s in shotlist]) == sorted([s['id'] for s in shitlist])
 
 	for entity in shotlist:
 		#func = entity.update_data if qshot._QGRID_ENTITY else entity.update

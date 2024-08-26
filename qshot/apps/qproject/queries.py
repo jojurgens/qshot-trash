@@ -181,11 +181,11 @@ LEFT OUTER JOIN `User` AS usr ON swa.user_id = usr.id
 LEFT OUTER JOIN Software AS sw ON swa.software_id = sw.id
 """
 
-def get_software_assignments(filters=None):
+def get_software_assignments(filters=None, api2=False):
 	from qshot.api import find
 	from qshot.sql.helpers import _sq_exe
 	if filters:
-		query = find('SoftwareAssignment', filters)
+		query = find('SoftwareAssignment', filters, api2=api2)
 		where = query._queryset.format_query().split('WHERE ')[1]
 		where = where.replace('`SoftwareAssignment`', 'swa')\
 			         .replace('`User`', 'usr')\

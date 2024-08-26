@@ -8,7 +8,7 @@ LOG = loggers.getLogger(__name__)
 
 def do_query(entity_type, *args, **kwargs):
 	LOG.debug('find %s' % entity_type)
-	result = api._gui_find(entity_type, *args, **kwargs)
+	result = api._gui_find(entity_type, api2=0, *args, **kwargs)
 	return result
 
 def find_stuff(entity_type, *args, **kwargs):

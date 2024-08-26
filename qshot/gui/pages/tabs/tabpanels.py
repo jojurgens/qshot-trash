@@ -357,31 +357,38 @@ class LinkedTasksTab(PagePanel):
 		if not ids:
 			self.content.clear()
 			return
-		records = None
 
+		api2 = self.app18.preferences2018.get('api2') and qshot._API2_SWITCH
 		if page_type=='Assetfile':
 			data = data[0]
-			if data['link_type'] in ('Project','Sequence'):
+			if data['link_type'] in ('Project', 'Sequence'):
 				self.content.clear()
 
 			elif data['link_type'] == 'Asset':
 				link_id = data['asset_id'] or -1
-				result = rd.find_tasks([['asset_id','is', link_id]])
+				result = rd.find_tasks([['asset_id', 'is', link_id]], api2=api2)
 
 			elif data['link_type'] == 'Shot':
 				link_id = data['shot_id'] or -1
-				result = rd.find_tasks([['shot_id','is', link_id]])
+				result = rd.find_tasks([['shot_id', 'is', link_id]], api2=api2)
 
 		elif page_type=='Asset':
-			result = rd.find_tasks([['asset_id','is',ids]])
+			result = rd.find_tasks([['asset_id', 'is', ids]], api2=api2)
 
 		elif page_type=='Shot':
-			result = rd.find_tasks([['shot_id', 'is', ids]], use_seq_id=False)
+			result = rd.find_tasks(
+			    [['shot_id', 'is', ids]],
+			    use_seq_id=False,
+			    api2=api2
+			)
 
 		elif page_type=='User':
-			result = rd.find_tasks([['usernames', 'is', data[0]['shortname']],
-			                        ['status', 'is', ('ip', 'apr', 'view', 'rev',
-			                                          'rej', 'tchk', 'tfix')]])
+			result = rd.find_tasks(
+			    [['usernames', 'is', data[0]['shortname']],
+			     ['status', 'is', ('ip', 'apr', 'view', 'rev', 'rej', 'tchk', 'tfix')]
+			    ],
+			    api2=api2
+			)
 
 		# linked shot tasks on seq page
 		#elif page_type=='Sequence': # 2.6.7 seq shottask tab
@@ -399,37 +406,43 @@ class LinkedTasksTab(PagePanel):
 		#		record['entity_type'] = 'Task'
 
 		elif page_type=='Sequence':
-			result = rd.find_tasks([['sequence_id','is',ids]])
+			result = rd.find_tasks([['sequence_id', 'is', ids]], api2=api2)
 
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				result = rd.find_tasks({'conditions': [['shot_id','is',shot_ids],
-				                                       ['asset_id','is',asset_ids]],
-				                        'operator': 'or'})
+				result = rd.find_tasks({
+						'conditions': [
+							['shot_id', 'is', shot_ids],
+							['asset_id', 'is', asset_ids],
+						],
+						'operator': 'or',
+					},
+					api2=api2,
+				)
 
 			elif asset_ids:
-				result = rd.find_tasks([['asset_id','is',asset_ids]])
+				result = rd.find_tasks([['asset_id', 'is', asset_ids]], api2=api2)
 
 			elif shot_ids:
-				result = rd.find_tasks([['shot_id','is',shot_ids]])
+				result = rd.find_tasks([['shot_id', 'is', shot_ids]], api2=api2)
 
 		elif page_type=='Movie':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = rd.find_tasks([['shot_id','is',shot_ids]])
+			result = rd.find_tasks([['shot_id', 'is', shot_ids]], api2=api2)
 
 		elif page_type=='Version':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = rd.find_tasks([['shot_id','is',shot_ids]])
+			result = rd.find_tasks([['shot_id', 'is', shot_ids]], api2=api2)
 
 		elif page_type in ('PlayItem', c.DEADLINE_PAGETYPE):
 			shot_id = data[0]['shot_id']
 			if not shot_id:
 				# hmm... why aren't shot_id set on PlayItems?
 				shot_id = data[0]['version']['shot_id']
-			result = rd.find_tasks([['shot_id','is',shot_id]])
+			result = rd.find_tasks([['shot_id', 'is', shot_id]], api2=api2)
 
 		elif page_type=='Take':
 			print('Take page tasks disabled')

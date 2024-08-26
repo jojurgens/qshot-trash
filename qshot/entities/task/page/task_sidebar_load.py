@@ -134,7 +134,7 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 	# this included exclude_omitted = False -  why would we do that?
 
 	logger.debug("BuildBoxQuery__FIND/%s - call api.find to build query" % what)
-	query = api._gui_find('Task', **args)
+	query = api._gui_find('Task', api2=0, **args)
 	isinstance(query, api.TaskList) # Wing
 
 	##if qshot.DEV2022

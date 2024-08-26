@@ -62,17 +62,17 @@ if 1:
 					project = projectname,
 					caller = caller,
 					query_name = query_name,
-					api2 = api2,
+					api2 = api2 and qshot._API2_SWITCH,
 					**filters
 				)
 			except TypeError:
-				# Slate shot tab fail
+				# Different on Kardemomme with slates or something?
 				result = rd.get_shots(
 					project = projectname,
 					caller = caller,
 					query_name = query_name,
 					conditions=filters,
-					api2 = api2
+					api2 = api2 and qshot._API2_SWITCH
 				)
 
 		elif entity_type in (qshot.constants.CUTLIST_PAGETYPE,
@@ -102,6 +102,7 @@ if 1:
 				entity_type='Assetfile',
 				execute=True,
 				relatives = ['shot', 'asset', 'sequence', 'task'],
+				api2 = api2 and qshot._API2_SWITCH,
 				**filters
 			)
 
@@ -113,7 +114,7 @@ if 1:
 		elif entity_type=='Version':
 			if 'project' not in filters:
 				filters['project'] = project
-			result = rd.get_versions(filters, query_name=query_name)
+			result = rd.get_versions(filters, query_name=query_name, api2=api2 and qshot._API2_SWITCH)
 
 		elif entity_type==qshot.constants.DEADLINE_PAGETYPE:
 			#filters['Props.Ex0'] = projectname
@@ -127,11 +128,15 @@ if 1:
 		# PROJECT
 		elif entity_type=='Project':
 			from qshot.entities.project.find import find_project
-			result = find_project(filters, query_name=query_name, map_entity=False) # map_entity used to be true here, let's see how it goes... 2023-11
+			result = find_project(
+				filters, query_name=query_name, map_entity=False, api2=api2
+			) # map_entity used to be true here, let's see how it goes... 2023-11
 
 		# TASK
 		elif entity_type=='Task':
-			result = rd.find_tasks(filters, limit=limit, query_name=query_name)
+			result = rd.find_tasks(
+				filters, limit=limit, query_name=query_name, api2=api2
+			)
 
 		# ASSETFILE
 		elif entity_type==qshot.constants.GALLERY:
@@ -160,12 +165,12 @@ if 1:
 		elif entity_type=='TidsBanken':
 			if filters:
 				import qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page as toot
-				return toot.doDangDang(filters)
+				return toot.doDangDang(filters, api2=api2)
 			else:
 				return []
 		elif entity_type=='TaskWork':
 			from qshot.apps.qclock.api.taskworks import _fetch_qs_hours
-			twhack = _fetch_qs_hours(qshot_filters=filters, raw_data=True)
+			twhack = _fetch_qs_hours(qshot_filters=filters, raw_data=True, api2=api2)
 			for row in twhack:
 				# move this:
 				for relation in ('Project', 'User', 'Task', 'TaskGroup'):
@@ -181,11 +186,11 @@ if 1:
 
 		elif entity_type=='TaskWorkPivot':
 			from qshot.apps.qclock.api.queries import fetch_taskworks_pivot
-			return fetch_taskworks_pivot(filters)
+			return fetch_taskworks_pivot(filters, api2=api2)
 
 		elif entity_type=='TaskGroup':
 			from qshot.apps.qclock.api.taskgroups import get_taskgroups_with_filters
-			return get_taskgroups_with_filters(filters)
+			return get_taskgroups_with_filters(filters, api2=api2)
 
 		elif entity_type=='UserService':
 			from qshot.apps.qproject.queries import get_userservices
@@ -197,7 +202,7 @@ if 1:
 
 		elif entity_type=='SoftwareAssignment':
 			from qshot.apps.qproject.queries import get_software_assignments
-			return get_software_assignments(filters)
+			return get_software_assignments(filters, api2=api2)
 
 		# OTHERS
 		else:
@@ -219,16 +224,16 @@ if 1:
 
 			if api2:
 				qshot._API2_SWITCH
-				if qshot.DEBUGMODE:
-					from copy import deepcopy
-					filters2, args2 = deepcopy(filters), deepcopy(args)
+##				if qshot.DEBUGMODE:
+##					from copy import deepcopy
+##					filters2, args2 = deepcopy(filters), deepcopy(args)
 				result = result_api2 = qshot.api2._gui_find(entity_type, filters, **args)
-				if qshot.DEBUGMODE:
-					result_api1 = api._gui_find(entity_type, filters2, **args2)
-					assert (
-						sorted([x['id'] for x in result_api2])
-						== sorted([x['id'] for x in result_api1])
-					)
+##				if qshot.DEBUGMODE:
+##					result_api1 = api._gui_find(entity_type, filters2, api2=0, **args2)
+##					assert (
+##						sorted([x['id'] for x in result_api2])
+##						== sorted([x['id'] for x in result_api1])
+##					)
 			else:
 				result = api._gui_find(entity_type, filters, **args)
 			if entity_type=='TaskWork':

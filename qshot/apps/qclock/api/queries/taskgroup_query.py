@@ -44,13 +44,15 @@ def get_activity_taskgroups(project_id):
 
 	return data
 
-def get_taskgroups_with_filters(filters):
+def get_taskgroups_with_filters(filters, api2=False):
 	"""
 	Get list of taskgroups for display in Qshot gui. This is a duplicate of
 	``get_taskgroups()`` with added ability to use qshot.api filters.
 	"""
 	from qshot.api import find
-	query = find('TaskGroup', filters, query_name='get_taskgroups_with_filters')
+	query = find(
+		'TaskGroup', filters, query_name='get_taskgroups_with_filters', api2=1
+	)
 	where = query._queryset.format_query().split('WHERE ')[1]
 	where = where.replace('`TaskGroup`', 'tg')
 	combined_query = TASKGROUP_QUERY2 + ' WHERE ' + where

@@ -40,7 +40,8 @@ def fetch_taskworks_pivot(
 		month = None,  # type: int | None
 		connection = None,  # type: sqlalchemy.engine.base.Connection | None
 	    engine = None, # type: sqlalchemy.engine.Engine | None
-	    close = True
+	    close = True,
+        api2 = False
 	):
     """
     Fetches task works pivot data based on the provided filters.
@@ -113,7 +114,7 @@ def fetch_taskworks_pivot(
         # Get the standard QShot api query, that uses the passed `qshot_filters`
         querystr = querystr_orig.split("WHERE")[0]
         api_querystr = api.find(
-            "TaskWork", qshot_filters, query_name="fetch_taskworks_pivot"
+            "TaskWork", qshot_filters, query_name="fetch_taskworks_pivot", api2=api2
         )._queryset.format_query()
 
         # Combine end of standard query with our custom query

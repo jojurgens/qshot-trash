@@ -389,6 +389,7 @@ def fetch(entitylist, inject=True, all_entities=False):
                         columns = ['code', 'value', 'date_value', 'id', pk],
                         fancyfilters = fancyfilters,
                         map_entity=False,
+                        api2=0,
                         query_name = 'q::fetchCustomColumns')
 	coldata.execute()
 

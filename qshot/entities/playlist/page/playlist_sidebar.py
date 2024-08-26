@@ -58,10 +58,13 @@ class PlayListWidget(sidebar_seqlist.SeqListWidget):
 
 	def fetchEntities(self, *swallow, **discard):
 		import qshot.api as api
-		self.data = api._gui_find('Playlist',
-		                          project_id = self.config_page['project']['id'],
-		                          order_by = 'created_at',
-		                          map_entity = False)
+		self.data = api._gui_find(
+			'Playlist',
+			project_id = self.config_page['project']['id'],
+			order_by = 'created_at',
+			map_entity = False,
+			api2 = qshot.get_app(self).preferences2018.get('api2', False)
+		)
 		self.data.execute()
 		self.data._raw.reverse()
 		return self.data

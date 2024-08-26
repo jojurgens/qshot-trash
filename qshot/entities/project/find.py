@@ -11,7 +11,7 @@ from qshot.qsix import map2
 LOG = loggers.getLogger(__name__)
 
 def find_project(filters, extract=True, return_query=False, count_links=True,
-                 caller='', query_name='', map_entity=None):
+                 caller='', query_name='', map_entity=None, api2=False):
 	"""Called by Project page - has some custom stupidity so can't just use api.find()"""
 	LOG.important(unicode(filters))
 	initial_args = locals().copy()
@@ -70,10 +70,14 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 			expressions.append(or_(*clauses))
 
 	func = api._fnd if map_entity else api._gui_find
-	projects = func('Project', query_name=query_name,
-					add_custom_columns = True,
-					map_entity=map_entity,
-	                expressions=expressions)
+	projects = func(
+		'Project',
+		query_name=query_name,
+		add_custom_columns=True,
+		map_entity=map_entity,
+		api2=api2,
+		expressions=expressions,
+	)
 	return projects
 
 def find(*args, **kwargs):

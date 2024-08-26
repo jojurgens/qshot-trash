@@ -15,10 +15,8 @@ All requests should go through here
 import time
 import datetime as dt
 import qshot
-from qshot import api, constants as c
+from qshot import api, api2, constants as c
 import qshot.config.dbconfig as dconf
-from qshot.qsix import range2
-from qshot.qsix import map2
 
 LOAD_COLUMNS = {
     'Version': {
@@ -81,6 +79,7 @@ class ShotVersions(object):
 				 show_selected_step_only = False,
 				 show_master_only = False,
 				 lazy = False,
+				 api2 = False,
 				 **swallow
 				 ):
 		# Debug: Reduce `shots` to the barest minimum of data that we need
@@ -88,6 +87,7 @@ class ShotVersions(object):
 			qshot.RAISE_HELL('unknown args')
 		self.shots = shots
 		self.step = step
+		self.api2 = api2
 		if columns=='this_is_so_lame_but_need_it_for_backwards_compatibility':
 			self.columns = None
 		elif columns:
@@ -128,6 +128,7 @@ class ShotVersions(object):
 		versions_all = api._fnd(
 			'Version',
 			filters,
+			api2 = self.api2,
 			columns = self.columns,
 			query_name = 'q::reader.add_latest_version_to_shot',
 			map_entity = self.options['map_entity']
@@ -164,7 +165,7 @@ class ShotVersions(object):
 		# This is where the pigs get their wings:
 		# Figure out which version to show if prioritizing by date or step
 		shot_id, shot_versions, v, newest_step_version, step_versions = [
-			None for i in range2(5)
+			None for i in range(5)
 		]
 
 		if self.step in ('date', 'animsteps', 'rendersteps'):
@@ -303,6 +304,7 @@ def add_latest_version_to_shots(
 	    strategy = '',
 	    show_selected_step_only = False,
 	    show_master_only = False,
+		api2 = False,
 	    **swallow
 	):
 	"""
@@ -322,7 +324,7 @@ def add_latest_version_to_shots(
 	return {v['shot_id']: v for v in shotversions.data}
 
 
-def get_versions(filters, query_name='q::READ_find_versions'):
+def get_versions(filters, query_name='q::READ_find_versions', api2=False):
 	"""
 	Fetches versions for the Version page. Injects some shot data
 	and adds summary column
@@ -351,7 +353,8 @@ def get_versions(filters, query_name='q::READ_find_versions'):
 		project     = filters['project'],
 		qq_linked   = filters.get('qq_linked'),
 		query_name  = query_name,
-		text_search = filters.get('text_search')
+		text_search = filters.get('text_search'),
+		api2 = api2
 	)
 	_add_data_to_versions(versions, get_summary=True)
 	return versions
@@ -418,7 +421,7 @@ def _add_data_to_versions(
 		# more, since we'll be asking for the same shots twice
 		shot_ids = [v['shot_id'] for v in versions if v['shot_id']]
 		if shot_ids:
-			shot_ids = ','.join(map2(str, set(shot_ids)))
+			shot_ids = ','.join(map(str, set(shot_ids)))
 			#tm = time.time()
 			shots_on_versions = api.execute_query(
 		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)

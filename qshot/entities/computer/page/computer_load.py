@@ -10,11 +10,10 @@ class ComputerLoader(object):
 	computers = {}
 
 def load(conditions, query_name='', **xx):
-	tm = time.time()
 	conditions = conditions or {}
 	if list(conditions.keys())==['conditions']:
 		conditions = conditions['conditions']
-	puters = api._gui_find('Computer', conditions, query_name=query_name)
+	puters = api._gui_find('Computer', conditions, query_name=query_name, api2=0)
 
 	for puter in puters:
 		if puter['human_readable_memory']=='0 Bytes':
