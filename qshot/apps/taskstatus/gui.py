@@ -42,73 +42,6 @@ import qshot.apps.taskstatus.grids as grids
 
 
 
-
-SHOW_FRAME_CALCULATOR_THINGY = False
-class DetailsPanel(QtGui.QWidget):
-	def __init__(self, parent, entity_type, projectname):
-		super(DetailsPanel, self).__init__(parent)
-		lay = QtGui.QVBoxLayout(self)
-		if SHOW_FRAME_CALCULATOR_THINGY:
-			layBottom1 = QtGui.QVBoxLayout(self)
-		self.setLayout(lay)
-
-		if SHOW_FRAME_CALCULATOR_THINGY:
-			layBottom2 = QtGui.QHBoxLayout()
-			layBottom1.addLayout(layBottom2)
-			_addSpacer(layBottom2)
-
-			layBottom3 = QtGui.QHBoxLayout()
-			layBottom1.addLayout(layBottom3)
-			_addSpacer(layBottom3)
-
-		self.grid =  grids.DetailsGrid(self, parent.app19, None, entity_type, projectname,
-		                               objectName2018=('DetailsGrid-%s/%s' % (entity_type, projectname)))
-
-		if SHOW_FRAME_CALCULATOR_THINGY:
-			self.label_daysRemaining = QtGui.QLabel(self)
-			self.label_assume = QtGui.QLabel('Assume')
-			self.label_frames_week = QtGui.QLabel('frames a week')
-			self.frames = QtGui.QSpinBox(self)
-			self.frames.valueChanged.connect(self.updateRemaining)
-
-			self.label_daysRemaining.hide()
-			self.label_assume.hide()
-			self.label_frames_week.hide()
-			self.frames.hide()
-
-			layBottom2.addWidget(self.label_assume)
-			layBottom2.addWidget(self.frames)
-			layBottom2.addWidget(self.label_frames_week)
-			layBottom3.addWidget(self.label_daysRemaining)
-
-		lay.addWidget(self.grid.viewManager.gridView)
-		if SHOW_FRAME_CALCULATOR_THINGY:
-			lay.addLayout(layBottom1)
-
-	def load(self, data):
-		self.data = data
-		self.grid._loadGrid(data)
-		scroll = self.grid.VIEW.verticalScrollBar()
-		scroll.setValue(scroll.maximum())
-		if SHOW_FRAME_CALCULATOR_THINGY:
-			self.frames.setValue(data[-1]['change_frames'])
-			self.frames.setSingleStep(500)
-			self.frames.setMaximum(99999)
-			self.updateRemaining()
-
-	if SHOW_FRAME_CALCULATOR_THINGY:
-		def updateRemaining(self, change=None):
-			data = self.data
-			movie = 105143
-			if not change:
-				change = data[-1]['change_frames']#self.data[-1]['frames_done'] - self.data[-2]['frames_done']
-			remaining_frames = movie - data[-1]['frames_done']
-			remaining_days = int((remaining_frames / change) * 7)
-			delivery = dt.datetime.now() + dt.timedelta(days=remaining_days)
-			behind = delivery - dt.datetime(2017, 6, 6)
-			self.label_daysRemaining.setText('Estimated delivery: %s (%s days behind)' % (delivery.strftime('%Y-%m-%d'), behind.days))
-
-
 class ToolBar(QtGui.QWidget):
 	requestReload = QtCore.Signal()
 
@@ -412,25 +345,24 @@ class StatusWidget(QtGui.QWidget):
 	def selectionChanged(self, gridSelectionData):
 		shots, frames, percent = 0,0,0
 		for sourcedata in gridSelectionData['selectedRowsData']:
-			if COL.entity_count in sourcedata:
-				shots += sourcedata[COL.entity_count]
-			else:
-				print('sdlsjdosjkdjskdjksjkdj')
-			if self._entity_type=='Shot'\
-		       and COL.frames in sourcedata:
-				frames  += sourcedata[COL.frames]
-				percent += sourcedata[COL.percent_frames]
+			sourcedata = sourcedata # type: dict # shot_status.StatusEntry
+			#if COL.entity_count in sourcedata:
+			shots += sourcedata['status_entity_count']
+			if self._entity_type=='Shot' and COL.frames in sourcedata:
+				frames  += sourcedata['status_frames']
+				percent += sourcedata['status_percent_frames']
 
 		first_row = gridSelectionData['selectedRowsData'][0]
 		same_step = all([sourcedata[COL.step] == first_row[COL.step]
 		                 for sourcedata in gridSelectionData['selectedRowsData']])
 		if same_step:
 			if self._entity_type=='Shot':
-				text = ('{shots_str} selected, {frames_str}/{duration}- {percent} percent'
-				        .format(shots_str = ('%s shots' % str(shots)).rjust(12),
-				                frames_str = ('%s frames' % str(frames)).rjust(10),
-				                percent = round(percent, 1),
-				                duration = time_pretty(frames)))
+				text = '{shots_str} selected, {frames_str}/{duration}- {percent} percent'.format(
+					shots_str=('%s shots' % str(shots)).rjust(12),
+					frames_str=('%s frames' % str(frames)).rjust(10),
+					percent=round(percent, 1),
+					duration=time_pretty(frames),
+				)
 				self.label_shots.setText(text)
 			else:
 				raise NotImplementedError('Asset')
@@ -455,7 +387,6 @@ class StatusWidget(QtGui.QWidget):
 					self.detailsPanel.grid._clearGrid()
 
 	def _afterSelectionChanged(self, data): # @2qr2-1
-		stat, step = COL.status, COL.step
 		sourcedata = [x.sourcedata for x in rows]
 		steps_statuses = {}
 		for d in sourcedata:

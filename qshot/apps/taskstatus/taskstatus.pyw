@@ -26,15 +26,16 @@ if __name__=='__main__':
 
 import qshot.apps.taskstatus.app as app
 import qshot.apps.taskstatus.gui as gui
-import qshot.qt.darkscheme as scheme
 
 if __name__=='__main__':
+	from qshot.lib.qdebug import make_debug_hotkeys
 	if qshot.DEV2022:
 		from qshot import loggers
 		loggers.addSocketHandler()
 		loggers.QSHOT_LOGGER.setLevel(loggers.DEBUG)
 	app = app.StatusApp()
 	window = app.build_gui()
+	make_debug_hotkeys(window)
 	app.gui.apply_dark_scheme()
 	_splashscreen.hide()
 	window.show()
