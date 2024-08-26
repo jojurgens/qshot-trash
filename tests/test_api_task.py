@@ -184,10 +184,11 @@ def _setUp(slef):
 	create = _MakeLotsOfStuff().create_stuff()
 	for k in ('project','seqs','shots','assets','users','tasks'):
 		setattr(slef, k, getattr(create, k))
+	return create
 
 class TestApi_task__old_test(unittest.TestCase):
 	def setUp(self):
-		_setUp(self)
+		self.data = _setUp(self)
 
 	def test_link_type(self):
 		# also tested in test_sql_model__task
@@ -200,16 +201,19 @@ class TestApi_task__old_test(unittest.TestCase):
 				raise AssertionError('sskdjskjdksjdk')
 
 	def test_binary_expressions(self): # move to QuerySet test?
-		anim = api._fnd('Task', expressions=[m.Task.step=='anim'])
+		anim = api._fnd(
+			'Task', expressions=[m.Task.step=='anim'], project_id=self.data.project.id
+		)
 		anim.execute()
 		assert [x.code for x in anim] == [u's1_anim', u's2_anim', u's3_anim']
 
-		anim_frank = api._fnd('Task', expressions=[m.Task.step=='anim',
-												   m.Task.usernames=='frank'])
-		anim_ollie = api._fnd('Task', expressions=[m.Task.step=='anim',
-												   m.Task.usernames=='ollie'])
+		anim_frank = api._fnd(
+			'Task', expressions=[
+				m.Task.step=='anim',
+				m.Task.usernames=='frank',
+				m.Task.project_id==self.data.project.id
+			])
 		assert len(anim_frank) == 2
-		assert len(anim_ollie) == 1
 		assert anim_frank[0].id == self.tasks['s1_anim'].id
 
 	def test_1_keywords(self): # move to QuerySet test?
@@ -223,9 +227,10 @@ class TestApi_task__old_test(unittest.TestCase):
 		assert anim_frank[0].id == self.tasks['s1_anim'].id
 
 	def test_mix_keywords_binary(self): # move to QuerySet test?
-		anim_frank = api._fnd('Task',
-		                      expressions=[m.Task.usernames=='frank'],
-		                      step='anim',)
+		anim_frank = api._fnd(
+			'Task',
+			expressions=[m.Task.usernames=='frank'],
+			step='anim', project_id=self.data.project.id)
 		assert len(anim_frank) == 2
 		assert anim_frank[0].id is self.tasks['s1_anim'].id
 

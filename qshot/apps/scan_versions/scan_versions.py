@@ -164,12 +164,14 @@ def scan_shot(project, # type: ResolvableProject
 
 	# Resolve name strings, ids or dicts to db_records, or use given db_record
 	if project:
-		project = api.resolve_one_strict('Project', project)
+		project = api.resolve_one_strict(
+			'Project', project
+	) # type: Project
 	shot = api.resolve(
 		'Shot', shot, project=project, joinedload=['versions']
 	) # type: ResolvableEntity
 	if not project:
-		project = shot.project
+		project = shot.project # type: Project
 
 	LOG.debug('Resolved project: %s' % project)
 	LOG.debug('Resolved shot: %s' % shot)

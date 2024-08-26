@@ -457,9 +457,9 @@ def create_new_version(
 	):
 	# type: (...) -> Version
 	# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
-	if (name, code, layer) == (None, None, None):
+	if (code, name, layer) == (None, None, None):
 		if (project.path_template or 0) > 2020:
-			name, code, layer = get_version_names_2023(filesystem_version.path_full)
+			code, name, layer = get_version_names_2023(filesystem_version.path_full)
 		else:
 			name, code, layer = CODE(
 				project.code, step, shot.code,

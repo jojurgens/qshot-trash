@@ -189,12 +189,19 @@ def do_condition(table, condition, cond_joins, debug=None):
 				if expression is not None: # Just `if expression` won't work here - MUST test against None
 					expr_list.append(expression)
 				if join:
+##					qshot.RAISE_HELL('shouldnt return anything, should it?')
 					cond_joins.append(join)
 				#return expression
+			elif isinstance(cond, dict) and 'custom_query' in cond:
+				# handled upstairs
+				continue
+
 			elif isinstance(cond, dict) and cond.get(op.CUSTOM_SEARCH):
 				# Hacky `custom_search` conditions
+				# deprecated - used for searching for subshots and renderjobs
 				custom_search_expression = do_custom_search(table, cond)
 				expr_list.append(custom_search_expression)
+
 			else:
 				if isinstance(cond, list) and c.JOIN_OPERATOR in cond[0]: # join2
 					# 9786976 -relational condition removed

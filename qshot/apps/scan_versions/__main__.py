@@ -147,9 +147,9 @@ def run(
 
 	# -------------------------------------------------------------------------
 	# If specific shots are provided, resolve them to SqlAlchemy records
-	if len(args.shots)==1 and '\n' in args.shots[0]:
-		args.shots = args.shots[0].split('\n')
 	if args.shots:
+		if len(args.shots)==1 and '\n' in args.shots[0]:
+			args.shots = args.shots[0].split('\n')
 		shots = api.resolve_entities(
 			'Shot', args.shots, project=project,
 			joinedload=['versions', 'sequence']
@@ -178,7 +178,11 @@ def run(
 		LOG.debug('render_dirs: %s' % render_dirs)
 
 	found_versions = []
+	processed = []
+
 	for i, shot_id in enumerate(shot_ids):
+		processed.append(shot_id)
+
 		LOG.debug('................................................................')
 		LOG.info('Scanning %i of %i shots' % (i+1, len(shot_ids)))
 		for step in steps:

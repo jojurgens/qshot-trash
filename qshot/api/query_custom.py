@@ -288,8 +288,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 					'\n\t	AND Sequence.project_id={project_id}'
 					'\n\t	{asset_clause}'
 					'\n\t GROUP BY Sequence.id ORDER BY Sequence.code'
-					).format(project_id = project_id,
-							 asset_clause = asset_clause)
+				).format(**locals())
 
 				seqs = execute_query(seq_query.replace('\t','').replace('\n',''))
 				seqs = [x['id'] for x in seqs]
@@ -300,7 +299,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 
 				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map2(str, seqs))
 				if print_queries:
-					print('\nfilter_shots_by_assets 1:\n%s\n%s #98s49' % (seq_query, shot_query))
+					print('\nfilter_shots_by_assets 1:\n{seq_query}\n{shot_query} #98s49'.format(**locals()))
 			else:
 				shot_query = (
 					'\t SELECT Shot.id, Shot.code FROM Shot'
@@ -310,13 +309,12 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 					'\n\t	AND Shot.project_id={project_id}'
 					'\n\t	{asset_clause}'
 					'\n\t GROUP BY Shot.id ORDER BY Shot.code'
-					).format(project_id = project_id,
-							 asset_clause = asset_clause)
+				).format(**locals())
 
 			if print_queries:
 				print('\nfilter_shots_by_assets 2:\n%s #8e421' % shot_query)
 
-			result = execute_query(shot_query.replace('\t','').replace('\n',''))
+			result = execute_query(shot_query)
 
 			#print 'ASS QUERY', round(time.time()-tm, 3)
 

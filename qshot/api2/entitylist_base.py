@@ -953,5 +953,3 @@ class EntityList(_EntityListBase):
 	@property
 	def ids(self):
 		return [int(ent.DATA['id']) for ent in self]
-
-

@@ -429,8 +429,8 @@ class ProjectCache(object):
 			else:
 				prj['path_mac'] = ''
 
-		if (qshot._MAC or qshot._FAKE_MAC) and prj['path_mac']:
-			prj['path_root'] = prj['path_mac']
+			if (qshot._MAC or qshot._FAKE_MAC) and prj['path_mac']:
+				prj['path_root'] = prj['path_mac']
 
 		cls._all = projects
 		cls._by_code = {pr.code: pr for pr in projects}
