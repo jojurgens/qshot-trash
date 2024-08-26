@@ -4,15 +4,16 @@ import os
 os.environ['QSHOT_SQLITE'] = 'True'
 
 import unittest
-import qshot.sql.model_sqlite as m
-import qshot.sql.base as base
+
+import qshot
 from qshot.api import note as api_note
 from qshot.api import retire
+import qshot.sql.model as m
 from qshot.lib.helpers import assert_raises, run_test
 
 class test_Api_Retire(unittest.TestCase):
 	def setUp(self):
-		m.set_sqlite_session()
+		qshot.sql.session._setup_sqlite_session()
 
 		self.project = m.Project('p')
 		self.seqs = {

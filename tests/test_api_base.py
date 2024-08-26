@@ -12,7 +12,7 @@ sys.path.pop(0)
 
 import unittest
 import qshot
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 import qshot.api._base as base
 from qshot.lib.qdebug.helpers import assert_raises
 

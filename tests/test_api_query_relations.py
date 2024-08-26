@@ -12,7 +12,7 @@ sys.path.pop(0)
 
 import qshot.constants as c
 import qshot.api as api
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 import qshot.sql.session
 from qshot.core.exceptions import SchemaError
 
@@ -36,7 +36,7 @@ class _base(unittest.TestCase):
 
 		We don't need to run this with every test method; only after running
 		methods that change the data"""
-		SESSION['session'] = m.set_sqlite_session()
+		SESSION['session'] = qshot.sql.session._setup_sqlite_session()
 
 		_setup_testdata.create_current_user()
 		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)
@@ -194,7 +194,7 @@ class AssetQuery_RelationsBalooba(_base):
 	# Exception: DetachedInstanceError: Instance <Project at 0x8b94848> is not bound to a Session ...
 	def setUp(self):
 		#super(AssetQuery_RelationsBalooba, self).__init__(x)
-		SESSION['session'] = m.set_sqlite_session()
+		SESSION['session'] = qshot.sql.session._setup_sqlite_session()
 
 		prj = self.prj = m.Project('movie'+str(id(self)))
 		s1 = self.s1 = m.Shot('s1', project=prj)
@@ -408,7 +408,7 @@ class TestOneToMany(unittest.TestCase):
 
 		# We had to add stuff to db here, in order for find() to work, so
 		# restart db session to leave things nice and tidy for the next test method
-		m.set_sqlite_session()
+		qshot.sql.session._setup_sqlite_session()
 
 	def test_do_relational(self):
 		from qshot.api.query_condition import _do_relational

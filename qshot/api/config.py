@@ -5,7 +5,6 @@ __all__ = ['Config2']
 import os
 import qshot
 import qshot.sql.model as m
-from . import db
 
 
 class Config(object):
@@ -16,6 +15,7 @@ class Config(object):
 		self.config = {}
 		self.qshot = {}
 
+		from . import db
 		result = db.execute_query("SELECT * FROM config WHERE retired=0",
 		                          query_name = 'q::api.config.Config #98788')
 		for res in result:

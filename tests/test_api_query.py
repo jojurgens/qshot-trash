@@ -9,7 +9,7 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 
 import qshot.api
 import qshot.sql
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
 import qshot.api as api
 import qshot.api.query_condition as query_condition
 from qshot.lib.qdebug.helpers import assert_raises

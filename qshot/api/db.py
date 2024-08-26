@@ -1,26 +1,14 @@
 from __future__ import absolute_import
 from qshot.qsix import basestring, map2
-<<<<<<< HEAD
-from qshot.lib.helpers import wordwrap
-=======
->>>>>>> 10d1a603f9 (api2 imports)
 
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
 import sys, time
-<<<<<<< HEAD
-=======
-
-if '-api2' in sys.argv and 'api2' not in __file__:
+if '-api2' in sys.argv:
 	from qshot.api import WrongApi
 	raise WrongApi('Wrong api')
 
-import MySQLdb
->>>>>>> 10d1a603f9 (api2 imports)
-
 import qshot
-if '-api2' in sys.argv:
-	qshot.RAISE_HELL('Shouldnt have made it here')
 
 if qshot._POSTGRES:
 	import psycopg2 # type: ignore
@@ -30,6 +18,7 @@ else:
 _dbconfig = qshot.database_config()
 import qshot.sql.helpers as sqh
 import qshot.core._timing as _timing
+from qshot.lib.helpers import wordwrap
 from qshot import loggers
 from .update import *
 

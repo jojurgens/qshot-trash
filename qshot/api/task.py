@@ -55,7 +55,7 @@ def create(entity,
 
     Full example: ::
 
-      >>> import qshot.sql.model_sqlite as m
+      >>> import qshot.sql.model as m
       ... import qshot.api as api
       ...
       ... project = m.Project('my_movie')
