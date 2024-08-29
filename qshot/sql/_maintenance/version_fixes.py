@@ -51,14 +51,14 @@ def fix_stupid_versionnames():
 def fix_version_length():
 	versions = Version.find(
 		Version.projectname.in_(['sabeltann2', 'fullgass']),
-		#Version.id.in_([310005, 310009]),
 		Version.length == None,
-		#Version.code.notlike('%v0%'),
 		order_by=['project_id', 'step', 'code'],
 	)
+	versions
 	for v in versions:
 		v._set_duration()
 	Version.commit()
 
 if __name__=='__main__':
+	fix_stupid_versionnames()
 	fix_version_length()

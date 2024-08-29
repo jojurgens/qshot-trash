@@ -7,7 +7,7 @@ from qshot.qsix import basestring
 
 import qshot
 from qshot.lib.dicts import sdict
-from qshot import loggers
+from qshot import loggers, Path as Qpath
 from qshot.filesys import constants as ppk
 
 VENDORIZE_QTEMPLATES = True
@@ -69,6 +69,7 @@ class PathTemplate(object):
 	        version='v001', size='', layer='main', frame='%05d', quiet=False,
 			secret='', path_template=2023,
 			**kwargs):
+		# type: (...) -> Qpath
 		kwargs.pop('secret', None)
 		del secret
 		kwargs.update(locals())

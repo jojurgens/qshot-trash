@@ -2,14 +2,25 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.16.3
+* api custom_query: Find shots/versions with date mismatch between steps
+* Pass path_template to get_subdirs() when scanning versions, formatting
+* Split SQL statements into list to ensure they show up complete in RollBar
+* Option to not show hours in length columns
+* REST api: Allow passing query params as kwargs or as dict; use dev server when running qshot beta/dev; docs
+* Deprecated some project properties (show_in_old_projects_menu), some cleaning, docs, comments
+* Date formatting: Show number of days as well as weeks/months/years
+
+
+
 # 3.16.2
 
 * submit_cache
   - Auto build options gui from list of flags
   - Works with fullgass/qcache 2
-* Don't use old Version.get() when resolving thumbnails. 
+* Don't use old Version.get() when resolving thumbnails.
   This should stop thumbnails from being unnecessarily regenerated when scanning versions
-* api 
+* api
   - taskwork: Avoid sending stupid RollBar reports for EVERY taskwork with wrongness - only report at the end
   - update `recycle` argument
   - SQlite fixes
@@ -23,15 +34,15 @@ qshot
 * Fixes:
   - Deprecate some TaskGroupDefault columns (fm, errors)
   - Don't fail setting random Create Project values when missing defaults in database (resolution)
-  - Qt Desktop screenGeometry 
+  - Qt Desktop screenGeometry
   - qshot.request()/_api_request() (delays importing funky wrapper)
   - Don't die if fetching columns for none-existent project
-  - Lower RollBar level for pesky note bug 
+  - Lower RollBar level for pesky note bug
   - qt darkScheme setSolidPattern
   - Disabled editing version layers.
-* QGrid: 
-  - Cleamup Copy Data; toggle all/visible columns 
-  - Deprecating some old trash, cleaning 
+* QGrid:
+  - Cleamup Copy Data; toggle all/visible columns
+  - Deprecating some old trash, cleaning
   - Standalone prefs saving
 
 # 3.16.1
@@ -51,7 +62,7 @@ August 12, 2024
   - Fail correctly when dragging shots with no versions (deferred)
   - Fix qdead import wrongness
   - Fix note replies height
-* Render Page: 
+* Render Page:
   - Updated to use qgraf code for finding bathes
   - Grafana links in render page
   - some cleaning and fixes all over
@@ -72,32 +83,32 @@ Replaced QSettings with JsonSettings. Mega refactor of lots of prefs saving>
 
 Note app cleaning:
   - Start using newer core app
-  - NoteApp._createNote() alias method  - 
+  - NoteApp._createNote() alias method  -
   - Dividing NoteWidget.buildPanel() into several functions
-  - Formatting & docs  - 
+  - Formatting & docs  -
   - NewNoteBox inherits qtwidgets.Frame
-  Fixes:   
+  Fixes:
   - Enabled DEBUGMODE
-  - Clean Sabeltann2 status config  
+  - Clean Sabeltann2 status config
   - Enforce sidebar_seqlist2 in most places    -
   -  Hide Version status column in playlist page   -
-  -   Use qpurge-dev   - 
-  -   Added Hot&Keys to some shot menus   - 
+  -   Use qpurge-dev   -
+  -   Added Hot&Keys to some shot menus   -
   -   patobject hack for cfxsim cache   -
-  -    qtwidgets.Frame   - JsonSettings Qt.Orientation fix   - 
+  -    qtwidgets.Frame   - JsonSettings Qt.Orientation fix   -
   -    Start implementing cleaned up playback page baseclass
 save_hostinfo
- - use regex for extracting version; 
- - add py2/py3 to `last used` string 
+ - use regex for extracting version;
+ - add py2/py3 to `last used` string
 Different py2/py3 splashscreens based on Python version.
-Added -reset_settings argument PyQt4 settings bugfix (orientation) 
+Added -reset_settings argument PyQt4 settings bugfix (orientation)
 Fixed data copying in getCardHtml - task cards work.
 Grid load
- - agressively deprecated old version loading options; 
+ - agressively deprecated old version loading options;
  - increase instaLoad limit to 100
  - simplified version loading
  - cleanup timing; deleted old timing code
-Restored old taskmenu date widget 
+Restored old taskmenu date widget
   Task page Explorer
   Added TaskWork.hours_updated, status_updated
   Clean credentials
@@ -114,7 +125,7 @@ Restored old taskmenu date widget
 
 # 3.15.4
 
-* QSettings fixes, compatibility fixes before switching to Py3. 
+* QSettings fixes, compatibility fixes before switching to Py3.
   - repaired save/restore window prefs
   - store window prefs as dict
   - not using QSettings begin/endGroup()
@@ -145,7 +156,7 @@ Restored old taskmenu date widget
   - Jump to page/selectSequences - cleanup and improve
   - Drag'n drop to Maya: Use 'latest' version, not 'v001'
   - Cleanup entity_grid.PageGrid()
-  - Added improved timing to entity_grid_load.GridLoader() 
+  - Added improved timing to entity_grid_load.GridLoader()
   - Fixed bid days float inputBox
   - Cleanup TaskWork columns; deprecating compare columns
   - Clean qclock/api/taskwork.py a litle
@@ -164,11 +175,11 @@ Restored old taskmenu date widget
 
 # 3.15.3
 * Mega bid days update - apply_bid.py, sum_sec_per_day.py, transfer_bid.py
-* Cleanup PopupMessage; added standalone popup message functions 
+* Cleanup PopupMessage; added standalone popup message functions
 * Remove app dependency from Explorer, FileInfoWidget, MediaViewer, Vlc
 * Destroy VLC widget when parent panel is hidden
 * Deleted slightly newer version  of Spyder Explorer that was never used
-* `dialogs.showMessagebox()` - cleanup messageBox helper methods so the only ones used 
+* `dialogs.showMessagebox()` - cleanup messageBox helper methods so the only ones used
   are `app.window.show_info`/`warning`/`error` and corresponding in *window.py*
 
 # 3.15.2
@@ -181,14 +192,14 @@ Restored old taskmenu date widget
   - UsdView launch animcache/slaprender; SmartAss
   - ShotMenu: Updated FolderMenu for qtemplates/2023 paths; added Usd menu; cleaning and formatting
 * QClock:
-  - Activity Panel: Avoid evil bugs with taskgroup and task widgets not clearing properly 
+  - Activity Panel: Avoid evil bugs with taskgroup and task widgets not clearing properly
     when switching projects (long story, but the restoreSelection function was initiating
     another context load in the middle of the previous ones, so widgets weren't populated corrrectly)
   - Clear context when top level items selected in project list (commercial, feature film, etc)
-  - Better api.taskwork errors 
+  - Better api.taskwork errors
   - Don't retire taskwork records that have hours
   - Disconnect TaskGroup when retiring tasks
-* SQL: 
+* SQL:
   - When user passes id to constructor, we will fetch the record matching that id from the
     database rather than creating it
   - Deprecated Media, Work, ProcessedEvent, Thumbnail tables
@@ -199,7 +210,7 @@ Restored old taskmenu date widget
   - Added resolve_one_strict()
   - Avoid error on EntityCache by skipping query if no project id or entity ids passed
   - Deprecated `declarative` argument to resolve functions
-* Gui 
+* Gui
   - *Hide Omitted* filter on asset page
   - Moved Qt gui/page tests, added menu tests, some cleaning
   - TextDialog fixes & cleaning
@@ -216,17 +227,17 @@ Restored old taskmenu date widget
   - ArgParse: Added -print_imports, disallow abbreviations
   - Added -log_all argument (enable all logging options)
   - Clean loggers.py; deprecate QshotLogger.RAISE(); deprecating loggers2.py
-  
-  
+
+
 
 # 3.15.1
 * 3.15.1e - Activity Panel: Avoid evil bugs with taskgroup and task widgets not clearing
-  properly when switching projects (long story, but the restoreSelection function was 
+  properly when switching projects (long story, but the restoreSelection function was
   initiating another context load in the middle of the previous ones, so widgets weren't
   populated corrrectly)
-* QClock create_missing_studio_tasks() - error reporter had errors when finding tasks 
+* QClock create_missing_studio_tasks() - error reporter had errors when finding tasks
   with no taskworks
-* 3.15.1c - UsdView fix load SmartAss; Added LightPrep step to playable steps on Sabel2; 
+* 3.15.1c - UsdView fix load SmartAss; Added LightPrep step to playable steps on Sabel2;
   disabled Search for New Versions on layout, block, anim
 
 * Mac:
@@ -246,7 +257,7 @@ Restored old taskmenu date widget
 * Fixed Qshot snapshot history dialog
 * Fixed loading Shot Details (incompatibility with new CenterTabWidget)
 * Show Editorial step in taskfilters
-* Check for settings file on server and warn if unavailable 
+* Check for settings file on server and warn if unavailable
 * Cleanup Api credentials
 * Added support for REST query to ProjectCache
 * Rv: Takin' out the trash - Removed DJV option, other old trash, qshot_playlist_legacy.py
@@ -273,8 +284,8 @@ Happy Hours page
   - Fixed QClock form signals
   - QCLock: Don't allow editing hours when status is Review or Approved
   - Submit TaskWork to approval; show status in gui
-  - Option to show QCLock hidden, in order to then only show the add Actvities panel 
-    inside Qshot. Then refresh hours page in QShot when TaskGroiups are added through 
+  - Option to show QCLock hidden, in order to then only show the add Actvities panel
+    inside Qshot. Then refresh hours page in QShot when TaskGroiups are added through
     QCLock.this way. Auto turn off Hide Zero when adding new taskgroups
   - QClock events - app/window emit signal `somethingHappened` after... stuff has happened.
   - Fixes; repaired TaskWork text search
@@ -282,7 +293,7 @@ Happy Hours page
 
 * Stuff
   query: Filter on id AND code when text search is digits only
-  query: Better NULL/'' filtering on TaskWork  
+  query: Better NULL/'' filtering on TaskWork
   Fixed opening USD asset files with 2023 template, using QTemplates
   Retire fixes; auto add include_retired argument to query when passing Table.retired==True
   QLoad 4.2.1 - Load USD command
@@ -316,7 +327,7 @@ Happy Hours page
 
 ### 3.14.0
 * Approve hours in QShot
-* Lots and lots of improvement to TimeLog (taskwork) pages 
+* Lots and lots of improvement to TimeLog (taskwork) pages
 * Totally new date filters box on TaskWork page
 
 ### 3.13.6
@@ -351,7 +362,7 @@ Happy Hours page
 
 ## 3.14.0
 * Approve hours in QShot
-* Lots and lots of improvement to TimeLog (taskwork) pages 
+* Lots and lots of improvement to TimeLog (taskwork) pages
   - Pretty colors
   - Happy thumbnails
   - Edit hours in Month View (TaskWorkPivot)
@@ -365,15 +376,15 @@ Happy Hours page
 * QClock
   - Replace QClock app core with new one
   - Improve & clean TaskWorkPivot reader
-  - TaskWork error checking  
+  - TaskWork error checking
   - Totally raise exception on 'Task/TaskGroup mismatch'
-* Communication between panels/tabs 
+* Communication between panels/tabs
   - Starting mega refactor of central tabs
   - Moved TaskWork and TaskWorkPivot tabs to new CentralTabWidget
   - Added `subTabBuilt and `pageBuilt` signals to page
 * QGrid
   - Set columnVersion on ColumnConfig classes, in order to force restoring to defaults.
-    Not enabled yet. 
+    Not enabled yet.
   - Pass full ColumnConfig to Controller and on to ColumnList
   - Specify model sortValue
   - QGrid columns - smaller minimum column width
@@ -385,7 +396,7 @@ Happy Hours page
   - Hide menu on StatusColumn when editable is False
 * Qt:
   - Make Qt resource from icon/pixmap - PyQt4 hackfix
-* SQL: 
+* SQL:
   SqLite in gui fixes
   Change some version columns to Text
 
@@ -414,14 +425,14 @@ Happy Hours page
 * Deleted old ProjectCache
 * 'qvisten_assets' fixes (fake project for showing all assets across projects)
 * Project webpage button
-* Use api query, not custom AssetInfo class, to get types and subtypes for combos in 
+* Use api query, not custom AssetInfo class, to get types and subtypes for combos in
   Asset grids. Updated refresh methods
 * Fixed query group_by
 * Added Project.ik_cost,
 
 
 ## 3.13.3
-* QClock: 
+* QClock:
   - Only update summaryWidget when refreshing flex; avoids evil crash
   - Add project to day placeholders
   - Show error when project missing tb; refuse to save taskworks
@@ -433,7 +444,7 @@ Happy Hours page
 * Computer: Fixed username validator, restored tag column
 * Hotkeys for Folders and Nuke contextmenus
 * scan versions & menu path hacks; add Sabel2 slaprender, animcache render/files
-* Explorer: 
+* Explorer:
   - Cleaning & formatting
   - Button/menu for switching between different steps when showing output folder
   - Pass parent page all the way down
@@ -441,13 +452,13 @@ Happy Hours page
 
 
 ## 3.13.2
-  * Switching to relay mail in QApi 
+  * Switching to relay mail in QApi
   * Easier switch QApi server; switching menu
   * Don't allow retiring tasks that have taskworks connected
   * Override step names in gui; hide some steps
   * Added Sabeltann2 task step config; animcache & slaprender steps
   * Disable flex hours thread option (trying to avoid crashing)
-  
+
 ## 3.13.1
 Now includes new and improved bugs for more spectacular crashes.
 
@@ -461,9 +472,9 @@ Now includes new and improved bugs for more spectacular crashes.
   - taskgroups: Cheap hack for freelancers vs employees
 * Open folder fixes
 * Funky colors in ProcessWidget
-* Start QPath 2 
-  * Cleanup Qpath options 
-  * Clean Qpath backslash args & options 
+* Start QPath 2
+  * Cleanup Qpath options
+  * Clean Qpath backslash args & options
   * Maybe rename to Qpath, qpath or something
 * Don't scan crazy amount of version folders when right clicking lots'a versions
 
@@ -498,11 +509,11 @@ Completely redesigned GUI for creating and editing projects, including:
 * EventLog:
   - Cleaning & formatting; cleanup `set_()`
   - Don't save events when setting default values, or old and new values are `None` or `""`
-    
-**Experimental**: 
+
+**Experimental**:
 *  QLoad 5 alpha
 *  Use json settings instead of Qt QSettings
-*  Save and restore gui preferences in JSON format 
+*  Save and restore gui preferences in JSON format
 *  pyi test
 *  Feeble attempts at a more advanced Docker setup
 
@@ -518,7 +529,7 @@ Completely redesigned GUI for creating and editing projects, including:
   * Merge TaskGroupDefault records
   * Show recent taskwork entries and versions in task tooltip
   * Disconnect TaskGroup when retiring TaskWorks
-  * TaskWork/TaskGroup sidebar: 
+  * TaskWork/TaskGroup sidebar:
     - Better text search on TaskGroup and TaskWork pages - id, nfi number, etc
     - Added grouping to Projex boxes
     - Toggles for active user/project, ended taskgroup
@@ -555,13 +566,13 @@ Completely redesigned GUI for creating and editing projects, including:
   * Added Project url column; UrlDelegate
   * Stupid Note reply height
   * Make what projects show first in projectmenu configgable
-  * QGrid 
+  * QGrid
     - Combine qgrid view classes; extract Box/List view to separate module
     - Re-enabled private columns
     - Cleanup QGrid ViewButtons
     - Track calls to model.layoutChanged(); avoid updates that messes with column widths
     - Experimenting with highlighting active cell & control-click top highlight column
-* QT  
+* QT
   - Cleanup icon qrc
   - Removed custom wordwrap delegate
   - Formatting
@@ -571,19 +582,19 @@ Completely redesigned GUI for creating and editing projects, including:
 * Override RollBar max reports setting when force=True
 * Restored disabling stdout and domnt write it to logfile. Was getting Bad File Descriptors errors with pythonw
 * Rvio export width/height bugfix
-* Set version width/height maintenance script  
+* Set version width/height maintenance script
 
 
 
 ##3.12.2
-  
+
   - Create CustomColumn bugfixes (list columns), list column display & saving
   - Sync QDebug 1.2.1
   - QGrid Edit Selected: Set big limits on float fields, set same value if all rows have same value, select text
   - Trying to fix problems with assigning tasks correctly after taskgroup has changed on taskwork
   - Run Update Bid Days/Status from Seq toolbar
   - Added Stuff table
-  - Page.thumbnailCommand  
+  - Page.thumbnailCommand
   - Computer page cleaning
   - Computer page text search
   - Page gui debug menu, type hints, cleaning
@@ -596,7 +607,7 @@ Completely redesigned GUI for creating and editing projects, including:
 
 ##3.12.1
 
-* QClock: 
+* QClock:
   - Tidsbanken rightclick commands
   - Debugging TaskGroup.project bug
   - QClock/TasWork columns
@@ -613,12 +624,12 @@ Completely redesigned GUI for creating and editing projects, including:
   - Avoid calling set_sys_path() getting called multiple times
   - VerboseSysPath hack
   - General cleaning.
-* EventLog: 
+* EventLog:
   - Removed description, meta columns - disabled description setters but keeping for reference
   - Fix validators (attribute_name etc)
 * QDebug: Improved printing and added logging when reporting exceptions
 * Improved `Copy Data to Python Dict` command
- 
+
 
 ##3.12.0
 
@@ -628,7 +639,7 @@ Mega refactor - use Qtemplates for most things
 * Updated templates to match reality
 * Query both ugly old system and QTemplates when getting paths
 * New QTemplates template_2020_1 with basic version support. Works with projectpaths_new.
-* Start using QTemplates for shot paths 
+* Start using QTemplates for shot paths
 * Only use vendorized qtemplates (qshot.lib.qtemplates)
 * Scan versions: Update to work with new ProjectPaths/QTemplates; simplifuy getting render rootdir and render version dirs
 * Deprecated assetpath2
@@ -647,7 +658,7 @@ Bunch of improvements, compatibility with Qshot 4/QLoad 5. Uses Qtemplates
 * Copied new app_2022.py from QShot 4 alpha branch - used by QLoad 5
 * Stop scanning snapshot folders; fixed snapshot thumbnail
 * Cleanup old/new gui settings, old deprecated readers, main panel layout
-* Relative imports  
+* Relative imports
 * Old gui fixes
 * Deprecate old gui class
 * Use snapshot thumbnails when ProjectFile has no thumbnails.
@@ -670,7 +681,7 @@ Bunch of improvements, compatibility with Qshot 4/QLoad 5. Uses Qtemplates
 * Cleaned _qshot_bootstrap.py, removed some redundant globals; removed qshot_deploy dependency
 * Moved icons back into main QShot repo
 
-    
+
 
 ##3.11.7
 * Project form/Create Project improvements
@@ -696,8 +707,8 @@ Bunch of improvements, compatibility with Qshot 4/QLoad 5. Uses Qtemplates
   - Repaired task filters
   - Fixed grouping; added grouping options menu; fix highlight hovered
   - Use snapshot thumbnails when ProjectFile has no thumbnails.
-* QT: Fixed PySide2 qrc  
-  
+* QT: Fixed PySide2 qrc
+
 
 ##3.11.5
 Merge branch 'fix/login'
@@ -711,7 +722,7 @@ Merge branch 'fix/login'
 * QClock flexhours debug
 * Fixed 'My Tasks' filter on task page
 * QLoad: Add fbx on Sabel/look; ref latest mb; lowercase asset type in folder paths
-  
+
 ##3.11.4
 * Playlist page: Save task status
 * Playlist page fixes
@@ -728,7 +739,7 @@ June 20 2023
 * TaskWorkPivot: fixed status; display fixes, fixed query grouping
 * Project page: Departments filter
 * SeqList: Switch to new version, use XTreeWidget
-* Scan Versions: 
+* Scan Versions:
   - Agressive failure mode when running in Deadline
   - Don't die when version only contains exr
   - New py3 __main__, funky unittests
@@ -795,12 +806,12 @@ May 2023
   - Cleanup sequence_thumbnails.py
   - Cleanup thumbnail maintenance
   - Task Maintenance: Fix and cleanup task_set_thumbnail_shot()
-  - Task Maintenance: Trying to deal with none-qshot tasks when detecting duplicate tasks. 
+  - Task Maintenance: Trying to deal with none-qshot tasks when detecting duplicate tasks.
     This gonna need a major refactor and cleanup
 * Scan Versions
   - Cleaning & docs
   - Scan versions: Combined get_dates and get_size arguments into get_stats - and actually respect it
-* API 
+* API
   - Allow returning default from ProjectCache.get()
   - Avoid prolems with calling __len__ while Wing is active
   - Central config for what user columns to fetch; leave out `fm`
@@ -882,12 +893,12 @@ May 2023
   - Cleanup sequence_thumbnails.py
   - Cleanup thumbnail maintenance
   - Task Maintenance: Fix and cleanup task_set_thumbnail_shot()
-  - Task Maintenance: Trying to deal with none-qshot tasks when detecting duplicate tasks. 
+  - Task Maintenance: Trying to deal with none-qshot tasks when detecting duplicate tasks.
     This gonna need a major refactor and cleanup
 * Scan Versions
   - Cleaning & docs
   - Scan versions: Combined get_dates and get_size arguments into get_stats - and actually respect it
-* API 
+* API
   - Allow returning default from ProjectCache.get()
   - Avoid prolems with calling __len__ while Wing is active
   - Central config for what user columns to fetch; leave out `fm`
@@ -940,7 +951,7 @@ May 2023
 * Disable rollbar on mac
 * Disable retiring Tasks and TaskWorks
 * fix setting user_id on TidsBiffen records
-* 
+*
 *April 2023*
 # 3.10
 
@@ -970,9 +981,9 @@ Too much stuff to list all changes
 * Ran py3 conversion scripts on QScripts
 * Qt BlockAppSignals: Only print warnings when app already blocked
 * OmniPlan
-  - bizarre py3 error (__class__), 
-  - users on asset tasks 
-  - add date and subfolder to output 
+  - bizarre py3 error (__class__),
+  - users on asset tasks
+  - add date and subfolder to output
 * Include worked on Seq hours in OmniPlan export
 * Bugfix on Project custom columns
 

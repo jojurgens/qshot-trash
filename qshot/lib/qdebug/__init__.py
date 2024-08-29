@@ -47,3 +47,7 @@ from .config import set_error_levels
 def _no_rollbar_fallback(x):
     from .reporter import _no_rollbar_fallback
     _no_rollbar_fallback(x)
+
+def make_debug_hotkeys(parent):
+	from . import widgets
+	widgets.make_debug_hotkeys(parent)
