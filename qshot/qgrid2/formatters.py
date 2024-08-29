@@ -23,7 +23,7 @@ def date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 		date = dt.datetime.strptime(date.split('.')[0], '%Y-%m-%d %H:%M:%S')
 
 	try:
-		dateStr = prettyDate(colConfigX.code, date)
+		dateStr = prettyDate(colConfigX.code, date, show_days=True)
 		dateSort = date.strftime('%Y-%m-%d %H:%M:%S')
 	except:
 		dateStr = str(date)
@@ -68,7 +68,7 @@ def week_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 		}
 	return entry
 
-def prettyDate(colname, date, today=None, RENDERPAGE_REFACTOR=True):
+def prettyDate(colname, date, today=None, RENDERPAGE_REFACTOR=True, show_days=False):
 	"""This is gonna be the one and only, man!"""
 	# @timeago-mess
 	if not date:
@@ -144,11 +144,11 @@ def prettyDate(colname, date, today=None, RENDERPAGE_REFACTOR=True):
 			datestring = date.strftime('%b %d, %H:%M')
 		else:
 			datestring = date.strftime('%b %d')
-		time_ago = timedate.time_ago(date, h=False)
+		time_ago = timedate.time_ago(date, h=False, show_days=show_days)
 
 	else:
 		datestring = date.strftime('%b %d, %Y')
-		time_ago = timedate.time_ago(date, h=False)
+		time_ago = timedate.time_ago(date, h=False, show_days=show_days)
 
 	if time_ago:
 		return '%s\n%s' % (datestring, time_ago)

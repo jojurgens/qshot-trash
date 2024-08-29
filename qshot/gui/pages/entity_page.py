@@ -254,6 +254,9 @@ class EntityPage(object):
 		self.project = project
 		self.projectname = project['code'] if project else ''
 		self._parentPage = parentPage
+
+		# aggg - this may not have been set on app yet, at least not in QClock.
+		# Make this a property method!
 		self._mainWindow = APPX.window
 
 

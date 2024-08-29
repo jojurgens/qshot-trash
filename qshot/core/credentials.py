@@ -16,13 +16,14 @@ from qshot.lib.helpers import import_file
 LOG = logging.getLogger(__name__)
 
 _CREDENTIALS_MODULE = None
-_DEFAULT_API_URL_INDEX = 0
 
-# Set url to prod if this is qshot-master. Otherwise set it to api-dev
-# _DEFAULT_API_URL_INDEX  = (
-#	1 if 'master' not in __file__ # https://api.qvisten.no/qapi-dev/v1
-#	else 0 # https://api.qvisten.no/qapi/v1
-#)
+if 'master' in __file__ or 'stable' in __file__:
+	# Set url to prod if this is qshot-master/stable.
+	# https://api.qvisten.no/qapi-dev/v1
+	_DEFAULT_API_URL_INDEX = 0
+else:
+	# Otherwise, use https://api.qvisten.no/qapi-dev/v1
+	_DEFAULT_API_URL_INDEX = 1
 
 class _foop:
 	DATABASE_SETTINGS = {
@@ -99,7 +100,7 @@ def import_credentials(verbosity=1):
 		# Import database settings from specific file paths on Windows systems
 		attempts = [
 			#os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
-		    r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'
+			r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'
 		]
 
 		for maybe_this in attempts:

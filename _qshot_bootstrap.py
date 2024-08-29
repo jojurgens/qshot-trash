@@ -1,7 +1,7 @@
-__version__ = '3.16.2b'
+__version__ = '3.16.3'
 
 
-import os, sys, socket, time, datetime, argparse as _argparse, logging
+import os, sys, socket, time, datetime, argparse as _argparse, logging, re
 import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
@@ -23,8 +23,7 @@ def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 		print('[QSHOT BOOTSTRAP]: Finished bootstrapping')
 
 try:
-	# FiXme: Get rid of this
-	__major_version__ = __version__[:5]
+	__major_version__ = re.search(r'\d+\.\d+\.\d+', __version__).group(0)
 except:
 	__major_version__ = __version__
 
@@ -825,10 +824,10 @@ def setup_logging_output(
 
 def setup_test_environment(username='', sqlite=True, testdb=False):
 	from qshot.sql.database import DatabaseConfig
-	if testdb or os.getenv('MYSQL_UNITTEST')=='True':
+	if testdb or os.getenv('MYSQL_UNITTEST'):
 		os.environ['QSHOT_TEST_DB'] = '1'
 		sqlite = False
-	if sqlite:
+	elif sqlite:
 		os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
 	DatabaseConfig(sqlite=sqlite).init()

@@ -396,16 +396,13 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		#	           qicons.actions.kill)
 
 		self.messageMenu(menu)
+		menu.addSeparator()
 
 		qth.makeAction(
 			menu, 'Database Connections...',
 			lambda x: show_database_connections(self.mainWindow),
 			qicons.icons.database,
 		)
-
-		apiMenu = ApiVersionMenu(self)
-		apiMenu.setTitle('API')
-		self.addMenu(apiMenu)
 
 		menu.addSeparator()
 

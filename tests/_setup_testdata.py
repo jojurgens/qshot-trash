@@ -70,6 +70,7 @@ def two_projects_with_assets(commit=True):
 
 	return projectA, projectB
 
+_COUNT_PROJECTS = 0
 def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	# type# (bool, int, dict) -> dict[str: list[m.EntityBase]]
 
@@ -86,15 +87,16 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	}
 	"""
 	project_args = project_args or {}
+	if 'code' not in project_args:
+		global _COUNT_PROJECTS
+		_COUNT_PROJECTS += 1
+		project_args['code'] = 'unittest_project%i' % _COUNT_PROJECTS
 
-	for k, v in [('path_root','c:/project')]:
+	for k, v in [('path_root','c:/'+project_args['code'])]:
 		if k not in project_args:
 			project_args[k] = v
 
-	project = m.Project(
-		project_args.pop('code', 'project'),
-		status='Active', **project_args
-	)
+	project = m.Project(status='Active', **project_args)
 	project.add_to_session()
 
 	seq1 = m.Sequence('q001.0', project=project)

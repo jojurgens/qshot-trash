@@ -58,7 +58,7 @@ def run(splashscreen=_SPLASHSCREEN):
 		from qshot.lib.daniels_funky_wrapper import request, _api_request # type: ignore
 		from qshot import _api_request # type: ignore
 
-	qapp = qtg.QApplication.instance() or QtGui.QApplication([])
+	qapp = qtg.QApplication.instance() or qtg.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
 	from qshot.apps.qclock import app

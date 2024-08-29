@@ -412,6 +412,17 @@ def _add_version(playback_shots,  # type: list
 	# ToDo: Merge add_shot() and add_version()
 	play_movie = version['path_proxy'].endswith('mov')
 
+	play_movie = False
+	try:
+		_debug_version = {
+			k: version[k] for k in (
+			'code', 'id', 'projectname', 'path_movie', 'path_proxy', 'path_movie_resolved',
+			'_filetypes', 'audio', 'audio_offset', 'path_fullres', 'length', 'source_out',
+			'source_in', 'step'
+		)} # type: ignore
+	except Exception as err:
+		_debug_version = repr(err) # type: ignore
+
 	if OPTIONS['format']=='fullres':
 		pass
 
@@ -419,8 +430,12 @@ def _add_version(playback_shots,  # type: list
 		source = _SourcePath(version['path_proxy'], '_add_shot > movie')
 		audio = _AudioPath('', 'No fucking audio fuck fuck fuck')
 		audio_offset = _AudioOffset(0, 'No fucking audio offset fuck fuck fuck')
-		cut_in, cut_out = (_FrameNumber(0, 'version:zero with head'),
-		                   _FrameNumber(version['length'], 'version: length with tail, o my'))
+
+		# 2024 bug: length missing on some animatic versions
+		length = version['length'] or (version['source_out'] - version['source_in'] + 1)
+		cut_in, cut_out = (
+			_FrameNumber(0, 'version:zero with head'),
+			_FrameNumber(length, 'version: length with tail, o my'))
 
 		# this is used on shot for animatic. Need it here?
 		##	cut_in, cut_out = (_FrameNumber(0, 'zero with head'),

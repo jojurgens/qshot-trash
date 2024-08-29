@@ -2,37 +2,38 @@
 Manages communication between the qShot gui and the api.
 All requests should go through here
 """
-from __future__ import division
+from __future__ import division # check
+
 import time
 import qshot
 from qshot import api, constants as c
-import qshot.config.dbconfig as dconf
 import qshot.lib.helpers as h
-from qshot.lib.qpath import pathstr
-import qshot.config as CONFIG
 from qshot.config.tasks.status import STATUSES
 
 
-def get_shots(conditions = None,
-			  project = None,
-			  qq_linked = None,
-			  text_search = '',
-			  fancyfilters = None,
-			  include_ids = None,
-			  caller = '',
-			  query_name = ''):
-	tm = time.time()
+def get_shots(
+	    conditions = None,
+	    project = None,
+	    qq_linked = None,
+	    text_search = '',
+	    fancyfilters = None,
+	    include_ids = None,
+	    caller = '',
+	    query_name = '',
+	    api2 = False
+	):
 
 	# bug 2015-07-06: conditions are emptied during query execution
-	args = dict(conditions = conditions,
-		        fancyfilters = fancyfilters,
-		        include_ids = include_ids,
-		        project = project,
-		        #sequences = sequences,
-		        qq_linked = qq_linked,
-		        text_search = text_search,
-	            caller = caller,
-		        query_name = query_name)
+	args = dict(
+	    conditions = conditions,
+	    fancyfilters = fancyfilters,
+	    include_ids = include_ids,
+	    project = project,
+	    qq_linked = qq_linked,
+	    text_search = text_search,
+	    caller = caller,
+	    query_name = query_name
+	)
 
 	# do query
 	shotlist = api._gui_find('Shot', **args) # type: api.ShotList
@@ -52,14 +53,11 @@ def get_shots(conditions = None,
 		if entity['cut_duration'] in (None, ''):
 			entity['seconds'] = ''
 		else:
-			try:
-				entity['seconds'] = h.sec2str(float(entity['cut_duration']) // 24,
-				                              shortname=True, decimals=1)
-			except:
-				h.sec2str(entity['cut_duration'] / 24, # float
-				          shortname=True, decimals=1)
+			entity['seconds'] = h.seconds_to_string(
+				entity['cut_duration'] / 24
+			)
 
-	if len(shotlist):
+	if shotlist._listcount():
 		assert c.CUSTOM_COLUMNS # ide helper
 		shotlist.fetch_custom_columns()
 	return shotlist

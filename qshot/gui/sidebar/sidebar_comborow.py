@@ -230,7 +230,7 @@ class ClearableComboWidget(QtGui.QWidget):
 			value = value or []
 			if isinstance(value, basestring):
 				# Only seen this happen when switching from old style to checkable combos
-				# Gues we should support this in any case
+				# Guess we should support this in any case
 				words = [value]
 			elif isinstance(value, (list,tuple)) and all([isinstance(x, basestring) for x in value]):
 				words = value

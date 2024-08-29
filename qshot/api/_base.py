@@ -289,9 +289,9 @@ def resolve_one_strict(
 	"""
     Stupid Visual Studio Code type checker
 
-	Strictly resolves and return a single entity based on patterns. It enforces
+    Strictly resolves and return a single entity based on patterns. It enforces
     type integrity, raising a TypeError for invalid inputs and ensuring a single
-	entity match.
+    entity match.
 
 	"""
 	args = locals().copy()
