@@ -338,7 +338,7 @@ def f2t(frames, fps=FPS):
 		timecode = '{0:02d}:{1:02d}:{2:02d}:{3:02d}'.format(hours, minutes, seconds, frames2)
 	return timecode
 
-def time_pretty(duration):
+def time_pretty(duration, hours=True):
 	from decimal import Decimal
 	one_decimal = Decimal(10) ** -1
 
@@ -355,13 +355,16 @@ def time_pretty(duration):
 ##		return '%s h' % (length)
 
 	if m or h:
-		length = float(m) + (1.0/60.0)*s
+		length = float(m) + (1.0/60.0) * s
+		if h and not hours:
+			length += 60
 		length = str(Decimal(str(length)).quantize(one_decimal))
 		length = (length[:-2], length)[int(length[-1])>0]
 		if h:
-			return '%i hr, %s min' % (h, length)
-		return '%s min' % (length)
-		return ('%s min' % (length) + '---' + '%i h, %i m, %i s' % (h,m,s))
+			if hours:
+				return '%i hr, %s min' % (h, length)
+			return '%s min' % length
+		#return ('%s min' % (length) + '---' + '%i h, %i m, %i s' % (h,m,s))
 	elif s > 0:
 		length = float(s) + (1.0/24.0)*f
 		length = Decimal(str(length)).quantize(one_decimal)
