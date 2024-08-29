@@ -1254,6 +1254,10 @@ class EntityPage(object):
 				self._log.debug('Window shown in %.3f sec' % (time.time()-tm))
 			self.entityPageDialogs[key].show()
 
+		elif what == 'showBurndown':
+			from qshot.apps.burndown.plotly_chart import dialog
+			dialog(self.widget, self.project.code)
+
 		elif hasattr(self, what):
 			# A method with matching name exist on this window class
 			method = getattr(self, what)

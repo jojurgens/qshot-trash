@@ -217,6 +217,15 @@ def startup(applyStyle='dark', getQtModules=False):
         for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
             setattr(QtGui, x, getattr(QtWidgets, x))
 
+    if _PYSIDE2 or _PYQT5:
+        if _PYQT5:
+            from PyQt5.QtWebEngineCore import QtWebEngine
+            QtWebEngine.initialize()
+        else:
+            # Set up OpenGL if needed (optional, based on environment)
+            # app.setAttribute(Qt.AA_UseOpenGLES)  # Uncomment if OpenGL context issues are present
+            pass
+
     if _QT6:
         qapp = QtGui.QGuiApplication.instance() or QtGui.QGuiApplication([])
     else:
