@@ -68,21 +68,23 @@ LOAD_COLUMNS = {
 class ShotVersions(object):
 	"""Fetch versions on shot"""
 
-	def __init__(self,
-				 shots, # type: list[int]
-				 #shot_ids, # type: list[int]
-				 step, # type: str
-				 inject = False,
-				 inject_thumbnail = False,
-				 columns = None, # type: list[str]
-				 map_entity = False,
-				 caller = '',
-				 strategy = '',
-				 show_selected_step_only = False,
-				 show_master_only = False,
-				 lazy = False,
-				 **swallow
-				 ):
+	def __init__(
+		    self,
+		    shots, # type: list[int]
+		    #shot_ids, # type: list[int]
+		    step, # type: str
+		    inject = False,
+		    inject_thumbnail = False,
+		    columns = None, # type: list[str]
+		    map_entity = False,
+		    caller = '',
+		    strategy = '',
+		    show_selected_step_only = False,
+		    show_master_only = False,
+		    lazy = False,
+		    version_loading_options = None,
+		    **swallow
+		):
 		# Debug: Reduce `shots` to the barest minimum of data that we need
 		if swallow:
 			qshot.RAISE_HELL('unknown args')
@@ -104,6 +106,7 @@ class ShotVersions(object):
 		    'show_selected_step_only': show_selected_step_only,
 			'show_master_only': show_master_only
 		}
+		self.version_loading_options = version_loading_options or {}
 		self.all_versions_by_shot_id = None # type: dict(id, dict)
 		if lazy:
 			self.data = None
@@ -216,6 +219,8 @@ class ShotVersions(object):
 		return versions
 
 	def _select_version_by_date(self, shot_versions):
+		#if qshot.DEBUGMODE:
+		#	return self._select_version_by_date2(shot_versions)
 		projectname = shot_versions[0]['projectname']
 		# `sort_column` - Which column to sort versions by. Usually newest
 		#(date of newest frame in image sequence)
@@ -248,12 +253,91 @@ class ShotVersions(object):
 				# 2024-08: Disregarding the master value from now on, just pretend its always True
 				versionstypes['master'].append(v)
 
+		for prio in priority_order:
+			if versionstypes[prio]:
+				return versionstypes[prio][-1]
+
+
+	def _select_version_by_date2(self, shot_versions):
+		"""
+		**Summary of Differences:**
+
+		1. **Priority Order:**
+		   - NEW method: Uses `['standard', 'test_renders', 'rejected', 'purge', 'excluded_steps']`.
+		   - OLD method: Uses `['master', 'not_master', 'test_renders', 'excluded_steps']`.
+
+		2. **Handling Version Types:**
+		   - NEW method: Includes handling of `rejected` and `purge` statuses, and uses a broader classification of `standard`.
+		   - OLD method: Focuses on `master`, `not_master`, and includes logic related to the `master` attribute and the `show_master_only` option.
+
+		3. **Config Check:**
+		   - NEW method: Directly stores `exclude_steps` and `preview_still` outside the loop.
+		   - OLD method: Repeatedly fetches `exclude_steps` and `preview_still` configurations within the loop.
+
+		4. **Logic for Test Renders:**
+		   - NEW method: Groups single frame tests under `test_renders` if a longer version exists.
+		   - OLD method: Similar handling, but lacks specific grouping under `test_renders` for rejected or purged versions.
+
+		5. **Master Logic:**
+		   - NEW method: Does not check or handle `master` status.
+		   - OLD method: Specifically checks if a version is `master` or not and handles based on a `show_master_only` flag.
+
+		The NEW method is more generalized, handling different version statuses explicitly, while the OLD method is more focused on the master status of versions.
+		"""
+		projectname = shot_versions[0]['projectname']
+		load_options = self.version_loading_options
+		# `sort_column` - Which column to sort versions by.
+		# Usually date of newest frame in image sequence
+		##sort_column = dconf.playback_by_date__order_by.getconf(projectname)
+
+		# Playable steps that should be ignored (unless nothing else is available).
+		# Usually vfx, cloth sim and other renders that only show parts of the image
+		exclude_steps = dconf.playback_by_date__exclude_steps.getconf(projectname)
+
+		# playable steps that may consist of only a preview still Maybe we
+		# should include these, perhaps only if this is the ONLY step
+		# available, or may add a config to skip them
+		preview_still = dconf.version_steps__has_preview_still.getconf(projectname)
+
+		# all_steps = sorted(set([v['step'] for v in shot_versions]))
+
+		version_lengths = [v['length'] for v in shot_versions if v['length']]
+		max_length = max(version_lengths) if version_lengths else 0
+
+		# How to prioritize versionstypes when showing versionstypes by date in shotlist
+		priority_order = ['standard', 'test_renders', 'rejected', 'purge', 'excluded_steps']
+		versionstypes = {pr: [] for pr in priority_order}
+
+		shot_versions = sorted(
+			shot_versions, key=lambda v: v['newest'] or dt.datetime(1940,4,9)
+		)
+		for v in shot_versions:
+			if v['step'] in exclude_steps:
+				# Versions whose steps are ignored (usually Vfx, Cloth Sim, etc)
+				versionstypes['excluded_steps'].append(v)
+
+			elif (
+				v['step'] in preview_still
+				and v['length']==1
+				and max_length > 1
+			):
+				# Looks like this is just as single frame test render.
+				versionstypes['test_renders'].append(v)
+
+			elif (
+				v['status'] in ('purge', 'purging', 'purged')
+				and load_options.get('newest_skip_purged')
+			):
+				versionstypes['purge'].append(v)
+
+			elif (
+				v['status'] == 'rej'
+				and load_options.get('newest_skip_rejected')
+			):
+				versionstypes['rejected'].append(v)
+
 			else:
-				# Version.master has been set to False. We only show these when no
-				# masters can be found
-				if self.options['show_master_only']:
-					qshot._BREAKPOINT
-				versionstypes['not_master'].append(v)
+				versionstypes['standard'].append(v)
 
 		for prio in priority_order:
 			if versionstypes[prio]:
@@ -302,11 +386,18 @@ def add_latest_version_to_shots(
 	    strategy = '',
 	    show_selected_step_only = False,
 	    show_master_only = False,
+		version_loading_options = None,
 	    **swallow
 	):
 	"""
 	Injects latest version into each shot.
 	"""
+	if version_loading_options is None:
+		version_loading_options = {}
+		qshot.RAISE_HELL('version_loading_options is None')
+	if show_master_only:
+		qshot.RAISE_HELL('deprecated 2024-08: show_master_only')
+
 	args = {k: v for k, v in locals().copy().items() if k != 'swallow'}
 	# Reduce `shots` arguments to only what wee need, for cleaner debugging and testing.
 	# No! Stop! We'll be injecting the versions into the shots. Deal with this on next cleanup

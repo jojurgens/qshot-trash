@@ -233,6 +233,10 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	        'dialog_size': (1200, 800),
 	        'audio_volume': 50
 	    },
+		'version_loading': {
+			'newest_skip_purged': qshot.DEBUGMODE,
+			'newest_skip_rejected': qshot.DEBUGMODE,
+		},
 	    'playPrefs': {
 	            'PLAYBACK_BETA_2023': False,
 	            'play_mov_2022':   False,
