@@ -90,8 +90,8 @@ def save_versions(
 	if not versions:
 		return [], []
 
-	if db_versions_new:
-		set_master(versions, step, take)
+	#if db_versions_new:
+	#	set_master(versions, step, take)
 
 	versions_wo_dimensions = [v for v in versions if not v.width]
 	from qshot.entities.version.mediainfo import set_version_info
@@ -311,8 +311,7 @@ def save_version(
 					db_version[key] = value
 					# If the key is not 'master' and the value is not empty (not None or empty string)
 					# or the current value in the database version is not empty, add the update to UPDATES
-					if key != 'master'\
-					   and (value not in (None,'') or value_db not in (None,'')):
+					if value not in (None,'') or value_db not in (None,''):
 						LOG.debug(
 							"   Change %s: '%s' -> '%s'"
 						    % (key, value_db or '', value)
@@ -370,7 +369,10 @@ def _add_scan_metadata(db_version, data):
 	db_version._version_set_metadata(metadata)
 	return metadata
 
-def set_master(versions, step, take=None, commit=False):
+# the auto setting of master is COMPLEYTELY broken. Disabled 2024-08
+"""
+def set_master DEPRECATED FUCK OFF (versions, step, take=None, commit=False):
+	# This is COMPLETELY broken,
 	shot_ids = [v.shot_id for v in versions]
 	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
 	if len(set(shot_ids)) > 1:
@@ -442,6 +444,7 @@ def set_master(versions, step, take=None, commit=False):
 				versions[0].master = True # hnggggh, takes
 	if commit:
 		Version.commit()
+"""
 
 
 def create_new_version(
@@ -473,7 +476,8 @@ def create_new_version(
 	    project = project,
 	    sequence = sequence,
 	    shot = shot,
-	    take = take
+	    take = take,
+		master = True
 	)
 	db_version = Version(**db_version_args)
 

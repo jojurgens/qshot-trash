@@ -9,7 +9,7 @@ import qshot.sql.model as m
 from . import _base
 
 def create_version(project, shot, step, layer='main', filepath='',
-				   code = '', master=None, status='', version_number=0,
+				   code = '', master=True, status='', version_number=0,
 				   source_in=0, source_out=0, head=0, tail=0,
 				   audio=None, metadata=None, movie=True, **kwargs):
 	project = _base.resolve('Project', project)

@@ -229,7 +229,7 @@ class ShotVersions(object):
 		max_length = max(version_lengths) if version_lengths else 0
 
 		# How to prioritize versionstypes when showing versionstypes by date in shotlist
-		priority_order = ['master', 'not_master', 'test_renders', 'excluded_steps']
+		priority_order = ['master', 'test_renders', 'excluded_steps']
 		versionstypes = {pr: [] for pr in priority_order}
 
 		shot_versions = sorted(
@@ -244,9 +244,8 @@ class ShotVersions(object):
 				and v['length']==1 and max_length > 1):
 				# looks like this is just as single frame test render.
 				versionstypes['test_renders'].append(v)
-
-			elif v['master']:
-				# This is what we want!
+			else:
+				# 2024-08: Disregarding the master value from now on, just pretend its always True
 				versionstypes['master'].append(v)
 
 			else:
