@@ -5,6 +5,7 @@ if __name__=='__main__':
     try:
         import plotly
     except:
+        # c:\Python37\Scripts\pip.exe install plotly
         pyscripts = os.path.dirname(sys.executable)
         os.chdir(pyscripts + '\\Scripts')
         os.system('pip install plotly')
