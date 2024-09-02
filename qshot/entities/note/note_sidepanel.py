@@ -109,13 +109,15 @@ class NoteWidget(crap_widgets._NoteWidget):
 		self.box._CONTEXT = context
 
 		# debug widgets
-		self.edit_area.gui.xx_label_enity.setText(context.entity_type)
-		self.edit_area.gui.f_entity_id.setText('%05d' % context.id)
+		if hasattr(self.edit_area.gui, 'f_entity_id'):
+			self.edit_area.gui.xx_label_enity.setText(context.entity_type)
+			self.edit_area.gui.f_entity_id.setText('%05d' % context.id)
 
 		if not context.entity:
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
-		self.box.gui.f_task_id.setText(str(context['id']))
+		if hasattr(self.box.gui, 'f_task_id'):
+			self.box.gui.f_task_id.setText(str(context['id']))
 
 	@property
 	def context(self):

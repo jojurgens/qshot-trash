@@ -4,8 +4,9 @@ import warnings
 import six
 
 import qshot
+from qshot import loggers
 from qshot import constants as c
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore, QtGui
 import qshot.entities.note as note_init
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -19,16 +20,13 @@ import qshot.entities.note.widgets.attachments as attachment_widgets
 import qshot.entities.note.widgets.crap as crap_widgets
 import qshot.entities.note.widgets.new_note as new_note
 
-from qshot import loggers
-import qshot.entities.note.__init__ as note_init
-from qshot.qsix import range2
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
 if qshot.TYPE_CHECKING:
 	from .note_sidepanel import NoteWidget
 	from qshot.entities.note.note_application import NoteGuiApp
 	from qshot.gui.pages.page_config import PageConfig
-	from qshot.entities.note.ui import note4_ui
+	from qshot.entities.note.ui import note5_ui
 
 class NoteFormController(object):
 	"""
@@ -42,13 +40,12 @@ class NoteFormController(object):
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __init__(self, parent, APPX, daddy, config_page):
-		# type: (NoteWidget, NoteGuiApp, PageConfig) -> None
-
+		# type: (NoteWidget, NoteGuiApp, QtGui.Qidget, PageConfig) -> None
 		"""Inited by NoteWidget._build_editbox()"""
 
 		self._log.debug('NoteFormController')
 		self._form = NoteEditArea(parent, APPX, daddy, config_page)
-		gui = self._form.gui # type: note4_ui.Ui_Form
+		gui = self._form.gui # type: note5_ui.Ui_Form
 		if not qshot._DEBUG24:
 			self.fuckDirty = False
 		self.NoteApp = qshot.core.connect_to_app2(self, APPX, 'NoteFormController')
@@ -191,31 +188,38 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def buildPanel(self):
 		self._log.debug('')
-		import qshot.entities.note.ui.note4_ui as ui # avoid circular
+		import qshot.entities.note.ui.note5_ui as ui # avoid circular
 		self.gui = gui = ui.Ui_Form()
 		gui.setupUi(self)
 
 		# Remove some debug colors used in ui file
 		for w in (
 			gui.noteAttachmentsWidget_placeholder,
-			gui._replyBoxes_placeholder,
+			getattr(gui, '_replyBoxes_placeholder', None),
 			gui.attachedFilesWidget
 		):
+			if w:
 			w.setStyleSheet('')
+
+		# Remove some debug colors used in ui file
+		for w in (
+			gui._label_step,
+			gui.combo_step,
+			gui.noteAttachmentsWidget_placeholder,
+			getattr(gui, '_replyBoxes_placeholder', None),
+		):
+			if w:
+				w.hide()
 
 		self.setContentsMargins(0,0,0,0)
 		self.gui.combo_step.view().setMinimumWidth(100)
 		# Hide this for now. Have a fix for it in another branch...
-		self.gui._label_step.hide()
-		self.gui.combo_step.hide()
 
 		self.picture_boxes = []
-		gui.noteAttachmentsWidget_placeholder.hide()
-		gui._replyBoxes_placeholder.hide()
 		self._addVersionButton()
 		self._addAssetfileButton()
 
-		for i in range2(5):
+		for i in range(5):
 			self._addAttachmentButton(i+1)
 
 		# Set up button menus (menu_status, menu_type, menu_step)
@@ -242,9 +246,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			getattr(gui, 'button_type_'+typ).setIcon(icon)
 		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
 
+		if hasattr(gui, 'combo_state'):
 		gui.combo_state.currentIndexChanged.connect(
-			lambda x: self.set_create_note_mode(state = qth.getComboValue(gui.combo_state),
-				                                caller = 'gui.combo_state.currentIndexChanged'))
+				lambda x: self.set_create_note_mode(
+					state=qth.getComboValue(gui.combo_state),
+					caller='gui.combo_state.currentIndexChanged',
+				)
+			) # type: ignore
 
 		# make dicts of all widgets in gui
 		# We dont need this, but good for debugging (maybe)
@@ -262,6 +270,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.css_inheritance_driving_me_crazy.setStyleSheet(note_init.CSS['textWidgets'])
 		gui.f_content_edit.setStyleSheet(note_init.CSS['textWidgets'])
 		gui.add_reply_textedit.setStyleSheet(note_init.CSS['textWidgets'])
+		if hasattr(gui, 'scrollArea'):
 		gui.scrollArea.hide() # debug box
 
 		# ---------------------------------------------------------------------
@@ -345,7 +354,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		butt.setToolTip('pictureBox_%i'%index)
 		butt.setObjectName('pictureBox_%i'%index)
 
-	def __gui_state(): pass
+	if qshot._NAVIGATION_HELPER:
+		def __gui_state(self): pass
 
 	def cancelWriting(self):
 		self._log.debug('Cancel writing note')
@@ -365,8 +375,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			QtCore.QTimer.singleShot(1000, lambda: self.gui._label_step.setStyleSheet(''))
 			QtCore.QTimer.singleShot(1000, lambda: stepCombo.setStyleSheet(''))
 
-
-	def __load(): pass
+	if qshot._NAVIGATION_HELPER:
+		def __load(self): pass
 
 	def _doLoadForm(self, note):
 		if note:
@@ -404,7 +414,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# ----------------------------------------------------------------------
 
 		# Set values on debug widgets
-		self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
+		if hasattr(self.gui, 'f_task_id'):
+			self.gui.f_note_id.setText(str(note['id'])) # type: ignore
 		self.set_create_note_mode('read_note', caller='NoteEditArea.load_note_in_form 1') # uh
 
 		# ----------------------------------------------------------------------
@@ -522,7 +533,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.setUpdatesEnabled(False)
 		for i, reply in enumerate(replies):
 			self.reply_boxes[i].loadReply(reply)
-##			break
+
 		self.setUpdatesEnabled(True)
 
 	def resizeEvent(self, e):
@@ -547,6 +558,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				qth.setValue(v, None, blockSignals=True)
 
 		if context and context.entity:
+			if hasattr(self.gui, 'f_task_id'):
 			qth.setValue(self.gui.f_task_id, context.id, blockSignals=True)
 			if context._notes:
 				# no notes shown in gui, but does in fact have closed notes
@@ -554,12 +566,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			else:
 				self.set_create_note_mode('no_notes', 'NoteEditArea.clearNoteEdit 1')
 		else:
+			if hasattr(self.gui, 'f_task_id'):
 			qth.setValue(self.gui.f_task_id, '', blockSignals=True)
 			self.set_create_note_mode('no_entity', 'NoteEditArea.clearNoteEdit 1')
 		self.load_replies([])
 		self.emailForm.clear()
 
-	def __create(): pass
+	if qshot._NAVIGATION_HELPER:
+		def __create(self): pass
 
 	def add_note(self):
 		"""Call ``set_create_note_mode()`` in order to set visibility and enabled
@@ -573,7 +587,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		scroll = self.gui._scrollArea.verticalScrollBar()
 		scroll.setSliderPosition(scroll.maximum())
 
-	def __save(): pass
+	if qshot._NAVIGATION_HELPER:
+		def __save(self): pass
 
 	def updateNote(self, key, value, caller=''):
 		self._log.info('update'+'Note called by %s' % caller)
@@ -767,7 +782,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.set_create_note_mode(False, 'cancel_add_reply')
 		self.DADDY.noteGrid.view3().setFocus()
 
-	def __attachments(): pass
+	if qshot._NAVIGATION_HELPER:
+		def __attachments(self): pass
 
 	def _loadAttachmentPreviews(self, note):
 		self._nag('')
@@ -793,7 +809,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			box.hide()
 		self.gui.noteAttachmentsWidget.hide()
 
-	def __misc(): pass
+	if qshot._NAVIGATION_HELPER:
+		def __misc(self): pass
 
 	def is_writing_reply(self):
 		self._nag('')
