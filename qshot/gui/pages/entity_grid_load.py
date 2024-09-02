@@ -401,7 +401,7 @@ class GridLoader(object):
 	        strategy = strategy,
 	        show_selected_step_only=selected_step_only,
 	        caller = '_loadVersions',
-			api2 = self.app18.preferences2018.get('api2', False)
+	        version_loading_options = self.app18.preferences2018.get('version_loading', {})
 	    )
 		self._timer.finish_timer(
 			'fetch_versions', 'Loaded versions (strategy: %s, %i entites)' % (strategy, len(entity_list))

@@ -20,7 +20,7 @@ SAVED_NEW = []
 import os
 import re
 from qshot.qsix	import basestring, unicode
-from qshot import Path
+from qshot import Path, Path as Qpath
 import qshot.lib.qpath
 import qshot.thumbnail
 from qshot.filesys.path_template import PathTemplate
@@ -41,6 +41,7 @@ if qshot.TYPE_CHECKING:
 def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 					   check_exists=True, path_template=2023
 					   ):
+	# type: (...) -> Qpath
 	"""
     Returns the render root directory based on the given projectname, seqname,
     shotname, projectdir, step, and path_template.
@@ -89,7 +90,8 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 		return renderdir
 
 
-def get_subdirs(step, renderdir, dirname_match=''):
+def get_subdirs(step, renderdir, dirname_match='', path_template=2023):
+	# type: (str,str,str) -> list[Qpath]
 	"""
 	Returns the subdirectories of the render directory based on the given step,
 	renderdir, and dirname_match.
@@ -99,8 +101,7 @@ def get_subdirs(step, renderdir, dirname_match=''):
 	subdirectories of the render directory. If ``dirname_match`` is given,
 	it only returns the subdirectories that match the pattern.
 	"""
-	template_version = 2023 if 'sabeltann2' in renderdir else 2020
-	if template_version==2020:
+	if path_template==2020:
 		return _get_subdirs_old(step, renderdir, dirname_match)
 
 	def is_versiondir(name):
@@ -185,13 +186,14 @@ def _get_subdirs_old(step, renderdir, dirname_match=''):
 	return render_subdirs
 
 
-def	find_filesystem_versions(step, # type: str
-							 render_subdirs, # type: list[str]
-							 metadata = None, # type: dict | None
-							 minimum_length  =  1, # dbconfig
-							 get_stats = True,
-							 exclude_filetypes = None # type: list[str] | None
-							 ):
+def	find_filesystem_versions(
+	    step, # type: str
+	    render_subdirs, # type: list[str]
+	    metadata = None, # type: dict | None
+	    minimum_length  =  1, # dbconfig
+	    get_stats = True,
+	    exclude_filetypes = None # type: list[str] | None
+	):
 	"""
 	Find filesystem versions of files in the given directories.
 

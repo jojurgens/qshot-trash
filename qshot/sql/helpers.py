@@ -48,6 +48,19 @@ def execute_query(query_str,
 				  inject_entity_type = '',
 				  commit = True,
 				  precommit = False):
+
+	try:
+		if len(query_str) > 80:
+			# Query string may be too long to show in RollBar
+			from qshot.lib.helpers import wordwrap
+			__STATEMENT_SPLIT = [
+				wordwrap(query_str).split('FROM')[0].split('\n'),
+				'FROM',
+				wordwrap(query_str).split('FROM')[-1].split('\n')
+			] # type: ignore
+	except:
+		qshot.report_exception()
+
 	if qshot.REST_NO_SQLA:
 		qshot.RAISE_HELL('rest')
 	if not scoped_session:

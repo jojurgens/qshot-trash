@@ -372,12 +372,43 @@ def checkBoxRect(view, rect):
 
 
 class ProgressBarDelegate(BaseDelegate):
-	def paintText(self, painter, option, index, cell, fontColor, text, **kwargs):
-		text = '%s %% ' % text
-		super(ProgressBarDelegate, self).paintText(
-		    painter, option, index, cell, fontColor, text, **kwargs
+	def paint(self, painter, option, index):
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		item = itemX
+		if item.isGroupingRow:
+			return self.paintGroupRow(painter, option, index)
+
+		painter.save()
+		fontColor, backgroundColor = self.getColors2019(
+			painter, option, index, colConfigX
+		)
+		painter.fillRect(option.rect, backgroundColor)
+		painter.restore()
+
+		progress_option = QtGui.QStyleOptionProgressBar()
+		progress_option.rect = option.rect
+		progress_option.minimum = 0
+		progress_option.maximum = 100
+		progress_option.progress = cellDataX['value']
+		progress_option.textVisible = False
+
+		# Use the current widget's style to draw the progress bar
+		option.widget.style().drawControl(
+			QtGui.QStyle.CE_ProgressBar, progress_option, painter, option.widget
 		)
 
+		painter.save()
+		painter.restore()
+
+		self.paintText2019(
+			painter, option, index, colConfigX, rowDataX, #cellDataX,
+			{'display': '%i %%' % cellDataX['value']},
+			fontColor, horizontalAlign=Qt.AlignHCenter
+		)
+		self.drawGrid(painter, option, index, colConfigX)
+
+	# Nicer progressBars with pretty colors but placement is wrong
+	"""
 	def paint(self, painter, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		item = itemX
@@ -391,55 +422,52 @@ class ProgressBarDelegate(BaseDelegate):
 		    painter, option, index, colConfigX
 		)
 		painter.fillRect(option.rect, backgroundColor)
-		painter.restore()
 
-		# minimalist Windows 8 style progressbar
-		bar = QtGui.QProgressBar(self.parent())
-
-		bar.resize(option.rect.size())
+		# Create a progress bar and set the stylesheet
+		bar = QtGui.QProgressBar()
 		bar.setMinimum(0)
 		bar.setMaximum(100)
 		bar.setValue(cellDataX['value'])
 		bar.setTextVisible(False)
 
-		bg = backgroundColor.color()
-		# http://thesmithfam.org/blog/2009/10/13/cool-qprogressbar-stylesheet/
+		# Custom style sheet
 		rectHeight = r.height()
-		height = 20
-		# fisse = (rectHeight/2)-10
-		height = rectHeight - height
+		bg = backgroundColor.color()
+		barColor = self._getBarColor(rowDataX.get('status'))
 
-		bar.setStyleSheet("""
-	        QProgressBar {
-	            border: none;
-	            text-align: top;
-	            padding: 1px;
-	            padding-bottom: %ipx;
-	            background: none;
-	            width: 15px;
-	            background: rgb(%s, %s, %s)
-	        }
-	        QProgressBar::chunk {
-	            background: %s;
-	            border-top-right-radius: 3px;
-	            border-bottom-right-radius: 3px;
-	            border: None;
-	        }""" % (
-					r.height() - 20,
-					bg.red(), bg.green(), bg.blue(),
-					self._getBarColor(rowDataX.get('status'))
-				 )
-		)
+		bar.setStyleSheet('''
+            QProgressBar {
+                border: none;
+                text-align: top;
+                padding: 1px;
+                padding-bottom: %ipx;
+                background: none;
+                width: 15px;
+                background: rgb(%s, %s, %s)
+            }
+            QProgressBar::chunk {
+                background: %s;
+                border-top-right-radius: 3px;
+                border-bottom-right-radius: 3px;
+                border: None;
+            }
+        ''' % (
+			rectHeight - 20,
+		    bg.red(), bg.green(), bg.blue(),
+		    barColor
+		))
 
-		painter.save()
-		painter.translate(option.rect.topLeft())
-		qshot._PY3_ERRORS.append('pyside paint')
-		bar.render(painter, QtCore.QPoint(r.x(), r.y())) # PySide 2 error
+		# Set the geometry and render the progress bar
+		bar.setGeometry(option.rect)
+		bar.render(painter, option.rect.topLeft())
+
 		painter.restore()
 
-		self.paintText2019(painter, option, index, colConfigX, rowDataX, cellDataX,
-						   fontColor, horizontalAlign=Qt.AlignHCenter)
-
+		self.paintText2019(
+		    painter, option, index, colConfigX, rowDataX,
+		    {'display': str(option.rect)},
+		    fontColor, horizontalAlign=QtCore.Qt.AlignHCenter
+		)
 		self.drawGrid(painter, option, index, colConfigX)
 
 	def _getBarColor(self, status):
@@ -454,6 +482,7 @@ class ProgressBarDelegate(BaseDelegate):
 		if status in ('fin','omt','wish','DONE'):
 			return '#3655FD'
 		return 'yellow'
+	"""
 
 	def setEditorData(self, editor, index):
 		if self.eeditor._editing:

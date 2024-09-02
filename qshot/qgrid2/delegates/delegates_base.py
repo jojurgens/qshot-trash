@@ -397,9 +397,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			return
 		if TIMING:
 			tm = time.time()
-		value, value_display = cellDataX, cellDataX['display']
+		##value, value_display = cellDataX, cellDataX['display']
 		rect = option.rect
-		height = rect.height()
+		##height = rect.height()
 
 		painter.save()
 		if colConfigX.textColor:
@@ -432,9 +432,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			rect.x() + 2 + marginLeft,
 			rect.y() + 2,
 			rect.width() - 10 - (marginLeft + marginRight),
-			height - 4, # not -10, because the row might not be high enough for this
+			rect.height() - 4, # not -10, because the row might not be high enough for this
 			verticalAlign | horizontalAlign,
-			value_display
+			cellDataX['display']
 		)
 		painter.restore()
 		if TIMING:

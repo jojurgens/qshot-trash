@@ -430,9 +430,12 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('status')
 	def _validate_status(self, key, value):
-		# 2016
-		if (value or self.status)\
-		   and value != self.status:
+		if self.status in ('apr', 'fin') and value in ('apr', 'fin'):
+			# Don't register changes between Approved and Final - they're pretty
+			# much the same, and we need to track the date that it was initially
+			# set to either
+			pass
+		elif (value or self.status) and value != self.status:
 			self.status_changed = dt.datetime.now()
 			if not os.getenv('DONT_SET_USER'):
 				if _events._FUCKING_USERNAME_HACKSHIT:

@@ -453,6 +453,15 @@ def _add_version(playback_shots, version, OPTIONS):
 	# ToDo: Merge add_shot() and add_version()
 	source, audio, audio_offset_frames = None, None, 0
 	play_movie = False
+	try:
+		_debug_version = {
+			k: version[k] for k in (
+			'code', 'id', 'projectname', 'path_movie', 'path_proxy', 'path_movie_resolved',
+			'_filetypes', 'audio', 'audio_offset', 'path_fullres', 'length', 'source_out',
+			'source_in', 'step'
+		)}# type: ignore
+	except Exception as err:
+		_debug_version = repr(err) # type: ignore
 
 	if OPTIONS['format']=='fullres':
 		pass #source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
@@ -503,8 +512,12 @@ def _add_version(playback_shots, version, OPTIONS):
 		if source[-3:] in ('mp4', 'avi', 'mov'):
 			if DEPRECATE_ALL_CRAP and 'animatic' not in version['step'].lower():
 				qshot.RAISE_HELL('DEPRECATE_CRAP')
-			cut_in, cut_out = (_FrameNumber(0, 'version:zero with head fuck this shits'),
-				               _FrameNumber(version['length'], 'version: length with tail, fuck this shits'))
+			# 2024 bug: length missing on some animatic versions
+			length = version['length'] or (version['source_out'] - version['source_in'] + 1)
+			cut_in, cut_out = (
+			    _FrameNumber(0, 'version:zero with head fuck this shits'),
+			    _FrameNumber(length, 'version: length with tail, fuck this shits')
+			)
 			audio = _AudioOffset(0, 'No fucking audio fuck fuck fuck')
 			audio_offset = _AudioOffset(0, 'No fucking audio offset fuck fuck fuck')
 		else:

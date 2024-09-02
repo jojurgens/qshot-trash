@@ -18,7 +18,7 @@ def extract_path(version, fullres=False, movie=None,
 				 get_editorial_movs = False):
 	"""Extract the full path to given version. This is done by combining
 	``path_base`` (usuallly a relative path) with either the project's root
-	folder, or the version's ``path_root value when it has been set.
+	folder, or the version's ``path_root`` value when it has been set.
 
 	If the version is in both fullres (exr, dpx, etc) and proxy (jpg, png, etc) formats,
 	the proxy version is returned unless ``fullres`` is True.

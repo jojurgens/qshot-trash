@@ -1,7 +1,7 @@
-__version__ = '3.x-api2-16.3b2'
+__version__ = '3.x-api2-16.4b1'
 
 
-import os, sys, socket, time, datetime, argparse as _argparse, logging
+import os, sys, socket, time, datetime, argparse as _argparse, logging, re
 import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
@@ -23,8 +23,7 @@ def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 		print('[QSHOT BOOTSTRAP]: Finished bootstrapping')
 
 try:
-	# FiXme: Get rid of this
-	__major_version__ = __version__[:5]
+	__major_version__ = re.search(r'\d+\.\d+\.\d+', __version__).group(0)
 except:
 	__major_version__ = __version__
 

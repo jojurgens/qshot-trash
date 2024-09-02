@@ -1312,6 +1312,7 @@ def show_qclock_window(
 	)
 	window.app = qclock_app
 	qclock_app.window = window
+	window.newGui.page._mainWindow = window
 	window.dateChangedSignal.connect(
 		lambda x: qclock_app._set_qclock_context(why='window.dateChangedSignal', date=x)
 	)

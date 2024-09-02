@@ -84,6 +84,18 @@ class ToolBar(shot_toolbar.ToolBar):
 			clicked = lambda x: self.signal_command.emit(c.deadline.show_job_in_grafana, {}),
 		)
 
+		if self.project['code']=='sabeltann2':
+			qtw2.PushButton(
+				self,
+				text = '  Buuuurn',
+				tip = 'Show Render Burndown',
+				icon = qicons.actions.render.QIcon,
+				flat = True,
+				minimumWidth = 30,
+				parentLayout = self,
+				clicked = lambda x: self.signal_command.emit('showBurndown', {'step': 'render'}),
+			)
+
 
 		def setGrouping(*x):
 			from qshot.qgrid.grouping import GroupingDialog

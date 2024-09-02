@@ -17,17 +17,26 @@ set QT_VERSION to either of them if they are requested. This is to allow for fut
 import os, sys, time
 
 _PRINT_TIMING = True
-##_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\when_a_woman_strikes_2019.jpg"
-if sys.version_info.major==3:
-    _SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\SPLASH2.png"
-else:
-    _SPLASHSCREEN_PATH = 'qshot_3.0_alpha' if 'beta' in __file__ and os.name=='nt' else 'qshot_3.13'
 
-# Choose which version of Qt to use. The default is PyQt4, but this is
-# switched automatically to PySide2 when running in Maya, Nuke, Houdini, Rv, etc.
+#if sys.version_info.major==3:
+#    _SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\SPLASH2.png"
+if 'master' not in __file__:
+    _SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\cow1.jpg"
+    _MAX_DIMENSIONS = (549, 750)
+    _AI = True
+    _TEXT_TOP = False
+    _TEXT_COLOR = 'white'
+else:
+    _SPLASHSCREEN_PATH = 'qshot_3.13'
+    _MAX_DIMENSIONS = (600, 650)
+    _AI = False
+    _TEXT_TOP = False
+    _TEXT_COLOR = 'white'
 
 import _qshot_bootstrap
 
+# Choose which version of Qt to use. The default is PyQt4, but this is
+# switched automatically to PySide2 when running in Maya, Nuke, Houdini, Rv, etc.
 _args = _qshot_bootstrap.simple_argparse()
 _qt_arg = _args.get('qt', '').lower()
 if (_qt_arg == 'pyside2' or any(
@@ -208,6 +217,15 @@ def startup(applyStyle='dark', getQtModules=False):
         for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
             setattr(QtGui, x, getattr(QtWidgets, x))
 
+    if _PYSIDE2 or _PYQT5:
+        if _PYQT5:
+            from PyQt5.QtWebEngineCore import QtWebEngine
+            QtWebEngine.initialize()
+        else:
+            # Set up OpenGL if needed (optional, based on environment)
+            # app.setAttribute(Qt.AA_UseOpenGLES)  # Uncomment if OpenGL context issues are present
+            pass
+
     if _QT6:
         qapp = QtGui.QGuiApplication.instance() or QtGui.QGuiApplication([])
     else:
@@ -259,10 +277,6 @@ class _SplashScreenDummy(object):
 
 
 SPLASHSCREEN = _SplashScreenDummy()
-_TEXT_TOP = False
-_TEXT_COLOR = 'white'
-_MAX_DIMENSIONS = (600, 650)  # should be opposite if splash has portrait orientation
-
 
 def show_qshot_splashscreen(
         filename=_SPLASHSCREEN_PATH,
@@ -318,6 +332,14 @@ def show_qshot_splashscreen(
             r = self.rect()
 
             # Paint qshot version
+            if _AI:
+                x, y, w, h = r.x(), r.y(), self.width(), self.height()
+                painter.drawText(
+                    (x + w - 80), (y + 105), 75, 15,
+                    Qt.AlignRight | Qt.AlignTop,
+                    'AI'
+                )
+
             if _TEXT_TOP:
                 x, y, w, h = r.x(), r.y(), self.width(), self.height()
                 painter.drawText(

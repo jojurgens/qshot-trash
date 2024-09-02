@@ -59,8 +59,12 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 	)
 
 	if shotnames:
-		shot_ids = m.Shot.query(m.Shot.id).filter(
-			m.Shot.project == project, m.Shot.code.in_(shotnames)
+		shot_ids = (
+			m.Shot.query(m.Shot.id)
+			.filter(
+				m.Shot.project == project,
+				m.Shot.code.in_(shotnames)
+			)
 		)
 		shot_ids = [s[0] for s in shot_ids]
 		db_versions.filter(m.Version.shot_id.in_(shot_ids))
@@ -68,8 +72,10 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 	db_versions = dict((v.path_base, v) for v in db_versions.all())
 
 	# find ALL seqs belonging to project. TODO: Restrict to given shots
-	seqs = m.Sequence.query(joinedload=['shots'])\
-	                 .filter(m.Sequence.project==project)
+	seqs = (
+		m.Sequence.query(joinedload=['shots'])
+		.filter(m.Sequence.project == project)
+	)
 	if seqname:
 		seqs = seqs.filter(m.Sequence.code==seqname)
 	# todo: limit seq query if shotnames
@@ -99,23 +105,24 @@ def _failwhale(msg, instafail):
 	##	raise RuntimeError(msg)
 	return msg
 
-def scan_shot(project, # type: ResolvableProject
-              shot, # type: list[ ResolvableEntity ]
-              step, # str
-              callback = None,# callable
-              metadata = None, # type: dict | None
-			  dirname_match = '',
-              render_rootdir = '',# type: str
-              render_dirs = None, # type: list[str]
-              set_version_status = '',
-              set_task_status = '',
-              manifest = '',
-              create_thumbnails = None,
-              refresh_thumbnail = None,
-              skip_thumbnails = False,
-              thumbnails_only = False,
-			  instafail = False
-              ):
+def scan_shot(
+	    project, # type: ResolvableProject
+	    shot, # type: list[ ResolvableEntity ]
+	    step, # str
+	    callback = None,# callable
+	    metadata = None, # type: dict | None
+	    dirname_match = '',
+	    render_rootdir = '',# type: str
+	    render_dirs = None, # type: list[str]
+	    set_version_status = '',
+	    set_task_status = '',
+	    manifest = '',
+	    create_thumbnails = None,
+	    refresh_thumbnail = None,
+	    skip_thumbnails = False,
+	    thumbnails_only = False,
+	    instafail = False
+	):
 	"""
 	Search for new versions of a given step (anim, render, comp, etc) on a single shot.
 
@@ -196,8 +203,14 @@ def scan_shot(project, # type: ResolvableProject
 						'Could not find render rootdir: %s' % render_rootdir, instafail
 				))
 				return []
+
 		# look for version folders in render_rootdir
-		render_dirs = get_subdirs(step, render_rootdir, dirname_match)
+		render_dirs = get_subdirs(
+			step,
+			render_rootdir,
+			dirname_match,
+			path_template=shot.project.path_template,
+		)
 
 	if not render_dirs:
 		LOG.warn(

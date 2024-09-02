@@ -255,6 +255,9 @@ class EntityPage(object):
 		self.project = project
 		self.projectname = project['code'] if project else ''
 		self._parentPage = parentPage
+
+		# aggg - this may not have been set on app yet, at least not in QClock.
+		# Make this a property method!
 		self._mainWindow = APPX.window
 
 
@@ -1251,6 +1254,10 @@ class EntityPage(object):
 				self.entityPageDialogs[key] = dlg
 				self._log.debug('Window shown in %.3f sec' % (time.time()-tm))
 			self.entityPageDialogs[key].show()
+
+		elif what == 'showBurndown':
+			from qshot.apps.burndown.plotly_chart import dialog
+			dialog(self.widget, self.project.code)
 
 		elif hasattr(self, what):
 			# A method with matching name exist on this window class

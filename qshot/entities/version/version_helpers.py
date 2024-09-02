@@ -1,7 +1,6 @@
 from __future__ import division
-import os
 import re
-import datetime as dt
+import qshot
 import qshot.config.naming as qname
 import qshot.lib.helpers as h
 from qshot.lib.timedate import epoch_to_datetime
@@ -86,6 +85,8 @@ if __name__=='__main__':
 def get_latest_version(step, versions, master_only=False):
 	# Only used by get_playlist_from_tasks, maintenance.shot_set_thumbnail_from_version
 	versions_all = versions[:]# debug
+	if master_only:
+		qshot.RAISE_HELL('get_latest_version master_only 2024-08')
 	if not versions:
 		return None
 	if versions[0]['projectname'] in ('solan', 'pelle2'):
@@ -94,10 +95,8 @@ def get_latest_version(step, versions, master_only=False):
 
 	if step:
 		versions_w_step  = [v for v in versions if v['step']==step]
-		if master_only:
-			versions_w_step = [v for v in versions if v['step']==step and v['master']]
 		if not versions_w_step and step in ('layout','block'):
-			# rulletrappen hack 2014-01-07
+			qshot.RAISE_HELL('rulletrappen hack 2014-01-07')
 			versions_w_step = [v for v in versions if v['step']=='anim']
 
 	versions_w_step = sorted(versions_w_step, key=lambda v: v['newest'])
@@ -111,6 +110,7 @@ def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_tes
 	'''Figure out latest proper version from a list of
 	:class:`qshot.entities.version.model.Version`` objects.'''
 	LOG.debug('')
+	qshot.RAISE_HELL('This ought to be deprecated by now 2024-08 2024-08')
 ##	# ensure that all versions belomg to same entity
 ##	# todo: fix this when versions only have one parent - IF they do
 ##	shots = []

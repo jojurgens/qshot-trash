@@ -33,70 +33,84 @@ class StatusGrid(Controller):
 		self._collapsedGroups = []
 		self._expandedGroups = []
 
-		Controller.__init__(self, parent, objectName2018 = objectName2018,
-							defaultGrouping='step', APPX = app,
-							columnConfig = self.columns().columns)
+		Controller.__init__(
+			self, parent,
+			objectName2018 = objectName2018,
+			defaultGrouping='step', APPX = app,
+			columnConfig = self.columns().columns
+		)
 
 	def columns(self):
 		if self._entity_type=='Shot':
 			import qshot.qgrid.columns
 			class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
-				_headerTooltips = {}#{'percent_frames': 'Percent of frames on shots that have this vshklaghgjkh'}
+
 				def __init__(self):
 					self._columns_config = [
 					    (' ',                     ' ',                'int',     False,    {'hidden': True, 'private': True,
-					                                                                        'groupHack': True, 'width':30}),
+					                                                                           'groupHack': True, 'width':30}),
 
-					    (COL.x21_id,           'id',                'int',       False,    {'hidden': True, 'private': True}),
-					    (COL.x21_code,         'Sort Column',       'str',       False,    {'hidden':True}),
-					    task_columns.TaskStepColumn(editable=False,  code=COL["step"],   nicename='Step'),
-					    ShotStatusColumn(editable=False, code=COL["status"], nicename='Status'),
-					    (COL.percent_frames,   'Percent\nframes',    'int',      False,    {'delegate': 'ProgressBar'}),
-					    (COL.percent_orig,     ('Actual Percent'
-					                            '\nframes'),         'int',      False,    {'delegate': 'ProgressBar',
-					                                                                        'hidden':True}),
-					    (COL.entity_count,      'Shots',             'int',      False,    {}),
-					    (COL.entcount_orig,     'Actual\nShots',     'int',      False,    {'hidden':True,
-					                                                                         'yet_another_color_config': Color2((90,90,90))}),
-					    (COL.frames,            'Frames',            'int',      False,    {}),
-					    (COL.framecount_orig,   'Actual\nFrames',    'int',      False,    {'hidden':True,
-					                                                                         'yet_another_color_config': Color2((90,90,90))}),
-					    (COL.duration,          'Duration',          'str',      False,    {'align': 'right'}),
-					    (COL.duration_orig,     'Actual\nDuration',  'str',      False,    {'hidden':True,
-					                                                                        'yet_another_color_config': Color2((90,90,90)),
-					                                                                        'align': 'right'}),
-					    (COL.entity_ids,        'Shot Ids',          'str',      False,    {'hidden': True}),
-					    ('Sequences',           'Sequences',         'str',      False,    {}),
-					    ('entity_type',         'Entity Type',       'str',      False,    {'hidden': True, 'private': True}),
+					    (COL.x21_id,              'id',                   'int',       False,    {'hidden': True, 'private': True}),
+					    (COL.x21_code,            'Sort Column',          'str',       False,    {'hidden':True}),
+						task_columns.TaskStepColumn(
+							editable=False, code=COL["step"], nicename='Step'
+						),
+						ShotStatusColumn(
+							editable=False, code=COL["status"], nicename='Status'
+						),
+					    ('status_percent_frames',   'Percent\nframes',    'float',      False,    {'delegate': 'ProgressBar'}),
+					    (COL.percent_orig,          ('Actual Percent'
+					                                 '\nframes'),         'float',      False,    {'delegate': 'ProgressBar', 'hidden':True}),
+					    ('status_entity_count',     'Shots',              'int',        False,    {}),
+					    (COL.entcount_orig,         'Actual\nShots',      'int',        False,    {'hidden':True,
+					                                                                                'yet_another_color_config': Color2((90,90,90))}),
+					    ('status_frames',           'Frames',             'int',        False,    {}),
+					    (COL.framecount_orig,       'Actual\nFrames',     'int',        False,    {'hidden':True,
+																								   'yet_another_color_config': Color2((90,90,90))}),
+					    (COL.duration,              'Duration',           'str',        False,    {'align': 'right'}),
+					    (COL.duration_orig,         'Actual\nDuration',   'str',        False,    {'hidden':True,
+					                                                                               'yet_another_color_config': Color2((90,90,90)),
+					                                                                               'align': 'right'}),
+					    (COL.entity_ids,            'Shot Ids',           'str',        False,    {'hidden': True}),
+					    ('Sequences',               'Sequences',          'str',        False,    {}),
+					    ('entity_type',             'Entity Type',        'str',        False,    {'hidden': True, 'private': True}),
 					    ]
+					##for i, piss in enumerate(self._columns_config):
+					##	if isinstance(piss, tuple):
+					##		piss = self._columns_config[i] = list(piss)
+					##		piss[1] = piss[0]
 
 
 					self.args = {
 				        'gridConfig': {},
 				        'no_grouping': {},
-				        'defaultColumnWidths': {COL["duration"]: 60,
-				                                COL["duration_orig"]: 60,
-				                                COL["frames"]: 53,
-				                                COL["framecount_orig"]: 57,
-					                            'Sequences': 666,
-				                                COL["x21_code"]: 20,
-				                                COL["entity_count"]: 50,
-				                                COL["entcount_orig"]: 40,
-				                                COL["entity_ids"]: 20,
-				                                COL["entity_type"]: 20,
-				                                COL["x21_id"]: 20,
-				                                COL["percent_frames"]: 75,
-				                                COL["percent_orig"]: 75,
-				                                COL["status"]: 90,
-				                                COL["step"]: 70}}
+				        'defaultColumnWidths': {
+							COL["duration"]: 60,
+							COL["duration_orig"]: 60,
+							COL["frames"]: 53,
+							COL["framecount_orig"]: 57,
+							'Sequences': 666,
+							COL["x21_code"]: 20,
+							COL["entity_count"]: 50,
+							COL["entcount_orig"]: 40,
+							COL["entity_ids"]: 20,
+							COL["entity_type"]: 20,
+							COL["x21_id"]: 20,
+							COL["percent_frames"]: 75,
+							COL["percent_orig"]: 75,
+							COL["status"]: 90,
+							COL["step"]: 70}
+					}
 					self.do_that_thing()
-					tips = {'percent_frames': 'fuck your face'}
-					for key, text in self._headerTooltips.items():
-						self.columns_by_name[key]['tooltip'] = text
+					## tips = {'percent_frames': 'fuck your face'}
+					## for key, text in self._headerTooltips.items():
+					## 	self.columns_by_name[key]['tooltip'] = text
+
 
 				def _add_auditing_columns(self, *args, **kwargs):
 					pass
 		return ColumnConfig()
+
 
 	def setDefaultGrouping(self, column=COL.step):
 		self.setGroupingNEW(column, caller='StatusWidget')
@@ -113,39 +127,3 @@ class StatusGrid(Controller):
 		if not item.isGroupingRow:
 			return ''
 		return item.groupKey
-
-
-class DetailsGrid(StatusGrid):
-	__name = 'TaskDetailsGrid'
-
-	def columns(self):
-		import qshot.qgrid.columns
-		class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
-			def __init__(self):
-				self._columns_config = [
-				    task_columns.TaskStepColumn(editable=False,  nicename='Step', hidden=True),
-				    ('id',              'id',                  'int',    False,  {'hidden':True}),
-				    ('weeknum',         'Week',                'int',    False,  {'align':'right'}),
-				    ('date',            'Date',                'str',    False,  {}),
-				    ('done_percent',    'Percent\nDone',       'float',  False,  {'delegate': 'ProgressBar'}),
-				    ('change_percent',   'Percent\nChange',    'int',    False,  {'yet_another_color_config': Color2((67,83,128))}),
-				    ('change_frames',    'Frames\nChange',     'int',    False,  {'yet_another_color_config': Color2((67,83,128))}),
-				    ('done_shotcount',   'Shots\nDone',        'int',    False,  {'yet_another_color_config': Color2((51, 79, 46))}),
-				    ('frames_done',      'Frames\nDone',       'int',    False,  {'yet_another_color_config': Color2((51, 79, 46))}),
-				    ('total_shotcount',  'Week\nShotCount',    'int',    False,  {'hidden':False}),
-				    ('total_frames',     'Week\nTotal Frames', 'int',    False,  {'hidden':False}),
-				    ('  ',   ' ',    'int',      False,    {}),
-				    ###{'name': 'Sequences','datatype': 'str', 'width': 80}
-				]
-				self.args = {
-				    'gridConfig': {},
-				    'no_grouping': {},
-				    'defaultColumnWidths':{'date': 70,
-				                           'done_percent': 68,
-				                           'done_shotcount': 47,
-				                           'weeknum': 40,
-				                           'work_percent': 52,
-				                           'work_shotcount': 38}}
-				self.do_that_thing()
-
-		return ColumnConfig()
