@@ -28,6 +28,8 @@ if qshot.TYPE_CHECKING:
 	from qshot.gui.pages.page_config import PageConfig
 	from qshot.entities.note.ui import note5_ui
 
+_REPLIES_HTML = True
+
 class NoteFormController(object):
 	"""
 	Exposes methods to panel widget and app. This should be the only
@@ -199,7 +201,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			gui.attachedFilesWidget
 		):
 			if w:
-			w.setStyleSheet('')
+				w.setStyleSheet('')
 
 		# Remove some debug colors used in ui file
 		for w in (
@@ -247,7 +249,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
 
 		if hasattr(gui, 'combo_state'):
-		gui.combo_state.currentIndexChanged.connect(
+			gui.combo_state.currentIndexChanged.connect(
 				lambda x: self.set_create_note_mode(
 					state=qth.getComboValue(gui.combo_state),
 					caller='gui.combo_state.currentIndexChanged',
@@ -271,7 +273,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.f_content_edit.setStyleSheet(note_init.CSS['textWidgets'])
 		gui.add_reply_textedit.setStyleSheet(note_init.CSS['textWidgets'])
 		if hasattr(gui, 'scrollArea'):
-		gui.scrollArea.hide() # debug box
+			gui.scrollArea.hide() # debug box
 
 		# ---------------------------------------------------------------------
 
@@ -379,6 +381,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		def __load(self): pass
 
 	def _doLoadForm(self, note):
+##		try:
+##			fuckThis = self.parent().parent().parent().parent().parent().parent().parent()
+##			fuckThis.setUpdatesEnabled(False)
+##			fuckThis.resize(fuckThis.width()+1, fuckThis.height())
+##		except:
+##			pass
 		if note:
 			self._log.debug2(u"_doLoadForm note: '%i/%s'" % (note['id'], note['code']))
 		else:
@@ -466,6 +474,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# Load attached files, if any
 		self.gui.attachedFilesWidget.setStuff(note)
 
+##		fuckThis.setUpdatesEnabled(True)
+##		QtGui.QApplication.instance().setUpdatesEnabled(True)
+
 	def _loadVersionGalleryLinkButtons(self, note):
 		self._versionButton.clear()
 		self._assetfileButton.clear()
@@ -509,30 +520,57 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			return self.NoteApp.context.current_note
 
 	def load_replies(self, replies):
-		if replies:
-			self._log.debug('Load %i replies' % len(replies))
+		self.gui.emptyReplyPlaceholder.setVisible(not replies)
+		if _REPLIES_HTML:
+			from qshot.lib.timedate import time_ago
+			self.gui._row8_replyBoxes.hide()
+			if replies:
+				self._log.debug('Load %i replies' % len(replies))
 
-		# -------------------------------------------------------------
-		# Add reply boxes as needed, depending on the number of replies to
-		# currently loaded note. From this point on, those boxes will be reused,
-		# and we'll ionly add more boxes when we get a not ethat has ane ven larger
-		# number of replies.
-		if len(replies) > len(self.reply_boxes):
-			for i in range2(len(replies)-len(self.reply_boxes)):
-				box = new_note.ReplyWidget(self, 'replyWidget%i' % i)
-				lay = self.gui._row8_replyBoxes.layout()
-				lay.addWidget(box)
-				self.reply_boxes.append(box)
+				html = ''
+				for rep in replies:
+					datestr = rep['created_at'].strftime('%b %d').replace(' 0', ' ')
+					if rep['created_at'].year != dt.datetime.now().year:
+						datestr += ', %s' % rep['created_at'].year
+					html += """
+					<b>{author}</b> - {datestr}<br>
+					<table><tr>
+					    <td><img src=":/icons/transparent.png" width=16></td><td>{content}</td>
+					</tr> </table>
+					<br>
+					<hr style="background-color: pink">
+ 					""".format(
+						   datestr=datestr, **rep
+					   )
+				self.gui.repliesTextBrowser.setHtml(html)
+				self.gui.repliesTextBrowser.show()
+			else:
+				self.gui.repliesTextBrowser.setHtml('')
+				self.gui.repliesTextBrowser.hide()
+		else:
+			self.gui.repliesTextBrowser.hide()
 
-		# first hide and clear reply boxes
-		for box in self.reply_boxes:
-			box.hide()
-			box.gui.f_content.setText('')
+			# -------------------------------------------------------------
+			# Add reply boxes as needed, depending on the number of replies to
+			# currently loaded note. From this point on, those boxes will be reused,
+			# and we'll ionly add more boxes when we get a not ethat has ane ven larger
+			# number of replies.
+			if len(replies) > len(self.reply_boxes):
+				for i in range(len(replies)-len(self.reply_boxes)):
+					box = new_note.ReplyWidget(self, 'replyWidget%i' % i)
+					lay = self.gui._row8_replyBoxes.layout()
+					lay.addWidget(box)
+					self.reply_boxes.append(box)
 
-		# then show those that we need and fill
-		self.setUpdatesEnabled(False)
-		for i, reply in enumerate(replies):
-			self.reply_boxes[i].loadReply(reply)
+			# first hide and clear reply boxes
+			for box in self.reply_boxes:
+				box.hide()
+				box.gui.f_content.setText('')
+
+			# then show those that we need and fill
+			self.setUpdatesEnabled(False)
+			for i, reply in enumerate(replies):
+				self.reply_boxes[i].loadReply(reply)
 
 		self.setUpdatesEnabled(True)
 
@@ -559,7 +597,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		if context and context.entity:
 			if hasattr(self.gui, 'f_task_id'):
-			qth.setValue(self.gui.f_task_id, context.id, blockSignals=True)
+				qth.setValue(self.gui.f_task_id, context.id, blockSignals=True)
 			if context._notes:
 				# no notes shown in gui, but does in fact have closed notes
 				self.set_create_note_mode('no_visible', 'NoteEditArea.clearNoteEdit 1')
@@ -567,7 +605,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.set_create_note_mode('no_notes', 'NoteEditArea.clearNoteEdit 1')
 		else:
 			if hasattr(self.gui, 'f_task_id'):
-			qth.setValue(self.gui.f_task_id, '', blockSignals=True)
+				qth.setValue(self.gui.f_task_id, '', blockSignals=True)
 			self.set_create_note_mode('no_entity', 'NoteEditArea.clearNoteEdit 1')
 		self.load_replies([])
 		self.emailForm.clear()

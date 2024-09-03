@@ -30,6 +30,7 @@ class Ui_Form(object):
 		Form.setStyleSheet(_fromUtf8(""))
 
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
+		self.verticalLayout.setMargin(0)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.line = QtGui.QFrame(Form)
