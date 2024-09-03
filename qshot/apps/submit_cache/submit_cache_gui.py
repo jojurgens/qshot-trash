@@ -1,9 +1,10 @@
+import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 
 from . import config
-from . import submit_cache_dialog_ui as ui
+from .ui import submit_cache_dialog_ui as ui
 
 
 class SubmitCacheDialog(QtGui.QDialog):
@@ -41,6 +42,7 @@ class SubmitCacheDialog(QtGui.QDialog):
 		self.ui = ui.Ui_Dialog()
 		self.ui.setupUi(self)
 
+		self.ui.optionsForm.changedOptions.connect(self.getCommand)
 		self.ui.buttonBox.accepted.connect(self.accept)
 		self.ui.buttonBox.rejected.connect(self.close)
 
@@ -49,8 +51,10 @@ class SubmitCacheDialog(QtGui.QDialog):
 		for version in qcacheVersions:
 			self.ui.w_qcache_version.addItem(version)
 		self.ui.w_qcache_version.setCurrentIndex(qcacheVersions.index(qcacheDefault))
+		self.ui.w_qcache_version.currentIndexChanged.connect(self.refreshGui)
 		self.ui.w_qcache_version.currentIndexChanged.connect(self.getCommand)
 		self.ui.w_qcache_version.setEditable(True)
+		self.ui.w_qcache_version.lineEdit().textChanged.connect(self.refreshGui)
 		self.ui.w_qcache_version.lineEdit().textChanged.connect(self.getCommand)
 		self.ui.w_assets.setFocus()
 
@@ -78,6 +82,18 @@ class SubmitCacheDialog(QtGui.QDialog):
 			if hasattr(self.ui, b):
 				getattr(self.ui, b).hide()
 		self._setupArgMenu()
+		self.refreshGui()
+
+	def qcacheVersion(self):
+		version = self.ui.w_qcache_version.currentText()
+		if version.startswith('2') or version=='dev2':
+			return 2
+		else:
+			return 1
+
+	def refreshGui(self):
+		self.ui.optionsGroupBoxOld.setVisible(self.qcacheVersion()==1)
+		self.ui.optionsForm.setVisible(self.qcacheVersion()==2)
 
 	def _setupArgMenu(self):
 		widget = self.ui.w_args
@@ -126,12 +142,15 @@ class SubmitCacheDialog(QtGui.QDialog):
 		super(SubmitCacheDialog, self).accept()
 
 	def getOptions(self):
-		result = {}
-		for k in self._flags:
-			result[k] = qth.getValue(self.ui.__dict__['w_'+k])
-		result['assets'] = qth.getValue(self.ui.w_assets)
-		result['args'] = qth.getValue(self.ui.w_args)
-		return result
+		if self.qcacheVersion()==2:
+			return self.ui.optionsForm.getValues()
+		else:
+			result = {}
+			for k in self._flags:
+				result[k] = qth.getValue(self.ui.__dict__['w_'+k])
+			result['assets'] = qth.getValue(self.ui.w_assets)
+			result['args'] = qth.getValue(self.ui.w_args)
+			return result
 
 	def getCommand(self):
 		options = self.getOptions()
@@ -142,7 +161,11 @@ class SubmitCacheDialog(QtGui.QDialog):
 			self.projectname, self._mayaScenes,
 			options, self._env,
 			self.ui.w_qcache_version.currentText())
-		self.ui.scenePath.setPlainText('\n\n'.join(commands))
+		guiText = '\n\n'.join(commands)
+		if os.name=='nt':
+			# Set command string in gui with zero-width space (\u200B) to ensure wrapping on backspace
+			guiText = guiText.replace('/', '\\').replace('\\', '\\\u200B')
+		self.ui.scenePath.setPlainText(guiText)
 		return commands
 
 	def _saveCheckBoxState(self): # not implemented
