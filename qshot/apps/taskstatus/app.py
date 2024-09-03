@@ -19,7 +19,7 @@ if __name__=='__main__':
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication([])
 
-import qshot
+import stopwatch
 import qshot.core
 from qshot import loggers
 from qshot import constants as c
@@ -51,8 +51,8 @@ class StatusApp(qshot.core.Application):
 	def load(self, projectname, conform_length=False, get_snapshots=True, stopwatch=True):
 		self._log.debug('load %s start' % projectname)
 		C = COL.app_load
-		sourcedata, flatdata, displaydata = self.get_data(
-			'Shot', projectname, conform_length=conform_length
+			sourcedata, flatdata, displaydata = self.get_data('Shot', projectname,
+			                                                  conform_length=conform_length)
 		)
 		# Using constants here as an experiment
 		result = {
@@ -114,6 +114,7 @@ class StatusApp(qshot.core.Application):
 			ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get(entity_type, {})
 
 		sourcedata, flatdata = reader.get_data(
+			flatten = True,
 			forceRefresh = forceRefresh,
 			summary_statuses=self.summary_statuses(),
 			ignore = ignore

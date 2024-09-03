@@ -24,23 +24,32 @@ ADMINS = [
 	'hans.kristian.lund', 'agnete.thorsheim', 'fredrik.kiosterud'
 ]
 
+
 SUPERUSERS = (
 	MEGAUSERS +
 	PRODUCERS +
 	LINE_PRODUCERS +
 	PRODUCTION_MANAGERS +
-	ADMINS
+	ADMINS +
+	['karl.erlandsen'] # Knows where to find all the GDPR data in any case
 )
 """
 Can switch user in QClock and see TimeLog page
 """
 
 QADMIN = SUPERUSERS + [
-	'henrik.linnes', 'joseph.reyes', 'martin.andersson', 'karl.erlandsen'
+	'henrik.linnes', 'joseph.reyes', 'martin.andersson'
 ]
 """
 Can see Admin area, but NOT TimeLogs. Can see Activities but not create them.
 """
+
+LIVE_DANGEROUSLY = [
+	'jo.jurgens', 'raymond.kreppene', 'henrik.linnes',
+	'martin.andersson', 'karl.erlandsen', 'erlend.sakshaug',
+	'lars.petter.iversen'
+]
+"""Enable editing a few protected columns in gui"""
 
 class Permissions:
 	retire_sequence = GOD + ['not.larspetter.iversen.for.now.sorry']
@@ -49,7 +58,7 @@ class Permissions:
 	show_admin = QADMIN
 	"""Show timelogs for all users in Admin area"""
 
-	show_taskwork_page = SUPERUSERS + ['karl.erlandsen']
+	show_taskwork_page = SUPERUSERS
 	"""Show timelogs for all users in Admin area"""
 
 	switch_qclock_user = SUPERUSERS

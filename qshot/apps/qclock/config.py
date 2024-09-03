@@ -17,7 +17,6 @@ ASSET_TYPES = ('char', 'prop', 'set')
 REPLACE_UNKNOWN_ASSET_TYPE = 'prop'
 
 # database stuff
-PRINT_SQL_QUERIES = False
 TIME_OFF_PROJECT_ID = 1630
 
 QCLOCK_DEV = _qshot.USERNAME in (

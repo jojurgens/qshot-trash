@@ -175,15 +175,15 @@ def do_condition(table, condition, cond_joins, debug=None):
 
 		for cond in clauses:
 			if c.JOIN_PATH in cond:
-				#x = _do_relational(table, cond)
-				#expression = x[0] # type: list[BinaryExpression | BooleanClauseList] | None
-				#join = x[1] # type: InstrumentedAttribute | None
-
 				# Build the relational condition. If for example, `table` is Project
 				# and we're filtering on Project.assets.type, expression will be
 				# `"Asset".type = :type_1`, while we'll add `Project.assets` to the
 				# list of columns to join on. `query.QuerySet` sets up the join after
 				# all conditioons have been turned into query expressions.
+
+				## table <class 'qshot.sql.model.Shot'>
+				## cond {'conditions': [['id', 'is', [14341]]],'join_path': 'assets.Asset','operator': 'all'}
+
 				expression, join = _do_relational(table, cond)
 
 				if expression is not None: # Just `if expression` won't work here - MUST test against None
@@ -213,7 +213,7 @@ def do_condition(table, condition, cond_joins, debug=None):
 					        and isinstance(cond['conditions'][1], basestring)
 					        and cond['conditions'][1] in op._operators):
 							cond['conditions'] = [cond['conditions']]
-						expression = do_condition(table, cond, cond_joins=None)
+						expression = do_condition(table, cond, cond_joins=cond_joins)
 
 					if expression is not None:
 						assert isinstance(expression, (
@@ -267,9 +267,10 @@ def _do_relational(table, cond):
 
 	# Get the table schema for `join_column_name` (for example 'assets' on Project)
 	schema = _get_column_schema(table, join_column_name)
+	relationship_type = schema['relationship_type'] # eg 'm2m' for Shot <> Asset
 
 	if len(tokens)==2 or tokens[2]=='id':
-		if schema['relationship_type'] == 'o2m':
+		if relationship_type == 'o2m':
 			"""
 			One to many relationship. For example Project > Asset
 			"""
@@ -278,7 +279,7 @@ def _do_relational(table, cond):
 			)
 			return expression, getattr(table, join_column_name)
 
-		elif schema['relationship_type'] == 'm2o':
+		elif relationship_type == 'm2o':
 			"""
             {
                 'conditions': [{
@@ -293,6 +294,24 @@ def _do_relational(table, cond):
                 'operator': 'all',
             }
 			"""
+			# leftover from clean branch:
+			"""
+			from .find import AGGRESSIVE_REFACTOR
+			if (
+				isinstance(cond[CONDITIONS][0][2], dict)
+				and 'id' in cond[CONDITIONS][0][2]
+			) or (
+			    # ugly fix for a bug that happemed on the api-clean branch, and is
+			    # gone with the filter refactor branch. Just to stop QShot from
+			    # failing when we're at thispoint in the developmeng
+				AGGRESSIVE_REFACTOR is False
+				and isinstance(cond[CONDITIONS][0][2], list)
+				and len(cond[CONDITIONS][0][2]) == 1
+				and isinstance(cond[CONDITIONS][0][2][0], dict)
+				and 'id'    in cond[CONDITIONS][0][2][0]
+			):
+			"""
+
 			# cheap one2many hack
 			# we handle these further down as well - if condition is missing
 			# c.JOIN_PATH, it won't be picked up here. Will be deprecated
@@ -307,13 +326,17 @@ def _do_relational(table, cond):
 			)
 			return expression, None
 
-		elif schema['relationship_type']=='m2m':
+		elif relationship_type == 'm2m':
 			# We should be able to figure out what the table on the other side
 			# is using the schema, but that isn't implemented satisfactorally yet.
 			# So just use Shotgun style column names for now - we should support that anyway
 			# Actually, I kind'a think it works 2019-11
+			# table, condition, cond_joins, debug
 			expression = do_condition(
-			    other_table, cond, cond_joins=None, debug={'rel': 'm2m'}
+			    table = other_table,  # eg qshot.sql.model.Asset
+			    condition = cond,  # {'join_path': 'assets.Asset', 'operator': 'all', 'conditions': [['code', 'is', 'billy']]}
+			    cond_joins = None,
+			    debug = {'rel': 'm2m'}
 			)
 			return expression, getattr(table, join_column_name)
 
@@ -530,6 +553,7 @@ def make_is_isnot_expr(
 	if filter_empty:
 		# NULL or '' is included explicitely in filters
 		## and_or = or_ if comparison==IS else and_
+
 		if isinstance(value, (list, tuple)):
 			if schema['type'] in ('Unicode', 'String', 'VARCHAR', 'Text'):
 				value2 = [''] + value # type: ignore
@@ -872,7 +896,8 @@ def _any_or_none2(field, comparison, value):
 		value = value[0]
 
 	if isinstance(value, list):
-		qshot.RAISE_HELL(message, force=False, exception_class=None, echo=False)
+		# huh?
+		## qshot.RAISE_HELL(errormessage, force=False, exception_class=None, echo=False)
 		valuelist = list(value[:])
 		for i, x in enumerate(valuelist):
 			if x in ('- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):

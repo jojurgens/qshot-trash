@@ -123,7 +123,7 @@ class TimeCode(unicode):
 		abs_frame += self.seconds * self.fps
 		abs_frame += self.minutes * 60 * self.fps
 		abs_frame += self.hours * 60 * 60 * self.fps
-		return abs_frame
+		return int(abs_frame)
 
 	@property
 	def frame(self):

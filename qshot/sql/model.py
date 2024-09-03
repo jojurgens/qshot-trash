@@ -1,5 +1,15 @@
 # -*- coding: utf-8-*-
 # pyright: reportGeneralTypeIssues=true
+"""
+FIXME:
+
+1: tables with `projectname` but not child of ProjectLink_mixin:
+2: tables with `project_id` but not child of ProjectLink_mixin:
+   Activity           Config Position ProjectCost                Renderjob Retired Skattefunn
+   Activity Candidate Config Position ProjectCost ProjectService Renderjob          Skattefunn
+
+SchemaColumnDefault has no `code` column. Shouldnt all?
+"""
 
 from __future__ import division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2

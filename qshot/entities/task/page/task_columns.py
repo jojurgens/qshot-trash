@@ -1,13 +1,12 @@
-from __future__ import print_function
 from __future__ import division
-import os, sys
+
 import qshot
+import qshot.config
 from qshot import qgrid
 from qshot import api, constants as c
 import qshot.sql.helpers as sqh
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-from qshot.qt.color import Color2
 import qshot.config.tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.gui.columns.status import StatusColumn
@@ -20,6 +19,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		gridConfig = self.gridConfig
 		qclock = gridConfig.get('showingInQClock', False)
 		sortColumn = 'defaultSortColumn' if qshot._QGRID_SORTING else 'SORT_FIELD'
+		danger = qshot.LoggedInUser.data['login'] in qshot.config.LIVE_DANGEROUSLY
+
 		columnConfig = [
 			('hack',         '.',            'str',        False,   {'hidden':True, 'private':True}),
 			(sortColumn,     '',             'int',        False,   {'hidden':True, 'private':True}),
@@ -29,10 +30,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			TaskStepColumn(gridConfig=gridConfig),
 			TaskLinkColumn('link', ),
 			('asset_type',   'Asset Type',   'str',        False,   {'hidden': True}),
-			('asset_id',     '',             'int',        False,   {'columnGroup':'Auditing', 'hidden': True}),
-			('shot_id',      '',             'int',        False,   {'columnGroup':'Auditing', 'hidden': True}),
+			('asset_id',     '',             'int',        danger,  {'columnGroup':'Auditing', 'hidden': True}),
+			('shot_id',      '',             'int',        danger,  {'columnGroup':'Auditing', 'hidden': True}),
 			('_metadata',    'Data',         'str',        True,    {'columnGroup':'Auditing', 'hidden': True}),
-			('sequence_id',  '',             'id',         False,   {'hidden': True}),
+			('sequence_id',  '',             'int',        danger,  {'columnGroup':'Auditing', 'hidden': True}),
+			('project_id',   '',             'int',        danger,  {'columnGroup':'Auditing', 'hidden': True}),
 			TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89), hidden=qclock),
 			StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
 			('usernames',    'Artist',       'str',        True,   {'cellContextMenu': task_menu.TaskUserMenu,
@@ -241,6 +243,7 @@ class TaskProjectColumn(qgrid.columns.Column):
 			'name':        'projectname',
 			'nicename':    'Project',
 			'copyable':    True,
+			'editable':    qshot.LoggedInUser.data['login'] in qshot.config.LIVE_DANGEROUSLY,
 			'cellDelegateClass': icon_columns.IconTextDelegate_scaleIcon
 		}
 		super(TaskProjectColumn, self).__init__(*args, **kwargs)

@@ -1448,10 +1448,11 @@ class ExportMenuController(QtCore.QObject):
 		        'tooltip':  ('Export editorial data to an EDL')},
 
 		    c.SUBMIT_CACHE: {
-		        'label':    'Submit Cache',
+		        'label':    'Submit Cache (Control+K)',
 		        'callback': self.submitCache,
 		        'icon':     qicons.apps.deadline,
-		        'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
+		        'tooltip':  'Submit cache jobs for selected shots to Deadline'
+			},
 
 		    c.EXPORT_CSV: {
 		        'label':    'Export to Excel/CSV (Ctrl+E)',

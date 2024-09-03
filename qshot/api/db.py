@@ -1,6 +1,6 @@
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-from qshot.qsix import map2
+from __future__ import absolute_import
+from qshot.qsix import basestring, map2
+from qshot.lib.helpers import wordwrap
 
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
@@ -216,7 +216,6 @@ def execute_query(
 	try:
 		if len(statement) > 80:
 			# Query string may be too long to show in RollBar
-			from qshot.lib.helpers import wordwrap
 			__STATEMENT_SPLIT = [
 				wordwrap(statement).split('FROM')[0].split('\n'),
 				'FROM',

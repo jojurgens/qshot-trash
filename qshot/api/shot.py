@@ -23,12 +23,14 @@ from . import db
 
 LOG = loggers.getLogger(__name__)
 
-def create_shot(code = '',
-                project = None,
-                sequence = None,
-                assert_unique = True,
-                commit = True,
-                **kwargs):
+def create_shot(
+        code = '',
+        project = None, # type: typehint_helpers.ResolvableProject
+        sequence = None, # type: typehint_helpers.ResolvableSequence
+        assert_unique = True,
+        commit = True,
+        **kwargs
+    ):
 	args = kwargs.copy()
 	args['code'] = code
 
@@ -150,8 +152,8 @@ def apply_audio(shots, audiopath):
 def _merge_shots(shots, code, version):
 	from qshot.sql.schema import SCHEMA
 	import itertools
-	shots = base.resolve('Shot', shots)
-	version = base.resolve('Version', version)
+	shots = base.resolve('Shot', shots) # type: list[m.Shot] # type: ignore
+	version = base.resolve_one('Version', version) # type: m.Version | None
 	first, last = shots[0], shots[-1]
 
 	#version = sorted(shots[inherit_version_index].versions, key=lambda x: x.mewest)
