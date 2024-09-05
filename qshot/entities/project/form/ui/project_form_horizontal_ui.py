@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(1149, 744)
+		Form.resize(958, 689)
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
@@ -41,7 +41,7 @@ class Ui_Form(object):
 		self.scrollAreaTop.setObjectName(_fromUtf8("scrollAreaTop"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1099, 679))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 908, 624))
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
@@ -70,8 +70,25 @@ class Ui_Form(object):
 		self.thumbnailButton.setObjectName(_fromUtf8("thumbnailButton"))
 		self.verticalLayout_7.addWidget(self.thumbnailButton)
 
-		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_7.addItem(spacerItem)
+		self.label_3 = QtGui.QLabel(self.scrollAreaWidgetContents_3)
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.label_3.setFont(font)
+		self.label_3.setObjectName(_fromUtf8("label_3"))
+		self.verticalLayout_7.addWidget(self.label_3)
+
+		self.w_description = QtGui.QPlainTextEdit(self.scrollAreaWidgetContents_3)
+
+		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Preferred, QtGui.QSizePolicy.Preferred)
+		sizePolicy.setHorizontalStretch(0)
+		sizePolicy.setVerticalStretch(0)
+		sizePolicy.setHeightForWidth(self.w_description.sizePolicy().hasHeightForWidth())
+		self.w_description.setSizePolicy(sizePolicy)
+		self.w_description.setMaximumSize(QtCore.QSize(16777215, 162))
+		self.w_description.setTabChangesFocus(True)
+		self.w_description.setObjectName(_fromUtf8("w_description"))
+		self.verticalLayout_7.addWidget(self.w_description)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_7)
 
 		self.mainBox = QtGui.QGroupBox(self.scrollAreaWidgetContents_3)
@@ -213,15 +230,15 @@ class Ui_Form(object):
 		self.w_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon4, _fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
@@ -237,7 +254,7 @@ class Ui_Form(object):
 		self.w_status.addItem(icon7, _fromUtf8(""))
 
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon8, _fromUtf8(""))
 		self.formLayout_3.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_status)
 
@@ -350,6 +367,21 @@ class Ui_Form(object):
 		self.w_resolution.addItem(_fromUtf8(""))
 		self.horizontalLayout_25.addWidget(self.w_resolution)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_25)
+
+		self.horizontalLayout_5 = QtGui.QHBoxLayout()
+		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
+
+		self.lengthLabel = QtGui.QLabel(self.groupBox_3)
+		self.lengthLabel.setMinimumSize(QtCore.QSize(68, 0))
+		self.lengthLabel.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
+		self.lengthLabel.setObjectName(_fromUtf8("lengthLabel"))
+		self.horizontalLayout_5.addWidget(self.lengthLabel)
+
+		self.w_length = QtGui.QDoubleSpinBox(self.groupBox_3)
+		self.w_length.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.w_length.setObjectName(_fromUtf8("w_length"))
+		self.horizontalLayout_5.addWidget(self.w_length)
+		self.verticalLayout_8.addLayout(self.horizontalLayout_5)
 		self.verticalLayout_5.addWidget(self.groupBox_3)
 
 		self.dateBox = QtGui.QGroupBox(self.scrollAreaWidgetContents_3)
@@ -403,6 +435,32 @@ class Ui_Form(object):
 		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
 		self.horizontalLayout_4.addWidget(self.checkBox_2)
 		self.verticalLayout.addLayout(self.horizontalLayout_4)
+
+		self.horizontalLayout_10 = QtGui.QHBoxLayout()
+		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
+
+		self.l_due_date_2 = QtGui.QLabel(self.dateBox)
+		self.l_due_date_2.setEnabled(False)
+		self.l_due_date_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_due_date_2.setObjectName(_fromUtf8("l_due_date_2"))
+		self.horizontalLayout_10.addWidget(self.l_due_date_2)
+
+		self.w_render_deadline = QtGui.QDateEdit(self.dateBox)
+		self.w_render_deadline.setEnabled(False)
+		self.w_render_deadline.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.w_render_deadline.setDateTime(QtCore.QDateTime(QtCore.QDate(1900, 1, 1), QtCore.QTime(0, 0, 0)))
+		self.w_render_deadline.setDate(QtCore.QDate(1900, 1, 1))
+		self.w_render_deadline.setCalendarPopup(True)
+		self.w_render_deadline.setObjectName(_fromUtf8("w_render_deadline"))
+		self.horizontalLayout_10.addWidget(self.w_render_deadline)
+
+		self.cb_render_deadline = QtGui.QCheckBox(self.dateBox)
+		self.cb_render_deadline.setMaximumSize(QtCore.QSize(14, 16777215))
+		self.cb_render_deadline.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.cb_render_deadline.setText(_fromUtf8(""))
+		self.cb_render_deadline.setObjectName(_fromUtf8("cb_render_deadline"))
+		self.horizontalLayout_10.addWidget(self.cb_render_deadline)
+		self.verticalLayout.addLayout(self.horizontalLayout_10)
 		self.verticalLayout_5.addWidget(self.dateBox)
 
 		self.dbBox = QtGui.QGroupBox(self.scrollAreaWidgetContents_3)
@@ -448,9 +506,6 @@ class Ui_Form(object):
 		self.formLayout_6.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_tb)
 		self.horizontalLayout_7.addLayout(self.formLayout_6)
 		self.verticalLayout_5.addWidget(self.dbBox)
-
-		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_5.addItem(spacerItem1)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_5)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_2)
 
@@ -489,7 +544,7 @@ class Ui_Form(object):
 		self.b_path_rrot1_2.setText(_fromUtf8(""))
 
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_path_rrot1_2.setIcon(icon9)
 		self.b_path_rrot1_2.setFlat(True)
 		self.b_path_rrot1_2.setObjectName(_fromUtf8("b_path_rrot1_2"))
@@ -501,7 +556,7 @@ class Ui_Form(object):
 		self.b_path_rrot2_2.setText(_fromUtf8(""))
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_path_rrot2_2.setIcon(icon10)
 		self.b_path_rrot2_2.setFlat(True)
 		self.b_path_rrot2_2.setObjectName(_fromUtf8("b_path_rrot2_2"))
@@ -547,8 +602,8 @@ class Ui_Form(object):
 		self.verticalLayout_18.addLayout(self.horizontalLayout_34)
 		self.verticalLayout_4.addWidget(self.groupBox_2)
 
-		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_4.addItem(spacerItem2)
+		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_4.addItem(spacerItem)
 		self.scrollAreaTop.setWidget(self.scrollAreaWidgetContents_3)
 		self.horizontalLayout.addWidget(self.scrollAreaTop)
 
@@ -567,11 +622,14 @@ class Ui_Form(object):
 		QtCore.QObject.connect(self.checkBox_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_due_dateX.setEnabled)
 		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_start_date.setEnabled)
 		QtCore.QObject.connect(self.checkBox_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_due_date.setEnabled)
+		QtCore.QObject.connect(self.cb_render_deadline, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_render_deadline.setEnabled)
+		QtCore.QObject.connect(self.cb_render_deadline, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_due_date_2.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.thumbnailButton.setWhatsThis(_translate("Form", "responsiveLayout=True", None))
+		self.label_3.setText(_translate("Form", "Description", None))
 		self.l_name.setText(_translate("Form", "Name", None))
 		self.w_name.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.l_code.setText(_translate("Form", "Code", None))
@@ -596,7 +654,7 @@ class Ui_Form(object):
 		self.l_project_type.setText(_translate("Form", "Project Type", None))
 		self.l_techniqueLabel.setText(_translate("Form", "Technique", None))
 		self.ikCostLabel.setText(_translate("Form", "Ik Cost", None))
-		self.groupBox_3.setTitle(_translate("Form", "Tech", None))
+		self.groupBox_3.setTitle(_translate("Form", "Editorial", None))
 		self.l_fps_2.setText(_translate("Form", "FPS", None))
 		self.w_fps.setItemText(0, _translate("Form", "24", None))
 		self.w_fps.setItemText(1, _translate("Form", "25", None))
@@ -608,11 +666,15 @@ class Ui_Form(object):
 		self.w_resolution.setItemText(4, _translate("Form", "1920x1080", None))
 		self.w_resolution.setItemText(5, _translate("Form", "1998x1080", None))
 		self.w_resolution.setItemText(6, _translate("Form", "2048x1152", None))
+		self.lengthLabel.setText(_translate("Form", "Length", None))
+		self.w_length.setSuffix(_translate("Form", " minutes", None))
 		self.dateBox.setTitle(_translate("Form", "Production Dates", None))
 		self.l_start_date.setText(_translate("Form", "Start date", None))
 		self.w_start_dateX.setDisplayFormat(_translate("Form", "d MMMM, yyyy", None))
 		self.l_due_date.setText(_translate("Form", "End Date", None))
 		self.w_due_dateX.setDisplayFormat(_translate("Form", "d MMMM, yyyy", None))
+		self.l_due_date_2.setText(_translate("Form", "Render Deadline", None))
+		self.w_render_deadline.setDisplayFormat(_translate("Form", "d MMMM, yyyy", None))
 		self.dbBox.setTitle(_translate("Form", "Database", None))
 		self.l_id_2.setText(_translate("Form", "Qshot Id", None))
 		self.l_fm_2.setText(_translate("Form", "Qore Id", None))

@@ -1641,7 +1641,7 @@
              <property name="minimumSize">
               <size>
                <width>0</width>
-               <height>149</height>
+               <height>169</height>
               </size>
              </property>
              <property name="maximumSize">
@@ -1695,7 +1695,7 @@
                     </property>
                     <property name="font">
                      <font>
-                      <pointsize>9</pointsize>
+                      <pointsize>10</pointsize>
                      </font>
                     </property>
                     <property name="focusPolicy">
@@ -1799,7 +1799,7 @@
                     </property>
                     <property name="font">
                      <font>
-                      <pointsize>9</pointsize>
+                      <pointsize>10</pointsize>
                      </font>
                     </property>
                     <property name="focusPolicy">
@@ -1865,6 +1865,71 @@
                  </layout>
                 </item>
                 <item>
+                 <layout class="QHBoxLayout" name="horizontalLayout_23">
+                  <item>
+                   <widget class="QLabel" name="lengthLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>52</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <pointsize>10</pointsize>
+                     </font>
+                    </property>
+                    <property name="text">
+                     <string>Length</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignBottom|Qt::AlignRight|Qt::AlignTrailing</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QDoubleSpinBox" name="w_length">
+                    <property name="font">
+                     <font>
+                      <pointsize>10</pointsize>
+                     </font>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                    <property name="suffix">
+                     <string> minutes</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="ValidationMessage" name="spacer_2">
+                    <property name="maximumSize">
+                     <size>
+                      <width>30</width>
+                      <height>25</height>
+                     </size>
+                    </property>
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                    <property name="text">
+                     <string/>
+                    </property>
+                    <property name="iconSize">
+                     <size>
+                      <width>20</width>
+                      <height>20</height>
+                     </size>
+                    </property>
+                    <property name="flat">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_15">
                   <item>
                    <widget class="QLabel" name="l_tb">
@@ -1900,6 +1965,14 @@
                       <width>0</width>
                       <height>25</height>
                      </size>
+                    </property>
+                    <property name="font">
+                     <font>
+                      <pointsize>10</pointsize>
+                     </font>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
                     </property>
                     <property name="maximum">
                      <number>999999999</number>
@@ -1972,6 +2045,14 @@
                     <height>25</height>
                    </size>
                   </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>10</pointsize>
+                   </font>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                  </property>
                   <property name="readOnly">
                    <bool>true</bool>
                   </property>
@@ -1981,7 +2062,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="ValidationMessage" name="valid_tb_3">
+                 <widget class="ValidationMessage" name="spacer">
                   <property name="maximumSize">
                    <size>
                     <width>30</width>

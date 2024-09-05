@@ -429,15 +429,15 @@ class Ui_Form(object):
 		self.w_status.addItem(icon, _fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
@@ -453,7 +453,7 @@ class Ui_Form(object):
 		self.w_status.addItem(icon6, _fromUtf8(""))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon7, _fromUtf8(""))
 		self.horizontalLayout_10.addWidget(self.w_status)
 
@@ -707,7 +707,7 @@ class Ui_Form(object):
 		self.verticalLayout_4.addWidget(self.toolBox)
 
 		self.groupBox = QtGui.QGroupBox(self.frame_2)
-		self.groupBox.setMinimumSize(QtCore.QSize(0, 149))
+		self.groupBox.setMinimumSize(QtCore.QSize(0, 169))
 		self.groupBox.setMaximumSize(QtCore.QSize(16777215, 149))
 		self.groupBox.setObjectName(_fromUtf8("groupBox"))
 
@@ -735,7 +735,7 @@ class Ui_Form(object):
 		self.w_resolution.setMinimumSize(QtCore.QSize(0, 25))
 
 		font = QtGui.QFont()
-		font.setPointSize(9)
+		font.setPointSize(10)
 		self.w_resolution.setFont(font)
 		self.w_resolution.setFocusPolicy(QtCore.Qt.StrongFocus)
 		self.w_resolution.setEditable(True)
@@ -776,7 +776,7 @@ class Ui_Form(object):
 		self.w_fps.setMinimumSize(QtCore.QSize(0, 25))
 
 		font = QtGui.QFont()
-		font.setPointSize(9)
+		font.setPointSize(10)
 		self.w_fps.setFont(font)
 		self.w_fps.setFocusPolicy(QtCore.Qt.StrongFocus)
 		self.w_fps.setEditable(False)
@@ -799,6 +799,38 @@ class Ui_Form(object):
 		self.horizontalLayout_14.addWidget(self.valid_fps)
 		self.verticalLayout_6.addLayout(self.horizontalLayout_14)
 
+		self.horizontalLayout_23 = QtGui.QHBoxLayout()
+		self.horizontalLayout_23.setObjectName(_fromUtf8("horizontalLayout_23"))
+
+		self.lengthLabel = QtGui.QLabel(self.groupBox)
+		self.lengthLabel.setMinimumSize(QtCore.QSize(52, 0))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.lengthLabel.setFont(font)
+		self.lengthLabel.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
+		self.lengthLabel.setObjectName(_fromUtf8("lengthLabel"))
+		self.horizontalLayout_23.addWidget(self.lengthLabel)
+
+		self.w_length = QtGui.QDoubleSpinBox(self.groupBox)
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.w_length.setFont(font)
+		self.w_length.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.w_length.setObjectName(_fromUtf8("w_length"))
+		self.horizontalLayout_23.addWidget(self.w_length)
+
+		self.spacer_2 = ValidationMessage(self.groupBox)
+		self.spacer_2.setMaximumSize(QtCore.QSize(30, 25))
+		self.spacer_2.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.spacer_2.setText(_fromUtf8(""))
+		self.spacer_2.setIconSize(QtCore.QSize(20, 20))
+		self.spacer_2.setFlat(True)
+		self.spacer_2.setObjectName(_fromUtf8("spacer_2"))
+		self.horizontalLayout_23.addWidget(self.spacer_2)
+		self.verticalLayout_6.addLayout(self.horizontalLayout_23)
+
 		self.horizontalLayout_15 = QtGui.QHBoxLayout()
 		self.horizontalLayout_15.setObjectName(_fromUtf8("horizontalLayout_15"))
 
@@ -815,6 +847,11 @@ class Ui_Form(object):
 
 		self.w_tb = QtGui.QSpinBox(self.groupBox)
 		self.w_tb.setMinimumSize(QtCore.QSize(0, 25))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.w_tb.setFont(font)
+		self.w_tb.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.w_tb.setMaximum(999999999)
 		self.w_tb.setObjectName(_fromUtf8("w_tb"))
 		self.horizontalLayout_15.addWidget(self.w_tb)
@@ -845,19 +882,24 @@ class Ui_Form(object):
 
 		self.w_id = QtGui.QSpinBox(self.groupBox)
 		self.w_id.setMinimumSize(QtCore.QSize(0, 25))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.w_id.setFont(font)
+		self.w_id.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.w_id.setReadOnly(True)
 		self.w_id.setMaximum(999999999)
 		self.w_id.setObjectName(_fromUtf8("w_id"))
 		self.horizontalLayout_28.addWidget(self.w_id)
 
-		self.valid_tb_3 = ValidationMessage(self.groupBox)
-		self.valid_tb_3.setMaximumSize(QtCore.QSize(30, 25))
-		self.valid_tb_3.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.valid_tb_3.setText(_fromUtf8(""))
-		self.valid_tb_3.setIconSize(QtCore.QSize(20, 20))
-		self.valid_tb_3.setFlat(True)
-		self.valid_tb_3.setObjectName(_fromUtf8("valid_tb_3"))
-		self.horizontalLayout_28.addWidget(self.valid_tb_3)
+		self.spacer = ValidationMessage(self.groupBox)
+		self.spacer.setMaximumSize(QtCore.QSize(30, 25))
+		self.spacer.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.spacer.setText(_fromUtf8(""))
+		self.spacer.setIconSize(QtCore.QSize(20, 20))
+		self.spacer.setFlat(True)
+		self.spacer.setObjectName(_fromUtf8("spacer"))
+		self.horizontalLayout_28.addWidget(self.spacer)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_28)
 		self.verticalLayout_4.addWidget(self.groupBox)
 		self.horizontalLayout.addWidget(self.frame_2)
@@ -1138,6 +1180,8 @@ class Ui_Form(object):
 		self.fPSLabel.setText(_translate("Form", "&FPS", None))
 		self.w_fps.setProperty("populateCallable", _translate("Form", "project_fps", None))
 		self.w_fps.setProperty("defaultValue", _translate("Form", "25", None))
+		self.lengthLabel.setText(_translate("Form", "Length", None))
+		self.w_length.setSuffix(_translate("Form", " minutes", None))
 		self.l_tb.setText(_translate("Form", "24/7 id", None))
 		self.setTbButton.setText(_translate("Form", "Get ", None))
 		self.l_tb_5.setText(_translate("Form", "Qshot id", None))
