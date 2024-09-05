@@ -5,7 +5,7 @@ from qshot.qsix import basestring, long, map2
 __all__ = ['ColumnSchemaError', 'ColumnSchemaCache',
            'get_schema', 'fetch_custom_columns']
 
-import sys, time
+import time
 from fnmatch import fnmatch
 
 import qshot

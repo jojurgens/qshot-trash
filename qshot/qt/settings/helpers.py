@@ -26,7 +26,7 @@ def get_settings_debugdata(app):
 		'id_app': app.id_2018,
 		'python': sys.version.split(' ')[0],
 		'qshot_version': qshot.__version__,
-		'saved': dt.datetime.now()
+		'saved': str(dt.datetime.now())
 	}
 	return data
 

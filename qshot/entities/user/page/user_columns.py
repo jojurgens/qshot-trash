@@ -31,7 +31,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('hack',          '.',           'str',   False,    {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',       'thumbnail',  False,    {}),
 			('id',            'Database id',  'int',  False,    {'hidden': True, 'columnGroup': 'Database'}),
-			#('fm',           fm+'id',        'int',  True,     {'hidden': True, 'columnGroup': 'Database'}),
 			('tb',            'TidsBanken id','int',  True,     {'hidden': True, 'columnGroup': 'Database'}),
 			#('fm_shortname', fm+'Shortname', 'str',  True,     {'hidden': True, 'columnGroup': 'Database'}),
 			#('fm_nickname',  fm+'Nickname',  'str',  True,     {'hidden': True, 'columnGroup': 'Database'}),

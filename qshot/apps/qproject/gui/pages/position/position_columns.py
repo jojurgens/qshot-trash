@@ -18,7 +18,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		self._columns_config = [
 			# code,                  name               datatype editable, hidden config
 			('id',                   '',                'int',      False,  True,  {}),
-			('fm',                   '',                'int',      False,  True,  {}),
 			('order',                '',                'int',      False,  True, {}),
 
 			('code',               '',                  'str',      False,  True,  {}),

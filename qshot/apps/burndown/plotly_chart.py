@@ -26,6 +26,8 @@ from datetime import datetime, timedelta
 
 import qshot.apps.burndown.query as burnquery
 
+API = os.getenv('QAPI_URL')=='http://localhost/qapi/v1/'
+
 class TimelinePlot:
     def __init__(self, data, monthly_data, end_date, total_framecount):
         self.data = data
@@ -47,7 +49,7 @@ class TimelinePlot:
         plot.text = [
             f"Frames: {data[date]['framecount_change']}<br>"
             f"Frames Total: {data[date]['framecount_total']}"
-            f" ({frames2minutes(data[date]['framecount_total'])}))<br>"
+            f" ({frames2minutes(data[date]['framecount_total']):.1f}))<br>"
             f"Percent Done: {data[date]['percent_done']:.1f}%<br>"
             f"This month: {self.monthly_data[date[:7]]['framecount_change']} frames "
             f"({self.monthly_data[date[:7]]['percent_change']:.1f}%)"

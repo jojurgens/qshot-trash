@@ -28,7 +28,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			'created_by_id': 79,
 			'created_by_str': 86,
 			'description': 337,
-			'fm': 60,
 			'id': 60,
 			'retired': 60,
 			'sync_date': 82,

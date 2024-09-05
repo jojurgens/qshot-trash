@@ -56,7 +56,7 @@ class GridPreferences(object):
 				setattr(self, k, v)
 
 	def getAll(self):
-		_LOG.nag('')
+		_LOG.debug('')
 		data = dict(
 			(k, v) for k, v in self.__dict__.items()
 			if not k.startswith('_') and k not in ('objectName','app18','DADDY')
