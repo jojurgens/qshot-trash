@@ -146,7 +146,7 @@ class JsonSettings(object):
 			return QtCore.QByteArray.fromBase64(dct['data'].encode('utf-8'))
 		elif '__sortorder__' in dct:
 			return (
-				Qt.SortOrder.DescendingOrder if dct['data'] == 0 else Qt.SortOrder.AscendingOrder
+				Qt.SortOrder.DescendingOrder if dct['data'] == 1 else Qt.SortOrder.AscendingOrder
 			)
 		elif '__orientation__' in dct:
 			return (
