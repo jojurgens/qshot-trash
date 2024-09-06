@@ -584,7 +584,7 @@ class GridLoader(object):
 				self, self.project['code'], filters,
 				step = grid.__dict__.get('STEPSTEPSTEP'),
 				load_id = None,
-				api2 = self.app18.preferences2018.get('api2', False)
+				api2 = self.app18.preferences2018.get('api2', False) and qshot._API2_SWITCH
 			)
 			return 'bloody reader_compat.load_takes hack'
 
@@ -596,7 +596,8 @@ class GridLoader(object):
 			step = grid.__dict__.get('STEPSTEPSTEP'),
 			limit = limit,
 			caller = caller,
-			api2 = self.app18.preferences2018.get('api2', False) and qshot._API2_SWITCH
+			api2 = self.app18.preferences2018.get('api2', False) and qshot._API2_SWITCH,
+			api2_compare = self.app18.preferences2018.get('api2_compare', False)
 		)
 		self._timer.finish_timer('fetchData', 'Fetch more stuff')
 		return result

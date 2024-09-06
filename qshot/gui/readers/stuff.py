@@ -20,7 +20,8 @@ def get_shots(
 	    include_ids = None,
 	    caller = '',
 	    query_name = '',
-	    api2 = False
+	    api2 = False,
+		api2_compare = False,
 	):
 
 	# bug 2015-07-06: conditions are emptied during query execution
@@ -41,20 +42,22 @@ def get_shots(
 			qshot._API2_SWITCH
 		from qshot import api2 as api_2
 		shotlist = api_2._gui_find('Shot', **args).execute() # type: api.ShotList
-##		if qshot.DEBUGMODE:
-##			# Do same query in order to compare results
-##			shitlist = api._gui_find('Shot', **args).execute()
+		if api2_compare:
+			# Do same query in order to compare results
+			shitlist = api._gui_find('Shot', **args).execute()
 	else:
 		# Standard boring shit
 		shotlist = api._gui_find('Shot', **args) # type: api.ShotList
-##		if qshot.DEBUGMODE:
-##			# Do same query in order to compare results
-##			from qshot import api2 as api_2
-##			shitlist = api_2._gui_find('Shot', **args)
+		if api2_compare:
+			# Do same query in order to compare results
+			from qshot import api2 as api_2
+			shitlist = api_2._gui_find('Shot', **args)
 
-##	if qshot.DEBUGMODE:
-##		assert sorted([s['id'] for s in shotlist]) == sorted([s['id'] for s in shitlist])
+	if api2_compare:
+		assert sorted([s['id'] for s in shotlist]) == sorted([s['id'] for s in shitlist])
+	return add_more_data_to_shots(shotlist)
 
+def add_more_data_to_shots(shotlist):
 	for entity in shotlist:
 		#func = entity.update_data if qshot._QGRID_ENTITY else entity.update
 		entity.update({

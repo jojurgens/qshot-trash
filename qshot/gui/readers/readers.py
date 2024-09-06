@@ -28,7 +28,8 @@ if 1:
 		    limit = None,
 		    caller = '',
 		    query_name = '',
-		    api2 = False
+		    api2 = False,
+			api2_compare = False
 		):
 		import qshot.gui.readers as rd
 
@@ -63,6 +64,7 @@ if 1:
 					caller = caller,
 					query_name = query_name,
 					api2 = api2 and qshot._API2_SWITCH,
+					api2_compare = api2_compare,
 					**filters
 				)
 			except TypeError:
@@ -72,7 +74,8 @@ if 1:
 					caller = caller,
 					query_name = query_name,
 					conditions=filters,
-					api2 = api2 and qshot._API2_SWITCH
+					api2 = api2 and qshot._API2_SWITCH,
+					api2_compare = api2_compare,
 				)
 
 		elif entity_type in (qshot.constants.CUTLIST_PAGETYPE,
@@ -82,18 +85,7 @@ if 1:
 											project = projectname,
 											caller = caller,
 											query_name = query_name)
-			"""
-		# SEQUENCE
-		elif entity_type=='Sequence':
-			if api2:
-				result = api2._gui_find(
-					'Sequence', filters, projectname = projectname, query_name=query_name
-				)
-			else:
-				result = api._gui_find(
-					'Sequence', filters, projectname = projectname, query_name=query_name
-				)
-			"""
+
 		# TAKE
 		elif entity_type=='Assetfile':
 			# Gotta lazy import this cause it sets qshot._QGRID_ENTITY to False
@@ -218,24 +210,27 @@ if 1:
 
 			args = {'query_name': query_name}
 			from qshot.sql.schema import SCHEMA
-			if ('projectname' in SCHEMA[entity_type]
-				and entity_type not in ('TaskWork',)):
+			if (
+				'projectname' in SCHEMA[entity_type]
+				and entity_type not in ('TaskWork',)
+				):
 				args['project'] = projectname # dbconfig
 
 			if api2:
 				qshot._API2_SWITCH
-##				if qshot.DEBUGMODE:
-##					from copy import deepcopy
-##					filters2, args2 = deepcopy(filters), deepcopy(args)
+				if api2_compare:
+					from copy import deepcopy
+					filters2, args2 = deepcopy(filters), deepcopy(args)
 				result = result_api2 = qshot.api2._gui_find(entity_type, filters, **args)
-##				if qshot.DEBUGMODE:
-##					result_api1 = api._gui_find(entity_type, filters2, api2=0, **args2)
-##					assert (
-##						sorted([x['id'] for x in result_api2])
-##						== sorted([x['id'] for x in result_api1])
-##					)
+				if api2_compare:
+					result_api1 = api._gui_find(entity_type, filters2, api2=0, **args2)
+					assert (
+						sorted([x['id'] for x in result_api2])
+						== sorted([x['id'] for x in result_api1])
+					)
 			else:
 				result = api._gui_find(entity_type, filters, **args)
+
 			if entity_type=='TaskWork':
 				for tw in result:
 					rd._extract_taskwork_metadata(tw)

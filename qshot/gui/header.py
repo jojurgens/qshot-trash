@@ -301,17 +301,22 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 
 	def _addButtons(self):
-		def button(icon, tip, clicked, objectName='', fixedSize=None, **kwargs):
+		def button(icon=None, tip='', clicked=None, objectName='', fixedSize=None, **kwargs):
 			assert isinstance(objectName, basestring)
 			if not objectName:
 				objectName = '%sButton' % tip.replace(' ', '')
 			fixedSize = fixedSize or (30, 16)
-			return qtw.PushButton(self._parent, kwargs.pop('text', ''), icon,
-								  flat=True, fixedSize=fixedSize,
-								  toolTip = tip,
-								  clicked = clicked,
-								  parentLayout = self.horizontalLayout_3,
-								  **kwargs)
+			return qtw.PushButton(
+				self._parent,
+				text = kwargs.pop('text', ''),
+				icon = icon,
+				flat = True,
+				fixedSize = fixedSize,
+				toolTip = tip,
+				clicked = clicked,
+				parentLayout = self.horizontalLayout_3,
+				**kwargs
+			)
 
 		lay = self.horizontalLayout_3
 
@@ -319,11 +324,43 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			button(qicons.icons.kukmerke.QIcon, 'Show Help',
 				   lambda x: self._parent.setPage('Help', None))
 
+
+		qshot._API2_SWITCH
+		def toggleApi2(*x):
+			if '-api2' in sys.argv:
+				api2 = True
+			else:
+				api2 = not self.appx.preferences2018.get('api2', False)
+
+			self.appx.preferences2018.set_preference_value('api2', api2)
+			self.api2butt.show()
+			self.api2butt.setStyleSheet(
+				'color:red; font-weight: bold' if api2 else 'color:grey'
+			)
+			self.api2butt.setText(
+				'Api 2' if api2 else 'Api 1'
+			)
+
+		api2 = '-api2' in sys.argv or self.appx.preferences2018.get('api2', False)
+		self.api2butt = button(
+			objectName = 'api2butt',
+			clicked = toggleApi2,
+			text = 'Api 2',
+			fixedSize = (30, 16),
+			styleSheet='color:red; font-weight: bold',
+			#checkable = True,
+			#checked = api2,
+			visible = api2
+		)
+
 		if qshot._PY3 and not qshot._MAC:
-			butt = button(qicons.logos.python.QIcon,
-						  ' '.join(sys.version), None, 'py3butt',
-						  text = 'Python 3',
-						  styleSheet='color:red; font-weight: bold')
+			butt = button(
+				icon = qicons.logos.python.QIcon,
+				tip = ' '.join(sys.version),
+				objectName = 'py3butt',
+				text='Python 3',
+				styleSheet='color:green; font-weight: bold',
+			)
 			butt.setFixedWidth(100)
 
 		if _OPTIONS['button_qclock']:

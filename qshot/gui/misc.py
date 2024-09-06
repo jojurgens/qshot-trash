@@ -408,13 +408,23 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		apiMenu.setTitle('Web Api')
 		self.addMenu(apiMenu)
 
-		if qshot._API2_SWITCH:
-			qth.makeAction(
-				menu, 'Api 2 beta',
-				lambda x: self.appx.preferences2018.set_preference_value('api2', x),
-				checkable = True,
-				checked = self.appx.preferences2018.get('api2', False)
-			)
+		qshot._API2_SWITCH
+		def toggleApi2(state):
+			self.appx.preferences2018.set_preference_value('api2', state)
+			self.mainWindow.gui.api2butt.setVisible(True)
+
+		self._api2Action = qth.makeAction(
+			menu, 'Api 2 beta',
+			toggleApi2,
+			checkable = True
+		)
+
+		self._api2DebugAction = qth.makeAction(
+			menu, 'Api 2 debug (slow)',
+			lambda x: self.appx.preferences2018.set_preference_value('api2_compare', x),
+			checkable = True,
+			checked = self.appx.preferences2018.get('api2_compare', False)
+		)
 
 		menu.addSeparator()
 
@@ -458,6 +468,13 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 				r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png"
 			).QIcon,
 		)
+
+	def showEvent(self, e):
+		with qshot.qt.BlockAppSignals():
+			api2 = self.appx.preferences2018.get('api2', False)
+			self._api2Action.setChecked(api2)
+			self._api2DebugAction.setEnabled(api2)
+		super(DebugMenu, self).showEvent(e)
 
 	def launchWithTestDb(self, what):
 		"""

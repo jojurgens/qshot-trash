@@ -80,7 +80,8 @@ class ShotVersions(object):
 		    show_selected_step_only = False,
 		    show_master_only = False,
 		    lazy = False,
-		    version_loading_options = None,
+		    api2 = False,
+		    version_loading_options = None, # type: op[dict]
 		    **swallow
 		):
 		# Debug: Reduce `shots` to the barest minimum of data that we need
