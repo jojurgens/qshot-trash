@@ -1,5 +1,6 @@
 # VERSION NUMBERS
 /*
+UPDATE VERSION SET version_number=1  WHeRE version_number = 0 AND CODE LIKE '%v001';
 UPDATE VERSION SET version_number=2  WHeRE version_number = 0 AND CODE LIKE '%v002';
 UPDATE VERSION SET version_number=3  WHeRE version_number = 0 AND CODE LIKE '%v003';
 UPDATE VERSION SET version_number=4  WHeRE version_number = 0 AND CODE LIKE '%v004';
@@ -40,10 +41,17 @@ UPDATE VERSION SET version_number=38 WHeRE version_number = 0 AND CODE LIKE '%v0
 UPDATE VERSION SET version_number=39 WHeRE version_number = 0 AND CODE LIKE '%v039';
 */
 
-update  Project set STATUS='Active' WHeRE id IN (1552, 1533, 1535, 1536, 1528, 1538, 1537, 1539, 1541, 1540, 1542, 1543, 1544, 1545, 1546, 1547, 1548, 1534, 1549, 1550, 1524, 1551, 1527) ORDER BY code
 
+# EVENT LOG
+SELECT new_value FROM eventlog WHERE entity_type='Task' AND attribute_name='comment' LIMIT 10000;
+DELETE FROM eventlog WHERE entity_type='Task' AND attribute_name='comment' LIMIT 10000;
 
+select count(*) EventLog WHERE entity_type='Version' and attribute_name='project_id' and old_value is NULL
 
+SELECT * FROM EventLog where entity_type='Project' and entity_id=1476
+
+shot_id sequence_id path_base projectname name code
+/*
 ALTER TABLE qshot4_dev.user
 	DROP COLUMN `shotgun_status`,
 	DROP COLUMN `timetracker_id`,
@@ -172,4 +180,4 @@ ALTER TABLE `task`
 	DROP COLUMN `worked2`,
 	DROP COLUMN `remaining2`,
 	DROP COLUMN `int1`;
-
+*/

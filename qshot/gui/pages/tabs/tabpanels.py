@@ -358,7 +358,7 @@ class LinkedTasksTab(PagePanel):
 			self.content.clear()
 			return
 
-		api2 = self.app18.preferences2018.get('api2') and qshot._API2_SWITCH
+		api2 = self.app18.preferences2018.get('api2', False) and qshot._API2_SWITCH
 		if page_type=='Assetfile':
 			data = data[0]
 			if data['link_type'] in ('Project', 'Sequence'):

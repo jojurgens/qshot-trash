@@ -2070,6 +2070,7 @@ class Path(PathStr):
 			fast = False,
 			**kwargs
 		):
+		# type: (list[str]|tuple[str]|str, )
 		'''List of items in this directory.
 
 		Use |files| or |dirs| if you want a listing of just files or

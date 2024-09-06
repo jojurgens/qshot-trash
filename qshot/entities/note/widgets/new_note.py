@@ -214,7 +214,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 
 import qshot.entities.note.ui.reply_ui as reply_ui
 
-##_GOBSCHMACK = ['red', 'green', 'yellow', 'blue', 'brown', 'fuchsia', 'maroon', 'pink']
+
 class ReplyWidget(QtGui.QWidget):
 	log = loggers.getLogger(_NOTES_LOGNAME+'.ReplyWidget')
 	#_debugColor = 0
@@ -243,55 +243,24 @@ class ReplyWidget(QtGui.QWidget):
 		gui.f_content.setText(reply['content'])
 
 		self.show()
-##		#QtGui.QApplication.processEvents() # damnit
-##		if 1:
-##			self.setToolTip('height: %i' % self.height())
-##			print('NISSE', size.height(), self.gui.f_content.toPlainText(), self)
-##			#self.setStyleSheet('background-color: %s' % _GOBSCHMACK[ReplyWidget._debugColor])
-##			#if ReplyWidget._debugColor == len(_GOBSCHMACK)-1:
-##			#	ReplyWidget._debugColor = 0
-##			#else:
-##			#	ReplyWidget._debugColor += 1
 		self.adjustSizes()
 
 	def adjustSizes(self, processEvents=True):
-
-##		self.setMinimumHeight(12345)
-##		self.setMaximumHeight(12345)
-		##if processEvents:
-		##	QtGui.QApplication.processEvents()
+		return
 		gui = self.gui
 		textHeight = gui.f_content.sizeHint().height()
 		if textHeight > 250:
 			textHeight = 250
-##		contentExtraHeight = 0
 		gui.f_content.setFixedHeight(textHeight)
 
-##		widgetHeight
 		extraHeight = 50
 		targetHeihght = textHeight + extraHeight
-##		if targetHeihght > 250:
-##			targetHeihght = 250
 		self.setMinimumHeight(targetHeihght)
 		self.setMaximumHeight(targetHeihght)
-##		gui.f_author.setText(gui.f_author.text() + ' %ipx' % size.height())
-####		self.currentSize = self.width(), self.height()
-##		print('adjustSizes', self.width(), self.height())
-##		cont = gui.f_content
-##		text = gui.f_content.toPlainText()
 
-##
-##		from qshot.qt.QtGui import QFontMetrics
-##		fontMetrics =  QFontMetrics(cont.document().defaultFont())
-##
 	def resizeEvent(self, e):
 		#if (self.width(), self.height()) != self.currentSize:
 		self.adjustSizes()
-##
-##		super(ReplyWidget, self).resizeEvent(e)
-
-##	def resetSizes(self):
-
 
 
 """

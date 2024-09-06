@@ -76,9 +76,15 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	phone         = sq.Column(sq.String(16),  default='')
 	postcode      = sq.Column(sq.Integer)
 	address       = sq.Column(sq.Unicode(256),default=u'')
-	# longest city name is 87 chars: Taumatawhakatangihangakoauauo tamateaturipukakapikimaungahoronuku pokaiwhenuakitanatahu
+
+	# longest city name is 87 chars:
+	#   Taumatawhakatangihangakoauauo tamateaturipukakapikimaungahoronuku pokaiwhenuakitanatahu
 	city          = sq.Column(sq.Unicode(87), default=u'')
+
+	# longest country name is Lichtenstein, unless someone insists on
+	#   The United Kingdom of Great Britain and Northern Ireland
 	country       = sq.Column(sq.Unicode(16), default=u'')
+
 	nationality   = sq.Column(sq.Unicode(32), default=u'')
 	languages     = sq.Column(sq.Unicode(128), default=u'')
 	start_date    = sq.Column(sq.DateTime)

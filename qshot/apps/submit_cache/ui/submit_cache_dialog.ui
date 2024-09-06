@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>736</width>
-    <height>527</height>
+    <height>702</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -77,7 +77,17 @@
             </layout>
            </item>
            <item>
-            <widget class="QGroupBox" name="optionsGroupBox">
+            <widget class="SubmitOptionsForm" name="optionsForm" native="true">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>30</height>
+              </size>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="optionsGroupBoxOld">
              <property name="title">
               <string>Options</string>
              </property>
@@ -110,7 +120,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../icons/icons/actions/paste.png</normaloff>../../../../icons/icons/actions/paste.png</iconset>
+                 <normaloff>../../../../../icons/icons/actions/paste.png</normaloff>../../../../../icons/icons/actions/paste.png</iconset>
                </property>
                <property name="flat">
                 <bool>true</bool>
@@ -184,7 +194,7 @@
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../icons/icons/actions/paste.png</normaloff>../../../../icons/icons/actions/paste.png</iconset>
+                 <normaloff>../../../../../icons/icons/actions/paste.png</normaloff>../../../../../icons/icons/actions/paste.png</iconset>
                </property>
                <property name="flat">
                 <bool>true</bool>
@@ -314,8 +324,9 @@ Debug:
           <zorder>verticalSpacer</zorder>
           <zorder>w_assets</zorder>
           <zorder>w_args</zorder>
-          <zorder>optionsGroupBox</zorder>
+          <zorder>optionsGroupBoxOld</zorder>
           <zorder>groupBox</zorder>
+          <zorder>optionsForm</zorder>
          </widget>
         </item>
         <item>
@@ -326,11 +337,17 @@ Debug:
           <layout class="QHBoxLayout" name="horizontalLayout">
            <item>
             <widget class="QPlainTextEdit" name="scenePath">
+             <property name="font">
+              <font>
+               <family>Courier</family>
+               <pointsize>10</pointsize>
+              </font>
+             </property>
              <property name="readOnly">
               <bool>true</bool>
              </property>
              <property name="plainText">
-              <string>foo</string>
+              <string> c:\python27\python.exe S:\pipeline\qscripts\qcache\qcache-2.0.0\qcache\submit\submit_cache_to_qube.py  --projectname &quot;fullgass&quot;  --shots &quot;q601.0_s004.0&quot;  --animfile &quot;N:/fullgass/feature/footage/q601.0/anim/q999.0_anim_anim.ma&quot;  --bootstrap   </string>
              </property>
             </widget>
            </item>
@@ -375,7 +392,13 @@ Debug:
   <customwidget>
    <class>AutoSizeTextEdit</class>
    <extends>QTextEdit</extends>
-   <header>qshot.entities.note.widgets.text</header>
+   <header location="global">qshot.entities.note.widgets.text</header>
+  </customwidget>
+  <customwidget>
+   <class>SubmitOptionsForm</class>
+   <extends>QWidget</extends>
+   <header>qshot.apps.submit_cache.submit_cache_options_gui</header>
+   <container>1</container>
   </customwidget>
  </customwidgets>
  <resources/>
@@ -387,8 +410,8 @@ Debug:
    <slot>accept()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>164</x>
-     <y>167</y>
+     <x>535</x>
+     <y>691</y>
     </hint>
     <hint type="destinationlabel">
      <x>157</x>
@@ -403,8 +426,8 @@ Debug:
    <slot>reject()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>164</x>
-     <y>173</y>
+     <x>535</x>
+     <y>691</y>
     </hint>
     <hint type="destinationlabel">
      <x>173</x>

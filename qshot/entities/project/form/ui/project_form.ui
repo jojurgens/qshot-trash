@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>582</width>
+    <width>793</width>
     <height>994</height>
    </rect>
   </property>
@@ -27,8 +27,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>576</width>
-        <height>1034</height>
+        <width>773</width>
+        <height>974</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_7">
@@ -81,7 +81,7 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>396</width>
+               <width>593</width>
                <height>37</height>
               </rect>
              </property>
@@ -160,7 +160,7 @@
           </attribute>
           <layout class="QVBoxLayout" name="verticalLayout_8">
            <item>
-            <widget class="QFrame" name="box1">
+            <widget class="QFrame" name="hideThisIfNoRoom">
              <property name="minimumSize">
               <size>
                <width>0</width>
@@ -703,19 +703,6 @@
                   <item row="2" column="1">
                    <widget class="FormComboBox" name="w_technique"/>
                   </item>
-                  <item row="3" column="1">
-                   <spacer name="verticalSpacer_3">
-                    <property name="orientation">
-                     <enum>Qt::Vertical</enum>
-                    </property>
-                    <property name="sizeHint" stdset="0">
-                     <size>
-                      <width>20</width>
-                      <height>40</height>
-                     </size>
-                    </property>
-                   </spacer>
-                  </item>
                  </layout>
                 </item>
                </layout>
@@ -763,6 +750,25 @@
                  </widget>
                 </item>
                 <item>
+                 <widget class="QLabel" name="label_3">
+                  <property name="font">
+                   <font>
+                    <pointsize>9</pointsize>
+                   </font>
+                  </property>
+                  <property name="text">
+                   <string>Description</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPlainTextEdit" name="w_description">
+                  <property name="tabChangesFocus">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
                  <spacer name="verticalSpacer">
                   <property name="orientation">
                    <enum>Qt::Vertical</enum>
@@ -776,30 +782,6 @@
                  </spacer>
                 </item>
                </layout>
-              </item>
-             </layout>
-            </widget>
-           </item>
-           <item>
-            <widget class="QGroupBox" name="groupBox_2">
-             <property name="title">
-              <string>Info</string>
-             </property>
-             <layout class="QVBoxLayout" name="verticalLayout_10">
-              <item>
-               <widget class="QLabel" name="label_3">
-                <property name="font">
-                 <font>
-                  <pointsize>9</pointsize>
-                 </font>
-                </property>
-                <property name="text">
-                 <string>Description</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPlainTextEdit" name="w_description"/>
               </item>
              </layout>
             </widget>
@@ -1053,7 +1035,7 @@
                      </widget>
                     </item>
                     <item>
-                     <widget class="QDateEdit" name="w_start_dateX">
+                     <widget class="QDateEdit" name="w_start_date">
                       <property name="enabled">
                        <bool>false</bool>
                       </property>
@@ -1070,10 +1052,13 @@
                       <property name="displayFormat">
                        <string>d MMMM, yyyy</string>
                       </property>
+                      <property name="calendarPopup">
+                       <bool>true</bool>
+                      </property>
                      </widget>
                     </item>
                     <item>
-                     <widget class="QCheckBox" name="checkBox">
+                     <widget class="QCheckBox" name="cb_start_date">
                       <property name="maximumSize">
                        <size>
                         <width>14</width>
@@ -1106,7 +1091,7 @@
                      </widget>
                     </item>
                     <item>
-                     <widget class="QDateEdit" name="w_due_dateX">
+                     <widget class="QDateEdit" name="w_due_date">
                       <property name="enabled">
                        <bool>false</bool>
                       </property>
@@ -1133,10 +1118,79 @@
                       <property name="displayFormat">
                        <string>d MMMM, yyyy</string>
                       </property>
+                      <property name="calendarPopup">
+                       <bool>true</bool>
+                      </property>
                      </widget>
                     </item>
                     <item>
-                     <widget class="QCheckBox" name="checkBox_2">
+                     <widget class="QCheckBox" name="cb_due_date">
+                      <property name="maximumSize">
+                       <size>
+                        <width>14</width>
+                        <height>16777215</height>
+                       </size>
+                      </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::NoFocus</enum>
+                      </property>
+                      <property name="text">
+                       <string/>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="horizontalLayout_10">
+                    <item>
+                     <widget class="QLabel" name="l_due_date_2">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                      <property name="text">
+                       <string>Render Deadline</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QDateEdit" name="w_render_deadline">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                      <property name="dateTime">
+                       <datetime>
+                        <hour>0</hour>
+                        <minute>0</minute>
+                        <second>0</second>
+                        <year>1900</year>
+                        <month>1</month>
+                        <day>1</day>
+                       </datetime>
+                      </property>
+                      <property name="date">
+                       <date>
+                        <year>1900</year>
+                        <month>1</month>
+                        <day>1</day>
+                       </date>
+                      </property>
+                      <property name="displayFormat">
+                       <string>d MMMM, yyyy</string>
+                      </property>
+                      <property name="calendarPopup">
+                       <bool>true</bool>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="cb_render_deadline">
                       <property name="maximumSize">
                        <size>
                         <width>14</width>
@@ -1164,7 +1218,7 @@
                   </font>
                  </property>
                  <property name="title">
-                  <string>Tech</string>
+                  <string>Editoriial</string>
                  </property>
                  <layout class="QVBoxLayout" name="verticalLayout_5">
                   <item>
@@ -1690,95 +1744,115 @@
   <tabstop>w_technique</tabstop>
   <tabstop>w_path_root</tabstop>
   <tabstop>w_path_unc</tabstop>
-  <tabstop>checkBox</tabstop>
-  <tabstop>checkBox_2</tabstop>
+  <tabstop>w_start_date</tabstop>
+  <tabstop>w_due_date</tabstop>
   <tabstop>w_fps</tabstop>
   <tabstop>w_resolution</tabstop>
-  <tabstop>w_id</tabstop>
-  <tabstop>producerComboBox</tabstop>
-  <tabstop>directorComboBox</tabstop>
-  <tabstop>lineProducerComboBox</tabstop>
-  <tabstop>prodManagementComboBox</tabstop>
-  <tabstop>cGSupeComboBox</tabstop>
-  <tabstop>assetSupeComboBox</tabstop>
-  <tabstop>animSupeComboBox</tabstop>
-  <tabstop>vfxSupeComboBox</tabstop>
-  <tabstop>lightSupeComboBox</tabstop>
-  <tabstop>compSupeComboBox</tabstop>
-  <tabstop>w_due_dateX</tabstop>
   <tabstop>l_product</tabstop>
-  <tabstop>scrollArea</tabstop>
-  <tabstop>pushButton</tabstop>
-  <tabstop>pushButton_2</tabstop>
-  <tabstop>w_start_dateX</tabstop>
+  <tabstop>w_id</tabstop>
   <tabstop>tabWidget</tabstop>
-  <tabstop>scrollArea_2</tabstop>
+  <tabstop>w_agency</tabstop>
+  <tabstop>w_ik_cost</tabstop>
+  <tabstop>w_fm</tabstop>
+  <tabstop>w_tb</tabstop>
  </tabstops>
  <resources>
   <include location="../../../../ui/icons/qrc.qrc"/>
  </resources>
  <connections>
   <connection>
-   <sender>checkBox</sender>
+   <sender>cb_start_date</sender>
    <signal>clicked(bool)</signal>
-   <receiver>w_start_dateX</receiver>
+   <receiver>w_start_date</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>706</x>
-     <y>219</y>
+     <x>498</x>
+     <y>765</y>
     </hint>
     <hint type="destinationlabel">
-     <x>650</x>
-     <y>216</y>
+     <x>478</x>
+     <y>770</y>
     </hint>
    </hints>
   </connection>
   <connection>
-   <sender>checkBox_2</sender>
+   <sender>cb_due_date</sender>
    <signal>clicked(bool)</signal>
-   <receiver>w_due_dateX</receiver>
+   <receiver>w_due_date</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>704</x>
-     <y>241</y>
+     <x>498</x>
+     <y>795</y>
     </hint>
     <hint type="destinationlabel">
-     <x>640</x>
-     <y>242</y>
+     <x>478</x>
+     <y>800</y>
     </hint>
    </hints>
   </connection>
   <connection>
-   <sender>checkBox_2</sender>
+   <sender>cb_due_date</sender>
    <signal>clicked(bool)</signal>
    <receiver>l_due_date</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>702</x>
-     <y>243</y>
+     <x>498</x>
+     <y>795</y>
     </hint>
     <hint type="destinationlabel">
-     <x>535</x>
-     <y>237</y>
+     <x>257</x>
+     <y>800</y>
     </hint>
    </hints>
   </connection>
   <connection>
-   <sender>checkBox</sender>
+   <sender>cb_start_date</sender>
    <signal>clicked(bool)</signal>
    <receiver>l_start_date</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>698</x>
-     <y>217</y>
+     <x>498</x>
+     <y>765</y>
     </hint>
     <hint type="destinationlabel">
-     <x>507</x>
-     <y>213</y>
+     <x>257</x>
+     <y>770</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>cb_render_deadline</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>w_render_deadline</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>488</x>
+     <y>815</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>444</x>
+     <y>815</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>cb_render_deadline</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>l_due_date_2</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>488</x>
+     <y>825</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>219</x>
+     <y>820</y>
     </hint>
    </hints>
   </connection>

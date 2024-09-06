@@ -162,9 +162,13 @@ class DateBox(sidebar_box2.Box2):
 
 	def clearSelection(self, blockSignals=True):
 		self._log.debug('clearSelection')
-		for widget in (self.gui.enableFilters, self.gui.enableDateCompare):
-			widget.blockSignals(blockSignals)
-			widget.setChecked(False)
+		for widget in (
+			self.gui.enableFilters,
+			getattr(self.gui, 'enableDateCompare', None),
+		):
+			if widget:
+				widget.blockSignals(blockSignals)
+				widget.setChecked(False)
 			self.gui.enableFilters.blockSignals(False)
 		if not blockSignals:
 			self._emitSignal(force=True)

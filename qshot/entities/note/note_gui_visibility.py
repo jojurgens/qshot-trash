@@ -34,19 +34,23 @@ class GuiState(object):
 if 1:
 	def setFormDisabled(self, state):
 		self._nag('setFormDisabled %s' % state)
-		for w in ['_row1_typeRadioButtons',
-		          '_row2_saveCancel_createNote',
-		          '_row3_authorDateStatus',
-		          '_row3_saveCancel_newNote',
-		          '_row4_noteContent',
-		          '_row5_saveCancel_editNote',
-		          'button_screenGrab',
-		          'button_reply',
-		          'widget']:
+		for w in [
+			'_row1_typeRadioButtons',
+			'_row2_saveCancel_createNote',
+			'_row3_authorDateStatus',
+			'_row3_saveCancel_newNote',
+			'_row4_noteContent',
+			'_row5_saveCancel_editNote',
+			'button_screenGrab',
+			'button_reply',
+			'replyAreaWidget'
+		]:
 			getattr(self.gui, w).setDisabled(state)
-		for w in ['button_screenGrab',
-		          'button_reply',
-		          'add_reply_textedit']:
+		for w in [
+			'button_screenGrab',
+			'button_reply',
+			'add_reply_textedit'
+		]:
 			getattr(self.gui, w).setVisible(not state)
 
 	def set_create_note_mode(self, state,
@@ -142,8 +146,8 @@ if 1:
 			self.NoteApp.window.hidePopup()
 			self.DADDY.newNoteBox.startedEditing('', doAddNoteSjhit=False)
 			self.DADDY.newNoteBox.f_subject.setFocus()
-			self.gui.f_subject_edit.setText('', blockSignals=True)
-			self.gui.f_content_edit.setText('', blockSignals=True)
+##			self.gui.f_subject_edit.setText(''), blockSignals=True)
+##			self.gui.f_content_edit.setText(''), blockSignals=True)
 			self.gui.combo_step.setVisible(True)
 		else:
 			self.gui.combo_step.setVisible(False)
@@ -158,7 +162,7 @@ if 1:
 		gui._row6_toolsEditClose.setVisible(state in ('read_note','add_reply'))
 		gui._row5_saveCancel_editNote.setVisible('edit_note' in state)
 
-		reply = state=='add_reply' or gui.add_reply_textedit.isDirty()
+		reply = state=='add_reply' #********************************or gui.add_reply_textedit.isDirty()
 		gui.button_reply_cancel.setVisible(reply)
 		gui.button_reply_save.setVisible(reply)
 
@@ -170,8 +174,8 @@ if 1:
 				print('gone::',k)
 
 		# hide ugly debug lineEdits
-		for k,v in gui.__dict__.items():
-			if k.startswith('xx_') and isinstance(v, QtGui.QLineEdit):
+		for k, v in gui.__dict__.items():
+			if k.startswith('xx_') and isinstance(v, QtGui.QLabel):
 				v.setVisible(False)
 
 		# those goddamn css borders
@@ -200,11 +204,12 @@ if 1:
 		if state != 'add_reply' and self.gui.add_reply_textedit.toPlainText():
 			self.gui.add_reply_textedit.setPlainText('')
 
-		qth.setComboValue(gui.combo_state, state, True)
-		if state in ('edit_note', 'add_reply', 'create_note'):
-			self.gui.combo_state.setStyleSheet('color:yellow')
-		else:
-			self.gui.combo_state.setStyleSheet('color:grey')
+		if hasattr(gui, 'combo_state'):
+			qth.setComboValue(gui.combo_state, state, True)
+			if state in ('edit_note', 'add_reply', 'create_note'):
+				self.gui.combo_state.setStyleSheet('color:yellow')
+			else:
+				self.gui.combo_state.setStyleSheet('color:grey')
 
 
 		self.gui.attachedFilesWidget.setVisible(not hide_attached_files)

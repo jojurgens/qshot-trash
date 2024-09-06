@@ -15,8 +15,8 @@ except ImportError:
 # Main entry point for running the script directly
 if __name__ == '__main__':
 	import qshot.apps.submit_cache as sub
-	sub._demo()  # Run demonstration of cache submission
-	sys.exit(0)  # Exit the script after the demo
+	sub._demo()
+	sys.exit(0)
 
 from qshot import Path, helpers as h
 from qshot.qsix import reload
@@ -201,6 +201,10 @@ def _do_submit(commands):
 def _demo():
 	# Initialize a Qt application for the GUI
 	qapp = QtGui.QApplication([])
+
+	from qshot.qt.style import applyStyle
+	applyStyle()
+
 	# Set up a demo application instance with specific configurations
 	#app = qshot.core.DemoApplication(id_2018=[qshot.__id2__, 'Demo/SubmitCache'])
 	# Call the submit_cache function with demo data

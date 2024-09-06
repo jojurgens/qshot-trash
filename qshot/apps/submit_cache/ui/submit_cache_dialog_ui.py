@@ -20,7 +20,7 @@ class Ui_Dialog(object):
 
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
-		Dialog.resize(736, 527)
+		Dialog.resize(736, 702)
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(Dialog)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
@@ -67,16 +67,21 @@ class Ui_Dialog(object):
 		self.horizontalLayout_3.addWidget(self.w_qcache_version)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_3)
 
-		self.optionsGroupBox = QtGui.QGroupBox(self.widget)
-		self.optionsGroupBox.setObjectName(_fromUtf8("optionsGroupBox"))
+		self.optionsForm = SubmitOptionsForm(self.widget)
+		self.optionsForm.setMinimumSize(QtCore.QSize(0, 30))
+		self.optionsForm.setObjectName(_fromUtf8("optionsForm"))
+		self.verticalLayout_2.addWidget(self.optionsForm)
 
-		self.verticalLayout_5 = QtGui.QVBoxLayout(self.optionsGroupBox)
+		self.optionsGroupBoxOld = QtGui.QGroupBox(self.widget)
+		self.optionsGroupBoxOld.setObjectName(_fromUtf8("optionsGroupBoxOld"))
+
+		self.verticalLayout_5 = QtGui.QVBoxLayout(self.optionsGroupBoxOld)
 		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
 
 		self.optionsLayout = QtGui.QVBoxLayout()
 		self.optionsLayout.setObjectName(_fromUtf8("optionsLayout"))
 		self.verticalLayout_5.addLayout(self.optionsLayout)
-		self.verticalLayout_2.addWidget(self.optionsGroupBox)
+		self.verticalLayout_2.addWidget(self.optionsGroupBoxOld)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
@@ -90,7 +95,7 @@ class Ui_Dialog(object):
 		self.b_assetPaste.setText(_fromUtf8(""))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/icons/icons/actions/paste.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../icons/icons/actions/paste.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_assetPaste.setIcon(icon)
 		self.b_assetPaste.setFlat(True)
 		self.b_assetPaste.setObjectName(_fromUtf8("b_assetPaste"))
@@ -149,11 +154,24 @@ class Ui_Dialog(object):
 		self.w_args.setObjectName(_fromUtf8("w_args"))
 		self.verticalLayout_2.addWidget(self.w_args)
 
+		self.groupBox = QtGui.QGroupBox(self.widget)
+		self.groupBox.setObjectName(_fromUtf8("groupBox"))
+
+		self.verticalLayout_4 = QtGui.QVBoxLayout(self.groupBox)
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
+
+		self.verticalLayout = QtGui.QVBoxLayout()
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+		self.verticalLayout_4.addLayout(self.verticalLayout)
+		self.verticalLayout_2.addWidget(self.groupBox)
+
 		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_2.addItem(spacerItem)
 		self.w_assets.raise_()
 		self.w_args.raise_()
-		self.optionsGroupBox.raise_()
+		self.optionsGroupBoxOld.raise_()
+		self.groupBox.raise_()
+		self.optionsForm.raise_()
 		self.horizontalLayout_4.addWidget(self.widget)
 
 		self.groupBox_2 = QtGui.QGroupBox(self.mainWidget)
@@ -163,6 +181,11 @@ class Ui_Dialog(object):
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.scenePath = QtGui.QPlainTextEdit(self.groupBox_2)
+
+		font = QtGui.QFont()
+		font.setFamily(_fromUtf8("Courier"))
+		font.setPointSize(10)
+		self.scenePath.setFont(font)
 		self.scenePath.setReadOnly(True)
 		self.scenePath.setObjectName(_fromUtf8("scenePath"))
 		self.horizontalLayout.addWidget(self.scenePath)
@@ -192,7 +215,7 @@ class Ui_Dialog(object):
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Submit Your Shit", None))
 		self.label_3.setText(_translate("Dialog", "QCache:", None))
-		self.optionsGroupBox.setTitle(_translate("Dialog", "Options", None))
+		self.optionsGroupBoxOld.setTitle(_translate("Dialog", "Options", None))
 		self.label_2.setText(_translate("Dialog", "Assets:", None))
 		self.label_4.setText(_translate("Dialog", "Extra Arguments:", None))
 		self.w_args.setToolTip(_translate("Dialog", "<pre>\n"
@@ -241,9 +264,11 @@ class Ui_Dialog(object):
 "                        Override default priority\n"
 "  -fake, --debug_fakerun\n"
 "                        Run without actually writing any files</pre>", None))
+		self.groupBox.setTitle(_translate("Dialog", "Packages", None))
 		self.groupBox_2.setTitle(_translate("Dialog", "Commands", None))
-		self.scenePath.setPlainText(_translate("Dialog", "foo", None))
+		self.scenePath.setPlainText(_translate("Dialog", " c:\\python27\\python.exe S:\\pipeline\\qscripts\\qcache\\qcache-2.0.0\\qcache\\submit\\submit_cache_to_qube.py  --projectname \"fullgass\"  --shots \"q601.0_s004.0\"  --animfile \"N:/fullgass/feature/footage/q601.0/anim/q999.0_anim_anim.ma\"  --bootstrap   ", None))
 
+from qshot.apps.submit_cache.submit_cache_options_gui import SubmitOptionsForm
 from qshot.entities.note.widgets.text import AutoSizeTextEdit
 
 if __name__ == "__main__":

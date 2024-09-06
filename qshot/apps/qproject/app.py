@@ -98,7 +98,6 @@ class ProjectApp(app_2022.CoreApp):
 		"""
 		Generates the directory path for the project based on various criteria.
 		"""
-
 		# Define the directory template based on project type
 		if project_type in ('Feature Film', 'Short Film'):
 			template = (

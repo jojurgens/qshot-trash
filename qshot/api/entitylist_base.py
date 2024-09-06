@@ -413,7 +413,7 @@ class Entity(_basebase):
 
 	def __repr__(self):
 		classname = self.__class__.__name__
-		code = self.__dict__.get('name', '')
+		code = self.__dict__.get('code', '')
 		projectname = self.__dict__.get('projectname', '')
 
 		if classname=='Entity':

@@ -58,7 +58,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 			['code',             '',                  'str',      False,   {'hidden': True, 'columnGroup': 'Auditing'}],
 			['id',               'Qshot\nid',         'id',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],
-			['fm',               'Qa_hours\nid',      'id',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],
 			['tt',               'tt csv\nline',      'id',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],
 			['key',              '',                  'str',      False,   {'hidden': True, 'columnGroup': 'Auditing'}],
 			['user_id',          'User\nid',         'int',       False,   {'hidden': True, 'columnGroup': 'Auditing'}],

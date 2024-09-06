@@ -21,6 +21,8 @@ else:
 	import MySQLdb
 
 _dbconfig = qshot.database_config()
+
+from qshot.lib.helpers import wordwrap
 import qshot.sql.helpers as sqh
 import qshot._timing as _timing
 from qshot import loggers
@@ -223,7 +225,6 @@ def execute_query(
 	try:
 		if len(statement) > 80:
 			# Query string may be too long to show in RollBar
-			from qshot.lib.helpers import wordwrap
 			__STATEMENT_SPLIT = [
 				wordwrap(statement).split('FROM')[0].split('\n'),
 				'FROM',

@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1149</width>
-    <height>744</height>
+    <width>958</width>
+    <height>689</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -44,8 +44,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>1099</width>
-            <height>679</height>
+            <width>908</width>
+            <height>624</height>
            </rect>
           </property>
           <property name="font">
@@ -91,17 +91,35 @@
                 </widget>
                </item>
                <item>
-                <spacer name="verticalSpacer_3">
-                 <property name="orientation">
-                  <enum>Qt::Vertical</enum>
+                <widget class="QLabel" name="label_3">
+                 <property name="font">
+                  <font>
+                   <pointsize>9</pointsize>
+                  </font>
                  </property>
-                 <property name="sizeHint" stdset="0">
+                 <property name="text">
+                  <string>Description</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPlainTextEdit" name="w_description">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="maximumSize">
                   <size>
-                   <width>20</width>
-                   <height>40</height>
+                   <width>16777215</width>
+                   <height>162</height>
                   </size>
                  </property>
-                </spacer>
+                 <property name="tabChangesFocus">
+                  <bool>true</bool>
+                 </property>
+                </widget>
                </item>
               </layout>
              </item>
@@ -581,7 +599,7 @@
                   </font>
                  </property>
                  <property name="title">
-                  <string>Tech</string>
+                  <string>Editorial</string>
                  </property>
                  <layout class="QVBoxLayout" name="verticalLayout_8">
                   <item>
@@ -716,6 +734,36 @@
                     </item>
                    </layout>
                   </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="horizontalLayout_5">
+                    <item>
+                     <widget class="QLabel" name="lengthLabel">
+                      <property name="minimumSize">
+                       <size>
+                        <width>68</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="text">
+                       <string>Length</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignBottom|Qt::AlignRight|Qt::AlignTrailing</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QDoubleSpinBox" name="w_length">
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                      <property name="suffix">
+                       <string> minutes</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
                  </layout>
                 </widget>
                </item>
@@ -825,6 +873,72 @@
                     </item>
                    </layout>
                   </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="horizontalLayout_10">
+                    <item>
+                     <widget class="QLabel" name="l_due_date_2">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                      <property name="text">
+                       <string>Render Deadline</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QDateEdit" name="w_render_deadline">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                      <property name="dateTime">
+                       <datetime>
+                        <hour>0</hour>
+                        <minute>0</minute>
+                        <second>0</second>
+                        <year>1900</year>
+                        <month>1</month>
+                        <day>1</day>
+                       </datetime>
+                      </property>
+                      <property name="date">
+                       <date>
+                        <year>1900</year>
+                        <month>1</month>
+                        <day>1</day>
+                       </date>
+                      </property>
+                      <property name="displayFormat">
+                       <string>d MMMM, yyyy</string>
+                      </property>
+                      <property name="calendarPopup">
+                       <bool>true</bool>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="cb_render_deadline">
+                      <property name="maximumSize">
+                       <size>
+                        <width>14</width>
+                        <height>16777215</height>
+                       </size>
+                      </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::NoFocus</enum>
+                      </property>
+                      <property name="text">
+                       <string/>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </item>
                  </layout>
                 </widget>
                </item>
@@ -908,19 +1022,6 @@
                   </item>
                  </layout>
                 </widget>
-               </item>
-               <item>
-                <spacer name="verticalSpacer">
-                 <property name="orientation">
-                  <enum>Qt::Vertical</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>20</width>
-                   <height>40</height>
-                  </size>
-                 </property>
-                </spacer>
                </item>
               </layout>
              </item>
@@ -1203,12 +1304,12 @@
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>706</x>
-     <y>219</y>
+     <x>905</x>
+     <y>222</y>
     </hint>
     <hint type="destinationlabel">
-     <x>650</x>
-     <y>216</y>
+     <x>885</x>
+     <y>226</y>
     </hint>
    </hints>
   </connection>
@@ -1219,12 +1320,12 @@
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>704</x>
-     <y>241</y>
+     <x>905</x>
+     <y>250</y>
     </hint>
     <hint type="destinationlabel">
-     <x>640</x>
-     <y>242</y>
+     <x>885</x>
+     <y>254</y>
     </hint>
    </hints>
   </connection>
@@ -1235,12 +1336,12 @@
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>698</x>
-     <y>217</y>
+     <x>905</x>
+     <y>222</y>
     </hint>
     <hint type="destinationlabel">
-     <x>507</x>
-     <y>213</y>
+     <x>738</x>
+     <y>226</y>
     </hint>
    </hints>
   </connection>
@@ -1251,12 +1352,44 @@
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>702</x>
-     <y>243</y>
+     <x>905</x>
+     <y>250</y>
     </hint>
     <hint type="destinationlabel">
-     <x>535</x>
-     <y>237</y>
+     <x>738</x>
+     <y>254</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>cb_render_deadline</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>w_render_deadline</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>894</x>
+     <y>272</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>838</x>
+     <y>272</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>cb_render_deadline</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>l_due_date_2</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>897</x>
+     <y>273</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>695</x>
+     <y>280</y>
     </hint>
    </hints>
   </connection>

@@ -1,9 +1,7 @@
 import qshot
 import qshot.constants
 from qshot.config.projects import default_projects
-from qshot import icons2 as qicons
 from qshot.qt import QtGui
-from qshot.api import GigaCache
 import qshot.config.projects as pconfig
 from qshot.gui.form import entity_form
 from qshot.entities.project.form.ui import project_form_ui  # fuck python 3
@@ -109,7 +107,8 @@ if __name__ == '__main__':
 	from qshot.qt import QtGui
 
 	app = QtGui.QApplication([])
-	widget = ProjectForm(None, None)
+	parent = QtGui.QWidget()
+	widget = ProjectForm(parent, None)
 	widget.loadForm(PROJECT)
 	from qshot.qt.style import applyStyle
 

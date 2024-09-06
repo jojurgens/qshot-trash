@@ -18,7 +18,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 ##		self._log.debug('')
 		cellValueMenu = {
-		    'alwaysVisible': True,
 			'cellContextMenu': value_widgets.CellValueMenu,
 			'cellContextMenuArgs': {
 				'showAddAction': False
@@ -29,7 +28,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    ('hack',              '  .',          'str',       False,    {'width':15, 'hidden':True, 'private':True}),
 		    ('thumbnail',         '',             'thumbnail', False,    {'width':30}),
 		    ('id',                'Database id',  'id',        False,    {'columnGroup': 'Auditing', 'hidden': True}),
-		    ('fm',                'Filemaker id', 'int',       True,     {'columnGroup': 'Auditing', 'hidden': True}),
 		    ('tb',                '24/7 id',      'int',       True,     {'columnGroup': 'Auditing', 'hidden': True}),
 		    #('retired',           '',             'bool',      True,     {'hidden': True, 'private': False}),
 

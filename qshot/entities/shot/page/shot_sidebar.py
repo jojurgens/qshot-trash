@@ -39,7 +39,6 @@ class SideBar(sidebar.SideBar):
 		pageConf['stopMotion'] = pageConf['project']['technique'] == 'Stop Motion'
 
 		bx18 = odict()
-
 		bx18['seqlist'] = {
 		    'boxClass': sidebar_seqlist.Box_SeqList,
 		    'boxTitle': 'Sequence'

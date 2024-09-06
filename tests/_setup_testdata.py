@@ -1,7 +1,11 @@
 import os
 
+# Make extra sure we call _bootstrap.unittesting_bootstrap() before doing
+# anything else. This sets the QSHOT_SQLITE env var, which is pretty darn
+# important if you don't want to poulate the production database with tons
+# of silly test data (believe me, it's happened!)
 import _qshot_bootstrap
-_qshot_bootstrap.setup_test_environment()
+_qshot_bootstrap.setup_test_environment(username='auto created by _setup_testdata')
 
 import qshot.sql.model as m
 from qshot.qsix import range2

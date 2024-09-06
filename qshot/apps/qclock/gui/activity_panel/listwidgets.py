@@ -31,7 +31,7 @@ LOG = logging.getLogger(__name__)
 
 SHOW_DEBUG_LABEL = False
 SHOW_DEBUG_TOOLTIP = qshot.DEBUGMODE
-SHOW_DEBUG_PROJECT = 'dev' in __file__.lower()
+SHOW_DEBUG_PROJECT = False # show project prefix, for debug
 
 class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []

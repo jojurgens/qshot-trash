@@ -11,6 +11,10 @@ if __name__=='__main__' or qshot.TYPE_CHECKING:
 		Union, List, Dict, Tuple, Any, Callable, Optional, Type, TypeVar, Generic,
 		  Iterable, Iterator, Sequence, Mapping, Set, NoReturn, cast
 	)
+	from sqlalchemy.sql.elements import UnaryExpression, BinaryExpression, BooleanClauseList
+	from sqlalchemy.orm.attributes import InstrumentedAttribute
+	import sqlalchemy.engine.row
+
 	from qshot import TYPE_CHECKING
 	import qshot.api
 	from qshot import api
@@ -35,7 +39,6 @@ if __name__=='__main__' or qshot.TYPE_CHECKING:
 	import datetime as dt
 	import qshot.icons2 as qicons
 
-	import sqlalchemy.engine.row
 
 	if __name__=='__main__':
 		print('Imported all in %s seconds' % (time.time()-tm))

@@ -19,7 +19,7 @@ if __name__=='__main__':
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication([])
 
-import qshot
+import stopwatch
 import qshot.core
 from qshot import loggers
 from qshot import constants as c

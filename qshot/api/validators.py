@@ -78,13 +78,24 @@ def validate_code(entity_type, code):
 def validate_columns(entity_type, columns, check_exists=True, raise_exception=True):
 	if isinstance(columns, dict):
 		columns = list(columns.keys())
-	table_columns = m.TABLES[entity_type].columns()
 
 	if check_exists:
-		unknown_colums = [k for k in columns if k not in table_columns]
+		table_columns = m.TABLES[entity_type].columns()
+
+		# We also have to check custom columns. Currently only used when creating
+		# project, so won't worry about not knowing the project here
+		from .custom_columns import ColumnSchemaCache
+		custom_columns = [
+			col.code.split('/')[-1] for col in ColumnSchemaCache.get(entity_type, project='')
+		]
+
+		unknown_colums = [
+			k for k in columns if k not in table_columns and k not in custom_columns
+		]
 		if unknown_colums and raise_exception:
-			raise qshot.exc.SchemaError('Table %s has no column(s) named %s'
-										% (entity_type, ', '.join(unknown_colums)))
+			raise qshot.exc.SchemaError(
+				'Table %s has no column(s) named %s' % (entity_type, ', '.join(unknown_colums))
+			)
 	else:
 		unknown_colums = []
 

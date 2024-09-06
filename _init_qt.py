@@ -18,20 +18,23 @@ import os, sys, time
 
 _PRINT_TIMING = True
 
-#if sys.version_info.major==3:
-#    _SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\SPLASH2.png"
-if 'master' not in __file__:
-    _SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\cow1.jpg"
-    _MAX_DIMENSIONS = (549, 750)
-    _AI = True
-    _TEXT_TOP = False
-    _TEXT_COLOR = 'white'
-else:
-    _SPLASHSCREEN_PATH = 'qshot_3.13'
-    _MAX_DIMENSIONS = (600, 650)
-    _AI = False
-    _TEXT_TOP = False
-    _TEXT_COLOR = 'white'
+_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\cow1.jpg"
+_MAX_DIMENSIONS = (549, 750)
+_AI = True # let the user know if splash is AI
+_TEXT_TOP = False
+_COLOR_AI = 'black'
+_COLOR_MAIN = 'white'
+_COLOR_TOP = ''
+_COLOR_BOTTOM = ''
+##else:
+##    _SPLASHSCREEN_PATH = 'qshot_3.13'
+##    _MAX_DIMENSIONS = (600, 650)
+##    _AI = False
+##    _TEXT_TOP = False
+##    _COLOR_AI = ''
+##    _COLOR_MAIN = 'white'
+##    _COLOR_TOP = ''
+##    _COLOR_BOTTOM = ''
 
 import _qshot_bootstrap
 
@@ -316,31 +319,39 @@ def show_qshot_splashscreen(
         def _showSplashMessage(self, message):
             self.showMessage(message, X['messageAlign'], QtGui.QColor(*X['messageColor']))
 
+        def _setPen(self, color, painter):
+            if isinstance(color, str):
+                pen = QtGui.QPen(QtGui.QColor(color))
+            else:
+                pen = QtGui.QPen(QtGui.QColor(*color))
+            painter.setPen(pen)
+
         def paintEvent(self, event):
             super(Splash, self).paintEvent(event)
             painter = QtGui.QPainter(self)
             painter.setRenderHint(painter.Antialiasing)
-            if isinstance(_TEXT_COLOR, str):
-                pen = QtGui.QPen(QtGui.QColor(_TEXT_COLOR))
-            else:
-                pen = QtGui.QPen(QtGui.QColor(*_TEXT_COLOR))
-            painter.setPen(pen)
+
+
+            r = self.rect()
+
+            if _AI:
+                font = QtGui.QFont()
+                font.setPixelSize(12)
+                painter.setFont(font)
+
+                self._setPen(_COLOR_AI, painter)
+                x, y, w, h = r.x(), r.y(), self.width(), self.height()
+                painter.drawText(
+                    (x + w - 30), (y + 10), 20, 20, Qt.AlignRight | Qt.AlignTop,
+                    'AI'
+                )
+
             font = QtGui.QFont()
             font.setPixelSize(X['fontSize'])
             painter.setFont(font)
 
-            r = self.rect()
-
-            # Paint qshot version
-            if _AI:
-                x, y, w, h = r.x(), r.y(), self.width(), self.height()
-                painter.drawText(
-                    (x + w - 80), (y + 105), 75, 15,
-                    Qt.AlignRight | Qt.AlignTop,
-                    'AI'
-                )
-
             if _TEXT_TOP:
+                self._setPen(_COLOR_TOP or _COLOR_MAIN, painter)
                 x, y, w, h = r.x(), r.y(), self.width(), self.height()
                 painter.drawText(
                     (x + w - 80), (y + 5), 75, 15,
@@ -348,6 +359,7 @@ def show_qshot_splashscreen(
                     qshot_version
                 )
             else:
+                self._setPen(_COLOR_BOTTOM or _COLOR_MAIN, painter)
                 #qshot_version = 'wFoo A\nBar B\nWoooop 3983'
                 textWidth = painter.fontMetrics().width(qshot_version)
                 lines = len(qshot_version.split('\n'))

@@ -10,7 +10,6 @@ from qshot.qt import qthelpers as qth
 from qshot import loggers
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
-
 class _Mixin_EditWidget(object):
 	# TODO: Setting border highlighting on subject and content lines is buggy -
 	# we want to set border visible on either when one of them has focus. Not so
@@ -20,17 +19,21 @@ class _Mixin_EditWidget(object):
 		pass
 
 	def _getText(self):
+		self = self # type: QtGui.QLineEdit
+
 		if hasattr(self, 'toPlainText'):
 			return self.toPlainText(ignorePlaceHolderText=False)
 		else:
 			return self.text()
 
 	def focusInEvent(self, event):
+		self = self # type: QtGui.QLineEdit
+
 		currentText = self._getText()
 		self.setBorder(False)
 		if hasattr(self, '_placeholderText') and currentText==self._placeholderText:
 			self.setStyleSheet('color:yellow')
-			super(AutoSizeTextEdit2, self).setPlainText('')
+			super(AutoSizeTextEdit2, self).setPlainText('') # type: ignore
 		#else:
 		#	self.setBorder()
 		#elif hasattr(self, '_defaultText'):
@@ -39,9 +42,11 @@ class _Mixin_EditWidget(object):
 		#		self.setBorder(True)
 		#	else:
 		#		self.setStyleSheet('changed')
-		super(AutoSizeTextEdit2, self).focusInEvent(event)
+		super(AutoSizeTextEdit2, self).focusInEvent(event) # type: ignore
 
 	def focusOutEvent(self, event):
+		self = self # type: QtGui.QLineEdit
+
 		self._log.debug('')
 		#text = self._getText()
 		self.setBorder()
@@ -51,9 +56,11 @@ class _Mixin_EditWidget(object):
 ##		elif hasattr(self, '_defaultText'):
 ##			if currentText == text:
 ##				self.setStyle Sheet('border: 1px solid transparent')
-		super(AutoSizeTextEdit2, self).focusOutEvent(event)
+		super(AutoSizeTextEdit2, self).focusOutEvent(event) # type: ignore
 
 	def keyPressEvent(self, event):
+		self = self # type: QtGui.QLineEdit
+
 		if hasattr(self, 'toPlainText'):
 			# This class can be inherited by AutoResizingTextEdit, QTextEdit and QLineEdit
 			try:

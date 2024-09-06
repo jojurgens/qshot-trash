@@ -31,9 +31,6 @@ def get_activity_taskgroups(project_id):
 		# Raise if sqlite version is < 3.32.0
 		_sqlite_check()
 
-	if qclock_config.PRINT_SQL_QUERIES:
-		print(TASKGROUP_QUERY.replace(':project_id', project_id))
-
 	data = _sq_exe(TASKGROUP_QUERY, {'project_id': project_id})
 	for row in data:
 		row['project_id'] = project_id
@@ -81,11 +78,17 @@ def get_taskgroups_with_filters(filters, api2=False):
 
 	return data
 
-def get_activity_tasks(project_id, # type: int
-					   link_type, # type: str
-					   step, # type: str
-					   asset_type, # type: str
-					   ):
+
+def get_activity_tasks(
+	    project_id, # type: int
+	    link_type, # type: str
+	    step, # type: str
+	    asset_type, # type: str
+	):
+	"""
+	Called by `qshot.apps.qclock.api.taskgroups.get_tasks()` for displaying
+	tasks in Activity window
+	"""
 	# FixMe:
 	#  Optimize this query
 	#  Filter by assigned user, status etc
@@ -100,6 +103,7 @@ def get_activity_tasks(project_id, # type: int
 		'       Task.link_type,',
 		'       Task.taskgroup_id,',
 		]
+
 	if link_type=='Asset':
 		querystr.append('       Asset.code AS link_name')
 	elif link_type=='Sequence':
@@ -107,15 +111,12 @@ def get_activity_tasks(project_id, # type: int
 	else:
 		querystr[-1] = querystr[-1][:-1]
 
-
 	querystr.extend([
 		'FROM Task',
-		(
-			'LEFT OUTER JOIN {other_table}'
-			' ON {other_table}.id = Task.{other_id}'
-			).format(other_table = link_type,
-					 other_id = link_type.lower() + '_id'),
-
+		'LEFT OUTER JOIN {other_table} ON {other_table}.id = Task.{other_id}'.format(
+			other_table = link_type,
+			other_id = link_type.lower() + '_id'
+		),
 		'WHERE Task.retired = false',
 		'    AND Task.project_id = :project_id',
 		'    AND Task.link_type = :link_type',
@@ -135,12 +136,11 @@ def get_activity_tasks(project_id, # type: int
 	querystr.append("ORDER BY Task.code")
 	querystr = '\n'.join(querystr)
 	tasks = _sq_exe(
-		querystr,
-		params={
+		querystr, params={
 			'project_id': project_id,
 			'link_type': link_type,
 			'step': step,
-			'asset_type': asset_type,
-		},
+			'asset_type': asset_type
+		}
 	)
 	return tasks

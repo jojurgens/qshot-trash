@@ -175,10 +175,6 @@ def do_condition(table, condition, cond_joins, debug=None):
 
 		for cond in clauses:
 			if c.JOIN_PATH in cond:
-				#x = _do_relational(table, cond)
-				#expression = x[0] # type: list[BinaryExpression | BooleanClauseList] | None
-				#join = x[1] # type: InstrumentedAttribute | None
-
 				# Build the relational condition. If for example, `table` is Project
 				# and we're filtering on Project.assets.type, expression will be
 				# `"Asset".type = :type_1`, while we'll add `Project.assets` to the
@@ -220,7 +216,7 @@ def do_condition(table, condition, cond_joins, debug=None):
 					        and isinstance(cond['conditions'][1], basestring)
 					        and cond['conditions'][1] in op._operators):
 							cond['conditions'] = [cond['conditions']]
-						expression = do_condition(table, cond, cond_joins=None)
+						expression = do_condition(table, cond, cond_joins=cond_joins)
 
 					if expression is not None:
 						assert isinstance(expression, (
@@ -274,9 +270,10 @@ def _do_relational(table, cond):
 
 	# Get the table schema for `join_column_name` (for example 'assets' on Project)
 	schema = _get_column_schema(table, join_column_name)
+	relationship_type = schema['relationship_type'] # eg 'm2m' for Shot <> Asset
 
 	if len(tokens)==2 or tokens[2]=='id':
-		if schema['relationship_type'] == 'o2m':
+		if relationship_type == 'o2m':
 			"""
 			One to many relationship. For example Project > Asset
 			"""
@@ -285,7 +282,7 @@ def _do_relational(table, cond):
 			)
 			return expression, getattr(table, join_column_name)
 
-		elif schema['relationship_type'] == 'm2o':
+		elif relationship_type == 'm2o':
 			"""
             {
                 'conditions': [{
@@ -332,13 +329,17 @@ def _do_relational(table, cond):
 			)
 			return expression, None
 
-		elif schema['relationship_type']=='m2m':
+		elif relationship_type == 'm2m':
 			# We should be able to figure out what the table on the other side
 			# is using the schema, but that isn't implemented satisfactorally yet.
 			# So just use Shotgun style column names for now - we should support that anyway
 			# Actually, I kind'a think it works 2019-11
+			# table, condition, cond_joins, debug
 			expression = do_condition(
-			    other_table, cond, cond_joins=None, debug={'rel': 'm2m'}
+			    table = other_table,  # eg qshot.sql.model.Asset
+			    condition = cond,  # {'join_path': 'assets.Asset', 'operator': 'all', 'conditions': [['code', 'is', 'billy']]}
+			    cond_joins = None,
+			    debug = {'rel': 'm2m'}
 			)
 			return expression, getattr(table, join_column_name)
 
@@ -555,6 +556,7 @@ def make_is_isnot_expr(
 	if filter_empty:
 		# NULL or '' is included explicitely in filters
 		## and_or = or_ if comparison==IS else and_
+
 		if isinstance(value, (list, tuple)):
 			if schema['type'] in ('Unicode', 'String', 'VARCHAR', 'Text'):
 				value2 = [''] + value # type: ignore

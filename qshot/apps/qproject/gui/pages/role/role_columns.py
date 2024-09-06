@@ -15,7 +15,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			'created_at': 81,
 			'created_by_str': 60,
 			'description': 60,
-			'fm': 60,
 			'id': 60,
 			'label_en': 125,
 			'location': 123,

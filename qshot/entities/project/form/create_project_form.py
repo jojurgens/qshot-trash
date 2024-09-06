@@ -562,43 +562,6 @@ def dialog_factory(parent = None,
 
 
 if __name__=='__main__':
-	app, dialog = dialog_factory(mode='create', add_debug_hotkeys='dev' in __file__.lower())
-
-
-##class Ui_Form(Ui_Form):
-##	def setupUi(self, Form):
-##		super(Ui_Form, self).setupUi(Form)
-##
-##		# trying something out:
-##		from qshot.qt.qthelpers import reprWidget
-##		for name, widget in self.__dict__.items():
-##			if hasattr(widget, 'objectName'):
-##				# this doesnt seem to work:
-##				widget.__repr__ = reprWidget #lambda w=widget: reprWidget(w)
-##				widget.__str__ = lambda w=widget: reprWidget(w)
-
-
-
-
-
-"""
-class _ProjectForm(entity_form.Form):
-
-	def buildForm(self, parent):
-		pass
-	def parent(self):
-		pass
-	def objectName(self):
-		pass
-	def loadForm(self, rows, **xx):
-		pass
-	def clearForm(self):
-		pass
-	def saveForm(self, values=None):
-		pass
-	# show isVisible width height objectName content
-	def populateWidgets(self):
-		pass
-	def droppedThumbnail(self, widget, filepath):
-		pass
-"""
+	app, dialog = dialog_factory(
+		mode='create', add_debug_hotkeys='dev' in __file__.lower()
+	)

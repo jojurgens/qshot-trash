@@ -73,7 +73,7 @@ class ShotVersions(object):
 		    step, # type: str
 		    inject = False,
 		    inject_thumbnail = False,
-		    columns = None, # type: list[str]
+		    columns = None, # type: op[list[str]]
 		    map_entity = False,
 		    caller = '',
 		    strategy = '',
@@ -389,6 +389,7 @@ def add_latest_version_to_shots(
 		version_loading_options = None,
 	    **swallow
 	):
+	# type: (...) -> dict[dict]
 	"""
 	Injects latest version into each shot.
 	"""

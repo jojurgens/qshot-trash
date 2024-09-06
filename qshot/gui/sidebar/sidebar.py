@@ -463,7 +463,6 @@ class SideBar(object):
 		if len(self.gui.boxes) != len(save[c.sidebar_boxes]):
 			_PREFSLOG.warning('Not all boxes saved')
 
-		save['prefs_saved'] = dt.datetime.now()
 		save['-hello/SideBar.appPrefs_sidebarGetState'] = self.objectName()
 
 		# Probably insert updated dict into existing saved prefs dict,

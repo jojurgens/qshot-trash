@@ -14,7 +14,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			'created_at': 86,
 			'created_by_id': 69,
 			'created_by_str': 67,
-			'fm': 38,
 			'groupname': 122,
 			'id': 60,
 			'mail_body': 163,
@@ -41,7 +40,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		self._columns_config = [
 			# code,                  name                      datatype editable, hidden config
 			('id',                   '',                       'int',      False,  True,  {}),
-			('fm',                   '',                       'int',      False,  True,  {}),
 
 			('code',                 '',                       'str',      False,  True,  {}),
 

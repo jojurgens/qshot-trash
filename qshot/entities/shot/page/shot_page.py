@@ -125,6 +125,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			menu = UsdMenu(self.widget, self.selectedEntities())
 			menu.exec_(QtGui.QCursor.pos())
 
+		elif hotkey=='Ctrl+K':
+			self.submitCache()
+
 		elif hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.gui.detailsTabActive():
 			self.detailsTab()._on_hotkey_pressed(hotkey)
 
@@ -133,19 +136,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def __commands(self): pass
 
+	def submitCache(self, entities=None, **args):
+		entities = entities or self._pageSelectedEntities()
+		try:
+			import qshot.apps.submit_cache as sub
+			sub.submit_cache(entities, widget=self.widget, **args)
+		except Exception as err:
+			self._mainWindow.showTraceback(err, raise_exception=True)
+
+
 	def _command_delegator(self, what, args):
 		if what == c.SUBMIT_CACHE:
-			import qshot # stupid python
-			import qshot.apps.submit_cache as sub
-			if Path(qshot.ROOT, 'actions/submit_cache.pyc').exists():
-				Path(qshot.ROOT, 'actions/submit_cache.pyc').remove()
-
-			entities = args.pop('entities', self._pageSelectedEntities())
-			try:
-				import qshot.apps.submit_cache as sub
-				sub.submit_cache(entities, widget=self.widget, **args)
-			except Exception as err:
-				self._mainWindow.showTraceback(err, raise_exception=True)
+			self.submitCache(**args)
 
 		elif what == c.EXPORT_EDL:
 			entities = args.pop('entities', self._pageSelectedEntities())
@@ -202,5 +204,4 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			except AttributeError:
 				# Life's too short
 				pass
-
 

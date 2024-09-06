@@ -18,6 +18,9 @@
 #     shotMenu >> folderMenu
 #     explorer >> toolbar
 #     api.base > resolve
+#     startup - loggedInUSer
+#     maintenance -> maintenance/thumbnail
+
 
 import os, sys, time
 import warnings
