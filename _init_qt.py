@@ -19,7 +19,7 @@ import os, sys, time
 _PRINT_TIMING = True
 
 _SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\cow1.jpg"
-_MAX_DIMENSIONS = (549, 750)
+_MAX_DIMENSIONS = (500, 700)
 _AI = True # let the user know if splash is AI
 _TEXT_TOP = False
 _COLOR_AI = 'black'

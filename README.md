@@ -2,6 +2,24 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+
+# 3.16.4
+* QSettings: Fixed saving Qt.SortOrder
+* ProjectForm fixes - added lenth, render date custom columns; hide Edit Project option in toolbar;
+* EntityForm support custom columns, date fields with checkbox to clear
+* Better option form with presets for Submit Cache gui (with QCache 2 on FullGass)
+* Note textWidget height fixes, html replies
+* Cleanup note ui
+
+* TaskStatus mega refactor
+* TaskStatus: removed bid days, worked
+* Task.status_changed - Don't register changes between Approved and Final - they're pretty much the same, and we need to track the date that it was initially set to either
+* Plotly render burndown
+* Starting to implement new version loading options
+* Deprecating Version.master
+
+
+
 # 3.16.3
 * api custom_query: Find shots/versions with date mismatch between steps
 * Pass path_template to get_subdirs() when scanning versions, formatting
