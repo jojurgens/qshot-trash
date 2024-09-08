@@ -1,114 +1,100 @@
-from __future__ import print_function
 
+import sys
 import qshot
-from qshot import api
-from qshot.api import query_custom
-from  qshot.qt import QtGui, QtCore, Qt
+from qshot import api, constants as c
+from  qshot.qt import Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.qt.widgets import lineEdit2 as lineEdit
-from qshot.qt.widgets.separator import Separator
-import qshot.entities.shot.form.config.old as shotform_config_old
-import qshot.entities.shot.form.config as shotform_config
+import qshot.entities.shot.page.shot_sidebox_shotdata_legacy as legacy
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
-
+TEXT_SEARCH = False
 
 class Box_ShotData(sidebar_box2.ComboFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_ShotData')
 
 	def __init__(self, *args, **kwargs):
-		projectname = kwargs['config_page']['projectname']
-		if projectname in (qshot.KARDEMOMMEBY, 'momme'): # this was failing on Kardemomme Gallery page
-			self.shotform_conf = shotform_config.getPageConfig(projectname)
-		else:
-			self.shotform_conf = shotform_config_old.getPageConfig(projectname)
 		super(Box_ShotData, self).__init__(*args, **kwargs)
+
 		self._project = self.config_page['project']
 		self._project_id = self.config_page['project']['id']
 		self.setToolTip('%s (ComboRows) - %s' % (self, __file__))
-		self._textSearchColumnNames = self.shotform_conf.TEXTSEARCH_COLUMNS
+
+	@property
+	def _API2_ASSETQUERY(self):
+		app = qshot.get_app(self)
+		return (
+			qshot._API2_assetquery
+			and qshot._API2_SWITCH
+			and app.preferences2018.get('api2', False)
+		)
 
 	def buildBox(self):
 		self._log.nag('')
 		super(Box_ShotData, self).buildBox()
-		# Text search combo
-##		if not (self.config_page['project']['code'] == 'sabeltann'
-##		        and self.config_page['page_type']=='Shot'):
-##			self._buildTextSearchWidget()
-			#self.mainLayout.addWidget(Separator(self))
 
-		# Tags
-		project_id = self.parent().config_page.project['id']
 		self._buildTagsRow()
 		self.mainLayout.insertWidget(0, self.TAGS_2016)
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
 		prj = self.config_page['project']
-		if prj['code']=='kutoppen':
-			filterRowConfigs = []
-		elif prj['code']=='elias':
-			filterRowConfigs =  [
-				{'code':'sm_puppet', 'label':'Chars', 'operator': ['contains','not_contains'],
-			     'values': self.shotform_conf.PUPPETS2 }]
-		elif prj['code']=='sabeltann':
-			filterRowConfigs = [
-				{'code': 'sm_puppet',       'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.shotform_conf.PUPPETS2},
-				{'code': 'sm_prop_anim',    'label': 'Prop',        'operator': ['contains','not_contains'],     'values': self.shotform_conf.PROPS2},
-				{'code': 'location',        'label': 'Set',         'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETS2},
-				{'code': 'assets:setdress', 'label': 'SetDress',    'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETDRESS},
-				{'code': 'assets:vehicles', 'label': 'Vehicles',    'operator': ['contains','not_contains'],     'values': self.shotform_conf.VEHICLES},
-				{'code': 'assets:vfx',      'label': 'Vfx',         'operator': ['contains','not_contains'],     'values': self.shotform_conf.VFX}]
-		elif prj['technique'] == 'Stop Motion':
-			slatenames = qshot.api.execute_query('Select code FROM Slate'
-												 ' WHERE projectname="Kardemommeby"'
-												 ' AND status NOT IN ("purg", "purged")'
-												 ' AND retired=0')
-			slatenames = sorted([x['code'] for x in slatenames])
-			filterRowConfigs =  [
-				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETS2 },
-				{'code':'sm_puppet'      , 'label':'Puppet'       , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.PUPPETS2 },
-				{'code':'sm_prop_anim'   , 'label':'Prop'         , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.PROPS2 },
-				#{'code':'sm_puppet_count', 'label':'Pup. Count'   , 'operator': ['is','is_not'],                 'values': map(str, range(0,15)) },
-				#{'code':'sm_passes'     , 'label':'Layers'       , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.LAYERS },
-				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.shotform_conf.TIME_OF_DAY },
-				#{'code':'same_as'        , 'label':'Same As'      , 'operator': ['is','is_not'],                 'values': self.shotform_conf.SAME_AS},
-				{'code':'slatenames'     , 'label':'Slates'       , 'operator': ['contains','not_contains'],      'values': slatenames, 'checkableCombo': False, 'editableCombo': True},
-			]
-			if prj['code']==qshot.KARDEMOMMEBY:
-				filterRowConfigs[1]['label'] = 'Char'
-		else:
-			filterRowConfigs = []
-			assets = api.cache.AssetCache2.get(prj['id'])
-			assets_by_type = {}
-			for ass in assets:
-				assets_by_type.setdefault(ass['type'].capitalize(), [])
-				assets_by_type[ass['type'].capitalize()].append(ass)
 
-			other = [] # hack
-			for typ in sorted(assets_by_type.keys()):
-				if ((prj['code']=='kutoppen2' and str(typ).lower() in ('colourkeys', 'elements', 'mattpaint', 'mattepaint'))
-					or (prj['code']=='knutsen2' and str(typ).lower() in ('2d_anim', 'mattepaint'))):
-					# Quick hack to not get too many combos on some projects
-					## SELECT projectname, type, COUNT(id) FROM asset WHERE projectname IN ('sabeltann', 'kutoppen2', 'knutsen2', 'kardemommeby') GROUP BY projectname, type
-					other.extend(assets_by_type[typ])
-					other.append('')
-				elif typ and 'test' not in typ.lower() and assets_by_type[typ]:
-					filterRowConfigs.append({
-						'code': 'assets:%s' % typ,
-						'label': typ.capitalize(),
-						'operator': ['contains','not_contains'],
-						'values': sorted(assets_by_type[typ], key=lambda x: x['code'].lower())})
-			if other:
-				other.pop(-1)
+		filterRowConfigs = []
+		assets = api.cache.AssetCache2.get(prj['id'])
+		assets_by_type = {}
+		for ass in assets:
+			# Quick hack to not get too many combos on some projects
+			if prj['code']=='hakkebakke' and ass['type'].lower().startswith('prop'):
+				asstype = 'Prop'
+			else:
+				asstype = ass['type']
+			assets_by_type.setdefault(asstype.capitalize(), [])
+			assets_by_type[asstype.capitalize()].append(ass)
+
+		other = [] # hack
+		for typ in sorted(assets_by_type.keys()):
+			if (
+				prj['code'] == 'kutoppen2'
+				and str(typ).lower() in ('colourkeys', 'elements', 'mattpaint', 'mattepaint')
+			) or (
+				prj['code'] == 'knutsen2' and str(typ).lower() in ('2d_anim', 'mattepaint')
+			):
+				# Another quick hack to not get too many combos on some projects
+				other.extend(assets_by_type[typ])
+				other.append('')
+			elif typ and 'test' not in typ.lower() and assets_by_type[typ]:
 				filterRowConfigs.append({
-					'code': 'assets:other',
-					'label': 'Other',
+					'code': 'assets:%s' % typ,
+					'label': typ.capitalize(),
 					'operator': ['contains','not_contains'],
-					'values': other})
+					'values': sorted(assets_by_type[typ], key=lambda x: x['code'].lower())})
+		if other:
+			other.pop(-1)
+			filterRowConfigs.append({
+				'code': 'assets:other',
+				'label': 'Other',
+				'operator': ['contains','not_contains'],
+				'values': other})
+
+		if prj['code'] == 'kardemommeby':
+			slatenames = qshot.api.execute_query(
+				'Select code FROM Slate'
+				' WHERE projectname="Kardemommeby" AND status NOT IN ("purg", "purged")'
+				' AND retired=0'
+			)
+			slatenames = sorted([x['code'] for x in slatenames])
+			filterRowConfigs.append({
+				'code': 'slatenames',
+				'label':'Slates',
+				'operator': ['contains','not_contains'],
+				'values': slatenames,
+				'checkableCombo': False,
+				'editableCombo': True
+				})
 
 		for entry in filterRowConfigs:
 			# Searching for records with or without given values is too hard on Asset search
@@ -116,31 +102,39 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self._applyRowDefaults(filterRowConfigs)
 		return filterRowConfigs
 
-	def _buildTextSearchWidget(self):
-		self.textSearchColumns = q.QComboBox()
-		self.textSearchColumns.setObjectName(self.objectName()+'/textSearchColumns-82382')
-		self.textSearchColumns.setFocusPolicy(Qt.NoFocus)
-		for name, code in self._textSearchColumnNames:
-			self.textSearchColumns.addItem(name)
-		row = self._add_label_widget_pair('Search Text', self.textSearchColumns)
+	# Widgets for searching text. Not in use, but we may reimplement this at some point
+	if TEXT_SEARCH:
+		_textSearchColumns = [
+			['Title',       'title'],
+			['Description', 'description'],
+			['Location',    'location'],
+			['Time of Day', 'time_of_day']
+		]
+		def _buildTextSearchWidget(self):
+			self.textSearchColumns = q.QComboBox()
+			self.textSearchColumns.setObjectName(self.objectName()+'/textSearchColumns-82382')
+			self.textSearchColumns.setFocusPolicy(Qt.NoFocus)
+			for name, code in self._textSearchColumnNames:
+				self.textSearchColumns.addItem(name)
+			row = self._add_label_widget_pair('Search Text', self.textSearchColumns)
 
-		# text search ClearableLineEdit
-		self.textSearch = lineEdit.FunkyLineEdit(self)
-		self.textSearch.setPlaceholderText('Text search')
-		self.textSearch.funkyTextEditDone.connect(lambda *x: self.onChanged())
-		self.mainLayout.addWidget(self.textSearch)
-		self.widgets.append(self.textSearch)
+			# text search ClearableLineEdit
+			self.textSearch = lineEdit.FunkyLineEdit(self)
+			self.textSearch.setPlaceholderText('Text search')
+			self.textSearch.funkyTextEditDone.connect(lambda *x: self.onChanged())
+			self.mainLayout.addWidget(self.textSearch)
+			self.widgets.append(self.textSearch)
 
-		def onChangeSearchColumn(*x):
-			self._log.debug('')
-			if self.textSearch.text():
-				self.onChanged()
-		self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
+			def onChangeSearchColumn(*x):
+				self._log.debug('')
+				if self.textSearch.text():
+					self.onChanged()
+			self.textSearchColumns.currentIndexChanged.connect(onChangeSearchColumn)
 
-		for widget in (row, row.label, self.textSearch, self.textSearchColumns):
-			tip = qshot.gui.tooltips.shot_sidebar_shotdata_textsearch
-			widget.setToolTip(tip)
-			widget.setStatusTip(qshot.gui.tooltips.strip_html(tip))
+			for widget in (row, row.label, self.textSearch, self.textSearchColumns):
+				tip = qshot.gui.tooltips.shot_sidebar_shotdata_textsearch
+				widget.setToolTip(tip)
+				widget.setStatusTip(qshot.gui.tooltips.strip_html(tip))
 
 	def _buildTagsRow(self):
 		from qshot.api import cache as api_cache
@@ -149,12 +143,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			self.config_page.project['id']
 		)
 
-		if self.config_page.projectname=='solan3':
-			# Alvaro's Vfx tags hack
-			tagstrings = [{'code': t, 'id': t}
-				          for t in tags if not t.lower().startswith('vfx')]
-		else:
-			tagstrings = [{'code': t, 'id': t} for t in tags]
+		tagstrings = [{'code': t, 'id': t} for t in tags]
 
 		rowConfig = dict(
 			code = 'tagstr',
@@ -174,7 +163,6 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		if self.config_page.projectname=='solan3': # dbconfig
 			vfx_tagstrings = [{'code': t, 'id': t}
 				          for t in tags if t.lower().startswith('vfx')]
-
 			rowConfigVfx = rowConfig.copy()
 			rowConfigVfx.update({
 				'code': 'tagstr',
@@ -196,15 +184,18 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 
 		# get additional values for textSearch, textSearchColumns, tagstr
 		if hasattr(self, 'textSearch'):
-			values['textSearch'] = {
-				'code': 'textSearch',
-				'operator': 'contains',
-				'value': self.textSearch.text()}
+			if TEXT_SEARCH:
+				values['textSearch'] = {
+					'code': 'textSearch',
+					'operator': 'contains',
+					'value': self.textSearch.text()}
 
-			values['textSearchColumns'] = {
-				'code': 'textSearchColumns',
-				'isFilter': False,
-				'value': qth.getComboValue(self.textSearchColumns)}
+				values['textSearchColumns'] = {
+					'code': 'textSearchColumns',
+					'isFilter': False,
+					'value': qth.getComboValue(self.textSearchColumns)}
+			else:
+				qshot.RAISE_HELL('eh, i thought this was deprecated...')
 
 		if hasattr(self, 'f_tagstr'):
 			tags = self.f_tagstr.getValue()
@@ -221,87 +212,36 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		return values
 
 	def clearSelection(self, blockSignals=False):
-		if hasattr(self, 'textSearchColumns'):
+		if TEXT_SEARCH and hasattr(self, 'textSearchColumns'):
 			textSearch = qth.getValue(self.textSearchColumns)
+
 		super(Box_ShotData, self).clearSelection(blockSignals)
-		if hasattr(self, 'textSearchColumns'):
+
+		if TEXT_SEARCH and hasattr(self, 'textSearchColumns'):
 			# Restore value in TextSearch combo
 			qth.setComboValue(self.textSearchColumns, textSearch, True)
 
 	def getCondition(self, caller='?'):
+		if not self._API2_ASSETQUERY:
+			return legacy.getCondition(self, caller)
+
 		# FixMe: There's a lot of overlap between getGuiValues, getCondition and _getClearableComboFilters
 		LOG.nag('')
-		entries = []
 
-		# Get filters for assets
-		__guiValues = self.getGuiValues()
-		asset_entries, other_filters = self._getClearableComboFilters(caller)
+		entries = []
+		asset_condition, other_filters = self._getClearableComboFilters(caller)
+		if asset_condition:
+			entries.append(asset_condition)
 		if other_filters:
 			entries.extend(other_filters)
-
-		# getGuiValues gives us data like this:
-		"""
-		{'code': 'time_of_day',
-		'enabled': True,
-		'operator': 'is',
-		'value': [{'bobby': None,
-				   'checkable': True,
-				   'checked': False,
-				   'code': u'Evening (semi-dramatic)',
-				   'icon': None,
-				   'id': None,
-				   'name': u'Evening (semi-dramatic)',
-				   'shortName': None,
-				   'type': None}]}
-				   """
-
-		# While _getClearableComboFilters gives us this:
-		"""
-		['time_of_day',
-		'is',
-		[{'bobby': None,
-		  'checkable': True,
-		  'checked': False,
-		  'code': u'Evening (semi-dramatic)',
-		  'icon': None,
-		  'id': None,
-		  'name': u'Evening (semi-dramatic)',
-		  'shortName': None,
-		  'type': None}]]
-		  """
-
-		# This format might be better (but need to modify setting prefs as well then):
-		"""
-		{
-		'code': x['code'],
-		'operator': x['operator'],
-		'value': [y['code'] for y in x['value']],
-		'enabled': x['enabled']
-		}
-
-		{'code': 'time_of_day',
-		 'enabled': True,
-		 'operator': 'is',
-		 'value': [u'Evening (semi-dramatic)']}
-		 """
-
-		if asset_entries and caller=='hasFilters':
-			# Just return som dummy data to assert that filters are active
-			return {'foo': 'barf'}
-		elif asset_entries and caller!='save_settings>setToolTip':
-			# should have and/or toggle here
-			LOG.nag('Asset filter hack - call query_custom.filter_shots_by_assets')
-			entries = query_custom.filter_shots_by_assets(filters=asset_entries,
-														  project_id=self._project_id,
-														  previous_result=None,
-														  caller=caller)
+		del asset_condition, other_filters
 
 		# filter refactor $2017-07-11-multiChoiceCombo
-		if hasattr(self, 'textSearch'):
+		if TEXT_SEARCH and hasattr(self, 'textSearch'):
 			searchText = self.textSearch.text()
 			if searchText:
 				name = qth.getValue(self.textSearchColumns)
-				code = [c for n,c in self._textSearchColumnNames if n==name][0]
+				code = [x for n, x in self._textSearchColumnNames if n==name][0]
 
 				if searchText=='/':
 					entries.append([code, 'is_null', None])
@@ -328,71 +268,82 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			}
 		else:
 			filters = {}
-
-		##if filters and caller not in ('hasFilters','save_settings>setToolTip'):
-		##	print('Box_SmShotData.filters:')
-		##	import pprint
-		##	pprint.pprint(filters)
 		return filters
+
+	def _getClearableComboFilters_doTheGetting(self):
+		values = {}
+		for k in [x['code'] for x in self.filterRowConfigs()]:
+			widget = getattr(self, 'f_'+k)
+			if hasattr(widget, 'operator'):
+				operator = widget.operator
+			else:
+				operator = 'is'
+			value = widget.getValue()
+
+			if value=='yes':
+				value = True
+			elif value == 'no':
+				value = False
+			values[k] = [operator, value]
+
+		entries = []
+		for k, (operator, value) in values.items():
+			if value not in ('',None):
+				entries.append([k, operator, value])
+		return entries
 
 	def _getClearableComboFilters(self, caller=''):
 		# FixMe: There's a lot of overlap between getGuiValues, getCondition and _getClearableComboFilters
 		# Removed a lot of redundant code; last seen in 931da36ed15d69fad13457882163d2f0ddff2656
-		_dont_log = caller in ('hasFilters','save_settings>setToolTip')
-		if not _dont_log: LOG.nag('')
+		_dont_log = caller in ('hasFilters', 'save_settings>setToolTip')
+		if not _dont_log:
+			LOG.nag('')
 
-		def getClearableComboFilters(self):
-			values = {}
-			for k in [x['code'] for x in self.filterRowConfigs()]:
-				widget = getattr(self, 'f_'+k)
-				if hasattr(widget, 'operator'):
-					operator = widget.operator
-				else:
-					operator = 'is'
-				value = widget.getValue()
-
-				if value=='yes':
-					value = True
-				elif value == 'no':
-					value = False
-				values[k] = [operator, value]
-
-			entries = []
-			for k, (operator, value) in values.items():
-				if value not in ('',None):
-					entries.append([k, operator, value])
-			return entries
-
-		entries = getClearableComboFilters(self)
-
-		asset_filters = []
+		entries = self._getClearableComboFilters_doTheGetting()
+		asset_include = []
+		asset_exclude = []
 		other_filters = []
 
 		if entries:
 			for i, entry in enumerate(entries):
 				code, operator, values = entry
 				if code=='same_as':
+					# stop motion legacy column
 					if values:
 						values = [x['id'] for x in values] if len(values)>1 else values[0]['id']
 						other_filters.append(['shotgroup_id', operator, values])
 				elif values:
-					if (code in ('sm_puppet', 'sm_prop_anim', 'location') or code.startswith('assets:')):
-						# Fixed Hugo's request (no idea what it was, 2017-07-11)
+					if (
+						code.startswith('assets:')
+						or code in ('sm_puppet', 'sm_prop_anim', 'location') # stop motion legacy
+					):
 						if operator in ('is', 'contains'):
-							##assets_contains.extend(values)
-							asset_filters.append(['assets', 'contains', values])
+							asset_include.extend([x['id'] for x in values])
 						else:
-							##assets_not_contains.extend(values)
-							asset_filters.append(['assets', 'not_contains', values])
+							asset_exclude.extend([x['id'] for x in values])
 					else:
 						other_filters.append(entry)
 
+		if asset_include or asset_exclude:
+			asset_condition = {
+				'conditions': [],
+				c.JOIN_PATH: 'assets.Asset',
+				'operator': 'all'
+			}
+			if asset_include:
+				asset_condition['conditions'].append(['id', 'is', asset_include])
+			if asset_exclude:
+				asset_condition['conditions'].append(['id', 'is', asset_exclude])
+		else:
+			asset_condition = {}
+
 		if not _dont_log:
-			if asset_filters:
-				LOG.nag('ShotData asset filters: %s' % asset_filters)
+			if asset_condition:
+				LOG.nag('ShotData asset_condition: %s' % asset_condition)
 			if other_filters:
-				LOG.nag('ShotData other filters: %s' % other_filters)
-		return asset_filters, other_filters
+				LOG.nag('ShotData other_filters: %s' % other_filters)
+		return asset_condition, other_filters
+
 
 	def appPrefs_boxApplyState(self, *args, **kwargs): # self._appPrefsPassToBox, self.objectName()
 		super(Box_ShotData, self).appPrefs_boxApplyState(*args, **kwargs)
@@ -418,9 +369,56 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		values['tagstr'] = [operator, value]
 
 		entries = []
-		url = []
 
 		for k, (operator, value) in values.items():
-			if value not in ('',None):
+			if value not in ('', None):
 				entries.append([k, operator, value])
 		return entries[0] # bug hack boom
+
+
+# ToDO:
+# getGuiValues gives us data like this:
+"""
+{'code': 'time_of_day',
+'enabled': True,
+'operator': 'is',
+'value': [{'bobby': None,
+		   'checkable': True,
+		   'checked': False,
+		   'code': u'Evening (semi-dramatic)',
+		   'icon': None,
+		   'id': None,
+		   'name': u'Evening (semi-dramatic)',
+		   'shortName': None,
+		   'type': None}]}
+
+
+# While _getClearableComboFilters gives us this:
+
+['time_of_day',
+'is',
+[{'bobby': None,
+  'checkable': True,
+  'checked': False,
+  'code': u'Evening (semi-dramatic)',
+  'icon': None,
+  'id': None,
+  'name': u'Evening (semi-dramatic)',
+  'shortName': None,
+  'type': None}]]
+
+
+# This format might be better (but need to modify setting prefs as well then):
+
+{
+'code': x['code'],
+'operator': x['operator'],
+'value': [y['code'] for y in x['value']],
+'enabled': x['enabled']
+}
+
+{'code': 'time_of_day',
+ 'enabled': True,
+ 'operator': 'is',
+ 'value': [u'Evening (semi-dramatic)']}
+ """
