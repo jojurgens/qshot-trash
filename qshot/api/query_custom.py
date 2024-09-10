@@ -315,7 +315,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 			if print_queries:
 				print('\nfilter_shots_by_assets 2:\n%s #8e421' % shot_query)
 
-			result = execute_query(shot_query.replace('\t','').replace('\n',''))
+			result = execute_query(shot_query.replace('\t',' ').replace('\n',' '))
 
 			#print 'ASS QUERY', round(time.time()-tm, 3)
 
