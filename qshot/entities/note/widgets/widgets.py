@@ -18,7 +18,6 @@ _NOTES_LOGNAME = note_init._getLogName(__file__)
 
 import qshot.config as CONFIG
 
-
 ##		text = self.toPlainText()
 ##		placeHolderText = 'Add Reply' # temp fix, need to implement properly on AutoSizeTextEdit
 ##		print(text, placeHolderText, (placeHolderText in text and len(text)-len(placeHolderText)==1))

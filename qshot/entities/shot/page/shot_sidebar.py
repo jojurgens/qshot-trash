@@ -47,6 +47,20 @@ class SideBar(sidebar.SideBar):
 			'boxClass': Box_ShotData,
 			'boxTitle': 'Shot Data'
 		}
+
+		from qshot.api import cache as api_cache
+		tags = api_cache.TagCacheOld.get_tags(
+			self.config_page['page_type'],
+			self.config_page.project['id']
+		)
+
+		bx18[c.sb_tags] = {
+		    'boxClass': sidebar_box2.TagFilterBox,
+		    'values': tags,
+		    'maximumHeight': 150,
+		    'boxTitle': 'Tags',
+		    'boxSuper': 'ListFilterBox'
+		}
 		try:
 			if dconf.show_qube_page.getbool(self.config_page['project']['id']):
 				from  qshot.gui.pages import get_page_module

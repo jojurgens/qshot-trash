@@ -1,5 +1,6 @@
 from __future__ import absolute_import
 from qshot.qsix import basestring, map2
+from qshot.lib.helpers import wordwrap
 
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
@@ -232,7 +233,6 @@ def execute_query(
 			] # type: ignore
 	except:
 		qshot.report_exception()
-	import qshot
 	if qshot._POSTGRES:
 		statement = sqh.my2pg(statement).replace('`', '"').replace('Project', '"Project"').replace('""Project""', '"Project"')
 	if qshot.REST_NO_SQLA:

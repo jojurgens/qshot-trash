@@ -46,11 +46,14 @@ UPDATE VERSION SET version_number=39 WHeRE version_number = 0 AND CODE LIKE '%v0
 SELECT new_value FROM eventlog WHERE entity_type='Task' AND attribute_name='comment' LIMIT 10000;
 DELETE FROM eventlog WHERE entity_type='Task' AND attribute_name='comment' LIMIT 10000;
 
+
+
 select count(*) EventLog WHERE entity_type='Version' and attribute_name='project_id' and old_value is NULL
 
 SELECT * FROM EventLog where entity_type='Project' and entity_id=1476
 
 shot_id sequence_id path_base projectname name code
+
 /*
 ALTER TABLE qshot4_dev.user
 	DROP COLUMN `shotgun_status`,

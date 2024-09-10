@@ -180,7 +180,11 @@ def do_condition(table, condition, cond_joins, debug=None):
 				# `"Asset".type = :type_1`, while we'll add `Project.assets` to the
 				# list of columns to join on. `query.QuerySet` sets up the join after
 				# all conditioons have been turned into query expressions.
-				expression, join = _do_relational(table, cond) # assert(table.__tablename__,cond)==('Shot', {'operator': 'all', '_hello': 'kardemommeby/Shot-page[0]/SideBar/bx/seqlist/e891', 'conditions': [['sequence', 'is', [{'id': 3633, 'code': 'q007.0', 'entity_type': 'Sequence'}]]], 'join_path': 'sequence.Sequence.id'})
+
+				## table <class 'qshot.sql.model.Shot'>
+				## cond {'conditions': [['id', 'is', [14341]]],'join_path': 'assets.Asset','operator': 'all'}
+
+				expression, join = _do_relational(table, cond)
 
 				if expression is not None: # Just `if expression` won't work here - MUST test against None
 					expr_list.append(expression)
@@ -297,7 +301,7 @@ def _do_relational(table, cond):
                 'operator': 'all',
             }
 			"""
-			# leftover from clean branch
+			# leftover from clean branch:
 			"""
 			from .find import AGGRESSIVE_REFACTOR
 			if (
@@ -899,7 +903,7 @@ def _any_or_none2(field, comparison, value):
 		value = value[0]
 
 	if isinstance(value, list):
-		# huh? 
+		# huh?
 		## qshot.RAISE_HELL(errormessage, force=False, exception_class=None, echo=False)
 		valuelist = list(value[:])
 		for i, x in enumerate(valuelist):
@@ -946,9 +950,9 @@ def make_on_date_expr(
 	return clause # type: BinaryExpression | BooleanClauseList
 
 def tag_hack(
-    attr,          # type: sqlalchemy.orm.attributes.InstrumentedAttribute
-    comparison,    # type: str
-    value,         # type: ignore # can be list or str, but just want to make the stupid typecheker shut up about it
+        attr,  # type: sqlalchemy.orm.attributes.InstrumentedAttribute
+        comparison,  # type: str
+        value  # type: ignore # can be list or str, but just want to make the stupid typecheker shut up about it
     ):
 	"""
 	Hacky tag clause builder. Tags behave as if they were lists as far as the
@@ -961,17 +965,21 @@ def tag_hack(
 
 	eq     = attr.__eq__ if comparison=='is' else attr.__ne__
 	like   = attr.like   if comparison=='is' else attr.notlike
-	and_or = or_          if comparison=='is' else and_
+	and_or = or_         if comparison=='is' else and_
 	sep = c.TAG_SEPARATOR
 
 	if isinstance(value, basestring):
 		value = [value]
 	if len(value)==1:
 		v = value[0]
-		return and_or(eq(v),
-		              like(u'%#{0}#%'.format(v).replace('#', sep)),
-		              like(u'%#{0}'.format(v).replace('#', sep)),
-		              like(u'{0}#%'.format(v).replace('#', sep)))
+		clause = and_or(
+			eq(v),
+			like(u'%#{0}#%'.format(v).replace('#', sep)),
+			like(u'%#{0}'.format(v).replace('#', sep)),
+			like(u'{0}#%'.format(v).replace('#', sep))
+		)
+		print(clause)
+		return clause
 	else:
 		clauses = []
 		for v in value:

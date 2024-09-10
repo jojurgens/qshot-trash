@@ -12,6 +12,7 @@ import datetime as dt
 import pprint
 
 import qshot
+import qshot.constants as c
 import qshot.api as api
 from qshot.api import Keywords as kw
 from qshot.qt import QtGui, QtCore
@@ -442,6 +443,19 @@ class ShotVersionDateBox(VersionDateBox):
 			result = ['id', 'is', -1]
 		self._previousResult = result
 		self._previousCall = time.time()
+
+		if qshot._API2_SWITCH and conditions:
+			"""
+			The new system does a proper join, with a semi ugly condition syntax which we'll eventually improve: ::
+
+			{'conditions': [['project_id', 'is', 1003],
+							{'conditions': [['code', 'is', 'langemann']],
+							 'join_path': 'assets.Asset',
+							 'operator': 'all'}]}"""
+			conditions[c.JOIN_PATH] = 'versions.Version'
+			conditions['conditions'].append(['retired', 'is', False])
+			self.setToolTip(pprint.pformat(conditions))
+			return conditions
 		return result
 
 	def getDateCompareCondition(self):

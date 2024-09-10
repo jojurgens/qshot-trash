@@ -19,7 +19,7 @@ from qshot.core.exceptions import SchemaError
 from qshot.lib.qdebug.helpers import assert_raises, run_test
 from qshot.api.query import QuerySet
 from qshot.api import query_custom
-from qshot.api.query_custom import filter_shots_by_assets
+from qshot.entities.shot.page.shot_sidebox_shotdata_legacy import filter_shots_by_assets
 import qshot.sql
 
 SESSION = {}
@@ -96,7 +96,7 @@ class AssetQueryTest_CompareToOld(_base):
 				AND `Asset`.code = 'billy'
 			 GROUP BY Shot.id ORDER BY Shot.code #8e421
 		 """
-		shot_filter = query_custom.filter_shots_by_assets(**args)
+		shot_filter = filter_shots_by_assets(**args)
 		assert sorted(shot_filter[0][2]) == expect_filter_ids
 
 		shot_query = QuerySet(entity_type='Shot', conditions={'conditions': shot_filter})
