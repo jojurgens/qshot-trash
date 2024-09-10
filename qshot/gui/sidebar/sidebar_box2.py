@@ -747,24 +747,44 @@ class TagFilterBox(ListFilterBox):
 		self.listWidget.setStyleSheet(qshot.qt.style.STYLESHEET.tagListWidget)
 		self.listWidget.setViewMode(QtGui.QListWidget.IconMode)
 		self.listWidget.setSpacing(4)
-
-		with qtw.HBoxLayout(parentLayout=self.mainLayout) as self.bottomLayout:
-			self.nadaCheckBox = qtw.CheckBox(
-				self, 'Show Untagged',
-				objectName='noTagsCheckbox',
-				clicked=lambda *x: self.signal_boxChanged_2018.emit()
-			)
-
-			with qtw.HBoxLayout(parentLayout=self.bottomLayout, spacing=0, margin=0):
-				self.equalNotEqualButton = qtw.PushButton(
-					self, 'Show Selected', flat=True,
-					width=100, height=20,
-					icon=qicons.view.equal.QIcon,
-					clicked=self._toggleOperation
+		with qtw.VBoxLayout(parentLayout=self.mainLayout):
+			with qtw.HBoxLayout():
+				self.nadaCheckBox = qtw.CheckBox(
+					self, 'Show Untagged',
+					objectName='noTagsCheckbox',
+					clicked=lambda *x: self.signal_boxChanged_2018.emit()
 				)
-				self.equalNotEqualButton._equal = True
-			if self.unknownArgs.get('showNadaBox') is False:
-				self.nadaCheckBox.hide()
+
+				with qtw.HBoxLayout(spacing=0, margin=0):
+					self.equalNotEqualButton = qtw.PushButton(
+						self, 'Show Selected', flat=True,
+						width=100, height=20,
+						icon=qicons.view.equal.QIcon,
+						clicked=self._toggleOperation
+					)
+					self.equalNotEqualButton._equal = True
+				if self.unknownArgs.get('showNadaBox') is False:
+					self.nadaCheckBox.hide()
+
+			with qtw.HBoxLayout() as lay:
+				qtw.Label("Match:")
+				self.operatorAll = qtw.RadioButton(
+					self, 'All',
+					objectName='operatorAll',
+					checked=True,
+					clicked=lambda *x: self.signal_boxChanged_2018.emit()
+				)
+				self.operatorAny = qtw.RadioButton(
+					self, 'Any',
+					objectName='operatorAll',
+					clicked=lambda *x: self.signal_boxChanged_2018.emit()
+				)
+				spacer = QtGui.QSpacerItem(
+					1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum
+				)
+				lay.addItem(spacer)
+
+
 
 	def _toggleOperation(self):
 		state = not self.equalNotEqualButton._equal
@@ -786,20 +806,21 @@ class TagFilterBox(ListFilterBox):
 			super(TagFilterBox, self).load(values)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		operator = 'is' if  self.equalNotEqualButton._equal else 'is_not'
+		eq = 'is' if  self.equalNotEqualButton._equal else 'is_not'
+		operator = 'all' if self.operatorAll.isChecked() else 'any'
 		if self.nadaCheckBox.isChecked():
 			return {
 	            'operator': 'all',
 	            '_hello': '3w9u3e8u3e',
-	            'conditions': [self.what, operator, '']
+	            'conditions': [[self.what, eq, '']]
 	        }
 		else:
 			tags = [x.text() for x in self.listWidget.selectedItems()]
 			if tags:
 				return {
-					'operator': 'all',
+					'operator': operator,
 					'_hello': '302ui202',
-					'conditions': [self.what, operator, tags]
+					'conditions': [[self.what, eq, tags]]
 				}
 			return {}
 

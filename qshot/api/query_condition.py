@@ -632,28 +632,45 @@ def tag_hack(field, comparison, value):
 	if comparison=='contains':
 		comparison = 'is'
 
-	eq     = field.__eq__ if comparison=='is' else field.__ne__
-	like   = field.like   if comparison=='is' else field.notlike
-	and_or = m.OR         if comparison=='is' else m.AND
-	sep = c.TAG_SEPARATOR
-
-	x = '%'
+##	eq     = field.__eq__ if comparison=='is' else field.__ne__
+##	like   = field.like   if comparison=='is' else field.notlike
+##	and_or = m.OR         if comparison=='is' else m.AND
+##	sep = c.TAG_SEPARATOR
+##
+##	x = '%'
 	if isinstance(value, basestring):
 		value = [value]
-	if len(value)==1:
-		v = value[0]
-		return and_or(eq(v),
-		              like(u'%#{0}#%'.format(v).replace('#', sep)),
-		              like(u'%#{0}'.format(v).replace('#', sep)),
-		              like(u'{0}#%'.format(v).replace('#', sep)))
-	else:
-		clauses = []
-		for v in value:
-			clauses.extend([eq(v),
-			                like('%#{0}#%'.format(v).replace('#', sep)),
-			                like('%#{0}'.format(v).replace('#', sep)),
-			                like('{0}#%'.format(v).replace('#', sep))])
-	return and_or(*clauses)
+	#if len(value)==1:
+	#	v = value[0]
+	#	return and_or(eq(v),
+	#	              like(u'%#{0}#%'.format(v).replace('#', sep)),
+	#	              like(u'%#{0}'.format(v).replace('#', sep)),
+	#	              like(u'{0}#%'.format(v).replace('#', sep)))
+	#else:
+##	if 1:
+	clauses = []
+	for v in value:
+		tag_clause = []
+		strings = [
+			'%#{}#%'.format(v),
+			'%#{}'.format(v),
+			'{}#%'.format(v)
+		]
+		tag_clause.append(
+			field.__eq__(v) if comparison=='is' else field.__ne__(v)
+		) # equal or equal exact word
+		if comparison == 'is':
+			tag_clause.extend(map(field.like, strings))
+		else:
+			tag_clause.extend(map(field.notlike, strings))
+		clauses.append(m.OR(*tag_clause))
+##		clauses.append(tag_clause)
+	final_clause = (
+		m.AND(*clauses) if comparison=='is' else m.OR(*clauses)
+	)
+	# qshot.sql.print_query(final_clause)
+
+	return final_clause # print(final_clause)
 
 def __cleanup_condition(cond, prettyprint=True):
 	def clean(c):
