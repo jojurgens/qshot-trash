@@ -1,5 +1,7 @@
+# pyright: reportUnusedImport=false
+
 from __future__ import absolute_import
-import os, sys
+import os
 
 import _qshot_bootstrap
 _qshot_bootstrap.CustomImports.sqalchemy()

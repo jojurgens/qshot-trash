@@ -7,6 +7,7 @@ import datetime as dt
 import time, sys, os
 import re
 from sqlalchemy import text as sqtext
+import sqlalchemy.sql.elements
 import qshot
 from qshot.lib.qdebug import typecheck
 from . import SQA_X
@@ -584,6 +585,12 @@ def format_query(statement, bind=None, pretty=True):
 	"""
 	# The old version of this function fails in SqlAlchemy 1.4, which is kind'a
 	# problematic (meaning, whole api is broken). Trying a new way
+	if isinstance(statement, sqlalchemy.sql.elements.BooleanClauseList):
+		return (
+			str(statement.compile(compile_kwargs={"literal_binds": True}))
+			.replace('OR ', '\n\tOR ')
+			.replace('AND ', '\n\tAND ')
+		)
 	if SQA_X:
 		# tryng out this new way
 		# https://docs.sqlalchemy.org/en/14/faq/sqlexpressions.html#rendering-bound-parameters-inline
