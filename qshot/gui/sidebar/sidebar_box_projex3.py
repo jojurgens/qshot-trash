@@ -17,7 +17,7 @@ if qshot.TYPE_CHECKING:
 	from qshot.gui.pages.page_config import PageConfig
 
 
-class XTreeFilterBox3(sidebar_box2.Box2):
+class XTreeFilterBox2(sidebar_box2.Box2):
 	"""
 	Copy of ListFilterBox. Cleaning out various trash, then we'll make it more standalone.
 
@@ -98,7 +98,7 @@ class XTreeFilterBox3(sidebar_box2.Box2):
 			self.listWidget.setMaximumHeight(height)
 
 	def __repr__(self):
-		text = super(XTreeFilterBox3, self).__repr__().split(' object ')
+		text = super(XTreeFilterBox2, self).__repr__().split(' object ')
 		return "%s '%s' %s" % (text[0], self.what, text[-1])
 
 	def fetchData(self, dataGetter=None, **dataGetterKwargs):
@@ -179,7 +179,7 @@ class XTreeFilterBox3(sidebar_box2.Box2):
 		self.signal_boxChanged_2018.emit()
 
 	def buildBox(self):
-		super(XTreeFilterBox3, self).buildBox()
+		super(XTreeFilterBox2, self).buildBox()
 		self._log.debug('')
 		self.mainLayout.setContentsMargins(5, 15, 5, 5)
 
@@ -190,7 +190,7 @@ class XTreeFilterBox3(sidebar_box2.Box2):
 			self.searchLine.setPlaceholderText('Filter Items')
 			self.mainLayout.addWidget(self.searchLine)
 
-		self.listWidget = XTreeFilterWidget3(self, self.what, self.values)
+		self.listWidget = XTreeFilterWidget2(self, self.what, self.values)
 		self.listWidget._selectionChanged.connect(self.onSelectionChanged)
 
 		self.mainLayout.addWidget(self.listWidget)
@@ -259,12 +259,12 @@ class XTreeFilterBox3(sidebar_box2.Box2):
 			self.signal_boxfilters_changed.emit()
 
 
-class XTreeFilterWidget3(xtree.XTreeWidget2):
+class XTreeFilterWidget2(xtree.XTreeWidget2):
 	# signal_selectionChanged = QtCore.Signal(str)
-	_log = loggers.getLogger('qshot.gui.SIDEBAR.XTreeFilterWidget3')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.XTreeFilterWidget2')
 
 	def __init__(self, parent, what, values):
-		super(XTreeFilterWidget3, self).__init__(parent)
+		super(XTreeFilterWidget2, self).__init__(parent)
 		self._log.debug('')
 		assert isinstance(what, basestring)
 		self.DICT = self.__dict__
@@ -382,7 +382,7 @@ class XTreeFilterWidget3(xtree.XTreeWidget2):
 		blocked = self.signalsBlocked()
 		if blockSignals:
 			self.blockSignals(True)
-		super(XTreeFilterWidget3, self).clearSelection()
+		super(XTreeFilterWidget2, self).clearSelection()
 		self.blockSignals(blocked)
 
 	def selectionChanged(self, selected, deselected):
@@ -393,7 +393,7 @@ class XTreeFilterWidget3(xtree.XTreeWidget2):
 		"""
 		self._log.nag('')
 		modifiers = QtGui.QApplication.keyboardModifiers()
-		if modifiers == QtCore.Qt.ShiftModifier:
+		if modifiers == Qt.ShiftModifier:
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
 			qshot._PY3_ERRORS.append('projexBox sorting') # if value is None

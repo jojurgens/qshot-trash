@@ -1,6 +1,41 @@
+import sys
 from qshot.qsix import basestring, unicode
-
 from qshot.qt import QtGui, Qt, QtCore
+
+if __name__=='__main__':
+	import qshot.gui.sidebar.sidebar_box_projex2 as _this
+	_qapp = QtGui.QApplication([])
+	def dataGetter(*x):
+		return [
+			{'name':'AAA', 'code': 'a', 'id': 1},
+			{'name':'BBB', 'code': 'b', 'id': 1},
+			{'name':'CCC', 'code': 'c', 'id': 1}
+		]
+	_args = {
+		#'appPrefsPassToBox': {},
+		'boxObjectName': 'dingDangDong',
+		#'config_page': None,
+		'dataGetter': dataGetter,
+		#'height': 175,
+		#'kwargs': {'boxHeight': None,
+		#		   'boxSuper': 'ListFilterBox',
+		#		   'hello': 'fqw3ry3245'},
+		#'maximumHeight': None,
+		#'parent': <qshot.gui.sidebar.sidebar.SideBarGui object at 0x000001E6A6DF5208>,
+		#'self': <qshot.entities.taskwork.page.taskwork_sidebar_boxes.UserBox 'user_id' at 0x000001E6A6DC6DC8>,
+		#'setHeightFromItemCount': True,
+		#'showFilterBar': True,
+		'values': None,
+		'what': 'user_id'
+	}
+	_box = _this.XTreeFilterBox2(-1, **_args)
+	_box.populate()
+	_box.show()
+	def filtersChanged(*x):
+		print(x)
+	_box.signal_boxfilters_changed.connect(filtersChanged)
+	sys.exit(_qapp.exec_())
+
 
 import qshot
 import qshot.icons2 as qicons
@@ -18,12 +53,24 @@ if qshot.TYPE_CHECKING:
 	from PySide2.QtCore import Qt
 	Qt = Qt # type: PySide2.QtCore.Qt
 
+if qshot._NAVIGATION_HELPER:
+	# Classes with similar/overlapping functionality
+	from .sidebar_box_projex import XTreeFilterBox, XTreeFilterWidget # type:ignore
+	from .sidebar_box_projex2 import XTreeFilterBox2, XTreeFilterWidget2 # type:ignore
+	from .sidebar_box2 import ListFilterBox, _ListFilterWidget # type:ignore
+	from qshot.entities.task.page.task_sidebar_box import TaskFilterBox # type:ignore
+
 class XTreeFilterBox2(sidebar_box2.Box2):
 	"""
-	Copy of ListFilterBox. Cleaning out various trash, then we'll make it more standalone.
+	Copy of ListFilterBox. Cleaning out various trash, then we'll make it
+	more standalone. This is used for filter widgets in some sidebars. It is
+	similar to `qshot.gui.sidebar.sidebar_box2.ListFilterBox`, which is being
+	phased out. The box widget has a listWIdget, usually
+	`XTreeFilterWidget2`,and may contain exctra widgets in addition to that.
 
 	Version 1 was written for the Skattefunn page, and is now used in
-	multiple places. Doing a refactor in sidebar_box_projex2.py, ho hey
+	multiple places. This is a happy, nice\n clean refactor that will
+	gradually replace the older version.
 	"""
 
 	signal_boxfilters_changed = QtCore.pyqtSignal()
@@ -37,7 +84,6 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		    height = None, # type: int | None
 		    boxObjectName = '',
 		    setHeightFromItemCount = True,
-		    setHeightFromItemCount_heightFactorDamnit = 16,
 		    maximumHeight = None, # type: int | None
 		    appPrefsPassToBox = None, # type: dict | None
 		    config_page = None, # type: PageConfig | None
@@ -47,22 +93,32 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 
-		# TODO: The `what` argument decides which db column to populate list with
-		assert parent is not None
-		for k in ('what', 'boxObjectName'):
-			assert isinstance(locals()[k], basestring), TypeError(k)
+		if parent==-1:
+			# debug hack
+			parent = None
+		else:
+			assert parent is not None
 
-		if not what:
-			if 'code' in kwargs:
-				what = kwargs.pop('code')
-			else:
-				raise qshot.exc.ArgumentError('what')
-
+		# TODO: The `what` argument decides which db column to populate list with.
+		# NO what data to identify rows by, Oh what the WHAT
 		self.values = values # type: list[dict] | list[dict] | None
 		self.what = what
 		self.dataGetter = dataGetter
 		self.showFilterBar = showFilterBar
 		self._populated = False
+
+		for k in ('what', 'boxObjectName'):
+			assert isinstance(locals()[k], basestring), TypeError(k)
+		if not what:
+			# Not actually wrong - just being a bit stricter while devving this
+			qshot.RAISE_HELL('what the what')
+			if 'code' in kwargs:
+				what = kwargs.pop('code')
+			else:
+				raise qshot.exc.ArgumentError('what')
+		if values:
+			# Again, not actually wrong
+			qshot.RAISE_HELL('values have value')
 
 		sidebar_box2.Box2.__init__(
 		    self,
@@ -71,10 +127,15 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		    boxObjectName = boxObjectName,
 		    appPrefsPassToBox = appPrefsPassToBox,
 		)
-
 		self._log = loggers.getLogger('qshot.gui.SIDEBAR.XTreeFilterBox.%s' % self.__class__.__name__)
 		self._log.debug('XTreeFilterBox/%s.__init__' % self.__class__.__name__)
+		self.setHeight(height, setHeightFromItemCount, maximumHeight, values)
 
+	def __repr__(self):
+		text = super(XTreeFilterBox2, self).__repr__()
+		return text.replace('object', "'%s'" % self.__dict__.get('what', 'what'))
+
+	def setHeight(self, height, setHeightFromItemCount, maximumHeight, values):
 		if setHeightFromItemCount and values:
 			height = len(values) * 17
 			if maximumHeight and height > maximumHeight:
@@ -90,9 +151,13 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
 
-	def __repr__(self):
-		text = super(XTreeFilterBox2, self).__repr__().split(' object ')
-		return "%s '%s' %s" % (text[0], self.what, text[-1])
+	def _fetchData(self, dataGetter=None, **dataGetterKwargs):
+		# type: (callable | None, dict) -> list[dict]
+		if dataGetter:
+			return dataGetter(**dataGetterKwargs)
+		elif self.dataGetter:
+			return self.dataGetter(**dataGetterKwargs)
+		return []
 
 	def populate(
 		    self,
@@ -109,15 +174,11 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		available) to fetch the data. If the widget is being populated for the
 		first time, it applies any saved settings.
 		"""
-		values = values or []
-		if not values:
-			if dataGetter:
-				values = dataGetter(**dataGetterKwargs)
-			elif self.dataGetter:
-				values = self.dataGetter(**dataGetterKwargs)
-			else:
-				self.listWidget.clear()
-		self.listWidget._populateXListFilterWidget2(values, groupBy=groupBy)
+		values2 = values or self._fetchData()
+		if values2:
+			self.listWidget._populateXListFilterWidget2(values2, groupBy=groupBy)
+		else:
+			self.listWidget.clear()
 
 		if not self._populated and self._appPrefsPassToBox:
 			# _appPrefsPassToBox will apply saved settings, BUT it's only called
@@ -131,7 +192,10 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		# type: (str, str, bool) -> dict | None
 		# FixMe: Filter key, for example user_id in qshot.entities.taskwork.page.taskwork_sidebar.UserBox
 		selectedData = self.getGuiValues()
-		ids = [x['id'] for x in selectedData]
+		if all([isinstance(x, basestring) for x in selectedData]):
+			ids = selectedData
+		else:
+			ids = [x['id'] for x in selectedData]
 		if ids:
 			return {
 			    'operator': 'all',
@@ -194,8 +258,8 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		self.set_box_dirty(False)
 
 	def _getSettingsData(self):
-		"""Get data that will be saved to preferences, in order to restore widget state next time"""
 		# type: () -> dict
+		"""Get data that will be saved to preferences, in order to restore widget state next time"""
 		#qshot.RAISE_HELL('Okay, so I guess this IS used')
 		_PREFSLOG.debug('Get prefs on %s' % self)
 		selected = [
@@ -270,49 +334,9 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 		if values:
 			qshot.RAISE_HELL('call populate separarately')
 
-	def populate(self, values, groupBy=''):
-		qshot.RAISE_HELL('Well, HELLOOO there!')
-		self.clear()
-		if not values:
-			return
-
-		for entry in values:
-			if entry in (None, ''):
-				continue
-				# name = 'unknown'
-				# iconpath = None
-			elif isinstance(entry, basestring):
-				name = entry
-				iconpath = None
-			elif isinstance(entry, dict):
-				name = entry.get('name', entry.get('code', 'FUCKING ERROR'))
-				iconpath = entry.get('icon')
-			else:
-				name, iconpath = entry
-
-			# Not totally sure about this - XTreeWidget displays first column but
-			# filters on second? We're supposed to be able to call self.setFilteredColumns([0]),
-			# but does that work?
-			item = xtree.XTreeWidgetItem(self, [name, name])
-			item.setFixedHeight(20)
-			item.setData(self._dataColumn, Qt.UserRole, entry)
-			if iconpath:
-				if isinstance(iconpath, qicons.Icon):
-					icon = iconpath.getQIcon()
-				elif isinstance(iconpath, basestring):
-					icon = qicons.Icon(iconpath).getQIcon()
-				else:
-					icon = iconpath
-				item.setIcon(0, icon)
-
-			# This has the same effect
-			# item.setData(0, Qt.DisplayRole, entry)
-			# item.setData(1, Qt.EditRole, entry)
-			# item.setData(0, Qt.UserRole, {'code': entry})
-			# second columns is used for filtering??
-			# item.setData(1, Qt.DisplayRole, entry)
-
-	_populateXListFilterWidget = lambda slf, *x: slf.populate(*x)
+	def __repr__(self):
+		text = super(XTreeFilterWidget2, self)
+		return text.replace('object', "'%s'" % self.__dict__.get('what', 'what'))
 
 	def _populateXListFilterWidget2(self, values, groupBy=''):
 		self._rootItems = {}
@@ -342,10 +366,13 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 
 			item = xtree.XTreeWidgetItem(parent)
 			item.setData(0, Qt.UserRole, entry)
-			item.setData(0, Qt.DisplayRole, entry['name'])  # used for filtering text
-			#item.setData(1, Qt.EditRole, entry['name']+'-col_1')  # used for filtering text
-			if entry.get('icon'):
-				item.setIcon(0, qicons.resolveQIcon(entry['icon']))
+			if isinstance(entry, basestring):
+				item.setData(0, Qt.DisplayRole, entry)  # used for filtering text
+			else:
+				item.setData(0, Qt.DisplayRole, entry['name'])  # used for filtering text
+				#item.setData(1, Qt.EditRole, entry['name']+'-col_1')  # used for filtering text
+				if entry.get('icon'):
+					item.setIcon(0, qicons.resolveQIcon(entry['icon']))
 
 	def load(self, values):
 		self.loadListFilterWidget(values)
@@ -357,9 +384,10 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 			data2 = []
 			for i, x in enumerate(data):
 				if x:
-					x = x.copy()
-					if stripIcons:
-						x.pop('icon', None)
+					if not isinstance(x, basestring):
+						x = x.copy()
+						if stripIcons:
+							x.pop('icon', None)
 					data2.append(x)
 			return data2
 		return data
@@ -384,9 +412,8 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 			self.model().layoutChanged.emit()
 			qshot._PY3_ERRORS.append('projexBox sorting') # if value is None
 			# TypeError '<' not supported between instances of 'NoneType' and 'NoneType'
-			selectedItems = self.selectedItems()
 			selectedData = sorted(
-				[x.data(MAIN_COLUMN, Qt.UserRole) for x in selectedItems]
+				[x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
 			)
 			self._selectionChanged.emit(selectedData)
 			return
