@@ -704,17 +704,6 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 	):
 		raise TypeError('app')
 
-	# Checking for exact type of app is a bit of a drag, because just using
-	# `isinstance` stops us from using `qdebug.refresh()` as much as we want to.
-	# We could test for the base class and so on, but for now, we'll simply
-	# check that the app isn't of an obviously wrong type, which may happen
-	# if people get their argument order mixed up.
-	if (
-		any([isinstance(app, x) for x in (str, int, float, list, tuple, dict)])
-		or 'qt' in str(app)
-	):
-		raise TypeError('app')
-
 	if not name:
 		name = str(widget).split(' ')[0][1:]
 	app.register_widget(name, widget, persistent)

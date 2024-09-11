@@ -198,12 +198,18 @@ def _fnd(entity_type,
 	if conditions and fancyfilters:
 		raise Exception('conditions and fancyfilters')
 
-	if conditions and isinstance(conditions['conditions'], dict):
-		# Sanitize - condition dict with another condition dict inside
-		# should maybe move this to query, or have a cleanup conditions function
-		# Shut up, amateur. Conditions should have their own class that do all validation and cleaning
-		conditions = conditions['conditions']
-		assert 'conditions' in conditions
+	if conditions:
+		if isinstance(conditions, dict):
+			if isinstance(conditions['conditions'], dict):
+				# Sanitize - condition dict with another condition dict inside
+				# should maybe move this to query, or have a cleanup conditions function
+				# Shut up, amateur. Conditions should have their own class that do all validation and cleaning
+				conditions = conditions['conditions']
+				assert 'conditions' in conditions
+		elif isinstance(conditions, list):
+			conditions = {'conditions': conditions, 'operator': 'all'}
+		else:
+			raise TypeError('conditions: expected dict')
 
 	if conditions and list(conditions.keys()) == ['conditions']:
 		# Move to Query - no, let's have a cleanup conditions function

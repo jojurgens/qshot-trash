@@ -522,10 +522,6 @@ class ListFilterBox(Box2):
 		self._log.debug('')
 		self.listWidget.loadListFilterWidget(values)
 
-	def load(self, values):
-		qshot.RAISE_HELL('Well, hello there')
-		self.loadBox(values)
-
 	def clearSelection(self, blockSignals):
 		self._log.debug('')
 		self.listWidget.blockSignals(blockSignals)
@@ -566,7 +562,7 @@ class ListFilterBox(Box2):
 
 
 class _ListFilterWidget(QtGui.QListWidget):
-	"""This class is just total shit"""
+	"""This class is just total shit. It is used for the list display in ListFilterBox"""
 	signal_selectionChanged = QtCore.pyqtSignal(str)
 	_log = loggers.getLogger('qshot.gui.SIDEBAR._ListFilterWidget')
 
@@ -797,14 +793,6 @@ class TagFilterBox(ListFilterBox):
 			self.equalNotEqualButton.setText('Hide Selected')
 		self.signal_boxChanged_2018.emit()
 
-	def load(self, values):
-		qshot.RAISE_HELL('Well, hello there')
-		if self._useTagEditor:
-			for tag in values:
-				self.listWidget.addTag(tag)
-		else:
-			super(TagFilterBox, self).load(values)
-
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		eq = 'is' if  self.equalNotEqualButton._equal else 'is_not'
 		operator = 'all' if self.operatorAll.isChecked() else 'any'
@@ -823,6 +811,9 @@ class TagFilterBox(ListFilterBox):
 					'conditions': [[self.what, eq, tags]]
 				}
 			return {}
+
+	def getGuiValues(self):
+		return super(TagFilterBox, self).getGuiValues
 
 	def appPrefs_boxApplyState(self, *args, **kwargs):  # breakpoint
 		ListFilterBox.appPrefs_boxApplyState(self, *args, **kwargs)

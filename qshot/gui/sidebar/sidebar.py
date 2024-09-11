@@ -1,8 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, map2, range2
-
-import datetime as dt
-from warnings import warn
+from qshot.qsix import basestring, map2
 
 import qshot
 from qshot.qt import QtGui, QtCore
@@ -229,8 +226,8 @@ class SideBar(object):
 		_afterSideBarBuild(). Task Sidebar applis prefs in diferent way
 
 		"""
-		assert not isinstance(app, str)
-		assert isinstance(objectName2018, str)
+		assert not isinstance(app, basestring)
+		assert isinstance(objectName2018, basestring)
 		self.DICT = self.__dict__
 		if secretArgument!=92232372309:
 			qshot.RAISE_HELL('secretArgument')
@@ -432,7 +429,7 @@ class SideBar(object):
 		_PREFSLOG.nag('Save settings on %s' % self.objectName())
 
 		box_order = []
-		for i in range2(self.gui.accordion_widget.widget().layout().count()-1):
+		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
 			itemAt = self.gui.accordion_widget.itemAt(i)
 			if isinstance(itemAt, accordion.AccordionItem):
 				box_order.append(self.gui.accordion_widget.itemAt(i)._code)

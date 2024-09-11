@@ -139,10 +139,24 @@ def rvio_command(sessionfile, output, codec='h264',
 			height = height // 2 * 2
 			flags.append('-outres %i %i ' % (width, height))
 
-		flags.append(
-			'-outparams pix_fmt=yuv420p vcc:b=2000000'
-		 	' acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'
-		)
+		flags.append(' '.join(
+			'-outparams',
+			'pix_fmt=yuv420p', # Sets pixel format to YUV420p - dividing color info into one luminance and two chrominance components
+			'vcc:b=2000000', # Video bitrate at 2 Mbps
+			'acc:b=160000', # Audio bitrate at 160 kbps
+
+			# GOP size of 30 frames, defining the interval between I-frames in the\
+			# video stream. Smaller GOP sizes typically improve error recovery and\
+			# make seeking easier but can increase file size.
+			'vcc:g=30',
+
+			# Uses High profile for better compression
+			'vcc:profile=high',
+
+			# Number of B-frames to 0. B-frames can improve video quality but require
+			# more processing power for encoding and decoding.
+			'vcc:bf=0'
+		))
 	else:
 		flags.extend([
 			'-codec "dnxhd"',

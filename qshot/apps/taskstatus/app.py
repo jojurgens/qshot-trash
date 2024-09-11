@@ -50,15 +50,14 @@ class StatusApp(qshot.core.Application):
 
 	def load(self, projectname, conform_length=False, get_snapshots=True, stopwatch=True):
 		self._log.debug('load %s start' % projectname)
-		C = COL.app_load
 		sourcedata, flatdata, displaydata = self.get_data(
 			'Shot', projectname, conform_length=conform_length
 		)
 		# Using constants here as an experiment
 		result = {
-			C.sourcedata: sourcedata,
-			C.flatdata: flatdata,
-			C.displaydata:displaydata,
+			COL.app_load.sourcedata: sourcedata,
+			COL.app_load.flatdata: flatdata,
+			COL.app_load.displaydata:displaydata,
 			#C.weeks: None
 		}
 		self._log.info('load %s done' % projectname)

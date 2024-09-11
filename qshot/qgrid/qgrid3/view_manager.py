@@ -25,11 +25,8 @@ class ViewManager(object):
 	def __init__(
 		    self, parent,
 		    globalGridOptions2018 = None,
-		    classes = None,  # type: dict|None
+		    classes = None, # type: dict|None
 		    controller = None,  # type: qgrid.Controller|None
-		    #model = None,  # type: qgrid.TreeModel|None
-		    #sortBy = '',
-		    #groupBy = '',
 		    gridConfig = None,
 		    setupLayout = True,
 		    initialView = 'gridView',

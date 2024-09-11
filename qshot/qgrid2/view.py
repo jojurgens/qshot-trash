@@ -1005,7 +1005,7 @@ class _ViewBase(_DragDropMixin):
 
 					if item and not item.isGroupingRow:
 						if REFACTOR_2024.use_item_getRowData:
-							item2, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(None, item)
+							item2, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(indexAt)
 							assert item2 is item
 							self._getRowDataStupidDebug(indexAt, item, colConfigX, rowDataX, cellDataX)
 

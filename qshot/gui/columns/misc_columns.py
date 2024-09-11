@@ -11,6 +11,35 @@ class AssetCheckBoxDelegate(qgrid.delegates.CheckBoxDelegate):
 
 
 class TimeOfDayDelegate(qgrid.delegates.BaseDelegate):
+	# Old delegate with various nice colors for diffenet times of day
+	# No longer used, but naybe should reimplement it
+
+	# Old config with Angel's chosen colors from Solan 3
+	_ANGEL_COLORS = {
+		#                 # sabel    # solan3
+		'day':            '#adb2cf', #'#ffff00', # yellow
+		'sunset':         '#d78473', #ff6600', # orange
+		'blue dusk':      '#b77cf3', #'#9933ff', # violet
+		'blue dawn':      '#849ed0', #'#3366ff', # blue
+		'cloudy day':     '#7f9494', #'#669999', # cyanish grey
+		'night':          '#8b6857', #'#993300', # brown
+		'space':          '#ff00ff', # pink
+		'storm':          '#22629a',
+		'moon day':       '#33cc33', # green
+		'sunrise':        '#fcb178', #'#ff0000', # orange
+		##'Blue Dawn':      '#666633',
+		#'Low Sun':        '#ff0000',
+		#'Morning':        '#ff33cc',
+		##'Night':          '#0033cc',
+		#'Afternoon':      '#66ff33',
+		#'Before Sunrise': '#006600',
+		#'Soft Sunrise':   '#ff9933',
+		##'Sunrise':        '#ff6600',
+		#'Soft sunset':    '#cc99ff',
+		##'Sunset':         '#6600cc',
+		#'After Sunset':   '#00ccff',
+		##'Space':          '#996633',
+	}
 
 	def paint(self, painter, option, index):
 		r = option.rect
@@ -26,11 +55,10 @@ class TimeOfDayDelegate(qgrid.delegates.BaseDelegate):
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfigX)
 
 		showSquare = True # dbconfig
-		#if rowDataX.get('projectname')=='solan3':
+
 		# solan3 time of day color
-		import qshot.entities.shot.form.config.old.shitform_cnf_solan3 as solan3
-		if cellDataX['display'] and cellDataX['display'] .lower() in solan3.ANGEL_COLORS:
-			fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cellDataX['display'].lower()])
+		if cellDataX['display'] and cellDataX['display'].lower() in self._ANGEL_COLORS:
+			fontColor = QtGui.QColor(self._ANGEL_COLORS[cellDataX['display'].lower()])
 		else:
 			fontColor = self._cachedColors2['fontColor']['qcolor']
 		#showSquare = True
@@ -60,14 +88,13 @@ class TimeOfDayDelegate(qgrid.delegates.BaseDelegate):
 
 
 class InterestDelegate(TimeOfDayDelegate):
-
+	# Only used on Candidate page
 	def getColors(self, painter, option, index, cell=None, alternatingRowColors=-1, hover=-1):
 		fontColor, backgroundColor = super(InterestDelegate, self).getColors(
 		    painter, option, index, cell, alternatingRowColors, hover)
-		rowdata = cell._rowSourceData
-		from qshot.entities.candidate import ANGEL_COLORS
-		if cell.value in ANGEL_COLORS:
-			fontColor = QtGui.QColor(ANGEL_COLORS[cell.value])
+
+		if cell.value in self._ANGEL_COLORS:
+			fontColor = QtGui.QColor(self._ANGEL_COLORS[cell.value])
 		else:
 			fontColor = self._CACHED_COLORS['fontColor']
 

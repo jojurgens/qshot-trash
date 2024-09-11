@@ -1184,7 +1184,7 @@ class Qpath(PathStr2):
 	def selectfile(self):
 		if sys.platform == 'darwin':
 			import subprocess
-			subprocess.Popen(r'open -R "%s"' % self, shell=True)			
+			subprocess.Popen(r'open -R "%s"' % self, shell=True)
 		elif os.name != 'nt':
 			warn('The selectfile command is Windows only')
 			# dbus-send --session --dest=org.freedesktop.FileManager1 --type=method_call /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems array:string:"file://foo/bar/" string:""
@@ -1750,18 +1750,15 @@ class Qpath(PathStr2):
 		'''
 		if pickle:
 			from qshot.qsix import cPickle
-
 			# Make parent dir and open file.
 			if self.parent:
 				self.mkdir(self.parent)
-				FILE = open(self, 'w')
+				FILE = open(self, 'wb')
 			else: # self is just the file name
-				FILE = open(self.cwd()/self, 'w')
-
+				FILE = open(self.cwd()/self, 'wb')
 			cPickle.dump(data, FILE)
 			FILE.close()
-
-		if isinstance(data, list) or isinstance(data, tuple):
+		elif isinstance(data, list) or isinstance(data, tuple):
 			self.write_lines(data, encoding, errors, linesep, append)
 		else:
 			self.write_text(data, encoding, errors, linesep, append)
@@ -1828,7 +1825,7 @@ class Qpath(PathStr2):
 		'''
 		if pickle:
 			from qshot.qsix import cPickle
-			FILE = open(self, 'r')
+			FILE = open(self, 'rb')
 			try:
 				data = cPickle.load(FILE)
 			except Exception as err:

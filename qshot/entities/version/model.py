@@ -33,12 +33,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	_auto_set_code = False
 	_force_project = False
 
-	"""
-	ALTER TABLE `qshot4`.`version`
-	CHANGE `_thumbnail` `_thumbnail` TEXT CHARSET latin1 COLLATE latin1_swedish_ci NULL,
-	CHANGE `_thumbnail2` `_thumbnail2` TEXT CHARSET latin1 COLLATE latin1_swedish_ci NULL;
-	"""
-
 	name            = sq.Column(sq.VARCHAR(64), **_with_events)            # type: str      | InstrumentedAttribute
 	shotname        = sq.Column(sq.VARCHAR(64), **_no_events)              # type: str      | InstrumentedAttribute
 	seqname         = sq.Column(sq.VARCHAR(64), **_no_events)              # type: str      | InstrumentedAttribute
@@ -92,7 +86,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 	missing_frameranges = sq.Column(sq.Text, **_no_events)
 	blast_version   = sq.Column(sq.Integer, default=0, **_no_events)
-
 	_duplicate = {
 	    'exclude': ['id','created_at','created_by_id','created_by_str',
 	                'updated_at','updated_by_id','updated_by_str',],

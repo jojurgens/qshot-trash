@@ -408,6 +408,7 @@ class PathStr(_base):
 
 	@property
 	def str(self):
+		# type: () -> unicode
 		return u'%s' % self
 
 	# --------------------------------------------------------------------------
@@ -1664,9 +1665,9 @@ class Path(PathStr):
 			# Make parent dir and open file.
 			if self.parent:
 				self.mkdir(self.parent)
-				FILE = open(self, 'w')
+				FILE = open(self, 'wb')
 			else: # self is just the file name
-				FILE = open(self.cwd()/self, 'w')
+				FILE = open(self.cwd()/self, 'wb')
 
 			cPickle.dump(data, FILE)
 			FILE.close()
@@ -1740,7 +1741,7 @@ class Path(PathStr):
 		'''
 		if pickle:
 			from qshot.qsix import cPickle
-			FILE = open(self, 'r')
+			FILE = open(self, 'rb')
 			try:
 				data = cPickle.load(FILE)
 			except Exception as err:

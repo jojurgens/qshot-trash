@@ -59,7 +59,7 @@ class EditColumnTest(object):
 		#rect = view.visualRect(view.model().index(ROWNUMBER, 0))
 		#QTest.mouseClick (view.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
 		#rowId = index.internalPointer()
-		rowDataX = index.internalPointer().rowInfo('row', index2017=index,
+		rowDataX = index.internalPointer().rowInfo('row', index2017=index,  # deprecating, or at least not use internally
 		                                           caller='editAssetDescription')
 
 		rowId = rowDataX['id']

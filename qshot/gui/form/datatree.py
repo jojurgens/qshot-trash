@@ -15,7 +15,6 @@ if qshot.TYPE_CHECKING:
 if 0:#qshot.constants._nav.NOGO:
 	# ToDo; A lot of overlap here:
 	from qshot.gui.form.datatree import DataTreeWidget, DataListWIdget # type: ignore
-	from qshot.gui.sidebar.sidebar_box_projex3 import XTreeFilterBox3, XTreeFilterWidget3 # type: ignore
 
 _LOG = loggers.getLogger(__name__)
 class DataTreeWidget(QtGui.QWidget):

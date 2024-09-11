@@ -239,6 +239,13 @@ class _DragDropMixin(QtCore.QObject):
 		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
 			self.mousePressed.emit(event)
 
+	def _getRowDataStupidDebug(self, index, item, colConfigX, rowDataX, cellDataX):
+		if REFACTOR_2024.use_item_getRowData:
+			colConfigX2, rowDataX2, cellDataX2 = item.rowInfo(index2017=index, caller='_getRowDataStupidDebug')
+			assert colConfigX is colConfigX2
+			assert rowDataX is rowDataX2
+			assert cellDataX == cellDataX2 # not assert is!
+
 	def _mouseMoveEvent(self, event):
 		"""If mouse is over thumbnail's drag area, start drag and drop operation
 		OR show ForbiddenCursor."""
@@ -270,15 +277,11 @@ class _DragDropMixin(QtCore.QObject):
 			if itemAt and not itemAt.isGroupingRow:
 
 				if REFACTOR_2024.use_item_getRowData:
-					item2, colConfigX, rowDataX, cellDataX = itemAt.rowObject.getRowData(indexAt, itemAt)
-					if REFACTOR_2024.use_item_getRowData_validate:
-						colConfigX2, rowDataX2, cellDataX2 = itemAt.rowInfo(index2017=indexAt, caller='Model.data')
-						assert itemAt is item2
-						assert colConfigX is colConfigX2
-						assert rowDataX is rowDataX2
-						assert cellDataX == cellDataX2 # not assert is!
+					item2, colConfigX, rowDataX, cellDataX = itemAt.rowObject.getRowData(indexAt)
+					assert item2 is itemAt
+					self._getRowDataStupidDebug(indexAt, itemAt, colConfigX, rowDataX, cellDataX)
 				else:
-					colConfigX, rowDataX, cellDataX = itemAt.rowInfo(index2017=indexAt, caller='Model.data')
+					colConfigX, rowDataX, cellDataX = itemAt.rowInfo(index2017=indexAt, caller='Model.data') # deprecating, or at least not use internally
 
 				if colConfigX.datatype=='bool':
 					# FixMe: Having to emit dataChanged constantly while hovering
@@ -698,8 +701,23 @@ class _DragDropMixin(QtCore.QObject):
 		indexAt = self.indexAt(event.pos())
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
-			dataUnderCursor = item.rowInfo('row', index2017=indexAt,
-			                               caller='_DragDropMixin._dropEvent')
+
+			"""
+
+			if REFACTOR_2024.use_item_getRowData:
+				item2, colConfigX, rowDataX, cellDataX = itemAt.rowObject.getRowData(indexAt, itemAt)
+				if REFACTOR_2024.use_item_getRowData_validate:
+					colConfigX2, rowDataX2, cellDataX2 = itemAt.rowInfo(index2017=indexAt, caller='Model.data')
+					assert itemAt is item2
+					assert colConfigX is colConfigX2
+					assert rowDataX is rowDataX2
+					assert cellDataX == cellDataX2 # not assert is!
+			else:
+				colConfigX, rowDataX, cellDataX = itemAt.rowInfo(index2017=indexAt, caller='Model.data') # deprecating, or at least not use internally
+
+			"""
+
+			dataUnderCursor = item.rowInfo('row', index2017=indexAt, caller='_DragDropMixin._dropEvent') # deprecating, or at least not use internally
 
 		droppedEntities = []
 		if event.mimeData().hasFormat('droppedEntities'):
@@ -986,18 +1004,23 @@ class _ViewBase(_DragDropMixin):
 						assert item.isGroupingRow == (not indexAt.isValid())
 
 					if item and not item.isGroupingRow:
+						if REFACTOR_2024.use_item_getRowData:
+							item2, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(indexAt)
+							assert item2 is item
+							self._getRowDataStupidDebug(indexAt, item, colConfigX, rowDataX, cellDataX)
+
 						colConfigX, rowDataX, cellDataX = item.rowInfo(
 							returnWhat = ['col','row','cell'],
 							index2017 = indexAt,
 							caller = '_ViewBase._mouseReleaseEvent'
 						)
 						if 'dev' in __file__.lower():
-								ballz = item.rowObject.getRowData(indexAt, item)
-								item2, colConfigX2, rowDataX2, cellDataX2 = ballz
-								assert item is item2
-								assert colConfigX is colConfigX2
-								assert rowDataX is rowDataX2
-								assert cellDataX == cellDataX2 # not assert is!
+							ballz = item.rowObject.getRowData(indexAt, item)
+							item2, colConfigX2, rowDataX2, cellDataX2 = ballz
+							assert item is item2
+							assert colConfigX is colConfigX2
+							assert rowDataX is rowDataX2
+							assert cellDataX == cellDataX2 # not assert is!
 
 						if colConfigX.datatype=='bool' and colConfigX.editable:
 							self.model().modelDataEdited.emit({
@@ -1071,7 +1094,7 @@ class _ViewBase(_DragDropMixin):
 		# type: ( int|list[QtCore.QModelIndex], bool, str) -> None
 		self._log.debug('')
 		self = _cast(TreeView, self)
-		indexes = _cast(list, indexes) # type: list[QtCore.QModelIndex]
+		#indexes = _cast(list, indexes) # type: list[QtCore.QModelIndex]
 
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
@@ -1525,10 +1548,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 	def __init__(self, *x):
 		super(_TreeViewHeader, self).__init__(*x)
-		if qshot.qt._QT6:
-			self.setSectionsMovable(True)
-		else:
-			self.setMovable(True) # Qt5: setSectionsMovable
+		self.setMovable(True) # Qt5: setSectionsMovable
 		self.setStretchLastSection(True)
 		self._styleSheet = None
 		self._defaultFont = self.font()
@@ -1553,9 +1573,8 @@ class _TreeViewHeader(QtGui.QHeaderView):
 			super(_TreeViewHeader, self).mousePressEvent(event)
 		indexAt = self.logicalIndexAt(event.pos())
 		if _qgrid_config.SIGNALS:
-			self.signal_clickedSection.emit(
-				indexAt, self.model().headerData(indexAt, Qt.Horizontal)
-			)
+			self.signal_clickedSection.emit(indexAt,
+			                                self.model().headerData(indexAt, Qt.Horizontal))
 
 
 	def paintSection(self, painter, rect, logicalIndex):

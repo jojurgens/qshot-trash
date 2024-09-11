@@ -32,7 +32,9 @@ def prettyNumberGrouping(item, rowObject, colConfig, rowData):
 	if not value:
 		result['display'] = ''
 	elif isinstance(value, float):
-		result['display'] = '{:.2f}'
+		result['display'] = '{:.2f}'.format(value)
+		if result['display'].endswith('.00'):
+			result['display'] = result['display'][:-1]
 
 	return result
 

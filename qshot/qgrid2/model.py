@@ -685,7 +685,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	def getItem(self, index, caller=''):
 		# Deleted old Model.getItem() debug code - PySide crashes in 2016 (072282f69e1320dc1a69ab45f2f6c149a58071a7)
 		if self.DESTROYED:
+			# This happened again Sep 2024
 			print('getItem: object is destroyed')
+##			return None
 		item = index.internalPointer()  # type: qgrid.TreeItem
 		if item is None:
 			return self.rootItem
@@ -702,9 +704,12 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 					print(msg)
 			return item
 
+			# This happened again Sep 2024
 	def rowCount(self, parent=QtCore.QModelIndex()):
 		if self.DESTROYED:
+			# This happened again Sep 2024
 			print('rowCount: object is destroyed')
+##			return 0
 		parentItem = self.getItem(parent, 'rowCount')
 		return parentItem.childCount()
 

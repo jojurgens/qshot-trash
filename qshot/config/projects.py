@@ -4,9 +4,7 @@ from qshot.qsix import range2
 import os
 import sys
 import qshot as _qshot
-import qshot.icons2 as _qicons
 from qshot.qsix import range2
-_icons = _qicons._ROOT
 
 
 _CHECK_DB_STUFF = {
@@ -57,6 +55,8 @@ def _return_values(values, as_dict):
 
 def project_statuses(as_dict=False):
 	# This will eventually be moved to the database
+	import qshot.icons2 as _qicons
+	_icons = _qicons._ROOT
 	values =  [
 		{'code': 'Pitch',        'icon': _icons + "icons/silly/if_Smile_SH_131553.png"},
 		{'code': 'Active',       'icon': _qicons.shotgun.ip},
@@ -89,6 +89,8 @@ def project_stage(as_dict=False):
 
 def project_types(as_dict=False):
 	# This will eventually be moved to the database
+	import qshot.icons2 as _qicons
+	_icons = _qicons._ROOT
 	values = [
 		{'code': 'Commercial',   'icon': _icons+'qshot/project/project_type/commercial.png'},
 		{'code': 'Feature Film', 'icon': _icons+'qshot/project/project_type/feature_film.png'},
@@ -115,6 +117,8 @@ HAS_FOOTAGE = ['Commercial', 'Feature Film', 'Short Film', 'Music Video', 'Tv Se
 
 def techniques(as_dict=False):
 	# This will eventually be moved to the database
+	import qshot.icons2 as _qicons
+	_icons = _qicons._ROOT
 	values = [
 		{'code': '3d',           'icon': _icons+'qshot/project/technique/3d.png'},
 		{'code': '2d Digital',   'icon': _icons+'qshot/project/technique/2d_digital.png'},

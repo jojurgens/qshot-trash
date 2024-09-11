@@ -276,7 +276,7 @@ def find(entity_type,
 			fancyfilters = None
 		else:
 			conditions = {
-				op.FILTER_OPERATOR: 'any',
+				FILTER_OPERATOR: 'any',
 				CONDITIONS: [
 					['id', IS, include_ids_2021],
 					conditions,

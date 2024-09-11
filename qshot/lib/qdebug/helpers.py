@@ -8,7 +8,7 @@ __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
 	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback', 'coverage_end',
 	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing',
-	'Coverage', 'black_print', 'locals_to_dict', 'dot_dict', 'black_format'
+	'Coverage', 'black_print', 'locals_to_dict', 'dot_dict', 'black_format', 'typecheck2'
 ]
 
 

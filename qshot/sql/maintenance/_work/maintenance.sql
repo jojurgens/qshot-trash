@@ -51,6 +51,7 @@ select count(*) EventLog WHERE entity_type='Version' and attribute_name='project
 SELECT * FROM EventLog where entity_type='Project' and entity_id=1476
 
 shot_id sequence_id path_base projectname name code
+
 /*
 ALTER TABLE qshot4_dev.user
 	DROP COLUMN `shotgun_status`,

@@ -836,7 +836,7 @@ class Controller(QtCore.QObject):
 			self.gridView.setColumnWidths()
 			return
 		else:
-			# Restoring defaults. Domn\t think this is enabled yet
+			# Restoring defaults. Don't think this is enabled yet
 			currentColumnVersion = getattr(self.COLUMNS, '_columnsVersion', None)
 			savedColumnVersion = self.savedSettings.get('columnsVersion', None)
 			if currentColumnVersion and currentColumnVersion != savedColumnVersion:
