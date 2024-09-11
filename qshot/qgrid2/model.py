@@ -90,6 +90,8 @@ class TreeItem(object):
 			index2017 = None, # type: qt.QModelIndex | None
 			caller = ''
 		):
+		if caller!='_getRowDataStupidDebug':
+			caller
 		if self._COUNT_CALLS: self._countCalls('rowInfo')
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible
 		# `index` is required if colConfigX isnt passed;
@@ -402,13 +404,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				return item.rowObject['code']['value']
 
 		if REFACTOR_2024.use_item_getRowData:
-			item2, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
-			if REFACTOR_2024.use_item_getRowData_validate:
-				colConfigX2, rowDataX2, cellDataX2 = item.rowInfo(index2017=index, caller='Model.data')
-				assert item is item2
-				assert colConfigX is colConfigX2
-				assert rowDataX is rowDataX2
-				assert cellDataX == cellDataX2 # not assert is!
+			item2, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index)
+			assert item2 is item
+			self._getRowDataStupidDebug(index, item, colConfigX, rowDataX, cellDataX)
 		else:
 			colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index, caller='Model.data') # deprecating, or at least not use internally
 
@@ -432,6 +430,13 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				return ''
 		return None
 	_modelData = data
+
+	def _getRowDataStupidDebug(self, index, item, colConfigX, rowDataX, cellDataX):
+		if REFACTOR_2024.use_item_getRowData:
+			colConfigX2, rowDataX2, cellDataX2 = item.rowInfo(index2017=index, caller='_getRowDataStupidDebug')
+			assert colConfigX is colConfigX2
+			assert rowDataX is rowDataX2
+			assert cellDataX == cellDataX2 # not assert is!
 
 	def setData(self, index, newValue, role):
 		self._log.debug('')
