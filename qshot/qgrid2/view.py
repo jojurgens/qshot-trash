@@ -976,6 +976,8 @@ class _ViewBase(_DragDropMixin):
 					delegates.checkBoxRect(self, self.visualRect(indexAt))
 				if hovering:
 					item = indexAt.internalPointer()
+					if 'dev' in __file__.lower():
+						assert item.isGroupingRow == (not indexAt.isValid())
 					if item and not item.isGroupingRow:
 						colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
 																	   index2017=indexAt,
@@ -1051,7 +1053,7 @@ class _ViewBase(_DragDropMixin):
 		# type: ( int|list[QtCore.QModelIndex], bool, str) -> None
 		self._log.debug('')
 		self = _cast(TreeView, self)
-		indexes = _cast(list, indexes) # type: list[QtCore.QModelIndex]
+		#indexes = _cast(list, indexes) # type: list[QtCore.QModelIndex]
 
 		#visibleTop = self.indexAt(self.rect().topLeft())
 		#visibleBottom = self.indexAt(self.rect().bottomRight())

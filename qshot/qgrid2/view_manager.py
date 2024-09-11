@@ -15,11 +15,8 @@ from . config import REFACTOR_2024
 from . import config as _qgrid_config
 
 if qshot.TYPE_CHECKING:
-	from .controller import Controller
-	from .model import TreeModel
 	from qshot import qgrid
 
-_icons = os.path.dirname(__file__) + '/ui/icons/'
 
 class ViewManager(object):
 	_log = loggers.getLogger('qshot.qgrid.ViewManager')
@@ -29,10 +26,7 @@ class ViewManager(object):
 		    self, parent,
 		    globalGridOptions2018 = None,
 		    classes = None, # type: dict|None
-		    controller = None, # type: qgrid.Controller|None
-		    model = None, # type: qgrid.TreeModel|None
-		    sortBy = '',
-		    groupBy = '',
+		    controller = None,  # type: qgrid.Controller|None
 		    gridConfig = None,
 		    setupLayout = True,
 		    initialView = 'gridView',
@@ -49,9 +43,7 @@ class ViewManager(object):
 		self.controller = controller  # type: qgrid.Controller
 		self.gridConfig = gridConfig
 		self.currentViewType = ''
-		self.GROUPINGCOCK = None
 		self.currentView = None  # type: qgrid.TreeView|qgrid.ListView # type: ignore
-
 		self._parentName2018 = parentName2018
 
 		self.setupTreeViews()
@@ -90,7 +82,7 @@ class ViewManager(object):
 	def parent(self):
 		return self._parent
 
-	def updateViews(self, model, groupBy='', sortBy='', sort=True, **swallow):
+	def updateViews(self, model, **swallow): # groupBy='', sortBy='', sort=True, **kwargs):
 		if REFACTOR_2024.dont_swallow and swallow:
 			raise Exception('I swallowed')
 		self._log.debug('')

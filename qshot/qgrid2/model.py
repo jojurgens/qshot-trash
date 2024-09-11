@@ -53,34 +53,42 @@ class TreeItem(object):
 		qgrid.store.RowStore.createItems
 
 	_COUNT_CALLS = False
-	def __init__(self, rowObject, parent=None, root=False, displayData=None,
-	             isGroupingRow=False, caller=''):
-		if caller not in ('Mod.__init__',
-		                  'RowStore.createItems',
-		                  'GroupingStore._doCreateGroupItem'):
-			qshot.RAISE_HELL('caller', _DIE_ON_RAISE_HELL, ModelFuckFail, True)
+
+	def __init__(
+		    self,
+		    rowObject, # type: list |
+		    parent=None, # type: RootItem | GroupItem | None # None if this is RootItem, or is that a lie?
+		    root=False,
+		    displayData=None,
+		    isGroupingRow=False,
+		    caller=''
+		):
+		if parent:
+			qshot.RAISE_HELL('this has daddy issues')
 		self.parentItem = parent
-		self.sourceData = rowObject
+		# rowObject is passed here as a dict, and stored on multiple attributes,
+		# but then at some point it's turned into RowData. Huh, da fok?
+		self.sourceData = rowObject # type: dict
+		self.rowObject = rowObject  # type: qgrid.RowData # duplicate
+		self.itemData = rowObject   # type: qgrid.RowData # duplicate
+
 		if CRASHY.trackItems:
 			_ALL_FUCKING_ITEMS.append(self)
 
-		self.DATA = displayData # deprecate?
-		self.rowObject = rowObject # deprecate
-		self.itemData = rowObject # deprecate
-		##isinstance(self.rowObject, qgrid_data.Row)
-		self.isGroupingRow = isGroupingRow
+		self.DATA = displayData # type: qgrid.DisplayData # deprecate?
+		self.itemRowSourceData = None # type: dict # type: ignore
+		self.isGroupingRow = isGroupingRow # type: bool
 
+		#if not REFACTOR_2024.betaSchmeta:
 		self._store = None
-		isinstance(rowObject, qgrid_data.RowDataX) # Not actually true, but this helps us with navigation in WingIde
-		isinstance(displayData, qgrid_data.DisplayData)
 
 	def rowInfo(
 			self,
-			returnWhat='', # type: str | list[str] | tuple[str]
-			colConfigX=None, # type: qgrid.ColumnConfig
-			colName='',
-			index2017=None, # type: qt.QModelIndex | None
-			caller=''
+			returnWhat = '', # type: str | list[str] | tuple[str]
+			colConfigX = None, # type: qgrid.ColumnConfig
+			colName = '',
+			index2017 = None, # type: qt.QModelIndex | None
+			caller = ''
 		):
 		if self._COUNT_CALLS: self._countCalls('rowInfo')
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible
@@ -299,7 +307,7 @@ class RootItem(TreeItem):
 		return recurseChildren(self, rowList)
 
 
-class GroupItem(RootItem):
+class GroupItem(TreeItem):
 	def __init__(
 			self,
 			rowObject,  # type: dict | qgrid.GroupingRow
@@ -309,12 +317,14 @@ class GroupItem(RootItem):
 			groupKey,  # type: str
 			caller=''
 		):
+		from .data import GroupingRow
+		if not isinstance(rowObject, GroupingRow):
+			qshot.RAISE_HELL('GroupingRow')
 		self.groupLevel = groupLevel
 		self.groupDefinition = groupDefinition
 		self.groupSortValue = groupSortValue
 		self.groupKey = groupKey
-		super(GroupItem, self).__init__(rowObject, parent=None, root=False,
-		                                displayData=None, isGroupingRow=True, caller=caller)
+		super(GroupItem, self).__init__(rowObject, isGroupingRow=True)
 		if not REFACTOR_2024.deprecate_item_ROOT_attribute:
 			self.ROOT = False
 
@@ -400,7 +410,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				assert rowDataX is rowDataX2
 				assert cellDataX == cellDataX2 # not assert is!
 		else:
-			colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index, caller='Model.data')
+			colConfigX, rowDataX, cellDataX = item.rowInfo(index2017=index, caller='Model.data') # deprecating, or at least not use internally
 
 		if role == Qt.DisplayRole:
 			return cellDataX['display']
@@ -760,8 +770,7 @@ class TreeModel(_TreeModelCore):
 		headers = self.COLUMNS.getColumnNames()
 		if _UGLY_OLD_GETITEM_METHOD:
 			self.PREVIOUS_GOT_ITEMS2 = []
-		self.rootItem = RootItem(headers, root=True,
-		                         caller='Mod.__init__') # move this down to store
+		self.rootItem = RootItem(headers, root=True) # move this down to store
 		self.setupModelData(caller='Mod.__init__')
 
 	def clear(self, secret=''):
