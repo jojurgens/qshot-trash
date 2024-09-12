@@ -77,7 +77,8 @@ class _Mixin_EditWidget(object):
 		if event.modifiers() & Qt.ControlModifier:
 			if event.key()==Qt.Key_V:
 				self._log.debug('Control+V')
-				mimedata = qth.clipboardMimeData()
+				clipboard = QtGui.QApplication.clipboard()
+				mimedata = clipboard.mimeData()
 				if mimedata.hasImage() or mimedata.hasUrls():
 					self.pasteImage.emit()
 					event.ignore()

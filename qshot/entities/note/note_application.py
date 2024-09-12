@@ -865,7 +865,8 @@ class AttachmentManager(object):
 		self.app.gui.setArrowCursor()
 
 	def paste_image(self, silent=True):
-		mimedata = qth.clipboardMimeData()
+		clipboard = QtGui.QApplication.clipboard()
+		mimedata = clipboard.mimeData()
 
 		if mimedata.hasImage():
 			path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)

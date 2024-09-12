@@ -198,7 +198,8 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 
 		if event.modifiers() & Qt.ControlModifier:
 			if event.key()==Qt.Key_V:
-				mimedata = qth.clipboardMimeData()
+				clipboard = QtGui.QApplication.clipboard()
+				mimedata = clipboard.mimeData()
 				if mimedata.hasImage() or mimedata.hasUrls():
 					self.pasteImageOnUnsavedNote.emit()
 					event.ignore()

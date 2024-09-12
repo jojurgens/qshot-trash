@@ -275,7 +275,10 @@ class Page(entity_page.EntityPage):
 				show_gui_warning = True
 			)
 		else:
-			self.showViewer(currSelection)
+			shiftKeyDown = bool(
+				QtGui.QApplication.keyboardModifiers() & Qt.ShiftModifier
+			)
+			self.showViewer(currSelection, newWindow=shiftKeyDown)
 
 	def showViewer(self, currSelection, newWindow=False):
 		if isinstance(currSelection, (list, tuple)):

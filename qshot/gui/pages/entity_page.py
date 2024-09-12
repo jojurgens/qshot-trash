@@ -316,7 +316,7 @@ class EntityPage(object):
 	@property
 	def app18(self):
 		# type: () -> qshot.application.QshotApp
-		# too soon: 
+		# too soon:
 		qshot.RAISE_HELL('begone, stupid attribute name')
 		return self.app
 
@@ -1327,7 +1327,8 @@ class EntityPage(object):
 
 		elif operation==c.PASTE_IMAGE:
 			paths = []
-			mimedata = qth.clipboardMimeData()
+			clipboard = QtGui.QApplication.clipboard()
+			mimedata = clipboard.mimeData()
 			if mimedata.hasImage():
 				from qshot import Path
 				paths = Path(
@@ -1335,7 +1336,8 @@ class EntityPage(object):
 					).append_date(now=True) # type: Path
 
 				paths.parent.mkdir()
-				image = QtGui.QApplication.clipboard().image()
+				clipboard = QtGui.QApplication.clipboard()
+				image = clipboard.image()
 				image.save(paths)
 			elif mimedata.hasUrls():
 				paths = [url.toLocalFile() for url in mimedata.urls()]
