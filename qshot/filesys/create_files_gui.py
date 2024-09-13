@@ -240,7 +240,7 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	"""
 	if rows[0].sourcedata['project'].path_template != 2020:
 		# Dirty hack, fix later
-		show_qsd_create_dialog([row.sourcedata for row in rows])
+		show_qsd_create_dialog(parent, [row.sourcedata for row in rows])
 		return
 	assert isinstance(parent, QtGui.QWidget)
 	if len(rows)>1:
@@ -271,9 +271,15 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	parent.setCursor(Qt.ArrowCursor)
 	return result
 
-def show_qsd_create_dialog(entities):
+def show_qsd_create_dialog(parent, entities):
+	import os
+	os.environ['THIS_IS_RUNNING_INSIDE_QSHOT_WOOP_WOOP'] = 'CATS BEAT DOGS'
 	projectname = entities[0]['project']['code']
 	qshot.core.support.Environment.get('houdini', projectname)
+
+##	sys.path.insert(0, r'S:\pipeline\qscripts\qsd\qsd-dev')
+##	from qsd.builders.asset.create_asset import CreateAsset
+##	sys.path.pop(0)
 
 	for asset in entities:
 		qsd_gui = r'S:\pipeline\qscripts\qsd\qsd-dev\qsd\builders\asset\show_gui.py'
@@ -290,6 +296,16 @@ def show_qsd_create_dialog(entities):
 		command = r'"C:\Python37\pythonw.exe" %s %s' % (qsd_gui, ' '.join(flags))
 		print(command)
 		subprocess.Popen(command)
+
+##		gui = CreateAsset(
+##			projectdir=asset['project']['code'],
+##			projectname=asset['project']['path_root'],
+##			asset_name=asset['code'], asset_type=asset['type'],
+##			asset_subtype=asset['subtype'],
+##			editable=False,
+##			parent=parent
+##		)
+##		gui.show()
 
 	qshot.core.support.Environment.restore()
 

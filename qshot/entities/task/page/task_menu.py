@@ -207,11 +207,8 @@ class TaskSummaryMenu(qshot.gui.menus.ViewContextMenu):
 
 	def _add_users(self, parent, show_clear=True):
 		import qshot.api as api # lazy import
-		import qshot.entities.user.find as user_find # lazy import
 		task_users = api.requests.get_users_per_step(
 		    self.link_type, self.firstEntity['project_id'], self.step)
-		task_user_ids = [u['id'] for u in task_users]
-
 
 		for usr in task_users:
 			qth.makeAction(parent,

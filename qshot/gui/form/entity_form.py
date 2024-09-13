@@ -554,11 +554,12 @@ class FormWidget(qg.QFrame):
 			return values
 
 	def _isValidColumn(self, name):
-		try:
-			if name in self.current_entity['_custom_columns'].keys():
-				return True
-		except:
-			qshot.report_exception()
+		if self.entity_type in qshot.sql.model._HAS_CUSTOM_COLUMNS:
+			try:
+				if name in self.current_entity['_custom_columns'].keys():
+					return True
+			except:
+				qshot.report_exception()
 
 		return name in self._schema
 
