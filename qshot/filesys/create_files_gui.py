@@ -238,7 +238,7 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	Create asset step folders/files for multiple assets/tasks.
 	Called from Task menu and TaskSummary menu.
 	"""
-	if rows[0].sourcedata['projectname']=='fullgass':
+	if rows[0].sourcedata['project'].path_template != 2020:
 		# Dirty hack, fix later
 		show_qsd_create_dialog([row.sourcedata for row in rows])
 		return
