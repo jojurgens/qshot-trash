@@ -653,8 +653,14 @@ class ProjectNavBar(object):
 			self._header.pageLink_TaskWork.hide()
 			self._header.pageLinkSep_TaskWork.hide()
 
+		self._hideButtons()
 		self._setupProjectMenu()
 		self._setupPageButtonMenu()
+
+	def _hideButtons(self):
+		# Buttons are also shown and hidden by `projectChanged()`
+		# This is for showing and hiding buttons altogether at startup depending on permissions
+		self._header.pageLink_MySpace.setVisible(Permissions.myspace())
 
 	def _setupProjectMenu(self):
 		self._projectMenu = self._ProjectMenuHackbang(self._header._parent, None)

@@ -36,7 +36,7 @@ PAGES = {
 	'standalone_pages': [
 		'Help',
 		'MyTasks',
-		'Tasks',
+		'MySpace',
 		'ColumnSchema',
 		'User',
 		'Note',
@@ -49,7 +49,6 @@ PAGES = {
 		'Hours'
 		],
 	'autoSwitchProject': [
-		'Task',
 		'MyTasks',
 		'ColumnSchema',
 		'Note',

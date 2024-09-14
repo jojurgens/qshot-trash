@@ -78,7 +78,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -150,19 +150,19 @@ class Ui_MainWindow(object):
 		self.buttonGroup.addButton(self.adminButton)
 		self.horizontalLayout_2.addWidget(self.adminButton)
 
-		self.pageLink_MyTasks = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
-		self.pageLink_MyTasks.setMinimumSize(QtCore.QSize(50, 0))
-		self.pageLink_MyTasks.setMaximumSize(QtCore.QSize(50, 24))
+		self.pageLink_MySpace = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
+		self.pageLink_MySpace.setMinimumSize(QtCore.QSize(74, 0))
+		self.pageLink_MySpace.setMaximumSize(QtCore.QSize(50, 24))
 
 		font = QtGui.QFont()
 		font.setPointSize(12)
 		font.setBold(False)
 		font.setWeight(50)
 		font.setKerning(True)
-		self.pageLink_MyTasks.setFont(font)
-		self.pageLink_MyTasks.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_MyTasks.setAutoFillBackground(False)
-		self.pageLink_MyTasks.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.pageLink_MySpace.setFont(font)
+		self.pageLink_MySpace.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_MySpace.setAutoFillBackground(False)
+		self.pageLink_MySpace.setStyleSheet(_fromUtf8("QPushButton{\n"
 "		        color: rgb(40,40,40);\n"
 "		        background-color: transparent;\n"
 "			    border-color: transparent;\n"
@@ -180,12 +180,11 @@ class Ui_MainWindow(object):
 "		        color:lightblue;\n"
 "		        background-color: transparent;\n"
 "			}"))
-		self.pageLink_MyTasks.setCheckable(True)
-		self.pageLink_MyTasks.setChecked(False)
-		self.pageLink_MyTasks.setFlat(True)
-		self.pageLink_MyTasks.setObjectName(_fromUtf8("pageLink_MyTasks"))
-		self.buttonGroup.addButton(self.pageLink_MyTasks)
-		self.horizontalLayout_2.addWidget(self.pageLink_MyTasks)
+		self.pageLink_MySpace.setCheckable(True)
+		self.pageLink_MySpace.setChecked(False)
+		self.pageLink_MySpace.setFlat(True)
+		self.pageLink_MySpace.setObjectName(_fromUtf8("pageLink_MySpace"))
+		self.horizontalLayout_2.addWidget(self.pageLink_MySpace)
 
 		self.pageLink_Hours = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		self.pageLink_Hours.setMinimumSize(QtCore.QSize(56, 0))
@@ -405,6 +404,43 @@ class Ui_MainWindow(object):
 		self.pageLink_Hours.setObjectName(_fromUtf8("pageLink_Hours"))
 		self.horizontalLayout_2.addWidget(self.pageLink_Hours)
 
+		self.pageLink_MyTasks = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
+		self.pageLink_MyTasks.setMinimumSize(QtCore.QSize(50, 0))
+		self.pageLink_MyTasks.setMaximumSize(QtCore.QSize(50, 24))
+
+		font = QtGui.QFont()
+		font.setPointSize(12)
+		font.setBold(False)
+		font.setWeight(50)
+		font.setKerning(True)
+		self.pageLink_MyTasks.setFont(font)
+		self.pageLink_MyTasks.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_MyTasks.setAutoFillBackground(False)
+		self.pageLink_MyTasks.setStyleSheet(_fromUtf8("QPushButton{\n"
+"		        color: rgb(40,40,40);\n"
+"		        background-color: transparent;\n"
+"			    border-color: transparent;\n"
+"			}\n"
+"			QPushButton:hover{\n"
+"		        color: rgb(110,110,110);\n"
+"		        background-color: transparent;\n"
+"			}\n"
+"		    QPushButton:checked{\n"
+"		        color: blue;\n"
+"		        background-color: transparent;\n"
+"		        background-color: transparent;\n"
+"			}\n"
+"		    QPushButton:focus:pressed {\n"
+"		        color:lightblue;\n"
+"		        background-color: transparent;\n"
+"			}"))
+		self.pageLink_MyTasks.setCheckable(True)
+		self.pageLink_MyTasks.setChecked(False)
+		self.pageLink_MyTasks.setFlat(True)
+		self.pageLink_MyTasks.setObjectName(_fromUtf8("pageLink_MyTasks"))
+		self.buttonGroup.addButton(self.pageLink_MyTasks)
+		self.horizontalLayout_2.addWidget(self.pageLink_MyTasks)
+
 		self.horizontalLayout_7 = QtGui.QHBoxLayout()
 		self.horizontalLayout_7.setSpacing(1)
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
@@ -602,7 +638,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon2)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -1694,10 +1730,12 @@ class Ui_MainWindow(object):
 		MainWindow.setWindowTitle(_translate("MainWindow", "Qshot", None))
 		self.adminButton.setWhatsThis(_translate("MainWindow", "top", None))
 		self.adminButton.setText(_translate("MainWindow", "Admin", None))
-		self.pageLink_MyTasks.setWhatsThis(_translate("MainWindow", "top", None))
-		self.pageLink_MyTasks.setText(_translate("MainWindow", "Tasks", None))
+		self.pageLink_MySpace.setWhatsThis(_translate("MainWindow", "top", None))
+		self.pageLink_MySpace.setText(_translate("MainWindow", "MySpace", None))
 		self.pageLink_Hours.setWhatsThis(_translate("MainWindow", "top", None))
 		self.pageLink_Hours.setText(_translate("MainWindow", "Hours", None))
+		self.pageLink_MyTasks.setWhatsThis(_translate("MainWindow", "top", None))
+		self.pageLink_MyTasks.setText(_translate("MainWindow", "Tasks", None))
 		self.pageLink_Note.setWhatsThis(_translate("MainWindow", "top", None))
 		self.pageLink_Note.setText(_translate("MainWindow", "Notes", None))
 		self.noteCountLabel.setText(_translate("MainWindow", "1", None))

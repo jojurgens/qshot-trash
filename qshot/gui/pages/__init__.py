@@ -31,6 +31,9 @@ def get_page_module(page_type, projectname, what, default=None):
 			elif page_type=='overview':
 				import qshot.entities.project.page.overview as module
 				return module
+			elif page_type=='myspace':
+				import qshot.apps.myspace.gui.myspace_page as module
+				return module
 			elif page_type.lower() in _DEPRECATED_PAGES:
 				deprecated = _get_deprecated_page(page_type, projectname, what)
 				if deprecated:
