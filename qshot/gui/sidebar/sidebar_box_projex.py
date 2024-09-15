@@ -1,8 +1,41 @@
-from __future__ import print_function, absolute_import
+import sys
 from qshot.qsix import basestring, unicode
 
 from qshot.qt import QtGui, Qt, QtCore
-q = QtGui
+
+if __name__=='__main__':
+	import qshot.gui.sidebar.sidebar_box_projex as _this
+	_qapp = QtGui.QApplication([])
+	def _dataGetter(*x):
+		return [
+			{'name':'AAA', 'code': 'a', 'id': 1},
+			{'name':'BBB', 'code': 'b', 'id': 1},
+			{'name':'CCC', 'code': 'c', 'id': 1}
+		]
+	_args = {
+		#'appPrefsPassToBox': {},
+		'boxObjectName': 'dingDangDong',
+		#'config_page': None,
+		'_dataGetter': _dataGetter,
+		#'height': 175,
+		#'kwargs': {'boxHeight': None,
+		#		   'boxSuper': 'ListFilterBox',
+		#		   'hello': 'fqw3ry3245'},
+		#'maximumHeight': None,
+		#'parent': <qshot.gui.sidebar.sidebar.SideBarGui object at 0x000001E6A6DF5208>,
+		#'self': <qshot.entities.taskwork.page.taskwork_sidebar_boxes.UserBox 'user_id' at 0x000001E6A6DC6DC8>,
+		#'setHeightFromItemCount': True,
+		#'showFilterBar': True,
+		'values': None,
+		'what': 'user_id'
+	}
+	_box = _this.XTreeFilterBox(-1, **_args)
+	_box.populate()
+	_box.show()
+	def filtersChanged(*x):
+		print(x)
+	_box.signal_boxfilters_changed.connect(filtersChanged)
+	sys.exit(_qapp.exec_())
 
 import qshot
 import qshot.icons2 as qicons
@@ -18,37 +51,52 @@ _PREFSLOG = loggers.getLogger('qshot.SETTINGS_GET.sidebar_box')
 if qshot.TYPE_CHECKING:
 	from qshot.gui.pages.page_config import PageConfig
 
+if qshot._NAVIGATION_HELPER:
+	# Classes with similar/overlapping functionality
+	from .sidebar_box_projex import XTreeFilterBox, XTreeFilterWidget # type:ignore
+	from .sidebar_box_projex2 import XTreeFilterBox2, XTreeFilterWidget2 # type:ignore
+	from .sidebar_box2 import ListFilterBox, _ListFilterWidget # type:ignore
+	from qshot.entities.task.page.task_sidebar_box import TaskFilterBox # type:ignore
+
 
 class XTreeFilterBox(sidebar_box2.Box2):
-	"""
-	Copy of ListFilterBox. Cleaning out various trash, then we'll make it more standalone
-
-	Version 1 was written for the Skattefunn page, and is now used in
-	multiple places. Doing a refactor in sidebar_box_projex2.py, ho hey
-	"""
 
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 
-	def __init__(self,
-				 parent,
-				 what = '',
-				 values = None,
-				 dataGetter = None,
-				 height = None,
-				 boxObjectName = '',
-				 setHeightFromItemCount = True,
-				 setHeightFromItemCount_heightFactorDamnit = 16,
-				 maximumHeight = None, # type: int
-				 appPrefsPassToBox = None, # type: dict
-				 config_page = None, # type: PageConfig
-				 showFilterBar = True,
-				 **kwargs
-				 ):
+	def __init__(
+	        self,
+	        parent,
+	        what = '',
+	        values = None,
+	        dataGetter = None,
+	        height = None,
+	        boxObjectName = '',
+	        setHeightFromItemCount = True,
+	        setHeightFromItemCount_heightFactorDamnit = 16,
+	        maximumHeight = None, # type: int
+	        appPrefsPassToBox = None, # type: dict
+	        config_page = None, # type: PageConfig
+	        showFilterBar = True,
+	        **kwargs
+	    ):
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 
-		# TODO: The `what` argument decides which db column to populate list with
-		assert parent is not None
+		if parent==-1:
+			# debug hack
+			parent = None
+		else:
+			assert parent is not None
+
+
+		# TODO: The `what` argument decides which db column to populate list with.
+		# NO what data to identify rows by, Oh what the WHAT
+		self.values = values # type: list[dict] | list[dict] | None
+		self.what = what
+		self.dataGetter = dataGetter
+		self.showFilterBar = showFilterBar
+		self._populated = False
+
 		for k in ('what', 'boxObjectName'):
 			assert isinstance(locals()[k], basestring), TypeError(k)
 
@@ -58,15 +106,10 @@ class XTreeFilterBox(sidebar_box2.Box2):
 			else:
 				raise qshot.exc.ArgumentError('what')
 
-		self.values = values
-		self.what = what
-		self.dataGetter = dataGetter
-		self.showFilterBar = showFilterBar
-		self._populated = False
 
 		sidebar_box2.Box2.__init__(
 		    self,
-		    parent=parent,  # super
+		    parent=parent,
 		    config_page=config_page,
 		    boxObjectName=boxObjectName,
 		    appPrefsPassToBox=appPrefsPassToBox,

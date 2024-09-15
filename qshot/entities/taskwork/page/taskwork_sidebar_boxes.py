@@ -1,34 +1,14 @@
 import datetime as dt
 import qshot.qt.qtwidgets2 as qtw
-##import qshot.gui.sidebar.datefilterbox.taskworks_datebox as sidebar_DateFilterBox
 import qshot.gui.sidebar.datefilterbox.gui as datefilterbox
-import qshot.gui.sidebar.sidebar_box_projex2 as sidebar_box_projex2
+from qshot.gui.sidebar.sidebar_box_projex2 import XTreeFilterBox2
 import qshot.entities.taskwork.page.taskwork_sidebar_queries as queries
 
 
 class TaskWorkDateBox(datefilterbox.DateFilterBox):
 	_filterColumn = 'date'
 
-
-class BoxWithFilters(sidebar_box_projex2.XTreeFilterBox2):
-	#def loadWithFilters(
-	#	self,
-	#	department, # type: int
-	#	start_date, # type: dt.date
-	#	end_date # type: dt.date
-	#):
-	#	self
-    #
-	#def dataGetter(self, values=None, dataGetter=None):
-	#	if values:
-	#		return values
-	#	if dataGetter:
-	#		return
-    #
-	def populate(self, values=None, dataGetter=None, groupBy='', **kwargs):
-		super(BoxWithFilters, self).populate(values, dataGetter, groupBy, **kwargs)
-
-class ProjectBox(BoxWithFilters):
+class ProjectBox(XTreeFilterBox2):
 	def buildBox(self):
 		super(ProjectBox, self).buildBox()
 		self.showActiveOnly = qtw.CheckBox(
@@ -66,7 +46,10 @@ class ProjectBox(BoxWithFilters):
 		return super(ProjectBox, self).getBoxSettings(updateBoxPrefs)
 
 
-class UserBox(BoxWithFilters):
+class UserBox(XTreeFilterBox2):
+	def __init__(self, *args, **kwargs):
+		super(UserBox, self).__init__(*args, **kwargs)
+
 	def buildBox(self):
 		super(UserBox, self).buildBox()
 		self.showActiveOnly = qtw.CheckBox(
@@ -100,7 +83,7 @@ class UserBox(BoxWithFilters):
 		}
 
 
-class TaskgGroupBox(BoxWithFilters):
+class TaskgGroupBox(XTreeFilterBox2):
 	def buildBox(self):
 		super(TaskgGroupBox, self).buildBox()
 		self.showEnded = qtw.CheckBox(
@@ -131,3 +114,54 @@ class TaskgGroupBox(BoxWithFilters):
 			'ended': self.showEnded.isChecked(),
 			'selected':self.listWidget.selectedData()
 		}
+
+if __name__=='__main__':
+	from qshot.qt import QtGui
+	_qapp = QtGui.QApplication([])
+	#def dataGetter(*x):
+	#	return [
+	#		{'name':'AAA', 'code': 'a', 'id': 1},
+	#		{'name':'BBB', 'code': 'b', 'id': 1},
+	#		{'name':'CCC', 'code': 'c', 'id': 1}
+	#	]
+	#_args = {
+	#	#'appPrefsPassToBox': {},
+	#	'boxObjectName': 'dingDangDong',
+	#	#'config_page': None,
+	#	#'dataGetter': dataGetter,
+	#	#'height': 175,
+	#	#'kwargs': {'boxHeight': None,
+	#	#		   'boxSuper': 'ListFilterBox',
+	#	#		   'hello': 'fqw3ry3245'},
+	#	#'maximumHeight': None,
+	#	#'parent': <qshot.gui.sidebar.sidebar.SideBarGui object at 0x000001E6A6DF5208>,
+	#	#'self': <qshot.entities.taskwork.page.taskwork_sidebar_boxes.UserBox 'user_id' at 0x000001E6A6DC6DC8>,
+	#	#'setHeightFromItemCount': True,
+	#	#'showFilterBar': True,
+	#	'values': None,
+	#	'what': 'user_id'
+	#}
+	_args = {
+		'appPrefsPassToBox': {},
+		'boxHeight': None,
+		'boxObjectName': 'NO_PROJECT/TaskWork-page[3]/SideBar/bx/user_id',
+		'boxSuper': 'ListFilterBox',
+		'height': 175,
+		'hello': 'fqw3ry3245',
+		'maximumHeight': None,
+		'setHeightFromItemCount': True,
+		'values': None,
+		'what': 'user_id'
+	}
+	_box = UserBox(-1, **_args)
+	_box.populate()
+	_box.show()
+	def signal_boxfilters_changed(*x):
+		print('signal_boxfilters_changed', x)
+	def signal_boxChanged_2018(*x):
+		print('signal_boxChanged_2018', x)
+		print('getBoxSettings', _box.getBoxSettings())
+		print('getCondition', _box.getCondition())
+	_box.signal_boxfilters_changed.connect(signal_boxfilters_changed)
+	_box.signal_boxChanged_2018.connect(signal_boxChanged_2018)
+	_qapp.exec_()
