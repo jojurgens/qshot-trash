@@ -563,6 +563,9 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 	def showDayuWidgets(self):
 		# Force Qt.py to use same Qt as QShot
 		os.environ['QT_PREFERRED_BINDING'] = qshot.qt.QT_VERSION
+
+		# C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\vendor\dayu_widgets\__init__.py
+		# C:\qvisten_pipeline\qshot\vendor\dayu_widgets\menu_tab_widget.py
 		import dayu_widgets # type: ignore
 		os.environ.pop('QT_PREFERRED_BINDING')
 		examples_syspath = os.path.dirname(dayu_widgets.__file__)

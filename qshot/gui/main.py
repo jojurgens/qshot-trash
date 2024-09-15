@@ -943,8 +943,9 @@ class PageLoader(object):
 			if currentPage is None:
 				qshot.RAISE_HELL("currentPage not set; can't set project")
 				return
-			elif currentPage.page_type in ('Project', 'Task', 'MyTasks',
-			                               'Note', 'User', 'Help'):
+			elif currentPage.page_type in (
+				'Project', 'Task',  'Note', 'User', 'Help'
+			):
 				self._log.nag("Set page to 'Overview'")
 				self._setPage('Overview', project)
 			elif currentPage.page_type in ('User', 'Render', 'Machines'):
@@ -1047,8 +1048,6 @@ class PageLoader(object):
 				if 'maya' in sys.executable and not page:
 					# maya silliness: default value isnt used
 					page = 'Project'
-				if page=='Task':
-					page = 'MyTasks' # hahaha
 				if page=='Render':
 					page = c.DEADLINE_PAGETYPE
 

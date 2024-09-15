@@ -56,7 +56,6 @@ class PagePanel(stateful2.StatefulSplitter):
 	             lazy = False,
 	             **swallow):
 		typecheck(parent, QtGui.QWidget, True)
-		typecheck(app, (qshot.core.Application, qshot.core.Application2), True)
 		typecheck(trf_parentPage, EntityPage, True)
 		typecheck(trf_pageType, basestring, True)
 		typecheck(trf_tabConfig, dict, False)

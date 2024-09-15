@@ -246,24 +246,7 @@ class PageManager(QtGui.QWidget):
 
 		if entity_type=='Hours':
 			entity_type = 'TaskWorkPivot'
-			"""from qshot.entities.taskwork.page.taskwork_page import Page
 
-			name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
-			page = Page(
-				parent     = self.gui.centralwidget,
-				APPX        = self.app18,
-				project     = project,
-				app_id      = self._app_id, # deprecating
-				config_page = {'hoursPage': True},
-				gridConfig  = {'hoursPage': True},
-				#subTab      = False,
-				#initialView = 'card',
-				#parentPage  = None,
-				objectName2018 = 'hoursPage'
-			)
-			self._allPages.append(page)
-			return page
-			"""
 		pageModule = get_page_module(entity_type, project['code'], 'page')
 
 		if pageModule is None:
@@ -427,17 +410,17 @@ class PageManager(QtGui.QWidget):
 
 			page = self.pages[page_type][project['code']]
 
-		if 'python' in qshot.EXECUTABLE:
-			# huh?
-			headerWidget = self.parent().parent().gui
-			headerWidget.setActive(False)
+##		if 'python' in qshot.EXECUTABLE:
+##			# huh?
+##			headerWidget = self.parent().parent().gui
+##			headerWidget.setActive(False)
 		self.stackedLayout.currentWidget().hide()
 		self.window().repaint()
 
 		if page_type=='Help':
 			self.stackedLayout.setCurrentWidget(page)
 			if 'python' in qshot.EXECUTABLE:
-				headerWidget.setActive(True)
+##				headerWidget.setActive(True)
 				if not os.getenv('QSHOT_SQLITE'):
 					try:
 						defaultPrjDict = qshot.config.projects.default_projects['default']
@@ -461,8 +444,8 @@ class PageManager(QtGui.QWidget):
 		self.stackedLayout.currentWidget().show()
 
 		page._after_page_selected(**after_switch_args or {})
-		if 'python' in qshot.EXECUTABLE:
-			headerWidget.setActive(True)
+##		if 'python' in qshot.EXECUTABLE:
+##			headerWidget.setActive(True)
 
 		try:
 			page.pageGrid.view3().setFocus()

@@ -108,19 +108,20 @@ class CoreApp(object):
 		self._parent_app = parent_app # type: App # type: ignore
 
 		self.reporter = None
-		if self._parent_app and attach_errorlogger:
-			self.reporter = self._parent_app.reporter # type: ignore
-
-		# Setup logging to RollBar
-		# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
 		if attach_errorlogger:
-			from qshot.lib.qdebug import Reporter
-			self.reporter = Reporter(
-				project = self._name.lower(),
-				environment = '%s-b%s' % (self._version, self._minor_version),
-			)
-			if report_exceptions:
-				self.reporter.attach_rollbar(raise_exceptions=True)
+			if self._parent_app and hasattr(self._parent_app, 'attach_errorlogger'):
+				self.reporter = self._parent_app.reporter # type: ignore
+		else:
+			# Setup logging to RollBar
+			# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
+			if attach_errorlogger:
+				from qshot.lib.qdebug import Reporter
+				self.reporter = Reporter(
+					project = self._name.lower(),
+					environment = '%s-b%s' % (self._version, self._minor_version),
+				)
+				if report_exceptions:
+					self.reporter.attach_rollbar(raise_exceptions=True)
 
 		self.logged_in_user = qshot.startup.LoggedInUser.user
 		## self.report_message('Started {} {}'.format(*self._id))
@@ -253,7 +254,7 @@ class CoreApp(object):
 		Connects a child widget or object to the app, enabling it to receive context updates.
 		The child object must implement a `contextChanged` or `context_changed` method to
 		handle these updates.
-		
+
 		This is similar to
 		children that are subscribing to specific context property changes -
 		the difference being that it will get called on *all* context changes,

@@ -1,4 +1,4 @@
-import os as _os
+import os as _os, sys as _sys
 import _qshot_bootstrap
 from .projects import default_projects # type: ignore
 
@@ -73,7 +73,7 @@ class Permissions:
 
 	show_myspace = [
 		'jo.jurgens', 'raymond.kreppene'
-	]
+	] if _sys.version_info.major==3 else []
 
 	@classmethod
 	def admin(cls):

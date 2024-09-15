@@ -345,7 +345,7 @@ class Ui_Form(object):
 "especially when you\'re working.\n"
 "\n"
 "Cats\' collarbones (clavicles) don\'t attach to other bones, giving them\n"
-"their flexibility—but they don\'t help with running. They\'re just dangling\n"
+"their flexibility - but they don\'t help with running. They\'re just dangling\n"
 "there, useless.\n"
 "\n"
 "Cats purr for a variety of reasons: happiness, anxiety,\n"
