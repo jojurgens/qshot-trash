@@ -1,3 +1,26 @@
+"""
+The `CoreApp` class serves as the foundation for many apps in QShot. It
+handles the core functionalities such as managing context changes,
+logging, error reporting, and maintaining relationships between parent and
+child apps or widgets.
+
+CoreApp is typically extended by child classes that provide more specific
+functionality, such as a GUI or handling user interaction. It also
+facilitates error logging (e.g., with RollBar), user management, context
+propagation, and state updates between different parts of an application.
+The class is designed to be flexible, supporting both GUI and non-GUI
+environments, and its methods allow for extensibility in handling various
+application-specific logic.
+
+The class includes methods to:
+- Connect widgets or child objects to the core application, allowing them to receive
+  updates on context changes.
+- Subscribe widgets to specific data changes in the context.
+- Report messages, errors, and logs through external services such as RollBar.
+- Handle GUI-specific behaviors like showing pop-up messages, warnings, or errors.
+- Handle child-parent relationships between apps, allowing for more structured application behavior.
+"""
+
 import datetime as dt
 
 import _qshot_bootstrap
@@ -46,9 +69,21 @@ class CoreApp(object):
 		    **swallow
 		):
 		"""
-		`attach_errorlogger`: Whether to attach the error logger to sys.stderr.
-		`report_exceptions`: Whether to report exceptions.
-		`parent_app`: Parent app - usually None, but may be the main QShot app.
+		Base class for apps. This won't do much on its own, as it is designed to be
+		subclassed by more specific app classes.
+
+        Initializes core properties like app ID, versioning, logging, error reporting,
+        whether it's runnin in a gui, and context management.
+
+        If a parent app is passed, it inherits certain attributes such as
+        error reporting and logging handlers.
+
+        - `attach_errorlogger`: Whether to attach the error logger to sys.stderr.
+        - `report_exceptions`: Whether to report exceptions.
+        - `parent_app`: Parent app - usually None, but may be the main QShot app.
+        - `running_gui`: A flag to indicate whether the app is running in a GUI environment.
+
+
 		"""
 		if swallow:
 			qshot.RAISE_HELL('I swallowed')
@@ -65,12 +100,12 @@ class CoreApp(object):
 			from qshot.loggers import getLogger
 			self._log = getLogger('%s.App (%s)' % (__name__ , self.__class__.__name__))
 
-		# One app may be connected to another app. In this case, the ActivityApp
+		# One app may be connected to another app. For example, the ActivityApp
 		# is usually connected to the QClock app - though it will work fine in
 		# standalone mode. Parent apps do not currently serve any purpose, but
 		# may be used for having the top level app managing preference saving on
 		# shutdown. Really haven't decidced
-		self._parent_app = parent_app # type: QClock # type: ignore
+		self._parent_app = parent_app # type: App # type: ignore
 
 		self.reporter = None
 		if self._parent_app and attach_errorlogger:
@@ -102,14 +137,17 @@ class CoreApp(object):
 		self.push_context()
 
 	def refresh_context(self, *x, **xx):
-		"""Refreshes the context. Must be implemented in the child class."""
+		"""
+		Refreshes the current context. This method must be implemented by subclasses,
+		otherwise an exception will be raised every time `refresh_context` is called.
+		"""
 		raise Exception('Must be implemented on child class')
 
 	def push_context(self):
 		"""
-		Each time context changes, we loop through all child objects (usually
-		Qt widgets) that have registered themselves with the app by calling
-		``app.connect()``.
+		Pushes the current context to all connected child widgets or objects (usually
+		Qt widgets). These will have registered themselves with the app by calling
+		`app.connect()`.
 
 		Any object that has a method named either ``contextChanged`` or
 		``context_changed`` are called with the context. It is then up to each
@@ -121,13 +159,13 @@ class CoreApp(object):
 		Connected children receive the complete context when ever it is changed -
 		and, must decide on their own what to do with the context data.
 		Objects that subscribe to specific data, on the other hand, only receive
-		when that particular value has changed in the context.
+		update calls when that particular value has changed in the context.
 		"""
 		self._log.debug('[context] Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(
 				child, 'contextChanged', getattr(child, 'context_changed', None)
-			)
+			) # type: Callable # type: ignore
 			if func:
 				blocked = None
 				if hasattr(child, 'blockSignals'):
@@ -168,8 +206,9 @@ class CoreApp(object):
 
 	def _push_to_subscribers(self):
 		"""
-		Push relevant context data to subscribed child objects.
-		Subscribers receive updates only if the value has changed.
+		Pushes relevant context data to subscribed child objects.
+		Child objects that subscribe to specific properties in the context only receive updates
+		when the subscribed properties change, as opposed to connected children, who receive all updates.
 		"""
 		for child, properties in self._subscribers:
 			if not properties:
@@ -178,6 +217,7 @@ class CoreApp(object):
 				properties = [properties]
 			data = {}
 
+			# Only update the child if the property has changed since the last context update.
 			for prop in properties:
 				if (not self._previous_context
 					or self.context[prop]!=self._previous_context[prop]):
@@ -210,12 +250,18 @@ class CoreApp(object):
 
 	def connect(self, child, secret = ''):
 		"""
-		Connects a child object to the app so that it can receive updates on
-		context changes. In order for this to happen, the child neds to have a
-		method named `context_changed` or `contextChanged`. This is similar to
+		Connects a child widget or object to the app, enabling it to receive context updates.
+		The child object must implement a `contextChanged` or `context_changed` method to
+		handle these updates.
+		
+		This is similar to
 		children that are subscribing to specific context property changes -
 		the difference being that it will get called on *all* context changes,
 		rather than only when the subscribed property is changed.
+
+		Parameters:
+		- `child`: The child object (usually a Qt widget) to connect to the app.
+		- `secret`: Stupid debug
 		"""
 		if not secret:
 			qshot.RAISE_HELL('Use _connect_child()')
@@ -235,10 +281,12 @@ class CoreApp(object):
 
 	def subscribe(self, widget, keys):
 		"""
-		Makes a child object subscribe to changes to specific properties on the context.
-		Subscribes a child object, so that it receives updates for specific properties
-		in the context. The child must have a method named propsChanged that will be
-		called automatically with the updated values.
+		Subscribes a child object to specific properties within the app's context.
+		When those properties change, the widget's `propsChanged` method is called with the updated values.
+
+		Parameters:
+		- widget: The widget that subscribes to context property changes.
+		- keys: A list of properties the widget is interested in.
 		"""
 		if isinstance(keys, basestring):
 			keys = [keys]
@@ -261,7 +309,16 @@ class CoreApp(object):
 		    level = 'info',
 		    prefix=''
 		):
-		"""Send data to RollBar - or any other service we may support in the future."""
+		"""
+		Sends a message to an external logging service (like RollBar, or any other service we may support in the future).
+
+		Parameters:
+		- msg: The message to log.
+		- extra_data: Additional metadata to include with the log message.
+		- payload_data: Specific data about the environment or app state to be included.
+		- level: The log level (e.g., 'info', 'error').
+		- prefix: An optional prefix for the message text.
+		"""
 		assert msg
 		payload_data = payload_data or {}
 		payload_data.update({
@@ -293,12 +350,29 @@ class CoreApp(object):
 			print(text)
 
 	def show_error(self, text, dialog_title=''):
+		"""
+		Shows an error message to the user.  If running in a gui, it will show an error dialog.
+		Otherwise, it raises an Exception.
+
+		Parameters:
+		- text: The error message to display.
+		- dialog_title: The title of the error dialog (for GUI environments).
+		"""
 		if self._running_gui:
 			self.window.showError(title=dialog_title, message=text)
 		else:
 			raise Exception(text)
 
 	def show_warning(self, text='', dialog_title='', none_gui='warn'):
+		"""
+		Displays a warning message. Depending on the environment, it will either show a GUI warning dialog,
+		print the warning, or raise a RuntimeError.
+
+		Parameters:
+		- text: The warning message to display.
+		- dialog_title: The title of the warning dialog (for GUI environments).
+		- none_gui: How to handle non-GUI environments ('warn' will log the warning, 'raise' will raise an error).
+		"""
 		if self._running_gui:
 			self.window.showWarning(title=dialog_title, message=text)
 			print('WARNING: ' + text)
@@ -325,4 +399,4 @@ class CoreApp(object):
 		How to identify each widget in the saved settings. Qshot uses objectName(),
 		but that requires making sure that every objectName is unique
 		"""
-		raise NotImplementedError('save_settings')
+		raise NotImplementedError('Havent figured this out yet')
