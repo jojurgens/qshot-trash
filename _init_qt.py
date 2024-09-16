@@ -18,8 +18,8 @@ import os, sys, time
 
 _PRINT_TIMING = True
 
-_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\cow1.jpg"
-_MAX_DIMENSIONS = (500, 700)
+_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\cow2a.jpg"
+_MAX_DIMENSIONS = (600, 800)
 _AI = True # let the user know if splash is AI
 _TEXT_TOP = False
 _COLOR_AI = 'black'
@@ -336,13 +336,13 @@ def show_qshot_splashscreen(
 
             if _AI:
                 font = QtGui.QFont()
-                font.setPixelSize(12)
+                font.setPixelSize(14)
                 painter.setFont(font)
 
                 self._setPen(_COLOR_AI, painter)
                 x, y, w, h = r.x(), r.y(), self.width(), self.height()
                 painter.drawText(
-                    (x + w - 30), (y + 10), 20, 20, Qt.AlignRight | Qt.AlignTop,
+                    (x + w - 40), (y + 10), 20, 20, Qt.AlignRight | Qt.AlignTop,
                     'AI'
                 )
 

@@ -1,4 +1,4 @@
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import
 from qshot.qsix import map2
 __all__ = ['Config2']
 
@@ -18,7 +18,6 @@ class Config(object):
 		self.config = {}
 		self.qshot = {}
 
-		tm = time.time()
 		result = db.execute_query("SELECT * FROM config WHERE retired=0",
 		                          query_name = 'q::api.config.Config #98788')
 		for res in result:
@@ -153,7 +152,6 @@ class Config2(Config):
 		self.config = {}
 		self.qshot = {}
 
-		tm = time.time()
 		result = db.execute_query(
 			"SELECT * FROM config WHERE retired=0",
 			query_name = 'q::api.config.Config #98789'
