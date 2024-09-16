@@ -244,6 +244,10 @@ class GuiConfig(object):
 			return page
 
 		initial_page = settings.get('initial_page')
+
+		if initial_page=='MySpace':
+			return 'Project'
+
 		if initial_page in ('Help', None, ''):
 			initial_page = 'Project'
 
