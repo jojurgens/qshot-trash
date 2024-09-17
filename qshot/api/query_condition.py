@@ -17,7 +17,7 @@ import qshot.lib
 import qshot.sql.model as m
 from qshot.sql.model import NOT, OR, AND
 from qshot.sql.schema import SCHEMA
-from ._base import Keywords as kw
+from ._base import Keywords as kw, Operators as op
 from . import query as api_query
 
 
@@ -622,33 +622,89 @@ def _on_date(attr, value):
 	clause = m.and_(attr >= start_str, attr < end_str)
 	return clause
 
+
 def tag_hack(field, comparison, value):
 	"""
-	Hacky tag clause builder. Tags behave as if they were lists as far as the
-	gui is concerned, but are actually just strings where the tags are
-	separated by '#'"""
-	if comparison not in ('is','is_not'):
+    Constructs a SQLAlchemy expression to filter records based on tag conditions.
+
+    Tags in the database are stored as concatenated strings separated by '#'. This function
+    emulates list-like behavior for tag filtering in the GUI by translating tag conditions
+    into appropriate SQLAlchemy expressions.
+
+    **Examples:**
+
+    1. **Single Tag Filter:**
+
+        - **Condition:** `tagstr is ['a']`
+        - **SQL Clause:**
+            ```
+            "Shot".tagstr = 'a'
+            OR "Shot".tagstr LIKE '%#a#%'
+            OR "Shot".tagstr LIKE '%#a'
+            OR "Shot".tagstr LIKE 'a#%'
+            ```
+
+    2. **Multiple Tags with 'is':**
+
+        - **Condition:** `tagstr is ['a', 'b']`
+        - **SQL Clause:**
+            ```
+            ("Shot".tagstr = 'a' OR "Shot".tagstr LIKE '%#a#%' OR "Shot".tagstr LIKE '%#a' OR "Shot".tagstr LIKE 'a#%')
+            AND
+            ("Shot".tagstr = 'b' OR "Shot".tagstr LIKE '%#b#%' OR "Shot".tagstr LIKE '%#b' OR "Shot".tagstr LIKE 'b#%')
+            ```
+
+    3. **Multiple Tags with 'in':**
+
+        - **Condition:** `tagstr in ['a', 'b']`
+        - **SQL Clause:**
+            ```
+            "Shot".tagstr = 'a' OR "Shot".tagstr LIKE '%#a#%' OR "Shot".tagstr LIKE '%#a' OR "Shot".tagstr LIKE 'a#%'
+            OR
+            "Shot".tagstr = 'b' OR "Shot".tagstr LIKE '%#b#%' OR "Shot".tagstr LIKE '%#b' OR "Shot".tagstr LIKE 'b#%'
+            ```
+
+    **Parameters:**
+
+    - `field` (`sqlalchemy.orm.attributes.InstrumentedAttribute`): The SQLAlchemy model field representing the tag string (e.g., `Shot.tagstr`).
+    - `comparison` (`str`): The comparison operator. Supported operators:
+        - `'is'`: Checks if the tag string contains **all** specified tags.
+        - `'is_not'`: Checks if the tag string does **not** contain **any** of the specified tags.
+        - `'in'`: Checks if the tag string contains **any** of the specified tags.
+        - `'not_in'`: Checks if the tag string does **not** contain **any** of the specified tags.
+    - `value` (`str` or `list` of `str`): The tag or list of tags to filter by.
+
+    **Returns:**
+
+    - `sqlalchemy.sql.elements.BooleanClauseList`: A SQLAlchemy expression that can be used in query filters to apply the tag conditions.
+
+    **Raises:**
+
+    - `UserWarning`: If an unsupported comparison operator is provided.
+    - `FilterError`: If an invalid comparison operator is used or other filtering errors occur.
+
+    **Notes:**
+
+    - This function is considered a workaround due to the current tag storage mechanism.
+	  It is recommended to refactor the tag system to use a separate tags table or JSON fields
+	  for more efficient and scalable querying.
+    - The function constructs multiple `LIKE` clauses to simulate list behavior,
+	  which can lead to complex and potentially inefficient SQL queries.
+
+	The above was written by ChatGPT. Let me just add that thisis one of the
+	most embarassing turds that have been lying there stinking for years.
+	"""
+	## print(field.name, comparison, value)
+
+	if comparison not in (op.IS, op.IS_NOT, op._IN, op._NOT_IN):
 		warnings.warn('comparision must be is/is_not')
 	if comparison=='contains':
 		comparison = 'is'
-
-##	eq     = field.__eq__ if comparison=='is' else field.__ne__
-##	like   = field.like   if comparison=='is' else field.notlike
-##	and_or = m.OR         if comparison=='is' else m.AND
-##	sep = c.TAG_SEPARATOR
-##
-##	x = '%'
 	if isinstance(value, basestring):
 		value = [value]
-	#if len(value)==1:
-	#	v = value[0]
-	#	return and_or(eq(v),
-	#	              like(u'%#{0}#%'.format(v).replace('#', sep)),
-	#	              like(u'%#{0}'.format(v).replace('#', sep)),
-	#	              like(u'{0}#%'.format(v).replace('#', sep)))
-	#else:
-##	if 1:
+
 	clauses = []
+
 	for v in value:
 		tag_clause = []
 		strings = [
@@ -656,21 +712,27 @@ def tag_hack(field, comparison, value):
 			'%#{}'.format(v),
 			'{}#%'.format(v)
 		]
+
 		tag_clause.append(
-			field.__eq__(v) if comparison=='is' else field.__ne__(v)
-		) # equal or equal exact word
-		if comparison == 'is':
+			field.__eq__(v) if comparison in (op.IS, op._IN) else field.__ne__(v)
+		)
+
+		if comparison in (op.IS, op._IN):
 			tag_clause.extend(map(field.like, strings))
+			clauses.append(m.OR(*tag_clause))
 		else:
 			tag_clause.extend(map(field.notlike, strings))
-		clauses.append(m.OR(*tag_clause))
-##		clauses.append(tag_clause)
-	final_clause = (
-		m.AND(*clauses) if comparison=='is' else m.OR(*clauses)
-	)
-	# qshot.sql.print_query(final_clause)
+			clauses.append(m.AND(*tag_clause))
 
-	return final_clause # print(final_clause)
+	if comparison in (op.IS, op.IS_NOT, op._NOT_IN):
+		final_clause = m.AND(*clauses)
+	else:
+		final_clause = m.OR(*clauses)
+
+	##print(f"CONDITION: {field.name} {comparison} {value}")
+	##print('TAG CLAUSE: ' + qshot.sql.format_query(final_clause))
+	return final_clause
+
 
 def __cleanup_condition(cond, prettyprint=True):
 	def clean(c):
