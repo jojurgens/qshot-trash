@@ -1,13 +1,11 @@
-from __future__ import print_function
 import pprint
 
 from qshot.qt import QtGui, Qt, QtCore
-from qshot.qsix import basestring
-from qshot.qsix import unicode
-from qshot.qsix import range2
+from qshot.qsix import basestring, unicode, range2
 q = QtGui
 
 import qshot
+from qshot import api
 from qshot import icons2 as qicons
 from qshot import constants as c
 from qshot import loggers
@@ -796,6 +794,23 @@ class TagFilterBox(ListFilterBox):
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		eq = 'is' if  self.equalNotEqualButton._equal else 'is_not'
 		operator = 'all' if self.operatorAll.isChecked() else 'any'
+
+		if self.operatorAll.isChecked():
+			if self.equalNotEqualButton._equal:
+				# Searching for shots with ALL selected tags
+				eq = api.Operators.IS
+			else:
+				# Searching for shots with NONE of the selected tags
+				eq = api.Operators.IS_NOT
+		else:
+			if self.equalNotEqualButton._equal:
+				# Searching for shots with ALL selected tags
+				eq = api.Operators._IN
+			else:
+				# Searching for shots with none of the selected tags
+				# Actually the same as IS_NOT, but whatev, anywho
+				eq = api.Operators._NOT_IN
+
 		if self.nadaCheckBox.isChecked():
 			return {
 	            'operator': 'all',

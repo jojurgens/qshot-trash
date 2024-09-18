@@ -6,7 +6,7 @@ __all__ = [
     'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
     'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
     'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type',
-    '_return_entitity', 'verbose_name', 'resolve_one_strict',
+    '_return_entitity', 'verbose_name', 'resolve_one_strict', 'Operators',
 
     # deprecated:
     'resolve_entity'
@@ -49,6 +49,8 @@ class Keywords:
 	is_              = 'is'
 	isnot            = 'is_not'
 	is_not           = isnot
+	in_              = 'in'
+	not_in           = 'not_in'
 
 	contains         = 'contains'
 	not_contains     = 'not_contains'
@@ -100,6 +102,8 @@ class Operators: # refactor of above KeyWords class
 
 	IS              = 'is'
 	IS_NOT          = 'is_not'
+	_IN              = 'in' # tag queries only at this point
+	_NOT_IN          = 'not_in' # tag queries only at this point
 
 	CONTAINS        = 'contains'
 	NOT_CONTAINS    = 'not_contains'
