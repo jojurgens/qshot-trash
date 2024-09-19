@@ -358,12 +358,13 @@ def extract_filesystem_version(imseqs, # type: list[FileSequence]
 
 	if step in ('light', 'render', 'preview'):
 		if extract_passes:
-			# Qvisten specific - extract render passes based on file name
-			render_passes, beauty, colorspace = extract_render_passes(imseqs)
-			if render_passes == 'ExtractAovError':
-				# N:/spermageddon/feature/output/render/q093.0/shots/q093.0_s011.0/set-v002/
-				##extract_render_passes(imseqs) # once more, with feeling (for debugging)
-				return []
+			try:
+				# Qvisten specific - extract render passes (aovs) based on the file name
+				render_passes, beauty, colorspace = extract_render_passes(imseqs)
+			except:
+				# Obviosuly running this again doesnt help at all, but we can set a
+				# breakpoint here and look at what's failing
+				render_passes, beauty, colorspace = extract_render_passes(imseqs)
 		else:
 			render_passes, beauty = None, None, imseqs
 		if not beauty:
@@ -380,10 +381,23 @@ def extract_filesystem_version(imseqs, # type: list[FileSequence]
 
 def extract_render_passes(imseqs):
 	# type: (list[FileSequence]) -> tuple[list, list]
-	"""Extract passes (beauty, zdepth, etc) from a list of `FileSequence` objects (image sequences)"""
+	"""Extract passes/AOVs (beauty/rgba, diffuse, zdepth, etc) from a list of image sequences
+
+	  * `beauty` is new standard as of 2024 on FullGass,
+	     meaning rgba pass with '-beauty' in filename
+	  * `main` is the same type of rgba pass, but WITHOUT '-beauty'
+	     in the filename. This is still used on Sabeltann 2
+
+	This function contains an INSANE amount of (hopefully) redundant error
+	checking, for cases where we have both none-beauty and -beauty rgba passes
+	in the same folder. This was a huge problem at some point, but surely
+	won't happen again (hides under a table)
+	"""
 	render_passes, beauty = None, None
 	beauty, main, aovs = [], [], {}
+
 	colorspace = 'ACEScg' if 'ACEScg' in imseqs[0].path_full else ''
+
 	for imq in imseqs: # imq = imseqs[0]
 		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004-crypto_asset').groups()
 		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004.crypto_asset').groups()
@@ -406,8 +420,7 @@ def extract_render_passes(imseqs):
 		if match:
 			groups = match.groups()
 			if len(groups)==3 and groups[2]:
-				#group = search.group()
-				if groups[2]=='beauty':
+				if groups[2].lower() in ('beauty', 'rgba'):
 					# We no longer use 'beauty' in the file names (last seen in
 					# Version id=230617 from 2022-08-04), but keeping this for backwards
 					# compatibility. The beauty pass simply doesn't have any aov name
@@ -422,21 +435,17 @@ def extract_render_passes(imseqs):
 			else:
 				main.append(imq)
 		else:
-			### Try again with older regex that used to work until someone suddenly changed
-			### render filename scheme, at some point in spring 2023
-			##search = re.search("(?<=-v\d{3}\.)[\w-]+", name)
-			##if search:
-			##	group = search.group()
-			##	if group=='beauty':
-			##		beauty.append(imq)
-			##	else:
-			##		aovs.setdefault(group, [])
-			##		aovs[group].append(imq)
-			##else:
+			# Try again with older regex that used to work until someone suddenly changed
+			# render filename scheme, at some point in spring 2023
+			## re.search("(?<=-v\d{3}\.)[\w-]+", name)
 			main.append(imq)
-
-	# All this beauty stuff is probably redundant as of fall 2022...
+	# ----------------------------------------------------------------------------------
+	# Absolutely INSANE amount of bug checking, should probably deprecate
+	# or move this cause its just too much...
 	if main and beauty:
+		# Old bugfix for cases where we had BOTH beauty and none-beauty RGBA
+		# passes in same folder. Will probably start happening again the moment
+		# I remove this, so not jinxing anything at the moment.
 		if len(main)==2 and len(beauty)==1:
 			if not sorted([x.filetype for x in main]) == ['exr', 'jpg']:
 				return handle_error('Not exr/jpg 1', locals())
@@ -450,6 +459,10 @@ def extract_render_passes(imseqs):
 			return aovs, main, colorspace
 
 		elif len(main)==1 and len(beauty)==2:
+			# Most likely jpg/exr mismatch - I think this used to be a problem
+			# where exr would have beauty on filename while jpg did not. Again,
+			# prtetty sure this is no longer the case in 2024, but not taking any chanses
+			# anything
 			if not sorted([x.filetype for x in beauty]) == ['exr', 'jpg']:
 				return handle_error('Not exr/jpg 2', locals())
 			if beauty[0].frameranges['existing'] != beauty[1].frameranges['existing']:
@@ -462,41 +475,50 @@ def extract_render_passes(imseqs):
 			return aovs, beauty, colorspace
 
 		elif len(main)==1 and len(beauty)==1:
+			# Oh god i dont know...
 			if not len(main[0].files) == len(beauty[0].files):
-				return handle_error('Total Fail 8981', locals())
+				handle_error('Total Fail 8981', locals())
 
 			if not main[0].frameranges['existing']  == beauty[0].frameranges['existing']:
-				return handle_error('Total Fail 1221', locals())
+				handle_error('Total Fail 1221', locals())
 
 			if main[0].filetype=='exr' and beauty[0].filetype=='jpg':
-				return handle_error('this_is_just_madness 1', locals())
+				handle_error('this_is_just_madness 1', locals())
 				#this_is_just_fucking_madness(main[0], beauty[0])
 
 			elif main[0].filetype=='jpg' and beauty[0].filetype=='exr':
-				return handle_error('this_is_just_madness 2', locals())
+				handle_error('this_is_just_madness 2', locals())
 				#this_is_just_fucking_madness(beauty[0], main[0], DO_IT=True)
 			else:
-				return handle_error('Unknown error 7356', locals())
+				handle_error('Unknown error 7356', locals())
+			beauty = main + beauty
 
-	elif main:
-		filetypes = sorted([x.filetype for x in main])
+	elif main or beauty:
+		# Most of the time we can PROBABLY ignore all the crap above and just focus on this
+		if main:
+			# From now on, we'll only deal with beauty, meaning the happy shiny RGBA pass
+			# This is assuming that there wont be even MORE fuckups
+			# 2024-09-20
+			beauty = main
+			del main
+
+		filetypes = sorted(set([x.filetype for x in beauty]))
 		# fixme:
 		# exr, png, tif
 		#     N:\spermageddon\feature\output\render\q202.0\shots\q202.0_s002.0\main-v005
 		# exr only
 		#     N:\spermageddon\feature\output\render\q202.0\shots\q202.0_s002.0\main-v005
 		if filetypes==['exr']:
-			#return handle_error('Only found exr with no jpg', locals())
-			return aovs, main, colorspace
+			handle_error('Only found exr with no jpg', locals())
+		elif filetypes in (['jpg'], ['jpg']):
+			handle_error('Only jpgh or png exr with no exr', locals())
 		elif filetypes not in (['exr', 'jpg'], ['exr', 'png']):
-			return handle_error('Did not find pair of exr and jpg/png', locals())
-		elif len(main)==2:
-			return aovs, main, colorspace
+			handle_error('Did not find pair of exr and jpg/png', locals())
+		elif len(beauty)==2:
+			# this lookin real good, we happy now
+			pass
 		else:
-			return handle_error('Shit got sick...', locals())
-	elif beauty:
-		if sorted([x.filetype for x in beauty]) != ['exr', 'jpg']:
-			return handle_error('Total Fail 3469', locals())
+			handle_error('Shit got sick...', locals())
 	return aovs, beauty, colorspace
 # Sperm AOV fail
 # N:/spermageddon/feature/output/render/q049.5/shots/q049.5_s004.0/Crowd-v003/q049.5_s004.0-Crowd-v003-crypto_asset.%05d.exr

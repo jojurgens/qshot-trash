@@ -1,9 +1,7 @@
-from __future__ import print_function, absolute_import, division
 from qshot import api, Path
 from qshot.lib.qpath import FILETYPES_MOVIE
 import qshot.sql.events
 import qshot.lib.video as vid
-from PIL import Image
 from qshot.thumbnail.image import ImageInfo
 
 
@@ -44,6 +42,7 @@ def basj(projectname, versions=None, events=False, commit=True):
 
 def set_version_info(v, path=''):
 	# type: (Version, Path|str) -> None
+
 	if path:
 		path = Path(path)
 	else:
