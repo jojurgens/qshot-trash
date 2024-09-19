@@ -116,10 +116,13 @@ def run_maintenance():
 		'set_version_wh', # `version_set_sizes` missed some
 		'sequence_task_status',
 		'set_taskwork_groupname',
-		'set_entity_counts'
-		):
-		cmd = (r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'\
-	           .format(root=qshot.ROOT, cmd=cmd))
+		'set_entity_counts',
+		'fix_versions'
+	):
+		cmd = (
+			r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'
+			.format(root=qshot.ROOT, cmd=cmd)
+		)
 		print('%s - Execute command: %s' % (dt.datetime.now(), cmd))
 		os.system(cmd)
 

@@ -179,9 +179,10 @@ def main():
 		from qshot.sql._maintenance.maintenance import set_version_wh
 		set_version_wh()
 
-	if 'fix_version_names' in what or what==['all']:
-		from qshot.apps.scan_versions._cleanup_version_names import fix_stupid_versionnames
-		fix_stupid_versionnames()
+	if 'fix_versions' in what or what==['all']:
+		from qshot.sql._maintenance import version_fixes
+		version_fixes.fix_stupid_versionnames()
+		version_fixes.fix_version_length()
 
 
 	#if 'hello':
