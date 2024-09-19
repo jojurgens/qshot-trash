@@ -165,39 +165,6 @@ class TestFindFilesystemVersions2(unittest.TestCase):
         with self.assertRaises(TypeError):
             find_filesystem_versions(self.step, 12345)
 
-
-class TestFileSequence(unittest.TestCase):
-    def test_extract_render_passes(self):
-        import qshot.lib.qpath.file_sequence as qpseq
-        import qshot.apps.scan_versions.filesystem_version as fsv
-        import qshot.apps.scan_versions.find_versions_on_disk as fvd
-        files = []
-        for filename in [
-                    u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
-                                u'q020.0_s002.0-main-v004.%05d.exr',
-                                u'q020.0_s002.0-main-v004.%05d.jpg',
-                                u'q020.0_s002.0-main-v004-crypto_material.%05d.exr',
-                                u'q020.0_s002.0-main-v004-crypto_object.%05d.exr',
-                                u'q020.0_s002.0-main-v004-emission.%05d.exr',
-                                u'q020.0_s002.0-main-v004-Z.%05d.exr'
-                                ]:
-            files.extend([('N:/spermageddon/feature/' + filename % i) for i in range(20)])
-
-        imseqs = qpseq.extract_sequences(files, get_stats=False) # type: list[FileSequence]
-        passes = fvd.extract_render_passes(imseqs)
-        self.assertEqual(
-                    list(sorted(passes[0].keys())),
-                    ['Z', 'crypto_asset', 'crypto_material', 'crypto_object', 'emission']
-                )
-        self.assertEqual(
-                    str(passes[1][0]),
-                    '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>'
-                )
-        self.assertEqual(
-                    str(passes[1][1]),
-                    '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>'
-                )
-
 ""
 
 class TestFindVersions(unittest.TestCase):

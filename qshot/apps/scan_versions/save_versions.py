@@ -81,8 +81,8 @@ def save_versions(
 			if not v.path_base:
 				LOG.debug('path_base not set on %s' % v)
 			else:
-				# Make dict of db versions keyed by the parent folder
-				# to match against filesystem versions
+				# 2022: key used to be all of path_base, but changing this to only
+				# match on parent folder, since registered filename may have changed
 				parentdir = Path(v.path_base).parent.lower()
 				parentdir2 =_make_path_relative_HACK(parentdir)
 				db_version_dict.setdefault(parentdir2, [])
@@ -94,7 +94,7 @@ def save_versions(
 	db_versions_new = []
 	db_versions_updated = []
 
-	for v in filesystem_versions: # for v in filesystem_versions: print(Path(v.files[0]).name, v.render_passes)
+	for v in filesystem_versions: ## for v in filesystem_versions: print(Path(v.files[0]).name, v.render_passes)
 		LOG.debug('Handling %s' % v)
 		db_version = save_version(
 			filesystem_version = v,
@@ -174,13 +174,10 @@ def save_version(
 	args = data
 	sequence, shot, step = args['sequence'], args['shot'], args['step']
 
-	"""
-	`db_version_dict` is a dict (duh) of all versions registered on
-	current shot, keyed by lowercase relative patgh to version folder
-	path.
-
-	Get the same for current FileSystemVersion's
-	parentdir, to match it against existing db versions.
+	"""Get FileVersion's parentdir, convert to lowercase, and make relative
+	by strippoing projectdir. We will find matching FileSystemVersion and Version
+	pairs by matching on parent folder. Registered filename may
+	have changed, so won\t sim0ply match on that
 	"""
 	parentdir = Path(fv.path_base).parent.lower()
 	parentdir2 = _make_path_relative_HACK(parentdir) #2022-08 fix
@@ -275,7 +272,9 @@ def save_version(
 		    rotate       = args['rotate']
 		))
 
-		def set_filetypes(fv, db_version, UPDATES):
+		# ..............................................................................
+		def set_filetypes(fv, db_version):
+			# type: (FileSystemVersion, Version) -> tuple[ str, str ] | None
 			# Update filetypes based on filesystem version
 			if isinstance(fv.filetypes, (list, tuple)):
 				filetypes = ','.join(fv.filetypes)
@@ -291,7 +290,7 @@ def save_version(
 				    % (db_version._filetypes or '', filetypes or '')
 				)
 				UPDATES['_filetypes'] = filetypes
-		set_filetypes(fv, db_version, version_args)
+		set_filetypes(fv, db_version)
 
 		if not sequence and shot:
 			# Ensure sequence id matches the shot's sequence
@@ -398,6 +397,7 @@ def save_version(
 
 			LOG.info('Applying %i changes on %s' % (len(UPDATES), db_version))
 			for key, value in UPDATES:
+# ############# Set value on Version!!!
 				db_version[key] = value
 		else:
 			LOG.info('No changes on %s' % db_version)

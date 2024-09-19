@@ -262,7 +262,7 @@ def scan_shot(
 	filesystem_versions, files = find_filesystem_versions(
 		step, render_subdirs=render_dirs, metadata=metadata
 	)
-	# [(fv.path_base, fv.filetypes) for fv in filesystem_versions]
+	# [(fv.name, fv.filetypes) for fv in filesystem_versions]
 
 	sys.stdout.flush()
 

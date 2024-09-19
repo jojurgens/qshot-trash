@@ -100,6 +100,18 @@ def handle_error(message, args):
 		EXTRACT_AOV_ERRORS.append(args)
 		return 'ExtractAovError', message
 
+def handle_error2(message):
+	message = '%s: %s' % (message, args['imseqs'][0]['path'])
+	if 'qscripts' in __file__:
+		raise ExtractAovError('[SCAN_VERSIONS] ' + message)
+	else:
+		try:
+			raise ExtractAovError('[SCAN_VERSIONS] ' + message)
+		except:
+			qshot.report_exception()
+		print(message)
+		return 'ExtractAovError', message
+
 from qshot.lib.qtemplates.resolve import version_2023
 def get_version_names_2023(path):
 	# type: (str) -> tuple[str, str, str]

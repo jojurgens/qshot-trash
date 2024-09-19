@@ -2,7 +2,6 @@ from __future__ import division
 from qshot.qsix import range2, basestring
 
 import os
-import re
 import datetime as dt
 import qshot
 import qshot.lib.helpers as h
@@ -13,7 +12,7 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
-	from qshot._typing import *
+	from qshot._typing import FileSequence
 
 JPG_ALWAYS_PROXY = True
 
@@ -88,6 +87,7 @@ class FileSystemVersion(object):
 	    'path_full': '',
 	    'size': 0
 	}
+
 	def __init__(self,
 	             code, # type: str
 	             name = '',
@@ -98,6 +98,11 @@ class FileSystemVersion(object):
 	             requires_fullres = True,
 	             requires_proxy = True,
 	             requires_one_imseq_per_type = True):
+		'''
+		Initializes the FileSystemVersion instance with metadata, file sequences,
+		and related properties like fullres/proxy images, etc.
+		'''
+		# Ensure valid FileSequence instances
 		assert all(['FileSequence' in str(imq) for imq in imseqs])
 		typecheck_many([
 			(code, basestring), (name, basestring), (imseqs, list),
@@ -130,8 +135,8 @@ class FileSystemVersion(object):
 			return
 
 		# ----------------------------------------------------------------------
-		# set beauty - fullres/proxy, date/size, framerange, etc
-		self.filetypes = sorted(set([imq.filetype for imq in imseqs]))
+		# Set beauty - fullres/proxy, date/size, framerange, etc
+		self.filetypes = sorted(set([imq.filetype for imq in imseqs])) # type: list[str]
 		self._set_imseq_properties(imseqs, render_passes)
 		self._set_date_size_properties()
 		self._set_framerange_properties()
@@ -144,7 +149,7 @@ class FileSystemVersion(object):
 			imq = self._proxy[0]
 
 		self.path_root = imq.path_root
-		self.path_base = os.path.splitext(imq.path_base)[0]+'.%s'
+		self.path_base = os.path.splitext(imq.path_base)[0] + '.%s'
 		self.path_full = imq.path_full
 
 		main_imseq = self.imseq()
@@ -155,13 +160,15 @@ class FileSystemVersion(object):
 		self._detect_errors()
 
 	def __getitem__(self, key):
+		# Dict-like access to class attributes
 		return self.__dict__[key]
+
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
 
 	def __repr__(self):
 		try:
-			if self.path_base not in (None,'','.%s'):
+			if self.path_base not in (None, '', '.%s'):
 				return '<FileSystemVersion "%s" at %s>' % (self.path_base, hex(id(self)))
 			else:
 				path_hack = self.path_full.split('/footage/')[-1]
@@ -170,6 +177,10 @@ class FileSystemVersion(object):
 			return super(FileSystemVersion, self).__repr__()
 
 	def _detect_errors(self):
+		'''
+		Detects various errors related to the fullres, proxy, or version number,
+		and appends them to the errors list.
+		'''
 		step = self.metadata.get('step')
 		if self.missing_frames and step not in ('cleanup','denoise'):
 			# todo: missing frames in proxy/fullres
@@ -213,8 +224,10 @@ class FileSystemVersion(object):
 		# don't repeat same error
 		self.errors = sorted(set(self.errors))
 
-
 	def _set_date_size_properties(self):
+		'''
+		Sets the date and size properties for the fullres or proxy image sequences.
+		'''
 		# todo: Should date just be beauty? Yeah, I think so
 		# well - need project specific get_beauty_pass() method then
 		if self._fullres:
@@ -230,7 +243,10 @@ class FileSystemVersion(object):
 		else:
 			self.size = None
 
-	def _is_proxy(self, filetype): # extract to function
+	def _is_proxy(self, filetype):  # type: (str) -> bool
+		'''
+		Determines if a given filetype is considered a proxy.
+		'''
 		if JPG_ALWAYS_PROXY and filetype in ('jpg', 'jpeg'):
 			return True
 		if filetype in ('jpg', 'jpeg', 'png')\
@@ -239,6 +255,9 @@ class FileSystemVersion(object):
 		return False
 
 	def _set_imseq_properties(self, imseqs, render_passes):
+		'''
+		Sets the properties of the image sequences and classifies them as fullres or proxy.
+		'''
 		imseqs = imseqs or []
 		render_passes = render_passes or {} # too project specific
 		for imq in imseqs:
@@ -262,6 +281,9 @@ class FileSystemVersion(object):
 		return imq
 
 	def _set_framerange_properties(self):
+		'''
+		Sets the frame range and detects any missing frames.
+		'''
 		missing_ranges = []
 		self.missing_frames = []
 		for imq in self.imseqs:
@@ -298,6 +320,7 @@ class FileSystemVersion(object):
 		return os.path.exists(self.files[0])
 
 	def files2(self):#, prefer_proxy=True):
+		'''Returns the proxy or fullres files.'''
 		# todo: bounce or copy down to FileSequence
 		files = None
 		if self._proxy:# and prefer_proxy:
@@ -312,11 +335,13 @@ class FileSystemVersion(object):
 
 	@property
 	def files(self):
+		'''Returns the image sequence files.'''
 		return self.files2()
 
 	def imseq(self, prefer='fullres'):
+		'''Returns the preferred image sequence (fullres or proxy).'''
 		# is this used?
-		if prefer=='fullres' and self._fullres:
+		if prefer == 'fullres' and self._fullres:
 			return self._fullres[0]
 		elif self._proxy:
 			return self._proxy[0]
@@ -330,6 +355,7 @@ class FileSystemVersion(object):
 
 	@property
 	def parent(self):
+		'''Returns the parent directory of the files.'''
 		return Path(self.files[0]).parent
 
 
