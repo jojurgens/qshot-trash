@@ -10,8 +10,8 @@ def resolve_versiondata(path, error_callback=None, error_handling='lax', quiet=T
 	# type: (str, Callable[dict], Literal['ignore', 'lax', 'strict']) -> dict
 	"""
 	Exctracts various version data by parsing the path to a version and
-	making some educaed guesses. This is a VERY hand crafted and hacky
-	solution that works with most Qvisten version paths s of 2024, but will
+	making some educated guesses. This is a VERY hand crafted and hacky
+	solution that works with most Qvisten version paths as of 2024, but will
 	need to be kept up to date in the future.
 
 	Updated to work with the 2023 path template - from Sabeltann 2 and onwards.

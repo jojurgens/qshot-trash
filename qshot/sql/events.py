@@ -1,38 +1,23 @@
 """
-See http://docs.sqlalchemy.org/en/latest/orm/events.html for details about SqlAlchemy events.
+Module handling SQLAlchemy events for logging and tracking database changes.
 
-Event listener arguments:
+Installs event listeners for various SQLAlchemy ORM events, such as
+``before_insert``, ``before_update``, and ``after_commit``. The events trigger
+operations such as data validation, logging, and project ID tracking.
 
-The following events are used:
-
- * ``after_commit`` and ``before_flush`` - installed by ``session.init()``
- * ``before_insert`` and ``before_update`` - installed at the end of this module.
- * ``set`` - installed at the end of ``model``
-
- ``before_flush`` is curently not in use.
-
- Additionally, ``ChildrenAttributeExtension`` is added by ``qshot.sql.helpers.setup_one_to_many()``,
- and ``AttributeExtension_ManyToMany`` is SUPPOSED to be added by  by ``qshot.sql.helpers.setup_many_to_many``.
-
-.. note::
-
-   * TODO: Only save project_id
-   * TODO: Save project_id for tasks
-   * TODO: New/old value: str value not in quotes
-   * TODO: Screw old/new value fields - we need datatypes
-   * TODO: Use pickle for meta (faster than eval, less searchable)
-
+See events.md for much more detail
 
 # Edit 2015-01-12: Now we have almost 4 million records.
-# Edit 2016-11-30: 8 million
 # Edit 2016-11-30: 8 million
 # Edit 2020-12-05: All time total 113 million, though deleted most so real number
                    at the moment is 37 million
 # Edit 2023-09-13: All time total 155, current number 36 million
+# Edit 2024-09-19: All time total 160 million, current number 4 million rows
 """
 # pyright: reportGeneralTypeIssues=false
 
 from __future__ import print_function, absolute_import
+
 from qshot.qsix import unicode, basestring
 
 
@@ -89,36 +74,67 @@ def get_user2():
 	return username
 
 def _is_admin(username):
+	""" Checks whether the provided username belongs to an admin (name starts with 'qshot' or 'qclean').
+	"""
 	return username and (
 		username.lower().startswith('qshot')
 		or username.lower().startswith('qclean')
 	)
 
-def before_update(mapper, # type: sqlalchemy.orm.mapper
+def before_update(
+	    mapper, # type: sqlalchemy.orm.mapper
 				  connection,  # type: sqlalchemy.engine.base.Connection
 				  target # type: DeclarativeBase | Base | EntityBase
 				  ):
+	""" Event listener for the 'before_update' SQLAlchemy event.
+
+	* **Task-specific logic**:
+	  If the target is a `Task`, calls `_set_usernames` to ensure the usernames
+	  are properly set before the update.
+
+	* **User and Timestamp Management**:
+	  Sets the current user and updates the `updated_at` and `updated_by_str` fields on the target.
 	"""
-	Receive an object instance before an UPDATE statement is emitted
-	corresponding to that instance.
+	# boo
+	""" **Why `before_flush` instead of `before_update`?**:
+	- `before_update` fires *before* the actual SQL `UPDATE` statement
+	  is generated and executed.
+	- In contrast, `before_flush` fires *before* the entire session is flushed,
+	  including all insert,  update, and delete operations.
+	- **When to use `before_flush`**:
+		- `before_flush` might be more appropriate if you want to
+		  catch changes across multiple operations in the session
+		  (not just individual updates) or ensure all pending changes are
+		  captured in a batch before committing them.
+		- It's particularly useful when you want to validate or modify
+		  the state of objects across many updates within the same
+		  flush cycle, rather than acting on a single object.
 
-	.. warning::
+	**When `before_update` is preferable**:
+		- `before_update` is typically better for single-object updates
+		   where you only care about capturing modifications to a specific
+		   object before its `UPDATE` statement is executed.
 
-	   We may want to use ``before_flush`` instead of this event, read the SqlAlchemy docs
-
-	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_update
+	**Conclusion** - We clearly need to refactor this shit and use `before_flush`
 	"""
 	# object_session(instance).is_modified(instance, include_collections=False)
 
 	if target.__tablename__=='Task':
+		# Calls `Task._set_usernames` to ensure the usernames  are properly set before the update.
 		if _logalot: log.nag('Call Task._set_usernames', classname='events')
-		target._set_usernames('before_update')
+		if qshot._NAVIGATION_HELPER:
+			model.Task._set_usernames
+		target._set_usernames('before_update') # type: ignore
 
+	# ----------------------------------------------------------------------------------
+	# Time to deprecate some dead funtionality:
+	# This is added by AttributeExtension_ManyToMany.make_event, so probably dead since the Gulf war
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		if _logalot: log.nag('Call Task._set_usernames', classname='events')
 		set_count_notes(target)
 
 	if _COUNT_NOTES:
+	# _COUNT_NOTES has been False since 2017, and code is unchanged since 2014!
 		if hasattr(target, '__BEFORE_UPDATE__'):
 			#for func, args in target.__BEFORE_UPDATE__:
 			if _logalot: log.nag('__BEFORE_UPDATE__', classname='events')
@@ -127,6 +143,7 @@ def before_update(mapper, # type: sqlalchemy.orm.mapper
 			del(target.__BEFORE_UPDATE__)
 
 	if not os.getenv('DONT_SET_USER'):
+		# Update user and timestamp fields
 		username, user = get_user()
 		if not _is_admin(username):
 			##if _logalot: log.nag2('Set target.updated_at', classname='events')
@@ -134,44 +151,37 @@ def before_update(mapper, # type: sqlalchemy.orm.mapper
 			target.updated_at = dt.datetime.now()
 			target.updated_by_str = username
 
-def before_insert(mapper,
-				  connection,
-				  target # type: # type: DeclarativeBase | Base | EntityBase
+def before_insert(
+	    mapper,  # type: sqlalchemy.orm.mapper
+	    connection,  # type: sqlalchemy.engine.base.Connection
+	    target  # type: DeclarativeBase | Base | EntityBase
 				  ):
+	"""Receive an object instance before an INSERT statement is emitted.
+
+	* Ensures `code` and `project_id` are set where required
+	* If the target is a `Task` object:
+          * `_set_usernames` is called to set the usernames.
+          * If `status` is not defined, it raises an exception or defaults to an empty string.
+
+	Creates an `EventLog` record for the insert event.
 	"""
-	Receive an object instance before an INSERT statement is emitted
-	corresponding to that instance.
-
-	``before_insert`` is called when committing a newly created record is
-	called, but *before* the database commit happens. The id on the target will
-	not have been set yet. All validators have already been called.
-
-	If ``code`` is not set on the target, ``RequiredFieldMissing`` is raised.
-
-	If ``project_id`` is not set on the target, and a project is required,
-	``RequiredFieldMissing`` is raised.
-
-	If all checks pass - and ``NO_EVENTS2`` is ``False`` - an ``EventLog``
-	entry is created.
-
-
-	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_insert
-	"""
+	# Don't save events for EventLog itself
 	if isinstance(target, EventLog):
 		# Don't save events for EventLog
 		return
+
+	# Check that the target is a valid instance of qshot.sql.base.Base
 	if not isinstance(target, qshot.sql.base.Base):
 		qshot.RAISE_HELL('what up')
 		return
 	"""
-	# this is added by AttributeExtension_ManyToMany.make_event, so dead at the moment
+	# this is added by AttributeExtension_ManyToMany.make_event, so has been dead for years
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		if _logalot: log.nag('set_count_notes', classname='events')
 		set_count_notes(target)
 	"""
 	columnnames = target.__table__.columns
 
-	# If ``code`` is not set on the target, ``RequiredFieldMissing`` is raised
 	if 'code' in columnnames and not target.code:
 		# make config option?: and getattr(conf, '_require_code', True)
 		raise RequiredFieldMissing("%s: 'code' not set" % target)
@@ -204,41 +214,18 @@ def before_insert(mapper,
 		)
 
 
-def set_(target, # type: # type: DeclarativeBase | Base | EntityBase
+def set_(
+	    target, # type: # type: DeclarativeBase | Base | EntityBase
          new_value, # type str | bool | int | float | datetime | date # or ay other type supported by SqlAlchemy
          old_value, # type str | bool | int | float | datetime | date # or ay other type supported by SqlAlchemy
          initiator # type: sqlalchemy.orm.attributes.Event | sqlalchemy.orm.attributes.AttributeEvent
          ):
 
+	""" Creates an EventLog entry for the attribute change.
+	Called immediately when any attribute is set on a record, but after any validators have been called.
 	"""
-    Receive a scalar set event. This is called immediately when any attribute
-	is set on a record, but after any validators have been called.
-
-    Args:
-        target (table object): The object instance receiving the event.
-        new_value (mixed): The value being set.
-        old_value (mixed): The previous value being replaced.
-        initiator (object): An instance of :class:`sqlalchemy.orm.attributes.Event`.
-            In the current implementation, we only use ``initiator.key``, which
-            represents the column name.
-
-    Returns: The given value, or a new effective value.
-
-    ----------------------------------------------------------------------------
-
-    shot = Shot('test')
-    shot.add_to_session()
-    shot.commit()
-
-    # In the above example, the following values will be passed to ``set``
-    * **target** = ``Shot(code='None', id=None``
-    * **new_value** = *'test'*
-    * **old_value** = ``None``
-    * **initiator** - ``initiator.key`` = *'code'*
-
-    https://docs.sqlalchemy.org/en/20/orm/events.html#sqlalchemy.orm.AttributeEvents.set
+	# DEAD CODE:
     """
-	if 0:
 		# Notes are linked to tasks by Note._validate_step(); while count notes is
 		# done by a maintenance script. This is all waiting for an agressive
 		# refactor, but keeping this here as a reminder
@@ -346,15 +333,11 @@ def set_(target, # type: # type: DeclarativeBase | Base | EntityBase
 
 def after_commit(session):
 	# type: (sqlalchemy.orm.session.Session) -> None
-	"""
-	Execute after a commit has occurred. Note that this may not be per-flush
-	if a longer running transaction is ongoing.
+	""" Executes after a commit has occurred.
 
 	For newly created records, we modify the existing EventLog entry's text
 	so that we get the correct record id and code - this won't be set properly
 	until the new record has been committed. We then commit the EventLog entries.
-
-	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.after_commit
 	"""
 	if NO_EVENTS2:
 		if _logalot: log.nag2('NO_EVENTS2', classname='events')
@@ -389,6 +372,7 @@ def after_commit(session):
 		if _logalot: log.nag2('No pending events', classname='events')
 		return
 
+	# Process 'create' events
 	for event in pending_events['create']:
 		if event.ENTITY.code:
 			""" # deprecated description, but keeping for reference until we refactor this
@@ -396,6 +380,7 @@ def after_commit(session):
 			"""
 		_set_ids_names(event, event.ENTITY)
 
+	# Process 'update' events
 	for event in pending_events['update']:
 		if not event.entity_id:
 			if event.ENTITY:
@@ -446,7 +431,7 @@ def after_commit(session):
 		write_cache(pending_events['create'] + pending_events['update'])
 
 def write_cache(events):
-	"""."""
+	"""Fucking ugly hack that updates the studio project cache file in a separate process."""
 	for event in events:
 		if event.entity_type=='Project':
 			from qshot.sql.model import Project
@@ -535,15 +520,15 @@ else:
 	from sqlalchemy.orm import AttributeExtension
 
 class ChildrenAttributeExtension(AttributeExtension):
-	"""
-	.. warning::
+	# last changed 2016.12
+	"""Deprecated like FUCK.
 
-	   :class:`.AttributeExtension` is deprecated.   Please
-	   refer to :func:`.event.listen` as well as
-	   :class:`.AttributeEvents`.
-
-	Created by ``qshot.sql.helpers.setup_one_to_many``.
+	This class extended the now-deprecated AttributeExtension to manage and
+	log changes in one-to-many relationships. It specifically handled the
+	addition, removal, or setting of child objects in a parent-child
+	relationship.
 	"""
+	# last changed 2014.12
 	active_history = True
 
 	def append(self, state, child, initiator):
@@ -557,6 +542,52 @@ class ChildrenAttributeExtension(AttributeExtension):
 		return self.make_event('set', state, child, oldchild, initiator)
 
 	def make_event(self, what, state, child, oldchild, initiator):
+		"""
+		The `make_event` method in this class was responsible for creating
+		`EventLog` records whenever a child entity in a one-to-many relationship
+		was appended, removed, or replaced. The method captured detailed data
+		about the parent-child relationship change and stored it in the
+		`EventLog`.
+
+		#### Data Logged in `EventLog`:
+
+		1.  **Event Type**:
+
+			-   Logged as `'set_one2many'` when a new child was set in place of an old child.
+			-   Logged as `'append_one2many'` when a child was added to the parent.
+			-   Logged as `'remove_one2many'` when a child was removed from the parent.
+		2.  **Parent Entity Details**:
+			-   **`parent`**: The parent object whose relationship to the child was being modified.
+			-   **`parent.__tablename__`**: The name of the table representing the parent entity.
+			-   **`back_populates`**: The reverse attribute on the child entity that referred back to the parent.
+		3.  **Child Entity Details**:
+			-   **`child`**: The new child object being appended, set, or removed.
+			-   **`oldchild`**: The previous child object being replaced (if applicable).
+			-   **`child.__tablename__`**: The table name of the child entity being added or removed.
+		4.  **User Information**:
+			-   **`user`**: The username of the user responsible for the change.
+			-   **`get_user()`**: This function was used to retrieve the current user.
+			      If a global override (`_FUCKING_USERNAME_HACKSHIT`) was set, it returned that;
+			      otherwise, it fetched the currently logged-in user from `qshot.LoggedInUser`.
+		5.  **Description** (Partial):
+			- Ignore. Even more deprecated than the rest of this piss
+		6.  **Custom Fields in `EventLog`**:
+			-   **`created_at`**: Timestamp of when the event was created.
+			-   **`user`**: Username responsible for the action.
+			-   **`entity_type`**: The type of the entity being modified (e.g., the parent entity).
+			-   **`entity_id`**: The ID of the parent entity (if available at this stage).
+			-   **`entity_name`**: A shortened name of the entity (usually the `code` field if available).
+			-   **`attribute_name`**: The name of the relationship being modified.
+			-   **`old_value`**: The old child entity, when replacing one child with another.
+			-   **`new_value`**: The new child entity, when appending or setting a child.
+			-   **`PARENT_ENTITY`**: The parent entity object itself.
+			-   **`CHILD_ENTITY`**: The child entity object itself (both old and new).
+
+		The events logged here were used to track relationship changes between a
+		parent and its children and ensure that any modifications in these
+		relationships were logged with specific details about both the parent
+		and child.
+		"""
 		if _logalot: log.nag('', classname='events')
 		hello = []
 		if NO_EVENTS2:
@@ -681,14 +712,13 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 
 class AttributeExtension_ManyToMany(AttributeExtension):
-	"""
-    .. warning::
+	""" DEPRECATED LIKE FUCK
 
-       :class:`.AttributeExtension` is deprecated.   Please
-       refer to :func:`.event.listen` as well as
-       :class:`.AttributeEvents`.
+	This class extended AttributeExtension to manage events related to
+	many-to-many relationships between entities. It handled cases where an
+	entity had multiple relationships with another entity type, such as
+	linking tasks to multiple notes or other entities.
 
-	Created by ``qshot.sql.helpers.setup_one_to_many``.
     """
 	active_history = False
 
@@ -706,6 +736,49 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		return self.make_event('remove', state, child, None, initiator)
 
 	def make_event(self, what, state, child, oldchild, initiator):
+		"""
+		The `make_event` method in this class was used to create `EventLog`
+		entries whenever an entity was appended, removed, or set in a
+		many-to-many relationship. This was particularly important for logging
+		changes between entities like `Task` and `Note`, which could have
+		many-to-many relationships with other entities.
+
+		#### Data Logged in `EventLog`:
+
+		1.  **Event Type**:
+			-   Logged as `'append_many2many'` when an entity was added to a many-to-many collection.
+			-   Logged as `'remove_many2many'` when an entity was removed from the collection.
+			-   Logged as `'set_many2many'` when an existing entity was replaced in the relationship.
+		2.  **Parent and Child Entity Details**:
+			-   **`parent`**: The parent entity whose many-to-many relationship was being modified (e.g., a `Task`).
+			-   **`child`**: The entity being added or removed from the many-to-many collection (e.g., a `Note`).
+			-   **`oldchild`**: The old entity being replaced (if applicable).
+			-   **`parent.__tablename__`**: The table name of the parent entity.
+			-   **`child.__tablename__`**: The table name of the child entity.
+		3.  **User Information**:
+			-   **`user`**: The username of the user responsible for the change.
+			-   **`get_user()`**: As with the one-to-many case, this function retrieved the current user.
+		4.  **Description**:
+			-   Ignore. Really realy deprecated as FUCK
+		5.  **Custom Fields in `EventLog`**:
+			-   **`created_at`**: Timestamp of when the event was created.
+			-   **`user`**: Username responsible for the action.
+			-   **`entity_type`**: The type of the entity being modified (e.g., the parent entity).
+			-   **`attribute_name`**: The relationship being modified.
+			-   **`PARENT_ENTITY`**: The parent entity object.
+			-   **`CHILD_ENTITY`**: The child entity object.
+
+		#### Special Cases for `Task` and `Note`:
+
+		-   **Handling of `Task` and `Note`**:
+			-   When a `Task` was the parent entity and a `Note` was the child entity,
+			    the `__TASK__CHANGED_NOTES__` flag was set on the `Task`. This was a signal
+				indicating that the task’s notes had changed and that subsequent processes
+				(like note counting) should be triggered.
+			-   If the parent was a `Note`, the specific `key` (relationship attribute)
+			    like `'tasks'`, `'shots'`, or `'assets'` was used to trigger additional
+				logic. However, this handling was largely incomplete or dead.
+			"""
 		if NO_EVENTS2:
 			return child
 		parent = state.obj()
@@ -713,6 +786,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		key = initiator.key
 		back_populates = initiator.parent_token.back_populates
 
+		# Handle Task and Note specific cases for many-to-many relationships
 		from . import model as m
 		if parent.__tablename__=='Task' \
 		   and child.__tablename__=='Note'\
@@ -802,6 +876,8 @@ def _append(target, value, initiator):
 	it for a sunny day.
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.append
+
+	# last changed 2016.12
 	"""
 	if _logalot: log.nag('', classname='events')
 	target
@@ -828,8 +904,22 @@ def before_flush(session):
 	                  ):
 		session
 '''
+# Dead and buried and untocuhed since 2018
+
+
 
 def set_count_notes(target):
+	"""
+	This function recalculated the number of notes linked to a task. It
+	was triggered after changes to a task’s notes, typically as part of a
+	maintenance process that updated the task’s note count.
+
+	-   **Details**:
+
+		-   It called a maintenance script (`task_set_notecount`) to recalculate the number of notes.
+		-   After the count was updated, the `__TASK__CHANGED_NOTES__` flag was removed from the task, signaling that the note count was now up-to-date.
+	"""
+	# mostly unchanged since 2014-16
 	log.debug('', classname='events')
 	import qshot.sql._maintenance.maintenance as maintenance # avoid circular import
 	maintenance.task_set_notecount(tasks=[target], commit=False,
@@ -842,6 +932,18 @@ def _install_event(session, # type: sqlalchemy.orm.session.Session
 				   fn # type: function
 				   ):
 	"""Define events for object attributes.
+	""" Installs event listeners for specific SQLAlchemy ORM events.
+
+	This function installs event listeners such as 'before_flush', 'before_insert',
+	'before_update', etc., on the given session. It uses SQLAlchemy's
+	event system to track various database changes.
+
+	Args:
+		session (sqlalchemy.orm.session.Session): The SQLAlchemy session.
+		event_name (str): The name of the event (e.g., 'before_flush').
+		fn (function): The function to be called when the event occurs.
+
+	Bla bla bla:
 
     Listeners have the option to return a possibly modified version
     of the value, when the ``retval=True`` flag is passed
@@ -873,6 +975,13 @@ def _install_event(session, # type: sqlalchemy.orm.session.Session
 
 
 def _install_table_events(TABLES):
+	""" Installs event listeners for table-level events.
+
+	This function sets up attribute event listeners for every column of the tables
+	in the database, allowing for real-time tracking of changes in ORM-mapped objects.
+
+	Args:
+		TABLES (dict): A dictionary of table classes from the ORM mapping.
 	for cls in (TABLES.values()):
 		columns = cls.__table__._columns
 		if hasattr(columns, '_data'):
