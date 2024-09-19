@@ -104,6 +104,7 @@ def save_versions(
 
 	return db_versions_new, db_versions_updated
 
+
 _NEW_VERSIONS = [] # [v.code for v in _NEW_VERSIONS]
 def save_version(
         filesystem_version, # type: FileSystemVersion
@@ -121,14 +122,21 @@ def save_version(
 	to the version's parent folder.
 	"""
 	fv = v = filesystem_version
+	if 'q002.0_s009.0-render-main-v003' in v.path_full:
+		v
 	args = data
 	sequence, shot, step = args['sequence'], args['shot'], args['step']
 
-	# Get FileVersion's parentdir, convert to lowercase, and make relative (strip projectdir)
+	"""
+	db_version_dict` is a dict (duh) of all versions registered on
+	current shot. The dict is keyed by lowercase relative version folder
+	path. Get the same on current Get the same on current FileSystemVersion's
+	parentdir, so that we can try to maytch it agaisnt existing db versions.
+	"""
 	parentdir = Path(fv.path_base).parent.lower()
 	parentdir2 = _make_path_relative_HACK(parentdir) #2022-08 fix
 
-	# Retrieve the corresponding database version for the relative parent directory
+	# Look for corresponding database version
 	db_version = db_version_dict.get(parentdir2)
 
 	# Check if there are duplicate versions for the same parent directory
@@ -142,8 +150,6 @@ def save_version(
 		)
 		SCAN_ERRORS.append((msg, qshot._entity_hash(db_version)))
 		return
-	elif db_version:
-		db_version = db_version[0]
 
 	if 1:
 		BEFORE = {}
@@ -154,6 +160,7 @@ def save_version(
 		version_args = {}
 
 		if db_version is None:
+			# no db version matching current FileSystemVersion found, so creating a new one...
 			LOG.debug('Creating new version...')
 			# Create a new database version
 			fv.metadata.update({
@@ -171,6 +178,8 @@ def save_version(
 			db_version.__NEW__ = True
 			_NEW_VERSIONS.append(db_version.code)
 		else:
+			db_version = db_version[0]
+
 			# The database version exists, save its state in BEFORE
 			BEFORE = db_version.DATA.copy()
 
@@ -459,10 +468,10 @@ def create_new_version(
 	    step  # type: str
 	):
 	# type: (...) -> Version
-	# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
+
 	if (name, code, layer) == (None, None, None):
 		if (project.path_template or 0) > 2020:
-			name, code, layer = get_version_names_2023(filesystem_version.path_full)
+			code, name, layer = get_version_names_2023(filesystem_version.path_full)
 		else:
 			name, code, layer = CODE(
 				project.code, step, shot.code,

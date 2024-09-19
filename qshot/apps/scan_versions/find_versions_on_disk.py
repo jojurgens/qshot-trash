@@ -359,7 +359,7 @@ def extract_filesystem_version(imseqs, # type: list[FileSequence]
 	if step in ('light', 'render', 'preview'):
 		if extract_passes:
 			# Qvisten specific - extract render passes based on file name
-			render_passes, beauty = extract_render_passes(imseqs)
+			render_passes, beauty, colorspace = extract_render_passes(imseqs)
 			if render_passes == 'ExtractAovError':
 				# N:/spermageddon/feature/output/render/q093.0/shots/q093.0_s011.0/set-v002/
 				##extract_render_passes(imseqs) # once more, with feeling (for debugging)
@@ -369,7 +369,7 @@ def extract_filesystem_version(imseqs, # type: list[FileSequence]
 		if not beauty:
 			return []
 		fsversion = FileSystemVersion(
-			'code', 'name', beauty, render_passes, metadata = metadata
+			'code-notset', 'name-notset', beauty, render_passes, metadata = metadata
 		)
 	else:
 		fsversion = FileSystemVersion(
@@ -377,19 +377,32 @@ def extract_filesystem_version(imseqs, # type: list[FileSequence]
 		)
 	return fsversion # type: FileSystemVersion
 
-def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, list]
+
+def extract_render_passes(imseqs):
+	# type: (list[FileSequence]) -> tuple[list, list]
 	"""Extract passes (beauty, zdepth, etc) from a list of `FileSequence` objects (image sequences)"""
 	render_passes, beauty = None, None
 	beauty, main, aovs = [], [], {}
-
+	colorspace = 'ACEScg' if 'ACEScg' in imseqs[0].path_full else ''
 	for imq in imseqs: # imq = imseqs[0]
 		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004-crypto_asset').groups()
 		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004.crypto_asset').groups()
 		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004').groups()
 		# Fails on...
 		#         q020.0_s001.0-crypto_asset.%05d.exr 1001-1001>
+		name = imq.name
 
-		match = re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', imq.name)
+		# Naming used to be
+		#     q002.0_s009.0-render-main-v002-CombinedDiffuse.%05d.exr,
+		# cbut now it's
+		#    q002.0_s009.0-render-main-v002-ACEScg-CombinedDiffuse.%05d.exr
+		#                                   ~~~~~~~
+		# Just fuck it for now and pretend like it's not there
+		# Supposedly it will always be ACEScg, so let's go with that
+		if colorspace:
+			name = name.replace('-'+colorspace, '')
+
+		match = re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', name)
 		if match:
 			groups = match.groups()
 			if len(groups)==3 and groups[2]:
@@ -411,7 +424,7 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 		else:
 			### Try again with older regex that used to work until someone suddenly changed
 			### render filename scheme, at some point in spring 2023
-			##search = re.search("(?<=-v\d{3}\.)[\w-]+", imq.name)
+			##search = re.search("(?<=-v\d{3}\.)[\w-]+", name)
 			##if search:
 			##	group = search.group()
 			##	if group=='beauty':
@@ -434,7 +447,7 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 					   len(main[1].frameranges['existing'])),
 					locals()
 				)
-			return aovs, main
+			return aovs, main, colorspace
 
 		elif len(main)==1 and len(beauty)==2:
 			if not sorted([x.filetype for x in beauty]) == ['exr', 'jpg']:
@@ -446,7 +459,7 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 					   len(beauty[1].frameranges['existing'])),
 					locals()
 				)
-			return aovs, beauty
+			return aovs, beauty, colorspace
 
 		elif len(main)==1 and len(beauty)==1:
 			if not len(main[0].files) == len(beauty[0].files):
@@ -474,17 +487,17 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 		#     N:\spermageddon\feature\output\render\q202.0\shots\q202.0_s002.0\main-v005
 		if filetypes==['exr']:
 			#return handle_error('Only found exr with no jpg', locals())
-			return aovs, main
-		elif filetypes not in (['exr', 'jpg'],):
+			return aovs, main, colorspace
+		elif filetypes not in (['exr', 'jpg'], ['exr', 'png']):
 			return handle_error('Did not find pair of exr and jpg/png', locals())
 		elif len(main)==2:
-			return aovs, main
+			return aovs, main, colorspace
 		else:
-			handle_error('Shit got sick...', locals())
+			return handle_error('Shit got sick...', locals())
 	elif beauty:
 		if sorted([x.filetype for x in beauty]) != ['exr', 'jpg']:
 			return handle_error('Total Fail 3469', locals())
-	return aovs, beauty
+	return aovs, beauty, colorspace
 # Sperm AOV fail
 # N:/spermageddon/feature/output/render/q049.5/shots/q049.5_s004.0/Crowd-v003/q049.5_s004.0-Crowd-v003-crypto_asset.%05d.exr
 # N:/spermageddon/feature/output/render/q070.0/shots/q070.0_s001.0/main_bg-v001/q070.0_s001.0-main_bg-v001.%05d.exr 1001-1001
