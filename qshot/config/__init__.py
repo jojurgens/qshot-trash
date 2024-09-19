@@ -72,7 +72,8 @@ class Permissions:
 	approve_hours = SUPERUSERS
 
 	show_myspace = [
-		'jo.jurgens', 'raymond.kreppene'
+		'jo.jurgens', 'raymond.kreppene', 'henrik.linnes'
+
 	] if _sys.version_info.major==3 else []
 
 	@classmethod

@@ -14,22 +14,18 @@ if __name__=='__main__':
 	sys.exit(0)
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt, QT_VERSION, _PYQT4
 from qshot.qt import all  as qt
 
 from qshot import Path
 import qshot.apps.myspace.gui.myspace_ui as ui
-from qshot.sql.model import Project
 import qshot.gui.pages.entity_page as entity_page
-import qshot.entities.project.form.project_form as form
-from qshot.filesys.stuff import open_projectdir
-from qshot.gui.pages import get_page_module
 from qshot.core import app_2022
 from . import statistiscs
 
 if qshot.TYPE_CHECKING:
 	import qshot.core.preferences
 	import qshot.gui.main_config
+	import qshot.application
 
 class Context:
 	def __init__(self):
@@ -43,11 +39,11 @@ class MySpaceApp(app_2022.CoreApp):
 
 	def __init__(self, *args, **kwargs):
 		super(MySpaceApp, self).__init__(*args, **kwargs)
-		self._parent_app  = self._parent_app # type: app_2022.CoreApp
+		self._parent_app  = self._parent_app # type: qshot.application.QshotApp
 		self.window = self._parent_app.window
 
 		# Stupid Qshot compatibility
-		self.preferences2018 = self._parent_app.preferences2018 # type: qshot.core.preferences # type:
+		self.preferences2018 = self._parent_app.preferences2018 # type: qshot.core.preferences
 		self.global_config = self._parent_app.global_config # type: qshot.gui.main_config.GuiConfig
 
 		self.context = Context()
@@ -64,7 +60,7 @@ class Page(entity_page.EntityPage):
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
 
-		self.parent_app = self.app
+		self.parent_app = self.app # type: qshot.application.QshotApp
 		self.app = MySpaceApp(parent_app=self.parent_app, running_gui=True)
 
 		self._filebrowser_startdir = ''
@@ -75,7 +71,6 @@ class Page(entity_page.EntityPage):
 		self.buildPage()
 
 	def buildPage(self):
-		#super(Page, self).buildPage()
 		if hasattr(self, 'gui'):
 			return
 		self.gui = ui.Ui_Form()
@@ -94,7 +89,7 @@ class Page(entity_page.EntityPage):
 			button.setText(username)
 
 			font = button.font()
-			fontMetrics = QtGui.QFontMetrics(font)
+			fontMetrics = qt.QFontMetrics(font)
 			textWidth = fontMetrics.width(username)
 			button.setMinimumWidth(50+textWidth)
 			qshot.gui.widgets.loginWidget._setUserToolTip(button)
@@ -114,25 +109,25 @@ class Page(entity_page.EntityPage):
 		if sys.version_info.major==3:
 			self.taskPie = statistiscs.TaskPie(
 				self.widget, [
-					("Tasks Ready", 12),
-					("Tasks In Progress", 5),
-					("Tasks To Approval", 3),
+					(" Tasks Ready", 12),
+					(" Tasks In Progress", 5),
+					(" Tasks To Approval", 3),
 				])
 			self.gui.taskStatsLayout.addWidget(self.taskPie)
 
 			self.notePie = statistiscs.TaskPie(
 				self.widget, [
-					("Unread Notes", 5),
-					("Open Notes", 15),
-					("Urgent/ASAP/Prio", 3),
+					(" Unread Notes", 5),
+					(" Open Notes", 15),
+					(" Urgent/ASAP/Prio", 3),
 				])
 			self.gui.taskStatsLayout.addWidget(self.notePie)
 
 			self.ballPie = statistiscs.TaskPie(
 				self.widget, [
-					("Hairy Balls", 5),
-					("Shaved Balls", 8),
-					("Bally Balls", 4),
+					(" Big Number", 25),
+					(" Medium Number", 14),
+					(" Small Number", 4),
 				])
 			self.gui.taskStatsLayout.addWidget(self.ballPie)
 		else:
@@ -144,22 +139,3 @@ class Page(entity_page.EntityPage):
 
 	def saveSettings(self):
 		pass
-
-
-from qshot.entities.task.page import task_page
-from qshot.entities.note.page import note_page
-
-##class TaskBoxPage(task_page.Page):
-##
-##	_config_overrides = {
-##	    'gridConfig2017': {
-##	        'initialView': 'cardView',
-##	        'defaultGrouping': 'step', # qclock
-##	        'thumbnailRatio': 1.77777777
-##	    }
-##	}
-##
-##	def __init__(self, parent, what, )
-class NoteBoxPage(note_page.Page):
-	pass
-

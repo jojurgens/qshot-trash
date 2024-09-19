@@ -7,7 +7,6 @@ from sqlalchemy import not_ as _not, or_ as _or, and_ as _and
 from sqlalchemy.orm import deferred as _DEFERRED
 import qshot
 from qshot import Path
-import qshot.config as CONFIG
 from qshot.sql.helpers import _capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
 import qshot.sql.helpers as sqh
@@ -301,3 +300,6 @@ def _extract_error_list(version):
 		if e.startswith(qshot.constants.TAG_SEPARATOR):
 			err[i] = e[3:]
 	return err
+
+##for column in Version.__table__.columns:
+##	print(column.name, column.type)

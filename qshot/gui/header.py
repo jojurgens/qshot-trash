@@ -457,7 +457,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 		def _mouseMoveEvent(widget, event, parentWindow):
 			if widget.moving:
-				offset = QtCore.QPoint(offset.x()+10, offset.y()+30)
+				offset = QtCore.QPoint(widget.offset.x() + 10, widget.offset.y() + 30)
 				parentWindow.move(event.globalPos()-offset)
 
 		bar = self.top_navBar_scrollAreaWidgetContents

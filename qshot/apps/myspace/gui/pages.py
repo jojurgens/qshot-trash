@@ -50,7 +50,6 @@ class TaskList(qt.QWidget):
 		page.rightPane.hide()
 ##		if self._initialView=='cardView':
 ##			page.gui.guiGrid.viewManager.setLayout('cardView', 'foober')
-		page.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
 		self.page = page
 		self.mainLayout.addWidget(page.widget)
 		self._built = True
@@ -156,7 +155,8 @@ class TaskBoard(qt.QWidget):
 		if page.bottomPane:
 			page.bottomPane.hide()
 		page.rightPane.hide()
-		page.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
+		page.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(720)
+		page.toolBar.view_buttons.viewSlider_thumbnails.setValue(100)
 		page.gui.guiGrid.viewManager.setLayout('cardView', 'foober')
 		return page
 

@@ -331,12 +331,12 @@ class NoteContext(qshot.context.Context):
 		    '# context.current_note': qshot._entity_hash(self.current_note)
 		}
 
-if 'CLEAR CONTEXT MISSING' in __file__.lower():
-	from .note_application_2024 import BaseApp
-else:
-	BaseApp = qshot.core.Application
+##if 'wqddwdwd' in __file__.lower():
+##	from .note_application_2024 import BaseApp
+##else:
+##BaseApp = qshot.core.Application
 
-class NoteApplication(BaseApp):
+class NoteApplication(qshot.core.Application):
 	"""
 	Main application class for managing notes.
 
@@ -806,6 +806,7 @@ class NoteGuiApp(NoteApplication):
 	def __init__(self, config_page=None, parent_app=None,
 	             parent_widget=None, projectname='', id_2018=None):
 		self._log.info('NoteApplication(%s, %s' % (parent_app, parent_widget))
+		super(NoteGuiApp, self).__init__(parent_app, parent_widget, projectname, id_2018)
 
 		self._threads = []
 		self.config_page = config_page

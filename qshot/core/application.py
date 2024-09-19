@@ -107,22 +107,13 @@ class Application(object):
 			self.gui.save_on_close(True)
 
 		self._parent_app = parent_app
-
-		# Things from Note branch for restarting apps. Currently not supported
-		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
-		##                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
-		##                        '_styled_widgets', 'window', 'project',
-		##                        '_connected_widgets']
-
 		if parent_app:
 			self._parent_app.__dict__.setdefault('_child_apps', [])
 			self._parent_app._child_apps.append(self)
 
-		if not registry:
-			self.registry = _init_class('registry', self)
-			isinstance(self.registry, AppRegistry)
-		else:
-			self.registry = registry
+		self.registry = (
+			registry if registry else _init_class('registry', self)
+		)  # type: AppRegistry
 
 		if _qshot_bootstrap._IS_MAYA and not parent_widget:
 			from qshot.qt import getWindowParent

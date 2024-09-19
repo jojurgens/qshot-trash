@@ -82,6 +82,13 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 		#item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
 		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail \
 		    = self._getData(index)
+		if delegates_filmstrip._CLEAN_2024:
+			self.x_colConfigX = colConfigX
+			self.x_rowDataX = rowDataX
+			self.x_cellDataX = cellDataX
+			self.x_filmstrip = filmstrip
+			self.x_thumbnail = thumbnail
+
 		if itemX is None:
 			#This happened with ClickTest in Maya.
 			# Can't remember to have seen it elsewhere
@@ -100,7 +107,7 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 		# Do paint
 		if not thumbnail:
 			thumbnail = self._transparentThumbnail
-		#r = option.rect
+			self.x_thumbnail = thumbnail
 
 		self._paintFilmStrip(
 			painter, option, index,

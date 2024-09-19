@@ -45,14 +45,33 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			# Start timing if TNEW is enabled
 			tm = ttime()
 
+		#if hasattr(self, 'x_colConfigX'):
+		#	del self.x_colConfigX
+		#	del self.x_rowDataX
+		#	del self.x_cellDataX
+		#	del self.x_filmstrip
+		#	del self.x_thumbnail
+		#	#del self.x_filmstripDebug
+		#	#del self.x_finalFactor
+		#	del self.x_imageHeight
+		#	del self.x_is_filmstrip
+		#	del self.x_is_thumbnail
+		#	del self.x_origFactor
+		#	del self.x_pixmap
+		#	del self.x_rectWidth
+		#	del self.x_rectWidth1
+		#	del self.x_scaleFactor
+		#	del self.x_thumbOrigHeight
+		#	del self.x_thumbOrigWidth
+
 		# Retrieve necessary data for painting
 		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail = self._getData(index)
 		if _CLEAN_2024:
-			self._x_colConfigX = colConfigX
-			self._x_rowDataX = rowDataX
-			self._x_cellDataX = cellDataX
-			self._x_filmstrip = colConfigX
-			self._x_thumbnail = colConfigX
+			self.x_colConfigX = colConfigX
+			self.x_rowDataX = rowDataX
+			self.x_cellDataX = cellDataX
+			self.x_filmstrip = filmstrip
+			self.x_thumbnail = thumbnail
 
 		if itemX.isGroupingRow:
 			# If it's a grouping row, use the group row painter
@@ -104,11 +123,11 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		based on the view type and cell state.
 		"""
 		if _CLEAN_2024:
-			assert colConfigX is self._x_colConfigX
-			assert rowDataX   is self._x_rowDataX
-			assert cellDataX  is self._x_cellDataX
-			assert filmstrip  is self._x_filmstrip
-			assert thumbnail  is self._x_thumbnail
+			assert colConfigX is self.x_colConfigX
+			assert rowDataX   is self.x_rowDataX
+			assert cellDataX  is self.x_cellDataX
+			assert filmstrip  is self.x_filmstrip
+			assert thumbnail  is self.x_thumbnail
 
 		if TNEW:
 			# Start timing if TNEW is enabled
@@ -168,21 +187,25 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 		# Decide border (space around thumbnail in cell) based on view type
 		rectWidth = RECT.width()
-		self.x_rectWidth = rectWidth
+		self.x_rectWidth1 = rectWidth
 		if parentIsWidget:
 			borderX2, borderY, borderX1 = 0,0,0
 		else:
 			borderX2, borderY, borderX1 = self._getBorders(VIEW_TYPE, rectWidth)
 		rectWidth = rectWidth - borderX1##-borderX2
+		self.x_rectWidth = rectWidth
 
 		if VIEW_TYPE=='cardView':
 			# Adjustments specific to card view
 			rectWidth = rectWidth - 180
+			self.x_rectWidth = rectWidth
 			imageHeight = int(rectWidth / self.delegateConfig['thumbnailRatio'])
+			self.x_imageHeight = imageHeight
 
 		elif VIEW_TYPE=='boxView':
 			# Adjustments specific to box view
 			imageHeight = int(rectWidth / self.delegateConfig['thumbnailRatio'])
+			self.x_imageHeight = imageHeight
 
 		else:
 			# Standard grid view
@@ -190,14 +213,18 @@ class FilmStripDelegate(ThumbnailBaseClass):
 				if self.isUnderCursor(index) and filmstrip:
 					# Use adjusted height for filmstrip under cursor
 					imageHeight = int(thumbOrigHeight / scaleFactor)
+					self.x_imageHeight = imageHeight
 				else:
 					# Use adjusted height for thumbnail
 					imageHeight = int(thumbOrigHeight / scaleFactor)
+					self.x_imageHeight = imageHeight
 			else:
 				# Default image height
 				imageHeight = 123
+				self.x_imageHeight = imageHeight
 			# Ensure image height matches cell height
 			imageHeight = RECT.height()
+			self.x_imageHeight = imageHeight
 		try:
 			# Calculate original and final aspect ratios
 			origFactor  = float(thumbOrigWidth)//float(thumbOrigHeight)
@@ -207,6 +234,8 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			origFactor = finalFactor = 1
 		if _CLEAN_2024:
 			self.x_origFactor = origFactor
+			self.x_finalFactor = finalFactor
+			self.x_imageHeight = imageHeight
 
 		if TNEW:
 			# Record timing
@@ -529,7 +558,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			tuple: (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug)
 		"""
 		if _CLEAN_2024:
-			filmstrip = self._x_filmstrip
+			filmstrip = self.x_filmstrip
 
 		frameWidth = 320 # Frame width for the filmstrip images
 
@@ -575,7 +604,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			tuple: (pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight)
 		"""
 		if _CLEAN_2024:
-			assert thumbnail == self._x_thumbnail
+			assert thumbnail == self.x_thumbnail
 
 		if TNEW:
 			# Start timing
@@ -622,7 +651,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 		"""
 		if _CLEAN_2024:
-			assert thumbnail == self._x_thumbnail
+			assert thumbnail == self.x_thumbnail
 
 		currentWidth = RECT.width()  # Current width of the cell
 		if thumbnail == self._transparentThumbnail:
@@ -706,7 +735,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			tuple: (borderX2, borderY, borderX1)
 		"""
 		if _CLEAN_2024:
-			assert rectWidth == self.x_rectWidth
+			assert rectWidth == self.x_rectWidth1
 
 		# Decide border based on view type
 		if VIEW_TYPE=='boxView':
@@ -840,7 +869,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			tuple: (crop, scaleFactor, locals())
 		"""
 		if _CLEAN_2024:
-			assert filmstrip == self._x_filmstrip
+			assert filmstrip == self.x_filmstrip
 
 		# Get mouse position relative to the QTreeView
 		mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
