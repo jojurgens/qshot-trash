@@ -97,8 +97,7 @@ def qcache_to_qshot(qcache_data):
     """
     gui_data = {}
 
-    for shot, shot_data in qcache_data.items():
-        shot_name = shot.split('.')[0]
+    for shot_name, shot_data in qcache_data.items():
         for asset in shot_data.get('assets', []):
             asset_entry = gui_data.setdefault(
                 asset, {
