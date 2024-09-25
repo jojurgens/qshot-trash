@@ -456,3 +456,6 @@ class Dialog(qt.QDialog):
         self.seqname = seqname
         self.data = data
         self.table.populate(data)
+
+    def clear(self):
+        self.populate('', [])

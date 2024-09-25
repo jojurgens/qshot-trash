@@ -64,7 +64,7 @@ def submit_cache(
 	# Qshot doesn't normally use the Studio packlage. Init a temporary studio environment
 	# in order to grab the data we need, such as QCache path and version.
 	env = qshot.core.support.Environment.get(
-		'maya', projectname, very_stupid_maya_qshot_hack=True
+		'maya', projectname,  =True
 	)
 	env = (os.environ._data if qshot._PY3 else os.environ.data).copy()
 

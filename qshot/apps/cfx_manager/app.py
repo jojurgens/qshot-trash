@@ -26,7 +26,7 @@ class CFxManager(object):
         # Load qcache data
         qcache_data = cfx_reader.read_qcache_assetlists('fullgass', seqname)
         if not qcache_data and self.window:
-            self.window.populate([])
+            self.window.clear()
             return
 
         massaged = {}
@@ -62,7 +62,38 @@ class CFxManager(object):
         # HENRY DOES HIS THING
         self.print_table(houdini_data)
 
-        do_thing(houdini_data)
+
+
+
+        # Qshot doesn't normally use the Studio packlage. Init a temporary studio environment
+        # in order to grab the data we need, such as QCache path and version.
+        import qshot.core.support
+        import os
+##		env = qshot.core.support.Environment.get('houdini', projectname, qsd='dev')
+
+        env = qshot.core.support.Environment.get('houdini', project, qsd='dev')
+        env_vars = (os.environ._data if qshot._PY3 else os.environ.data).copy()
+
+##        import studio.environment.config.packages as pkg # type: ignore
+##        reload(pkg) # yes, totally, just in case
+
+        import qsd.builders.metadata.write_usd_metadata as wum
+        outfile = wum.write_data('cfx', houdini_data)
+
+
+##    ##    QCACHE = pkg.QCACHE
+        qshot.core.support.Environment.restore()  # Restore original environment settings
+
+
+
+##        import studio
+##        studio.bootstrap()
+##        sys.path.insert(0, r'S:\pipeline\qscripts\qsd\qsd-dev')
+##        sys.path.insert(1, r'S:\pipeline\qscripts\qtemplates\qtemplates-master')
+####        sys.path.insert(2, r'C:\Program Files\Autodesk\MayaUSD\Maya2022\0.27.0_202402071410-bf4bd3e\mayausd\USD3\lib\python')
+##        import qsd.builders.metadata.write_usd_metadata as wum
+##        sys.path.pop(0)
+        wum.write_data(step, custom_data)
 
     def print_table(self, houdini_data):
         from qshot.lib.prettytable import PrettyTable
