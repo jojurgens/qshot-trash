@@ -1,3 +1,13 @@
+"""`EntityPage` is responsible for setting up and managing a specific page in Qshot.
+
+It handles the creation and configuration of the user interface, including
+grids, panels, and toolbars.
+
+The page interacts with data through filters and user input, and it
+provides methods for loading, refreshing, and displaying data in response
+to these actions.
+"""
+
 __all__ = ['EntityPage', 'LoadManager']
 
 import sys, time
@@ -32,6 +42,17 @@ if qshot.TYPE_CHECKING:
 # RENAME _pageSelectedEntities
 # MOVE selectRows
 class LoadManager(object):
+	"""
+	Responsible for handling data loading operations for an `EntityPage`.
+    It manages the process of loading, reloading, and refreshing data in the grid,
+    as well as updating related UI components like panels and subtabs.
+
+    Attributes:
+        `page`: The `EntityPage` instance associated with this LoadManager.
+        `PAGEDADDY`: Alias for the associated `EntityPage` instance.
+        `pageConfig`:  `page_config.PageConfig` configuration specific to the page.
+        `globalConfig`: `qshot.gui.main_config.GuiConfig` - global gui settings.
+	"""
 	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.LoadManager')
 
 	def __init__(self, page):
@@ -39,8 +60,8 @@ class LoadManager(object):
 		self.page = page
 		self.PAGEDADDY = page
 
-		self.pageConfig = self.page.config_page     # type: page_config.PageConfig | None
-		self.globalConfig = self.page.config_global # type: qshot.gui.main_config.GuiConfig
+		self.pageConfig = self.page.config_page  # type: page_config.PageConfig | None
+		self.globalConfig = self.page.config_global  # type: qshot.gui.main_config.GuiConfig
 
 	gigaLoad = lambda slf, *args, **kwargs: slf.load(*args, **kwargs)
 	def load(
@@ -55,11 +76,14 @@ class LoadManager(object):
 		    **swallow
 		):
 		"""
-		filters: QShot condition dict
-		clear: Clear the grid before initiating next load
-		force: Load grid even if filters don't appear to have changed
-		inject:
-		"""
+        Load data into the page's grid based on the provided filters and options.
+
+		- `clear`: Whether to clear the grid before loading new data.
+		- `force`: Force loading data even if filters haven't changed.
+		- `inject`: Data to inject into the grid.
+		- `select_rows`: List of ids of row to select after loading.
+        """
+
 		for arg in ('force', 'inject', 'injectRows2018'): # 'clear',
 			if locals()[arg]:
 				qshot.RAISE_HELL('arg IS used: ' + arg)
@@ -114,6 +138,15 @@ class LoadManager(object):
 		    busyCursor = True,
 		    emit_selection_changed = False
 		):
+		"""
+        Reload the data in the grid with optional filters and parameters.
+
+        Args:
+            `clear`: Whether to clear the grid before reloading.
+            `force_load`: Deprecated?
+            `include_ids`: Specific IDs to include in the reload.
+            `select_rows`: List of ids of row to select after loading.
+        """
 		args = qdebug.locals_to_dict(locals())
 
 		self.page.widget.setCursor(Qt.BusyCursor)
@@ -121,7 +154,8 @@ class LoadManager(object):
 		self.page.widget.setCursor(Qt.ArrowCursor)
 
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
-		"""Used only by Shot Details page"""
+		"""Delay the loading of panels Used primarily by the Shot Details page and possibly deprecated"""
+		qshot.RAISE_HELL('HEY there')
 		if isinstance(rows, (list, tuple)):
 			# bug on qshot.entities.shot.form.shotform.DetailsPanel.signal_detailsPageLoaded
 			# and maybe other places as well
@@ -131,6 +165,7 @@ class LoadManager(object):
 		self.page.afterGridSelectionChangedSlot(rows)
 
 	def loadSubtabs(self, rows):
+		"""Load data into subtabs based on the provided rows."""
 		if not rows:
 			self.clearSubtabs()
 		else:
@@ -139,12 +174,14 @@ class LoadManager(object):
 					pane.loadVisibleTabs(rows)
 
 	def clearSubtabs(self):
+		"""Clear all data from subtabs."""
 		self._logload.nag('')
 		for pane in (self.page.sub_tabs, self.page.rightPane):
 			if pane:
 				pane.clearTabs()
 
 	def loadNotes(self, sourcedata):
+		"""Load notes into the note panel based on the source data."""
 		# BUG 2022: Seems note panel may be loaded by both
 		#           NoteTab.loadPanel() and by LoadManager.loadNotes()
 
@@ -159,6 +196,7 @@ class LoadManager(object):
 				self.page.noteApp().clear_context()
 
 	def loadMoviePanel(self, sourcedata):
+		"""Load movie information into the info panel based on the source data."""
 		if sourcedata is None:
 			self.page.infoPanel.clear()
 		else:
@@ -175,6 +213,27 @@ class LoadManager(object):
 
 
 class EntityPage(object):
+	""" The main base class for managing a Qshot page.
+
+	The class handles page creation by setting up the main widget and
+	applying configuration settings. It builds the user interface by
+	initializing components like grids, sidebars, and panels, which display
+	and manage data.
+
+	Once built, the page loads and reloads data based on user input, such as
+	filter changes in the toolbar or sidebar. Data is fetched, and the page
+	is updated accordingly. It manages events, such as selection changes and
+	commands triggered by user actions, keeping the grid and other UI
+	components synchronized.
+
+	`EntityPage` provides many commands related to data manipulation,
+	playback, and exporting, allowing the user to interact with and manage
+	data through the interface.
+
+	This class can be used directly, but is usually implemented as subclasses
+	- for example `qshot.entities.shot.page.shot_page.Page` and similar for
+	asstes, sequences, tasks, etc.
+	"""
 	_logbuild = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.EntityPage')
 	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.EntityPage')
 	_log = loggers.getLogger(__name__+'.EntityPage')
@@ -184,52 +243,86 @@ class EntityPage(object):
 	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
 	}
 
-	def __init__(self,
-	             parent,                     # type: QtGui.QWidget
-	             app = None,                   # type: qshot.application.QshotApp
-	             project = None,               # type: ProjectObject
-	             app_id = None,              # type: tuple[str, str] | None
-	             config_page = None,         # type: page_config.PageConfig | None
-	             gridConfig = None,          # type: dict | None
-	             subTab = None,
-	             initialView = '',
-	             parentPage = None,          # type: EntityPage | None
-	             objectName2018 = '',        #
+	def __init__(
+		    self,
+		    parent,  # type: QtGui.QWidget
+		    app = None,  # type: qshot.application.QshotApp
+		    project = None,  # type: ProjectObject
+		    app_id = None,  # type: tuple[str, str] | None
+		    config_page = None,  # type: page_config.PageConfig | None
+		    gridConfig = None,  # type: dict | None
+		    subTab = None,
+		    parentPage = None,  # type: EntityPage | None
+		    objectName2018 = '',  #
 
-	             # Additional arguments that may also be passed through config_page
-	             # The argument passed here takes precedence over values set in comfig_page
-	             viewLayout_box = True,
-	             viewLayout_card = True,
-	             has_toolbar = True,
-	             has_toolBar = True,
+		    # Additional arguments that may also be passed through config_page
+		    # The argument passed here takes precedence over values set in comfig_page
+		    initialView = '',
+		    viewLayout_box = True,
+		    viewLayout_card = True,
+		    has_toolbar = True,
+		    has_toolBar = True,
 
-	             # Various settings whose defaults will be set based on entity type
-	             # (for example, the Shot page has notes, while other pages may not)
+		    # Various settings whose defaults will be set based on entity type
+		    # (for example, the Shot page has notes, while other pages may not)
 
-	             sidebar_width = None,       # type: int  | None
-	             auto_load = None,           # type: bool | None
-	             has_sidebar = None,         # type: bool | None
-	             has_details = None,         # type: bool | None
-	             has_subtabs = None,         # type: bool | None
-	             has_right_sidebar = None,   # type: bool | None
-	             has_movie = None,           # type: bool | None
-	             has_text_search = None,     # type: bool | None
-	             has_add_entity = None,      # type: bool | None
-	             has_edit_entity = None,     # type: bool | None
-	             has_open_dir =   None,      # type: bool | None
-	             has_tabs = None,            # type: bool | None
-	             hasDetailsForm = None,      # type: bool | None
-	             has_retire = None,          # type: bool | None
-	             has_editMenu = None,        # type: bool | None
-	             side_tabs = None,           # type: list | None
+		    sidebar_width = None,  # type: int  | None
+		    auto_load = None,           # type: bool | None
+		    has_sidebar = None,         # type: bool | None
+		    has_details = None,         # type: bool | None
+		    has_subtabs = None,         # type: bool | None
+		    has_right_sidebar = None,   # type: bool | None
+		    has_movie = None,           # type: bool | None
+		    has_text_search = None,     # type: bool | None
+		    has_add_entity = None,      # type: bool | None
+		    has_edit_entity = None,     # type: bool | None
+		    has_open_dir = None,        # type: bool | None
+		    has_tabs = None,            # type: bool | None
+		    hasDetailsForm = None,      # type: bool | None
+		    has_retire = None,          # type: bool | None
+		    has_editMenu = None,        # type: bool | None
+		    side_tabs = None,  # type: list | None
 
-	             # pageGrid ARGUMENTS.
-	             # Normally, these are passed through gridConfig, but they *can* be passed here as well,
-	             # in which case, this takes precedence
-	             thumbnailRatio = None,      # type: float | None
-	             **deprecatedArgs
-	             ):
-		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
+		    thumbnailRatio = None,  # type: float | None
+		    **deprecatedArgs
+		):
+		"""
+        Initialize the EntityPage with the given parameters.
+
+        Args:
+            - `parent`: The parent `QWidget`.
+            - `app`: The Qshot application instance.
+            - `project`:: The project object (a `ProjectEntity` or a placeholder dict for pages that aren\t linked to any project).
+            - `app_id`: `tuple[str, str]`
+            - `config_page`: `page_config.PageConfig`
+            - `gridConfig`: Grid configuration dict.
+            - `subTab`
+            - `parentPage`: The parent `EntityPage`, if any, when this page resides in a subpanel for another page.
+            - `objectName2018`
+            - `initialView`: The initial grid view setting (grid, box or card).
+            - `viewLayout_box`: Enable box view layout.
+            - `viewLayout_card`: Enable card view layout.
+            - `has_toolbar`
+            - `has_toolBar` Duplicate of has_toolbar, maintained for compatibility.
+            - `sidebar_width`: The width of the sidebar.
+            - `auto_load`: Automatically load data on page initialization.
+            - `has_sidebar` (bool): Page has a sidebar.
+            - `has_details` (bool): Page has a details panel.
+            - `has_subtabs` (bool): Page has subtabs.
+            - `has_right_sidebar` (bool): Page has a right sidebar.
+            - `has_movie` (bool): Page has a movie panel.
+            - `has_text_search` (bool): Page has text search functionality.
+            - `has_add_entity` (bool): Page allows adding new entities.
+            - `has_edit_entity` (bool): Page allows editing entities.
+            - `has_open_dir` (bool): Page has an open directory function.
+            - `has_tabs` (bool): Page has tabs.
+            - `hasDetailsForm` (bool): Page has a details form.
+            - `has_retire` (bool): Page has a retire function.
+            - `has_editMenu` (bool): Page has an edit menu.
+            - `side_tabs`: List of side tabs.
+            - `thumbnailRatio`: Aspect ratio for thumbnails.
+        """
+		### Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
 		# Renaming some arguments that have silly old debug names
 
 		if not app:
@@ -320,7 +413,18 @@ class EntityPage(object):
 		qshot.RAISE_HELL('begone, stupid attribute name')
 		return self.app
 
-	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
+	def _setPageConfig(
+		    self,
+		    gridConfig,  # type: dict
+		    config_page,  # type: page_config.PageConfig
+		    initialView,  # type: str
+		    subTab,
+		    pageArguments  # type: dict
+		):
+		"""
+        Inits `page_config.PageConfig` by combining global settings, overrides, and page-specific parameters.
+        """
+
 		self.config_page = page_config.PageConfig(
 		    owner = self,
 		    config_page_passed = config_page,
@@ -379,7 +483,7 @@ class EntityPage(object):
 
 		# rename stuff to this
 		self.rightPane = self.GUI.rightPane
-		self.bottomPane = self.GUI.sub_tabs # oh, what a mess
+		self.bottomPane = self.GUI.sub_tabs
 		self.detailsTab = self.GUI.details
 
 		self.PANELS = entity_page_gui.PanelManager(self, self.GUI)
@@ -398,6 +502,7 @@ class EntityPage(object):
 		pass
 
 	def _init_slots_after_build(self):
+		"""Suck your duck"""
 		self._log.debug('')
 		# connect to contextMenu signal on view
 

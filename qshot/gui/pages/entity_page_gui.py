@@ -467,6 +467,8 @@ class EntityPage_Gui(object):
 
 			if pageConfig.has_right_sidebar:
 				# build the right side panel that will contain notes, project details, etc
+				if qshot._NAVIGATION_HELPER:
+					from qshot.gui.pages.tabs import EntityTabWidget # type: ignore
 				self.rightPane = self._buildRightPane()
 			else:
 				self.page_layout.mainSplitter_contentRight.hide()
@@ -551,6 +553,7 @@ class EntityPage_Gui(object):
 		return panel
 
 	def _buildSubTabs(self):
+		# type: () -> EntityTabWidget | None
 		#self._buildRightPane()
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab

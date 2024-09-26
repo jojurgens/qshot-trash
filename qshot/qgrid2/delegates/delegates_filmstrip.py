@@ -443,22 +443,31 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 	# TODO: _scalePixmap, _scaleThumbnail and _get_thumbnail_ShizeSHIT seem to be quite similar
 	# I really can't remember which is which and what is needed when
-	def _scalePixmap(self, pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
-					 thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):  # HtmlBox
+
+	def _scalePixmap(
+		    self,
+		    pixmap,  # type: QPixmap
+		    thumbnail,  # type: dict
+		    is_thumbnail,  # type: bool
+		    origFactor,  # type: float
+		    finalFactor,  # type: float
+		    scaleFactor,  # type: float
+		    thumbOrigWidth,  # type: int
+		    rectWidth,  # type: int
+		    imageHeight,  # type: int
+		    thumbOrigHeight,  # type: int
+	    ):
 		"""
 		Scales the pixmap to fit the desired size, handling aspect ratio differences.
+		The image is scaled twice, to increase visual quality.
 
-		Parameters:
-			pixmap (QPixmap): The image to be scaled.
-			thumbnail (dict): Thumbnail data.
-			is_thumbnail (bool): Flag indicating if it's a thumbnail.
-			origFactor (float): Original aspect ratio.
-			finalFactor (float): Final aspect ratio.
-			scaleFactor (float): Scaling factor.
-			thumbOrigWidth (int): Original width of the thumbnail.
-			rectWidth (int): Width of the rectangle to fit the image.
-			imageHeight (int): Desired image height.
-			thumbOrigHeight (int): Original height of the thumbnail.
+		- `origFactor`: Original aspect ratio.
+		- `finalFactor`: Final aspect ratio.
+		- `scaleFactor`: Scaling factor.
+		- `thumbOrigWidth`: Original width of the thumbnail.
+		- `rectWidth`: Width of the rectangle to fit the image.
+		- `imageHeight: Desired image height.
+		- `thumbOrigHeight`: Original height of the thumbnail.
 
 		Returns:
 			QPixmap: The scaled pixmap.
@@ -487,6 +496,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 				# First scale up image to twice the desired size, then scale it
 				# down to target size. This gives better quality, but is twice as slow
 				# Huh - why scale up to 12? Must be a typo
+				# FixMe: This is expensive - would it be happy balzz to FIRST scale normally while user is scrolling, and then refine afterwards
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
 				               .scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 				                       *THUMBNAIL_CONFIG['quality'])
@@ -547,8 +557,9 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		return pixmap
 
 	def _getFilmStripFrame(self, RECT, filmstrip):  # HtmlBox
+		# type: (QRect, dict) -> tuple[QPixmap, float, int, int, dict] | tuple[None, None, None, None, None]
 		"""
-		Calculates the correct frame from the filmstrip image to display based on mouse position.
+		Calculates the correct frame from the `filmstrip` image to display based on mouse position.
 
 		Parameters:
 			RECT (QRect): The rectangle area of the cell.

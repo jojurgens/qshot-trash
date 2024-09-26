@@ -49,17 +49,22 @@ overlays such as status icons and text information.
 ## Workflow:
 
 - **Painting Process**:
-  - The `paint` method is called for each cell. It retrieves the necessary data using `_getData`,
-   which includes item information, configuration, row data, and cell data.
+  - The `paint` method is called for each cell. It retrieves the necessary
+  data using `_getData`, which includes item information, configuration,
+  row data, and cell data.
+
   - It determines whether to display a filmstrip or thumbnail based on the availability
    of data and the cell's hover state.
   - It calls `_paintFilmStrip` to handle the actual rendering of the image within the cell.
 
 - **Image Retrieval and Scaling**:
+
   - For filmstrips, `_getFilmStripFrame` calculates the correct frame to
    display and retrieves the cropped image.
+
   - For thumbnails, `_get_thumbnail_ShizeSHIT` loads the image and calculates
     the scaling factors.
+
   - Scaling methods `_scalePixmap` and `_scaleThumbnail` adjust the images to
     fit the cell dimensions while maintaining aspect ratios.
 
@@ -79,14 +84,11 @@ overlays such as status icons and text information.
 
 
 
-### **1. When and where are the images initialized and manipulated?**
-
-**Initialization:** - `_getData()`
+### When and where are the images initialized and manipulated?
 
 - **Image Data Retrieval:** The images are initialized in the `_getData`
 method. This method retrieves the necessary data for painting the cell,
-including item information (`itemX`), column configuration (`colConfigX`),
-row data (`rowDataX`), and cell data (`cellDataX`).
+including item information, column configuration, row data, and cell data .
 
 - **Thumbnail and Filmstrip Extraction:** If the `rowDataX` does not have
 a 'thumbnail' dict, the method calls `qshot.thumbnail.extract_thumbnail` to extract
@@ -115,7 +117,7 @@ scaling factors to improve performance and reduce redundant computations.
 
 ----------
 
-### **2. How does the class decide the size of thumbnails?**
+### How does the class decide the size of thumbnails?**
 
 **Thumbnail Size Determination:**
 

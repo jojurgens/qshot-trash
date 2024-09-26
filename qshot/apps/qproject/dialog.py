@@ -208,6 +208,7 @@ def dialog_factory(parent = None,
 				   add_debug_hotkeys = False,
 				   copy_from_project = None
 				   ):
+	# type: (...) -> tuple[ProjectApp, MegaProjectDialog]
 	if not mode:
 		raise qshot.ArgumentError('Must specify mode - create or edit')
 	if not parent:
