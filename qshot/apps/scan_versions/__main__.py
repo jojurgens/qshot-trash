@@ -22,7 +22,7 @@ if os.getenv('USERNAME')=='jo.jurgens' or '-wing' in sys.argv:
 	wing()
 	sys.path.pop(0)
 
-INSTAFAIL = 'qscripts' in __file__
+INSTAFAIL = 'qscripts' in __file__ or 'dev' in __file__.lower()
 if INSTAFAIL:
 	import _qshot_bootstrap
 	_qshot_bootstrap.ERRORLOGGER = False
@@ -32,7 +32,7 @@ from qshot.qsix import unicode, map2
 from qshot import loggers
 
 if qshot.TYPE_CHECKING:
-	from typing import Callable, Literal
+	from typing import Callable, Literal, Optional as op, Union as un
 	from qshot.sql.model import Project, Shot
 	from qshot.api.typehint_helpers import ProjectEntity, ShotEntity
 
@@ -289,7 +289,7 @@ def run(
 			'Finished scanning, but some errors occurrred. See details above'
 		)
 
-
+# -project fullgass -steps preview -shots q201.0_s001.0 -loglevel DEBUG -manifest "\\storage.qvisten.no\film\fullgass\feature\output\preview\q201.0\q201.0_s001.0\main\_submitdata_2024-09-26_11.45.35.json" -render_dirs "\\storage.qvisten.no\film\fullgass\feature\output\preview\q201.0\q201.0_s001.0\main\v003"
 if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	import os

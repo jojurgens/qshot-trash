@@ -1,32 +1,27 @@
 # CoreApp
 
-This module is a foundational part of the QShot application framework, designed to manage the core functionality of
-QShot-based applications. It provides a basic structure that can be extended by more specific apps or GUIs within the
-QShot ecosystem. CoreApp is designed to handle a variety of tasks including:
 
-* **Application Lifecycle Management**:
-CoreApp manages the app's lifecycle from initialization to termination,
-handling internal state such as context, logging, and child widgets.
-It allows easy extension of new applications based on its core functionality.
+CoreApp manages the app's lifecycle, handling internal state such as
+context, logging, error reporting, and communicatuon between gui widgets.
 
 * **Context Management**:
-CoreApp uses a "context" to manage the app’s state. The context is
+CoreApp uses a "context" to manage the app's state. The context is
 propagated to child widgets, which can either be connected (receiving all
 context updates) or subscribed (receiving specific property updates).
 
 * **Child-Parent App Structure**:
-CoreApp supports hierarchical app relationships, enabling child apps to
-inherit properties like logging, error reporting, and context from parent
-apps. Useful for building complex apps with interdependent modules.
+CoreApp can have child apps that
+inherit properties like logging and error reporting from parent
+apps.
 
 * **Error Reporting and Logging**:
-CoreApp includes error logging, which can be sent to external services like
-RollBar, or displayed to the user via print statements or GUI dialogs,
+CoreApp sets up error logging, which can be sent to external services like
+RollBar, or displayed to the user via print statements or gui dialogs,
 depending on the environment.
 
-* **GUI vs. Non-GUI Functionality**:
-CoreApp works in both GUI and non-GUI modes. In GUI mode, messages and
-warnings are shown via dialogs; in non-GUI mode, they are printed or raised
+* **gui vs. Non-gui Functionality**:
+CoreApp works in both gui and non-gui modes. In gui mode, messages and
+warnings are shown via dialogs; in non-gui mode, they are printed or raised
 as exceptions. This flexibility allows creating headless or interactive
 apps using the same framework.
 
@@ -36,7 +31,7 @@ system, reducing the need for Qt signal chaining and simplifying message passing
 
 * **Extendability**:
 CoreApp is designed for subclassing. Developers can extend its functionality
-to implement specific app logic (e.g., GUI apps, clock apps) without rewriting
+to implement specific app logic (e.g., gui apps, clock apps) without rewriting
 core features like logging or context management.
 
 **NOTE:** CoreApp is used by QClock, MySpace and several other Qshot
@@ -64,7 +59,7 @@ subscribed widgets that are interested in specific data points.
 #### Logging and Error Handling
 
 Logging is an important part of the CoreApp framework. If an app is
-running in a GUI environment, errors and logs can be reported to external
+running in a gui environment, errors and logs can be reported to external
 services like RollBar. If not, they are printed or raised as exceptions.
 This allows the developer to quickly identify issues, while still
 providing the option to integrate with more advanced monitoring systems.
@@ -83,6 +78,7 @@ widgets get updated and when, improving performance by not flooding all
 widgets with unnecessary updates.
 
 #### Parent-Child App Relationships
+ Useful for building complex apps with interdependent modules.
 
 An app in the CoreApp framework can be the parent of one or more child
 apps. This is useful in cases where multiple apps or submodules work
@@ -254,7 +250,7 @@ behavior in production environments.
 CoreApp is the primary class in this module, providing all the core functionality outlined above. It is designed to
 be subclassed by more specific application classes. It handles context management, error reporting, child widget
 connections, and message reporting. CoreApp is the backbone for managing the interaction between different parts of
-an application, whether in a GUI or non-GUI environment.
+an application, whether in a gui or non-gui environment.
 
 A simplified
 ---
@@ -263,14 +259,14 @@ A simplified
 
 #### __init__(self, attach_errorlogger, report_exceptions, parent_app, running_gui, **swallow)
 The constructor initializes a CoreApp object. The app can optionally attach an error logger to sys.stderr, report
-exceptions, and connect to a parent app. It also sets the running mode (GUI or non-GUI) and configures logging and
+exceptions, and connect to a parent app. It also sets the running mode (gui or non-gui) and configures logging and
 context management.
 
 - **Parameters**:
     - attach_errorlogger: Flag to attach error logging to sys.stderr.
     - report_exceptions: Flag to report exceptions to error-tracking services.
     - parent_app: Parent app object, used in parent-child relationships.
-    - running_gui: Boolean flag indicating if the app is running in a GUI environment.
+    - running_gui: Boolean flag indicating if the app is running in a gui environment.
     - **swallow: Any additional parameters that can be ignored but trigger an error if not handled.
 
 #### set_context(self, context)
@@ -329,15 +325,15 @@ additional metadata, and logs can be customized based on severity levels (e.g., 
     - prefix: Optional prefix to prepend to the message text.
 
 #### show_message(self, text='', timeout=2000)
-Displays a message to the user. If the app is running in a GUI environment, the message is shown in a popup box.
+Displays a message to the user. If the app is running in a gui environment, the message is shown in a popup box.
 Otherwise, it is printed to the console.
 
 - **Parameters**:
     - text: The message to display.
-    - timeout: The duration (in milliseconds) for which the message should be displayed (for GUI environments).
+    - timeout: The duration (in milliseconds) for which the message should be displayed (for gui environments).
 
 #### show_error(self, text, dialog_title='')
-Displays an error message. In a GUI environment, it shows an error dialog. Otherwise, it raises an exception with
+Displays an error message. In a gui environment, it shows an error dialog. Otherwise, it raises an exception with
 the provided message.
 
 - **Parameters**:
@@ -345,14 +341,14 @@ the provided message.
     - dialog_title: Optional title for the error dialog.
 
 #### show_warning(self, text='', dialog_title='', none_gui='warn')
-Displays a warning message. If running in a GUI environment, the warning is shown in a dialog. If running in a
-non-GUI environment, the warning can either be printed or raised as a RuntimeError, depending on the `none_gui`
+Displays a warning message. If running in a gui environment, the warning is shown in a dialog. If running in a
+non-gui environment, the warning can either be printed or raised as a RuntimeError, depending on the `none_gui`
 parameter.
 
 - **Parameters**:
     - text: The warning message.
-    - dialog_title: The title of the warning dialog (for GUI environments).
-    - none_gui: How to handle warnings in non-GUI environments. 'warn' will log the warning, while 'raise' will
+    - dialog_title: The title of the warning dialog (for gui environments).
+    - none_gui: How to handle warnings in non-gui environments. 'warn' will log the warning, while 'raise' will
     raise a RuntimeError.
 
 #### save_settings(self)

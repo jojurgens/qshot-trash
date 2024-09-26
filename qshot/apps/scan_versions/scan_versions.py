@@ -41,7 +41,7 @@ LOG._notice = LOG.info
 if qshot.TYPE_CHECKING:
 	from qshot._typing import *
 
-
+# deprecate? __main__.py should do this
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	# type: (str, str, str, list[str], callable) -> list
 	"""Scans a sequence for new versions of the given step (anim, render, comp) etc

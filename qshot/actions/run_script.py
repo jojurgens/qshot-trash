@@ -126,6 +126,14 @@ def submit_slapcomp(projectname, shotnames):
 			   % (script, projectname, shotnames))
 	_run(command, start=True)
 
+
+def show_cfx_manager():
+	command = (
+		r'C:\Python37\python.exe %s\qshot\apps\cfx_manager\main.py'
+		% qshot.PACKAGE_ROOT
+	)
+	_run(command, start=True)
+
 def _run(command, start=False, append_default_args=False, copy_to_clipboard=qshot.DEBUGMODE):
 	LOG._log(loggers.INFO, command, None)
 	print(command)

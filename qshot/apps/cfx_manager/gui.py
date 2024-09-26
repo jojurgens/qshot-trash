@@ -71,14 +71,18 @@ class ShotButton(qt.QPushButton):
      - Click buttons to increase.
      - Hold down comtrol and click to decrease number
      - Type number or 'x' while mouse is over a shot button
-     - Scroll Wheel up or down while mouse is over button
+     - Control+Scroll Wheel up or down while mouse is over button
     """
     myButtChanged = qt.Signal(int)
 
-    def __init__(self, parent=None, initialValue=0, **buttonArgs):
+    def __init__(self, parent=None, initialValue=0, shot='', asset='', step='', **buttonArgs):
         """Initialize the ShotButton button with an initial value."""
         super().__init__(parent, **buttonArgs)
         self.value: int = initialValue
+        self.shot = shot
+        self.asset = asset
+        self.step = step
+
         self._updateButton()
 
         self.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -93,7 +97,16 @@ class ShotButton(qt.QPushButton):
         if preset:
             self.setText(str(preset.number))
             self._setButtonColor(qt.QColor(preset.background_color), qt.QColor(preset.foreground_color))
-            self.setToolTip(preset.helptext)
+            self.setToolTip(
+	            f'{self.asset}/{self.step} - {self.shot}\n' +
+                preset.helptext + (
+                "\n\nChanging numbers:"
+                "\n - Click buttons to increase."
+                "\n - Control + click to decrease"
+                "\n - Type number or 'x'  while mouse is over a shot button"
+                "\n - Control+Scroll Wheel up or down while mouse is over button"
+                )
+            )
         else:
             self.setText(str(self.value))
             self._setButtonColor(qt.QColor("yellow"), qt.QColor("black"))
@@ -120,7 +133,11 @@ class ShotButton(qt.QPushButton):
     #    if self.rect().contains(event.pos()):
     #        if not getattr(self, '_hovering', False):  # Detect the start of hover
     #            self._hovering = True
-    #            if self.isEnabled():
+    #         Change numbers by
+     - Click buttons to increase.
+     - Hold down comtrol and click to decrease number
+     - Type number or 'x' while mouse is over a shot button
+     - Control+Scroll Wheel up or down while mouse is over button       if self.isEnabled():
     #                brighter_color = self.palette().color(QPalette.Button).lighter(130)
     #                self._setButtonColor(brighter_color, QColor("white"))
     #    else:
@@ -212,21 +229,22 @@ class ShotButton(qt.QPushButton):
 
     def wheelEvent(self, event: qt.QWheelEvent) -> None:
         """Cycle through preset values using the scroll wheel."""
-        delta = event.angleDelta().y()
-        preset_numbers = [preset.number for preset in CfxPresets.presets]
-        try:
-            current_index = preset_numbers.index(self.value)
-            if delta > 0:  # Scroll up
-                next_index = (current_index - 1) % len(preset_numbers)
-            elif delta < 0:  # Scroll down
-                next_index = (current_index + 1) % len(preset_numbers)
-            else:
-                next_index = current_index
-            self.value = preset_numbers[next_index]
-        except ValueError:
-            self.value = preset_numbers[0]
-        self._updateButton()
-        self.myButtChanged.emit(self.value)
+        if qt.QApplication.keyboardModifiers() == Qt.ControlModifier:
+            delta = event.angleDelta().y()
+            preset_numbers = [preset.number for preset in CfxPresets.presets]
+            try:
+                current_index = preset_numbers.index(self.value)
+                if delta > 0:  # Scroll up
+                    next_index = (current_index - 1) % len(preset_numbers)
+                elif delta < 0:  # Scroll down
+                    next_index = (current_index + 1) % len(preset_numbers)
+                else:
+                    next_index = current_index
+                self.value = preset_numbers[next_index]
+            except ValueError:
+                self.value = preset_numbers[0]
+            self._updateButton()
+            self.myButtChanged.emit(self.value)
 
 
 _SPACER_COLUMN = 1
@@ -380,7 +398,10 @@ class HappyTable(QTableWidget):
 
         if shotValue is not None:
             # Create a ShotButton button for the shot
-            btn = ShotButton(self.table, initialValue=shotValue[0])
+            btn = ShotButton(
+                self.table, initialValue=shotValue[0],
+                shot=shot, asset=assetName, step=step
+            )
             btn.setFixedWidth(Config.shotButtonWidth)
             btn.setEnabled(shotValue[1])  # Disable button if not enabled
             # Connect button signal to update shot value
@@ -493,7 +514,7 @@ class Dialog(qt.QDialog):
         buttonLayout.addWidget(writeButton)
 
         saveButton = qt.QPushButton('Save')
-        saveButton.clicked.connect(lambda: self.save.emit(self.data))
+        saveButton.clicked.connect(lambda: self.save.emit())
         buttonLayout.addWidget(saveButton)
 
         cancelButton = qt.QPushButton('Cancel')

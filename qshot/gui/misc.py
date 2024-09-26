@@ -99,14 +99,9 @@ class ConfigMenu(QtGui.QMenu):
 			)
 		history.addSeparator()
 
-
-		def showCfxManager():
-			from qshot.apps.cfx_manager.main import launch
-			launch(self.mainWindow)
-
 		qth.makeAction2(
 			self, 'Cfx Manager',
-			showCfxManager,
+			lambda: acrun.show_cfx_manager(),
 			icon=ima.icon2('fa.copyright'),
 		)
 

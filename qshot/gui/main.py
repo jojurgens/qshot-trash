@@ -2,8 +2,8 @@
 
 # Random notes in a place that is easy to find:
 
-# qstart maya fullgass -py3 -skip_usersetup -qscripts py3  -pyblish_lite dev  -studio dev --MAYA_VERSION 2024
-# qstart maya heltsuper -skip_usersetup -studio dev
+# db ids:
+# klypa 1692, sabel 1476
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
 # SPLIT FILES:

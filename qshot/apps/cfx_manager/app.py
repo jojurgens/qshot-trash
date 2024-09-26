@@ -23,6 +23,10 @@ class CFxManager(object):
             sequence = sequence[0]
         seqname = sequence['code']
 
+        # Look for previously saved data
+        from qshot.sql.model import Stuff
+        saved_data = Stuff.find(Stuff.link_type=='Sequence', Stuff.link_id==sequence['id'])
+
         # Load qcache data
         qcache_data = cfx_reader.read_qcache_assetlists('fullgass', seqname)
         if not qcache_data and self.window:
@@ -33,7 +37,10 @@ class CFxManager(object):
         for shot, shot_data in qcache_data.items():
             massaged[shot] = {'assets': shot_data['assets']}
 
-        self.qshot_data = cfx_data.qcache_to_qshot(massaged)
+        if saved_data:
+            self.qshot_data = cfx_data.merge_qcache_into_qshot(massaged, saved_data)
+        else:
+            self.qshot_data = cfx_data.qcache_to_qshot(massaged)
 
         # Prepare table for new data
         self.window.populate(seqname, self.qshot_data)
@@ -42,7 +49,7 @@ class CFxManager(object):
         """Receives Qshot data and saves it... somewhere"""
         raise NotImplementedError('sorry')
 
-    def write(self, project, sequence, data):
+    def write(self, project, sequence, data, save=True):
         """
         Receives Qshot data and converts it to Houdini format. Then Henrik does his thing.
 
@@ -57,47 +64,46 @@ class CFxManager(object):
         }
         """
         assert data is self.qshot_data
+##        self.save()
         houdini_data = cfx_data.qshot_to_houdini(data)
 
         # HENRY DOES HIS THING
         self.print_table(houdini_data)
 
 
+        # Qshot doesn't normally use the Studio packlage, so init a
+        # temporary studio environment in order to import required modules
+        # from their default locatiuons.
+        from studio.environment.temp_env import StudioEnv
+        with StudioEnv('houdini', project, qsd='dev'):
 
+            import qshot.core.support
+            qshot.core.support.Environment.get('houdini', project, qsd='dev')
 
-        # Qshot doesn't normally use the Studio packlage. Init a temporary studio environment
-        # in order to grab the data we need, such as QCache path and version.
-        import qshot.core.support
-        import os
-##		env = qshot.core.support.Environment.get('houdini', projectname, qsd='dev')
+            import qsd.builders.metadata.write_usd_metadata as wum # type: ignore
+            filepaths = wum.write_data('cfx', houdini_data)
 
-        env = qshot.core.support.Environment.get('houdini', project, qsd='dev')
-        env_vars = (os.environ._data if qshot._PY3 else os.environ.data).copy()
+        from qshot import Path
+        import sys
+        filepath = Path(filepaths[0])
+        from qshot.qt import QtGui
+        msg_box = QtGui.QMessageBox(self.window)
+        msg_box.setText('Saved file to %s etc' % filepath)
 
-##        import studio.environment.config.packages as pkg # type: ignore
-##        reload(pkg) # yes, totally, just in case
+        if sys.platform != 'darwin':
+             # defaultButton to the left on Windows/Linux, or Randi will complain
+            msg_box.addButton("Ok", QtGui.QMessageBox.AcceptRole)
 
-        import qsd.builders.metadata.write_usd_metadata as wum
-        outfile = wum.write_data('cfx', houdini_data)
+        show_file_button = msg_box.addButton("Show File", QtGui.QMessageBox.ActionRole)
+        show_file_button.clicked.connect(lambda: Path(filepath).selectfile())
 
-
-##    ##    QCACHE = pkg.QCACHE
-        qshot.core.support.Environment.restore()  # Restore original environment settings
-
-
-
-##        import studio
-##        studio.bootstrap()
-##        sys.path.insert(0, r'S:\pipeline\qscripts\qsd\qsd-dev')
-##        sys.path.insert(1, r'S:\pipeline\qscripts\qtemplates\qtemplates-master')
-####        sys.path.insert(2, r'C:\Program Files\Autodesk\MayaUSD\Maya2022\0.27.0_202402071410-bf4bd3e\mayausd\USD3\lib\python')
-##        import qsd.builders.metadata.write_usd_metadata as wum
-##        sys.path.pop(0)
-        wum.write_data(step, custom_data)
+        if sys.platform == 'darwin':
+             # defaultButton to the right on Mac, or Erlend will complain
+            msg_box.addButton("Ok", QtGui.QMessageBox.AcceptRole)
+        msg_box.exec_()
 
     def print_table(self, houdini_data):
         from qshot.lib.prettytable import PrettyTable
-
 
         table = PrettyTable()
         table.field_names = ["Shot/Asset", "Cloth", "Groom", "Cloth Frst", "Groom Frst", ]

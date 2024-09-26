@@ -357,8 +357,8 @@ class PageManager(QtGui.QWidget):
 			app         = self.app18,
 			project     = project,
 			app_id      = self._app_id, # deprecating
-					 config_page = kwargs.get('config_page', None),
-					 gridConfig  = kwargs.get('gridConfig'),
+			config_page = entity_page_args.get('config_page', None),
+			gridConfig  = entity_page_args.get('gridConfig'),
 			subTab      = False,
 			initialView = 'card',
 			parentPage  = None,

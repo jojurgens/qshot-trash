@@ -144,6 +144,7 @@ def convert_clause_dict_to_filter_list(clause_dict):
         raise TypeError("Input must be either a clause dictionary or a filter list")
 
 if __name__=='__main__':
+    import pprint
     # Example usage
     clause_dict = {
         'conditions': [

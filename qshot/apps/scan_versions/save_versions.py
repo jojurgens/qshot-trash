@@ -111,8 +111,7 @@ def save_version(
         data,  # type: dict
         db_version_dict # type: dict
     ):
-	"""
-	Save the given filesystem version to the database. Returns the saved
+	"""Save the given filesystem version to the database. Returns the saved
 	or updated database version.
 
 	Depending on whether the database version for the parent directory
@@ -127,8 +126,7 @@ def save_version(
 	args = data
 	sequence, shot, step = args['sequence'], args['shot'], args['step']
 
-	"""
-	db_version_dict` is a dict (duh) of all versions registered on
+	"""db_version_dict` is a dict (duh) of all versions registered on
 	current shot. The dict is keyed by lowercase relative version folder
 	path. Get the same on current Get the same on current FileSystemVersion's
 	parentdir, so that we can try to maytch it agaisnt existing db versions.
@@ -377,84 +375,6 @@ def _add_scan_metadata(db_version, data):
 		metadata = {'scan': data}
 	db_version._version_set_metadata(metadata)
 	return metadata
-
-# the auto setting of master is COMPLEYTELY broken. Disabled 2024-08
-"""
-def set_master DEPRECATED FUCK OFF (versions, step, take=None, commit=False):
-	# This is COMPLETELY broken,
-	shot_ids = [v.shot_id for v in versions]
-	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
-	if len(set(shot_ids)) > 1:
-		raise qshot.exc.ArgumentError('Versions belong to more than one shot')
-
-	versions = sorted(versions, key=lambda x: x.code)
-	versions.reverse()
-
-	if step == 'render':
-		##exclude = ('purge','purged','omt','missing')
-		# todo, master per layer
-		found_master = False
-		current_master = None
-		main_versions = [v for v in versions if v.layer == 'main']
-		extra_layers = [v for v in versions if v.layer != 'main']
-
-		if any([v.master is True for v in extra_layers]):
-			for v in extra_layers:
-				LOG.info('set_master: Version is master, but is not master layer: %s' % v)
-				v.master = False
-		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
-		   and not any([v.master for v in main_versions]):
-			if main_versions:
-				LOG.info('set_master: All master layer versions are purge/omit; use last one: %s' % v)
-				# silly man, maybe there ISNT any main folder - knutsen q087.0_s029.0
-				main_versions[0].master = True
-				if commit:
-					Version.commit()
-			else:
-				LOG.info('set_master: Found no master versions on shot %s' % versions[0].shot_id)
-
-			return
-
-		for v in main_versions:
-			if v.layer == 'main':
-				if v.status in ('purge','purged','omt','missing'):
-					if v.master:
-						LOG.info(
-							'set_master: Unset master on version with status %s: %s)'
-							% (v.status, v)
-						)
-				else:
-					if found_master:
-						if v.master is True:
-							LOG.info(
-								'set_master: Unset old master on %s; new master is %s'
-								% (v, current_master)
-							)
-							v.master = False
-					else:
-						# first decent version
-						# todo: check length
-						if v.master in (False, None):
-							LOG.info('set_master: Set MASTER: %s' % v)
-							v.master = True
-						found_master = True
-						current_master = v
-	else:
-		if versions[0].project.technique.lower() == 'stop motion' and take:
-			# Always set master version to the main take.
-			try:
-				versions[0].master = take.main
-			except:
-				LOG.info('set_master: Failed to set version.master to Take.main (%s)' % take.main)
-		##elif v.step=='sim':
-		##	versions[0].master = None
-		else:
-			if not versions[0].master:
-				versions[0].master = True # hnggggh, takes
-	if commit:
-		Version.commit()
-"""
-
 
 def create_new_version(
 	    project, # type: Project

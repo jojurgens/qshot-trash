@@ -442,7 +442,6 @@ def _get_dimensions(imagepath):
 	if thumb_config.PILLOW:
 		try:
 			from PIL import Image
-			tm = time.time()
 			im = Image.open(imagepath)
 			return im.size
 		except:
