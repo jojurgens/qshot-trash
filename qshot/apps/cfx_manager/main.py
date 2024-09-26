@@ -1,23 +1,28 @@
 import os, sys
 
+def launch(parent):
+	from qshot.apps.cfx_manager import app
+	manager = app.CFxManager(parent, gui=True)
+	manager.window.show()
+	return manager
+
+
 if __name__=='__main__':
     # Add this version of Qshot to top of sys.path when running this file directly
-    x = os.path.dirname(__file__)
-    while not os.path.exists(x + '/_qshot_bootstrap.py'):
-        x = os.path.dirname(x)
-    sys.path.insert(1, x)
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
 
-    from qshot.qt.QtGui import QApplication
-    from qshot.qt.style import applyStyle
-    from qshot.apps.cfx_manager import app
-    from qshot.lib.qdebug.widgets import make_debug_hotkeys
+	from qshot.qt.QtGui import QApplication
+	from qshot.qt.style import applyStyle
+	from qshot.apps.cfx_manager import app
+	from qshot.lib.qdebug.widgets import make_debug_hotkeys
 
-    qapp = QApplication([])
-    applyStyle()
+	qapp = QApplication([])
+	applyStyle()
 
-    manager = app.CFxManager(gui=True)
+	manager = launch(None)
+	make_debug_hotkeys(manager.window)
 
-    make_debug_hotkeys(manager.window)
-    manager.window.show()
-
-    sys.exit(qapp.exec_())
+	sys.exit(qapp.exec_())

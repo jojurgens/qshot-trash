@@ -99,6 +99,17 @@ class ConfigMenu(QtGui.QMenu):
 			)
 		history.addSeparator()
 
+
+		def showCfxManager():
+			from qshot.apps.cfx_manager.main import launch
+			launch(self.mainWindow)
+
+		qth.makeAction2(
+			self, 'Cfx Manager',
+			showCfxManager,
+			icon=ima.icon2('fa.copyright'),
+		)
+
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(True)

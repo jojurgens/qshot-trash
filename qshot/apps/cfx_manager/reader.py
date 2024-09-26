@@ -81,7 +81,7 @@ def read_qcache_assetlists(project, seq):
 	    	'q005.0_s008.0': {'assets': ['pissetryne', 'solan'], 'exists': True}
 	    }
 	"""
-	shots = api.find('Shot', projectname=project, seqname=seq)
+	shots = api.find('Shot', projectname=project, seqname=seq, map_entity=True)
 	if not shots:
 		return []
 	ppaths = PathTemplate(shots[0].project.path_root, seq=seq)

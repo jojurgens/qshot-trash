@@ -23,17 +23,65 @@ class Config:
     # Alternating row colors for better readability
     alternatingColors: list = [QColor('#333333'), QColor('#333333')]
 
+class CfxPresets:
+    class CfxPreset:
+        def __init__(
+            self,
+            number: int,
+            code: str,
+            label: str,
+            background_color='',# op[str, tuple[int, int, int]], # rgb, hex or color name to be used in QCOlor
+            helptext: str = '',
+            foreground_color='',#: op[str, tuple[int, int, int]] = 'black', # rgb, hex or color name to be used in QCOlor
+        ):
+            self.number = number
+            self.code = code
+            self.label = label
+            self.background_color = background_color
+            self.foreground_color = foreground_color
+            self.helptext = helptext or label
+
+        def __repr__(self):
+            return f'{self.number}: {self.label}'
+
+    # Define all presets here
+    presets = [
+        CfxPreset(0, 'disabled',  '0: Disabled',      'grey',      ),
+        CfxPreset(1, 'minimal',   '1: Minimal setup', 'green',     ),
+        CfxPreset(2, 'full',      '2: Full setup',    'red',       ),
+        CfxPreset(3, 'racingsim', '3: Racing Sim',    'lightblue', ),
+        CfxPreset(4, 'preset4',   '4: Whatever',      'yellow',    ),
+        CfxPreset(5, 'preset5',   '5: Something',     'purple',    ),
+        CfxPreset(6, 'preset6',   '6: No idea',       'pink',      ),
+    ]
+
+    @classmethod
+    def get_preset_by_number(cls, number: int) -> CfxPreset:
+        for preset in cls.presets:
+            if preset.number == number:
+                return preset
+        return None
+
+
+
 
 class ShotButton(qt.QPushButton):
+    """
+    Change numbers by
+     - Click buttons to increase.
+     - Hold down comtrol and click to decrease number
+     - Type number or 'x' while mouse is over a shot button
+     - Scroll Wheel up or down while mouse is over button
+    """
     myButtChanged = qt.Signal(int)
 
-    def __init__(self, parent, initialValue=0, **buttonArgs):
+    def __init__(self, parent=None, initialValue=0, **buttonArgs):
         """Initialize the ShotButton button with an initial value."""
-        super(ShotButton, self).__init__(parent, **buttonArgs)
+        super().__init__(parent, **buttonArgs)
         self.value: int = initialValue
         self._updateButton()
 
-        self.setContextMenuPolicy(qt.Qt.CustomContextMenu)
+        self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self._showContextMenu)
 
         self.clicked.connect(self._cycleValue)
@@ -41,27 +89,24 @@ class ShotButton(qt.QPushButton):
 
     def _updateButton(self) -> None:
         """Update button appearance based on the current value."""
-        if self.value == 0:
-            self.setText("X")
-            self._setButtonColor(QColor("grey"), QColor("black"))
-            self.setToolTip("Disabled")
-        elif self.value == 1:
-            self.setText("1")
-            self._setButtonColor(QColor("green"), QColor("black"))
-            self.setToolTip("Minimal")
-        elif self.value == 2:
-            self.setText("2")
-            self._setButtonColor(QColor("red"), QColor("black"))
-            self.setToolTip("Full")
+        preset = CfxPresets.get_preset_by_number(self.value)
+        if preset:
+            self.setText(str(preset.number))
+            self._setButtonColor(qt.QColor(preset.background_color), qt.QColor(preset.foreground_color))
+            self.setToolTip(preset.helptext)
+        else:
+            self.setText(str(self.value))
+            self._setButtonColor(qt.QColor("yellow"), qt.QColor("black"))
+            self.setToolTip("Unknown value")
 
         if not self.isEnabled():
-            self._setButtonColor(QColor(45, 45, 45), QColor(111, 111, 111))
+            self._setButtonColor(qt.QColor(45, 45, 45), qt.QColor(111, 111, 111))
 
     def _setButtonColor(self, background_color, text_color):
-        """ Set the button's background and text colors. """
+        """Set the button's background and text colors."""
         palette = self.palette()
-        palette.setColor(QPalette.Button, background_color)
-        palette.setColor(QPalette.ButtonText, text_color)
+        palette.setColor(qt.QPalette.Button, background_color)
+        palette.setColor(qt.QPalette.ButtonText, text_color)
         self.setAutoFillBackground(True)
         self.setPalette(palette)
         self.update()
@@ -96,38 +141,49 @@ class ShotButton(qt.QPushButton):
 
     def setEnabled(self, state: bool) -> None:
         """Override setEnabled to change button style when disabled."""
-        super(ShotButton, self).setEnabled(state)
+        super().setEnabled(state)
         if not state:
             palette = self.palette()
-            palette.setColor(QPalette.Button, QColor(45, 45, 45))
-            palette.setColor(QPalette.ButtonText, QColor(111, 111, 111))
+            palette.setColor(qt.QPalette.Button, qt.QColor(45, 45, 45))
+            palette.setColor(qt.QPalette.ButtonText, qt.QColor(111, 111, 111))
             self.setPalette(palette)
 
     def _cycleValue(self) -> None:
-        """Cycle through the values 0, 1, 2 on button click and emit signal."""
-        self.value = (self.value + 1) % 3
+        """Cycle through the preset values on button click and emit signal."""
+        controlKeyDown  = qt.QApplication.keyboardModifiers() == Qt.ControlModifier
+        preset_numbers = [preset.number for preset in CfxPresets.presets]
+        try:
+            current_index = preset_numbers.index(self.value)
+            if controlKeyDown:
+                next_index = (current_index - 1) % len(preset_numbers)
+                if next_index < 0:
+                    next_index = 0
+            else:
+                next_index = (current_index + 1) % len(preset_numbers)
+            self.value = preset_numbers[next_index]
+        except ValueError:
+            self.value = preset_numbers[0]
         self._updateButton()
         self.myButtChanged.emit(self.value)
 
     def _showContextMenu(self, pos: qt.QPoint) -> None:
         """Show a context menu for setting the button's value."""
-        menu = qt.QMenu(self.parent())
+        menu = qt.QMenu(self)
+        actions = []
+        for preset in CfxPresets.presets:
+            action_text = f"{preset.number}: {preset.label}"
+            action = menu.addAction(action_text)
+            actions.append((action, preset.number))
 
-        disabledAction = menu.addAction("0: Disabled")
-        minimalAction = menu.addAction("1: Minimal")
-        fullAction = menu.addAction("2: Full")
-
-        action = menu.exec_(self.mapToGlobal(pos))
-
-        if action == disabledAction:
-            self.setValue(0)
-        elif action == minimalAction:
-            self.setValue(1)
-        elif action == fullAction:
-            self.setValue(2)
+        selected_action = menu.exec_(self.mapToGlobal(pos))
+        if selected_action:
+            for action, number in actions:
+                if action == selected_action:
+                    self.setValue(number)
+                    break
 
     def setValue(self, value: int) -> None:
-        """Set the button to a specific `value` (0, 1, or 2) and emit signal."""
+        """Set the button to a specific `value` and emit signal."""
         self.value = value
         self._updateButton()
         self.myButtChanged.emit(self.value)
@@ -135,36 +191,40 @@ class ShotButton(qt.QPushButton):
     def enterEvent(self, event: qt.QEvent) -> None:
         """Handle mouse entering the button area by setting focus."""
         self.setFocus()
-        super(ShotButton, self).enterEvent(event)
+        super().enterEvent(event)
 
     def leaveEvent(self, event: qt.QEvent) -> None:
         """Handle mouse leaving the button area by clearing focus."""
         self.clearFocus()
-        super(ShotButton, self).leaveEvent(event)
+        super().leaveEvent(event)
 
     def keyPressEvent(self, event: qt.QKeyEvent) -> None:
         """Listen for key press events to set the button's value."""
         if self.hasFocus():
-            if event.key() in (qt.Qt.Key_0, qt.Qt.Key_X):
+            key = event.key()
+            qtKeys = [Qt.Key_0, Qt.Key_1, Qt.Key_2, Qt.Key_3, Qt.Key_4, Qt.Key_5, Qt.Key_6, Qt.Key_7, Qt.Key_8, Qt.Key_9]
+            if Qt.Key_0 <= key <= Qt.Key_9:
+                number = qtKeys.index(key)
+                self.setValue(number)
+            elif key == Qt.Key_X:
                 self.setValue(0)
-            elif event.key() == qt.Qt.Key_1:
-                self.setValue(1)
-            elif event.key() == qt.Qt.Key_2:
-                self.setValue(2)
-        super(ShotButton, self).keyPressEvent(event)
+        super().keyPressEvent(event)
 
     def wheelEvent(self, event: qt.QWheelEvent) -> None:
-        """Cycle through values 0, 1 and 2 using the scroll wheel."""
-        delta: int = event.angleDelta().y()
-
-        # Scroll up (decrement value) if possible
-        if delta > 0 and self.value > 0:
-            self.value -= 1
-
-        # Scroll down (increment value) if possible
-        elif delta < 0 and self.value < 2:
-            self.value += 1
-
+        """Cycle through preset values using the scroll wheel."""
+        delta = event.angleDelta().y()
+        preset_numbers = [preset.number for preset in CfxPresets.presets]
+        try:
+            current_index = preset_numbers.index(self.value)
+            if delta > 0:  # Scroll up
+                next_index = (current_index - 1) % len(preset_numbers)
+            elif delta < 0:  # Scroll down
+                next_index = (current_index + 1) % len(preset_numbers)
+            else:
+                next_index = current_index
+            self.value = preset_numbers[next_index]
+        except ValueError:
+            self.value = preset_numbers[0]
         self._updateButton()
         self.myButtChanged.emit(self.value)
 
