@@ -9,7 +9,7 @@ from qshot.filesys import launch_files
 class ViewContextMenu(menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
-	def add_items(self):
+	def addItems(self):
 		self._log.debug('')
 		self.addSeparator()
 		qth.makeAction(

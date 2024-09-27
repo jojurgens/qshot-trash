@@ -15,7 +15,7 @@ if qshot.TYPE_CHECKING:
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
-	def add_items(self):
+	def addItems(self):
 		self._log.debug('')
 
 		if not self.parent_is_subtab():

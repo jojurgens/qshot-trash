@@ -107,8 +107,6 @@ class Controller(QtCore.QObject):
 		         qsettingsRefactorHack2024 = None,
 
 		         colors = None, # not implemented
-##	             dark = True,
-##	             focusShit = True,
 		         thumbnailRatio = 1,
 	             htmlHeaders = None,
 
@@ -152,9 +150,9 @@ class Controller(QtCore.QObject):
 		if not objectName2018:
 			self.__log.warn('You must define a unique name for this group of views')
 
-		self._subtabNameHack = subtabNameHack
-		self.gridView = None # type: _qgrid_view.TreeView
-		self.boxView = None # type: _qgrid_view.TreeView
+##		self._subtabNameHack = subtabNameHack
+		self.gridView = None # type: _qgrid_view.TreeView # type: ignore
+		self.boxView = None # type: _qgrid_view.TreeView # type: ignore
 		#self.MODEL = None # type: _qgrid_model.TreeModel
 
 
@@ -356,12 +354,8 @@ class Controller(QtCore.QObject):
 			parent = parent,
 			classes = self._classes,
 			controller = self,
-			model = self.MODEL,
-			sortBy = self.getSort(),
-			groupBy = self.savedSettings.grouping2018,
 			gridConfig = self.gridConfig, # merge
-		    parentName2018 = self.objectName(),
-		    ##APPX = self.appGrid
+			parentName2018 = self.objectName()
 		)
 		if self.savedSettings.get('currentView'):
 			args['initialView'] = self.savedSettings['currentView']
@@ -840,7 +834,7 @@ class Controller(QtCore.QObject):
 			self.gridView.setColumnWidths()
 			return
 		else:
-			# Restoring defaults. Domn\t think this is enabled yet
+			# Restoring defaults. Don't think this is enabled yet
 			currentColumnVersion = getattr(self.COLUMNS, '_columnsVersion', None)
 			savedColumnVersion = self.savedSettings.get('columnsVersion', None)
 			if currentColumnVersion and currentColumnVersion != savedColumnVersion:

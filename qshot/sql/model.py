@@ -2304,20 +2304,62 @@ class GitLog(Base, DeclarativeBase):
 	month       = sq.Column(sq.Integer)
 	message     = sq.Column(sq.VARCHAR(2222))
 
+class ColumnSchemaDoc:
+	code = (
+	    "Internal name. Usually projectname/entitytype/columnname"
+	    " - eg 'kutoppen/Shot/framing'"
+	)
+	name = (
+	    "Pretty GUI display name. Not the same as `code`")
+	link_type = (
+	    "The entity type or table that the custom column is linked to, e.g., 'Shot' or 'Asset'.")
+	datatype = (
+	    "The type of data stored in the column: 'str', 'int', 'float', 'bool'"
+	    " - or 'list' (unsupported).")
+	description = (
+	    "Explanation of what the column is for. Primarily for display in the"
+	    " Custom Column editor GUI.")
+	tagstr = (
+	    "A list of tags separated by `#`. Not currently in use in the GUI."
+	)
+	category = (
+	    "Optional. Mainly for grouping columns into submenus in the QGrid column menus."
+	)
+	default_value = (
+	    "The value used as default for entities that dont have an actual `CustomColumn`"
+	    " record for this schema. Can be an empty string or a preset default"
+	)
+	default_visible = (
+	    "Make column visible default in relevant Qshot gui"
+	)
+	gui_visible = (
+	    "If set to False, the column is hidden in the GUI but still exists"
+	    " in the database."
+	)
+	editable = (
+	    "Whether the column value can be modified through the GUI."
+	    "It is always editable with the api."
+	)
+	list_values = (
+	    "For use with columns with datatype `list`.Contains the possible"
+	    " list values as a comma-separated string. Not sure if this is supported..."
+	)
 
 class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  'ColumnSchema'
-	name            = sq.Column(sq.String(256),   nullable=False)
-	link_type       = sq.Column(sq.String(16),    nullable=False)
-	datatype        = sq.Column(sq.String(16),    nullable=False)
-	description     = sq.Column(sq.Unicode(2048), default=u'')
-	tagstr          = sq.Column(sq.Unicode(1234), default=u'')
-	category        = sq.Column(sq.Unicode(666),  default=u'')
-	default_value   = sq.Column(sq.Unicode(666),  default=u'')
-	default_visible = sq.Column(sq.Boolean, default=False)
-	gui_visible     = sq.Column(sq.Boolean, default=True)
-	editable        = sq.Column(sq.Boolean, default=True)
-	list_values     = sq.Column(sq.Text)
+	__tablename__ = 'ColumnSchema'
+	code            = sq.Column(sq.String(256),   nullable=False, doc=ColumnSchemaDoc.code)
+	name            = sq.Column(sq.String(256),   nullable=False, doc=ColumnSchemaDoc.name)
+	link_type       = sq.Column(sq.String(16),    nullable=False, doc=ColumnSchemaDoc.link_type)
+	datatype        = sq.Column(sq.String(16),    nullable=False, doc=ColumnSchemaDoc.datatype)
+	description     = sq.Column(sq.Unicode(2048), default=u'',    doc=ColumnSchemaDoc.description)
+	tagstr          = sq.Column(sq.Unicode(1234), default=u'',    doc=ColumnSchemaDoc.tagstr)
+	category        = sq.Column(sq.Unicode(666),  default=u'',    doc=ColumnSchemaDoc.category)
+	default_value   = sq.Column(sq.Unicode(666),  default=u'',    doc=ColumnSchemaDoc.default_value)
+	default_visible = sq.Column(sq.Boolean,       default=False,  doc=ColumnSchemaDoc.default_visible)
+	gui_visible     = sq.Column(sq.Boolean,       default=True,   doc=ColumnSchemaDoc.gui_visible)
+	editable        = sq.Column(sq.Boolean,       default=True,   doc=ColumnSchemaDoc.editable)
+	list_values     = sq.Column(sq.Text,                          doc=ColumnSchemaDoc.list_values)
+
 
 
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
@@ -2407,7 +2449,8 @@ class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	text = sq.Column(sq.Text)
 	data = sq.Column(sq.Text) #sq.JSON)
 	number = sq.Column(sq.Float)
-	entity_type = sq.Column(sq.String(32))
+	link_type = sq.Column(sq.String(32))
+	link_id = sq.Column(sq.Integer)
 
 	def set_data(self, data):
 		import json

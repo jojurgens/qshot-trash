@@ -705,8 +705,11 @@ class GridLoader(object):
 			for x in slected:
 				selectedIndex, selectedItem = (x['getSelected_REFACTORING_index'], x.treeItemx)
 				if not selectedItem.isGroupingRow:
-					rowDataX = selectedItem.rowInfo('row', index2017=selectedIndex,
-					                                caller='Grid._beforeLoad')
+					rowDataX = selectedItem.rowInfo(
+						'row', index2017=selectedIndex, caller='_getRowDataStupidDebug'
+					)
+					x, xx, rowDataX2, xxx = selectedItem.rowObject.getRowData(selectedIndex)
+					assert rowDataX2==rowDataX
 					grid._selected_rows.append(rowDataX['id'])
 		else:
 			grid._selected_rows = []

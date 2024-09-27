@@ -39,7 +39,12 @@ def pretty_date(date, date_format='%B %d'):
 	return date_display, icon
 
 FAEN_ERROR = {1:0}
-def getCardHtml(self, data, doc=None):
+def getCardHtml(self, data, doc=None, allFuckingRows2024=None):
+
+	if data['entity_type']=='Task':
+		html = info.TaskSeqCard(data, allFuckingRows2024).html()
+		return html
+
 	try:
 		data = data.__dict__.copy()
 	except:
@@ -85,7 +90,7 @@ def getCardHtml(self, data, doc=None):
 			HTML = (u'<b>{subject}</b><br>'
 			        u'<font color=grey>{author}, {created_at}</font><br>'
 			        '{content}').format(**data)
-			return HTML, data
+			return HTML
 
 		elif data['entity_type']=='ProjectFile':
 			import qload.projectfile.projectfile_scratch as projectfile_scratch
@@ -94,10 +99,7 @@ def getCardHtml(self, data, doc=None):
 		elif data['entity_type']=='Cut':
 				import qshot.entities.cut.page.cut_widgets as cw
 				html = cw.getHtml(data, False)
-				return html, data
-
-		elif data['entity_type']=='Drit':
-				return '<h2>PISS PUNK</h2>', data
+				return html
 		else:
 			if data['entity_type']==qshot.constants.GALLERY and data.get('asset'):
 				data['asset'] = data.get('asset',{}).get('code', 'No idea, man')
@@ -119,9 +121,9 @@ def getCardHtml(self, data, doc=None):
 
 	if tasks_html:
 		html = html.replace('TASK_ROWS', '\n'.join(tasks_html))
-	return html, data
+	return html
 
-
+"""
 def _addPixmapUrlResource(self, doc, k, cell):
 	v = cell.get(k)
 	if not v:
@@ -136,8 +138,7 @@ def _addPixmapUrlResource(self, doc, k, cell):
 		doc.addResource(QtGui.QTextDocument.ImageResource, ic.QUrl, ic.QPixmap)
 	else:
 		cell['icon_url_'+k] = qicons.firebug.url
-
-
+"""
 def getCardHtml__project(self, data, doc):
 	doc.addResource(QtGui.QTextDocument.ImageResource,
 	                self._icons['transparent'].QUrl,

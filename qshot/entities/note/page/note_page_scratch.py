@@ -239,6 +239,57 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 	#if not scoped_session and not result and filters['project']=='solan':
 	return result
 
+if False:
+	from sqlalchemy.orm import aliased
+	from sqlalchemy import func, and_, or_, not_
+	from qshot.sql.model import *
+	task_alias = aliased(Task)
+	reply_alias = aliased(Reply)
+	project_alias = aliased(Project)
+	query = (
+		Note.query(
+			func.count(reply_alias.id).label('reply_count'),
+			Note.id.label('Note_id'),
+			Note._thumbnail.label('Note__thumbnail'),
+			Note.code.label('Note_code'),
+			Note.created_by_str.label('Note_created_by_str'),
+			Note.updated_by_str.label('Note_updated_by_str'),
+			Note.created_at.label('Note_created_at'),
+			Note.updated_at.label('Note_updated_at'),
+			Note.retired.label('Note_retired'),
+			Note.projectname.label('Note_projectname'),
+			Note.author.label('Note_author'),
+			Note.status.label('Note_status'),
+			Note.closed.label('Note_closed'),
+			Note.closed_by.label('Note_closed_by'),
+			Note.type.label('Note_type'),
+			Note.linked_entity_type.label('Note_linked_entity_type'),
+			Note.link_code.label('Note_link_code'),
+			Note.step.label('Note_step'),
+			Note.subject.label('Note_subject'),
+			Note.content.label('Note_content'),
+			Note.attachment.label('Note_attachment'),
+			Note.updated_by_id.label('Note_updated_by_id'),
+			Note.created_by_id.label('Note_created_by_id'),
+			Note.project_id.label('Note_project_id'),
+		)
+		.select_from(task_alias)
+		.join(Note, Note.id == task_alias.id)
+		.outerjoin(reply_alias, Note.id == reply_alias.note_id)
+		.outerjoin(project_alias, project_alias.id == Note.project_id)
+		.filter(
+			and_(
+				Note.retired == 0,
+				task_alias.usernames == 'Bjarmi',
+				task_alias.status.notin_(['fin', 'omt', 'wtg']),
+				or_(Note.closed == 0, Note.closed.is_(None)),
+				project_alias.status == 'active',
+			)
+		)
+		.group_by(Note.id)
+)
+
+
 def _text_search(text):
 	text = text.replace('*','%')
 

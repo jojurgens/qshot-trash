@@ -356,12 +356,8 @@ class Controller(QtCore.QObject):
 			parent = parent,
 			classes = self._classes,
 			controller = self,
-			#model = self.MODEL,
-			#sortBy = self.getSort(),
-			#groupBy = self.savedSettings.grouping2018,
 			gridConfig = self.gridConfig, # merge
-		    parentName2018 = self.objectName(),
-		    ##APPX = self.appGrid
+			parentName2018 = self.objectName()
 		)
 		if self.savedSettings.get('currentView'):
 			args['initialView'] = self.savedSettings['currentView']
@@ -830,43 +826,46 @@ class Controller(QtCore.QObject):
 	def applyPreferences(self, *x):
 		self.__log.debug('%s - Apply preferences' % self._logName)
 		if not _cnf.COLUMNS_RESTORE_DEFAULTS:
-			self.COLUMNS.setColumnsVisibility(self.savedSettings.columnsHidden,
-			                                  self.savedSettings.columnsVisible)
-			self.gridView._columnHideHack()
-
-			self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
-			self.gridView.setColumnWidths()
-			return
-
-		currentColumnVersion = getattr(self.COLUMNS, '_columnsVersion', None)
-		savedColumnVersion = self.savedSettings.get('columnsVersion', None)
-		if currentColumnVersion and currentColumnVersion != savedColumnVersion:
-			restoreWhat = getattr(self.COLUMNS, '_restorePrefs', {}) #  {'order': True, 'visible': True, 'hidden': True, 'widths': False}
-			restoreAll = restoreWhat.get('all')
-			if restoreAll or restoreWhat.get('order'):
-				self.savedSettings.columnOrder = []
-			if restoreAll or restoreWhat.get('visible'):
-				self.savedSettings.columnsVisible = []
-			if restoreAll or restoreWhat.get('hidden'):
-				self.savedSettings.columnsHidden = []
-			if restoreAll or restoreWhat.get('widths'):
-				self.savedSettings.columnsWidth = {}
-
-		if 1:#self.savedSettings.columnsVisible or self.savedSettings.columnsHidden:
 			self.COLUMNS.setColumnsVisibility(
 				self.savedSettings.columnsHidden,
 				self.savedSettings.columnsVisible
 			)
 			self.gridView._columnHideHack()
 
-		if self.savedSettings.columnOrder:
-			self.COLUMNS.setColumnOrder(self.savedSettings.columnOrder)
-
-		if self.savedSettings.columnOrder:
 			self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
-		self.gridView.setColumnWidths(
-			self.savedSettings.columnsWidth or self.COLUMNS.getColumnWidths()
-		)
+			self.gridView.setColumnWidths()
+			return
+		else:
+			# Restoring defaults. Don't think this is enabled yet
+			currentColumnVersion = getattr(self.COLUMNS, '_columnsVersion', None)
+			savedColumnVersion = self.savedSettings.get('columnsVersion', None)
+			if currentColumnVersion and currentColumnVersion != savedColumnVersion:
+				restoreWhat = getattr(self.COLUMNS, '_restorePrefs', {}) #  {'order': True, 'visible': True, 'hidden': True, 'widths': False}
+				restoreAll = restoreWhat.get('all')
+				if restoreAll or restoreWhat.get('order'):
+					self.savedSettings.columnOrder = []
+				if restoreAll or restoreWhat.get('visible'):
+					self.savedSettings.columnsVisible = []
+				if restoreAll or restoreWhat.get('hidden'):
+					self.savedSettings.columnsHidden = []
+				if restoreAll or restoreWhat.get('widths'):
+					self.savedSettings.columnsWidth = {}
+
+			if 1:#self.savedSettings.columnsVisible or self.savedSettings.columnsHidden:
+				self.COLUMNS.setColumnsVisibility(
+					self.savedSettings.columnsHidden,
+					self.savedSettings.columnsVisible
+				)
+				self.gridView._columnHideHack()
+
+			if self.savedSettings.columnOrder:
+				self.COLUMNS.setColumnOrder(self.savedSettings.columnOrder)
+
+			if self.savedSettings.columnOrder:
+				self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
+			self.gridView.setColumnWidths(
+				self.savedSettings.columnsWidth or self.COLUMNS.getColumnWidths()
+			)
 
 	if _NAV:
 		def _STUFF___________________________________(x): pass

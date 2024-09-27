@@ -7,7 +7,6 @@ from sqlalchemy import not_ as _not, or_ as _or, and_ as _and
 from sqlalchemy.orm import deferred as _DEFERRED
 import qshot
 from qshot import Path
-import qshot.config as CONFIG
 from qshot.sql.helpers import _capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
 import qshot.sql.helpers as sqh
@@ -32,12 +31,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	__tablename__ = cap('Version')
 	_auto_set_code = False
 	_force_project = False
-
-	"""
-	ALTER TABLE `qshot4`.`version`
-	CHANGE `_thumbnail` `_thumbnail` TEXT CHARSET latin1 COLLATE latin1_swedish_ci NULL,
-	CHANGE `_thumbnail2` `_thumbnail2` TEXT CHARSET latin1 COLLATE latin1_swedish_ci NULL;
-	"""
 
 	name            = sq.Column(sq.VARCHAR(64), **_with_events)            # type: str      | InstrumentedAttribute
 	shotname        = sq.Column(sq.VARCHAR(64), **_no_events)              # type: str      | InstrumentedAttribute
@@ -92,7 +85,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 	missing_frameranges = sq.Column(sq.Text, **_no_events)
 	blast_version   = sq.Column(sq.Integer, default=0, **_no_events)
-
 	_duplicate = {
 	    'exclude': ['id','created_at','created_by_id','created_by_str',
 	                'updated_at','updated_by_id','updated_by_str',],
@@ -308,3 +300,6 @@ def _extract_error_list(version):
 		if e.startswith(qshot.constants.TAG_SEPARATOR):
 			err[i] = e[3:]
 	return err
+
+##for column in Version.__table__.columns:
+##	print(column.name, column.type)

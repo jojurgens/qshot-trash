@@ -1,5 +1,6 @@
 import datetime as dt
 import qshot
+from qshot.lib import qdebug
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 from qshot.qt import QtGui, QtCore, Qt
 
@@ -7,7 +8,8 @@ class DateLineEdit(FunkyLineEdit):
 	def __init__(self, parent=None, dateFormatString='%Y-%m-%d %H:%M',
 	             minimumEmitLength=3, delay=None, highlight=False,
 	             showClearButton=False):
-		args = locals(); del args['self']
+		args = qdebug.locals_to_dict(locals())
+
 		self._dateFormatString = args.pop('dateFormatString')
 		self._validatedText = ''
 		super(DateLineEdit, self).__init__(**args)
@@ -19,9 +21,7 @@ class DateLineEdit(FunkyLineEdit):
 
 
 	def onTextEdited(self, text):
-		#if self.styleSheet():
 		self.validate()
-		#	self.setStyleSheet('')
 
 	def setText(self, text, blockSignals=False):
 		if isinstance(text, (dt.datetime, dt.date)):
@@ -33,15 +33,11 @@ class DateLineEdit(FunkyLineEdit):
 		if not blockSignals and self.validate(text):
 			self.funkyTextDone_notTested.emit(text)
 
-##	def text(self):
-##		qshot.RAISE_HELL('Use getValue')
-
 	def getValue(self):
 		text = self.text()
 		if text:
 			return dt.datetime.strptime(text, self._dateFormatString)
 		return text
-
 
 	def validate(self, text='', showMessage=False):
 		text = text or self.text()
@@ -69,8 +65,3 @@ class DateLineEdit(FunkyLineEdit):
 				return False
 		self._validatedText = text
 		return True
-
-##	def getValue(self):
-##		text = super(DateLineEdit, self).text()
-##
-##	text = getValue

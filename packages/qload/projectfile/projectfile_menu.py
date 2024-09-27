@@ -62,7 +62,7 @@ class _BaseMenu(object):
                                enabled = enabled,
                                **config)
 
-	def add_items(self):
+	def addItems(self):
 		conf, data = self.getStuff()
 		try:
 			entity_arg = {'entities': self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()}
@@ -215,10 +215,10 @@ class ViewContextMenu(_BaseMenu, qshot.gui.menus.ViewContextMenu):
 		data = self.first.sourcedata
 		return conf, data
 
-	def add_items_first(self):
+	def addItemsFirst(self):
 		pass
 
-	def add_items_last(self):
+	def addItemsLast(self):
 		pass
 
 	def _addCopyMenu(self):
@@ -236,7 +236,7 @@ class GroupedViewMenu(QtGui.QMenu, _BaseMenu):
 		self.single = len(selectedEntities)==1
 		self._allEntities = allEntities
 		self._selectedEntities = selectedEntities
-		self.add_items()
+		self.addItems()
 
 	def getStuff(self):
 		conf = self._selectedEntities[0]

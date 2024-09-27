@@ -22,7 +22,7 @@ if os.getenv('USERNAME')=='jo.jurgens' or '-wing' in sys.argv:
 	wing()
 	sys.path.pop(0)
 
-INSTAFAIL = 'qscripts' in __file__
+INSTAFAIL = 'qscripts' in __file__ or 'dev' in __file__.lower()
 if INSTAFAIL:
 	import _qshot_bootstrap
 	_qshot_bootstrap.ERRORLOGGER = False
@@ -32,15 +32,11 @@ from qshot.qsix import unicode, map2
 from qshot import loggers
 
 if qshot.TYPE_CHECKING:
-	from typing import Callable, Literal
+	from typing import Callable, Literal, Optional as op, Union as un
 	from qshot.sql.model import Project, Shot
 	from qshot.api.typehint_helpers import ProjectEntity, ShotEntity
 
 LOG = loggers.getLogger('qshot.apps.scan_versions')
-
-##import rich.logging
-##rich_handler = rich.logging.RichHandler()
-##LOG.addHandler(rich_handler)
 
 # Stupid hack to force using 'qshot' as username when this runs from Deadline
 if os.getenv('ID'):
@@ -64,17 +60,60 @@ LOG.debug('Imported studio: %s' % studio)
 
 def arseparse():
 	parser = _qshot_bootstrap.global_argparse(['database', 'logging'])
-	parser.add_argument('-project', type=str)
-	parser.add_argument('-shots', nargs='*', type=str_to_list)
-	parser.add_argument('-steps', nargs='*', type=str_to_list, required=True)
-	parser.add_argument('-render_rootdir', type=str)
-	parser.add_argument('-render_dirs', nargs='*', type=str_to_list)
-	parser.add_argument('-set_version_status', type=str)
-	parser.add_argument('-set_task_status', type=str)
-	parser.add_argument('-manifest', type=str)
-	parser.add_argument('-thumbnail_only', action='store_true')
-	parser.add_argument('-skip_thumbnails', action='store_true')
-	parser.add_argument('-wing', action='store_true')
+
+	parser.add_argument(
+		'-project', type=str,
+		help=('The project to scan. Can be specified by either its id, code '
+		      '- or a qshot project entity or record.')
+	)
+	parser.add_argument(
+		'-shots', nargs='*', type=str_to_list,
+		help=('The shot(s) to scan. Can be specified by either id, code, '
+		      'or qshot shot entities or records.')
+	)
+	parser.add_argument(
+		'-steps', nargs='*', type=str_to_list, required=True,
+		help=('A list of steps to scan for, e.g. ["comp", "fx"].')
+	)
+	parser.add_argument(
+		'-render_rootdir', type=str,
+		help=('The root directory to scan for renderings. Defaults to an empty '
+		      'string, in which case the directory will be decided by qtemplates.')
+	)
+	parser.add_argument(
+		'-render_dirs', nargs='*', type=str_to_list,
+		help=('A list of directories to scan for renderings. Defaults to None, '
+		      'in which case the scanner will look for subdirs of the root folder.')
+	)
+	parser.add_argument(
+		'-set_version_status', type=str,
+		help=('The status to set the VersionEntity to.')
+	)
+	parser.add_argument(
+		'-set_task_status', type=str,
+		help=('The status to set the Task to.')
+	)
+	parser.add_argument(
+		'-manifest', type=str,
+		help=('The path to a manifest file to use.')
+	)
+	parser.add_argument(
+		'-thumbnail_only', action='store_true',
+		help='If True, only scans for thumbnails.'
+	)
+	parser.add_argument(
+		'-skip_thumbnails', action='store_true',
+		help='If True, skip scanning thumbnails.'
+	)
+	parser.add_argument(
+		'-shots_with_versions', action='store_true',
+		help='Only scans shots that already have versions.'
+	)
+	parser.add_argument(
+		'-wing', action='store_true',
+		help='Run in wing mode.'
+	)
+
 	return parser
 
 
@@ -97,6 +136,7 @@ def run(
 	    set_version_status = '',  # type: list
 	    set_task_status = '',
 	    thumbnails_only = False,
+	    shots_with_versions = False,
 	    manifest = '',
 	    skip_thumbnails = None,
 	    **swallow
@@ -129,6 +169,8 @@ def run(
 		The path to a manifest file to use. Defaults to an empty string.
 	``skip_thumbnails``:
 		A list of thumbnail versions to skip. Defaults to None.
+	``shots_with_versions``:
+		Only scans shots that already have versions.
 
 	Returns:
 	A list of ``Version`` records found during the scan.
@@ -146,8 +188,9 @@ def run(
 		steps = steps[0].split(',')  # fuckit
 
 	# -------------------------------------------------------------------------
-	# If specific shots are provided, resolve them to SqlAlchemy records
-	if args.shots:
+
+	if shots:
+		# If specific shots are provided, resolve them to SqlAlchemy records
 		if len(args.shots)==1 and '\n' in args.shots[0]:
 			args.shots = args.shots[0].split('\n')
 		shots = api.resolve_entities(
@@ -155,13 +198,36 @@ def run(
 			joinedload=['versions', 'sequence']
 		)
 		LOG.debug('Resolved shots: %s' % shots)
-	else:
-		# If no shots are provided, scan all non-retired shots in the project
+
+	elif not shots_with_versions:
+		# If no shots are provided AND `shots_with_versions` is True, we will be
+		# scanning all shots that already have versions. This is fetched below.
+		# If not, we will scan ALL shots on the project, which we\ll fetch now...
 		shots = sorted(
 			[s for s in project.shots if not s.retired],
 			key = lambda s: s.code
 		)
 		LOG.debug('Using shot ids: %s' % shots)
+
+	if shots_with_versions:
+		# Restrict scan to those shots that already do have versions on them
+		# ToDo: Scan shots that have active tasks?
+		from qshot.sql.model import Version, Shot
+
+		versions_shots = (
+			Version.query(Version.shot_id, Shot)
+			.join(Shot)
+			.filter(
+				Version.project_id == project.id,
+				Version.step.in_(steps))
+			.group_by(Version.shot_id)
+		).all()
+
+		if shots:
+			versions_shots = [s.id for v, s in versions_shots]
+			shots = [s for s in shots if s.id in versions_shots]
+		else:
+			shots = [s for v, s in versions_shots]
 
 	# Trow away the SqlAlchemy instances, as we will reconnect session for each shot
 	project_id = project.id
@@ -183,7 +249,7 @@ def run(
 	for i, shot_id in enumerate(shot_ids):
 		processed.append(shot_id)
 
-		LOG.debug('................................................................')
+		LOG.debug('..........................=project,id, step.in_(steps)......................................')
 		LOG.info('Scanning %i of %i shots' % (i+1, len(shot_ids)))
 		for step in steps:
 			scan_args = {
@@ -197,8 +263,8 @@ def run(
                 'thumbnails_only': thumbnails_only,
                 'skip_thumbnails': skip_thumbnails,
                 'manifest': manifest,
-				'instafail': INSTAFAIL
-            }
+                'instafail': INSTAFAIL
+			}
 			if INSTAFAIL:
 				result = scan.scan_shot(**scan_args)
 				found_versions.extend(result)
@@ -218,14 +284,16 @@ def run(
 
 	# If there were any errors during scanning, print them and raise a `RuntimeError`
 	if SCAN_ERRORS:
-		print('*'*100)
+		print('*' * 100)
 		print('ERRORS:')
 		for err in SCAN_ERRORS:
 			print(err[0])
-		print('*'*100)
-		raise RuntimeError('Finished scanning, but some errors occurrred. See details above')
+		print('*' * 100)
+		raise RuntimeError(
+			'Finished scanning, but some errors occurrred. See details above'
+		)
 
-
+# -project fullgass -steps preview -shots q201.0_s001.0 -loglevel DEBUG -manifest "\\storage.qvisten.no\film\fullgass\feature\output\preview\q201.0\q201.0_s001.0\main\_submitdata_2024-09-26_11.45.35.json" -render_dirs "\\storage.qvisten.no\film\fullgass\feature\output\preview\q201.0\q201.0_s001.0\main\v003"
 if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	import os
@@ -233,7 +301,7 @@ if __name__ == '__main__':
 	while not os.path.exists(x + '/_qshot_bootstrap.py'):
 		x = os.path.dirname(x)
 	sys.path.insert(1, x)
-	#...........................................................................
+	# ...........................................................................
 
 	import qshot  # QShot must be imported AFTER running qshot.startup!
 	import _qshot_bootstrap

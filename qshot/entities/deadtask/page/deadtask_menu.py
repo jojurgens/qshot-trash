@@ -25,14 +25,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_qubePlugins = {}
 	_reportDialog = None
 
-	def add_items_first(self):
+	def addItemsFirst(self):
 		self.addAction('View Task Reports', self.viewTaskReports)
 
-
-	def add_items(self):
-		pass
-
-	def add_items_last(self):
+	def addItemsLast(self):
 		pass
 
 	def viewTaskReports(self):

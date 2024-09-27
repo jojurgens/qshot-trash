@@ -28,8 +28,8 @@ else:
 
 
 
-VERBOSITY = 3# if socket.gethostname()=='STASJON109' else 0
-PRINT_SQL = True
+VERBOSITY = 1# if socket.gethostname()=='STASJON109' else 0
+PRINT_SQL = False
 PRINT_ERRORS = True
 RAISE_ERRORS = True
 
@@ -44,9 +44,14 @@ IS_VALID_USER = (
 )
 if VERBOSITY:
 	print(
-		'\nRunning as {USERNAME} on {HOSTNAME} \n'
-		'Using Python {python}\n'
-		.format(python = sys.version, **locals())
+		'\nRunning {fille}\n'
+		'as {USERNAME} on {HOSTNAME} \n'
+		'Using Python {python} ({exe})\n'
+		.format(
+			python = sys.version.split(' ')[0],
+			fille = __file__,
+			exe = sys.executable,
+			**locals())
 	)
 
 deploy_root = dirname(dirname(os.path.abspath(__file__)))
@@ -96,7 +101,7 @@ def get_rv_version():
 			version = versionfile[0][8:].replace('.rv', '')
 		else:
 			version = ''
-		PRINT(1, 'Rv version: %s' % version or 'unknown')
+		PRINT(2, 'Rv version: %s' % version or 'unknown')
 		set_value('rv', version)
 		return True
 
@@ -105,7 +110,7 @@ def get_python_deploy():
 	if not MAC:
 		for f in os.listdir('C:\Python27'):
 			if f.startswith('qvisten_python_'):
-				PRINT(3, 'Read Python deploy info from %s' % f)
+				PRINT(4, 'Read Python deploy info from %s' % f)
 				set_value('python_deploy', f.replace('qvisten_python_', '').replace('.txt', ''))
 				return
 		set_value('python_deploy', 'x')
@@ -118,14 +123,14 @@ def get_qshot_version():
 	except:
 		pass # fails on mac
 
-	PRINT(0, "Qshot Deploy: %s" % qshot_deploy.__version__)
+	PRINT(3, "Qshot Deploy: %s" % qshot_deploy.__version__)
 	set_value('qshot', qshot_deploy.__version__)
 
 	master_bootstrap = os.path.normpath(qshot_deploy.SYS_PATH["qshot"] + '/_qshot_bootstrap.py')
 	with open(master_bootstrap, 'r') as f:
 		text = f.read().split("__version__ = '")[1].split("'")[0]
-		PRINT(3, 'Read qshot-master version from %s' % master_bootstrap)
-		PRINT(0, "Qshot Master: %s" % text)
+		PRINT(4, 'Read qshot-master version from %s' % master_bootstrap)
+		PRINT(3, "Qshot Master: %s" % text)
 		set_value('qshot_master', text)
 
 	beta_bootstrap = qshot_deploy.SYS_PATH["qshot_beta"] + '/_qshot_bootstrap.py'
@@ -142,35 +147,34 @@ def get_qshot_version():
 		match = _VERSION_NUMBER_REGEXP.search(text.split('\n')[0])
 		version = match.groups()[0]
 
-		PRINT(3, 'Read qshot-beta version from %s' % beta_bootstrap)
-		PRINT(0, "Qshot beta: %s" % version)
+		PRINT(4, 'Read qshot-beta version from %s' % beta_bootstrap)
+		PRINT(2, "Qshot beta: %s" % version)
 		set_value('qshot_35', version)
 
 	os.chdir(qshot_deploy.ROOT)
 
 	try:
-		PRINT(3, 'curdir: %s' % os.curdir)
+		PRINT(4, 'curdir: %s' % os.curdir)
 		branch = get_output('git branch --show-current').strip()
 	except:
 		branch = '?'
 	set_value('qshot_branch', branch)
-	PRINT(0, 'Qshot Branch: '+branch)
+	PRINT(2, 'Qshot Branch: '+branch)
 
 
 def get_logged_in_user():
 	if not IS_VALID_USER:
-		PRINT(3, 'Not a real user: %s; skip setting user' % USERNAME)
+		PRINT(4, 'Not a real user: %s; skip setting user' % USERNAME)
 		return
 	set_value('last_login', USERNAME)
 	set_value('last_login_registered', dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
 
 
 def get_maya_version():
-	if not MAC:
-		#set_value('maya2018', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2018\bin\maya.exe") else 'no')
-		#set_value('maya2019', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2019\bin\maya.exe") else 'no')
-		set_value('maya2020', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2020\bin\maya.exe") else 'no')
-		set_value('maya2022', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2022\bin\maya.exe") else 'no')
+	if MAC:
+		return
+	set_value('maya2020', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2020\bin\maya.exe") else 'no')
+	set_value('maya2022', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2022\bin\maya.exe") else 'no')
 
 
 def get_gpu():
@@ -185,8 +189,8 @@ def get_gpu():
 	if text2:
 		set_value('gpu', text2)
 
-
-def set_value(column, value, sql=False):
+REPORT = []
+def set_value(column, value):#, sql=False):
 	"""Sets the value of a specified column on the Computer record.
 
     Parameters:
@@ -200,8 +204,8 @@ def set_value(column, value, sql=False):
     None
     """
 	http_fail = ''
-	if REST and not sql:
-		PRINT(3, 'REST: qclock/qshot/save_hostinfo %s %s' % (column, value))
+	if REST:# and not sql:
+		PRINT(4, 'REST: qclock/qshot/save_hostinfo %s %s' % (column, value))
 		_api_request(
 			'qclock/qshot/save_hostinfo',
 			hostname=HOSTNAME,
@@ -210,6 +214,10 @@ def set_value(column, value, sql=False):
 			echo=VERBOSITY > 1
 		)
 		return
+	elif REST:
+		raise Exception('Da fuck why sql this is MAC')
+
+	from qshot.sql.model import Computer # just to be on the safe side
 
 	# NOT using rest. Use database connection...
 	now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
@@ -229,6 +237,7 @@ def set_value(column, value, sql=False):
 		)
 	else:
 		PRINT(2, "%s='%s'" % (column, value))
+	REPORT.append((column, value))
 
 	# Set value on db record
 	computer[column] = value
@@ -274,8 +283,6 @@ def _report_exception(message, local_values):
 
 ERRORS = []
 def run(qshot_launch=False, qclock_launch=False):
-	PRINT(1, '')
-
 	failed = False
 	for func in (
 			get_qshot_version,
@@ -289,7 +296,7 @@ def run(qshot_launch=False, qclock_launch=False):
 			func()
 		else:
 			try:
-				PRINT(1, 'Executing %s' % func.__name__)
+				PRINT(2, 'Executing %s' % func.__name__)
 				func()
 			except Exception as err:
 				_report_exception(u'%s() failed:\n%s' % (func.__name__, repr(err)), locals())
@@ -322,9 +329,13 @@ def run(qshot_launch=False, qclock_launch=False):
 			set_value(
 				'qclock_last_launchtime',
 				dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-				sql=True
+				#sql=True
 			)
-			set_value('qclock_last_launch', '%s-py%s' % (qshot.__version__, sys.version_info.major), sql=True)
+			set_value(
+				'qclock_last_launch',
+				'%s-py%s' % (qshot.__version__, sys.version_info.major),
+				#sql=True,
+			)
 		except Exception as err:
 			_report_exception('set_value(qshot_last_launch) failed:\n%s' % err, locals())
 			failed = True
@@ -337,7 +348,9 @@ def run(qshot_launch=False, qclock_launch=False):
 			"Could not save all Qshot deploy info to the database."
 			"\nThis does NOT affect the Qshot update itself, so don't worry about it!"
 		)
-
+	print('-'*80)
+	for pif, paf in sorted(REPORT):
+		print('{:>15} {}'.format(pif+':', paf))
 
 if __name__=='__main__':
 	run()

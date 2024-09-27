@@ -109,6 +109,8 @@ if __name__=='__main__':
 	cachedir = tpl.get('cachefile_full', **args)
 	print(cachedir.exists(), cachedir)
 
+	unittest.main()
+
 ##tpl = PathTemplate(
 ##	'N:/sabeltann2/feature',
 ##	shot='q015.0_s001.0',

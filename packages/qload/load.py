@@ -1,4 +1,5 @@
 from qshot.qsix import basestring, map2, reload
+import time
 from random import randint
 from qshot.lib import qtemplates
 
@@ -25,16 +26,20 @@ LOG = loggers.getLogger(__name__)
 
 def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	"""Goddamn hack"""
+	total_load_time = time.time()
 	filters = filters or {}
 	LOG.info('load_filelist - %i entities (%i filters)'
 	         % (len(entities), len([x for x in filters.values() if x])))
+	LOG.info(u'load_filelist_2023: %s, %s, %s' % (
+		[x['code'] for x in entities], filters, template
+	))
 
 	# First get all default paths. We'll merge this with registered
-	# ProjectFiles below, but simce a lot of files aren't registered a lot of
-	# the time, we\ll end up using a combination of default paths and
+	# ProjectFiles below, but since a lot of files aren't registered a lot of
+	# the time, we'll end up using a combination of default paths and
 	# registered ones
-	# paths.get_default_paths is the same as ``Context.get_default_paths()`` -
-	# cheap hack that returns all expected files on an asset
+	# `paths.get_default_paths()` is the same as `Context.get_default_paths()` -
+	# a cheap hack that returns all expected files on an asset
 	default_paths = get_default_paths_2023(entities,
 										   filters.get('steps'),
 										   template=2023)
@@ -45,13 +50,17 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	for f in default_paths:
 		if f['step']=='design' or (filter_steps and f['step'] not in filter_steps):
 			continue
+
 		if filters.get('hide_missing') and not f['dev']['exists'] and not f['pub']['exists']:
 			continue
+
 		if filters.get('published_only')  and not f['pub']['exists']:
 			continue
+
 		# Add entries for any expected default file that is not included list of database ProjectFile records
 		path_root = f['entity']['project'].path_root
 		path_base = lib.clean_path(f['code'], path_root)
+
 		if path_base.lower() not in db_files_by_entity.get(f['entity']['id'], {}):
 			f['link_code'] = f['entity']['code']
 			f['assetname'] = f['entity']['code']
@@ -135,10 +144,12 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	except Exception as err:
 		print('thumb fail:', repr(err))
 
-
+	total_load_time = time.time() - total_load_time
+	logIfSlow = loggers.chooseLevel(LOG, total_load_time, 0.1)
+	logIfSlow('load_filelist_2023 took {:.1f} sec'.format(total_load_time))
+	print('load_filelist_2023 took {:.1f} sec'.format(total_load_time))
 
 	return  files3 #[AssetMissingVariation(**f) for f in files3]
-
 
 
 def get_default_paths_2023(entities, steps=None, template=2020):
@@ -149,6 +160,8 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 		entities = [entities]
 
 	paths = []
+	_total_scan_time = []
+
 	if isinstance(steps, basestring):
 		steps = [steps]
 	elif not steps:
@@ -173,6 +186,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 			usdfile = rootdir / entity['code'] + '.usda'
 			stepdir = qtemplates._get_value('asset_stepdir', **tpl_args)
 			variants =  ['default']
+			tm = time.time()
 			if stepdir.exists():
 				for subdir in stepdir.dirs():
 					variant_name = subdir.name
@@ -183,6 +197,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 																 **tpl_args)
 						if variant_workfile.exists():
 							variants.append(variant_name)
+			_total_scan_time.append(time.time()-tm)
 
 			for variant in variants:
 				tpl_args['variation'] = variant
@@ -230,6 +245,9 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 				else:
 					entry = AssetMissingVariant(exists=False, **entry)
 				paths.append(entry)
+
+	logIfSlow = loggers.chooseLevel(LOG, sum(_total_scan_time), 0.1)
+	logIfSlow('get_default_paths_2023 took {:.1f} sec'.format(sum(_total_scan_time)))
 
 	return paths # type: list[AssetVariant]
 

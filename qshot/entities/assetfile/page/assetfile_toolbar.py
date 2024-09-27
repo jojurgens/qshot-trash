@@ -362,11 +362,12 @@ def _demo():
 		               'page_type': qshot.constants.GALLERY}
 	_FakePage.HACKSHIT_EntityTabWidget_Page = _FakePage
 
-	widget = ToolBar(parent=None, APPX=appx, page=_FakePage(),
-	                 page_type=qshot.constants.GALLERY,
-	                 project=_FakePage.project,
-	                 config_page=_FakePage.config_page
-	                 )
+	widget = ToolBar(
+		None, appx, page=_FakePage(),
+		page_type=qshot.constants.GALLERY,
+		project=_FakePage.project,
+		config_page=_FakePage.config_page
+	)
 
 	def on_filters_changed():
 		filters = widget.getGalleryToolbarFilters()

@@ -770,10 +770,9 @@ class _FlatGroupList(object):
 
 			# Call getRowData directly, rather than going through item.rowInfo
 			item.rowInfo # ide navigation
-			x = item.rowObject.getRowData(
+			cellDataX = item.rowObject.getRowData(
 				None, item, colConfig, caller='Store.getGroupValue'
-			)
-			cellDataX = x[-1]
+			)[-1]
 
 			if _TIMING:
 				_TIMING['getGroupValue > getRowData'][0] += 1

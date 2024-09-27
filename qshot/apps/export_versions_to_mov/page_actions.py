@@ -110,7 +110,7 @@ def _exportIndividualMovs(self,        # type: shot_page.Page
 			self.page_type,
 			entities = [row],
 			step = self.step if self.page_type=='Shot' else '',
-			playback_settings = self.app18.preferences2018.playPrefs,
+			playback_settings = self._pageApp.preferences2018.playPrefs,
 			error_callback = self._mainWindow.showError
 		)
 		session = rv.playlist.get_input(rvpush=False)
@@ -188,7 +188,7 @@ def _exportSingleMov(self,        # type: shot_page.Page
 	"""
 
 	entities = self.ENTITY_LIST2 if what=='all' else self.selectedEntities()
-	playback_settings = self.app18.preferences2018.playPrefs.copy()
+	playback_settings = self._pageApp.preferences2018.playPrefs.copy()
 	playback_settings['play_mov_2022'] = False
 
 	rv = plb.do_rv(

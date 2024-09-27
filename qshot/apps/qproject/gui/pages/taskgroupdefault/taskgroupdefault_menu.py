@@ -8,7 +8,7 @@ import qshot.icons2 as qicons
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	def add_items(self):
+	def addItems(self):
 		self.makeAction(
 			'Merge', self.merge,
 			qicons.qshot.shot_merge,

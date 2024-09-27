@@ -93,7 +93,9 @@ class RowStore(object):
 		for i, rowObject in enumerate(self.displayData):
 			if _TIMING:
 				tm = time.time()
-			item = qgrid_model.TreeItem(rowObject, displayData=self.displayData)
+			item = qgrid_model.TreeItem(
+				rowObject, displayData=self.displayData, caller='RowStore.createItems'
+			)
 			if not hasattr(item, 'parentItem'):
 				raise qgrid_model.ModelFuckFail('TreeItem has no attribute parentItem FORFUCKSAKE')
 			if _TIMING:
@@ -613,7 +615,8 @@ if groupDefinition['hasChildGroups']:
 			groupLevel = grp['groupLevel'],
 			groupSortValue = grp.groupSortValue,
 			groupKey = grp['key'],
-			groupDefinition = grp
+			groupDefinition = grp,
+			caller = 'GroupingStore._doCreateGroupItem'
 		)
 
 		self.rows[grp['key']] = groupItem
@@ -767,8 +770,9 @@ class _FlatGroupList(object):
 
 			# Call getRowData directly, rather than going through item.rowInfo
 			item.rowInfo # ide navigation
-			x = item.rowObject.getRowData(None, item, colConfig, caller='Store.getGroupValue')
-			cellDataX = x[-1]
+			cellDataX = item.rowObject.getRowData(
+				None, item, colConfig, caller='Store.getGroupValue'
+			)[-1]
 
 			if _TIMING:
 				_TIMING['getGroupValue > getRowData'][0] += 1

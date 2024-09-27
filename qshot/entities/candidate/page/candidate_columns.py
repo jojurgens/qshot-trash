@@ -115,7 +115,7 @@ import qshot.gui.menus
 class ContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
-	def add_items(self):
+	def addItems(self):
 		code = self.first['kolumnConfig'].code
 		self.makeAction(self.first.kolumnConfig.nicename, enabled=False)
 		self.addSeparator()
@@ -137,7 +137,7 @@ class ContextMenu(qshot.gui.menus.ViewContextMenu):
 			            lambda *x: self.savePopupMenuValue(code, ''))
 		self.addSeparator()
 
-	def add_items_first(self):
+	def addItemsFirst(self):
 		pass
 
 	def savePopupMenuValue(self, colname, value):

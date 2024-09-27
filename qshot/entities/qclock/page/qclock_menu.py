@@ -9,10 +9,10 @@ import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	setStatusSignal = qt.Signal(str)
 
-	def add_items_first(self, *x, **xx):
+	def addItemsFirst(self, *x, **xx):
 		pass
 
-	def add_items(self):
+	def addItems(self):
 		app = qshot.get_app(self)  # type: qclock_app.QClock
 
 		grid = self.parent()
@@ -84,5 +84,5 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				)
 			)
 
-	def add_items_last(self, *x, **xx):
+	def addItemsLast(self, *x, **xx):
 		pass

@@ -227,7 +227,8 @@ def taskMenu_assetFileFolderCommands(view, menu):
 		lambda *x: EXECUTE(
 			batch_create_asset_step_files,
 			parent = qshot.get_app(view).window,
-			rows = menu.selected
+			rows = menu.selected,
+			steps = [step]
 		),
 		icon = qicons.filetypes.folder,
 		tooltip = '\n'.join(files_missing) if files_missing else 'All files exist',
@@ -235,16 +236,16 @@ def taskMenu_assetFileFolderCommands(view, menu):
 	)
 
 
-def batch_create_asset_step_files(parent, rows, create_rootdir=False):
+def batch_create_asset_step_files(parent, rows, steps=None, create_rootdir=False):
 	"""
 	Create asset step folders/files for multiple assets/tasks.
 	Called from Task menu and TaskSummary menu.
 	"""
 	from qshot import api
 
-	if rows[0].sourcedata['projectname']=='fullgass':
+	if rows[0].sourcedata['project'].path_template != 2020:
 		# Dirty hack, fix later
-		show_qsd_create_dialog([row.sourcedata for row in rows])
+		show_qsd_create_dialog(parent, [row.sourcedata for row in rows], steps)
 		return
 	assert isinstance(parent, QtGui.QWidget)
 	if len(rows)>1:
@@ -275,7 +276,36 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	parent.setCursor(Qt.ArrowCursor)
 	return result
 
-def show_qsd_create_dialog(entities):
+def show_qsd_create_dialog(parent, entities, steps=None):
+	if sys.version_info.major==2:
+		return show_qsd_create_dialog_py2_DRITEFAEN(parent, entities)
+
+	import os
+	os.environ['THIS_IS_RUNNING_INSIDE_QSHOT_WOOP_WOOP'] = 'CATS BEAT DOGS'
+	projectname = entities[0]['project']['code']
+	qshot.core.support.Environment.get('houdini', projectname)
+
+	from qsd.builders.asset.create_asset import CreateAsset # type: ignore
+	dialogs = []
+	for asset in entities:
+		gui = CreateAsset(
+			projectdir=asset['project']['code'],
+			projectname=asset['project']['path_root'],
+			asset_name=asset['code'], asset_type=asset['type'],
+			asset_subtype=asset['subtype'],
+			editable=False,
+			select_steps=steps,
+			parent=parent
+		)
+		dialogs.append(gui)
+		gui.show()
+
+	qshot.core.support.Environment.restore()
+	if len(dialogs)>1:
+		randomize_dialog_positions(dialogs)
+
+
+def show_qsd_create_dialog_py2_DRITEFAEN(parent, entities):
 	projectname = entities[0]['project']['code']
 	qshot.core.support.Environment.get('houdini', projectname)
 
@@ -288,7 +318,7 @@ def show_qsd_create_dialog(entities):
 			('asset_name',  asset['code']),
 			('asset_type',  asset['type']),
 			('asset_subtype',  asset['subtype'] or '""'),
-		    ):
+		):
 			flags.append('-%s %s' % (flag, arg))
 
 		command = r'"C:\Python37\pythonw.exe" %s %s' % (qsd_gui, ' '.join(flags))
@@ -296,6 +326,19 @@ def show_qsd_create_dialog(entities):
 		subprocess.Popen(command)
 
 	qshot.core.support.Environment.restore()
+
+
+def randomize_dialog_positions(dialogs, spread=500):
+	import random
+
+	for dialog in dialogs:
+		current_x = dialog.x()
+		current_y = dialog.y()
+
+		new_x = current_x + random.randint(-spread, spread)
+		new_y = current_y + random.randint(-spread, spread)
+
+		dialog.move(new_x, new_y)
 
 
 def create_asset_step_files(

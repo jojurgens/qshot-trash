@@ -243,7 +243,8 @@ class ClearableComboWidget(QtGui.QWidget):
 				self.combo._setCheckboxComboValues(value, blockSignals)
 			elif value:
 				if isinstance(value, basestring):
-					qshot.RAISE_HELL('ClearableComboWidget value given as string')
+					# qshot.RAISE_HELL('ClearableComboWidget value given as string')
+					pass
 				elif isinstance(value, bool):
 					qshot.RAISE_HELL('ClearableCOmboWidget value given as True/False')
 				else:

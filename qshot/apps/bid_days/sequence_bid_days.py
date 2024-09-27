@@ -517,7 +517,7 @@ def set_sequence_length(
         precommit=False,
         dry_run=False,
         randomize=False,
-        **kwargs,
+        **kwargs
 	):
 	"""Set the combined length of all shots as length of sequence - as well as shot_count and seconds"""
 

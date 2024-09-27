@@ -1,8 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, map2, range2
-
-import datetime as dt
-from warnings import warn
+from qshot.qsix import basestring, map2
 
 import qshot
 from qshot.qt import QtGui, QtCore
@@ -211,8 +208,9 @@ class SideBar(object):
 	_searchTextTip = ''
 	_defaultCollapseState = None
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar')
-	def __init__(self, parent, objectName2018='', config_page=None,
-	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, secretArgument=None):
+
+	def __init__(self, parent, app=None, objectName2018='', config_page=None,
+	             SEARCH_FIELD_UGLY_HACK = None, secretArgument=None):
 
 		"""
 		Notes:
@@ -228,7 +226,7 @@ class SideBar(object):
 		_afterSideBarBuild(). Task Sidebar applis prefs in diferent way
 
 		"""
-		assert not isinstance(APPX, basestring)
+		assert not isinstance(app, basestring)
 		assert isinstance(objectName2018, basestring)
 		self.DICT = self.__dict__
 		if secretArgument!=92232372309:
@@ -250,8 +248,8 @@ class SideBar(object):
 
 		# Damnit, do we really need to have the app connected everywhere. I'm starting
 		# to hate this idea. Let's see how it goes...
-		if APPX:
-			self.app18 = qshot.core.connect_to_app2(self, APPX, 'SideBar')
+		if app:
+			self.app18 = qshot.core.connect_to_app2(self, app, 'SideBar')
 		else:
 			self.app18 = None
 		self._log.debug("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))
@@ -431,7 +429,7 @@ class SideBar(object):
 		_PREFSLOG.nag('Save settings on %s' % self.objectName())
 
 		box_order = []
-		for i in range2(self.gui.accordion_widget.widget().layout().count()-1):
+		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
 			itemAt = self.gui.accordion_widget.itemAt(i)
 			if isinstance(itemAt, accordion.AccordionItem):
 				box_order.append(self.gui.accordion_widget.itemAt(i)._code)

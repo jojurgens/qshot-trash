@@ -1,4 +1,4 @@
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import
 from qshot.qsix import map2
 __all__ = ['Config2']
 

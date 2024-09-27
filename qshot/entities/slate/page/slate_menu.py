@@ -9,8 +9,8 @@ import qshot.entities.slate.page.slate_actions as ac
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
-	def add_items_last(self):
-		qshot.gui.menus.ViewContextMenu.add_items_last(self)
+	def addItemsLast(self):
+		qshot.gui.menus.ViewContextMenu.addItemsLast(self)
 		self.makeAction("Merge Slates",
 						lambda *x: self.signal_command.emit('mergeSlates', {}),
 						icon = qicons.qshot.shot_merge,

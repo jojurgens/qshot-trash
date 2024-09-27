@@ -8,7 +8,7 @@ import qshot.actions.playback
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
-	def add_items(self):
+	def addItems(self):
 		self._log.debug('')
 		qth.makeAction(self, 'Open Element Folder', self._openDirCommand,
 		               icon = qicons.actions.nounproject_folder_open)

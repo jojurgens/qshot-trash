@@ -18,7 +18,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 	_qubePlugins = {}
 
-	def add_items_first(self):
+	def addItemsFirst(self):
 		s = 's' if len(self._menuSelectedEntities()) > 1 else ''
 		self._actions = {}
 		self.overrideMenu = QtGui.QMenu(self)
@@ -64,10 +64,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 ##		self.makeAction('Refresh', lambda *x: self.qubeCommand('refresh'))
 ##		self.makeAction('Show Info', lambda *x: self.signal_command.emit('qube_show_info', {}))
-	def add_items(self):
-		pass
 
-	def add_items_last(self):
+	def addItemsLast(self):
 		pass
 
 
@@ -88,7 +86,7 @@ class RenderTypeContextMenu(qshot.gui.menus.ViewContextMenu):
 				entry2['icon'] = entry2['icon'].QPixmap
 		super(RenderTypeContextMenu, self).__init__(parent, *args, **kwargs)
 
-	def add_items(self):
+	def addItems(self):
 		for entry in self._renderTypes:
 			self.makeAction(entry['name'],
 			                lambda x, c=entry['code']: self.savePopupMenuValue(c),

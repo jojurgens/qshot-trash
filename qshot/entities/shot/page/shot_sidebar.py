@@ -58,7 +58,7 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_box2.TagFilterBox,
 		    'values': tags,
 		    'maximumHeight': 150,
-		    'boxTitle': 'Tags',
+		    'boxTitle': 'Tags Beta',
 		    'boxSuper': 'ListFilterBox'
 		}
 		try:

@@ -383,6 +383,12 @@ class EntityWindow(QtGui.QDialog):
 		from qshot.entities.asset.page import asset_page as page
 		return cls.launch(page.Page, **kwargs)
 
+
+	@classmethod
+	def myspace(cls, **kwargs):
+		from qshot.apps.myspace.gui import myspace_page as page
+		return cls.launch(page.Page, **kwargs)
+
 	@classmethod
 	def shot(cls, **kwargs):
 		from qshot.entities.shot.page import shot_page as page

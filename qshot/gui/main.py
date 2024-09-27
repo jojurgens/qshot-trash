@@ -2,8 +2,8 @@
 
 # Random notes in a place that is easy to find:
 
-# qstart maya fullgass -py3 -skip_usersetup -qscripts py3  -pyblish_lite dev  -studio dev --MAYA_VERSION 2024
-# qstart maya heltsuper -skip_usersetup -studio dev
+# db ids:
+# klypa 1692, sabel 1476
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
 # SPLIT FILES:
@@ -943,8 +943,9 @@ class PageLoader(object):
 			if currentPage is None:
 				qshot.RAISE_HELL("currentPage not set; can't set project")
 				return
-			elif currentPage.page_type in ('Project', 'Task', 'MyTasks',
-			                               'Note', 'User', 'Help'):
+			elif currentPage.page_type in (
+				'Project', 'Task',  'Note', 'User', 'Help'
+			):
 				self._log.nag("Set page to 'Overview'")
 				self._setPage('Overview', project)
 			elif currentPage.page_type in ('User', 'Render', 'Machines'):
@@ -1047,8 +1048,6 @@ class PageLoader(object):
 				if 'maya' in sys.executable and not page:
 					# maya silliness: default value isnt used
 					page = 'Project'
-				if page=='Task':
-					page = 'MyTasks' # hahaha
 				if page=='Render':
 					page = c.DEADLINE_PAGETYPE
 

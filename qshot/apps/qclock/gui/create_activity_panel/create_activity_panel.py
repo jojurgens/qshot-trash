@@ -8,7 +8,6 @@ import datetime as dt
 import qshot
 from qshot import loggers
 from qshot.core import app_2022
-##from . import app_core
 
 try:
 	from ... import api

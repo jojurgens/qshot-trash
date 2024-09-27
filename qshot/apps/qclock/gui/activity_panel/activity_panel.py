@@ -49,7 +49,7 @@ class ActivityApp(app_2022.CoreApp):
 	        self,
 	        attach_errorlogger = False,
 	        report_exceptions = 'dev' not in __file__.lower(),
-	        parent_app = None, # type: qshot.app_core.App | None
+	        parent_app = None, # type: app_2022.CoreApp | None
 	        running_gui = False,
 	        **swallow
 	    ):

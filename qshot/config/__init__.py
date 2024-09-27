@@ -1,4 +1,4 @@
-import os as _os
+import os as _os, sys as _sys
 import _qshot_bootstrap
 from .projects import default_projects # type: ignore
 
@@ -51,6 +51,7 @@ LIVE_DANGEROUSLY = [
 ]
 """Enable editing a few protected columns in gui"""
 
+
 class Permissions:
 	retire_sequence = GOD + ['not.larspetter.iversen.for.now.sorry']
 	"""Can delete sequences"""
@@ -70,6 +71,18 @@ class Permissions:
 
 	approve_hours = SUPERUSERS
 
+	show_myspace = [
+		'jo.jurgens', 'raymond.kreppene', 'henrik.linnes'
+
+	] if _sys.version_info.major==3 else []
+
+	@classmethod
+	def admin(cls):
+		return _os.getenv('USERNAME', _os.getenv('USER')) in cls.show_admin
+
+	@classmethod
+	def myspace(cls):
+		return _os.getenv('USERNAME', _os.getenv('USER')) in cls.show_myspace
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
 

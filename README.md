@@ -2,6 +2,43 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.16.5
+* Fixed showing correct Create Files & Folders qsd dialog
+* Less noisy `save_hostinfo.py`
+* Fixed clipBoard.mimeData error in Python 3
+* QGrid: .    Currently lots of ugly debug code
+
+* QGrid cleaning
+  - deprecated _subtabNameHack
+  - removed model, sortBy, groupBy arguments to ViewManager
+  - deprecating some stupid trash
+  - getting rid of Model.sourceData, itemData - use rowData!
+  - cleaninhg GroupItem - inherits TreeItem, not RootItem; ensure passed data is GroupingRow
+  - replacing `item.getRowInfo()` with `item.rowObject.getRowData()`
+* Gui build cleaning: Renamed contextmenu `addItems` methods
+* Rename app argument to Page; renamed app18; use _pageApp not app for easier code seacrh
+* Gui build cleaning: Auto detect toolbar module
+* Synced QTemplates
+* SQL format_query() - format BooleanClauseList
+* Improved Tags query - respect and/or; Shot page tag filterbox
+
+
+
+# 3.16.4
+* QSettings: Fixed saving Qt.SortOrder
+* ProjectForm fixes - added lenth, render date custom columns; hide Edit Project option in toolbar;
+* EntityForm support custom columns, date fields with checkbox to clear
+* Better option form with presets for Submit Cache gui (with QCache 2 on FullGass)
+* Note textWidget height fixes, html replies
+* Cleanup note ui
+* TaskStatus mega refactor
+* TaskStatus: removed bid days, worked
+* Task.status_changed - Don't register changes between Approved and Final - they're pretty much the same, and we need to track the date that it was initially set to either
+* Plotly render burndown
+* Starting to implement new version loading options
+* Deprecating Version.master
+
+
 # 3.16.3
 * api custom_query: Find shots/versions with date mismatch between steps
 * Pass path_template to get_subdirs() when scanning versions, formatting
@@ -118,10 +155,6 @@ Restored old taskmenu date widget
    - Moved/renamed AssetVariant etc (cherry picked from old branch - QPurge needs this)
    - repaired save/restore window prefs; store as dict, not using QSettings begin/endGroup()
   Cleanup window save/restore settings; ensure window is possible if it was on a monitor that's been detached
-
-# Conflicts:
-#	_qshot_bootstrap.py
-
 
 # 3.15.4
 

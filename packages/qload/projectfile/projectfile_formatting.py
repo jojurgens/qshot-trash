@@ -168,7 +168,7 @@ def _get_display_data(data, siblingsHACK=None):
 def _get_card_html(data):
 	data, filedata = _get_display_data(data)
 	text = _html(data, filedata, True)
-	return text, data
+	return text
 
 def _getFileIcon(data):
 	file_icon= '<img src=":/filetypes/document">'

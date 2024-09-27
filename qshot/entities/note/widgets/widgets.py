@@ -131,7 +131,7 @@ class StepStatusTypeButtons(QtGui.QWidget):
 		# link_type/project may change. Perhaps we should store them for reuse
 		self.menu_step.refreshStepMenu(steps, current_step)
 		#menu = entity_widgets.EntityMenu(self.button_step)
-		#menu.add_items(steps, 'name', True, current_step)
+		#menu.addItems(steps, 'name', True, current_step)
 		#self.button_step.setMenu(menu)
 		#note_scratch._set_step_button_icon(self, steps, current_step)
 
@@ -324,7 +324,7 @@ class NoteStepCombo(EntityCombo):
 		stepcodes = [x['code'] for x in steps]
 		#self._log.important('fillStepCombo: %s' % ','.join([x.code for x in steps]))
 
-		self.add_items(steps, display_key='name', first_empty=True)
+		self.addItems(steps, display_key='name', first_empty=True)
 
 		if ctx.entity_type in ('Assetfile', 'Version', 'Task'):
 			step = ctx.entity['step']

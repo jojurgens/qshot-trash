@@ -406,6 +406,17 @@ class QClock(app_2022.CoreApp):
 		way up to the app, so that we don't have to chain a million QSignals.
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
+
+		For example, when **user changes hours** in the QClock gui, this gets called with
+		something like this: ::
+
+		    >>> action
+		    'edit_weekview'
+		    >>> args
+		    ({'caller': 'Model.setData',
+		      'column': 'mon',
+		      'rows': [<QClockRow 'pipe / Datatekniker / SnekkerArbeid - Jo (2024-09-02)'>],
+		      'value': 7.5})
 		"""
 		self._log.debug('[app] Received message %s' % action)
 		if args:
@@ -1080,16 +1091,16 @@ class Context(object):
 	_count = 0
 
 	def __init__(
-		self,
-		week,                  # type: int
-		date,                  # type: dt.datetime
-		user,                  # type: dict | tp.UserEntity
-		qclock_entries = None, # type: list[tp.QClockRow] | None
-		tasks = None,          # type: list[tp.ActivityPanelTask] | None
-		user_tasks = None,     # type: list[dict] | None
-		recent_tasks = None,   # type: list[dict] | None
-		flex_hours = None
-	):
+		    self,
+		    week,  # type: int
+		    date,  # type: dt.datetime
+		    user,  # type: dict | tp.UserEntity
+		    qclock_entries = None,  # type: list[tp.QClockRow] | None
+		    tasks = None,  # type: list[tp.ActivityPanelTask] | None
+		    user_tasks = None,  # type: list[dict] | None
+		    recent_tasks = None,  # type: list[dict] | None
+		    flex_hours = None
+		):
 		"""
 		Holds contextual information for the QClock app, such as current week, date, user,
 		taskworks, tasks, and other relevant information.

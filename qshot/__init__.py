@@ -154,11 +154,11 @@ def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 				args=(u', **%s' % kwargs) if kwargs else ''
 		)
 	)
-	from .qsix import reload
 	PRINT(msg, error_text="import qshot;qshot.snapshot()")
 
 	import qsnap.snapshot as snap
 	import _qshot_bootstrap as bs
+	from qshot.qsix import reload
 
 	reload(snap)
 	snap.refresh()

@@ -18,12 +18,12 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 		super(PathContextMenu, self).__init__(*args, **kwargs)
 		self._searchReplacePathsAction = None
 
-	def add_items_first(self):
+	def addItemsFirst(self):
 		self.makeAction('Open Folder', self.openFolder, icon=qicons.folder_open)
-		super(PathContextMenu, self).add_items_first()
+		super(PathContextMenu, self).addItemsFirst()
 
-	def add_items(self):
-		super(PathContextMenu, self).add_items()
+	def addItems(self):
+		super(PathContextMenu, self).addItems()
 		self.makeAction('Search/replace paths', self.searchReplacePaths)
 
 	def openFolder(self):
@@ -111,8 +111,8 @@ class PathColumn(qgrid.columns.Column):
 		return True, path, ''
 
 class AssetPathMenu(PathContextMenu):
-	def add_items(self):
-		super(AssetPathMenu, self).add_items()
+	def addItems(self):
+		super(AssetPathMenu, self).addItems()
 		#self._log.debug('')
 		data = self.first.sourcedata
 

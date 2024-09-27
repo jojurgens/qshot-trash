@@ -107,22 +107,13 @@ class Application(object):
 			self.gui.save_on_close(True)
 
 		self._parent_app = parent_app
-
-		# Things from Note branch for restarting apps. Currently not supported
-		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
-		##                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
-		##                        '_styled_widgets', 'window', 'project',
-		##                        '_connected_widgets']
-
 		if parent_app:
 			self._parent_app.__dict__.setdefault('_child_apps', [])
 			self._parent_app._child_apps.append(self)
 
-		if not registry:
-			self.registry = _init_class('registry', self)
-			isinstance(self.registry, AppRegistry)
-		else:
-			self.registry = registry
+		self.registry = (
+			registry if registry else _init_class('registry', self)
+		)  # type: AppRegistry
 
 		if _qshot_bootstrap._IS_MAYA and not parent_widget:
 			from qshot.qt import getWindowParent
@@ -688,17 +679,6 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 	#	app = get_app_from_parent(widget)
 	if not app:
 		raise TypeError('app is None')
-
-	# Checking for exact type of app is a bit of a drag, because just using
-	# `isinstance` stops us from using `qdebug.refresh()` as much as we want to.
-	# We could test for the base class and so on, but for now, we'll simply
-	# check that the app isn't of an obviously wrong type, which may happen
-	# if people get their argument order mixed up.
-	if (
-		any([isinstance(app, x) for x in (str, int, float, list, tuple, dict)])
-		or 'qt' in str(app)
-	):
-		raise TypeError('app')
 
 	# Checking for exact type of app is a bit of a drag, because just using
 	# `isinstance` stops us from using `qdebug.refresh()` as much as we want to.

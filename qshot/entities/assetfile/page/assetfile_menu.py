@@ -22,15 +22,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 	showInNewWindow = QtCore.Signal(object)
 
-	def add_items_first(self):
+	def addItemsFirst(self):
 		qth.makeAction(
 			self, 'Show in New Window',
 			lambda: self.showInNewWindow.emit(self._menuSelectedEntities()),
 			icon = ima.icon2('fa.window-restore')
 		)
-		super(ViewContextMenu, self).add_items_first()
+		super(ViewContextMenu, self).addItemsFirst()
 
-	def add_items(self):
+	def addItems(self):
 		self._log.debug('')
 		self.addSeparator()
 		entities = self._menuSelectedEntities()

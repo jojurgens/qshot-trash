@@ -8,8 +8,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	signal_go_to_project = QtCore.Signal(object, bool)
 	_log = loggers.getLogger(__name__)
 
-	def add_items(self):
-		super(ViewContextMenu, self).add_items()
+	def addItems(self):
+		super(ViewContextMenu, self).addItems()
 
 		self.makeAction('Jump to Project',
 				        lambda x, f=self.first: self.signal_go_to_project.emit(f, True),

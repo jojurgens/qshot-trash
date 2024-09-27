@@ -51,9 +51,8 @@ class TypeCombo(widgets.EntityCombo2):
 ##			self.data.extend([{'name': x} for x in select_items])
 			self.data = [{'name': x} for x in select_items]
 			self.current_items = self.data
-			self.ugly_hack_oh_no = select_items
 		else:
-			self.add_items(self.current_items, first_empty=True)
+			self.addItems(self.current_items, first_empty=True)
 			#qth.setValue(self, select_item)
 		self.PROJECTNAME_UGLY_HACK = ''
 
@@ -70,9 +69,6 @@ class TypeCombo(widgets.EntityCombo2):
 	COMBO_HEIGHT = 16
 
 	def refresh(self, projectname=''):
-		if hasattr(self, 'ugly_hack_oh_no'):
-			del(self.ugly_hack_oh_no)
-
 		projectname = projectname or self.PROJECTNAME_UGLY_HACK
 		if not projectname:
 			try:
@@ -90,7 +86,7 @@ class TypeCombo(widgets.EntityCombo2):
 		self.current_items = items
 
 		self.blockSignals(True)
-		self.add_items(items, 'name', True)
+		self.addItems(items, 'name', True)
 		self.blockSignals(False)
 
 		height = self.COMBO_HEIGHT + (len(items) * self.COMBO_HEIGHT)
@@ -158,7 +154,7 @@ class VersionCombo(widgets.EntityCombo2):
 
 	def refresh(self, versions=''):
 		versions = [{'code': v, 'name': v} for v in versions]
-		self.add_items(versions, 'name', first_empty=True)
+		self.addItems(versions, 'name', first_empty=True)
 
 		height = self.COMBO_HEIGHT + (len(versions) * self.COMBO_HEIGHT)
 		if height < 30:
@@ -190,7 +186,7 @@ class GalleryStepMenu(entity_widgets.EntityMenu):
 		if not current_step:
 			current_step = None
 
-		self.add_items(steps, 'name', first_empty=False, checked=current_step)
+		self.addItems(steps, 'name', first_empty=False, checked=current_step)
 
 ##	def _on_changed(self, entity):
 ##		# EntityMenu is stupid cause it only passes one entity. Fix in 3.0

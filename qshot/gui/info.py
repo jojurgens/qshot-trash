@@ -125,38 +125,6 @@ CARD_HTML = {
 </table>
 ''',
 
-    'User':  u'''
-<table border="0">
-  <tr>
-	<td height="252" valign ="top">
-	    <img src="{url}" width="{imageWidth}" />
-	</td>
-	<!--<td height="252" valign ="top">
-	    <img src="{transparent}" width="5" />
-	</td>-->
-	<td valign ="top">
-	    <!== DATA TABLE -->
-	    <table border="0" >
-	        <tr>
-	          <!-- TITLE -->
-	          <td valign ="top">
-	              <strong><font size="+1">{name}</strong></font>
-                  <br>
-	          </td>
-	        </tr>
-	        <tr>
-	          <td colspan=0 valign=top><p>
-	              <strong>{c}Email:{/c}</strong> {email}<br />
-	              <strong>{c}Email Private:{/c}</strong> {email_private}<br />
-	              <strong>{c}Phone:{/c}</strong> {phone}<br />
-	              </table>
-	          </p></td>
-	        </tr>
-	    </table></td>
-	</tr>
-</table>
-''',
-
 
     'Sequence':  u'''
     <strong><font size="+1">{code}</strong></font> - {title}<br>
@@ -241,6 +209,45 @@ CARD_HTML = {
 </table>
 ''',
 }
+
+class TaskSeqCard(object):
+	template = '''
+
+      <table border="0">
+        <tr>
+          <!-- TITLE -->
+          <td valign="top">
+            <strong>
+              <font size="+1" color=lightblue>{step_icon} {name} </font> <font size="+1" color=lightgreen>{step}</font>
+            </strong>
+            </font>
+            <font color=grey>
+        <tr>
+          <td colspan=0 valign=top>
+            <p>
+	        <font size="+1">
+
+	          <strong> <font color=grey> Status:     </font> </strong>{status_icon} {status}      <br />
+              <strong> <font color=grey> Project:    </font> </strong> {projectname} <br />
+              <strong> <font color=grey> Assignee{s}:</font> </strong> {usernames}   <br />
+	          </font size>
+      </table>
+'''
+	def __init__(self, task, all_tasks):
+		self.task = task
+		self.all_tasks = all_tasks
+
+	def html(self):
+		html = self.template.format(
+		    name = self.task['code'].replace('_'+self.task['step'], ''),
+		    step_icon = qicons.getStepIcon(self.task['step'], html=True),
+		    status_icon = qicons.getStatusIcon(self.task['status'], html=True),
+		    s = 's' if ',' in self.task['usernames'] else '',
+		    **self.task
+		)
+		print(html)
+		print('-'*80)
+		return html
 
 
 """

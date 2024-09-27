@@ -752,6 +752,7 @@ class SeqBrowser2023(Box_SeqList):
 		    'project': project, 'projectname': project['code']
 		}
 		self.content.setProject(project)
+SeqBrowser = SeqBrowser2023
 
 def _demo():
 	from qshot.qt.style.apply_style import applyStyle

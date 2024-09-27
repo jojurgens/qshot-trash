@@ -1,4 +1,19 @@
-# -*- coding: utf-8-*-
+"""
+Main module for scanning sequences and shots within a project for new
+or updated versions. It interacts with the qshot API to resolve projects
+and shots, detects filesystem changes, updates the database with new
+versions, manages thumbnail creation, and updates version and task
+statuses based on specified parameters.
+
+Functions:
+- scan_sequence: Scans a sequence for new versions of a specified step.
+- scan_shot: Scans a single shot for new or updated versions.
+- _extract_data_from_manifest: Extracts and updates metadata from a manifest file.
+- _set_statuses: Updates version and task statuses.
+- I_HATE_THUMBNAILS: Manages thumbnail creation and refreshing.
+- create_refresh_thumbnails: Creates or refreshes thumbnails for versions.
+"""
+
 
 from __future__ import print_function, absolute_import, division
 from qshot.qsix import basestring
@@ -25,8 +40,9 @@ LOG._notice = LOG.info
 if qshot.TYPE_CHECKING:
 	from qshot._typing import *
 
-
+# deprecate? __main__.py should do this
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
+	# type: (str, str, str, list[str], callable) -> list
 	"""Scans a sequence for new versions of the given step (anim, render, comp) etc
 
     Args:
@@ -94,6 +110,7 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 	return found_versions
 
 def _failwhale(msg, instafail):
+	# type: (str, bool) -> str
 	# Tried to report all render errors to RollBar for a while, but we had such a
 	# humongous amount of errors on some movie jobs that we got almost 100 000 messages
 	# in a less than day. Will need to do some kind of filtering of reports here...
@@ -106,23 +123,23 @@ def _failwhale(msg, instafail):
 	return msg
 
 def scan_shot(
-	    project, # type: ResolvableProject
-	    shot, # type: list[ ResolvableEntity ]
-	    step, # str
-	    callback = None,# callable
-	    metadata = None, # type: dict | None
-	    dirname_match = '',
-	    render_rootdir = '',# type: str
-	    render_dirs = None, # type: list[str]
-	    set_version_status = '',
-	    set_task_status = '',
-	    manifest = '',
-	    create_thumbnails = None,
-	    refresh_thumbnail = None,
-	    skip_thumbnails = False,
-	    thumbnails_only = False,
-	    instafail = False
-	):
+		project,  # type: ResolvableProject
+		shot,  # type: list[ResolvableEntity]
+		step,  # type: str
+		callback=None,  # type: callable
+		metadata=None,  # type: dict or None
+		dirname_match='',  # type: str
+		render_rootdir='',  # type: str
+		render_dirs=None,  # type: list[str]
+		set_version_status='',  # type: str
+		set_task_status='',  # type: str
+		manifest='',  # type: str
+		create_thumbnails=None,  # type: bool or None
+		refresh_thumbnail=None,  # type: bool or None
+		skip_thumbnails=False,  # type: bool
+		thumbnails_only=False,  # type: bool
+		instafail=False  # type: bool
+	):  # type: (...) -> list
 	"""
 	Search for new versions of a given step (anim, render, comp, etc) on a single shot.
 
@@ -176,7 +193,7 @@ def scan_shot(
 	) # type: Project
 	shot = api.resolve(
 		'Shot', shot, project=project, joinedload=['versions']
-	) # type: ResolvableEntity
+	) # type: m.Shot
 	if not project:
 		project = shot.project # type: Project
 
@@ -229,6 +246,7 @@ def scan_shot(
 	filesystem_versions, files = find_filesystem_versions(
 		step, render_subdirs=render_dirs, metadata=metadata
 	)
+	# [(fv.path_base, fv.filetypes) for fv in filesystem_versions]
 
 	sys.stdout.flush()
 
@@ -239,21 +257,20 @@ def scan_shot(
 		return []
 
 	# save versions on current shot
-	db_versions_new, db_versions_updated = \
-	    save_versions(
-			projectdir = project.path_root,
-			filesystem_versions = filesystem_versions,
-			db_versions = shot.versions,
-			step = step,
-			project = project,
-			sequence = shot.sequence,
-			shot = shot
-		)
+	db_versions_new, db_versions_updated = save_versions(
+		projectdir = project.path_root,
+		filesystem_versions = filesystem_versions,
+		db_versions = shot.versions,
+		step = step,
+		project = project,
+		sequence = shot.sequence,
+		shot = shot
+	)
 	sys.stdout.flush()
 	all_versions = db_versions_new + db_versions_updated
 
 	if thumbnails_only:
-		for v in (all_versions):
+		for v in all_versions:
 			create_refresh_thumbnails(v, 'Bigtime thumbnail refactor, ho hey')
 		Version.commit()
 		return
@@ -280,6 +297,7 @@ def scan_shot(
 	return db_versions_new + db_versions_updated
 
 def _extract_data_from_manifest(versions, manifest):
+	# type: (list, str) -> None
 	import json
 	manifest = Path(manifest)
 	if not manifest.exists():
@@ -316,9 +334,10 @@ def _extract_data_from_manifest(versions, manifest):
 				metadata['rendersubmit'].append(qshot_info)
 		else:
 			metadata = {'rendersubmit': [qshot_info]}
-		v._version_set_metadata(metadata) # version._metadata
+		v._version_set_metadata(metadata) # Set version._metadata
 
 def _set_statuses(versions, set_version_status, set_task_status, step, shot):
+	# type: (list, str, str, str, Shot) -> None
 	for v in versions:
 		if set_version_status:
 			LOG.info("INFO: Set version status to '%s' on %s" % (set_version_status, v))
@@ -383,8 +402,6 @@ def I_HATE_THUMBNAILS(
 			if hasattr(v, 'REFRESH_FUCKING_THUMBNAIL'):
 				create_refresh_thumbnails(v, 'Fix exr/jpg')
 			else:
-				#if v.id in (284285, 308861):
-				#	v
 				thumb = qshot.thumbnail.extract_thumbnail(v)
 				if not thumb:
 					# Not sure, but something's awfully scwewy awound here

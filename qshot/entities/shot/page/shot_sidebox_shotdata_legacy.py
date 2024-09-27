@@ -111,8 +111,8 @@ if True:
 
 
 import qshot.config as CONFIG
-from qshot.api.db import execute_query
-from qshot.api._base import Operators as op
+from qshot.api import execute_query
+from qshot.api import Operators as op
 ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
 	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
 )

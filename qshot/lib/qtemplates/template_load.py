@@ -110,7 +110,7 @@ class TemplateLoader(object):
 		# This method needs to be on TemplateLoader, not on the individual
 		# TemplateEntry instance, as we need access to all values in template in
 		# order to resolve the links
-		
+
 		for i in range(1, 100): # while any('@' in str(pair[1]) for )
 			# Iter through data until all links have been resolved
 			# FixMe: Make this recursive?
@@ -135,7 +135,6 @@ class TemplateLoader(object):
 							data[key] = step_data
 
 			for key, entry in data.items():
-				resolved = None
 				if isinstance(entry, (TemplateEntry, dict)):
 					if entry['template_string'] and '@' in entry['template_string']:
 						# Most entries fit this pattern, having a `template_string`

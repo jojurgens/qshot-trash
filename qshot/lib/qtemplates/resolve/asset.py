@@ -115,15 +115,17 @@ def compare_path_to_template(path, template_key, template_version=None, proj=Non
 	if not strict and not result.ext:
 		result.ext = os.path.splitext(relative_path)[-1].strip('.') or None
 
-	# Validate result
-	is_valid = result.is_valid(
-		require_variant=ResolveKeys.variant in relative_template,
-		require_version=ResolveKeys.version in relative_template,
-		# require_extra=ResolveKeys.extra in relative_template, # NOTE: Can't automatically require `extra` because it's usually optional
-		require_ext=ResolveKeys.ext in relative_template
-	)
+	# Validate result only if strict
+	is_valid = True
+	if strict:
+		is_valid = result.is_valid(
+			require_variant=ResolveKeys.variant in relative_template,
+			require_version=ResolveKeys.version in relative_template,
+			# require_extra=ResolveKeys.extra in relative_template, # NOTE: Can't automatically require `extra` because it's usually optional
+			require_ext=ResolveKeys.ext in relative_template
+		)
 
-	if strict and not is_valid:
+	if not is_valid:
 		raise ResolveAssetError('Unable to completely resolve the target path {}. What we got was: {}'.format(relative_path, result))
 
 	return result

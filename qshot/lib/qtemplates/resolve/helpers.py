@@ -4,7 +4,7 @@ import warnings
 from .. import util
 from ..exceptions import ResolvePathError, ResolveAssetError
 
-if 0: 
+if 0:
 	# only needed for type hinting
 	from qshot.api.entitylist import ProjectEntity
 
@@ -45,15 +45,18 @@ def resolve_project_entity(path): # type: (str) -> ProjectEntity|dict
 	return proj # type: ignore
 
 
-def remove_projectdir(path, proj=None, sanitize=True): # type: (str, ProjectEntity|None, bool) -> str
+def remove_projectdir(path, proj=None, sanitize=True):
+	# type: (str, ProjectEntity|dict|None, bool) -> str
 	'''Remove project dir/unc portion of the incoming path
 
 	Eg: N:/whateverproject/feature/asset/char/billy/model/dev/billy_model.ma -> asset/char/billy/model/dev/billy_model.ma
 
 	Args:
 		path (str): The full asset path. Both PROJECTDIR or PROJECTUNC style paths are supported
-			The extraction method is case-insensitive, while retaining the original `path` case output
-		proj (ProjectEntity, optional): Supplied ProjectEntity to use for path lookups, if you already have it. Defaults to None
+		     The extraction method is case-insensitive, while retaining the original `path` case output.
+		proj (ProjectEntity, optional): Supplied resolveable project to use for path lookups,
+		     if you already have it. Defaults to None. This may be a dict, a ProjectEntity or SqlAlchemy Project instance.
+		     If not provided, we\ll search the database for stuff.
 		sanitize (bool, optional): Do we need to normalize the incoming path? Defaults to True
 
 	Raises:
@@ -62,6 +65,10 @@ def remove_projectdir(path, proj=None, sanitize=True): # type: (str, ProjectEnti
 	Returns:
 		str: sliced path as per description above
 	'''
+	# FixMe: This overlaps with `qtemplates.resolve.project.split_projectdir`
+	# because of course Daniel had to write his own. This one only cares
+	# about project root as set on the Qshot entity, while the other one
+	# handles temp storage, rendertemp, etc as well
 
 	proj = proj or resolve_project_entity(path)
 

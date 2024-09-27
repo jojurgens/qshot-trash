@@ -1,3 +1,43 @@
+"""
+Overrides `QtCore.QSettings` in order to use `JsonSettings` instead of
+default `QSettings` format, which uses the pickle format and so has no
+compatibility between certain Python versions.
+
+This class provides the same interface as standard `QSettings`, so that
+the gui will work the same no matter which fornat is chosen. This is NOT
+a complete replacement for Qt's QSettings - only the parts used by Qshot.
+
+In most cases, preferences will initially have been saved using separate
+functionality in Python 2 to `%userprofile%\_qshot\settings\qshot-py27`.
+The first time Qshot runs under Python 3 and this custom implementation of
+`QSettings` is used, it reads the existing Python 2/PyQ4 preferences from
+there. If no such files exist, it will just return a limited set of
+default preferences.
+
+On startup, the launcher will call `qshot.qt._patch_qsettings()`, which
+replaces `QtCore.QSettings` with `QSettingsOverride`.
+
+`QSettingsOverride` reads all settings from the json files and stores them
+in a cache. While running the application, when ever the code accesses
+`QSettings.value()`, `Qsettings.setValue()`, etc, the corresponding
+methods `QSettingsOverride` will be used instead of `QtCore.QSettings`,
+returning or updating the cached values that were initially read from the
+json files.
+
+When the application is closed, `qshot.qt.qsettings.QSettingsOverride.saveOnQuit`
+is called by the `QApplication.instance().aboutToQuit` signal - at which point
+the cached settings values on `QSettingsOverride` are saved to the json files.
+
+The settings are saved to `%userprofile%\_qshot\settings\qshot-3.0-py3`.
+
+Currently, settings are saved to several files. This is because Qshot has
+used several different QSettings groups/names for storing settings over the years.
+This will (eventually) be cleaned (some sunny day) once the move to Python 3
+and the new json-based preferences system is completely done - but for now,
+we're keeping thing as they are to maximize compatibility and to increase
+general confusion
+
+"""
 import sys, time
 
 import qshot

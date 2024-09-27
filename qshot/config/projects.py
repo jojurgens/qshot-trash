@@ -252,7 +252,7 @@ default_projects = {
 	},
 	'fullgass': {
         'code': 'fullgass',
-        'id': 1476,
+        'id': 1692,
         'name': 'Klypa',
         'technique': '3d',
         'project_type': 'Feature Film',

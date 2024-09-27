@@ -461,7 +461,7 @@ class Resources(object):
 ##if __name__=='__main__':
 ##	res = Resources.all()
 ##	res
-
+# from qshot.qgrid2.delegates.delegates_scratch import _addPixmapUrlResource # keeping this for reference
 def getStatusIcon(status, html=False):
 	"""Return Qt resource or html compatible url path to status icon"""
 	from qshot.config.tasks import STATUSES
@@ -492,9 +492,7 @@ def getStepIcon(step, html=False):
 		step_icon = ''
 	else:
 		if html:
-			step = STEPS3.get('Shot').get(step)
-			if not step:
-				step = STEPS3.get('Asset').get(step)
+			step = STEPS3._all.get(step)
 			if step:
 				step_icon = '<img src="%s">' % step.icon.url.replace('\\','/')
 			else:

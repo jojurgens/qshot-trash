@@ -1,9 +1,7 @@
-from __future__ import print_function, absolute_import, division
 from qshot import api, Path
 from qshot.lib.qpath import FILETYPES_MOVIE
 import qshot.sql.events
 import qshot.lib.video as vid
-from PIL import Image
 from qshot.thumbnail.image import ImageInfo
 
 
@@ -44,6 +42,7 @@ def basj(projectname, versions=None, events=False, commit=True):
 
 def set_version_info(v, path=''):
 	# type: (Version, Path|str) -> None
+
 	if path:
 		path = Path(path)
 	else:
@@ -71,16 +70,19 @@ def set_version_info(v, path=''):
 			meta['media']['heght'] = info.width
 		v._version_set_metadata(meta) # version._metadata
 	else:
-		try:
-			print('Check img: %s' % path)
+		if qshot.DEBUGMODE:
 			info = ImageInfo(path)
-		except IOError:
-			_setattr(v, 'width', -1)
-			_setattr(v, 'height', -1)
-			return
-		except Exception as err:
-			print(err)
-			return
+		else:
+			try:
+				print('Check img: %s' % path)
+				info = ImageInfo(path)
+			except IOError:
+				_setattr(v, 'width', -1)
+				_setattr(v, 'height', -1)
+				return
+			except Exception as err:
+				print(err)
+				return
 
 		_setattr(v, 'width', info.width)
 		_setattr(v, 'height', info.height)

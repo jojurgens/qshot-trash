@@ -56,9 +56,15 @@ def import_credentials(verbosity=1):
 
 	# Check if the credentials have already been imported
 	global _CREDENTIALS_MODULE
-
+	"""
+	# Happy hack for when debugging on Mac:
+	if sys.platform=='darwin':
+		from . import credentials_mac_dev
+		credentials_mac_dev.import_credentials()
+		_CREDENTIALS_MODULE = credentials_mac_dev._CREDENTIALS_MODULE
+	"""
 	if _CREDENTIALS_MODULE:
-		# credentials have already been loaded
+		#print('credentials imported', _CREDENTIALS_MODULE)
 		return _CREDENTIALS_MODULE
 
 	def _get_credentials_override():
