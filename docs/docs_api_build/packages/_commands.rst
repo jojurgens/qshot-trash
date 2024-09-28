@@ -1,20 +1,7 @@
 Commands
 =========
 
-We have an absolute SHITLOAD of commands and actions spread all over the place.
-Just trying to list at least some of them in one place here
 
-
-.. automodule:: qshot.gui.__init__
-    :members:
-
-**Modules:**
-
-.. toctree::
-   :maxdepth: 1
-
-   ../modules/qshot.gui.actions
-   ../modules/qshot.gui.create_entities
 
 
 qshot.commands

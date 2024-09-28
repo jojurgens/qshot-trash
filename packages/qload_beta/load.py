@@ -3,12 +3,10 @@ Load methods for projects that use the new 2023 template, starting with Sabeltan
 Spermageddon, Bukkene and older use the use the old 2020 template
 """
 from qshot.qsix import basestring, map2
-import time
-from random import randint
+import sys, time
 from qshot.lib import qtemplates
 
 import qshot
-from qshot import api
 from qshot import filesys
 import qshot.sql.model as m
 from qshot import constants as qc
@@ -16,6 +14,11 @@ from qshot import icons2 as qicons
 from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
+
+if '-qapi2' in sys.argv:
+	from qshot import api2 as api
+else:
+	from qshot import api
 
 from . import constants as c
 from . import lib
@@ -134,8 +137,8 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 		for k, v in f['pub'].items():
 			f['pub_' + k] = v
 		for k in ('type', 'path_root', 'path_ref'):
-			if k in f['entity']:
-				f['asset_' + k] = f['entity'][k]
+			#if k in f['entity']:
+			f['asset_' + k] = f['entity'][k]
 
 		if lib.is_loaded_in_hostapp(f, caller='gui_display'):
 			f.file_loaded_state = 'loaded_in_hostapp'
@@ -162,7 +165,20 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 
 
 def get_default_paths_2023(entities, steps=None, template=2020):
-	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files/variants on an asset"""
+	"""Generates default expected file paths for given entities and steps using the 2023 template.
+
+	- For each entity and step, it:
+
+	  *  Calls `_get_usd__oh_i_dont_know` to determine the root folder, USD file,
+	     and step directory using `qtemplates._get_value`.
+	  *  Searches for existing variants by looking into the step directory.
+		 - If the step directory exists, it lists subdirectories (variants).
+		 - If a variant's workfile exists, it adds that variant to the list.
+	  *  For each variant, constructs the development (`dev`) and published (`pub`)
+	     file paths using the template system.
+	  * Populates an `AssetVariant` or `AssetMissingVariant` object with file data.
+	Returns a list of `AssetVariant` or `AssetMissingVariant` representing the shit that will show in te gui
+	"""
 	LOG.debug('get_default_paths')
 	from qshot.config.tasks import get_steps
 	if not isinstance(entities, list):
@@ -182,17 +198,14 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 	for entity in entities:
 		for step in steps:
 			tm = time.time()
-			tpl_args = {
-				'template': entity['project']['path_template'],
-				'asset': entity['code'],
-				'type': entity['type'].lower(),
-				'step': step,
-				#'variation': '*',
-				#'version': '*',
-				'projectdir': entity['project']['path_root']
-			   }
-			# First get ALL available variants
-			stepdir = qtemplates._get_value('asset_stepdir', **tpl_args)
+			tpl_args, rootdir, usdfile, stepdir = _get_usd__oh_i_dont_know(entity, step)
+
+			entity['qtemplates_stuff_2024'] = {
+				'tpl_args': tpl_args,
+				'rootdir': rootdir,
+				'usdfile': usdfile,
+				'stepdir': stepdir
+			}
 
 			variants =  ['default']
 			if template==2023:
@@ -214,7 +227,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 					pub = filesys.path_from_entity(entity, step, default_pubfile=True)
 					dev = filesys.path_from_entity(entity, step, default_devfile=True)
 				else:
-					pub = qtemplates._get_value('asset_pubfile', **tpl_args)
+					pub = qtemplates._get_value('asset_pubfile', version='latest', **tpl_args)
 					dev = qtemplates._get_value('asset_workfile', **tpl_args)
 
 				for f in (dev, pub):
@@ -232,6 +245,8 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 					'code':        dev.str,
 					'name':        dev.stem,
 					'id':          None,
+					'rootdir':     rootdir,
+					'usdfile':     usdfile,
 					qc.qload.pf_step: getattr(dev, 'step', '<step>'),
 					#'master':      '.ma' in dev, # hacketi
 					#'public':      '.mb' in dev, # hop
@@ -262,6 +277,22 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 	logIfSlow('get_default_paths_2023 took {:.1f} sec'.format(sum(_total_scan_time)))
 
 	return paths # type..: list[datatypes.AssetVariant]
+
+def _get_usd__oh_i_dont_know(entity, step):
+	tpl_args = {
+		'template': entity['project']['path_template'],
+		'asset': entity['code'],
+		'type': entity['type'].lower(),
+		'step': step,
+		#'variation': '*',
+		#'version': '*',
+		'projectdir': entity['project']['path_root']
+	   }
+	# First get ALL available variants
+	rootdir = qtemplates._get_value('assetdir', **tpl_args)
+	usdfile = rootdir / entity['code'] + '.usda'
+	stepdir = qtemplates._get_value('asset_stepdir', **tpl_args)
+	return tpl_args, rootdir, usdfile, stepdir
 
 def load_custom_filelist(app, what, template=2023):
 	# Load favorites etc. Not in use at the moment...

@@ -2,10 +2,10 @@ import os, time
 
 # Make extra sure we call _bootstrap.unittesting_bootstrap() before doing
 # anything else. This sets the QSHOT_SQLITE env var, which is pretty darn
-# important if you don\t want to poulate the production database with tons
+# important if you don't want to poulate the production database with tons
 # of silly test data (believe me, it's happened!)
 import _qshot_bootstrap
-_qshot_bootstrap.setup_test_environment()
+_qshot_bootstrap.setup_test_environment(username='auto created by _setup_testdata')
 
 
 def start_session(create_stuff=True):
@@ -19,7 +19,7 @@ def start_session(create_stuff=True):
 	tm = time.time()
 	SESSION = {}
 	if os.getenv('QSHOT_SQLITE'):
-		SESSION['session'] = qshot.sql.session.setup_sqlite_session()
+		SESSION['session'] = qshot.sql.session._setup_sqlite_session()
 		create_current_user()
 
 	if create_stuff:
@@ -96,19 +96,33 @@ def two_projects_with_assets(commit=True):
 
 	return projectA, projectB
 
+_COUNT_PROJECTS = 0
 def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	# type: (bool, int, dict) -> dict[str: list[m.EntityBase]]
 	import qshot.sql.model as m
+	"""
+	{
+		'project': Project(code='project'),
+		'seq1': Sequence('seq1'),
+		'seq2': Sequence('seq2'),
+		'shots1': [Shot('q001.0_s001.0'), Shot('q001.0_s002.0'), Shot('q001.0_s003.0'),
+				   Shot('q001.0_s004.0'), Shot('q001.0_s005.0')],
+		'shots2': [Shot('q002.0_s001.0'), Shot('q002.0_s002.0'), Shot('q002.0_s003.0'),
+				   Shot('q002.0_s004.0'), Shot('q002.0_s005.0')],
+		'users': {'frank': User('frank', id=3), 'ollie': User('ollie', id=4)}
+	}
+	"""
 	project_args = project_args or {}
+	if 'code' not in project_args:
+		global _COUNT_PROJECTS
+		_COUNT_PROJECTS += 1
+		project_args['code'] = 'unittest_project%i' % _COUNT_PROJECTS
 
-	#for k, v in [('path_root','c:/project')]:
-	#	if k not in project_args:
-	#		project_args[k] = v
+	for k, v in [('path_root','c:/'+project_args['code'])]:
+		if k not in project_args:
+			project_args[k] = v
 
-	project = m.Project(
-		project_args.pop('code', 'project'),
-		status='Active', **project_args
-	)
+	project = m.Project(status='Active', **project_args)
 	project.add_to_session()
 
 	seq1 = m.Sequence('q001.0', project=project)
@@ -145,20 +159,18 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	    'shots1': shots1,
 	    'shots2': shots2
 	}
-	create_users(data)
+	if 'users' not in data:
+		data['users'] = create_users(data)
 	return data
 
 def create_users(data, commit=False):
-	import qshot.sql.model as m
-
 	if 'users' not in data:
+		import qshot.sql.model as m
 		usr1 = m.User('Frank', firstname='Frank', lastname='Thomas',  shortname='frank', login='frank.thomas')
 		usr2 = m.User('Ollie', firstname='Ollie', lastname='Johnston', shortname='ollie', login='ollie.johnston')
 		usr1.add_to_session()
 		usr2.add_to_session()
-		data['users'] = {'frank': usr1, 'ollie': usr2}
-	return data
-
+		return  {'frank': usr1, 'ollie': usr2}
 
 def shots_with_tasks(data, commit=True):
 	import qshot.sql.model as m
@@ -354,7 +366,8 @@ def taskgroups(data):
 				qshot_type = tgd.qshot_type,
 				asset_type = tgd.asset_type,
 				step = '',
-				commit = False
+				commit = False,
+				return_type = 'declarative',
 				#start_date = start_date,
 				#end_date = end_date,
 				#ended = ended,
@@ -381,13 +394,23 @@ def taskgroups(data):
 	#)
 	import qshot.api.taskgroup as api_taskgroup
 	import qshot.apps.qclock.api.write as qclock_write
-
-	task = api_taskgroup.create_studio_task(
-	    user = data['users']['frank'],
-	    taskgroup = taskgroups[0],
-	    project = data['project'],
-	    error_callback = None
-	)
+	try:
+		task = api_taskgroup.create_studio_task(
+			user = data['users']['frank'],
+			taskgroup = taskgroups[0],
+			project = data['project'],
+			error_callback = None
+		)
+	except:
+		task = qclock_write.create_missing_studio_tasks(
+			user_id = data['users']['frank']['id'],
+			taskgroup_id = taskgroups[0]['id'],
+			project_id = data['project']['id'],
+			project_code = data['project']['code'],
+			category = taskgroups[0]['category'],
+			label = taskgroups[0]['label'],
+			error_callback = None
+		)
 
 	qclock_write.find_or_create_taskwork(
 		user = data['users']['frank'],

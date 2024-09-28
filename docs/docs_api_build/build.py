@@ -42,7 +42,7 @@ def build(**kwargs):
 	  * without -a and without filenames, write new and changed files.
 	  * with -a, write all files.
 	  * with filenames, write these."""
-	tm = time.time()
+
 	os.chdir(docroot)
 	opts = ['']
 
@@ -57,7 +57,7 @@ def build(**kwargs):
 ##		'',
 ##		'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-beta\\docs\\docs_api_build',
 ##		'c:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-beta\\docs\\docs_api'
-##	])	
+##	])
 ##	print('Finished in %s seconds' % round(time.time()-tm, 3))
 	app = None
 	##    try:
@@ -68,10 +68,10 @@ def build(**kwargs):
 
 	with patch_docutils(''), docutils_namespace():
 		app = Sphinx(
-			srcdir = SOURCE, 
-			confdir = '', 
-			doctreedir = '', 
-			buildername = 'html', 
+			srcdir = SOURCE,
+			confdir = '',
+			doctreedir = '',
+			buildername = 'html',
 			outdir = TARGET,
 			#args.doctreedir, args.builder, args.confoverrides, args.status,
 			#args.warning, args.freshenv, args.warningiserror,
@@ -80,8 +80,11 @@ def build(**kwargs):
 			)
 		app.build(force_all=False, filenames=[])
 		return app.statuscode
-		
+
 if __name__=='__main__':
+	# Avoid annoying SqlAlchemy related errors
+	from qshot.api import find
+	find('Project', 'foo')
 	# Stop build from dying because of QPixmap being created in the
 	# global namespace in a few places
 	from  qshot.qt import QtGui

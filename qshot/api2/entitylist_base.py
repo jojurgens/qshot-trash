@@ -1,8 +1,13 @@
+from __future__ import absolute_import as _absolute_import
 from qshot.qsix import basestring, UserList, long, unicode
 __all__ = ['Entity','EntityList']
 
-import time, os, sys
+import os, sys, time
 import warnings
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 import qshot as _qshot
 #from qshot import API_MOVE_RELATIONS as MOVE_RELATIONS
@@ -14,14 +19,11 @@ import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA as _SCHEMA
 import qshot.config.tasks as config_tasks
 from qshot.core.exceptions import QueryError
-##from .find import _fnd
-##from .find import find_one as _find_one
-##from .query import QuerySet
-##from . import _base
 from . import db as _db
 from . import cache as _api_cache
 from ._base import _REFACTOR, Operators as op
 from . import entity_relations
+
 _AUTO_EXECUTE = True
 _DISABLE_MAGIC_METHODS = False
 _WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE') # avoid grief with Wing debugger when calling len on EntityList
@@ -38,11 +40,15 @@ class Entity(entity_relations.EntityRelations):
 		self._schema = _SCHEMA[self.entity_type]
 
 		# self.NAME is just a helper property
+		if self.entity_type=='SchemaColumnDefault':
+			# SchemaColumnDefault has no `code` column. Shouldnt all?
+			name_template = '{column_name} ({projectname}/{id})'
+		elif 'projectname' in data.keys():
+			name_template = u'{code} ({projectname}/{id})'
+		else:
+			name_template = u'{code}/{id}'
+		self.__dict__['NAME'] = name_template.format(**data)
 
-		self.__dict__['NAME'] = (
-		    u'{code} ({projectname}/{id})'
-		    if 'projectname' in data.keys() else u'{code}/{id}'
-		    ).format(**data)
 		self.__dict__['_HASH'] = _qshot._entity_hash(data)
 
 		# Compatibility hack so we don't have to check if something is
@@ -66,17 +72,17 @@ class Entity(entity_relations.EntityRelations):
 	if not _DISABLE_MAGIC_METHODS:
 		def __repr__(self, columns=None):
 			# fixme: Use _encode_str() helper
-			# fixme: This is pretty much the same code as on qshot.sql.model. 
+			# fixme: This is pretty much the same code as on qshot.sql.model.
 			#        Extract to function and use in both places
 			data = self.DATA
 			table = m.TABLES[self.entity_type]
-			
-			classname = self.__class__.__name__			
+
+			classname = self.__class__.__name__
 			if classname=='Entity':
 				# Some unknown type with no actual entity class defined. Not very likely
 				classname = 'Entity (%s)' % self.entity_type
-				
-			try:				
+
+			try:
 				if getattr(table, 'Meta') and getattr(table.Meta, 'rep2r_str'):
 					text = table.Meta.repr_str.format(
 						classname=classname, **data
@@ -87,10 +93,10 @@ class Entity(entity_relations.EntityRelations):
 						return text.encode(errors='replace')
 			except:
 				pass
-				
-			try:	            
+
+			try:
 				columns = columns or getattr(m.TABLES[self.entity_type], '__repr_columns__', None)
-				
+
 				if not columns:
 					if hasattr(self, 'code') and hasattr(self, 'projectname'):
 						columns = [['projectname', 'code']]
@@ -98,19 +104,19 @@ class Entity(entity_relations.EntityRelations):
 						columns = [['code']]
 				if 'id' not in columns:
 					columns.append('id')
-				
+
 				if columns and isinstance(columns[0], (list, tuple)):
 					# Combine several columns into one string
 					# For example on Task: [['projectname', 'code', 'usernames', 'status']]
 					# becomes Task('myMovie/task_name/username/status', id=123)
-	
+
 					# We do this in order to get a more readable repr where it's easier
 					# to tell exactly which record we're dealing with - for example by
 					# including projectname on shots, assets,  etc.
 					# Only the id argument actually gets used if using the repr string
 					# to re-initialize a record
 					v = '/'.join([data[subcolumn] for subcolumn in columns[0]])
-	
+
 					# Define the repr string
 					text = (
 				        "{cls}('{combined_columns}'"
@@ -121,7 +127,7 @@ class Entity(entity_relations.EntityRelations):
 				            ])
 				        )
 				    )
-					if len(columns) > 1:						
+					if len(columns) > 1:
 						# subsequent columns are shown as foo='bar' etc
 						column_entries = []
 						for col in columns[1:]:
@@ -130,28 +136,28 @@ class Entity(entity_relations.EntityRelations):
 							if isinstance(v, basestring):
 								v = "'%s'" % v
 							column_entries.append('%s=%s' % (col, v))
-		
+
 						# Convert column_entries list to string, handle py2 issues
 						try:
 							column_str = str(', %s)' % (', '.join(column_entries)))
 						except:
 							column_str = ', %s)' % (', '.join(column_entries)).encode(errors='replace')
-		
+
 						text += column_str
-	
+
 					# Close and cleanup repr string
 					if not text.endswith(')'):
 						text += ')'
 					if text.endswith(", )"):
 						text = text[:-4] + ')'
 					return text
-						
+
 				else:
 					return (
 						"{cls}(code='{code}', id={id}"
 						.format(cls=self.__class__.__name__, code=code, id =self.id)
 					)
-	
+
 			except:
 				# Something went wrong. Possibly, record hasnt been fully created
 				# and committed yet, so some properties haven't been set
@@ -238,7 +244,7 @@ class Entity(entity_relations.EntityRelations):
 
 		# totally failed attempt:
 		"""
-		
+
 			if hasattr(data, '__dict__'):
 				data2 = data.__dict__#.copy()
 			else:
@@ -252,7 +258,7 @@ class Entity(entity_relations.EntityRelations):
 			]
 ##			for k in pop:
 ##				data2.pop(k, None)
-			data2 = {}	
+			data2 = {}
 			for k, v in data.items():
 				if k in pop:
 					continue
@@ -262,7 +268,7 @@ class Entity(entity_relations.EntityRelations):
 					else:
 						#if k.startswith('_'):
 						#	data2[k[1:]] = v.extract(depth+1, pop=pop)
-						#	del data2[k] 
+						#	del data2[k]
 						#else:
 						data2[k] = v.extract(depth+1, pop=pop)
 				elif hasattr(v, '__dict__') or isinstance(v, dict):
@@ -947,5 +953,3 @@ class EntityList(_EntityListBase):
 	@property
 	def ids(self):
 		return [int(ent.DATA['id']) for ent in self]
-
-

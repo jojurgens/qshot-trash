@@ -6,7 +6,7 @@ __all__ = [
     'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
     'resolve', 'resolve_columns', 'resolve_entities',
     'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type',
-    '_return_entitity', 'verbose_name', 'resolve_one_strict',
+    '_return_entitity', 'verbose_name', 'resolve_one_strict', 'Operators',
      'ReturnTypes', 'Result', 'schema',
 
     # deprecated:
@@ -18,6 +18,11 @@ import re
 import six
 import sqlalchemy
 from sqlalchemy.orm.base import instance_state
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 
 import qshot
 import qshot.constants as c
@@ -50,6 +55,8 @@ class Keywords:
 	is_              = 'is'
 	isnot            = 'is_not'
 	is_not           = isnot
+	in_              = 'in'
+	not_in           = 'not_in'
 
 	contains         = 'contains'
 	not_contains     = 'not_contains'
@@ -104,6 +111,8 @@ class Operators: # refactor of above KeyWords class
 
 	IS              = 'is'
 	IS_NOT          = 'is_not'
+	_IN              = 'in' # tag queries only at this point
+	_NOT_IN          = 'not_in' # tag queries only at this point
 
 	CONTAINS        = 'contains'
 	NOT_CONTAINS    = 'not_contains'
@@ -134,7 +143,7 @@ Operators._operators = [
 	for _x in dir(Operators)
 	if not _x.startswith('_') or _x in ('ALL', 'ANY')
 ]  # type: ignore
-
+Operators._operators.extend([Operators._NOT_IN, Operators._IN])
 
 
 _UGLY_FIND_DEBUG = False
@@ -300,6 +309,10 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
        entities by name. For example, resolving shot *'seq1_shot1'* may yield
        multiple shots from different projects with the same name, whereas asking
        a shot of that name on *'MyMovie'* will result in just one shot.
+
+	This function resolves and returns a single entity based on patterns, swallowing
+	extra kwargs. It handles various types or empty patterns gracefully, either returning
+	the input directly or raising specific exceptions.
 	"""
 	args = locals().copy()
 	args.pop('swallow','')
@@ -342,13 +355,18 @@ def resolve_one_strict(
     ):
 	# type: (...) -> tp.table_types
 	"""
-    Stupid fucking Visual Studio Code type checker
+    Stupid Visual Studio Code type checker
+
+    Strictly resolves and return a single entity based on patterns. It enforces
+    type integrity, raising a TypeError for invalid inputs and ensuring a single
+    entity match.
+
 	"""
 	args = locals().copy()
 	from .entitylist_base import EntityList
 
 	# User may actually be passing an SqlAlchemy object in the first place...
-	if isinstance(patterns, m.TABLE_LIST):
+	if any([isinstance(patterns, table) for table in m.TABLE_LIST]):
 		return patterns
 
 	if patterns in (None, '', -1):
@@ -468,7 +486,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		if isinstance(project, (int, long)):
 			project_id = project
 		else:
-			project = resolve_one('Project', project, connection=connection)
+			project = resolve_one_strict('Project', project) # type: m.Project
 			project_id = project['id']
 
 	for pattern in patterns:
@@ -710,7 +728,7 @@ def resolve_user(pattern, records=None, errors='strict'):
 	"""
 	if pattern is qshot.NULL:
 		return None
-	table = m.User
+
 	if isinstance(pattern, m.User):
 		return pattern
 	if isinstance(pattern, (int, long)):

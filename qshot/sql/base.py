@@ -1,5 +1,67 @@
 # -*- coding: utf-8-*-
-# pyright: reportGeneralTypeIssues=true
+"""
+SQLAlchemy Base Classes and Mixins for QShot
+============================================
+
+This module provides foundational classes and mixins for building SQLAlchemy ORM models in the QShot system, which is similar to Shotgun/Shotgrid and Ftrack. It includes base classes with common methods and properties, exception classes, and mixins for linking models to projects, sequences, shots, and thumbnails.
+
+Classes
+-------
+
+- :class:`RequiredFieldMissing` - Exception raised when a required field is missing.
+- :class:`Base` - Base class for all ORM models, providing common methods and properties.
+- :class:`EntityBase` - Inherits from :class:`Base`; includes standard columns like `code`, `created_by`, `retired`, etc.
+- :class:`ProjectLink_mixin` - Mixin for entities linked to projects, adding `project_id` and `project` attributes.
+- :class:`SequenceLink_mixin` - Mixin for entities linked to sequences, adding `sequence_id` and `sequence` attributes.
+- :class:`ShotLink_mixin` - Mixin for entities linked to shots, adding `shot_id` and `shot` attributes.
+- :class:`Thumbnail_mixin` - Mixin for entities with thumbnails, handling JSON fields for thumbnails.
+
+Functions
+---------
+
+- :func:`get_engine` - Initialize and return a SQLAlchemy engine.
+- :func:`init` - Initialize the SQLAlchemy session and engine.
+- :func:`setup_session` - Set up the global SQLAlchemy session.
+- :func:`setup_sqlite_session` - Set up a SQLite session for testing purposes.
+
+Usage
+-----
+
+The module defines base classes and mixins that are used to build SQLAlchemy models for the QShot system. Here are some sample classes that use these base classes:
+
+.. code-block:: python
+
+    class User(DeclarativeBase):
+        __tablename__ = 'User'
+        # ... fields and relationships ...
+
+    class Project(EntityBase, DeclarativeBase, Thumbnail_mixin):
+        __tablename__ = 'Project'
+        # ... fields and relationships ...
+
+    class Task(EntityBase, DeclarativeBase, ProjectLink_mixin, Thumbnail_mixin):
+        __tablename__ = 'Task'
+        # ... fields and relationships ...
+
+    class Asset(DeclarativeBase):
+        __tablename__ = 'Asset'
+        # ... fields and relationships ...
+
+    class Sequence(DeclarativeBase):
+        __tablename__ = 'Sequence'
+        # ... fields and relationships ...
+
+    class Shot(DeclarativeBase):
+        __tablename__ = 'Shot'
+        # ... fields and relationships ...
+
+Dependencies
+------------
+
+- `SQLAlchemy <https://www.sqlalchemy.org/>`_
+- `qshot` library (specific to the QShot system)
+
+"""
 
 from __future__ import print_function, absolute_import
 import six
@@ -41,14 +103,47 @@ DeclarativeBase = sq.declarative_base() # type: sqlalchemy.orm.decl_api.Base # t
 _RAISE_ON_UNKNOWN_COLUMNS = qshot.DEV2022
 
 class RequiredFieldMissing(Exception):
-	"""Raised when attempting to commit a record with required values not set
-	(usually ``project`` and ``code``)."""
+	"""
+    Exception raised when attempting to commit a record with required values not set
+    (usually `project` and `code`).
+
+    Attributes:
+        message (str): Explanation of the error.
+	"""
 	pass
 
 ### ------------------------------------------------------------------------------
 
 
 class Base(object):
+	"""
+    The base class for all ORM models, providing common methods and properties.
+
+    Attributes:
+        __tablename__ (str): The name of the database table.
+        _log (Logger): Logger instance for logging messages.
+        _session (Session): SQLAlchemy session instance.
+        EXCEPTION_CALLBACK (callable): Callback function for exceptions.
+        _force_project (bool): Flag for backward compatibility.
+
+	When a Base subclass is inited, it is created but not added to session until
+	user chooses to do so::
+
+	   >>> project = Project('foo')
+	   project
+	   Project(code='foo', id=None)
+	   >>> project.add_tp_session(commit=TRue)
+	   >>> project
+	   Project(code='foo', id=123)
+
+
+	If passed an id upon initialization, the corresponding record is fetched from
+	the database instead of a new one being created: ::
+
+	   >>> Project(id=123)
+	   Project(code='foo', id=123)
+
+	"""
 	__tablename__ = ''
 
 	_log = loggers.getLogger('qshot.api.sql.model')
@@ -58,8 +153,9 @@ class Base(object):
 	#                     # pretty sure we no longer need this
 
 	def __new__(cls, *args, **kwargs):
-		"""When user passes id to constructor, we will fetch the record matching
-		that id from the database rather than creating it."""
+		"""
+        Overrides object creation to fetch existing records if an `id` is provided.
+		"""
 		if kwargs.get('id'):
 			if kwargs['id'] == -666:
 				# Invalid id value. used by unittests
@@ -69,7 +165,16 @@ class Base(object):
 			return object.__new__(cls)
 
 	def __init__(self, add_to_session=False, **kwargs):
-		# type: (bool, Any) -> None
+		"""
+        Initializes the instance with provided keyword arguments.
+
+        Args:
+            add_to_session (bool): Whether to add the instance to the session.
+            **kwargs: Column values for initialization.
+
+        Raises:
+            ArgumentError: If `code` is not set.
+		"""
 		self._log.nag('')
 
 		if kwargs.get('id'):
@@ -118,6 +223,13 @@ class Base(object):
 			self.add_to_session()
 
 	def _set_joined_attr(self, key, value):
+		"""
+        Sets joined attributes, handling relationships.
+
+        Args:
+            key (str): Attribute name.
+            value: Attribute value.
+		"""
 		qshot.RAISE_HELL('okay this is used')
 		columns = self.columns().get(key)
 		if isinstance(value, (list, tuple)):
@@ -147,22 +259,43 @@ class Base(object):
 			setattr(self, key, value)
 
 	def get(self, key, default=None):
+		"""
+        Dict-like way of safely getting column values without firing any requests.
+
+        Args:
+            key (str): Attribute name.
+            default: Default value if attribute is not found.
+
+        Returns:
+            Any: Attribute value or default.
+		"""
 		'''Safely get relatives *without* firing any requests'''
 		return self.__dict__.get(key, default)
 
 	@sq.orm.reconstructor
 	def init_on_load(self):
+		"""
+        Reconstructs the instance after it has been loaded from the database.
+		"""
 		self.DATA = self.__dict__
 
 	@property
 	def entity_type(self):
+		"""Returns the entity type, which is the `self.__tablename__` value."""
 		return self.__tablename__
 
 
 	def serialize(self, simplify_relations=True, extract_thumbnails=True):
 		"""
-		Attempt to extract all data to a dict containing no SqlAlchemy classes.
-		This should be safe for pickling and deepcopy. Use this rather than the older and crappier extract() method.
+        **Very bad code:** Serializes the object to a dictionary containing no SQLAlchemy classes.
+        This should be safe for pickling and deepcopy. Use this rather than the older and crappier extract() method. It's still crappy thoughh.
+
+        Args:
+            simplify_relations (bool): Whether to simplify related objects to hashes.
+            extract_thumbnails (bool): Whether to extract thumbnails.
+
+        Returns:
+            dict: Serialized data.
 		"""
 		import qshot # type: ignore
 		args = {k: v for k, v in locals().copy().items() if k!='self'}
@@ -215,9 +348,15 @@ class Base(object):
 	def extract(self, extract_thumbnails=True, simplified=False, custom_columns=False):
 		# type: (...) -> dict
 		"""
-		Attempt to extract all data to a dict containing no SqlAlchemy classes.
-		This should be safe for pickling and deepcopy. This method will be deprecated,
-		to be replaced with serialize()
+        **Very bad code:** Extracts all data to a dictionary containing no SQLAlchemy classes.
+
+        Args:
+            extract_thumbnails (bool): Whether to extract thumbnails.
+            simplified (bool): Whether to simplify related objects to hashes.
+            custom_columns (bool): Whether to include custom columns.
+
+        Returns:
+            dict: Extracted data.
 		"""
 		# ERROR: Version.render_passes > str
 		#        slate > shot > slates
@@ -275,6 +414,12 @@ class Base(object):
 	def __session(self): pass
 
 	def _get_session(cls):
+		"""
+        Retrieves the SQLAlchemy session, initializing it if necessary.
+
+        Returns:
+            Session: SQLAlchemy session instance.
+		"""
 		if not cls._session:
 			from . import session
 			cls._session = session.SESSION
@@ -292,9 +437,13 @@ class Base(object):
 			return self.fget.__get__(None, owner)()
 
 	session = _Session(_get_session, None) # type: sqlalchemy.orm.session.Session
+	"""Property representing the SQLAlchemy session. Imnitializes it if necessary."""
 
 	@classmethod
 	def _auto_replace_session(cls):
+		"""
+        Automatically replaces the session if it is inactive or too old.
+		"""
 		if qshot.REST_NO_SQLA:
 			return
 		if cls._session and not cls._session.is_active:
@@ -323,10 +472,17 @@ class Base(object):
 	           events = None,
 	           is_precommit = False):
 		"""
-		Shortcut to ``session.commit`` - with some basic error handling that
-		will create a new session if the commit fails. This is pretty important
-		when running in a web app or desktop gui, since nothing will work as long
-		as we have a dirty session.
+        Commits the current transaction to the database with error handling.
+
+        Args:
+            auto_reconnect (bool): Whether to automatically reconnect on failure.
+            quiet (bool): Suppress exception callbacks.
+            catch_errors (bool): Whether to catch and handle commit errors.
+            events (bool): Enable or disable events during commit.
+            is_precommit (bool): Indicates if this is a pre-commit operation.
+
+        Raises:
+            Exception: Reraises exceptions if not caught.
 		"""
 		if qshot.REST_NO_SQLA:
 			qshot.RAISE_HELL('rest')
@@ -373,6 +529,15 @@ class Base(object):
 			_events_module.NO_EVENTS2 = current_event_state
 
 	def add_to_session(self, commit=False):
+		"""
+        Adds the instance to the session.
+
+        Args:
+            commit (bool): Whether to commit the session after adding.
+
+        Returns:
+            Base: The instance itself.
+		"""
 		"""Equivalent to doing ``self.session.add(self)``"""
 		self.session.add(self)
 		if commit:
@@ -408,14 +573,27 @@ class Base(object):
 	def query(cls, *args, **kwargs):
 		# type: (...) -> sqlalchemy.orm.query.Query
 		"""
-		    :param bool scoped:
-		    :param list/str defer:
-		    :param list/str undefer:
-		    :param bool include_retired:
-		    :param list/str joinedload:
-		    :param list/str lazyload:
-		    :param list/str order_by:
+        Creates a query object for the class with optional filters and options.
 
+        Args:
+            *args: Additional arguments for the query.
+            **kwargs: Query options like `defer`, `undefer`, `joinedload`, etc.
+
+        Returns:
+            Query: SQLAlchemy query object.
+
+        Raises:
+            TypeError: If filter arguments are passed incorrectly.
+		"""
+		"""
+        Args:
+            scoped (bool): Use a scoped session.
+            defer (list/str): Columns to defer loading.
+            undefer (list/str): Columns to undefer loading.
+            include_retired (bool): Include retired records.
+            joinedload (list/str): Relationships to join eagerly.
+            lazyload (list/str): Relationships to load lazily.
+            order_by (list/str): Columns to order by.
 		"""
 		cls._auto_replace_session()
 
@@ -503,15 +681,31 @@ class Base(object):
 
 	@classmethod
 	def _query_default_order_by(cls, query):
+		"""
+        Applies a default ordering to the query based on the `code` column.
+
+        Args:
+            query (Query): SQLAlchemy query object.
+
+        Returns:
+            Query: Ordered query.
+		"""
 		if hasattr(cls, 'code'):
 			return query.order_by(cls.code)
 		return query
 
 	@classmethod
 	def find(cls, *filters, **query_args):
-		# Dont declare type here, as it will just confuse the type checker
-		# Type declarations should be done at the call site
-		# t ype: (Any, Any) -> list[EntityBase|Any]
+		"""
+        Finds records matching the given filters.
+
+        Args:
+            *filters: SQLAlchemy filter expressions.
+            **query_args: Additional query arguments like `limit`, `include_retired`.
+
+        Returns:
+            list: List of matching records.
+		"""
 		tm = time.time()
 		limit = query_args.pop('limit', None)
 		if 'include_retired' in query_args:
@@ -544,6 +738,15 @@ class Base(object):
 
 	@classmethod
 	def find_by(cls, **kwargs):
+		"""
+        Finds records matching the given keyword arguments.
+
+        Args:
+            **kwargs: Column-value pairs to filter by.
+
+        Returns:
+            list: List of matching records.
+		"""
 		tm = time.time()
 
 		query = cls.query(**kwargs).filter_by(**kwargs)
@@ -560,6 +763,19 @@ class Base(object):
 
 	@classmethod
 	def find_one(cls, *filters, **kwargs):
+		"""
+        Finds a single record matching the given filters.
+
+        Args:
+            *filters: SQLAlchemy filter expressions.
+            **kwargs: Additional query arguments.
+
+        Returns:
+            Base: The matching record.
+
+        Raises:
+            FindOneError: If zero or multiple records are found.
+		"""
 		try:
 			return cls.query(include_retired=True, **kwargs).filter(*filters).one()
 		except sq.orm.exc.MultipleResultsFound:
@@ -579,16 +795,16 @@ class Base(object):
 
 	@classmethod
 	def columns(class_, relationships=True, columns=True):
-		# type: (bool, bool) -> Dict[str, Union[ColumnProperty, RelationshipProperty]]
-		'''Return dict of column names and ColumnProperty instances.
-		::
+		"""
+        Returns a dictionary of column names and ColumnProperty instances.
 
-		   >>> column = Asset.columns()['code']
-		   >>> column
-		   <sqlalchemy.orm.properties.ColumnProperty object at 0x030D8770>
-		   >>> column.columns
-		   [Column('code', String(length=256), table=<Asset>)]
-		'''
+        Args:
+            relationships (bool): Include relationship properties.
+            columns (bool): Include column properties.
+
+        Returns:
+            dict: Dictionary mapping column names to properties.
+		"""
 		# Can probably find the same using private properties:
 		# self.__table__.columns._data / _collection
 		# _data.keys() / [k for k, col in columns._collection]
@@ -608,6 +824,12 @@ class Base(object):
 
 	@classmethod
 	def _instrumented_attributes(class_):
+		"""
+        Returns a dictionary of instrumented attributes.
+
+        Returns:
+            dict: Dictionary mapping attribute names to instrumented attributes.
+		"""
 		svette = {}
 		for k in dir(class_):
 			attr = getattr(class_, k)
@@ -617,9 +839,16 @@ class Base(object):
 
 	@classmethod
 	def _get_column_info(cls, column=None, detailed=False, print_=False):
-		'''
-		Returns dict with various info about each column on the table, or for
-		one specific column. ::
+		"""
+        Returns metadata about columns in the table.
+
+        Args:
+            column (str): Specific column to get info for.
+            detailed (bool): Include detailed information.
+            print_ (bool): Print the output instead of returning.
+
+        Returns:
+            dict: Column metadata.
 
 		   >>> m.Asset._get_column_info('code')
 		   {'name': 'code', 'type': 'String'}
@@ -638,7 +867,7 @@ class Base(object):
 		   'primaryjoin': ['Asset.id', 'x_Shot_Asset.Asset_id'],
 		   'type': 'RelationshipProperty',
 		   'uselist': True}
-		'''
+		"""
 		from .util import introspect
 		if column:
 			data = introspect.get_column_metadata(cls, column, detailed)
@@ -678,6 +907,19 @@ class Base(object):
 		return value
 
 	def _validate_int(self, value, set_zero_to_none=False):
+		"""
+        Validates and converts a value to an integer.
+
+        Args:
+            value: The value to validate.
+            set_zero_to_none (bool): Convert zero to None.
+
+        Returns:
+            int or None: Validated integer or None.
+
+        Raises:
+            ValueError: If conversion fails.
+		"""
 		if not value:
 			if set_zero_to_none:
 				return None
@@ -692,6 +934,19 @@ class Base(object):
 		return value
 
 	def _validate_float(self, value, set_zero_to_none=False):
+		"""
+        Validates and converts a value to a float.
+
+        Args:
+            value: The value to validate.
+            set_zero_to_none (bool): Convert zero to None.
+
+        Returns:
+            float or None: Validated float or None.
+
+        Raises:
+            ValueError: If conversion fails.
+		"""
 		if not value:
 			if set_zero_to_none:
 				return None

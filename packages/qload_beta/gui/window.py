@@ -242,7 +242,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')
 
-	if 0:
+	if qshot._NAVIGATION_HELPER:
 		def _MISC_GUI______________________________________________(self): pass
 
 	def closeEvent(self, event):

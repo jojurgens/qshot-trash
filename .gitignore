@@ -88,3 +88,6 @@ _trash
 %userprofile%/_qshot/settings/qshot3-py3/qshot-main.json
 %userprofile%/_qshot/settings/qshot3-py3/Qshot-qshot-3.0.json
 __pycache__
+model-cgpt-mini.py
+/qshot/gui/pages/*.pyi
+/qshot/gui/sidebar/datefilterbox/*.pyc_dis

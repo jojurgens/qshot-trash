@@ -187,7 +187,7 @@ def assert_unique_entity_code(entity_type, code, project=None,
 			)
 		)
 		if entity_type in tables_with_project:
-			msg += " on project'%s'" % project['name'] or project['code']
+			msg += " on project'%s'" % (project['name'] or project['code'])
 
 		_handle_error(
 			qshot.exc.UniqueNameError, msg, error_callback, raise_exception
@@ -260,15 +260,26 @@ def validate_asset_code(code):
 def validate_columns_exist(entity_type, columns, raise_exception=True, error_callback=None):
 	if isinstance(columns, dict):
 		columns = list(columns.keys())
-	table_columns = m.TABLES[entity_type].columns()
-	message = ''
-	unknown = [k for k in columns if k not in table_columns]
-	if unknown:
-		message = 'Table %s has no column(s) named %s' % (entity_type, ', '.join(unknown))
-		_handle_error(
-			ValidatorExceptions.unknown_column, message, error_callback, raise_exception
-		)
-	return not unknown, unknown, message
+		message = ''
+		table_columns = m.TABLES[entity_type].columns()
+
+		# We also have to check custom columns. Currently only used when creating
+		# project, so won't worry about not knowing the project here
+		from .custom_columns import ColumnSchemaCache
+		custom_columns = [
+			col.code.split('/')[-1] for col in ColumnSchemaCache.get(entity_type, project='')
+		]
+
+		unknown_colums = [
+			k for k in columns if k not in table_columns and k not in custom_columns
+		]
+		if unknown_colums and raise_exception:
+			raise qshot.exc.SchemaError(
+				'Table %s has no column(s) named %s' % (entity_type, ', '.join(unknown_colums))
+			)
+	else:
+		# huh, this gonna fail yo
+		return not unknown, unknown, message
 
 def validate_required_columns(entity_type, columns, raise_exception=True, error_callback=None):
 	message, missing = '', []

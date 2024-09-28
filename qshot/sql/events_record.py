@@ -18,17 +18,17 @@ class EventLog(DeclarativeBase):
 	type of change, and the old/new values of attributes.
 
 	Attributes:
-		id: Primary key of the event log.
-		user: User responsible for the change.
-		event_type: Type of event (e.g., insert, update).
-		entity_type: Type of entity being modified.
-		entity_name: Name of the entity.
-		attribute_name: Name of the attribute being modified.
-		old_value: Old value before the change.
-		new_value: New value after the change.
-		created_at: Timestamp of when the event occurred.
-		entity_id: ID of the affected entity.
-		projectname: Name of the project, if applicable.
+		* id: Primary key of the event log.
+		* user: User responsible for the change.
+		* event_type: Type of event (e.g., insert, update).
+		* entity_type: Type of entity being modified.
+		* entity_name: Name of the entity.
+		* attribute_name: Name of the attribute being modified.
+		* old_value: Old value before the change.
+		* new_value: New value after the change.
+		* created_at: Timestamp of when the event occurred.
+		* entity_id: ID of the affected entity.
+		* projectname: Name of the project, if applicable.
 	"""
 	__tablename__ = 'eventlog'
 	_session = None

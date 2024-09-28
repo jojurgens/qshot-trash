@@ -78,6 +78,7 @@ def create_asset(code, # type: str
 	args.update(args.pop('kwargs'))
 	from .create import _create_entity
 	return _create_entity('Asset', **args)
+
 # Removed AssetInfo - used to contain methods _get_assets_in_project()
 #   get_projects_with_subtypes() _get_projects_with_descriptions() get_types()
 #   get_subtypes() get_techniques(). Last seen in 44117e7b8dba3601e04e769372529dedc3ef324d

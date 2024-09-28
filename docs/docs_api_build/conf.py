@@ -10,7 +10,7 @@ import qshot
 # conda install sphinx_rtd_theme
 # conda install sphinxcontrib-fulltoc
 
-##html_theme = 'sphinx_rtd_theme'
+html_theme = 'sphinx_rtd_theme'
 html_theme_options = {'sticky_navigation': True}
 
 #
@@ -42,7 +42,8 @@ needs_sphinx = '1.1'
 # coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
     'sphinx.ext.autodoc',
-    'sphinxcontrib.fulltoc',
+	'myst_parser',
+    #'sphinxcontrib.fulltoc',
     'sphinx.ext.napoleon',
     #'sphinx.ext.intersphinx',
     #'sphinx.ext.todo',
@@ -53,6 +54,10 @@ extensions = [
     'sphinx.ext.mathjax',
     'sphinx.ext.ifconfig',
 """
+# Add options for myst_parser
+myst_heading_anchors = 3  # Add anchors to headings up to level 3
+
+
 # Add any paths that contain templates here, relative to this directory.
 templates_path = [os.path.dirname(__file__)+'/_templates']
 

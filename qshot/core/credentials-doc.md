@@ -1,12 +1,11 @@
-
-# Qshot Credentials Management
+# Credentials Management
 
 There are several ways of controlling which MySQL database Qshot should
 use, and how to connect to the QApi web server.
 
 By default, Qshot reads credentials from file. You can override
 this using command-line arguments, environment variables, or by saving
-a local copy of he credntials file. 
+a local copy of he credntials file.
 
 SQLite can be used for testing, with options to persist data to disk.
 
@@ -38,7 +37,7 @@ DATABASE_SETTINGS = {
     'user': 'qshot_user',
     'password': 'wouldnt-you-like-to-know',
     'port': 3306,
-	'db_name': 'qshot4',	
+	'db_name': 'qshot4',
 	'read_only_user': 'qshot4_readonly',
 	'read_only_password': 'ask-your-mom'
 }

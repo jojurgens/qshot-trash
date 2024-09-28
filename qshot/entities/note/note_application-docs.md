@@ -1,6 +1,4 @@
-
-"""
-# Note Application Module
+# Note App
 
 This module provides classes and functionalities for managing notes within an application that integrates with entities such as tasks, shots, versions, and more. It includes both backend logic and gui components, allowing users to create, view, edit, and manage notes associated with different entities in a seamless manner.
 

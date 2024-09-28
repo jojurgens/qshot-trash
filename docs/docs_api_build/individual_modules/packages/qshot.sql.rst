@@ -12,16 +12,9 @@ qshot.sql
 
    ../modules/qshot.sql.base
    ../modules/qshot.sql.database
-   ../modules/qshot.sql.database_connections
    ../modules/qshot.sql.events
    ../modules/qshot.sql.events_record
    ../modules/qshot.sql.helpers
-   ../modules/qshot.sql.model
-   ../modules/qshot.sql.model_asset.pyi
-   ../modules/qshot.sql.model_sqlite
-   ../modules/qshot.sql.model_task
-   ../modules/qshot.sql.schema
-   ../modules/qshot.sql.session
    ../modules/qshot.sql.validators
 
 
@@ -40,16 +33,6 @@ database
 
 
 .. automodule:: qshot.sql.database
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-database_connections
---------------------
-
-
-.. automodule:: qshot.sql.database_connections
     :members:
     :undoc-members:
     :show-inheritance:
@@ -80,66 +63,6 @@ helpers
 
 
 .. automodule:: qshot.sql.helpers
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-model
------
-
-
-.. automodule:: qshot.sql.model
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-model_asset.pyi
----------------
-
-
-.. automodule:: qshot.sql.model_asset.pyi
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-model_sqlite
-------------
-
-
-.. automodule:: qshot.sql.model_sqlite
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-model_task
-----------
-
-
-.. automodule:: qshot.sql.model_task
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-schema
-------
-
-
-.. automodule:: qshot.sql.schema
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-session
--------
-
-
-.. automodule:: qshot.sql.session
     :members:
     :undoc-members:
     :show-inheritance:

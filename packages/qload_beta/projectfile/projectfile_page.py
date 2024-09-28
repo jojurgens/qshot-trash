@@ -28,7 +28,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,
-	        'hello_0': 'Page._config_overrides'
+	        'hello_0': 'Page._config_overrides',
+			'preserveSourceDataType': True
 	    }
 	}
 

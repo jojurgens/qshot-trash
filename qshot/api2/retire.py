@@ -4,12 +4,24 @@ from qshot.qsix import basestring
 if __name__=='__main__':
 	import sys
 	if 'api2' in __file__:
-		import qshot.api2.retire as this
+		import qshot.api2.retire as this  # noqa
 	else:
-		import qshot.api.retire as this
+		import qshot.api.retire as this  # noqa
+
+	from qshot.sql.model import TaskWork
 	#from qshot.sql import events
 	#events.NO_EVENTS2 = True
-
+	taskworks = [
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-04', hours=7.5, id=121118),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-12', hours=7.5, id=121121),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-14', hours=7.5, id=121123),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-04', hours=7.5, id=121568),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-12', hours=7.5, id=121571),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-14', hours=7.5, id=121573),
+	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Yaprak\2023-04-04', hours=7.5, id=122677)
+	]
+	for tw in taskworks:
+		qshot.api.retire.retire_taskwork(tw)
 	sys.exit(0)
 
 from qshot import loggers
@@ -691,7 +703,7 @@ def retire_taskwork(rec, commit=True):
 	rec.user = None
 	rec.retired = True
 	if '(RETIRED)' not in rec.code:
-		rec.code =  rec.code+'(RETIRED)'
+		rec.code += '(RETIRED)'
 	if commit:
 		rec.commit(catch_errors=False)
 	return retiree
@@ -902,7 +914,7 @@ def retire_slate(rec, commit=True, force=False):
 	rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
 
-	from qshot.api import slate
+	from . import slate
 	for s in shots:
 		slate._set_shot_slatenames_slatecount(s)
 

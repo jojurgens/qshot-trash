@@ -1,11 +1,7 @@
-from __future__ import division, print_function
-from qshot.qsix import basestring, reload
+from __future__ import division
+from qshot.qsix import basestring
 import six
-
-import os, sys#, time
-##import datetime as dt
-##import weakref
-
+import sys
 
 import qshot
 import qshot.core
@@ -14,10 +10,10 @@ import qshot.icons2 as qicons
 from qshot import Path
 from qshot import loggers
 from qshot.qt import QtCore#, QtGui
+from qshot.qt import qtawesome
 
 from .. import constants as c
 from .. import lib
-from .. import settings
 from ..datatypes import AssetVariant
 
 if qshot.TYPE_CHECKING:
@@ -72,6 +68,11 @@ _ACTIONS = {
                              'icon': qicons.qshot.maya3_import,
                              'shortcut': 'Ctrl+I',
                              'tooltip': _tooltip(c.IMPORT_FILE, 'Import file')},
+
+    c.LOAD_USD:              {'label': 'Reference WorkFile (ma)',
+                             'icon': qtawesome.icon('fa5s.dollar-sign', color='white', opacity=0.7),
+                             'tooltip': _tooltip(c.REFERENCE_WORKFILE,
+                                                 'Create reference to the master dev file.')},
 
     c.REFERENCE_FILE:       {'label': 'Reference',
                              'icon': qicons.qshot.maya3_reference,
@@ -158,6 +159,75 @@ class Command(QtCore.QObject):
 
 class ImportCommand(Command):
 	_log = loggers.getLogger(__name__+'.ImportCommand')
+
+class LoadUsdCommand(Command):
+	_log = loggers.getLogger(__name__+'.ImportCommand')
+
+##	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
+##		super(LoadUsdCommand, self).__init__(
+##		    widget, manager, APPX, integrator, operation, **kwargs
+##		)
+
+	def execute(self, filepaths, variation, context=None):
+		context = context or self.app.context
+		if filepaths:
+			if isinstance(filepaths, basestring):
+				filepath = [filepaths]
+		else:
+			# I really don't understand how all this fits together :-<
+			from ..load import _get_usd__oh_i_dont_know
+			tpl_args, rootdir, usdfile, stepdir = _get_usd__oh_i_dont_know(
+				context.first_entity, 'foo'
+			)
+
+##			entity = context.first_entity
+##			tpl_args = {
+##				'template': entity['project']['path_template'],
+##				'asset': entity['code'],
+##				'type': entity['type'].lower(),
+##				'projectdir': entity['project']['path_root']
+##			}
+##			rootdir = qtemplates._get_value('assetdir', **tpl_args)
+			filepaths = [usdfile]
+
+		existing, missing = [], []
+		for p in filepaths:
+			if Path(p).exists():
+				existing.append(p)
+
+		if existing:
+			self.result = self.load_usd(existing)
+			return True
+		else:
+			self.app.window._showMessagebox(
+			    'warn', "Could not find %s" % ', '.join(missing)
+			)
+			return False
+
+	def load_usd(self, filepaths):
+		if isinstance(filepaths, basestring):
+			filepaths = [filepaths]
+		if c.MAYA:
+			try:
+				from qsd.tools.maya.reference_usd_asset import reference_usd_asset # type: ignore
+			except:
+				sys.path.append(r'S:\pipeline\qscripts\qsd\qsd-dev')
+				from qsd.tools.maya.reference_usd_asset import reference_usd_asset # type: ignore
+
+			for pth in filepaths: # pth = filepaths[0]
+				# Seems Context is no lomnger passed here.
+				# That's pretty lame, but deal with it later...
+				splat = pth.split('/')
+				if c.MAYA:
+					reference_usd_asset(
+						assetPath=str(pth),
+						assetType=splat[-3],
+						namespace=splat[-2]
+					)
+		else:
+			for pth in filepaths: # pth = filepaths[0]
+				pth.selectfile()
+		return True
 
 
 class LaunchFile(Command):

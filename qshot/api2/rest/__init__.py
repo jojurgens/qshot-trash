@@ -1,4 +1,13 @@
+# pyright: reportUnusedImport=false
 from __future__ import absolute_import
-from .find import *
-from .create import *
-from .update import *
+import sys as _sys
+
+if '-api2' in _sys.argv and 'api2' not in __file__:
+	from ...api2.find import *
+	from ...api2.create import *
+	from ...api2.update import *
+
+else:
+	from .find import *
+	from .create import *
+	from .update import *

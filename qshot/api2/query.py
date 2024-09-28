@@ -218,7 +218,9 @@ class QuerySet(object):
 		from . import query_condition
 
 		if conditions and not conditions[CONDITIONS]:
-			_log.debug('Empty condition')
+			if not os.getenv('RUNNING_UNITTEST'):
+				qshot.RAISE_HELL('Empty condition')
+			return
 		elif conditions:
 			# Look for relational filters on the top level of the condition
 			# and do those separately
@@ -248,9 +250,31 @@ class QuerySet(object):
 				for instr_attr in cond_joins:
 					self.query = self.query.join(instr_attr)
 
+
+			# Look for custom queries in conditions dict
+			custom_queries = []
+			for cond in conditions['conditions']:
+				if isinstance(cond, dict):
+					if 'custom_query' in cond:
+						custom_queries.append(cond['custom_query'])
+					elif cond['conditions']:
+						for x in cond['conditions']:
+							if isinstance(x, dict) and 'custom_query' in x:
+								custom_queries.append(x['custom_query'])
+
+			if custom_queries:
+				# fuckit, improve later
+				assert custom_queries[0]['what'] == 'shots_w_version_date_mismatch'
+				from .query_custom import shots_w_version_date_mismatch
+				self.query = shots_w_version_date_mismatch(
+				    query=self.query, **custom_queries[0]['arguments']
+				)
+
 	def group_by(self, *criterions):
-		"""apply one or more GROUP BY criterion to the query and return
-		the newly resulting :class:`.Query`"""
+		"""
+		Apply one or more GROUP BY criterias to the query and return
+		the newly resulting `QuerySet`.
+		"""
 		criterions2 = []
 		for entry in criterions:
 			if isinstance(entry, basestring) and qshot.sql.SQA_1_4:
@@ -258,6 +282,7 @@ class QuerySet(object):
 			criterions2.append(entry)
 		self.query = self.query.group_by(*criterions2) # todo: Resolve columns
 		return self
+
 	def order_by(self, columns):
 		"""
 		Add an ``ORDER BY`` clause to the query.

@@ -1,20 +1,33 @@
-from __future__ import print_function, absolute_import
-from qshot.qsix import map2
-
+from __future__ import absolute_import as _absolute_import
 """Most of the fetch methods are deprecated and will be removed soon"""
 
+__all__ = [
+	'ENTITY_TYPES', '_get_class',
+	'AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',
+	'GalleryList', 'MovieEntity', 'MovieList', 'NoteEntity', 'NoteList',
+	'ProjectEntity', 'ProjectList', 'SequenceEntity', 'SequenceList', 'ShotEntity',
+	'ShotList', 'TakeEntity', 'TakeList', 'TaskEntity', 'TaskList', 'UserEntity',
+	'UserList', 'VersionEntity', 'VersionList', 'dict_to_entity'
+]
 
-import time
+import sys, time
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 import qshot
 import qshot.thumbnail
 import qshot.config.tasks as config_tasks
 from .entitylist_base import EntityList, Entity
 from qshot.sql.helpers import json_decode
+import qshot.filesys.version_path as version_path
 from . import find as _find
 from . import _base
 from . import db as _db
 from ._entities import entities as _entities
 from ._entities.entities import *
+from .cache import ProjectCache
 RELX = qshot.RELX # backwards compatibility stupidity
 
 
@@ -287,20 +300,31 @@ class VersionEntity(_entities.VersionEntity):
 
 	def __init__(self, *args, **kwargs):
 		super(VersionEntity, self).__init__(*args, **kwargs)
-		self.path_proxy = self.path() # backw compatibility
-		self.path_fullres = self.path(True) # backw compatibility
-
-	@qshot.catch_errors
-
-
-	#@qshot.catch_errors
-	def path(self, fullres=False, splitroot=False, insert_framenumber=False):
 		try:
-			import qshot.filesys.version_path as version_path
-			return version_path.get_path(self, fullres=fullres, splitroot=splitroot,
-										 insert_framenumber=insert_framenumber)
+			# Oh man, the n+1 to end all n+1s.
+			# Setting the paths on Version initialization would bang
+			# the database twice per version in order to fetch the project!
+			# Before, init 2146 versions: 50 seconds
+			# After: 0.7 sec
+			path_data = {
+				'_filetypes': self.DATA['_filetypes'],
+				'path_base': self.DATA['path_base'],
+				'path_movie': self.DATA['path_movie'],
+				'path_root': self.DATA['path_root'],
+				'step': self.DATA['step'],
+				'project': {
+					'path_root': ProjectCache.get(self.DATA['project_id']).path_root
+				}
+			}
+			self.path_proxy = version_path.get_path(path_data, fullres=False)
+			self.path_fullres = version_path.get_path(path_data, fullres=True)
 		except Exception as err:
-			return repr(err)
+			print(repr(err))
+
+	def path(self, fullres=False, splitroot=False, insert_framenumber=False):
+		return version_path.get_path(
+			self, fullres=fullres, splitroot=splitroot, insert_framenumber=insert_framenumber
+		)
 	_path2022 = path
 
 
@@ -324,6 +348,14 @@ class TaskEntity(_entities.TaskEntity):
 	@property
 	def note_count(self):
 		return eval(self.DATA['_note_count']) if self.DATA['_note_count'] else {}
+
+	def __repr__(self):
+		text = u'<TaskEntity {projectname}/{code}/{id}>'.format(**self.__dict__)
+		if sys.version_info.major==2:
+			return text.encode(errors='replace')
+		else:
+			return text
+
 
 	@property
 	def entity(self):
@@ -439,8 +471,10 @@ class NoteList(_entities.NoteList):
 		connection = connection or _db.ConnectionWrapper()
 
 		note_dict_keys = list(notedict.keys())
-		replies = connection._execute_query('SELECT * FROM Reply where note_id IN (%s)'\
-		                                   % ','.join(map2(str, note_dict_keys)))
+		replies = connection._execute_query(
+			'SELECT * FROM Reply where note_id IN (%s)'\
+			% ','.join(map(str, note_dict_keys))
+		)
 
 		for rep in replies:
 			note = notedict[rep['note_id']]

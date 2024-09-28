@@ -544,51 +544,63 @@ def _save_note_thumbnail(note, path): # bitch2
 		print(err)
 	return thumb
 
-def set_thumbnail_from_entity(note, attachment=None, commit=True):
-	from ._all import NoteEntity, resolve
+def _set_thumbnail_from_entity(note, attachment=None, commit=True): # type: ignore
+	# only used by qshot.sql._maintenance.maintenance.note_set_thumbnail
+	def _do_setattr(note, thumbnail, wat):
+		if note._thumbnail != thumbnail:
+			note._thumbnail = thumbnail
+
+	from ._all import NoteEntity, resolve_one
 	if isinstance(note, m.Note):
 		n = note.__dict__
 	elif isinstance(note, NoteEntity):
 		n = note.DATA
 	else:
-		note = resolve(note)
+		note = resolve_one(note)
 		n = note.__dict__
-	#def equal(ent1, ent2):
-	#	return ent1.thumbnail.get('thumbnail_created_at') \
-	#	       == ent2.get('thumbnail_created_at')
+	##def equal(ent1, ent2):
+	##	return ent1.thumbnail.get('thumbnail_created_at') == ent2.get('thumbnail_created_at')
 	changed = False
 	attachment = attachment or n.get('attachment')
 	if attachment:
 		try:
 			attached = extract_attachments(attachment)[0][0]
 			if n['_thumbnail'] != str(attached):
-				setattr(note, '_thumbnail', str(attached))
+				_do_setattr(note, str(attached), 'attachment')
 				changed = True
 		except:
 			pass
 
-	elif note.tasks and n['tasks'][0].DATA['_thumbnail']:
-		setattr(note, '_thumbnail', n['tasks'][0].DATA['_thumbnail'])
+	elif note.tasks and note.tasks[0]._thumbnail:
+		_do_setattr(note, note.tasks[0]._thumbnail, 'task')
 		changed = True
 
 	elif note.shots:
 		# this needs a lot of optimization!
 		import qshot.gui.readers as rd
-		versions = rd.add_latest_version_to_shots(n['shots'],
-												  step = n['step'] or 'date',
-												  inject = True)
-		print('add_latest_version_to_shots')
+		versions = rd.add_latest_version_to_shots(
+			n['shots'], step = n['step'] or 'date', inject = True
+		)
 		if versions:
-			setattr(note, '_thumbnail', list(versions.values())[0].DATA['_thumbnail'])
+			version = list(versions.values())[0]
+			_do_setattr(note, version['_thumbnail'], 'version')
 			changed = True
 
 	elif note.assets:
-		if n['_thumbnail'] != n['assets'][0].DATA['_thumbnail']:
-			setattr(note, '_thumbnail', n['assets'][0].DATA['_thumbnail'])
+		if n['_thumbnail'] != note.assets[0]._thumbnail:
+			_do_setattr(note, note.assets[0]._thumbnail, 'asset')
 			changed = True
 
 	if commit and changed:
 		note.commit()
+	return changed
+
+##def _do_set_thumbnail(note, linked_entity):
+##	note._thumbnail = linked_entity.DATA['_thumbnail'])
+##	except:
+##		setattr(note, '_thumbnail', linked_entity.DATA['_thumbnail'])
+
+
 
 
 from qshot.qsix import UserList

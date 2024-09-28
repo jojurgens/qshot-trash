@@ -1,12 +1,18 @@
+from __future__ import absolute_import as _absolute_import
 from qshot.qsix import basestring, map2
+from qshot.lib.helpers import wordwrap
 
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
-import time, sys
+import sys, time
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
+import MySQLdb
 
 import qshot
-if '-api2' in sys.argv  and 'api2' not in __file__:
-	qshot.RAISE_HELL('Shouldnt have made it here')
 
 if qshot._POSTGRES:
 	import psycopg2 # type: ignore
@@ -15,9 +21,10 @@ else:
 
 _dbconfig = qshot.database_config()
 import qshot.sql.helpers as sqh
-from qshot import _timing 
+import qshot.core._timing as _timing
 from qshot import loggers
 from .update import *
+
 LOG = loggers.getLogger('qshot.api.db')
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
@@ -178,23 +185,25 @@ def connect(dictcursor=True, database_type='postgres' if qshot._POSTGRES else 'm
 
 
 
-def execute_query(statement,
-            query_name = '',
-            connection = None,
-            cursor = None,
-            caller = '',
-            commit = None,
-            _kdowbfpo2bfol = False,
-            inject = None,
-            record_class = None,
+def execute_query(
+	    statement,
+	    query_name = '',
+	    connection = None,
+	    cursor = None,
+	    caller = '',
+	    commit = None,
+	    _kdowbfpo2bfol = False,
+	    inject = None,
+	    record_class = None,
 
-            # just for compatibility w sqh._sq_exe
-            print_query = False,
-            print_timing = False,
-            scoped_session = None,
-            timing = None,
-            return_timing = False,
-            return_cursor = False):
+	    # just for compatibility w sqh._sq_exe
+	    print_query = False,
+	    print_timing = False,
+	    scoped_session = None,
+	    timing = None,
+	    return_timing = False,
+	    return_cursor = False
+	):
 	"""Executes SELECT, INSERT, or UPDATE statements.
 
     Returns...
@@ -208,6 +217,17 @@ def execute_query(statement,
 	# test with c:\qvisten_pipeline\qshit-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
 	#if scoped_session:
 	#	qshot.RAISE_HELL('scoped_session')
+	try:
+		if len(statement) > 80:
+			# Query string may be too long to show in RollBar
+			__STATEMENT_SPLIT = [
+				wordwrap(statement).split('FROM')[0].split('\n'),
+				'FROM',
+				wordwrap(statement).split('FROM')[-1].split('\n')
+			] # type: ignore
+	except:
+		qshot.report_exception()
+		
 	if qshot._POSTGRES:
 		statement = sqh.my2pg(statement).replace('`', '"').replace('Project', '"Project"').replace('""Project""', '"Project"')
 	if qshot.REST_NO_SQLA:
