@@ -176,18 +176,9 @@ class LoadUsdCommand(Command):
 		else:
 			# I really don't understand how all this fits together :-<
 			from ..load import _get_usd__oh_i_dont_know
-			tpl_args, rootdir, usdfile, stepdir = _get_usd__oh_i_dont_know(
+			rootdir, usdfile, stepdir = _get_usd__oh_i_dont_know(
 				context.first_entity, 'foo'
 			)
-
-##			entity = context.first_entity
-##			tpl_args = {
-##				'template': entity['project']['path_template'],
-##				'asset': entity['code'],
-##				'type': entity['type'].lower(),
-##				'projectdir': entity['project']['path_root']
-##			}
-##			rootdir = qtemplates._get_value('assetdir', **tpl_args)
 			filepaths = [usdfile]
 
 		existing, missing = [], []

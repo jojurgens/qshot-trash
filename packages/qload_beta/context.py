@@ -3,7 +3,7 @@ from qshot import NULL
 from qshot import api
 
 if qshot.TYPE_CHECKING:
-	from .datatypes import AssetVariant, AssetMissingVariant
+	from .datatypes import AssetVariant
 	from qshot.api import entitylist as ents
 
 class Context(object):
@@ -54,7 +54,7 @@ class Context(object):
 		    tasks              = NULL, # type: List[ents.TaskEntity | dict] | ents.TaskList | NULL | None
 		    current_tasks      = NULL, # type: ents.TaskEntity | dict | NULL | None
 		    variations         = NULL,
-		    current_variations = NULL, # type: list[AssetVariant | AssetMissingVariant] | NULL | None
+		    current_variations = NULL, # type: list[AssetVariant] | NULL | None
 		    versions           = NULL,
 		    current_version    = NULL,
 		    steps              = NULL,

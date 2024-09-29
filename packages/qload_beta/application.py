@@ -59,7 +59,7 @@ if qshot.TYPE_CHECKING:
 	from . import paths
 	from .gui import sidebar
 	from .gui.window import PublishedWindow
-	from .datatypes import AssetVariant, AssetMissingVariant
+	from .datatypes import AssetVariant
 
 
 from qshot.gui.readers import task as readtasks
@@ -384,7 +384,7 @@ class QloadApp(app_2022.CoreApp):
 
 	def register_file(self,
 	                  filepath  ='',
-	                  variant = None, # type: AssetVariant | AssetMissingVariant
+	                  variant = None, # type: AssetVariant
 	                  operation = c.REGISTER_DEFAULT_FILE,
 	                  show_thumbnail_dialog = True,
 	                  message = '',
@@ -687,15 +687,9 @@ class QloadApi(object):
 
 			# --------------------------------------------------------------------------
 
-			template = 2023 if entities[0]['project'].path_template == 2023 else 2020
+			template = 2020 if entities[0]['project'].path_template == 2020 else 2023
+			files = load_2023.load_filelist_2023(data, filters, template)
 
-			if settings.READER != 'very_new' or settings.READER_TEST:
-				# Use various deprecated read methods, testing only
-				from ._deprecated import mega_gigaload
-				files = mega_gigaload(data, filters, template)
-			else:
-				# The new funky way...
-				files = load_2023.load_filelist_2023(data, filters, template)
 		if callback:
 			callback(files)
 		return files

@@ -1,6 +1,133 @@
-# QLoad
+# Qload
 
-Mostly ChatGpt. Sep 2024
+The part about loading file lists has been edited and condensed. The rest is just the usual ChatGPT drivel
+
+
+## Loading File Lists
+
+### `load_filelist_2023()`
+
+Assembles a list of `AssetVariant`s (with additional data for gui display) based on entities and filtering criteria.
+
+- First, `get_default_paths_2023()` retrieves expected file paths for the provided entities and their respective steps as a list of `AssetVariant` objects. These paths are generated automatically based on the path template
+- But then `get_default_paths_2023()` ALSO looks on disk for any additional variants
+- And THEN it checks all paths on disk and retirievs stats for those files that do exist.
+- Quite an amazing mess of tangled spaghetti
+
+The result is returned to `load_filelist_2023()` and merged with registered `ProjectFiles` - meaning variants that have been saved to the database. As a lot of files aren't registered a lot of the time, we'll end up using a combination of default paths and registered ones.
+
+NOTE: The part above about `ProjectFiles` is a lie. That functionality must have fallen off the wagon at some point during some refactor. It's kind'a useles as it is now anyway, since not all files are registered to db
+
+We then apply filtering rules to the file list, and add additional metadata to each AssetVariant object for gui display.
+
+### `get_default_paths_2023`
+
+Generates default expected file paths for given entities and steps using the 2023 template.
+
+For each entity and step, it:
+
+ *  Calls `_get_usd__oh_i_dont_know()` to determine the
+     - **tpl_args** - For example `{'asset': 'chicken', 'projectdir': 'N:/fullgass/feature', 'step': model, 'template': 2023.0, 'type': 'char'}`
+     - **rootdir** - *N:/fullgass/feature/asset/char/chicken*
+     - **usdfile** - *N:/fullgass/feature/asset/char/chicken/chicken.usda*
+     - **stepdir** - *N:/fullgass/feature/asset/char/chicken/model*
+*  Calls `_search_for_variants_on_disk()`, which searches for existing variants by looking into the step directory.
+     - If the step directory exists, it lists subdirectories (variants).
+     - If a variant's workfile exists, it adds that variant to the list.
+ *  For each variant, constructs the development (*dev*) and published (*pub*)
+    file paths using the template system.
+* Populates an `AssetVariant` object with file data.
+* Retrives stats for each file (if they exist) using `api.publish.get_fucking_filedata()`
+* Returns a list of `AssetVariant` or `AssetMissingVariant` representing the shit that will show in the gui
+
+
+### `_get_usd__oh_i_dont_know()`
+Retrieves the root folder, USD file, and step folder for an asset and step.
+
+For example, with arguments
+
+```python
+  entity = {
+    'code': 'chicken', 'type': 'Char',
+    'project': {'path_root': 'N:/fullgass/feature', 'path_template': 2023.0}
+  }
+  step = 'model'
+```
+
+`qtemplates.get()` is called with these arguments: ::
+```python
+  qtemplates.get(
+      key = 'assetdir',
+      type = 'char',
+      step = 'model',
+      asset = 'chicken',
+      projectdir = 'N:/fullgass/feature',
+      template = 2023.0
+)
+```
+Which gives us the the path to the asset root folder - *'N:/fullgass/feature/asset/char/chicken'*
+
+We then construct the usd and step folder paths based on this and return...
+
+- **tpl_args** - `{'asset': 'chicken', 'projectdir': 'N:/fullgass/feature', 'step': model, 'template': 2023.0, 'type': 'char'}`
+- **rootdir** - `Qpath('N:/fullgass/feature/asset/char/chicken')`
+- **usdfile** - `Qpath('N:/fullgass/feature/asset/char/chicken/chicken.usda')`
+- **stepdir** - `Qpath('N:/fullgass/feature/asset/char/chicken/model')`
+
+
+
+### `AssetVariant`
+
+Represents a variant of an asset/step. All asset steps have a default variant, but then there may be other versions of the same asset - for example *'wet_hair', 'missing_left_leg', 'dressed_up_as_a_donkey'*, etc holding attributes for:
+
+- **File Paths & States:** `code`, `name`, `rootdir`, `full_path`, `dev`, `pub`.
+- **Entity Info:** `entity`, `entity_type`, `context_data`.
+- **Flags & Types:** `file_loaded_state`, `is_public`, `is_master`, `placeholder`.
+- **Utility Data:** `asset_type`, `assetname`, sizes, ages for dev and pub states.
+
+
+
+
+### `AssetVariant` (longer ChatGPT drivel)
+
+
+  `AssetVariant` represents a variant of an asset file, holding attributes for:
+
+  - **File Paths & States:** `code`, `name`, `rootdir`, `full_path`, `dev`, `pub`.
+  - **Entity Info:** `entity`, `entity_type`, `context_data`.
+  - **Flags & Types:** `file_loaded_state`, `is_public`, `is_master`, `placeholder`.
+  - **Utility Data:** `asset_type`, `assetname`, sizes, ages for dev and pub states.
+
+  It encapsulates all details needed to manage, load, and display an asset   variant in a pipeline.
+
+  `AssetVariant` is designed to be flexible and hold all necessary data about an asset file variant to support operations like filtering, path generation, loading, and rendering in a project pipeline.
+
+
+  `AssetVariant` is a data structure representing a variant of an asset   file. It contains attributes describing both development (`dev`) and   published (`pub`) states of the asset, file paths, entity metadata, and   context data for use in a project pipeline. This class encapsulates   detailed information about each asset file variant, such as:
+
+  - **Attributes for File Management:**
+	- `code`, `name`, `id`: Identifiers for the asset variant.
+	- `rootdir`, `usdfile`, `full_path`: Various paths related to the asset.
+	- `dev`, `pub`: Dictionaries containing details of development and published versions of the file, such as paths, existence status, creation and modification times.
+	- `thumbnail`: A path or identifier for the file�s thumbnail.
+
+  - **Entity and Context Data:**
+	- `entity`, `entity_type`: Describe the entity this variant is associated with, such as an asset or project file.
+	- `context_data`: Metadata and context information for rendering or using the asset variant in its respective environment.
+
+  - **State Flags:**
+	- `file_loaded_state`: Tracks whether the asset is loaded, referenced, or unloaded in the host application.
+	- `is_public`, `is_master`, `is_file`, `is_dir`: Various booleans indicating the state and type of the asset variant.
+	- `placeholder`: A flag to indicate if the variant is a placeholder (i.e., not a registered project file).
+
+  - **Utility Attributes:**
+	- `asset_type`, `assetname`: General information about the asset type and name.
+	- `dev_age`, `dev_size_bytes`, `dev_size_mb`: Development-related attributes such as file size and age.
+	- `pub_age`, `pub_size_bytes`, `pub_size_mb`: Similar attributes for the published version.
+
+
+---
+
 
 ## File Paths Decision and Loading
 
