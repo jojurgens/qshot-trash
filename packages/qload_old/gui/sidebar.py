@@ -212,9 +212,6 @@ class AssetTocWidget(xtree.XTreeWidget):
 				return
 			if not key:
 				continue
-			if qshot.qt._PYSIDE:
-				# PySide/PyQt incompatibility - tuple is cast to list
-				key = tuple(key)
 
 			entities.append(self.lazyAssModelHack[key])
 
@@ -252,9 +249,6 @@ class QCustomDelegate (QtGui.QItemDelegate):
 			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
 			key = index.model().data(index, QtCore.Qt.EditRole)
-			if qshot.qt._PYSIDE:
-				# PySide/PyQt incompatibility - tuple is cast to list
-				key = tuple(key)
 
 			if key in ('Favorites','Recent','References','Sequences'):
 				#painter.drawText(x+5, y+10, key)
