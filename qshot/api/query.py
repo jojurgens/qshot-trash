@@ -61,7 +61,7 @@ class QuerySet(object):
 		entity_type (str):
 		    The type of entity to be queried.
 		conditions (dict):
-		    A dictionary containing conditions to filter the query.
+		    A dict containing conditions to filter the query.
 		filters (list):
 		    A list of lists containing filters to apply to the query.
 		expressions (list):
@@ -71,7 +71,7 @@ class QuerySet(object):
 		columns (list or None):
 		    A list of columns to include in the query.
 		linked (dict or None):
-		    A dictionary containing linked conditions for the query.
+		    A dict containing linked conditions for the query.
 		order_by (str or None):
 		    An order by clause for the query.
 		caller (str or None):
@@ -249,6 +249,7 @@ class QuerySet(object):
 		# ----------------------------------------------------------------------
 		from . import query_condition
 		# Some old thing from 2016.
+		custom_queries = None
 		# Not sure when we stopped using this. Looks like a bad hack
 		"""
 		try: bli

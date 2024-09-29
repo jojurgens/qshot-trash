@@ -287,7 +287,7 @@ class Base(object):
 
 	def serialize(self, simplify_relations=True, extract_thumbnails=True):
 		"""
-        **Very bad code:** Serializes the object to a dictionary containing no SQLAlchemy classes.
+        **Very bad code:** Serializes the object to a dict containing no SQLAlchemy classes.
         This should be safe for pickling and deepcopy. Use this rather than the older and crappier extract() method. It's still crappy thoughh.
 
         Args:
@@ -348,7 +348,7 @@ class Base(object):
 	def extract(self, extract_thumbnails=True, simplified=False, custom_columns=False):
 		# type: (...) -> dict
 		"""
-        **Very bad code:** Extracts all data to a dictionary containing no SQLAlchemy classes.
+        **Very bad code:** Extracts all data to a dict containing no SQLAlchemy classes.
 
         Args:
             extract_thumbnails (bool): Whether to extract thumbnails.
@@ -796,14 +796,14 @@ class Base(object):
 	@classmethod
 	def columns(class_, relationships=True, columns=True):
 		"""
-        Returns a dictionary of column names and ColumnProperty instances.
+        Returns a dict of column names and ColumnProperty instances.
 
         Args:
             relationships (bool): Include relationship properties.
             columns (bool): Include column properties.
 
         Returns:
-            dict: Dictionary mapping column names to properties.
+            dict: Dict mapping column names to properties.
 		"""
 		# Can probably find the same using private properties:
 		# self.__table__.columns._data / _collection
@@ -825,10 +825,10 @@ class Base(object):
 	@classmethod
 	def _instrumented_attributes(class_):
 		"""
-        Returns a dictionary of instrumented attributes.
+        Returns a dict of instrumented attributes.
 
         Returns:
-            dict: Dictionary mapping attribute names to instrumented attributes.
+            dict: Dict mapping attribute names to instrumented attributes.
 		"""
 		svette = {}
 		for k in dir(class_):

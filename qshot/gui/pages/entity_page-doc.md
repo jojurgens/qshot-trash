@@ -42,7 +42,7 @@ Once the data loading process is complete, the method `finishedLoadingGrid()` is
 The class sets up the main widget for each page and manages various GUI components:
 - `self.widget`: Main widget associated with the page.
 - `self._mainWindow`: Main application window.
-- `self._internal`: Dictionary to track build status and loading state.
+- `self._internal`: Dict to track build status and loading state.
 
 #### **Page Building**
 - `buildPage()`: Kicks off the page building process, including loading a GUI class, setting up grids, sidebars, and sub-tabs.

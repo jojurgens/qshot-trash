@@ -1,5 +1,5 @@
 from __future__ import print_function
-from qshot.qsix import basestring, long
+from qshot.qsix import basestring, long, reload, raw_input
 
 import os
 import time
@@ -383,7 +383,9 @@ def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False,
 			return None, None if step else None
 
 	try:
-		entity = find_one(entity_type, project_id=project.id, code=entity, map_entity=True)
+		entity = find_one(
+			entity_type, project_id=project.id, code=entity, map_entity=True
+		)
 	except qshot.exc.FindOneError:
 		raise qshot.exc.FindOneError("Found no %s named '%s' in project %s"
 		                             % (entity_type.lower(), entity, project.code))

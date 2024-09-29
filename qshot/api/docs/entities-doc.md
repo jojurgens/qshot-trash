@@ -66,13 +66,13 @@ entity = Entity(data)
 
 ### Accessing Data
 
-You can access entity data using attribute access or dictionary-like access.
+You can access entity data using attribute access or dict-like access.
 
 ```python
 # Attribute access
 print(entity.code)          # Output: 'SHOT_001'
 
-# Dictionary-like access
+# Dict-like access
 print(entity['code'])       # Output: 'SHOT_001'
 ```
 

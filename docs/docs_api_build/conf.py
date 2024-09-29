@@ -10,8 +10,11 @@ import qshot
 # conda install sphinx_rtd_theme
 # conda install sphinxcontrib-fulltoc
 
-html_theme = 'sphinx_rtd_theme'
-html_theme_options = {'sticky_navigation': True}
+html_theme = 'furo'
+html_theme_options = {
+	'sticky_navigation': True,
+    "navigation_with_keys": True,
+}
 
 #
 # Qshot documentation build configuration file, created by

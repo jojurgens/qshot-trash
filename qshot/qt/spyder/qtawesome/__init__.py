@@ -67,7 +67,7 @@ def icon(*names, **kwargs):
         music_icon = qta.icon('fa.music', color='blue', color_active='orange')
 
     When requesting multiple glyphs, the `options` keyword argument contains the
-    list of option dictionaries to be used for each glyph::
+    list of option dicts to be used for each glyph::
 
         camera_ban = qta.icon('fa.camera', 'fa.ban', options=[{
                 'scale_factor': 0.5,

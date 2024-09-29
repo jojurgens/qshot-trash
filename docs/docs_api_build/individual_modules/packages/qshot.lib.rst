@@ -8,9 +8,10 @@ qshot.lib
 **Modules:**
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 4
 
    ../modules/qshot.lib.daniels_funky_wrapper
+   ../modules/qshot.lib.daterange
    ../modules/qshot.lib.dicts
    ../modules/qshot.lib.helpers
    ../modules/qshot.lib.ipython_helpers
@@ -24,6 +25,16 @@ daniels_funky_wrapper
 
 
 .. automodule:: qshot.lib.daniels_funky_wrapper
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+daterange
+---------
+
+
+.. automodule:: qshot.lib.daterange
     :members:
     :undoc-members:
     :show-inheritance:

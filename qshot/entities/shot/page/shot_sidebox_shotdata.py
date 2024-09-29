@@ -17,6 +17,32 @@ LOG = loggers.getLogger(__name__)
 
 
 class Box_ShotData(sidebar_box2.ComboFilterBox):
+	""" Allows users to filter shots based on various criteria such as
+	assets, tags, and text search. The class extends ``ComboFilterBox`` and
+	provides additional functionalities specific to shot data filtering.
+
+	**ChatGPT docs**. Not verified! Thse comments are for the Qshot 4 version of this widget, which is slighty better.
+
+	Constructs filter widgets, gathering user input from these widgets, and
+	builds the corresponding filter conditions to be used in querying shot
+	data. The filters can include asset types, specific assets, tags, and
+	text-based search criteria.
+
+	Data Flow when Constructing Filters:
+	- When ``getCondition`` is called, it first collects gui values with ``getGuiValues``.
+	  It then uses these values to construct the filter conditions.
+	- Filters are divided into asset conditions and other filters in ``_getClearableComboFilters``.
+	- Asset conditions are constructed to include or exclude specific assets.
+	- Other filters include tags and text search criteria.
+	- The final filter condition is a combination of asset conditions and other filters,
+	  which can then be used to query the shot data.
+
+	Note:
+	- This class retains support for features like text search, which might not
+	  be frequently used currently.
+	- Some functionalities are project-specific, with hacks and configurations based
+	  on project codes (e.g., 'hakkebakke', 'kutoppen2', etc.).
+	"""
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_ShotData')
 
 	def __init__(self, *args, **kwargs):
@@ -32,6 +58,12 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self._textSearchColumnNames = self.shotform_conf.TEXTSEARCH_COLUMNS
 
 	def buildBox(self):
+		"""Builds the UI components for the Box_ShotData.
+
+		- Calls the superclass ``buildBox`` to set up the basic UI.
+		- Builds the tags row by calling ``_buildTagsRow`` and inserts it into the main layout.
+		- If text search is enabled, builds the text search widget by calling ``_buildTextSearchWidget``.
+		"""
 		self._log.nag('')
 		super(Box_ShotData, self).buildBox()
 		# Text search combo
@@ -46,7 +78,52 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		self.mainLayout.insertWidget(0, self.TAGS_2016)
 
 	def _getFilterRowConfigs(self):
-		"""Config for what combos to show in box"""
+		"""Constructs the configuration for filter rows (combination boxes) to be displayed in the UI.
+
+        - Fetches all assets associated with the project using the AssetCache2
+        - and organizes assets them by type (char, prop, set, etc).
+        - Constructs ``filterRowConfigs``, a list of dicts representing a filter row configuration.
+            - Each configuration includes codes, labels, operators, and values (the assets themselves).
+        - For 'kardemommeby', a 'Slates' filters is added.
+        - Disables any/none clauses for asset searches as they are too hard on the
+          asset search functionality.
+        - Applies default settings to each filter row configuration using ``_applyRowDefaults``.
+        - Returns the final ``filterRowConfigs``, which includes all the configurations
+          for the filter widgets to be displayed.
+
+        Note:
+        - Applies project-specific hacks to limit the number of combos displayed for
+          certain projects (e.g., 'hakkebakke', 'kutoppen2', 'knutsen2').
+
+        The final ``filterRowConfigs`` may include entries like *'assets:Char',
+        'assets:Crowd'*, etc., each with associated assets and configurations.
+		It also includes all the individual assets, which is kind'a lame when you think about it::
+
+            [ {
+                 'anyNoneClauses': False,
+                 'checkableCombo': True,
+                 'code': 'assets:Char',
+                 'editableCombo': False,
+                 'label': 'Char',
+                 'operator': ['contains', 'not_contains'],
+                 'showClearButton': True,
+                 'showOperatorButton': True,
+                 'values': [
+                     {'code': '_charDefault', 'entity_type': 'Asset', 'fetched': datetime.datetime(2024, 9, 30, 0, 58, 36, 668296),
+                     'id': 13647, 'project': ProjectEntity(id=1476), 'project_id': 1476, 'projectname': '_charDefault',
+                     'subtype': 'ignore', 'type': 'Char'}
+                     ...
+                   ],
+                 'widgetType': 'combo',
+                 'width': 135
+              },
+              {
+			     'anyNoneClauses': False,
+                 'checkableCombo': True,
+                 'code': 'assets:Crowd',
+            ...
+            ]
+		"""
 		prj = self.config_page['project']
 		if prj['code']=='kutoppen':
 			filterRowConfigs = []
@@ -143,6 +220,20 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			widget.setStatusTip(qshot.gui.tooltips.strip_html(tip))
 
 	def _buildTagsRow(self):
+		"""
+		Builds the tags row in the UI for filtering shots based on tags.
+
+		- Retrieves tags using ``TagCacheOld.get_tags`` for the current page type and project.
+		- Constructs ``tagstrings``, a list of dicts containing tag codes and IDs.
+		- Defines ``rowConfig``, a configuration dict for the tags filter row.
+			- Includes settings like code, label, operators, values, and widget behaviors.
+		- Applies default settings to ``rowConfig`` using ``_applyRowDefaults``.
+		- Builds the tags combo widget (``self.TAGS_2016``) using ``_buildComboWidget``.
+		- For project 'solan3', implements a separate filter combo for tags starting with 'vfx_'.
+			- Filters the tags to include only those starting with 'vfx'.
+			- Copies and updates ``rowConfig`` to create ``rowConfigVfx`` for the VFX tags.
+			- Builds the VFX tags combo widget (``self.TAGS_2016_vfx``) using ``_buildComboWidget``.
+		"""
 		import qshot.api.cache as api_cache
 		tags = api_cache.TagCacheOld.get_tags(
 			self.config_page['page_type'],
@@ -187,8 +278,19 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			self.TAGS_2016_vfx = self._buildComboWidget(rowConfigVfx)
 
 	def getGuiValues(self):
-		"""Gathers up all data from gui that is needed in order to save/restore
-		settings and build filters"""
+		"""
+		Gathers all data from the GUI necessary to save or restore settings and to build filters.
+
+		- Calls the superclass ``getGuiValues`` to retrieve values from ClearableCombo widgets.
+		- If text search is enabled and the ``textSearch`` widget exists:
+			- Adds 'textSearch' and 'textSearchColumns' entries to the ``values`` dict.
+			- Captures the text entered by the user and the selected search column.
+		- If the 'f_tagstr' attribute exists (tags filter widget):
+			- Retrieves the selected tags.
+			- For project 'solan3', combines tags from both ``TAGS_2016`` and ``TAGS_2016_vfx``.
+			- Constructs a 'tagstr' entry in ``values``, including code, operator, and selected values.
+		- Returns the ``values`` dict containing all GUI values needed for filters.
+		"""
 		# FixMe: There's a lot of overlap between getGuiValues, getCondition and _getClearableComboFilters
 
 		# Get the ClearableCombo values
@@ -221,6 +323,14 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		return values
 
 	def clearSelection(self, blockSignals=False):
+		"""
+		Clears the current selection in all filter widgets.
+
+		- If text search is enabled and the ``textSearchColumns`` widget exists:
+			- Saves the current value of ``textSearchColumns`` before clearing.
+		- Calls the superclass ``clearSelection`` to clear all selections.
+		- Restores the value of ``textSearchColumns`` to maintain the selected search column after clearing other selections.
+		"""
 		if hasattr(self, 'textSearchColumns'):
 			textSearch = qth.getValue(self.textSearchColumns)
 		super(Box_ShotData, self).clearSelection(blockSignals)
@@ -229,6 +339,42 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			qth.setComboValue(self.textSearchColumns, textSearch, True)
 
 	def getCondition(self, caller='?'):
+		"""
+        Constructs the filter conditions based on the current GUI selections to be used in querying shot data.
+
+        - Checks if the new API2 asset query system should be used via ``_API2_ASSETQUERY``.
+            - If not, delegates to the legacy ``getCondition`` method from ``legacy``.
+        - Initializes an empty list ``entries`` to collect filter conditions.
+        - Calls ``_getClearableComboFilters`` to separate asset conditions and other filters.
+            - ``asset_condition`` contains conditions related to assets.
+            - ``other_filters`` contains other conditions.
+        - Appends ``asset_condition`` and ``other_filters`` to ``entries`` if they exist.
+        - If text search is enabled and ``textSearch`` widget exists:
+            - Retrieves the search text and selected column code.
+            - Constructs a filter condition based on the search text.
+        - If tags filters (``TAGS_2016`` and ``TAGS_2016_vfx``) are present:
+            - Retrieves tag filter conditions using ``_getClearableComboFilters_tags``.
+            - Appends them to ``entries``.
+        - Constructs the final ``filters`` dict if there are any conditions in ``entries``.
+            - Includes the operator ('all') and the collected conditions.
+        - Returns the ``filters`` dict representing the combined filter conditions.
+
+        Examples:
+        - Filters with one asset and one tag selected might look like:
+            {
+                'conditions': [
+                    {
+                        'conditions': [['id', 'is', [13240]]],
+                        'join_path': 'assets.Asset',
+                        'operator': 'all',
+                    },
+                    ['tagstr', 'is', ['BATCH01']],
+                ],
+                'operator': 'all',
+            }
+        - Filters with text search might look like:
+            {'conditions': [['sm_notes', 'contains', 'pinky_cursed\n']], 'operator': 'all'}
+		"""
 		# FixMe: There's a lot of overlap between getGuiValues, getCondition and _getClearableComboFilters
 		LOG.nag('')
 		entries = []
@@ -398,6 +544,22 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		super(Box_ShotData, self).appPrefs_boxApplyState(*args, **kwargs)
 
 	def _getClearableComboFilters_tags(self, widget):
+		"""
+		Processes a tags ClearableCombo widget to extract filter conditions for tags.
+
+		- Logs the action using ``LOG.nag``.
+		- Determines the operator from the widget, defaulting to 'is' if not present.
+		- Retrieves the selected tags using ``getValue``.
+		- Returns an empty list if no tags are selected.
+		- Extracts the 'code' from each selected tag to create a list of tag codes.
+		- Constructs a ``values`` dict with 'tagstr' as the key and a list of [operator, value].
+		- Iterates over the ``values`` dict to create a list of entries.
+			- Each entry is a list containing code, operator, and value.
+		- Returns the first entry (since only one is expected for tags).
+
+		Note:
+		- The method includes a comment 'bug hack boom' indicating that returning ``entries[0]`` may be a workaround or temporary fix.
+		"""
 		LOG.nag('')
 
 		values = {}

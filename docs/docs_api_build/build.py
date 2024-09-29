@@ -5,7 +5,7 @@ try:
 	from sphinx.cmd.build import build_main
 except:
 	from sphinx import main as build_main
-import six
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import qshot
 
@@ -13,7 +13,7 @@ from qshot.lib.qpath import Path
 docroot = os.path.dirname(__file__)
 
 SOURCE = docroot
-TARGET = qshot.PACKAGE_ROOT + '/docs/docs_api'
+TARGET = qshot.PACKAGE_ROOT + '/docs_html'
 
 
 def build(**kwargs):
@@ -53,15 +53,8 @@ def build(**kwargs):
 		opts.append( key.strip() + '=' + value.strip() )
 	opts.append(SOURCE)
 	opts.append(TARGET)
-##	build_main([
-##		'',
-##		'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-beta\\docs\\docs_api_build',
-##		'c:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-beta\\docs\\docs_api'
-##	])
-##	print('Finished in %s seconds' % round(time.time()-tm, 3))
+
 	app = None
-	##    try:
-	#confdir = args.confdir or args.sourcedir
 	from sphinx.application import Sphinx
 
 	from sphinx.util.docutils import docutils_namespace, patch_docutils
@@ -82,18 +75,13 @@ def build(**kwargs):
 		return app.statuscode
 
 if __name__=='__main__':
-	# Avoid annoying SqlAlchemy related errors
-	from qshot.api import find
-	find('Project', 'foo')
-	# Stop build from dying because of QPixmap being created in the
-	# global namespace in a few places
+	# Avoid annoying SqlAlchemy warning
+	import warnings
+	from sqlalchemy.exc import SAWarning
+	warnings.filterwarnings('ignore', category=SAWarning)
+
+	# Init a QApplication to stop build from dying because of QPixmap being
+	# created in the global namespace in a few places
 	from  qshot.qt import QtGui
 	app = QtGui.QApplication([])
 	build()
-	while 1:
-		try:
-			build()
-		except:
-			pass
-		break
-	#raw_input('Done. Press any key to refresh.')

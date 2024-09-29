@@ -108,7 +108,7 @@ Represents a variant of an asset/step. All asset steps have a default variant, b
   - **Attributes for File Management:**
 	- `code`, `name`, `id`: Identifiers for the asset variant.
 	- `rootdir`, `usdfile`, `full_path`: Various paths related to the asset.
-	- `dev`, `pub`: Dictionaries containing details of development and published versions of the file, such as paths, existence status, creation and modification times.
+	- `dev`, `pub`: Dicts containing details of development and published versions of the file, such as paths, existence status, creation and modification times.
 	- `thumbnail`: A path or identifier for the file�s thumbnail.
 
   - **Entity and Context Data:**

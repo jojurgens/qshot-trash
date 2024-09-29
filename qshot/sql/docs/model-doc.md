@@ -26,7 +26,7 @@ fetching of attributes using dict-like syntax (`__getitem__`,
 `__setitem__`), and supports handling of relationships between models.
 
 - **Serialization & Extraction**: Objects can be serialized into
-dictionaries that remove any SQLAlchemy-specific context, making them safe
+dicts that remove any SQLAlchemy-specific context, making them safe
 for pickling, deep copying, or transmitting through APIs. This includes
 handling relationships and simplifying complex attribute structures.
 

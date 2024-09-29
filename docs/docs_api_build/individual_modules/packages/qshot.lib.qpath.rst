@@ -8,11 +8,13 @@ qshot.lib.qpath
 **Modules:**
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 4
 
    ../modules/qshot.lib.qpath.file_sequence
    ../modules/qshot.lib.qpath.pathstr
    ../modules/qshot.lib.qpath.qpath
+   ../modules/qshot.lib.qpath.qpath2
+   ../modules/qshot.lib.qpath.windows
 
 
 file_sequence
@@ -43,3 +45,24 @@ qpath
     :members:
     :undoc-members:
     :show-inheritance:
+
+
+qpath2
+------
+
+
+.. automodule:: qshot.lib.qpath.qpath2
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+windows
+-------
+
+
+.. automodule:: qshot.lib.qpath.windows
+    :members:
+    :undoc-members:
+    :show-inheritance:
+

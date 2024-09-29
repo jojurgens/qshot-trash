@@ -473,9 +473,9 @@ class FormWidget(qg.QFrame):
         - `secret`: Debug hack
 
         Returns:
-        - If `changed`, returns a dictionary of changed values.
-        - If `changedDetailed`, returns a dictionary with both old and new values for changed items.
-        - Otherwise, returns a dictionary of all values from the form's widgets.
+        - If `changed`, returns a dict of changed values.
+        - If `changedDetailed`, returns a dict with both old and new values for changed items.
+        - Otherwise, returns a dict of all values from the form's widgets.
 		"""
 		values = {}
 		changedValues = {}

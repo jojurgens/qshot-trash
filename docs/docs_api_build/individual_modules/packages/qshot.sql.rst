@@ -13,9 +13,7 @@ qshot.sql
    ../modules/qshot.sql.base
    ../modules/qshot.sql.database
    ../modules/qshot.sql.events
-   ../modules/qshot.sql.events_record
    ../modules/qshot.sql.helpers
-   ../modules/qshot.sql.validators
 
 
 base
@@ -33,6 +31,26 @@ database
 
 
 .. automodule:: qshot.sql.database
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+database_connections
+--------------------
+
+
+.. automodule:: qshot.sql.database_connections
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+events-minified
+---------------
+
+
+.. automodule:: qshot.sql.events-minified
     :members:
     :undoc-members:
     :show-inheritance:
@@ -63,6 +81,56 @@ helpers
 
 
 .. automodule:: qshot.sql.helpers
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+model
+-----
+
+
+.. automodule:: qshot.sql.model
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+model_asset
+-----------
+
+
+.. automodule:: qshot.sql.model_asset
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+model_task
+----------
+
+
+.. automodule:: qshot.sql.model_task
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+schema
+------
+
+
+.. automodule:: qshot.sql.schema
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+session
+-------
+
+
+.. automodule:: qshot.sql.session
     :members:
     :undoc-members:
     :show-inheritance:

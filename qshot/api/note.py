@@ -530,7 +530,7 @@ def _save_note_thumbnail(note, path): # bitch2
 	new_name = ('%s_%s.%s' % (sourcename, thumbfile_modified, thumbfile.ext[1:]))
 	import qshot.lib.helpers as h
 	new_name = h.str_safe(new_name)
-	thumbfile_new_name = thumbfile.parent / new_name
+	thumbfile_new_name = Path(thumbfile.parent, new_name)
 
 	if thumbfile_new_name.exists():
 		try:

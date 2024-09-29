@@ -8,7 +8,7 @@ qshot.lib.edl
 **Modules:**
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 4
 
    ../modules/qshot.lib.edl.apply_sequences
    ../modules/qshot.lib.edl.EDL

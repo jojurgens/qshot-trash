@@ -238,7 +238,7 @@ def submit_version_movs(
 	else:
 		active_jobs_names = []
 
-	# If the version is a dictionary, resolve it to a VersionEntity
+	# If the version is a dict, resolve it to a VersionEntity
 	if isinstance(version, (dict, int, long)):
 		version = api.resolve('Version', version)
 	v = version

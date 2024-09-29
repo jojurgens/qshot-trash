@@ -204,8 +204,13 @@ def rest_credentials(verbosity=1):
 	# Import the credentials from the database settings file
 	foo = import_credentials()
 
-
+	# Set url to prod if this is qshot-master. Otherwise set it to api-dev
+	##url  = (
+	##	foo.API_URLS[1] if 'master' not in __file__ # https://api.qvisten.no/qapi-dev/v1
+	##	else foo.API_URLS[0] # https://api.qvisten.no/qapi/v1
+	##)
 	url = foo.API_URLS[_DEFAULT_API_URL_INDEX]
+
 	name = name or foo.API_NAME
 	key  = key or foo.API_KEY
 	from_where = 'database_settings.py'

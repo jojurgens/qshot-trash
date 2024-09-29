@@ -156,7 +156,7 @@ def scan_shot(
 		callback (function, optional):
 		    A function to call after the scan completes.
 		metadata (dict, optional):
-		    A dictionary of metadata to include with the versions.
+		    A dict of metadata to include with the versions.
 		dirname_match (str, optional):
 		    A pattern to match directory names against when searching for versions.
 		render_rootdir (str, optional):
@@ -189,12 +189,14 @@ def scan_shot(
 
 	# Resolve name strings, ids or dicts to db_records, or use given db_record
 	if project:
-		project = api.resolve_one_strict('Project', project)
+		project = api.resolve_one_strict(
+			'Project', project
+	) # type: Project
 	shot = api.resolve(
 		'Shot', shot, project=project, joinedload=['versions']
 	) # type: m.Shot
 	if not project:
-		project = shot.project
+		project = shot.project # type: Project
 
 	LOG.debug('Resolved project: %s' % project)
 	LOG.debug('Resolved shot: %s' % shot)

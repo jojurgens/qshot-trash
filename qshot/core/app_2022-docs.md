@@ -337,7 +337,7 @@ additional metadata, and logs can be customized based on severity levels (e.g., 
 
 - **Parameters**:
     - msg: The message to log.
-    - extra_data: Optional dictionary containing additional metadata.
+    - extra_data: Optional dict containing additional metadata.
     - payload_data: Additional data to include with the log (e.g., app state, user information).
     - level: The log level (e.g., 'info', 'error').
     - prefix: Optional prefix to prepend to the message text.

@@ -53,12 +53,12 @@ class ColumnSchemaCache(object):
             ``refresh`` (bool, optional):
               Fetch the schema data from the database even if it is already present in the cache.
             ``return_dict`` (bool, optional):
-              If True, the method will return a dictionary of schema records indexed by
+              If True, the method will return a dict of schema records indexed by
               their respective column codes.
 
         Returns:
             A list of schema records, a single schema record indexed by its column code,
-        	or a dictionary of schema records indexed by their respective column codes.
+        	or a dict of schema records indexed by their respective column codes.
 
         Raises:
             ``qshot.exc.ArgumentError``: If both `column_name` and `return_dict` are True.
@@ -135,7 +135,7 @@ class ColumnSchemaCache(object):
 			column_name = get_column_name(link_type, project, column_name)
 			return self._schemas_by_code.get(column_name)
 		elif return_dict:
-			# Return dictionary of schemas by project code
+			# Return dict of schemas by project code
 			return self._schemas_by_project[project['code']]
 		else:
 			# Return all schemas by project code and link type
@@ -465,7 +465,7 @@ def fetch(entitylist, inject=True, all_entities=False):
 			#   colname = col['code']
 			#
 			# If the parent entity's id is not in custcols_per_entity, add it as
-			# a key with an empty dictionary value
+			# a key with an empty dict value
 			parent_id = col[pk]
 			colname = col['code']
 			custcols_per_entity.setdefault(parent_id, {})
@@ -499,7 +499,7 @@ def fetch(entitylist, inject=True, all_entities=False):
 				# fails in qapi.fix later
 				pass
 
-		# Return the dictionary of custom columns per entity
+		# Return the dict of custom columns per entity
 		return custcols_per_entity
 
 	custcols_per_entity = goober()

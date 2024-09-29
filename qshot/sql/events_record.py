@@ -145,7 +145,7 @@ class EventLog(DeclarativeBase):
 	@sq.orm.validates('entity_type')
 	def validate_entity_type(self, key, value):
 		"""
-		Sets table_id based on the entity type using TABLE_IDS dictionary.
+		Sets table_id based on the entity type using TABLE_IDS dict.
 		"""
 		self.table_id = TABLE_IDS.get(value)
 		return value

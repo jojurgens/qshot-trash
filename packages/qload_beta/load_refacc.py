@@ -73,7 +73,7 @@ def get_default_paths(
     Returns the default expected file paths for the given entities and steps using the 2023 template.
 
     Args:
-        entities: A list of entity dictionaries representing assets.
+        entities: A list of entity dicts representing assets.
         steps: An optional list of steps to consider. If None, defaults to all steps except 'design'.
 
     Returns:
@@ -195,7 +195,7 @@ def _get_usd_paths(
     Constructs template arguments and retrieves base directories for the given entity and step.
 
     Args:
-        entity: A dictionary representing the asset entity.
+        entity: A dict representing the asset entity.
         step: The step for which to retrieve paths.
 
     Returns:
@@ -264,8 +264,8 @@ def load_filelist(
     Loads a list of file entries (variants) for the given entities and filters, using the 2023 template.
 
     Args:
-        entities: A list of entity dictionaries representing assets.
-        filters: An optional dictionary of filters to apply (e.g., steps, hide_missing, published_only).
+        entities: A list of entity dicts representing assets.
+        filters: An optional dict of filters to apply (e.g., steps, hide_missing, published_only).
         order_by: An optional string specifying the attribute to order the results by.
 
     Returns:

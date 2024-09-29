@@ -57,52 +57,46 @@ Asset
 ====================================================================================================================================================================================
 
 
-===================  ===========  =========================================================================================================================
-name                 type         info
-===================  ===========  =========================================================================================================================
-**_thumbnail**       *VARCHAR*
-**_thumbnail2**      *VARCHAR*
-**_thumbnail_data**  *o2o*
-**code**             *String*     String(256) - The entity's name. This is required on all entity types, and usually must be unique on a per project basis.
-**created_at**       *DateTime*
-**created_by**       *one_sided*
-**created_by_id**    *Integer*
-**created_by_str**   *String*
-**customcolumns**    *o2m*
-**description**      *Unicode*
-**files**            *o2m*        Relationship between Asset.files and Assetfile.asset
-**id**               *Integer*
-**notes**            *m2m*        Relationship between ``Asset.notes``and ``Note.assets``
-**path_ref**         *Unicode*    The path to the main Maya scene that is referenced into animation scenes. This column will be deprecated.
-**path_root**        *Unicode*    The path to the main asset folder. This column will be deprecated
-**priority**         *Integer*    Deprecated
-**project**          *m2o*
-**project_files**    *m2m*        Relationship between ``Asset.project_files``and ``ProjectFile.assets``
-**project_id**       *Integer*
-**projectname**      *Unicode*    Same as project.code
-**publish_events**   *m2m*        Relationship between ``Asset.publish_events``and ``PublishEvent.assets``
-**retired**          *Boolean*
-**rig_default**      *Integer*    Published rig file exists. Deprecated.
-**rig_exists**       *Integer*    Rig dev file exists. Deprecated
-**root_default**     *Integer*    Asset root folder. Pretty much deprecated
-**root_exists**      *Integer*    True if asset root folder exists
-**scenes**           *m2m*        Relationship between ``Asset.scenes``and ``Scene.assets``
-**sequences**        *m2m*        Relationship between ``Asset.sequences``and ``Sequence.assets``
-**shortname**        *String*
-**shots**            *m2m*        Relationship between ``Asset.shots``and ``Shot.assets``
-**slates**           *m2m*        Relationship between ``Asset.slates``and ``Slate.assets``
-**status**           *String*
-**subtype**          *Unicode*    This will probably be deprecated in favour of using tags.
-**tagstr**           *Unicode*
-**tasks**            *o2m*
-**technique**        *String*     3d, 3d rig, stop motion, etc
-**type**             *Unicode*    Distinguish between diferent asset categories, such as *char, prop, set, vehicle* and *setdress*
-**updated_at**       *DateTime*
-**updated_by**       *one_sided*
-**updated_by_id**    *Integer*
-**updated_by_str**   *String*
-**url**              *String*     Link to web page.
-===================  ===========  =========================================================================================================================
+==================  ===========  =========================================================================================================================
+name                type         info
+==================  ===========  =========================================================================================================================
+**_thumbnail**      *VARCHAR*
+**_thumbnail2**     *VARCHAR*
+**code**            *String*     String(256) - The entity's name. This is required on all entity types, and usually must be unique on a per project basis.
+**created_at**      *DateTime*
+**created_by**      *one_sided*
+**created_by_id**   *Integer*
+**created_by_str**  *String*
+**customcolumns**   *o2m*
+**description**     *Unicode*
+**files**           *o2m*        Relationship between Asset.files and Assetfile.asset
+**id**              *Integer*
+**notes**           *m2m*        Relationship between ``Asset.notes``and ``Note.assets``
+**priority**        *Integer*    Deprecated
+**project**         *m2o*
+**project_files**   *m2m*        Relationship between ``Asset.project_files``and ``ProjectFile.assets``
+**project_id**      *Integer*
+**projectname**     *Unicode*    Same as project.code
+**publish_events**  *m2m*        Relationship between ``Asset.publish_events``and ``PublishEvent.assets``
+**retired**         *Boolean*
+**root_exists**     *Integer*    True if asset root folder exists
+**scenes**          *m2m*        Relationship between ``Asset.scenes``and ``Scene.assets``
+**sequences**       *m2m*        Relationship between ``Asset.sequences``and ``Sequence.assets``
+**shortname**       *String*
+**shots**           *m2m*        Relationship between ``Asset.shots``and ``Shot.assets``
+**slates**          *m2m*        Relationship between ``Asset.slates``and ``Slate.assets``
+**status**          *String*
+**subtype**         *Unicode*    This will probably be deprecated in favour of using tags.
+**tagstr**          *Unicode*
+**tasks**           *o2m*
+**technique**       *String*     3d, 3d rig, stop motion, etc
+**type**            *Unicode*    Distinguish between diferent asset categories, such as *char, prop, set, vehicle* and *setdress*
+**updated_at**      *DateTime*
+**updated_by**      *one_sided*
+**updated_by_id**   *Integer*
+**updated_by_str**  *String*
+**url**             *String*     Link to web page.
+==================  ===========  =========================================================================================================================
 
 
 Assetfile
@@ -299,36 +293,36 @@ ColumnSchema
 ====================================================================================================================================================================================
 
 
-===================  ===========  =========================================================================================================================
+===================  ===========  =================================================================================================================================================
 name                 type         info
-===================  ===========  =========================================================================================================================
-**category**         *Unicode*
-**code**             *String*     String(256) - The entity's name. This is required on all entity types, and usually must be unique on a per project basis.
+===================  ===========  =================================================================================================================================================
+**category**         *Unicode*    Optional. Mainly for grouping columns into submenus in the QGrid column menus.
+**code**             *String*     Internal name. Usually projectname/entitytype/columnname - eg 'kutoppen/Shot/framing'
 **created_at**       *DateTime*
 **created_by**       *one_sided*
 **created_by_id**    *Integer*
 **created_by_str**   *String*
 **customcolumns**    *o2m*
-**datatype**         *String*
-**default_value**    *Unicode*
-**default_visible**  *Boolean*
-**description**      *Unicode*
-**editable**         *Boolean*
-**gui_visible**      *Boolean*
+**datatype**         *String*     The type of data stored in the column: 'str', 'int', 'float', 'bool' - or 'list' (unsupported).
+**default_value**    *Unicode*    The value used as default for entities that dont have an actual `CustomColumn` record for this schema. Can be an empty string or a preset default
+**default_visible**  *Boolean*    Make column visible default in relevant Qshot gui
+**description**      *Unicode*    Explanation of what the column is for. Primarily for display in the Custom Column editor GUI.
+**editable**         *Boolean*    Whether the column value can be modified through the GUI.It is always editable with the api.
+**gui_visible**      *Boolean*    If set to False, the column is hidden in the GUI but still exists in the database.
 **id**               *Integer*
-**link_type**        *String*
-**list_values**      *Text*
-**name**             *String*
+**link_type**        *String*     The entity type or table that the custom column is linked to, e.g., 'Shot' or 'Asset'.
+**list_values**      *Text*       For use with columns with datatype `list`.Contains the possible list values as a comma-separated string. Not sure if this is supported...
+**name**             *String*     Pretty GUI display name. Not the same as `code`
 **project**          *m2o*
 **project_id**       *Integer*
 **projectname**      *Unicode*
 **retired**          *Boolean*
-**tagstr**           *Unicode*
+**tagstr**           *Unicode*    A list of tags separated by `#`. Not currently in use in the GUI.
 **updated_at**       *DateTime*
 **updated_by**       *one_sided*
 **updated_by_id**    *Integer*
 **updated_by_str**   *String*
-===================  ===========  =========================================================================================================================
+===================  ===========  =================================================================================================================================================
 
 
 Computer
@@ -346,8 +340,8 @@ name                            type         info
 **created_by_id**               *Integer*
 **created_by_str**              *String*
 **device_type**                 *String*
-**fm**                          *Integer*    ID of corresponding entry in FileNaker
 **gpu**                         *String*
+**http_error**                  *Unicode*
 **human_readable_memory**       *String*
 **id**                          *Integer*
 **ip_address**                  *String*
@@ -364,17 +358,20 @@ name                            type         info
 **python**                      *String*
 **python_benchmark**            *Float*
 **python_deploy**               *String*
+**qclock_last_launch**          *String*
+**qclock_last_launchtime**      *DateTime*
 **qshot**                       *String*
 **qshot_35**                    *String*
 **qshot_branch**                *String*
 **qshot_last_launch**           *String*
 **qshot_last_launch_maya**      *String*
-**qshot_last_launchtime**       *String*
-**qshot_last_launchtime_maya**  *String*
+**qshot_last_launchtime**       *DateTime*
+**qshot_last_launchtime_maya**  *DateTime*
 **qshot_master**                *String*
 **raw_model**                   *String*
 **retired**                     *Boolean*
 **rv**                          *String*
+**ssh**                         *Unicode*
 **tagstr**                      *Unicode*
 **updated_at**                  *DateTime*
 **updated_by**                  *one_sided*
@@ -402,7 +399,7 @@ name                type          info
 **created_by_str**  *String*
 **data**            *PickleType*
 **datatype**        *Unicode*
-**description**     *Unicode*
+**description**     *Text*
 **environment**     *Boolean*
 **id**              *Integer*
 **key**             *String*
@@ -421,7 +418,7 @@ name                type          info
 **user**            *m2o*
 **user_id**         *Integer*
 **username**        *Unicode*
-**value**           *Unicode*
+**value**           *Text*
 ==================  ============  ======
 
 
@@ -450,7 +447,7 @@ name              type        info
 **shot_id**       *Integer*   One to many: ``Shot.customcolumns`` / ``CustomColumn.shot`` (foreign key)
 **take**          *m2o*       One to many: ``Take.customcolumns`` / ``CustomColumn.take`` (relationship)
 **take_id**       *Integer*   One to many: ``Take.customcolumns`` / ``CustomColumn.take`` (foreign key)
-**value**         *Unicode*
+**value**         *Text*
 **version**       *m2o*       One to many: ``Version.customcolumns`` / ``CustomColumn.version`` (relationship)
 **version_id**    *Integer*   One to many: ``Version.customcolumns`` / ``CustomColumn.version`` (foreign key)
 ================  ==========  ====================================================================================
@@ -600,50 +597,6 @@ name         type        info
 ===========  ==========  ======
 
 
-Media
-====================================================================================================================================================================================
-
-
-=======================  ===========  =========================================================================================================================
-name                     type         info
-=======================  ===========  =========================================================================================================================
-**_errors**              *Unicode*
-**age_difference**       *Integer*
-**code**                 *String*     String(256) - The entity's name. This is required on all entity types, and usually must be unique on a per project basis.
-**created_at**           *DateTime*
-**created_by**           *one_sided*
-**created_by_id**        *Integer*
-**created_by_str**       *String*
-**end**                  *Integer*
-**id**                   *Integer*
-**length**               *Integer*
-**missing_frameranges**  *String*
-**newest**               *DateTime*
-**oldest**               *DateTime*
-**padding**              *Integer*
-**path_base**            *String*
-**path_full**            *String*
-**path_root**            *String*
-**project**              *m2o*
-**project_id**           *Integer*
-**projectname**          *Unicode*
-**retired**              *Boolean*
-**shot**                 *m2o*
-**shot_id**              *Integer*
-**size**                 *Integer*
-**start**                *Integer*
-**status**               *String*
-**type**                 *String*
-**updated_at**           *DateTime*
-**updated_by**           *one_sided*
-**updated_by_id**        *Integer*
-**updated_by_str**       *String*
-**version**              *m2o*
-**version_id**           *Integer*
-**workdays**             *Integer*
-=======================  ===========  =========================================================================================================================
-
-
 Movie
 ====================================================================================================================================================================================
 
@@ -668,7 +621,6 @@ name                type          info
 **is_master**       *Boolean*
 **khz**             *String*
 **link_type**       *String*
-**notes**           *m2m*         Relationship between ``Movie.notes``and ``Note.movies``
 **path_base**       *String*      This is supposed to be relative path, but is usually the full path because Jo is lazy
 **path_root**       *String*      projectdir
 **project**         *m2o*
@@ -710,6 +662,7 @@ name                    type         info
 **attachment**          *Text*
 **author**              *String*
 **closed**              *Boolean*
+**closed_by**           *String*
 **code**                *String*     String(256) - The entity's name. This is required on all entity types, and usually must be unique on a per project basis.
 **content**             *String*
 **created_at**          *DateTime*
@@ -719,20 +672,17 @@ name                    type         info
 **id**                  *Integer*
 **link_code**           *String*
 **linked_entity_type**  *String*
-**movies**              *m2m*        Relationship between ``Note.movies``and ``Movie.notes``
 **project**             *m2o*
 **project_id**          *Integer*
 **projectname**         *Unicode*
 **replies**             *o2m*
 **retired**             *Boolean*
-**scenes**              *m2m*        Relationship between ``Note.scenes``and ``Scene.notes``
 **sequences**           *m2m*        Relationship between ``Note.sequences``and ``Sequence.notes``
 **shots**               *m2m*        Relationship between ``Note.shots``and ``Shot.notes``
 **slates**              *m2m*        Relationship between ``Note.slates``and ``Slate.notes``
 **status**              *String*
 **step**                *String*
 **subject**             *String*
-**takes**               *m2m*        Relationship between ``Note.takes``and ``Take.notes``
 **tasks**               *m2m*        Relationship between ``Note.tasks``and ``Task.notes``
 **type**                *String*
 **updated_at**          *DateTime*
@@ -885,33 +835,6 @@ name                         type         info
 ===========================  ===========  =========================================================================================================================
 
 
-ProcessedEvent
-====================================================================================================================================================================================
-
-
-==================  ============  =========================================================================================================================
-name                type          info
-==================  ============  =========================================================================================================================
-**action**          *Unicode*
-**code**            *String*      String(256) - The entity's name. This is required on all entity types, and usually must be unique on a per project basis.
-**created_at**      *DateTime*
-**created_by**      *one_sided*
-**created_by_id**   *Integer*
-**created_by_str**  *String*
-**data**            *PickleType*
-**entity_id**       *Integer*
-**entity_type**     *String*
-**id**              *Integer*
-**project_id**      *Integer*
-**reason**          *Unicode*
-**retired**         *Boolean*
-**updated_at**      *DateTime*
-**updated_by**      *one_sided*
-**updated_by_id**   *Integer*
-**updated_by_str**  *String*
-==================  ============  =========================================================================================================================
-
-
 Project
 ====================================================================================================================================================================================
 
@@ -943,7 +866,7 @@ name                      type         info
 **fps**                   *Integer*
 **has_server_folder**     *Boolean*
 **id**                    *Integer*
-**medias**                *o2m*
+**ik_cost**               *Integer*
 **movies**                *o2m*
 **name**                  *Unicode*
 **notes**                 *o2m*
@@ -1074,7 +997,7 @@ name                 type          info
 **sequences**        *m2m*         Relationship between ``ProjectFile.sequences``and ``Sequence.project_files``
 **shots**            *m2m*         Relationship between ``ProjectFile.shots``and ``Shot.project_files``
 **step**             *String*
-**tagstr**           *String*
+**tagstr**           *Text*
 **updated_at**       *DateTime*
 **updated_by**       *one_sided*
 **updated_by_id**    *Integer*
@@ -1166,7 +1089,7 @@ name                 type          info
 **link_code**        *Unicode*     Helper column - this uses actual entity names (at the time theconnection is made). Should not be used in production
 **link_type**        *Unicode*
 **master**           *Boolean*
-**message**          *Unicode*
+**message**          *Text*
 **path_base**        *String*
 **path_full**        *String*
 **project**          *m2o*
@@ -1359,7 +1282,6 @@ name                type         info
 **created_by_str**  *String*
 **description**     *Unicode*
 **id**              *Integer*
-**notes**           *m2m*        Relationship between ``Scene.notes``and ``Note.scenes``
 **path_base**       *String*
 **path_root**       *String*
 **project**         *m2o*
@@ -1409,7 +1331,6 @@ name                  type         info
 **_note_count**       *String*
 **_thumbnail**        *VARCHAR*
 **_thumbnail2**       *VARCHAR*
-**_thumbnail_data**   *o2o*
 **assets**            *m2m*        Relationship between ``Sequence.assets``and ``Asset.sequences``
 **audio**             *String*
 **char_names**        *String*
@@ -1440,7 +1361,6 @@ name                  type         info
 **retired**           *Boolean*
 **scenes**            *o2m*
 **seconds**           *String*
-**seq_grouping**      *String*
 **sequence_type**     *String*
 **shot_count**        *Integer*
 **shots**             *o2m*
@@ -1495,98 +1415,100 @@ Shot
 ====================================================================================================================================================================================
 
 
-=====================  ============  =========================================================================================================================
-name                   type          info
-=====================  ============  =========================================================================================================================
-**_thumbnail**         *VARCHAR*
-**_thumbnail2**        *VARCHAR*
-**_thumbnail_data**    *o2o*
-**assets**             *m2m*         Relationship between ``Shot.assets``and ``Asset.shots``
-**audio**              *String*
-**audio_file**         *o2o*
-**audio_offset**       *Integer*
-**code**               *String*      String(256) - The entity's name. This is required on all entity types, and usually must be unique on a per project basis.
-**created_at**         *DateTime*
-**created_by**         *one_sided*
-**created_by_id**      *Integer*
-**created_by_str**     *String*
-**customcolumns**      *o2m*
-**cut_data**           *PickleType*
-**cut_duration**       *Integer*     The length of the shot in frames, excluding handles.
-**cut_in**             *Integer*     The start frame of the shot - relative to the frame numbers in the source footage.
-**cut_order**          *Integer*     Not in use
-**cut_out**            *Integer*     The end frame of the shot - relative to the frame numbers in the source footage.
-**cutitems**           *o2m*
-**cutlists**           *m2m*         Relationship between ``Shot.cutlists``and ``Cutlist.shots``
-**description**        *Unicode*
-**dialogue**           *Unicode*
-**dialogue_english**   *Unicode*
-**edit_in**            *Integer*     The start frame of the shot, relative to the whole sequence or movie.
-**edit_out**           *Integer*     The end frame of the shot, relative to the whole sequence or movie.
-**files**              *o2m*
-**fps**                *Integer*
-**id**                 *Integer*     Primary key
-**location**           *String*
-**media**              *o2m*
-**movies**             *o2m*
-**notes**              *m2m*         Relationship between ``Shot.notes``and ``Note.shots``
-**playitems**          *o2m*
-**playlists**          *m2m*         Relationship between ``Shot.playlists``and ``Playlist.shots``
-**priority**           *Integer*
-**project**            *m2o*
-**project_files**      *m2m*         Relationship between ``Shot.project_files``and ``ProjectFile.shots``
-**project_id**         *Integer*
-**projectname**        *Unicode*
-**publish_events**     *m2m*         Relationship between ``Shot.publish_events``and ``PublishEvent.shots``
-**renderjobs**         *o2m*
-**retired**            *Boolean*
-**rotate**             *Integer*
-**scene**              *m2o*         One to many: ``Scene.shots`` / ``Shot.scene`` (relationship)
-**scene_id**           *Integer*     One to many: ``Scene.shots`` / ``Shot.scene`` (foreign key)
-**scenename**          *String*
-**screenplay**         *Text*
-**sec_per_day**        *Float*
-**seqname**            *String*
-**sequence**           *m2o*         One to many: ``Sequence.shots`` / ``Shot.sequence`` (relationship)
-**sequence_id**        *Integer*     One to many: ``Sequence.shots`` / ``Shot.sequence`` (foreign key)
-**shotgroup**          *m2o*         One to many: ``Shotgroup.shots`` / ``Shot.shotgroup`` (relationship)
-**shotgroup_id**       *Integer*     One to many: ``Shotgroup.shots`` / ``Shot.shotgroup`` (foreign key)
-**slate_count**        *Integer*
-**slatenames**         *Unicode*
-**slates**             *m2m*         Relationship between ``Shot.slates``and ``Slate.shots``
-**sm_anim**            *Unicode*
-**sm_camera**          *Unicode*
-**sm_cameradata**      *Text*        Maya camera data as json
-**sm_focallength**     *Float*
-**sm_focuspull**       *Boolean*
-**sm_framing**         *Unicode*
-**sm_mattepaint**      *Unicode*
-**sm_moco**            *Unicode*
-**sm_notes**           *Unicode*
-**sm_passes**          *Unicode*
-**sm_rig**             *Unicode*
-**sm_set**             *Unicode*
-**sm_vfx**             *Unicode*
-**status**             *String*
-**tagstr**             *Unicode*
-**takes**              *m2m*         Relationship between ``Shot.takes``and ``Take.shots``
-**tasks**              *o2m*
-**time_of_day**        *String*
-**title**              *String*
-**updated_at**         *DateTime*
-**updated_by**         *one_sided*
-**updated_by_id**      *Integer*
-**updated_by_str**     *String*
-**var_groom**          *Unicode*
-**var_look**           *Unicode*
-**versions**           *o2m*
-**vfx_chromakey**      *Boolean*
-**vfx_mattepainting**  *Boolean*
-**vfx_rigremoval**     *Boolean*
-**vfx_roto**           *Boolean*
-**vfx_setextension**   *Boolean*
-**vfx_tracking**       *Boolean*
-=====================  ============  =========================================================================================================================
+======================  ============  =============================================================================================================================================
+name                    type          info
+======================  ============  =============================================================================================================================================
+**_thumbnail**          *VARCHAR*
+**_thumbnail2**         *VARCHAR*
+**assets**              *m2m*         Relationship between ``Shot.assets``and ``Asset.shots``
+**audio**               *String*
+**audio_file**          *o2o*
+**audio_offset**        *Integer*
+**code**                *String*      String(256) - The entity's name. This is required on all entity types, and usually must be unique on a per project basis.
+**created_at**          *DateTime*
+**created_by**          *one_sided*
+**created_by_id**       *Integer*
+**created_by_str**      *String*
+**customcolumns**       *o2m*
+**cut_data**            *PickleType*
+**cut_duration**        *Integer*     The length of the shot in frames, excluding handles.
+**cut_in**              *Integer*     The start frame of the shot - relative to the frame numbers in the source footage.
+**cut_order**           *Integer*     Not in use
+**cut_out**             *Integer*     The end frame of the shot - relative to the frame numbers in the source footage.
+**cutitems**            *o2m*
+**cutlists**            *m2m*         Relationship between ``Shot.cutlists``and ``Cutlist.shots``
+**description**         *Unicode*
+**dialogue**            *Unicode*
+**dialogue_english**    *Unicode*
+**edit_in**             *Integer*     The start frame of the shot, relative to the whole sequence or movie.
+**edit_out**            *Integer*     The end frame of the shot, relative to the whole sequence or movie.
+**files**               *o2m*
+**fps**                 *Integer*
+**id**                  *Integer*     Primary key
+**location**            *String*
+**movies**              *o2m*
+**notes**               *m2m*         Relationship between ``Shot.notes``and ``Note.shots``
+**playitems**           *o2m*
+**playlists**           *m2m*         Relationship between ``Shot.playlists``and ``Playlist.shots``
+**priority**            *Integer*
+**project**             *m2o*
+**project_files**       *m2m*         Relationship between ``Shot.project_files``and ``ProjectFile.shots``
+**project_id**          *Integer*
+**projectname**         *Unicode*
+**publish_events**      *m2m*         Relationship between ``Shot.publish_events``and ``PublishEvent.shots``
+**renderjobs**          *o2m*
+**retired**             *Boolean*
+**rotate**              *Integer*
+**scene**               *m2o*         One to many: ``Scene.shots`` / ``Shot.scene`` (relationship)
+**scene_id**            *Integer*     One to many: ``Scene.shots`` / ``Shot.scene`` (foreign key)
+**scenename**           *String*
+**screenplay**          *Text*
+**sec_per_day**         *Float*       Estimate the number of seconds per day for
+animating this shot. This number is used to
+alculate the number of bid days for the
+shot/sequence.
+**sec_per_day_layout**  *Float*
+**seqname**             *String*
+**sequence**            *m2o*         One to many: ``Sequence.shots`` / ``Shot.sequence`` (relationship)
+**sequence_id**         *Integer*     One to many: ``Sequence.shots`` / ``Shot.sequence`` (foreign key)
+**shotgroup**           *m2o*         One to many: ``Shotgroup.shots`` / ``Shot.shotgroup`` (relationship)
+**shotgroup_id**        *Integer*     One to many: ``Shotgroup.shots`` / ``Shot.shotgroup`` (foreign key)
+**slate_count**         *Integer*
+**slatenames**          *Unicode*
+**slates**              *m2m*         Relationship between ``Shot.slates``and ``Slate.shots``
+**sm_anim**             *Unicode*
+**sm_camera**           *Unicode*
+**sm_cameradata**       *Text*        Maya camera data as json
+**sm_focallength**      *Float*
+**sm_focuspull**        *Boolean*
+**sm_framing**          *Unicode*
+**sm_mattepaint**       *Unicode*
+**sm_moco**             *Unicode*
+**sm_notes**            *Unicode*
+**sm_passes**           *Unicode*
+**sm_rig**              *Unicode*
+**sm_set**              *Unicode*
+**sm_vfx**              *Unicode*
+**status**              *String*
+**tagstr**              *Unicode*
+**takes**               *m2m*         Relationship between ``Shot.takes``and ``Take.shots``
+**tasks**               *o2m*
+**time_of_day**         *String*
+**title**               *String*
+**updated_at**          *DateTime*
+**updated_by**          *one_sided*
+**updated_by_id**       *Integer*
+**updated_by_str**      *String*
+**var_groom**           *Unicode*
+**var_look**            *Unicode*
+**versions**            *o2m*
+**vfx_chromakey**       *Boolean*
+**vfx_mattepainting**   *Boolean*
+**vfx_rigremoval**      *Boolean*
+**vfx_roto**            *Boolean*
+**vfx_setextension**    *Boolean*
+**vfx_tracking**        *Boolean*
+======================  ============  =============================================================================================================================================
 
 
 Shotgroup
@@ -1644,7 +1566,6 @@ name                type       info
 **comment**         *Unicode*
 **date**            *Date*
 **day**             *Integer*
-**fm**              *Integer*
 **fm_project_id**   *Integer*
 **hours**           *Float*
 **hrs_label**       *Unicode*
@@ -1827,6 +1748,7 @@ name                type         info
 **retired**         *Boolean*
 **software**        *m2o*
 **software_id**     *Integer*
+**status**          *String*
 **updated_at**      *DateTime*
 **updated_by**      *one_sided*
 **updated_by_id**   *Integer*
@@ -1849,8 +1771,9 @@ name                type         info
 **created_by_id**   *Integer*
 **created_by_str**  *String*
 **data**            *Text*
-**entity_type**     *String*
 **id**              *Integer*
+**link_id**         *Integer*
+**link_type**       *String*
 **number**          *Float*
 **project**         *m2o*
 **project_id**      *Integer*
@@ -1906,7 +1829,6 @@ name                  type         info
 **lighting_camera**   *Unicode*
 **main**              *Boolean*
 **name**              *String*
-**notes**             *m2m*        Relationship between ``Take.notes``and ``Note.takes``
 **oldest_frame**      *DateTime*   The oldest frame in the whole take folder,  including frames removed by conform.
 **project**           *m2o*
 **project_id**        *Integer*
@@ -1941,7 +1863,7 @@ Task
 =====================  ===========  ====================================================================
 name                   type         info
 =====================  ===========  ====================================================================
-**_metadata**          *VARCHAR*
+**_metadata**          *Text*
 **_note_count**        *String*
 **_thumbnail**         *VARCHAR*
 **_thumbnail2**        *VARCHAR*
@@ -1950,7 +1872,7 @@ name                   type         info
 **asset_type**         *String*
 **bid_days**           *Float*      The estimated time each task should take
 **code**               *Unicode*
-**comment**            *Unicode*
+**comment**            *Text*
 **created_at**         *DateTime*
 **created_by**         *one_sided*
 **created_by_id**      *Integer*
@@ -2006,28 +1928,26 @@ TaskGroup
 	
 
 
-=======================  ===========  ============================================================================================
+=======================  ===========  ======================================================================================================
 name                     type         info
-=======================  ===========  ============================================================================================
+=======================  ===========  ======================================================================================================
 **_nfi_category**        *String*     DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production
 **_nfi_name**            *String*     DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production
 **_nfi_number**          *Integer*    DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production
 **asset_type**           *String*     Required on TaskGroups where related TaskWorks are connected to asset tasks
 **billable**             *Integer*    Some Qore thing. Not sure...
-**category**             *String*     Overrides of TaskGroupDefault.category
-**code**                 *String*     Overrides of TaskGroupDefault.code.
+**category**             *String*     Overrides TaskGroupDefault.category - queries should use value from TaskGroupDefault when empty
+**code**                 *String*     Overrides of TaskGroupDefault.code - queries should use value from TaskGroupDefault when empty
 **code2**                *String*
-**comment**              *String*     Various Qore sync errors
+**comment_required**     *Boolean*    Overrides TaskGroupDefault.comment_required - queries should use value from TaskGroupDefault when NULL
 **created_at**           *DateTime*
 **created_by**           *one_sided*
 **created_by_id**        *Integer*
 **created_by_str**       *String*     Cached username
 **end_date**             *DateTime*
 **ended**                *Boolean*
-**errors**               *String*     Various Qore sync errors
-**fm**                   *Integer*    Filemaker/Qore id
 **id**                   *Integer*
-**label**                *String*     Overrides of TaskGroupDefault.label
+**label**                *String*     Overrides of TaskGroupDefault.label - queries should use value from TaskGroupDefault when empty
 **order**                *Integer*    DEPRECATED! Maybe use for ordering in gui?
 **project**              *m2o*
 **project_id**           *Integer*
@@ -2049,42 +1969,44 @@ name                     type         info
 **updated_by**           *one_sided*
 **updated_by_id**        *Integer*
 **updated_by_str**       *String*     Cached username
-=======================  ===========  ============================================================================================
+=======================  ===========  ======================================================================================================
 
 
 TaskGroupDefault
 ====================================================================================================================================================================================
 
 
-===================  ===========  =================================================================================
-name                 type         info
-===================  ===========  =================================================================================
-**asset_type**       *String*     Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks
-**category**         *String*     NFI category
-**category_label**   *String*     Readable NFI category
-**category_number**  *Integer*
-**code**             *String*     NFI code
-**created_at**       *DateTime*
-**created_by**       *one_sided*
-**created_by_id**    *Integer*
-**created_by_str**   *String*
-**description**      *String*
-**fm**               *Integer*    Qore database id
-**id**               *Integer*
-**important**        *Boolean*
-**label**            *String*     Readable NFI code
-**number**           *Integer*    NFI number
-**qshot_type**       *String*     Required on TaskGroups where related TaskWorks are connected to Qshot tasks
-**retired**          *Boolean*
-**step**             *String*     Required on TaskGroups where related TaskWorks are connected to Qshot tasks
-**taskgroup_count**  *Integer*
-**taskgroups**       *o2m*
-**updated_at**       *DateTime*
-**updated_by**       *one_sided*
-**updated_by_id**    *Integer*
-**updated_by_str**   *String*
-**version**          *Integer*    NFI accounts version
-===================  ===========  =================================================================================
+====================  ===========  ===============================================================================================
+name                  type         info
+====================  ===========  ===============================================================================================
+**_thumbnail**        *VARCHAR*
+**_thumbnail2**       *VARCHAR*
+**asset_type**        *String*     Required on TaskGroups that are connected to Qshot asset tasks - may be overridden on TaskGroup
+**category**          *String*     NFI category
+**category_label**    *String*     Readable NFI category
+**category_number**   *Integer*    NFI category number
+**code**              *String*     NFI code
+**comment_required**  *Boolean*    Taskwork entries must have comment - may be overridden on TaskGroup
+**created_at**        *DateTime*
+**created_by**        *one_sided*
+**created_by_id**     *Integer*
+**created_by_str**    *String*
+**description**       *String*     Task group description
+**hidden**            *Boolean*    Gui hidden status
+**id**                *Integer*
+**label**             *String*     Readable NFI code
+**number**            *Integer*    NFI number
+**qshot_type**        *String*     Required on TaskGroups that are connected to Qshot tasks - may be overridden on TaskGroup
+**retired**           *Boolean*
+**step**              *String*     Required on TaskGroups that are connected to Qshot tasks - may be overridden on TaskGroup
+**taskgroup_count**   *Integer*    Cached count of taskgroups
+**taskgroups**        *o2m*
+**updated_at**        *DateTime*
+**updated_by**        *one_sided*
+**updated_by_id**     *Integer*
+**updated_by_str**    *String*
+**version**           *Integer*    NFI accounts version
+====================  ===========  ===============================================================================================
 
 
 TaskWork
@@ -2106,9 +2028,10 @@ name                type         info
 **created_by_str**  *String*
 **date**            *Date*
 **debug**           *Text*
-**fm**              *Integer*
+**debug_status**    *String*
 **groupname**       *String*
 **hours**           *Float*
+**hours_updated**   *DateTime*
 **id**              *Integer*
 **link_type**       *String*
 **name**            *String*
@@ -2117,6 +2040,7 @@ name                type         info
 **projectname**     *Unicode*
 **retired**         *Boolean*
 **status**          *String*
+**status_updated**  *DateTime*
 **step**            *String*
 **task**            *m2o*        One to many: ``Task.taskwork`` / ``TaskWork.task`` (relationship)
 **task_id**         *Integer*    One to many: ``Task.taskwork`` / ``TaskWork.task`` (foreign key)
@@ -2132,70 +2056,6 @@ name                type         info
 **user_id**         *Integer*    One to many: ``User.taskwork`` / ``TaskWork.user`` (foreign key)
 **username**        *String*
 ==================  ===========  =========================================================================================================================
-
-
-Thumbnail
-====================================================================================================================================================================================
-
-
-
-Not in use yet, but should be
-
-
-=======================  ============  =========================================================================================================================
-name                     type          info
-=======================  ============  =========================================================================================================================
-**asset**                *o2o*
-**asset_id**             *Integer*
-**code**                 *String*      String(256) - The entity's name. This is required on all entity types, and usually must be unique on a per project basis.
-**created_at**           *DateTime*
-**created_by**           *one_sided*
-**created_by_id**        *Integer*
-**created_by_str**       *String*
-**data**                 *PickleType*
-**entity_type**          *String*
-**ext**                  *String*
-**f_created_at**         *DateTime*
-**f_error**              *String*
-**f_framenums**          *String*
-**f_frames**             *Integer*
-**f_gapsize**            *Integer*
-**f_path**               *String*
-**f_sizes**              *Integer*
-**gallery_id**           *Integer*
-**id**                   *Integer*
-**moved**                *Boolean*
-**movie**                *String*
-**parent_project_id**    *Integer*
-**project_id**           *Integer*
-**retired**              *Boolean*
-**sequence**             *o2o*
-**sequence_id**          *Integer*
-**shot**                 *o2o*
-**shot_id**              *Integer*
-**source**               *String*
-**source_in**            *Integer*
-**source_out**           *Integer*
-**t_created_at**         *DateTime*
-**t_date**               *DateTime*
-**t_fit**                *String*
-**t_frames**             *Integer*
-**t_origin**             *String*
-**t_path**               *String*
-**t_sizes**              *String*
-**t_source**             *String*
-**t_source_date**        *DateTime*
-**t_source_dimensions**  *String*
-**t_source_filesize**    *Float*
-**t_sourceframe**        *Integer*
-**updated_at**           *DateTime*
-**updated_by**           *one_sided*
-**updated_by_id**        *Integer*
-**updated_by_str**       *String*
-**user_id**              *Integer*
-**version**              *o2o*
-**version_id**           *Integer*
-=======================  ============  =========================================================================================================================
 
 
 TidsBiffen
@@ -2268,6 +2128,7 @@ name                type         info
 **created_by**      *one_sided*
 **created_by_id**   *Integer*
 **created_by_str**  *String*
+**data**            *Text*
 **dconfig**         *o2m*
 **email**           *String*
 **email_private**   *String*
@@ -2384,18 +2245,17 @@ Version
 =======================  ===========  =========================================================================================================================
 name                     type         info
 =======================  ===========  =========================================================================================================================
-**_errors**              *VARCHAR*
+**_errors**              *Text*
 **_filetypes**           *String*
-**_metadata**            *VARCHAR*
-**_render_passes**       *VARCHAR*
+**_metadata**            *Text*
+**_render_passes**       *Text*
 **_thumbnail**           *VARCHAR*
 **_thumbnail2**          *VARCHAR*
-**_thumbnail_data**      *o2o*
 **audio**                *String*
 **audio_offset**         *Integer*
 **blast_version**        *Integer*
 **code**                 *String*     String(256) - The entity's name. This is required on all entity types, and usually must be unique on a per project basis.
-**comment**              *VARCHAR*
+**comment**              *Text*
 **created_at**           *DateTime*
 **created_by**           *one_sided*
 **created_by_id**        *Integer*
@@ -2419,8 +2279,7 @@ name                     type         info
 **layer**                *String*
 **length**               *Integer*
 **master**               *Boolean*
-**media**                *o2m*
-**missing_frameranges**  *String*
+**missing_frameranges**  *Text*
 **movie**                *o2o*
 **movie_date**           *DateTime*
 **movie_outdated**       *Boolean*
@@ -2461,86 +2320,3 @@ name                     type         info
 **version_number**       *Integer*
 **width**                *Integer*
 =======================  ===========  =========================================================================================================================
-
-
-Work
-====================================================================================================================================================================================
-
-
-
-
-	This table holds a cached version of normalized data from Filemaker's
-	qa_hours table. It is not actually used for anything in production - it is
-	simply a placeholder to make it possible to build queries that can be used
-	on filemaker.qa_hours. We'll use the standard Qshot api to construct the
-	query, then we extract the clauses from the query string and pad it on to a
-	DIFFERENT query that we'll run with the FileMaker database. This is so hacky
-	that words fail me, but actually it works like a charm. Good luck
-	refactoring it though...
-	
-
-
-=====================  ===========  ======
-name                   type         info
-=====================  ===========  ======
-**code**               *String*
-**comment**            *Unicode*
-**created_at**         *DateTime*
-**created_by**         *one_sided*
-**created_by_id**      *Integer*
-**created_by_str**     *String*
-**date**               *Date*
-**day**                *Integer*
-**fm**                 *Integer*
-**fm_activity_ended**  *Boolean*
-**fm_activity_id**     *Integer*
-**fm_activity_label**  *String*
-**fm_category_label**  *String*
-**fm_employee_id**     *Integer*
-**fm_project_id**      *Integer*
-**fm_project_name**    *String*
-**fm_username**        *String*
-**hours**              *Float*
-**id**                 *Integer*
-**qs_meta**            *String*
-**retired**            *Boolean*
-**sheet_day_1**        *DECIMAL*
-**sheet_day_10**       *DECIMAL*
-**sheet_day_11**       *DECIMAL*
-**sheet_day_12**       *DECIMAL*
-**sheet_day_13**       *DECIMAL*
-**sheet_day_14**       *DECIMAL*
-**sheet_day_15**       *DECIMAL*
-**sheet_day_16**       *DECIMAL*
-**sheet_day_17**       *DECIMAL*
-**sheet_day_18**       *DECIMAL*
-**sheet_day_19**       *DECIMAL*
-**sheet_day_2**        *DECIMAL*
-**sheet_day_20**       *DECIMAL*
-**sheet_day_21**       *DECIMAL*
-**sheet_day_22**       *DECIMAL*
-**sheet_day_23**       *DECIMAL*
-**sheet_day_24**       *DECIMAL*
-**sheet_day_25**       *DECIMAL*
-**sheet_day_26**       *DECIMAL*
-**sheet_day_27**       *DECIMAL*
-**sheet_day_28**       *DECIMAL*
-**sheet_day_29**       *DECIMAL*
-**sheet_day_3**        *DECIMAL*
-**sheet_day_30**       *DECIMAL*
-**sheet_day_31**       *DECIMAL*
-**sheet_day_4**        *DECIMAL*
-**sheet_day_5**        *DECIMAL*
-**sheet_day_6**        *DECIMAL*
-**sheet_day_7**        *DECIMAL*
-**sheet_day_8**        *DECIMAL*
-**sheet_day_9**        *DECIMAL*
-**sheet_month**        *Integer*
-**sheet_year**         *Integer*
-**status**             *String*
-**updated_at**         *DateTime*
-**updated_by**         *one_sided*
-**updated_by_id**      *Integer*
-**updated_by_str**     *String*
-**user_id**            *Integer*
-=====================  ===========  ======

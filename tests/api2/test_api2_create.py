@@ -31,7 +31,7 @@ else:
 class TestCreateEntity(unittest.TestCase):
 
 	def test_entity_creation(self):
-		# Dictionary of test cases: entity type and their respective codes
+		# Dict of test cases: entity type and their respective codes
 		test_cases = {
 			'Asset': 'Ass1'
 			#'Project': 'PRJ001',

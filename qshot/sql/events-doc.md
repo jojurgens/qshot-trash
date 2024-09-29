@@ -342,4 +342,4 @@ This function sets up attribute event listeners for every column of the tables
 in the database, allowing for real-time tracking of changes in ORM-mapped objects.
 
 Args:
-    TABLES (dict): A dictionary of table classes from the ORM mapping.
+    TABLES (dict): A dict of table classes from the ORM mapping.

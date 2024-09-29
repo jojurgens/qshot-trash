@@ -20,26 +20,45 @@ PROJECT_ROOT_HACKBANG = {
 }
 
 class EditPaths(sdict):
-	""" par example: ::
+	"""
+	ChatGPT: Represents paths for various assets related to a project sequence edit.
 
-	  {'audio': '',
-	  'audio_output': 'N:/knerten4/FooTagE/000_movie/audio/SHOTNAME_v001.wav',
-	  'date_edl': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
-	  'movie_date': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
-	  'date_wav': None,
-	  'date_xml': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
-	  'edit_version': 'v001',
-	  'edl': u'N:/knerten4/editorial/qshot_import/q000.0_movie/KNERTEN_09_20161027_TC_spor1.edl',
-	  'import_dir': u'N:/knerten4/editorial/qshot_import/q000.0_movie',
-	  'movie': u'N:/knerten4/editorial/qshot_import/q000.0_movie/KNERTEN_09_20161027_TC_spor1.mp4',
-	  'premiere': '',
-	  'projectname': 'knerten4',
-	  'root': 'N:/knerten4',
-	  'seq_dir': 'N:/knerten4/editorial/sequences/000_movie',
-	  'seqname': '000_movie',
-	  'shot_output': 'N:/knerten4/editorial/sequences/000_movie/animatic/SHOTNAME_v001.mov',
-	  'wav': '',
-	  'xml': u'N:/knerten4/editorial/qshot_import/q000.0_movie/KNERTEN_09_20161027_TC_spor1.xml'}
+	The `EditPaths` class is responsible for creating, managing, and
+	organizing file paths for various types of media (e.g., EDL, XML,
+	audio, video) associated with an edit of a sequence within a project.
+	Paths are often auto-generated based on project names, sequence names,
+	and other parameters. Custom path overrides can be applied to alter
+	default behavior.
+
+	Example paths stored in the `EditPaths` object might include EDL
+	files, XML files, audio tracks, video files, and more, for a given
+	project and sequence::
+
+		{
+			'audio': '',
+			'audio_output': 'N:/knerten4/FooTagE/000_movie/audio/SHOTNAME_v001.wav',
+			'date_edl': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
+			'movie_date': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
+			'date_wav': None,
+			'date_xml': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
+			'edit_version': 'v001',
+			'edl': u'N:/knerten4/editorial/qshot_import/q000.0_movie/KNERTEN_09_20161027_TC_spor1.edl',
+			'import_dir': u'N:/knerten4/editorial/qshot_import/q000.0_movie',
+			'movie': u'N:/knerten4/editorial/qshot_import/q000.0_movie/KNERTEN_09_20161027_TC_spor1.mp4',
+			'premiere': '',
+			'projectname': 'knerten4',
+			'root': 'N:/knerten4',
+			'seq_dir': 'N:/knerten4/editorial/sequences/000_movie',
+			'seqname': '000_movie',
+			'shot_output': 'N:/knerten4/editorial/sequences/000_movie/animatic/SHOTNAME_v001.mov',
+			'wav': '',
+			'xml': u'N:/knerten4/editorial/qshot_import/q000.0_movie/KNERTEN_09_20161027_TC_spor1.xml'
+		}
+
+	Attributes:
+		_repr_html_ (method): HTML representation of the `EditPaths` object for IPython.
+		_path_overrides (dict): Overrides for default path locations.
+		_args (dict): Local copy of initialization parameters.
 	"""
 	_repr_html_ = ipy.import_animatic__ImportSequence
 
@@ -49,6 +68,21 @@ class EditPaths(sdict):
 		         version_number = None,
 	             lazy = False,
 		         **swallow):
+		"""
+		Creates the base structure of paths and sets defaults. If ``lazy``
+		is False, paths are immediately processed and determined.
+
+		Args:
+			projectname (str): Name of the project.
+			seqname (str): Name of the sequence within the project.
+			projectdir (str): Directory of the project root.
+			import_dir (str): Directory where files related to the edit are imported from.
+			edit_name (str, optional): Name for the edit (e.g., "v001"). Defaults to ''.
+			path_overrides (dict, optional): Dictionary to override default paths. Defaults to None.
+			version_number (int, optional): Version number of the edit. Defaults to None.
+			lazy (bool, optional): If True, path processing is deferred. Defaults to False.
+			swallow (dict): Additional arguments passed but not used.
+		"""
 		#if edit_name and version:
 		#	raise qshot.exc.ArgumentError('Cannot pass both `edit_name` and `version`')
 		LOG.debug('')
@@ -56,18 +90,31 @@ class EditPaths(sdict):
 		self._args = locals().copy()
 		del(self._args['self'], self._args['swallow'], self._args['path_overrides'])
 
-		for k in ('root', 'import_dir',
-		          'edl', 'xml', 'audio', 'movie', 'premiere',
-		          'edl_date', 'xml_date', 'audio_date', 'movie_date', 'premiere_date'):
+		# Initialize path-related attributes to None
+		for k in (
+			'root', 'import_dir', 'edl', 'xml', 'audio', 'movie', 'premiere',
+			'edl_date', 'xml_date', 'audio_date', 'movie_date', 'premiere_date'
+		):
 			self.__dict__[k] = None
 
 		if not lazy:
 			self.main(import_dir)
 
 	def main(self, import_dir):
+		"""
+		Main processing function for setting paths based on import directory.
+
+		The function sets up paths for various media types (EDL, XML,
+		audio, video) based on the `import_dir` and any path overrides. It
+		also handles formatting of the import directory if necessary.
+
+		Args:
+			import_dir (str): Directory from which files are imported.
+		"""
 		import_dir = Path(self._args['import_dir']).fslash
 		path_overrides = self._path_overrides
 
+		# Format the import directory string if it contains placeholders
 		if '{' in import_dir:
 			format_args = self._args.copy()
 			for k, v in format_args.items():
@@ -77,6 +124,7 @@ class EditPaths(sdict):
 		#	raise Exception('import_dir is not located in editorial/qshot_import')
 		LOG.debug('import_dir=%s' % import_dir)
 
+		# Collect paths based on existing import directory
 		paths = {
 		    #'root':        PROJECT_ROOT_HACKBANG.get(self._args['projectname'],
 		    #                                         'N:/%s' % self._args['projectname']),\
@@ -95,6 +143,8 @@ class EditPaths(sdict):
 			    'audio':       files_by_type.get('wav',''),
 			    'movie':       files_by_type.get('mov','') or files_by_type.get('mp4',''),
 			    'premiere':    files_by_type.get('prproj', '')})
+				
+			# Override paths based on user-defined settings
 			for k, v in path_overrides.items():
 				if v:
 					if '/' not in v and '\\' not in v:
@@ -114,6 +164,7 @@ class EditPaths(sdict):
 			paths.update(path_overrides)
 
 ##		paths['audio'] = paths['wav']
+		# set dates for media files
 		for k in ('movie', 'audio', 'edl', 'xml'):
 			if k in paths:
 				if paths[k]:
@@ -134,6 +185,8 @@ class EditPaths(sdict):
 		from qshot.filesys import PROJECTPATHS_NEEDFIX
 		paths['audio_output']  = '{projectdir}/footage/{seqname}/audio/SHOTNAME_v{version_number:03d}.wav'.format(**args)
 		paths['shot_output']   = '{seq_dir}/{edit_name}/SHOTNAME_v{version_number:03d}.mov'.format(seq_dir=paths['seq_dir'], **args)
+
+		# Normalize paths and set any None values to empty strings
 		for k, v in paths.items():
 			if v is None:
 				paths[k] = ''
@@ -142,6 +195,20 @@ class EditPaths(sdict):
 		self.__dict__.update(paths)
 
 	def find_files(self, import_dir, path_overrides):
+		"""
+		Find files in the import directory based on type and path overrides.
+
+		The method searches the `import_dir` for files matching expected
+		media types (e.g., EDL, XML, audio, video) and applies any
+		overrides specified in `path_overrides`.
+
+		Args:
+			import_dir (str): Directory to search for files.
+			path_overrides (dict): Dictionary of path overrides for specific media types.
+
+		Returns:
+			dict: A dict mapping file types to found files.
+		"""
 		# This method is a bit confusing in how finding files on disk work when
 		# alternatives are specified in path_overrides
 		files_by_type = import_dir.files()
