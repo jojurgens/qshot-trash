@@ -46,8 +46,10 @@ if __name__ == '__main__':
 	sys.path.insert(1, __file__.split('packages')[0])  # sys.path.insert allowed
 	os.environ['USD_PIPE_VERSION'] = '3'
 	import _init_qt
-
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qconfig.jpg')
+	import qload.launch as this
+	this._main(_qapp, _splashscreen)
+	sys.exit(0)
 
 import qshot
 from qshot import loggers
@@ -56,9 +58,9 @@ import qshot.qt.style
 import qshot.qt.settings as qtsettings
 import qshot.gui.misc
 
-from qload.gui import window
-from qload import application
-from qload import overrides
+from .gui import window
+from . import application
+from . import overrides
 from qshot.lib.qdebug.widgets import make_debug_hotkeys
 
 try:
@@ -138,42 +140,8 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	return app, gui
 
 
-def _main():
+def _main(_qapp, _splashscreen=None):
 	app, gui = launch(project=_PROJECTNAME)  # type: ignore
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
-	if 'coverage' in sys.argv:
-		_qapp.exec_()
-	else:
-		sys.exit(_qapp.exec_())
-
-
-if __name__ == '__main__':
-	args = sys.argv[1:]
-
-	if 'profile' in args:
-		import cProfile
-
-		cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
-		os.system(
-			r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof"
-		)
-	elif 'coverage' in sys.argv:
-		from qshot.lib.qpath import Path
-		import coverage
-
-		cov_dir = Path(__file__).parent / 'coverage/test_data'
-		cov_dir.mkdir()
-		cov_dir = str(cov_dir)
-		cov = coverage.coverage()
-		print('Run with coverage')
-		cov.start()
-
-	_main()
-
-	if 'coverage' in sys.argv:
-		print('Writing coverage report')
-		cov.stop()
-		cov.html_report(directory=cov_dir)
-		print(cov_dir)
-		Path(cov_dir).startfile()
+	sys.exit(_qapp.exec_())

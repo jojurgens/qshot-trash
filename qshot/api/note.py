@@ -1,10 +1,12 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import, division
+# DOC
+
+from __future__ import absolute_import
 from qshot.qsix import basestring, long, unicode, map2
 
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
-import os, time
+import time
 from sqlalchemy import or_
 import qshot
 

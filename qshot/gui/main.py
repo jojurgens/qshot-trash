@@ -1148,7 +1148,7 @@ class CreateEntityDialogs(object):
 		return dialog
 
 	def _trackDialog(self, entity_type, dialog):
-		# FixMe: Multiople dialogs of same type
+		# FixMe: Multiple dialogs of same type
 		# We don't really need this except when running Qt tests, so deal with it later
 		entity_type = entity_type.lower()
 

@@ -229,7 +229,7 @@ def setup_sqlite_session(in_memory = True,
 		print('setup_sqlite_session > %s' % SESSION)
 		print('sqlite session:', str(session).split(' ')[-1][:-1])
 	return session
-
+_setup_sqlite_session = setup_sqlite_session
 
 if __name__=='__main__':
 	init(create=True, echo=False)
