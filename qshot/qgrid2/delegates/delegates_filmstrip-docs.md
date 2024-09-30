@@ -1,4 +1,4 @@
-# Introduction
+# QGrid FilmStrip Delegates
 
 ChatGPT-o1 - not verified
 
@@ -150,7 +150,7 @@ directly or perform a two-step scaling (scaling up then down) based on the
 
 ----------
 
-### **3. How does it decide the offset of the filmstrip and know which frame to use?**
+### How does it decide the offset of the filmstrip and know which frame to use?**
 
 **Filmstrip Frame Selection:**
 
@@ -195,7 +195,7 @@ movement.
 
 ----------
 
-### **4. How does the class handle different view types (grid, box, card)?**
+### How does the class handle different view types (grid, box, card)?**
 
 **View Type Adjustments:**
 
@@ -231,7 +231,7 @@ needed.
 
 ----------
 
-### **5. How are additional overlays and icons handled?**
+### How are additional overlays and icons handled?**
 
 **Gallery Icons and Status Indicators:**
 
@@ -259,7 +259,7 @@ within the cell, usually in the top-right corner.
 
 ----------
 
-### **6. How does the class maintain performance with image processing?**
+### How does the class maintain performance with image processing?**
 
 **Performance Optimization Techniques:**
 
@@ -282,7 +282,7 @@ higher-quality images based on performance requirements.
 
 ----------
 
-### **7. How does the class handle aspect ratio differences?**
+### How does the class handle aspect ratio differences?**
 
 **Aspect Ratio Calculations:**
 
@@ -301,7 +301,7 @@ rectangular cells.
 
 ----------
 
-### **8. What happens if images are missing or not available?**
+### What happens if images are missing or not available?**
 
 **Fallback Mechanisms:**
 
@@ -317,7 +317,7 @@ resources.
 
 ----------
 
-### **9. How does the class handle user interactions like hovering?**
+### How does the class handle user interactions like hovering?**
 
 **Hover State Detection:**
 
@@ -333,7 +333,7 @@ cell to determine which frame of the filmstrip to display.
 
 ----------
 
-### **10. How are text and additional information displayed in different views?**
+### How are text and additional information displayed in different views?**
 
 **Text Rendering:**
 
@@ -350,7 +350,7 @@ entity type.
 
 ----------
 
-### **11. How does the class decide what to paint based on cell dimensions?**
+### How does the class decide what to paint based on cell dimensions?**
 
 **Conditional Painting:**
 
@@ -365,7 +365,7 @@ properly.
 
 ----------
 
-### **12. How are scaling configurations managed?**
+### How are scaling configurations managed?**
 
 **Scaling Configurations:**
 
@@ -380,14 +380,8 @@ quality.
 optimize the delegate's behavior based on application needs.
 
 
-----------
 
-**Note:** The `FilmStripDelegate` class is designed to be integrated into
-a Qt-based GUI application. It interacts closely with the model and view
-components, accessing data through indexes and responding to user
-interactions. Understanding the flow of data and how the class methods
-manipulate this data is key to effectively utilizing and customizing the
-delegate.
+## Data example
 
 
 

@@ -381,7 +381,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 		if _OPTIONS['button_timing']:
 			def printTiming():
-				import qshot._timing as qst
+				import qshot.core._timing as qst
 				qst.printTiming2016(clear=True)
 			button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
 

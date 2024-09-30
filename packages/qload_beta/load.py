@@ -2,13 +2,12 @@
 Load methods for projects that use the new 2023 template, starting with Sabeltann2.
 Spermageddon, Bukkene and older use the use the old 2020 template
 """
+# DOC
 from qshot.qsix import basestring, map2
-import time
-from random import randint
+import sys, time
 from qshot.lib import qtemplates
 
 import qshot
-from qshot import filesys
 import qshot.sql.model as m
 from qshot import constants as qc
 from qshot import icons2 as qicons
@@ -16,7 +15,7 @@ from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
 
-if qshot._API2:
+if '-api2' in sys.argv:
 	from qshot import api2 as api
 else:
 	from qshot import api
@@ -26,27 +25,84 @@ from . import lib
 from . import requests
 from . import settings
 from . import datatypes
+from . import legacy
 
 LOG = loggers.getLogger(__name__)
 
 
 def load_filelist_2023(entities, filters, template=2023, order_by='code'):
-	"""Goddamn hack"""
+	"""Assembles a list of `AssetVariant`s (with additional data for gui display)
+	based on entities and filtering criteria.
+
+	- First, `get_default_paths_2023()` retrieves expected file paths for the provided
+	  entities and their respective steps as a list of `AssetVariant` objects.
+	  hese paths are generated automatically based on the path template
+	- But then `get_default_paths_2023()` ALSO looks on disk for any additional variants
+	- And THEN it checks all paths on disk and retirievs stats for those files that do exist.
+	- Quite an amazing mess of tangled spaghetti
+
+	The result is returned to `load_filelist_2023()` and merged with
+	registered `ProjectFiles` - meaning variants that have been saved to the
+	database. As a lot of files aren't registered a lot of the time, we'll
+	end up using a combination of default paths and registered ones.
+
+	NOTE: The part above about `ProjectFiles` is a lie. That functionality
+	must have fallen off the wagon at some point during some refactor. It's
+	kind'a useles as it is now anyway, since not all files are registered to
+	db
+
+	We then apply filtering rules to the file list, and add additional
+	metadata to each AssetVariant object for gui display.
+	"""
 	total_load_time = time.time()
 	filters = filters or {}
 	LOG.info(u'load_filelist_2023: %s, %s, %s' % (
 		[x['code'] for x in entities], filters, template
 	))
 
-	# First get all default paths. We'll merge this with registered
-	# ProjectFiles below, but since a lot of files aren't registered a lot of
-	# the time, we'll end up using a combination of default paths and
-	# registered ones
+	"""
+	`get_default_paths_2023()` retrieves expected file paths for the provided entities
+	 and their respective steps as a list of `AssetVariant` objects.
+
+	`AssetVariant` represents a variant of an asset/step. All asset steps have a default variant,
+	but then there may be other versions of the same asset - for example *'wet_hair',
+	'missing_left_leg', 'dressed_up_as_a_donkey'*, etc holding attributes for:
+
+	- **File Paths & States:** `code`, `name`, `rootdir`, `full_path`, `dev`, `pub`.
+	- **Entity Info:** `entity`, `entity_type`, `context_data`.
+	- **Flags & Types:** `file_loaded_state`, `is_public`, `is_master`, `placeholder`.
+	- **Utility Data:** `asset_type`, `assetname`, sizes, ages for dev and pub states.
+
+	'"""
 	# `paths.get_default_paths()` is the same as `Context.get_default_paths()` -
 	# a cheap hack that returns all expected files on an asset
 	default_paths = get_default_paths_2023(
 	    entities, filters.get('steps'), template=template
 	)
+
+	""" We will merge this `default_paths` with registered `ProjectFiles` -
+	meaning variants that have been saved to the database - below. But as a
+	lot of files aren't registered a lot of the time, we'll end up using a
+	combination of default paths and registered ones.
+	"""
+	# Oh Sweet jesus, this must have fallen off the wagon at some point:
+	# C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\packages\qload\_deprecated\paths.py
+	"""
+	files1_db = paths.get_projectfiles2(entities, filters)
+
+	db_files_by_entity, path_root, path_base = {}, '', ''
+	for f in files1_db:
+		# Arrange into dict, keyed by entity id and path to asset file
+		db_files_by_entity.setdefault(f['asset_id'], {})
+		path_root = f['entity']['project'].path_root
+		path_base = lib.clean_path(f['path_base'], path_root) # 		tpl_resolve.split_project
+
+		if path_root.endswith('/feature') and path_base.startswith('feature/'):
+			# Ugly hack to deal with new style folder structure - like on Kardemomme
+			# This should be handled by qtemplates, but no time to fix that at the moment
+			path_base = path_base[len('feature/'):]
+		db_files_by_entity[f['asset_id']][path_base.lower()] = f
+	"""
 
 	db_files_by_entity = {}
 	files2 = []
@@ -54,34 +110,36 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	# *.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.
 
 	for f in default_paths:
-		if f['step']=='design' or (filter_steps and f['step'] not in filter_steps):
+		f = f # type: datatypes.AssetVariant
+
+		if f.step=='design' or (filter_steps and f.step not in filter_steps):
 			continue
 		if (
 		    filters.get('hide_missing')
-		    and not f['dev']['exists']
-		    and not f['pub']['exists']
+		    and not f.dev['exists']
+		    and not f.pub['exists']
 		    ):
 			continue
 
-		if filters.get('published_only')  and not f['pub']['exists']:
+		if filters.get('published_only')  and not f.pub['exists']:
 			continue
 
 		# Add entries for any expected default file that is not included list of database ProjectFile records
-		path_root = f['entity']['project'].path_root
-		path_base = lib.clean_path(f['code'], path_root)
+		path_root = f.entity['project']['path_root']
+		path_base = lib.clean_path(f.code, path_root)
 
-		if path_base.lower() not in db_files_by_entity.get(f['entity']['id'], {}):
-			f['link_code'] = f['entity']['code']
-			f['assetname'] = f['entity']['code']
-			f['link_type'] = 'Asset'
-			f['placeholder'] = True
+		if path_base.lower() not in db_files_by_entity.get(f.entity['id'], {}):
+			f.link_code = f.entity['code']
+			f.assetname = f.entity['code']
+			f.link_type = 'Asset'
+			f.placeholder = True
 			files2.append(f)
 		else:
-			f['placeholder'] = False
+			f.placeholder = False
 
 	files3 = []
 	for f in files2:
-		only_pub_exists = not f['dev']['exists'] and f['pub']['exists']
+		only_pub_exists = not f.dev['exists'] and f.pub['exists']
 		is_maya_file = f.get('file_ext','ma') in ('ma','mb')
 
 		_thumbnail_hack(f, is_maya_file, only_pub_exists)
@@ -89,32 +147,31 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 		# goddamn hacking:
 		if 'file_ext' not in f:
 			if only_pub_exists:
-				f['name'] += '.' + Path(f['pub']['path']).ext2
+				f.name += '.' + Path(f.pub['path']).ext2
 			else:
-				f['name'] += '.' + Path(f['dev']['path']).ext2
+				f.name += '.' + Path(f.dev['path']).ext2
 		else:
-			f['name'] += '.'+f['file_ext']
+			f.name += '.' + f.file_ext
 
-		entity = f['entity']
 		STEP = qc.qload.pf_step
 		f[STEP] = STEPS3['Asset'].get(f[STEP], f[STEP])
 
-		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
-		f['project'] =  entity['project']
-		f['full_path'] = f['code']
+		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f.step']]
+		f.project =  f.entity['project']
+		f.full_path = f.code
 
-		if '\\' in f['project']['path_root'] or '\\' in f['full_path']:
+		if '\\' in f.project['path_root'] or '\\' in f.full_path:
 			qshot.RAISE_HELL('slash')
 
-		if f['project']['path_root'].replace('\\','/') not in f['full_path'].replace('\\','/'):
+		if f.project['path_root'].replace('\\','/') not in f.full_path.replace('\\','/'):
 			# todo normpath
-			f['full_path'] = f['project']['path_root'] + '/' + f['full_path']
+			f.full_path = f.project['path_root'] + '/' + f.full_path
 
-		f['context_data'] = {
-		    'filepath': f['code'],
-		    'entity': entity,
-		    STEP: {'code': f[STEP], 'name': f['step'].capitalize()},
-		    'project': entity['project']
+		f.context_data = {
+		    'filepath': f.code,
+		    'entity': f.entity,
+		    STEP: {'code': f[STEP], 'name': f.step.capitalize()},
+		    'project': f.entity['project']
 		}
 		files3.append(f)
 
@@ -122,25 +179,29 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	# TODO: Check file exists/date in thread if not filtering by file exists/published
 
 	for f in files3:
-		##step = f['step']
+		##step = f.step']
 		try:
-			weight = f['step'].weight
+			weight = f.step.weight
 		except AttributeError:
 			weight = 666
-		f['code'] = '%s/%04d' % (f['entity']['code'].lower(), weight)
+		f.code = '%s/%04d' % (f.entity['code'].lower(), weight)
 
 	if order_by:
-		files3 = sorted(files3,key=lambda x: x[order_by])
+		files3 = sorted(files3, key=lambda x: x[order_by])
 
 	for f in files3:
-		for k, v in f['dev'].items():
+		for k, v in f.dev.items():
 			f['dev_' + k] = v
-		for k, v in f['pub'].items():
+		for k, v in f.pub.items():
 			f['pub_' + k] = v
-		for k in ('type', 'path_root', 'path_ref'):
-			#if k in f['entity']:
-			f['asset_' + k] = f['entity'][k]
+		# asset.path_rooot, asset.path_ref were deprecated years ago!
+		#for k in ('type', 'path_root', 'path_ref'):
+		#	#if k in f.entity']:
+		#	f.asset_' + k] = f.entity'][k]
+		f.asset_type = f.entity['type']
 
+		# If running in Maya, set some flags depending on whether current file
+		# is referenced or loadedFile load state is determined based on whether the file is loaded or referenced in a host application.
 		if lib.is_loaded_in_hostapp(f, caller='gui_display'):
 			f.file_loaded_state = 'loaded_in_hostapp'
 		elif lib.is_referenced_in_hostapp(f):
@@ -165,8 +226,27 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	return files3
 
 
+
 def get_default_paths_2023(entities, steps=None, template=2020):
-	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files/variants on an asset"""
+	# type: (list[dict], list[str], bool) -> list[datatypes.AssetVariant]
+	"""Generates default expected file paths for given entities and steps using the 2023 template.
+
+	For each entity and step, it:
+
+	 *  Calls `_get_usd__oh_i_dont_know()` to determine the
+		 - **tpl_args** - For example `{'asset': 'chicken', 'projectdir': 'N:/fullgass/feature', 'step': model, 'template': 2023.0, 'type': 'char'}`
+		 - **rootdir** - *N:/fullgass/feature/asset/char/chicken*
+		 - **usdfile** - *N:/fullgass/feature/asset/char/chicken/chicken.usda*
+		 - **stepdir** - *N:/fullgass/feature/asset/char/chicken/model*
+	 *  Calls `_search_for_variants_on_disk()`, which searches for existing variants by looking into the step directory.
+		 - If the step directory exists, it lists subdirectories (variants).
+		 - If a variant's workfile exists, it adds that variant to the list.
+	 *  For each variant, constructs the development (*dev*) and published (*pub*)
+		file paths using the template system.
+	* Populates an `AssetVariant` object with file data.
+	* Retrives stats for each file (if they exist) using `api.publish.get_fucking_filedata()`
+	* Returns a list of `AssetVariant` or `AssetMissingVariant` representing the shit that will show in the gui
+	"""
 	LOG.debug('get_default_paths')
 	from qshot.config.tasks import get_steps
 	if not isinstance(entities, list):
@@ -182,41 +262,68 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 			st for st in get_steps('Asset', entities[0]['project']['code'])
 			if st!='design'
 		]
-
+	entities_variants = []
 	for entity in entities:
+		entity = {
+			'code': entity['code'],
+			'type': entity['type'],
+			'id': entity['id'],
+			'project': entity['project'],
+			'entity_type': entity['entity_type'],
+			#{	'path_root': entity['project']['path_root'],
+			#	'path_template': entity['project']['path_template'],
+			#
+			#	'code':  entity['project']['path_root'] # 2020 tpl needs it
+			#	}
+			} # type: ignore # debug only, to see exactly which values we need
+
 		for step in steps:
 			tm = time.time()
+			"""
+			Get the qtemplates args that will be used further down when constructing
+			more paths, along with
+			 - **rootdir** - N:/fullgass/feature/asset/char/chicken
+			 - **usdfile** - N:/fullgass/feature/asset/char/chicken/chicken.usda
+			 - **stepdir** - N:/fullgass/feature/asset/char/chicken/model
+			"""
 			tpl_args, rootdir, usdfile, stepdir = _get_usd__oh_i_dont_know(entity, step)
 
-			entity['qtemplates_stuff_2024'] = {
-				'tpl_args': tpl_args,
-				'rootdir': rootdir,
-				'usdfile': usdfile,
-				'stepdir': stepdir
-			}
-
-			variants =  ['default']
+			# `variant_names` is list of all variants found in stepdir.
+			# There will always be a 'default' variant
+			variant_names =  ['_search_for_variants_on_diskdefault']
 			if template==2023:
 				# Search on disk for existing variants
-				if stepdir.exists():
-					for subdir in stepdir.dirs():
-						variant_name = subdir.name
-						if variant_name != 'default':
-							# Resolve full path to variant workfile, and add it to list of variants if it exists
-							variant_workfile = qtemplates._get_value(
-							    'asset_workfile', variation=variant_name, **tpl_args
-							)
-							if variant_workfile.exists():
-								variants.append(variant_name)
+				found = _search_for_variants_on_disk(stepdir, tpl_args)
+				_total_scan_time.append(time.time()-tm)
+				if found:
+					variant_names.extend(found)
 
-			for variant in variants:
+			entities_variants.append(
+				datatypes.AssetPathData(
+					entity=entity, step=step, tpl_args=tpl_args, rootdir=rootdir,
+					usdfile=usdfile, stepdir=stepdir, variant_names=variant_names
+				))
+
+	for assdata in entities_variants:
+		assdata = assdata # type:  AssetPathData
+		if 1:
+			for variant in variant_names:
 				tpl_args['variation'] = variant
 				if template==2020:
-					pub = filesys.path_from_entity(entity, step, default_pubfile=True)
-					dev = filesys.path_from_entity(entity, step, default_devfile=True)
+					assdata.entity['entity_type'] = 'Asset'
+					pub = legacy.path_from_entity(
+						assdata.entity, assdata.step, default_pubfile=True
+					)
+					dev = legacy.path_from_entity(
+						assdata.entity, assdata.step, default_devfile=True
+					)
 				else:
-					pub = qtemplates._get_value('asset_pubfile', version='latest', **tpl_args)
-					dev = qtemplates._get_value('asset_workfile', **tpl_args)
+					pub = qtemplates._get_value(
+						'asset_pubfile', version='latest', **assdata.tpl_args
+					)
+					dev = qtemplates._get_value(
+						'asset_workfile', **assdata.tpl_args
+					)
 
 				for f in (dev, pub):
 					f.step = str(step)
@@ -227,46 +334,92 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 				pub.is_master = False
 				pub.is_public = True
 
-				entry = {
-					'thumbnail': c._DEFAULT_THUMBNAIL,
-					'entity_type': 'ProjectFile',
-					'code':        dev.str,
-					'name':        dev.stem,
-					'id':          None,
-					'rootdir':     rootdir,
-					'usdfile':     usdfile,
-					qc.qload.pf_step: getattr(dev, 'step', '<step>'),
-					#'master':      '.ma' in dev, # hacketi
-					#'public':      '.mb' in dev, # hop
-					#'category':    'Master' if dev.is_master else ('Public' if dev.is_public else ''),
-					#'type':        'File' ,#if is_file else ('Folder' if is_dir else ''),
-					#'path':         dev,
-					#'hello':        'sodio9wsdo9',
-					 #'_DEFAULT_PLACEHOLDER': True,
-					#'obj':          dev,
-					 'dev': api.publish.get_fucking_filedata(
-						 dev, check_file=settings.CHECK_FILE
-						 ),
-					 'pub': api.publish.get_fucking_filedata(
-						 pub, check_file=settings.CHECK_FILE
-					 )
-				}
-				#if entry['master'] or True:
-				entry['entity'] = entity
-				if entry['dev']['exists'] or entry['pub']['exists']:
-					entry = datatypes.AssetVariant(**entry)
-				else:
-					entry = datatypes.AssetMissingVariant(**entry)
+				# jeezus
+				dev2 = api.publish.get_fucking_filedata(
+						dev, check_file=settings.CHECK_FILE
+					)
+				pub2 = api.publish.get_fucking_filedata(
+						pub, check_file=settings.CHECK_FILE
+					)
 
-				paths.append(entry)
-			_total_scan_time.append(time.time()-tm)
+
+				variant = datatypes.AssetVariant(
+					thumbnail = c._DEFAULT_THUMBNAIL,
+					entity_type = 'ProjectFile',
+					code = dev.str,
+					name = dev.stem,
+					id = None,
+					rootdir = assdata.rootdir,
+					usdfile = assdata.usdfile,
+					hello = 'lwikdioweuidujiweujdiuj',
+					step = getattr(dev, 'step', '<step>'),
+					entity = assdata.entity,
+					dev = dev2,
+					pub = pub2,
+				)
+
+				paths.append(variant)
 
 	logIfSlow = loggers.chooseLevel(LOG, sum(_total_scan_time), 0.1)
 	logIfSlow('get_default_paths_2023 took {:.1f} sec'.format(sum(_total_scan_time)))
 
-	return paths # type..: list[datatypes.AssetVariant]
+	return paths
+
+
+def _search_for_variants_on_disk(stepdir, tpl_args):
+	"""Returns names of variants found on disk"""
+	found = []
+	if stepdir.exists():
+		for subdir in stepdir.dirs():
+			variant_name = subdir.name
+			if variant_name != 'default':
+				# Resolve full path to variant workfile, and add it to list of variants if it exists
+				variant_workfile = qtemplates._get_value(
+				    'asset_workfile', variation=variant_name, **tpl_args
+				)
+				if variant_workfile.exists():
+					found.append(variant_name)
+	return found
+
 
 def _get_usd__oh_i_dont_know(entity, step):
+	"""
+	Retrieves the root folder, USD file, and step folder for an asset and step.
+
+	For example, with arguments
+	- **entity**: `{'code': 'chicken', 'type': 'Char', 'project': {'path_root': 'N:/fullgass/feature', 'path_template': 2023.0}}`
+	- **step**: `'model'`
+
+	`qtemplates.get()` is called with these arguments: ::
+	```python
+	  qtemplates.get(
+		  key = 'assetdir',
+		  type = 'char',
+		  step = 'model',
+		  asset = 'chicken',
+		  projectdir = 'N:/fullgass/feature',
+		  template = 2023.0
+	  )
+	```
+	Which gives us the the path to the asset root folder - *'N:/fullgass/feature/asset/char/chicken'*
+
+	We then construct the usd and step folder paths based on this and return...
+
+	- **tpl_args** - `{'asset': 'chicken', 'projectdir': 'N:/fullgass/feature', 'step': model, 'template': 2023.0, 'type': 'char'}`
+	- **rootdir** - `Qpath('N:/fullgass/feature/asset/char/chicken')`
+	- **usdfile** - `Qpath('N:/fullgass/feature/asset/char/chicken/chicken.usda')`
+	- **stepdir** - `Qpath('N:/fullgass/feature/asset/char/chicken/model')`
+
+	-
+	"""
+	entity = {
+		'code': entity['code'],
+		'type': entity['type'],
+		'project': {
+			'path_root': entity['project']['path_root'],
+			'path_template': entity['project']['path_template']
+			}
+		} # type: ignore # debug only, to see exactly which values we need
 	tpl_args = {
 		'template': entity['project']['path_template'],
 		'asset': entity['code'],
@@ -322,8 +475,9 @@ def load_custom_filelist(app, what, template=2023):
 
 
 def _thumbnail_hack(f, is_maya_file, only_pub_exists):
-	if f.get('thumbnail'):
-		current_thumbnail = Path(f['thumbnail']['thumbnail_path'])
+	# type: (datatypes.AssetVariant, bool, bool) -> None
+	if f.thumbnail:
+		current_thumbnail = Path(f.thumbnail['thumbnail_path'])
 		default_thumbnail = current_thumbnail.name in (
 			Path(c._DEFAULT_THUMBNAIL['thumbnail_path']).name,
 			Path(c.MISSING_FILES_THUMBNAIL['thumbnail_path']).name
@@ -333,9 +487,9 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 
 	if is_maya_file:
 		if only_pub_exists and default_thumbnail:
-			f['thumbnail'] = c._DEFAULT_THUMBNAIL
-		elif not f['dev']['exists']:
-			f['thumbnail'] = c.MISSING_FILES_THUMBNAIL
+			f.thumbnail = c._DEFAULT_THUMBNAIL
+		elif not f.dev['exists']:
+			f.thumbnail = c.MISSING_FILES_THUMBNAIL
 
 def load_assetlist(self, projectname, show_quicklinks=True):
 	LOG.info("AssetTocWidget.load('%s')" % projectname)

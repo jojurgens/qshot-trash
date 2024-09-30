@@ -1,4 +1,4 @@
-# EntityPage:
+# Gui: EntityPage:
 
 ## Life Cycle
 
@@ -6,7 +6,7 @@
 
 - The page is connected to `App`.
 - The main widget (`self.widget`) is created as part of the page setup.
-- Various configuration parameters are applied by `_setPageConfig()`,  
+- Various configuration parameters are applied by `_setPageConfig()`,
   by combining global settings, overrides, and page-specific parameters.
 - `buildPage()` initiates creating  child components like grids, toolbars, sub-tabs, sidebars, and detail panels.
 - `_init_slots_after_build()` connects signals for grid events like selection changes, data loading, and double-clicks.
@@ -15,9 +15,9 @@
 
 Once built, the page handles events like mouse clicks, keyboard inputs, etc - as long as it is visible.
 
-When a user changes a filter in either the sidebar or the toolbar, the grid data is reloaded with the updated filtering criteria. 
+When a user changes a filter in either the sidebar or the toolbar, the grid data is reloaded with the updated filtering criteria.
 
-Filter change signals are typically picked up by `_on_sidebar_filters_changed()`, which either 
+Filter change signals are typically picked up by `_on_sidebar_filters_changed()`, which either
 - Dlears the page/grid if not filters are active (or loads the default data)
 - Calls `LoadManager.gigaLoad()` to initiate the data reload.
 
@@ -32,7 +32,7 @@ Once the data loading process is complete, the method `finishedLoadingGrid()` is
   - Sets up the main widget
   - Applies initial configurations
   - Registers the page within the app.
-  -  Handles deprecated arguments and defaults for various 
+  -  Handles deprecated arguments and defaults for various
     layout and UI components.
   - Initializes the `LoadManager` class responsible for handling page data loading.
 - `_setPageConfig()`:
@@ -42,7 +42,7 @@ Once the data loading process is complete, the method `finishedLoadingGrid()` is
 The class sets up the main widget for each page and manages various GUI components:
 - `self.widget`: Main widget associated with the page.
 - `self._mainWindow`: Main application window.
-- `self._internal`: Dictionary to track build status and loading state.
+- `self._internal`: Dict to track build status and loading state.
 
 #### **Page Building**
 - `buildPage()`: Kicks off the page building process, including loading a GUI class, setting up grids, sidebars, and sub-tabs.
@@ -51,7 +51,7 @@ The class sets up the main widget for each page and manages various GUI componen
 #### **Grid and View Management**
 Grid setup and management, including data loading and user interaction:
 - `pageGrid`: Handles the page's grid data and view.
-- `reload()`: Reloads grid data based on filters or other triggers. 
+- `reload()`: Reloads grid data based on filters or other triggers.
 - `finishedLoadingGrid()`: Triggered when the grid finishes loading.
    Responsible for refreshing details, toolbars, and sub-tabs.
 - `gridSaved()`: Handles events related to grid data saving.
@@ -64,7 +64,7 @@ Selection and filter management for entities in the grid:
 
 #### **Signal Handling**
 Connecting signals for various events in the grid, toolbar, and sub-tabs:
-- `afterGridSelectionChangedSlot()`: Handles selection change events and updates sub-tabs or details panels. 
+- `afterGridSelectionChangedSlot()`: Handles selection change events and updates sub-tabs or details panels.
 
 #### **Commands and Actions**
 - `_command_delegator()`: Delegates specific commands to the correct function.

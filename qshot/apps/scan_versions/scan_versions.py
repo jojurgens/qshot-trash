@@ -155,7 +155,7 @@ def scan_shot(
 		callback (function, optional):
 		    A function to call after the scan completes.
 		metadata (dict, optional):
-		    A dictionary of metadata to include with the versions.
+		    A dict of metadata to include with the versions.
 		dirname_match (str, optional):
 		    A pattern to match directory names against when searching for versions.
 		render_rootdir (str, optional):

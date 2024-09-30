@@ -109,7 +109,7 @@ def get_taskworks(
 	qs_rows = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
 	qs_rows = sorted(qs_rows, key= lambda x: x.tw_date or dt.date(1900, 1, 1))
 
-	# Create a default dictionary with the seven week_dates as keys and
+	# Create a default dict with the seven week_dates as keys and
 	# DayPlaceHolder objects as values. We will replace the day placeholders with
 	# TaskWork entries on the days where they exist
 	merged_rows = {} # type: dict[int, QClockRow]

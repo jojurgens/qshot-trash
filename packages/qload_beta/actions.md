@@ -1,4 +1,4 @@
-## `CommandManager`
+# Qload CommandManager
 
 Manages and executes commands. Responsible for initializing commands,
 connecting them with UI actions, and handling the execution logic.
@@ -60,7 +60,7 @@ success indicators, file paths of created or modified files, or more complex dat
 structures representing operation outcomes. The `CommandManager` processes these
 results to coordinate the application's state and UI.
 
-Simplified example:
+## Simplified example:
 
     ```python
     from PyQt5.QtCore import QObject, pyqtSignal

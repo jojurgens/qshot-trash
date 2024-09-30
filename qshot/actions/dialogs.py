@@ -4,7 +4,7 @@ from qshot.qt import QtGui, QtCore, Qt
 
 class showScheduleWindow(qshot.Command):
 	"""
-	Combines shot_actions.showScheduleBoard() and actions.show_task_status_window()
+	Combines shot_actions.showScheduleBoard() and actions.show_task_status_window(). Deprecated
 	"""
 	_lazy = False
 	def __init__(self, parent, entity_type='', projectname='', forceTab=False):
@@ -69,6 +69,7 @@ class showScheduleWindow(qshot.Command):
 
 
 def showCarlosWindow(parent):
+	"""Generate thumbnail jpgs of all shots. Deprecatish"""
 	import qshot.projects.solan3.carlos_thumbnails as carlos
 	shots = parent.page().ENTITY_LIST2
 	shots = [x['id'] for x in shots]

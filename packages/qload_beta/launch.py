@@ -17,8 +17,8 @@ NEW_APP = True
 import qshot
 from qshot import loggers
 import qshot.qt
-import qshot.qt.settings as qtsettings
 import qshot.qt.style
+import qshot.qt.settings as qtsettings
 import qshot.gui.misc
 from qshot.lib.qdebug.widgets import make_debug_hotkeys
 
@@ -50,9 +50,9 @@ _PROJECTNAME = os.getenv('PROJECTNAME', 'fullgass')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
-	from _init_qt import _init_qt
+	from _init_qt import _init_qt as init_qt
 
-	_init_qt(
+	init_qt(
 	    # Don't apply style when window has another parent, like MayaWindow or Qshot
 	    applyStyle = parent is None and qshot.EXECUTABLE == 'python'
 	)

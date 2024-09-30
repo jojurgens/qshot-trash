@@ -70,7 +70,7 @@ class test_Api_Note(unittest.TestCase):
 		assert note1.link_code == 'ass'
 
 
-	def __test_create_note_on_task__auto_add_asset(self):
+	def test_create_note_on_task__auto_add_asset(self):
 		project, ass, task = self._create_asset_entities()
 		note1 = api_note.create(subject='unittest', author='unittest', tasks=task, commit=False)
 		assert note1.project is project
@@ -79,26 +79,10 @@ class test_Api_Note(unittest.TestCase):
 		assert note1.linked_entity_type == 'Asset'
 		assert note1.link_code == 'ass'
 
-
-	def test_1_create_take_note(self):
-		print('test_1_create_take_note is disabled')
-		return
-		project, sequence, shot, take, version, shottask = self._create_shot_entities()
-		version.set_thumbnail(THUMBNAIL)
-		# setting Note.shots by copying Take.shots will FAIL if they havent been committed yet
-		take.add_to_session()
-		#take.commit()
-		note1 = api_note.create(subject='unittest', author='unittest',
-		                        takes=take, commit=False)
-		assert note1.takes == [take]
-		assert note1.shots == [shot]
-		assert note1.versions == []
-		assert note1._thumbnail == THUMBNAIL
-
 	def test_set_default_author(self):
 		# By default, current Qshot user is set as author when none is passed
 		warnings.warn('Qshot LoggedInUser diasabled for now')
-		return
+##		return
 		project, sequence, shot, take, version, shottask = self._create_shot_entities()
 		default_user = m.User(qshot.USERNAME, shortname=qshot.USERNAME)
 		default_user.add_to_session()
@@ -107,7 +91,7 @@ class test_Api_Note(unittest.TestCase):
 		note = api_note.create(subject='unittest', shots=[shot], commit=False)
 		assert note.author == default_user.shortname
 
-	def __test_setting_thumbnail(self):
+	def test_setting_thumbnail(self):
 		project, ass, task = self._create_asset_entities()
 		ass.set_thumbnail(THUMBNAIL)
 		task.set_thumbnail(THUMBNAIL)
@@ -146,7 +130,7 @@ class test_Api_Note(unittest.TestCase):
 		              error_message='Found no records matching clause Asset.id=999')
 
 
-	def __test_add_multiple_linked(self):
+	def test_add_multiple_linked(self):
 		project = m.Project('p')
 		shot1 = m.Shot('s1', project=project)
 		shot2 = m.Shot('s2', project=project)
@@ -156,7 +140,7 @@ class test_Api_Note(unittest.TestCase):
 		              api._create_note, 'x', 'y', shots=[shot1, shot2])
 		assert 'Notes can be linked to one shot only' in str(err)
 
-	def __test_missing_arguments(self):
+	def test_missing_arguments(self):
 		p = m.Project('p')
 		s = m.Shot('s1', project=p)
 		#api._create_note('x')
@@ -166,30 +150,35 @@ class test_Api_Note(unittest.TestCase):
 		assert_raises(ValueError,  api._create_note, 'x',
 		              error_message='Note must be linked to an asset or a shot')
 
-	def __test_1add_note_to_entitity_without_project(self):
+	def test_add_note_to_entity_without_project(self):
 
 		project = m.Project('p')
 		shot1 = m.Shot('s1')
-		shot2 = m.Shot('s2')
 
-		# linked shot has no project - should raise error
-		#api._create_note('x', shots=[shot1])
-		err = assert_raises(qshot.UserError, api._create_note, 'x', shots=[shot1])
-		assert 'does not belong to a project' in err.message
+		# Linked shot has no project - should raise error
+		err = assert_raises(
+			exception = qshot.exc.UserError,
+			function = api._create_note,
+			subject = 'x',
+			shots = [shot1]
+		)
+		assert 'does not belong to a project' in str(err)
 
 		# Should work if shot has no project, BUT we're passing project
-		api._create_note('x', project=project, shots=[shot1])
+		note = api._create_note('x', project=project, shots=[shot1])
+		note
 
-"""
-	def test_attach_image(self):
+	def __test_attach_image(self):
+		# This worked as of Sep 2024, but disabled this test because it's creating an
+		# actual thumbnail on disk. Need to implement with mocking
 		project = m.Project('prj')
 		ass = m.Asset('ass', project=project)
-		note = api._create_note(subject='unittest', author='unittest',
-		                        assets=ass,
-		                        commit=False)
-		from qshot.qt import QtGui
-		qapp = QtGui.QApplication([])
-		api.note.attach_image(note, r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2x.jpg")
+		note = api._create_note(
+			subject='unittest', author='unittest',
+			assets=ass,
+			commit=True
+		)
+		api.note.attach_image(note, r"C:\qvisten_pipeline\qshot\shared\splashscreens\qshot_1.6.2.jpg")
 
 ##	def test_only_one_sticky(self):
 ##		print 'test_only_one_sticky not implemented'
@@ -220,7 +209,7 @@ class test_Api_Note(unittest.TestCase):
 ##		                         assets=ass, tasks=task2, commit=False)
 ##
 ##		note2
-"""
+
 
 def run():
 	run_test(test_Api_Note)

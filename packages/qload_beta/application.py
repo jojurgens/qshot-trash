@@ -1,3 +1,27 @@
+"""
+Handles core functionalities for asset and file management within the Qshot ecosystem.
+Provides context handling, command execution, file operations, GUI interactions, and preference management.
+
+Key Methods:
+
+**Context Management:**
+- `set_context`, `get_context`, `clear_context`
+
+**Command Execution:**
+- `open_file`, `launch_file`, `create_reference`, `edit_reference`, `create_file`, `create_variant`, `save_as`
+
+**File and Path Operations:**
+- `copy_path`, `open_parent`, `load_usd`
+
+**GUI Updates:**
+- `set_project`, `reload`, `_load_filelist`
+
+**Preference Management:**
+- `recent_files`, `add_to_recent`, `favorites`, `add_favorite`, `remove_favorite`
+"""
+
+
+
 # -*- coding: utf-8-*-
 from qshot.qsix import basestring, long
 import os, sys, time
@@ -18,7 +42,7 @@ import qshot.sql.helpers as sqh
 from qshot.core import app_2022
 
 import  qshot.config
-if qshot._API2:
+if '-api2' in sys.argv:
 	from qshot import api2 as api
 else:
 	from qshot import api
@@ -35,7 +59,7 @@ if qshot.TYPE_CHECKING:
 	from . import paths
 	from .gui import sidebar
 	from .gui.window import PublishedWindow
-	from .datatypes import AssetVariant, AssetMissingVariant
+	from .datatypes import AssetVariant
 
 
 from qshot.gui.readers import task as readtasks
@@ -360,7 +384,7 @@ class QloadApp(app_2022.CoreApp):
 
 	def register_file(self,
 	                  filepath  ='',
-	                  variant = None, # type: AssetVariant | AssetMissingVariant
+	                  variant = None, # type: AssetVariant
 	                  operation = c.REGISTER_DEFAULT_FILE,
 	                  show_thumbnail_dialog = True,
 	                  message = '',
@@ -663,15 +687,9 @@ class QloadApi(object):
 
 			# --------------------------------------------------------------------------
 
-			template = 2023 if entities[0]['project'].path_template == 2023 else 2020
+			template = 2020 if entities[0]['project'].path_template == 2020 else 2023
+			files = load_2023.load_filelist_2023(data, filters, template)
 
-			if settings.READER != 'very_new' or settings.READER_TEST:
-				# Use various deprecated read methods, testing only
-				from ._deprecated import mega_gigaload
-				files = mega_gigaload(data, filters, template)
-			else:
-				# The new funky way...
-				files = load_2023.load_filelist_2023(data, filters, template)
 		if callback:
 			callback(files)
 		return files

@@ -232,7 +232,6 @@ def _setup_sqlite_session(
 		print('sqlite session:', str(session).split(' ')[-1][:-1])
 	return session
 
-
 if __name__=='__main__':
 	init(create=True, echo=False)
 else:

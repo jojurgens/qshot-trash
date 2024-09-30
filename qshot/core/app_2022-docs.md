@@ -1,7 +1,11 @@
-# CoreApp
+# App
 
+`qshot.core.app_2022.CoreApp`
 
-CoreApp manages the app's lifecycle, handling internal state such as
+There are some older versions of this still in use in Qshot - like `qshot.core.application.App` that are still used by the main Shot gui, but are being replaced with this.
+QClock uses this new App class.
+
+`CoreApp` manages the app's lifecycle, handling internal state such as
 context, logging, error reporting, and communicatuon between gui widgets.
 
 * **Context Management**:
@@ -22,8 +26,7 @@ depending on the environment.
 * **gui vs. Non-gui Functionality**:
 CoreApp works in both gui and non-gui modes. In gui mode, messages and
 warnings are shown via dialogs; in non-gui mode, they are printed or raised
-as exceptions. This flexibility allows creating headless or interactive
-apps using the same framework.
+as exceptions. 
 
 * **Inter-app Communication**:
 CoreApp facilitates communication between apps and widgets through a message
@@ -101,147 +104,162 @@ behavior in production environments.
 ### Example
 ```python
 
-    """ Simplified example of a framework for managing application state,
-    context, and interactions between parent apps and child widgets.
 
-    The `Context` class holds values for `foo`, `bar`, and `kaboohm`.
+""" Simplified example of a a shot style app framework for managing application state,
+context, and interactions between parent apps and child widgets.
 
-    The `CoreApp`, the `__init__` holds the context and alist of child widgets
-    and subscribers.
+This is a standalone example - but Qshot's App system is very similar.
 
-    `set_context` updates the app’s context and pushes it to all
-    connected children and subscribers. This is done via `push_context`,
-    which sends full context updates to connected children - and
-    `_push_to_subscribers`, which targets specific context updates to
-    subscribed widgets.
 
-    The `connect` method registers child widgets to receive all context
-    updates, and `subscribe` registers widgets to only receive updates on
-    specific properties. The `message_from_child` method allows child
-    components to send messages or changes directly back to the app
-    (rather than through a hierearchy of Qt signals moving through tons of
-    parent widgets), triggering context updates.
+The `Context` class holds values for `foo`, `bar`, and `kaboohm`.
 
-    Child classes can either respond to full context updates or subscribe to
-    specific property changes, sending updates back to `CoreApp` when
-    necessary.
+The `CoreApp` holds the context and a list of child widgets and subscribers.
 
-    """
+`set_context` updates the app's context and pushes it to all
+connected children and subscribers.
 
-    class Context:
-        def __init__(self, foo=0, bar=0, kaboohm=0):
-            # Initialize context values
-            self.foo = foo
-            self.bar = bar
-            self.kaboohm = kaboohm
+Pushing is done via
+- `push_context`: sends full context updates to connected children
+- `_push_to_subscribers` sends specific context updates to subscribed children.
 
-    class CoreApp:
-        def __init__(self):
-            # Initialize the core app with default context and empty child/subscriber lists
-            self.context = Context()
-            self._children = []
-            self._subscribers = []
+Child classes can either respond to full context updates or subscribe to
+specific property changes, sending updates back to `CoreApp` when
+necessary.
 
-        def set_context(self, context):
-            # Update the current context and push it to all connected and subscribed children
-            self.context = context
-            self.push_context()
+"""
 
-        def push_context(self):
-            # Push the current context to all children that are connected to the full context
-            print(f"Pushing context: foo={self.context.foo}, "
-                  f"bar={self.context.bar}, kaboohm={self.context.kaboohm}")
-            for child in self._children:
-                # Notify each child that the context has changed
-                child.contextChanged(self.context)
+class Context:
+    """`Context` holds values for `foo`, `bar`, and `kaboohm`."""
 
-            # Push context updates to subscribers (those interested in specific properties)
-            self._push_to_subscribers()
+    def __init__(self, foo=0, bar=0, kaboohm=0):
+        # Initialize context values
+        self.foo = foo
+        self.bar = bar
+        self.kaboohm = kaboohm
 
-        def _push_to_subscribers(self):
-            # Push updates to children who subscribe to specific context properties
-            for child, properties in self._subscribers:
-                props = {}
-                for prop in properties:
-                    # Gather the updated values for subscribed properties
-                    props[prop] = getattr(self.context, prop)
-                if props:
-                    # Call the child's propsChanged method with the updated property values
-                    child.propsChanged(props)
+class CoreApp:
+    """`CoreApp` holds the context and a list of child objects and subscribers."""
+    def __init__(self):
+        self.context = Context()
+        self._children = []
+        self._subscribers = []
 
-        def subscribe(self, widget, keys):
-            """Subscribe a widget to specific context properties."""
-            # Register a widget and the specific properties it wants updates for
-            self._subscribers.append((widget, keys))
+    def set_context(self, context):
+        """
+        Update the context and push it to all connected children and subscribers.
+        """
+        self.context = context
+        self.push_context()
 
-        def connect(self, child):
-            """Connect a child to receive full context updates."""
-            # Add a child to the list of full-context receivers
-            self._children.append(child)
+    def push_context(self):
+        """
+        Push the current context to all children that are connected to the full context.
+        """
+        print(f"Pushing context: foo={self.context.foo}, "
+              f"bar={self.context.bar}, kaboohm={self.context.kaboohm}")
+        for child in self._children:
+            # Notify each child that the context has changed
+            child.contextChanged(self.context)
 
-        def message_from_child(self, what_did, updated_value):
-            """Receive message from child class and apply changes."""
-            # Log the message from the child and update the context with the new value
-            print(f"Message from child: {what_did} changed to {updated_value}")
-            setattr(self.context, what_did, updated_value)
-            # Push the updated context to all children and subscribers
-            self.push_context()
+        # Push context updates to subscribers (those interested in specific properties)
+        self._push_to_subscribers()
 
-    class ChildAllContext:
-        def contextChanged(self, context):
-            # Receive the full context update and react to it
-            print(f"ChildAllContext received: foo={context.foo}, bar={context.bar}, kaboohm={context.kaboohm}")
-            if context.foo == 1:
-                # Example logic: when foo equals 1, send a change message back to CoreApp
-                app.message_from_child('foo', context.foo * 10)  # Multiply foo by 10 when it's 1
+    def _push_to_subscribers(self):
+        """
+        Push only specific updates to children who subscribe to specific context properties
+        """
+        for child, properties in self._subscribers:
+            props = {}
+            for prop in properties:
+                # Gather the updated values for subscribed properties
+                props[prop] = getattr(self.context, prop)
+            if props:
+                # Call the child's propsChanged method with the updated property values
+                child.propsChanged(props)
 
-    class ChildFoo:
-        def contextChanged(self, context):
-            # This child doesn't care about the full context, so this method is a placeholder
-            pass
+    def subscribe(self, child: object, keys: list[str]):
+        """
+        Subscribe a widget to receive specific context properties (`keys`) when they change.
+        Other changes to context will not be sent to subcribers.
+        """
+        self._subscribers.append((child, keys))
 
-        def propsChanged(self, props):
-            # Receive specific updates for 'foo' and react accordingly
-            print(f"ChildFoo received updated foo={props['foo']}")
-            if props['foo'] == 5:
-                # Example logic: when foo equals 5, send a change message back to CoreApp
-                app.message_from_child('foo', props['foo'] + 5)  # Add 5 to foo when it's 5
+    def connect(self, child):
+        """
+        Set an object as a child of the app, in order to receive full context updates.
+        """
+        self._children.append(child)
 
-    class ChildBar:
-        def contextChanged(self, context):
-            # This child doesn't care about the full context, so this method is a placeholder
-            pass
+    def message_from_child(self, what_did, updated_value):
+        """
+        Receive message from child class and apply changes. This is used as an alternative
+        to Qt's signal/slot mechanism, to avoid having to maintain a hierearchy of
+        Qt signals moving through tons of parent widgets until they make it to the app.
+        """
+        # Log the message from the child and update the context with the new value
+        print(f"Message from child: {what_did} changed to {updated_value}")
+        setattr(self.context, what_did, updated_value)
+        # Push the updated context to all children and subscribers
+        self.push_context()
 
-        def propsChanged(self, props):
-            # Receive specific updates for 'bar' and react accordingly
-            print(f"ChildBar received updated bar={props['bar']}")
-            if props['bar'] == 2:
-                # Example logic: when bar equals 2, send a change message back to CoreApp
-                app.message_from_child('bar', props['bar'] * 2)  # Multiply bar by 2 when it's 2
+class ChildAllContext:
+    def contextChanged(self, context):
+        # Receive the full context update and react to it
+        print(
+            f"ChildAllContext received:"
+            f" foo={context.foo}, bar={context.bar}, kaboohm={context.kaboohm}"
+        )
+        if context.foo == 1:
+            # Example logic: when foo equals 1, send a change message back to CoreApp
+            app.message_from_child('foo', context.foo * 10)  # Multiply foo by 10 when it's 1
 
-    if __name__=='__main__':
-        # Create app instance
-        app = CoreApp()
+class ChildFoo:
+    def contextChanged(self, context):
+        # This child doesn't care about the full context, so this method is a placeholder
+        pass
 
-        # Create child instances
-        child_all_context = ChildAllContext()
-        child_foo = ChildFoo()
-        child_bar = ChildBar()
+    def propsChanged(self, props):
+        # Receive specific updates for 'foo' and react accordingly
+        print(f"ChildFoo received updated foo={props['foo']}")
+        if props['foo'] == 5:
+            # Example logic: when foo equals 5, send a change message back to CoreApp
+            app.message_from_child('foo', props['foo'] + 5)  # Add 5 to foo when it's 5
 
-        # Connect children that need full context
-        app.connect(child_all_context)
+class ChildBar:
+    def contextChanged(self, context):
+        # This child doesn't care about the full context, so this method is a placeholder
+        pass
 
-        # Subscribe children that only care about specific properties
-        app.subscribe(child_foo, ['foo'])
-        app.subscribe(child_bar, ['bar'])
+    def propsChanged(self, props):
+        # Receive specific updates for 'bar' and react accordingly
+        print(f"ChildBar received updated bar={props['bar']}")
+        if props['bar'] == 2:
+            # Example logic: when bar equals 2, send a change message back to CoreApp
+            app.message_from_child('bar', props['bar'] * 2)  # Multiply bar by 2 when it's 2
 
-        # Initial context setup
-        context = Context(foo=1, bar=2, kaboohm=3)
-        app.set_context(context)
+if __name__=='__main__':
+    # Create app instance
+    app = CoreApp()
 
-        # Simulate changing context through foo
-        context.foo = 5
-        app.set_context(context)
+    # Create child instances
+    child_all_context = ChildAllContext()
+    child_foo = ChildFoo()
+    child_bar = ChildBar()
+
+    # Connect children that need full context
+    app.connect(child_all_context)
+
+    # Subscribe children that only care about specific properties
+    app.subscribe(child_foo, ['foo'])
+    app.subscribe(child_bar, ['bar'])
+
+    # Initial context setup
+    context = Context(foo=1, bar=2, kaboohm=3)
+    app.set_context(context)
+
+    # Simulate changing context through foo
+    context.foo = 5
+    app.set_context(context)
 ```
 
 ### Classes:
@@ -319,7 +337,7 @@ additional metadata, and logs can be customized based on severity levels (e.g., 
 
 - **Parameters**:
     - msg: The message to log.
-    - extra_data: Optional dictionary containing additional metadata.
+    - extra_data: Optional dict containing additional metadata.
     - payload_data: Additional data to include with the log (e.g., app state, user information).
     - level: The log level (e.g., 'info', 'error').
     - prefix: Optional prefix to prepend to the message text.

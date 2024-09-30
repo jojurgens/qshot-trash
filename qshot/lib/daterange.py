@@ -647,3 +647,6 @@ class TestDateRangeCalculator(unittest.TestCase):
 
 		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
 		self.assertEqual(_dstr(result[1]), _dstr(expect_end))
+
+if __name__=='__main__':
+	unittest.main()

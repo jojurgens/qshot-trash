@@ -1,4 +1,4 @@
-# Events
+# Sql Events
 
 Module handling SQLAlchemy events for logging and tracking database changes.
 
@@ -222,7 +222,7 @@ Creates an EventLog entry for a given entity change.
     - `event_type`: Type of event (e.g., 'create', 'update').
     - `old_value`: The old value of the attribute.
     - `new_value`: The new value of the attribute.
-    - 
+    -
 ## ChildrenAttributeExtension(AttributeExtension):
 This class extended the now-deprecated AttributeExtension to manage and
 	log changes in one-to-many relationships. It specifically handled the
@@ -272,7 +272,7 @@ about the parent-child relationship change and stored it in the
 The events logged here were used to track relationship changes between a
 parent and its children and ensure that any modifications in these
 relationships were logged with specific details about both the parent
-and child. 
+and child.
 
 ## AttributeExtension_ManyToMany
 **DEPRECATED LIKE FUCK**
@@ -322,8 +322,8 @@ indicating that the task’s notes had changed and that subsequent processes
 (like note counting) should be triggered.
 -   If the parent was a `Note`, the specific `key` (relationship attribute)
 like `'tasks'`, `'shots'`, or `'assets'` was used to trigger additional
-logic. However, this handling was largely incomplete or dead. 
-- 
+logic. However, this handling was largely incomplete or dead.
+-
 ## set_count_notes
 This function recalculated the number of notes linked to a task. It
 was triggered after changes to a task’s notes, typically as part of a
@@ -333,7 +333,7 @@ maintenance process that updated the task’s note count.
 
     -   It called a maintenance script (`task_set_notecount`) to recalculate the number of notes.
     -   After the count was updated, the `__TASK__CHANGED_NOTES__` flag was removed from the task, signaling that the note count was now up-to-date.
-	 
+
 
 ## _install_table_events
 Installs event listeners for table-level events.
@@ -342,4 +342,4 @@ This function sets up attribute event listeners for every column of the tables
 in the database, allowing for real-time tracking of changes in ORM-mapped objects.
 
 Args:
-    TABLES (dict): A dictionary of table classes from the ORM mapping.
+    TABLES (dict): A dict of table classes from the ORM mapping.

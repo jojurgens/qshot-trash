@@ -169,7 +169,7 @@ class NicelySortedProjects(object):
 			'Old Projects': [],
 			'Test Projects': [],
 		}
-		# Add departments as keys to the sorted projects dictionary
+		# Add departments as keys to the sorted projects dict
 		projects_sorted.update({dep['label']: [] for dep in self._departments})
 
 		# Iterate over each project to categorize them
@@ -233,7 +233,7 @@ class ProjectMenu(QtGui.QMenu):
 
 	Attributes:
 		projectMenuChanged (pyqtSignal): Signal emitted when a project is selected.
-		_projectTypes (dict): Dictionary of project types for determining icons.
+		_projectTypes (dict): Dict of project types for determining icons.
 	"""
 
 	projectMenuChanged = QtCore.pyqtSignal(object)
@@ -315,7 +315,7 @@ class ProjectMenu(QtGui.QMenu):
 		Sets the selected project and updates the button text and icon.
 
 		Args:
-			project (ProjectEntity, dict or str): The project dictionary or project name.
+			project (ProjectEntity, dict or str): The project dict or project name.
 			blockSignals (bool, optional): Whether to block signals during the update.
 			setButtonText (bool, optional): Whether to update the button text.
 

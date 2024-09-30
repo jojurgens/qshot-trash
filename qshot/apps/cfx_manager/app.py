@@ -71,9 +71,9 @@ class CFxManager(object):
         self.print_table(houdini_data)
 
 
-        # Qshot doesn't normally use the Studio packlage, so init a
+        # Qshot doesn't normally use the Studio package, so init a
         # temporary studio environment in order to import required modules
-        # from their default locatiuons.
+        # from their default locations.
         from studio.environment.temp_env import StudioEnv
         with StudioEnv('houdini', project, qsd='dev'):
 

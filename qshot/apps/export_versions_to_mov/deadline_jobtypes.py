@@ -55,13 +55,13 @@ def submit_rvio_job(jobname, # type: str
 	:param str audio: Path to the audio file.
 	:param float audio_offset: Audio offset in seconds.
 	:param str version_id: Version ID. Not used?
-	:param dict jobdata: Optional dictionary with job data.
-	:param dict plugindata: Optional dictionary with plugin data.
+	:param dict jobdata: Optional dict with job data.
+	:param dict plugindata: Optional dict with plugin data.
 	:param bool dry_run: If True, only return the job and plugin data without submitting the job.
 	:param visitor: Optional visitor object with before/after submit hooks.
 	:param bool delete_when_done: If True, delete the job when it's completed.
 
-	:return: Dictionary with the RVIO job information.
+	:return: Dict with the RVIO job information.
 	""" # chatgpt
 	if not dry_run:
 		# Import the DeadlineCon class from the Deadline.DeadlineConnect module
@@ -74,7 +74,7 @@ def submit_rvio_job(jobname, # type: str
 	# Convert source and dest to Path objects
 	source, dest = Path(source), Path(dest)
 
-	# Set jobdata to _JOB_DEFAULTS dictionary and update it with new values
+	# Set jobdata to _JOB_DEFAULTS dict and update it with new values
 	jobdata = _JOB_DEFAULTS.copy()
 	jobdata.update({
 		'Name': jobname,
@@ -95,7 +95,7 @@ def submit_rvio_job(jobname, # type: str
 	if codec=='dnxhd' and (height!=1080):
 		height = 1080
 
-	# Set plugindata dictionary with default values
+	# Set plugindata dict with default values
 	plugindata = {
 		'Layer0Input1': source,
 		'Layer0Input1StartFrame': start,

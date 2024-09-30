@@ -1,3 +1,26 @@
+"""
+Module for managing the retirement, restoration, and handling of Qshot database records.
+
+Provides functionality to "retire" entities, which marks them as inactive
+or archived in the database, and to restore them when necessary *not fully
+supported). Additionally, utilities for handling the relationships between
+entities, such as unlinking parents and retiring children, are provided.
+
+Entities such as "Asset", "Shot", "TaskWork", "Version", and others have
+specific logic for handling their retirement and restoration. The module
+also manages entity relationships, ensuring that parent and child entities
+are properly linked or unlinked as needed.
+
+Note:
+    - Retirement typically involves marking entities with a '(RETIRED)' tag in their code
+      and setting a retired flag to True.
+    - Restoration involves reverting these changes and relinking entities appropriately.
+
+Attributes:
+    config (dict): Configuration dict specifying the parent-child relationships of entities.
+    DELETES (list): List to store entities that are to be deleted.
+    LOG (logging.Logger): Logger instance for module logging.
+"""
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 from qshot.qsix import basestring
 
@@ -80,6 +103,7 @@ def _prnt(rec):
 	DELETES.append(rec)
 
 def _unlink_parents(rec):
+	"""Unlink parents from the given record based on the config."""
 	typ = rec.__tablename__
 	parents = config[typ]['parents'][:]
 	UNLINKED = {}
@@ -149,6 +173,7 @@ def _unlink_parents(rec):
 
 
 def _retire_children(rec):
+	"""Retire all children of the given record based on the config."""
 	typ = rec.__tablename__
 	children = config[typ]['children'][:]
 
@@ -188,6 +213,7 @@ def _retire_children(rec):
 
 
 def retire(entity_type, records, force=False, error_callback=None):
+	"""Retire a set of records of a specified entity type."""
 	if not isinstance(records, list):
 		records = [records]
 	records = resolve_entities(entity_type, records)

@@ -235,7 +235,7 @@ class MainWidget(_mainWidgetBase):
 		if snapshotPanel is None:
 			return
 
-
+		"""
 		# fucking mess:
 		#  getting {'page': <qload...Page>, 'selectedRowsData': [AssetVariant]} OR just list of assetvars
 		try:
@@ -246,10 +246,12 @@ class MainWidget(_mainWidgetBase):
 		##if self.currentIndex()==1:
 		##	selectedData = rows['selectedRowsData']
 		##selectedData = rows['selectedRowsData']
+		"""
+		if self.currentIndex()==1:
+			rows = rows['selectedRowsData']
 
-
-		if selectedData:
-			publishEvents = load_publishevents(selectedData[0])
+		if rows:
+			publishEvents = load_publishevents(rows[0])
 
 			if self.currentIndex()==0:
 				self.groupedViewWidget.publishEvents.load(publishEvents)

@@ -3,7 +3,7 @@ from qshot import NULL
 from qshot import api
 
 if qshot.TYPE_CHECKING:
-	from .datatypes import AssetVariant, AssetMissingVariant
+	from .datatypes import AssetVariant
 	from qshot.api import entitylist as ents
 
 class Context(object):

@@ -23,7 +23,7 @@ from qshot.core.exceptions import FilterError
 import qshot.sql.model as m
 from qshot.sql.schema import SCHEMA
 from . import query as api_query
-from ._base import Operators as op
+from ._base import Operators as op, Keywords as kw
 ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
 	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
 )
@@ -180,10 +180,6 @@ def do_condition(table, condition, cond_joins, debug=None):
 				# `"Asset".type = :type_1`, while we'll add `Project.assets` to the
 				# list of columns to join on. `query.QuerySet` sets up the join after
 				# all conditioons have been turned into query expressions.
-
-				## table <class 'qshot.sql.model.Shot'>
-				## cond {'conditions': [['id', 'is', [14341]]],'join_path': 'assets.Asset','operator': 'all'}
-
 				expression, join = _do_relational(table, cond)
 
 				if expression is not None: # Just `if expression` won't work here - MUST test against None
@@ -949,45 +945,119 @@ def make_on_date_expr(
 	clause    = m.and_(attr >= start_str, attr < end_str)
 	return clause # type: BinaryExpression | BooleanClauseList
 
+
 def tag_hack(
         attr,  # type: sqlalchemy.orm.attributes.InstrumentedAttribute
         comparison,  # type: str
         value  # type: ignore # can be list or str, but just want to make the stupid typecheker shut up about it
     ):
+	""" Constructs a SQLAlchemy expression to filter records based on tag conditions.
+
+    Tags in the database are stored as concatenated strings separated by '#'. This function
+    emulates list-like behavior for tag filtering in the GUI by translating tag conditions
+    into appropriate SQLAlchemy expressions.
+
+    **Examples:**
+
+    1. **Single Tag Filter:**
+
+        - **Condition:** `tagstr is ['a']`
+        - **SQL Clause:**
+            ```
+            "Shot".tagstr = 'a'
+            OR "Shot".tagstr LIKE '%#a#%'
+            OR "Shot".tagstr LIKE '%#a'
+            OR "Shot".tagstr LIKE 'a#%'
+            ```
+
+    2. **Multiple Tags with 'is':**
+
+        - **Condition:** `tagstr is ['a', 'b']`
+        - **SQL Clause:**
+            ```
+            ("Shot".tagstr = 'a' OR "Shot".tagstr LIKE '%#a#%' OR "Shot".tagstr LIKE '%#a' OR "Shot".tagstr LIKE 'a#%')
+            AND
+            ("Shot".tagstr = 'b' OR "Shot".tagstr LIKE '%#b#%' OR "Shot".tagstr LIKE '%#b' OR "Shot".tagstr LIKE 'b#%')
+            ```
+
+    3. **Multiple Tags with 'in':**
+
+        - **Condition:** `tagstr in ['a', 'b']`
+        - **SQL Clause:**
+            ```
+            "Shot".tagstr = 'a' OR "Shot".tagstr LIKE '%#a#%' OR "Shot".tagstr LIKE '%#a' OR "Shot".tagstr LIKE 'a#%'
+            OR
+            "Shot".tagstr = 'b' OR "Shot".tagstr LIKE '%#b#%' OR "Shot".tagstr LIKE '%#b' OR "Shot".tagstr LIKE 'b#%'
+            ```
+
+    **Parameters:**
+
+    - `field` (`sqlalchemy.orm.attributes.InstrumentedAttribute`): The SQLAlchemy model field representing the tag string (e.g., `Shot.tagstr`).
+    - `comparison` (`str`): The comparison operator. Supported operators:
+        - `'is'`: Checks if the tag string contains **all** specified tags.
+        - `'is_not'`: Checks if the tag string does **not** contain **any** of the specified tags.
+        - `'in'`: Checks if the tag string contains **any** of the specified tags.
+        - `'not_in'`: Checks if the tag string does **not** contain **any** of the specified tags.
+    - `value` (`str` or `list` of `str`): The tag or list of tags to filter by.
+
+    **Returns:**
+
+    - `sqlalchemy.sql.elements.BooleanClauseList`: A SQLAlchemy expression that can be used in query filters to apply the tag conditions.
+
+    **Raises:**
+
+    - `UserWarning`: If an unsupported comparison operator is provided.
+    - `FilterError`: If an invalid comparison operator is used or other filtering errors occur.
+
+    **Notes:**
+
+    - This function is considered a workaround due to the current tag storage mechanism.
+	  It is recommended to refactor the tag system to use a separate tags table or JSON fields
+	  for more efficient and scalable querying.
+    - The function constructs multiple `LIKE` clauses to simulate list behavior,
+	  which can lead to complex and potentially inefficient SQL queries.
+
+	The above was written by ChatGPT. Let me just add that thisis one of the
+	most embarassing turds that have been lying there stinking for years.
 	"""
-	Hacky tag clause builder. Tags behave as if they were lists as far as the
-	gui is concerned, but are actually just strings where the tags are
-	separated by '#'"""
-	if comparison not in ('is', 'is_not'):
+	## print(field.name, comparison, value)
+
+	if comparison not in (op.IS, op.IS_NOT, op._IN, op._NOT_IN):
 		warnings.warn('comparision must be is/is_not')
 	if comparison=='contains':
 		comparison = 'is'
-
-	eq     = attr.__eq__ if comparison=='is' else attr.__ne__
-	like   = attr.like   if comparison=='is' else attr.notlike
-	and_or = or_         if comparison=='is' else and_
-	sep = c.TAG_SEPARATOR
-
 	if isinstance(value, basestring):
 		value = [value]
-	if len(value)==1:
-		v = value[0]
-		clause = and_or(
-			eq(v),
-			like(u'%#{0}#%'.format(v).replace('#', sep)),
-			like(u'%#{0}'.format(v).replace('#', sep)),
-			like(u'{0}#%'.format(v).replace('#', sep))
+
+	clauses = []
+
+	for v in value:
+		tag_clause = []
+		strings = [
+			'%#{}#%'.format(v),
+			'%#{}'.format(v),
+			'{}#%'.format(v)
+		]
+
+		tag_clause.append(
+			attr.__eq__(v) if comparison in (op.IS, op._IN) else attr.__ne__(v)
 		)
-		print(clause)
-		return clause
+
+		if comparison in (op.IS, op._IN):
+			tag_clause.extend(map(attr.like, strings))
+			clauses.append(m.OR(*tag_clause))
+		else:
+			tag_clause.extend(map(attr.notlike, strings))
+			clauses.append(m.AND(*tag_clause))
+
+	if comparison in (op.IS, op.IS_NOT, op._NOT_IN):
+		final_clause = m.AND(*clauses)
 	else:
-		clauses = []
-		for v in value:
-			clauses.extend([eq(v),
-			                like('%#{0}#%'.format(v).replace('#', sep)),
-			                like('%#{0}'.format(v).replace('#', sep)),
-			                like('{0}#%'.format(v).replace('#', sep))])
-	return and_or(*clauses) # type: BinaryExpression | BooleanClauseList
+		final_clause = m.OR(*clauses)
+
+	##print(f"CONDITION: {attr.name} {comparison} {value}")
+	##print('TAG CLAUSE: ' + qshot.sql.format_query(final_clause))
+	return final_clause
 
 def _one_to_many(
     table,    # type: m.EntityBase

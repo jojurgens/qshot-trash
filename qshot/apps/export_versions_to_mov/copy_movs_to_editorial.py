@@ -22,7 +22,7 @@ if __name__=='__main__':
                                     ['projectname', 'is', projectname],
                                     ['status','is_not', ('purge', 'purged')]])
 
-        # Create a dictionary to store the latest version for each shot
+        # Create a dict to store the latest version for each shot
         movs = {}
         for v in versions:
             # Get the path to the corresponding movie file

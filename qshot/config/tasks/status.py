@@ -12,7 +12,7 @@ __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_sta
 import qshot
 import qshot.constants as c
 import qshot.icons2 as _qicons
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 try:
 	import qshot.config.tasks.step_status_config as stconf
 	from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, get_step_icon

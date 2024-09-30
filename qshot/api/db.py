@@ -25,7 +25,7 @@ _dbconfig = qshot.database_config()
 
 from qshot.lib.helpers import wordwrap
 import qshot.sql.helpers as sqh
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 from qshot import loggers
 from .update import *
 

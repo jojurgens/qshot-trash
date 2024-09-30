@@ -19,6 +19,7 @@ def _validate_amount(entities, widget):
 	return True
 
 def open_sourcefile(entities, parentdir=False, widget=None):
+	"""Open the source file of the selected entities."""
 	LOG.info('open_sourcefile')
 	if not _validate_amount(entities, widget):
 		return
@@ -105,6 +106,7 @@ def open_sourcefile(entities, parentdir=False, widget=None):
 		f.startfile()
 
 def open_cachedir(entities, widget=None):
+	"""Open the cache directory of the selected gallery items."""
 	LOG.info('open_cachedir')
 	if not _validate_amount(entities, widget):
 		return
@@ -113,6 +115,7 @@ def open_cachedir(entities, widget=None):
 		path.startfile()
 
 def set_value(entities, columnName, value):
+	"""Set a value on given gallery items in the database."""
 	LOG.info('set_value %s %s' % (columnName, value))
 	ids = [ent['id'] for ent in entities]
 	entities = m.Assetfile.find(m.Assetfile.id.in_(ids))
@@ -126,6 +129,7 @@ def set_value(entities, columnName, value):
 		return entities
 
 def retire(entities, widget=None):
+	"""Retire the selected gallery items."""
 	LOG.info('remove_items')
 	count =  len(entities)
 	file_files = 'file' if count==1 else 'files'

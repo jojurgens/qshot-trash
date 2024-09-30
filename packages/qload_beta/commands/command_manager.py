@@ -1,4 +1,4 @@
-from __future__ import division, print_function
+from __future__ import division
 from qshot.qsix import basestring
 import six
 import sys

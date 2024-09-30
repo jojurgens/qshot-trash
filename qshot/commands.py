@@ -23,8 +23,8 @@ def get_asset_thumbnail(projectname, assetname, errors='warn'):
 	"""
 	Returns the path to an asset's Qshot thumbnail.::
 
-	  >>> get_asset_thumbnail('knutsen', 'amanda')
-	  'S:/pipeline/qshot_storage2/thumbnails/knutsen/asset/4217/thumbnail_320.png'
+	  >>> get_asset_thumbnail('fullgass', 'solan')
+      'S:/pipeline/qshot_storage2/thumbnails/fullgass/Asset/13749/thumbnail_320.png'
 	"""
 	from qshot.sql.model import Asset
 
@@ -33,7 +33,7 @@ def get_asset_thumbnail(projectname, assetname, errors='warn'):
 	if not asset:
 		error = 'Found no matching asset (%s/%s)' % (projectname, assetname)
 		if errors == 'strict':
-			raise qshot.exc.QueryError(message)
+			raise qshot.exc.QueryError(error)
 		elif errors=='warn':
 			print(error)
 		return None
@@ -50,26 +50,35 @@ def get_task_statuses(projectname, step=''):
 	Each entry is a ``qshot.Status`` object containing the display name, the code
 	(used by qshot interally) and an Icon object. ::
 
-	  >>> statuses = get_task_statuses('knutsen', 'model')
-	  >>> statuses
-	  [Status(code='wtg', id=0),
-	   Status(code='rdy', id=1},
-	   Status(code='ip', id=6}
-	  ...
-	  >>> statuses[0].code, statuses[0].name
-	  ('wtg', 'Not Ready')
-	  ...
-	  >>> statuses[0].icon
-	  Icon('C:/qvisten_pipeline/qshot-dev/ic ons/qshot/status/waiting_to_start.png')
+	    >>> statuses = get_task_statuses('fullgass', 'model')
+	    >>> statuses[:3]
+	    [<Status wtg>, <Status hand>, <Status rdy>]
+	    >>> statuses[0].code, statuses[0].name
+	    ('wtg', 'Not Ready')
+	    >>> statuses[0].icon
+	    Icon('c:/qvisten_pipeline/qshot/qshot-master/resources/icons/qshot/status/waiting_to_start.png')
 	"""
 	import qshot.config.tasks as config_tasks
 	return config_tasks.get_statuses('Task', projectname, step)
 
 def get_asset_steps(projectname):
+	"""
+	    >>> get_asset_steps('fullgass')
+	    [design, model, proxy, texture, shading, rig, sim, setdress]
+	    >>> design = get_asset_steps('fullgass')[0]
+	    >>> design.name
+	    'Design'
+	    >>> design.icon
+	    Icon('c:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-dev/resources/icons/qshot/step/design.png')
+	    >>> design.code
+	    'design'
+	    >>> design.weight
+	"""
 	import qshot.config.tasks as config_tasks
-	return config_tasks.get_steps('Asset', 'knutsen')
+	return config_tasks.get_steps('Asset', projectname)
 
 def find_asset(projectname, assetname, data_only=True):
+	"""Deprecated"""
 	import qshot.api as api
 	asset = api._fnd('Asset', projectname=projectname, code=assetname)
 
@@ -79,6 +88,7 @@ def find_asset(projectname, assetname, data_only=True):
 		return asset.records[0]
 
 def get_asset_tasks(projectname, assetname, data_only=True):
+	"""Deprecated"""
 	asset = find_asset(projectname, assetname, False)
 	if data_only:
 		return [t.extract() for t in asset.tasks]
@@ -89,6 +99,9 @@ def get_asset_tasks(projectname, assetname, data_only=True):
 
 
 def export_webpage(what, entities, **kwargs):
+	"""
+	Export data to a webpage. Supports exporting of shot galleries and shot lists.
+	This is pretty old and not really used anymore."""
 	entity_type = entities[0]['entity_type']
 	import qshot.apps.export_data.export_html_tables as html_tables
 

@@ -20,7 +20,7 @@ def filter_tables(tables):
     Filter out tables that start with underscore or are in a predefined list.
 
     Parameters:
-        tables (list): List of table dictionaries.
+        tables (list): List of table dicts.
 
     Returns:
         filtered_tables (list): List of filtered table names.

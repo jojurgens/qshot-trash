@@ -21,6 +21,7 @@ import qshot.qt.spyder.icon_manager as ima
 from . import config as qgrid_config
 from . import config as qgconf
 from .constants import PRIVATE_COLUMN
+from qshot.core import _timing
 
 _iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
@@ -82,7 +83,7 @@ class ViewMenu(_BaseMenu):
 
 	_customColumnsSignalFromMenu = QtCore.Signal(str)
 
-	TIMING = loggers.MAIN_TIMING['menu']
+	TIMING = _timing.MAIN_TIMING['menu']
 	_log = loggers.getLogger('qshot.qgrid.menus.ViewMenu')
 
 	def __init__(self, parent, appGrid, view, columns, gridConfig=None,

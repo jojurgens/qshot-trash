@@ -1,5 +1,7 @@
+"""Various shot related commands. All of these are mean to be run in a gui,
+and takes a QWidget as their first argument"""
+
 # -*- coding: utf-8-*-
-from __future__ import print_function
 import six
 
 import os, sys
@@ -23,6 +25,7 @@ LOG = loggers.getLogger(__name__)
 
 
 def split_shot(parent, shot):
+	"""Split shot and open dialog for naming new shot."""
 	LOG.info('')
 	import qshot.editorial.modify_shots as modify_shots
 	import qshot.qt.qthelpers as qth
@@ -36,8 +39,10 @@ def split_shot(parent, shot):
 			new_shotname = shot['code'][:-1] + '5'
 
 	class SplitShotDialog(QtGui.QDialog):
+		"""Dialog to set start frame and name for a new split shot."""
 		shotCreated = QtCore.Signal(object)
 		def __init__(self, parent, shot, new_name=''):
+			"""Initialize dialog, setup GUI, and set shot data."""
 			super(SplitShotDialog, self).__init__(parent)
 			LOG.info('')
 			self.shot = shot
@@ -51,6 +56,7 @@ def split_shot(parent, shot):
 				self.gui.w_version_id.setValue(shot['version_latest']['id'])
 
 		def accept(self):
+			"""Validate input and create a new split shot."""
 			LOG.info('')
 			code = qth.getValue(self.gui.w_shotname)
 			startframe = qth.getValue(self.gui.w_startframe)
@@ -70,19 +76,22 @@ def split_shot(parent, shot):
 
 	dialog = SplitShotDialog(parent, shot, new_shotname)
 	dialog.setModal(False)
-	def callback(new_shot):
-		parent.signal_command.emit('reloadPage',
-		                           {'select_rows': [shot['id'], new_shot['id']]})
-	dialog.shotCreated.connect(callback)
+##	def callback(new_shot):
+##		"""Emit signal to reload page with new shot."""
+##		{'select_rows': [shot['id'], new_shot['id']]})
+##	dialog.shotCreated.connect(callback)
 	parent._split_shot_dialog = dialog
 	dialog.show()
 
 
 def create_subshots(parent, shot):
+	"""Create subshots of a given shot. This was used on Solan 3 but is no longer supported"""
 	class CreateSubshotDialog(QtGui.QDialog):
+		"""Dialog to specify new subshot names."""
 		ok = QtCore.Signal(list)
 
 		def __init__(self, parent):
+			"""Initialize dialog to input names for new subshots."""
 			super(CreateSubshotDialog, self).__init__(parent)
 			LOG.info('')
 			lay = QtGui.QVBoxLayout(self)
@@ -103,6 +112,7 @@ def create_subshots(parent, shot):
 			lay.addWidget(self.buttonBox)
 
 		def accept(self):
+			"""Collect subshot names and emit creation signal."""
 			LOG.info('')
 			childnames = [w.text() for w in self.shotLineEdits if w.text()]
 			if not childnames:
@@ -113,6 +123,7 @@ def create_subshots(parent, shot):
 				self.ok.emit(childnames)
 
 	def do_it(parent, shot, childnames):
+		"""Create subshots in the database."""
 		LOG.info('')
 		import qshot.api
 		try:
@@ -143,12 +154,15 @@ def create_subshots(parent, shot):
 
 
 def apply_audio(menu):
+	"""Dialog to apply audio to selected entities."""
 	LOG.info('')
 
 	class Dialog(QtGui.QDialog):
+		"""Dialog to input path of audio file."""
 		goBaby = QtCore.Signal(dict)
 
 		def __init__(self, parent):
+			"""Initialize dialog for audio file input."""
 			super(Dialog, self).__init__(parent)
 			layout = QtGui.QVBoxLayout(self)
 			self.inputField = QtGui.QLineEdit()
@@ -159,6 +173,7 @@ def apply_audio(menu):
 			self.setLayout(layout)
 
 		def save(self, *x):
+			"""Apply audio path to selected entities."""
 			path = self.inputField.text()
 			if not Path(path).exists():
 				QtGui.QMessageBox.critical(menu.parent(), 'Error',
@@ -174,7 +189,7 @@ def apply_audio(menu):
 	dialog.show()
 
 def _create_take_action(menu):
-	"""Called from ShotMenu"""
+	"""Add actions to menu for handling shot versions and folders."""
 	import qshot.filesys.open_dir_2021 as opdir
 
 	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
@@ -226,6 +241,7 @@ def errorMessage(parent, error):
 
 
 def validateSelection(daddy, daddyWidget=None):
+	"""Validate if any entities are selected in gui."""
 	LOG.debug('')
 	daddyWidget = daddyWidget or daddy
 	slected = daddy.selectedEntities()
@@ -236,6 +252,7 @@ def validateSelection(daddy, daddyWidget=None):
 
 
 def move_to_sequence(daddy, daddyWidget=None):
+	"""Move selected shots to a specified sequence."""
 	LOG.info('')
 	import qshot.entities.shot.shot_commands as shot_commands
 
@@ -262,6 +279,7 @@ def move_to_sequence(daddy, daddyWidget=None):
 
 
 def set_sequence_prefix(daddy, daddyWidget=None, showWarning=True):
+	"""Set sequence prefix on shots based on parent sequence."""
 	LOG.info('')
 	import qshot.entities.shot.shot_commands as shot_commands
 
@@ -290,6 +308,7 @@ def set_sequence_prefix(daddy, daddyWidget=None, showWarning=True):
 
 
 def rename_shots(daddy, daddyWidget=None):
+	"""Rename and renumber shots in the sequence."""
 	LOG.info('')
 	import qshot.entities.shot.shot_commands as shot_commands
 
@@ -323,7 +342,8 @@ def rename_shots(daddy, daddyWidget=None):
 		daddy.signal_reloadData.emit()
 
 
-def apply_shot_lengths(parent, shots, callback = None):
+def apply_shot_lengths(parent, shots, callback=None):
+	"""Apply new in/out points to shots based on 'Frames' values."""
 	from qshot.editorial import tools
 	msg = (
 		"This will set new in/out points on the shots\n"
@@ -332,8 +352,10 @@ def apply_shot_lengths(parent, shots, callback = None):
 	)
 
 	class Dialog(QtGui.QDialog):
+		"""Dialog for setting start frame for shot lengths."""
 
 		def __init__(self, parent, shots):
+			"""Initialize dialog for start frame input and preview."""
 			super(Dialog, self).__init__(parent)
 			self.shots = shots
 			with qtw.VBoxLayout(self) as lay:
@@ -353,11 +375,13 @@ def apply_shot_lengths(parent, shots, callback = None):
 			self.refreshPreview()
 
 		def refreshPreview(self, *x):
+			"""Refresh the preview with updated shot length info."""
 			reload(tools)
 			text = tools.apply_shot_lengths(self.startFrame.value(), self.shots, preview=True)
 			self.preview.setPlainText(text)
 
 		def accept(self):
+			"""Apply shot length changes."""
 			self.hide()
 			reload(tools)
 			changes = tools.apply_shot_lengths(self.startFrame.value(), self.shots, preview=False)
@@ -370,6 +394,8 @@ def apply_shot_lengths(parent, shots, callback = None):
 
 
 def addAssets(page, targetRow, selectedRows, addEntities):
+	"""Link entities to a target row."""
+	# FixMe: maybe move this whole thing to Page? Or first part to api? Certainly doesnt belong here!
 	# A bit similar to shotform_assetboxes.save(),
 	# but that is being phased out, so we have another version here
 	LOG.info('')

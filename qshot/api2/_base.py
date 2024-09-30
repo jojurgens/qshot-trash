@@ -6,7 +6,7 @@ __all__ = [
     'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
     'resolve', 'resolve_columns', 'resolve_entities',
     'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type',
-    '_return_entitity', 'verbose_name', 'resolve_one_strict',
+    '_return_entitity', 'verbose_name', 'resolve_one_strict', 'Operators',
      'ReturnTypes', 'Result', 'schema',
 
     # deprecated:
@@ -55,6 +55,8 @@ class Keywords:
 	is_              = 'is'
 	isnot            = 'is_not'
 	is_not           = isnot
+	in_              = 'in'
+	not_in           = 'not_in'
 
 	contains         = 'contains'
 	not_contains     = 'not_contains'
@@ -109,6 +111,8 @@ class Operators: # refactor of above KeyWords class
 
 	IS              = 'is'
 	IS_NOT          = 'is_not'
+	_IN              = 'in' # tag queries only at this point
+	_NOT_IN          = 'not_in' # tag queries only at this point
 
 	CONTAINS        = 'contains'
 	NOT_CONTAINS    = 'not_contains'
@@ -139,7 +143,7 @@ Operators._operators = [
 	for _x in dir(Operators)
 	if not _x.startswith('_') or _x in ('ALL', 'ANY')
 ]  # type: ignore
-
+Operators._operators.extend([Operators._NOT_IN, Operators._IN])
 
 
 _UGLY_FIND_DEBUG = False

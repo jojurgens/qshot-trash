@@ -44,7 +44,7 @@ def create_or_update(entity, step='', moviefile='', is_master=False, commit=True
 			break
 
 	# Match by step and path to movies that have already been registered
-	# on this shot. If we _fnd a match, we'll just update file size and date;
+	# on this shot. If we find a match, we'll just update file size and date;
 	# otherwise, we create a new record
 	updated = False
 	if not movie:

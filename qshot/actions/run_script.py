@@ -1,5 +1,3 @@
-from __future__ import print_function
-
 import os, sys
 import subprocess
 
@@ -13,6 +11,9 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def bid_days_command(projectcode, sequences='', steps='layout,anim', get_calculations=False, start=True):
+	"""
+	Generate and execute a command to calculate bid days for a project and sequences.
+	"""
 	command = (
 		'{python} {script}'
 		' -project {projectcode} {sequences_flag}'
@@ -34,6 +35,9 @@ def bid_days_command(projectcode, sequences='', steps='layout,anim', get_calcula
 	return command
 
 def apply_bid_days_command(projectcode, sequence, step, value, sequence_code_oh_for_fucks_sake):
+	"""
+	Generate and execute a command to apply bid days calculation for a specific sequence and step.
+	"""
 	command = (
 		'{python} {script}'
 		' -step {step} -sequence {sequence} -value {value}'
@@ -47,6 +51,9 @@ def apply_bid_days_command(projectcode, sequence, step, value, sequence_code_oh_
 	_run(command, start=True)
 
 def omniplan_dump(entity_type, projectname):
+	"""
+	Export project tasks data in Omniplan format to the specified output directory.
+	"""
 	command = os.path.normpath(
 		'{python} {qshot_root}/apps/export_data/export_tasks/export_tasks.py'
 		 ' -format omniplan'
@@ -61,6 +68,9 @@ def omniplan_dump(entity_type, projectname):
 	_run(command, start=True)
 
 def bulk_create_tasks():
+	"""
+	Create multiple tasks in qshot by running a bulk creation script with appended arguments.
+	"""
 	command = os.path.normpath(qenv.PYTHON2 + ' ' + qshot.ROOT+ '/api/util/bulk_create_tasks.py')
 	if len(sys.argv)>1:
 		# append some default args, like -database
@@ -69,6 +79,9 @@ def bulk_create_tasks():
 	_run(command, start=True, append_default_args=True)
 
 def maintenance(action):
+	"""
+	Run a maintenance action such as optimizing or clearing caches for the database.
+	"""
 	command = os.path.normpath(qenv.PYTHON2 + ' ' + qshot.ROOT +\
 							   '/sql/_maintenance/run_maintenance.py ' + action)
 	#if len(sys.argv)>1:
@@ -78,6 +91,9 @@ def maintenance(action):
 	_run(command, start=True, append_default_args=False)
 
 def run_jupyter():
+	"""
+	Launch a Jupyter Notebook server from qshot/scripts/jupyter folder.
+	"""
 	path = os.path.normpath('%s/scripts/jupyter' % qshot.PACKAGE_ROOT)
 	os.chdir(path)
 	LOG.info(NOTEBOOK_PATH);
@@ -86,11 +102,17 @@ def run_jupyter():
 jupyter = run_jupyter
 
 def show_history(what, projectname):
+	"""
+	Display the history of an entity by executing the history-tracking Python script.
+	"""
 	pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
 	_run(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
 
 #"C:\Program Files\VideoLAN\VLC\vlc.exe"   --loop --no-video-title-show  "N:\kardemommeby\feature\editorial\qshot_import\animatic00\q079.0_animatic00_v001\q079.0_animatic00_v001_h264.mov"
 def play_in_vlc(movie, fullscreen=False, loop=True, show_title=False):
+	"""
+	Play a specified movie file in VLC media player with optional fullscreen, loop, and title settings.
+	"""
 	for path in (r"C:\Program Files\VideoLAN\VLC\vlc.exe",
 	             r"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe",
 	             r"C:\qvisten_pipeline\programfiles\video\vlc-win32\vlc.exe",
@@ -107,18 +129,27 @@ def play_in_vlc(movie, fullscreen=False, loop=True, show_title=False):
 	_run(cmd, start=False)
 
 def _copy_command(command):
+	"""
+	Copy the provided command to the clipboard if DEBUGMODE is active.
+	"""
 	from qshot.qt import QtGui
 	if qshot.DEBUGMODE:
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command.replace('START ', ''))
 
 def kill_database_connections(instakill=False):
+	"""
+	Terminate active database connections, with an option for forceful termination.
+	"""
 	instakill = ' -instakill 1' if instakill else ''
 	command = ('python %s/scripts/kill_database_connections.py%s'
 	           % (qshot.PACKAGE_ROOT, instakill))
 	_run(command, True)
 
 def submit_slapcomp(projectname, shotnames):
+	"""
+	Submit a SlapComp task for the specified project and shots.
+	"""
 	if isinstance(shotnames, (list, tuple)):
 		shotnames = ' '.join(shotnames)
 	script = r'S:\pipeline\qscripts\qcache\qcache-dev\qcache\submit\submiters\submitSlapComp.py'
@@ -126,8 +157,10 @@ def submit_slapcomp(projectname, shotnames):
 			   % (script, projectname, shotnames))
 	_run(command, start=True)
 
-
 def show_cfx_manager():
+	"""
+	Launch the CFX Manager application for managing compositing effects.
+	"""
 	command = (
 		r'C:\Python37\python.exe %s\qshot\apps\cfx_manager\main.py'
 		% qshot.PACKAGE_ROOT
@@ -135,13 +168,16 @@ def show_cfx_manager():
 	_run(command, start=True)
 
 def _run(command, start=False, append_default_args=False, copy_to_clipboard=qshot.DEBUGMODE):
+	"""
+	Execute a command as a subprocess with logging, optionally in a new terminal window.
+	"""
 	LOG._log(loggers.INFO, command, None)
 	print(command)
 
 	command = os.path.normpath(command)
 	if append_default_args:
 		# Append some default args to commandline, like -database
-		# Make sure that the script that are being called support these arguments
+		# Make sure that the script that is being called supports these arguments
 		import _qshot_bootstrap
 		command += _qshot_bootstrap.simple_argstring()
 

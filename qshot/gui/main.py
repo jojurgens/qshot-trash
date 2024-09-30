@@ -53,7 +53,7 @@ from qshot import api
 from qshot.lib import qdebug
 from qshot import constants as c
 from qshot import loggers
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 qshot._RUNNING_GUI = True
 
 _tm = time.time()
@@ -1148,7 +1148,7 @@ class CreateEntityDialogs(object):
 		return dialog
 
 	def _trackDialog(self, entity_type, dialog):
-		# FixMe: Multiople dialogs of same type
+		# FixMe: Multiple dialogs of same type
 		# We don't really need this except when running Qt tests, so deal with it later
 		entity_type = entity_type.lower()
 

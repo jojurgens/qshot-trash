@@ -7,7 +7,8 @@ __all__ = ['RowDataX', 'DisplayData', 'GroupingRow']
 import time
 import datetime as dt
 import qshot
-from qshot import sdict, loggers, _timing as qtm
+from qshot import sdict, loggers
+import qshot.core._timing as qtm
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.dicts import DictMixin

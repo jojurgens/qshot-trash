@@ -7,7 +7,7 @@ import qshot.icons2 as qicons
 import qshot.gui.columns.icon_columns as icon_columns
 
 
-class ProjectFilesIconCell(qgrid.data.Cell):
+class ProjectFilesIconCell(object):
 
 	def __init__(self, *args, **kwargs):
 		self._steps = config_tasks.get_steps_all()

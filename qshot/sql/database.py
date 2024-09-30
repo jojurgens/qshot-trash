@@ -28,14 +28,20 @@ persist the SqLite database to disk, also pass -sqllite_file <path> or set
 ``QSHOT_SQLITE_FILE=<path>`. Note that not all of Qshot will work
 properly with SqLite unless you do this.
 
++-------------+-------------------+-----------------------------+
+| Cmd arg     | Env var           | Info                        |
++=============+===================+=============================+
+| -database   | QSHOT_DATABASE    | MySql URL                   |
++-------------+-------------------+-----------------------------+
+|             | QSHOT_MYSQL_URL   | MySql URL                   |
++-------------+-------------------+-----------------------------+
+| -testdb     | QSHOT_TEST_DB     | Use test database           |
++-------------+-------------------+-----------------------------+
+| -sqlite     | QSHOT_SQLITE      | Use SQLite                  |
++-------------+-------------------+-----------------------------+
+| -sqlite_file| QSHOT_SQLITE_FILE | Path to SQLite db file      |
++-------------+-------------------+-----------------------------+
 
-| Cmd arg      | Env var           | Info                        |
-| ------------ | ----------------- | ----------------------------|
-| -database    | QSHOT_DATABASE    | MySql URL                   |
-|              | QSHOT_MYSQL_URL   | MySql URL                   |
-| -testdb      | QSHOT_TEST_DB     | Use test database           |
-| -sqlite      | QSHOT_SQLITE      | Use SQLite                  |
-| -sqlite_file | QSHOT_SQLITE_FILE | Path to SQLite db file      |
 """
 
 import os

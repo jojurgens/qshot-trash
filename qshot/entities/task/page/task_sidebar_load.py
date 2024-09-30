@@ -16,8 +16,8 @@ except Exception as err:
 
 from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
 
-import qshot._timing
-_timing = qshot._timing.MAIN_TIMING['taskSideBar']
+import qshot.core._timing
+_timing = qshot.core._timing.MAIN_TIMING['taskSideBar']
 
 from qshot import loggers
 _log = loggers.getLogger('qshot.gui.SIDEBAR.task_sidebar_load')

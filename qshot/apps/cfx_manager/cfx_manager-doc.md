@@ -1,5 +1,4 @@
-
-### CFX Manager
+# CFX Manager
 
 Happy gui for deciding CFX levels for groom and cloth on each shot in a sequence.
 The different levels are
@@ -11,7 +10,7 @@ The different levels are
 Launch by running `qshot\apps\cfx_manager\main.py`in Python 3.
 Python 2 can go to Hell.
 
-### App
+## App
 
 The main `CFxManager` app class owns the gui, and handles readiung and writing data.
 
@@ -25,7 +24,7 @@ The main `CFxManager` app class owns the gui, and handles readiung and writing d
      using `cfx_data.qshot_to_houdini()`.
    - Henrik does his thing with teh data
 
-### Gui
+## Gui
 
 
 *  **`Dialog`**:

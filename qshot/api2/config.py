@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 __all__ = ['Config2']
 
 import os

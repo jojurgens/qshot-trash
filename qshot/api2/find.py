@@ -1,41 +1,3 @@
-"""
-
-
-# qshot3
-
-find('User', [
-		['status', 'is' 'active'],
-		['info', 'is_not', 'Service User']
-	]
-)
-
-find('User', {
-	'conditions': [
-		['status', 'is' 'active'],
-		['info', 'is_not', 'Service User']
-	],
-	'operator': 'any'
-	}
-)
-# .....................................................
-
-# qshot4
-find('User', [
-	['or', [
-		['status', 'is' 'active'],
-		['info', 'is_not', 'Service User']
-	]]]
-)
-
-
-find('User', [
-	['or', [
-		'status is active',
-		'info is_not "Service User"'
-	]]]
-)
-"""
-
 from __future__ import absolute_import
 from qshot.qsix import basestring, long
 
@@ -96,7 +58,6 @@ def _gui_find_one(*args, **kwargs):
 	kwargs.pop('map_entity', None)
 	return _gui_find_one(map_entity=False, *args, **kwargs)
 
-
 def find(entity_type,
          magic         = None,
          fancyfilters  = None,
@@ -122,8 +83,7 @@ def find(entity_type,
          **kwargs
          ):
 	# type: (Any) -> entitylist.EntityList
-	"""
-    Search for and return records of the specified entity type.
+	""" Search for and return records of the specified entity type.
 
 	+---------------------+----------------+----------------------------------------------------------------------------------------+
 	| Name                | Type           | Description                                                                            |
@@ -240,10 +200,19 @@ def find(entity_type,
 	if conditions and fancyfilters:
 		raise ArgumentError("Can't pass conditions and filters at the same time")
 
-	if conditions and isinstance(conditions[CONDITIONS], dict):
-		# Sanitize - condition dict with another condition dict inside
-		conditions = conditions[CONDITIONS]
-		assert CONDITIONS in conditions
+	if conditions:
+		if isinstance(conditions, dict):
+			if isinstance(conditions['conditions'], dict):
+				# Sanitize - condition dict with another condition dict inside
+				# should maybe move this to query, or have a cleanup conditions function
+				# Shut up, amateur. Conditions should have their own class that do all validation and cleaning
+				# I disagree, too much fanciness already. Make a standalone clean functions
+				conditions = conditions[CONDITIONS]
+				assert CONDITIONS in conditions
+		elif isinstance(conditions, list):
+			conditions = {CONDITIONS: conditions, FILTER_OPERATOR: 'all'}
+		else:
+			raise TypeError('conditions: expected dict')
 
 	if conditions and list(conditions.keys()) == [CONDITIONS]:
 		conditions[FILTER_OPERATOR] = ALL
@@ -453,13 +422,15 @@ def _gui_find(*args, **kwargs):
 		# Deprecated, but allowing this in order to provide diff compatibility with dev branch
 		##raise _qshot.ArgumentError('Cannot pass map_entity to _gui_find')
 		kwargs.pop('map_entity', None)
-	return _fnd(map_entity = False,
-				add_custom_columns = (
-					kwargs.pop('add_custom_columns', True)
-					and not kwargs.get('columns')
-					and not kwargs.get('qq_group_by') and not kwargs.get('group_by')
-				),
-				*args, **kwargs)
+	return _fnd(
+		map_entity = False,
+		add_custom_columns = (
+			kwargs.pop('add_custom_columns', True)
+			and not kwargs.get('columns')
+			and not kwargs.get('qq_group_by')
+			),
+		*args, **kwargs
+	)
 
 def _gui_find_one(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""

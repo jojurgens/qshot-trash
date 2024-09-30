@@ -9,6 +9,7 @@ import qshot.qt.widgets.tabwidget
 import qshot.icons2 as qicons
 from qshot.lib.qdebug import typecheck
 import qshot.qt.spyder.icon_manager as ima
+from qshot.core import _timing
 
 from .circlejerk import *
 
@@ -74,8 +75,8 @@ class LazyWidget(QtGui.QWidget):
 					self.child_widget.__class__.__name__, time.time()-tm
 				))
 
-			loggers.MAIN_TIMING['subTabs'].setdefault(self._tabName_tabLabel[0], [])
-			loggers.MAIN_TIMING['subTabs'][self._tabName_tabLabel[0]].append(time.time()-tm)
+			_timing.MAIN_TIMING['subTabs'].setdefault(self._tabName_tabLabel[0], [])
+			_timing.MAIN_TIMING['subTabs'][self._tabName_tabLabel[0]].append(time.time()-tm)
 
 			# Emit tabWidget tabName, tabLabel, lazyWidget, tab
 			# Picked up by Page.subTabBuilt2018()

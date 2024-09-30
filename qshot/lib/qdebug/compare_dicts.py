@@ -14,7 +14,7 @@ def compare_dicts(
 ):
     # type: (...) -> list
     """
-    Compare two dictionaries and report mismatches between them.
+    Compare two dicts and report mismatches between them.
 
     Example:
         >>> compare_dicts(
@@ -54,7 +54,7 @@ def compare_dicts(
         return a == b
 
     def do_compare(a, b, errors, prefix, raise_on_error, ignore_missing_1, ignore_missing_2):
-        """Recursively compare dictionaries and handle nested structures."""
+        """Recursively compare dicts and handle nested structures."""
         for k in sorted(a.keys()):
             if k not in b:
                 # If key is missing in 'b' and not ignored, report error
@@ -62,7 +62,7 @@ def compare_dicts(
                     print("Missing expected key '%s' in second dict (1)" % k)
                     report_error(prefix + '.' + k, a[k], None, errors, raise_on_error)
             elif isinstance(a[k], dict):
-                # Recursively compare nested dictionaries
+                # Recursively compare nested dicts
                 compare_dicts(
                     a=a[k],
                     b=b[k],
@@ -146,7 +146,7 @@ def test_compare_dicts():
     )
     assert errors == []
 
-    # Test case: both dictionaries are identical
+    # Test case: both dicts are identical
     errors = compare_dicts({'a': {'b': 2}}, {'a': {'b': 2}}, prefix='identical')
     assert errors == []
 
@@ -174,7 +174,7 @@ def test_compare_dicts():
     )
     assert errors == [['deep_missing_key_in_a.a.b.c.d.e', None, 9]]
 
-    # Test case: deeply nested identical dictionaries
+    # Test case: deeply nested identical dicts
     errors = compare_dicts(
         {'a': {'b': {'c': {'d': {'e': 10, 'f': {'g': 11}}}}}},
         {'a': {'b': {'c': {'d': {'e': 10, 'f': {'g': 11}}}}}},
@@ -217,7 +217,7 @@ def test_compare_dicts():
     )
     assert errors == [['missing_keys_no_ignore.a', 1, None], ['missing_keys_no_ignore.c', None, 3]]
 
-    # Test case: missing keys in nested dictionaries
+    # Test case: missing keys in nested dicts
     errors = compare_dicts(
         {'a': {'b': 2}, 'd': {'e': 5}},
         {'a': {'c': 3}, 'd': {}},

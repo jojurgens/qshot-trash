@@ -72,8 +72,8 @@ def _debug_saveRestoreWidget(self):
 	                                    namedStyleSheet='greyButton2')
 
 	def printTiming():
-		import qshot._timing
-		qshot._timing.printTiming2016(None)
+		import qshot.core._timing
+		qshot.core._timing.printTiming2016(None)
 
 	timingButton = qtw.PushButton(DADDY.gui, '',
 			                      clicked = printTiming,
@@ -222,8 +222,8 @@ class _DebugBox(QtGui.QWidget):
 			box._debug_printing = state
 
 	def printTiming(self):
-		import qshot._timing
-		qshot._timing.printTiming2016(None)
+		import qshot.core._timing
+		qshot.core._timing.printTiming2016(None)
 
 class BookMarkButton(qtw2.PushButton):
 	def boom(self):

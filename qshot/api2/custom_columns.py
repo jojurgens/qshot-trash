@@ -149,47 +149,72 @@ class ColumnSchemaCache(object):
 		cls._schemas_by_project.clear()
 
 
-def get_schema(project, link_type, code, datatype='', name='', category='',
-               default_value=None, default_visible=False, gui_visible=True,
-               description='', list_values=None,
-               create_missing=False, commit=COMMIT, sqla_record=False, **args):
-	"""
-    Retrieve or create a ColumnSchema object based on the provided parameters.
+def get_schema(
+	    project,
+	    link_type,
+	    code,
+	    datatype = '',
+	    name = '',
+	    category = '',
+	    default_value = None,
+	    default_visible = False,
+	    gui_visible = True,
+	    description = '',
+	    list_values = None,
+	    create_missing = False,
+	    commit = COMMIT,
+	    sqla_record = False,
+	    **args
+	):
+	# type: (...) -> ColumnSchema
+	""" Retrieve or create a `qshot.sql.model.ColumnSchema` object based on the provided parameters.
 
-    :param project:
+    Args:
+        `project`: str
         Project code or entity that the custom column belongs to.
-    :param link_type: ``str``
-        The link type of the column, e.g. "Shot".
-    :param code: ``str``
-        The unique code of the column, e.g. "Shot/simulation/start_time".
-    :param datatype: str, optional
-        The datatype of the column, e.g. 'float', 'bool', 'list'.
-    :param name: ``str, optional``
-        The display name of the column, e.g. "Start Time".
-    :param category: ``str, optional``
-        The category that the column belongs to, e.g. "Simulation".
-    :param default_value: ``str or None, optional``
-        The default value of the column.
-    :param default_visible: ``bool, optional``
-        Whether the column is visible by default in the GUI.
-    :param gui_visible: ``bool, optional``
-        Whether the column is visible at all in the GUI.
-    :param description: ``str, optional``
-        A helpful description for the column.
-    :param list_values: ``List[str] or None, optional``
-        A list of allowed values for the column if the datatype is a list.
-    :param create_missing: ``bool, optional``
+        `link_type`: str
+            The entity type or table that the custom column is linked to,
+            e.g., 'Shot' or 'Asset'.
+        `code`: str
+            Internal name. Usually projectname/entitytype/columnname,
+            e.g., 'kutoppen/Shot/framing'.
+        `datatype`: str
+            The type of data stored in the column: 'str', 'int', 'float', 'bool' - or 'list' (unsupported).
+        `name`: str, optional
+            Pretty GUI display name. Not the same as `code`.
+        `category`: str, optional
+            Optional. Mainly for grouping columns into submenus in the QGrid column menus.
+        `default_value`: str or None, optional
+            The value used as default for entities that don't have an actual `CustomColumn`
+            record for this schema. Can be an empty string or a preset default.
+        `default_visible`: bool - default False
+            Make column visible by default in relevant Qshot GUI.
+        `gui_visible`: bool - default True
+            If set to False, the column is hidden in the GUI but still exists in the database.
+        `description`: str, optional
+            Explanation of what the column is for.
+            Primarily for display in the Custom Column editor GUI.
+        `tagstr`: str, optional
+            A list of tags separated by `#`. Not currently in use in the GUI.
+        `editable`: bool - default True
+            Whether the column value can be modified through the GUI.
+            It is always editable with the API.
+        `list_values`: List[str] or None, optional
+            For use with columns with datatype `list`.
+            Contains the possible list values as a comma-separated string.
+            Not sure if this is supported...
+        `create_missing`: bool - default False
         Whether to create a new column if one with the given code does not exist.
-    :param commit: ``bool, optional``
+        `commit`: bool - default True
         Whether to commit the new schema to the database.
-    :param sqla_record: ``bool, optional``
+        `sqla_record`: bool - default False
         Whether to retrieve the schema from the database as a SQLA record.
-    :param args: ``dict, optional``
-        Additional keyword arguments to be passed to the ColumnSchema constructor.
+        `args`: dict, optional
+            DEPRECATED! Additional keyword arguments to be passed to the ColumnSchema constructor.
 
-    :return: ColumnSchema object
-        The retrieved or newly created ColumnSchema object.
-    """ # ChatGPT
+    Returns:
+        `qshot.sql.model.ColumnSchema` object: The retrieved or newly created `ColumnSchema` record.
+    """
 
 	from . import cache, resolve
 
@@ -252,6 +277,23 @@ def get_schema(project, link_type, code, datatype='', name='', category='',
 		# Create a new ColumnSchema object with given attributes
 		schema = ColumnSchema(**args)
 
+		# Explicit is better than implicit:
+		"""
+		schema = ColumnSchema(
+			link_type=link_type,
+			code=code,
+			name=name or code.split('/')[-1].replace('_', ' ').capitalize(),
+			datatype=datatype,
+			default_value=default_value,
+			gui_visible=gui_visible,
+			description=description,
+			category=category,
+			list_values=list_values,
+			default_visible=default_visible,
+			project=project
+		)
+		"""
+
 		if commit:
 			# Add schema to session and clear cache
 			schema.add_to_session(True)
@@ -259,10 +301,12 @@ def get_schema(project, link_type, code, datatype='', name='', category='',
 
 	return schema
 
+
 def get_column_name(link_type, projectname, code):
-	"""
-	Get schema by column name. Usually this is ``projectname/entity_type/column_name``
-	- for example ``Movie/shot/megaSim``. For custom columns on none-project entity types,
+	"""Get schema by column name.
+
+	Usually this is ``projectname/entity_type/column_name`` - for example
+	``Movie/shot/megaSim``. For custom columns on none-project entity types,
 	its's ``entity/column_name`` - for example ``Project/myColumn``.
 	"""
 	if link_type=='Project':
