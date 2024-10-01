@@ -2,6 +2,7 @@
 #       so they can't actually be used at the same time!
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
+from __future__ import absolute_import
 from qshot.qsix import basestring, long, map2
 
 import sys
@@ -38,9 +39,9 @@ import qshot
 from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
 import qshot.thumbnail
+import qshot.lib.qtemplates as qtp
 from . import _base
 from . import db
-import qshot.lib.qtemplates as qtp
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

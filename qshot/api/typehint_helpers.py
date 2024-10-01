@@ -12,23 +12,48 @@ from qshot.sql.base import Base, EntityBase
 from .entitylist import *
 from .entitylist_base import EntityList, Entity
 
-ResolvableEntity   = Union[Base, EntityBase, Entity, sdict, dict, int]
-ResolvableProject  = Union[Project, ProjectEntity, sdict, dict, int, str]
-REsolvableUser     = Union[User, UserEntity, sdict, dict, int, str]
-ResolvableAsset    = Union[Asset, AssetEntity, Asset, sdict, dict, int]
-ResolvableUser     = REsolvableUser # oops, typo above
-ResolvableSequence = Union[Sequence, SequenceEntity, sdict, dict, int]
-ResolvableVersion  = Union[Version, VersionEntity, sdict, dict, int]
-ResolvableTask     = Union[Task, TaskEntity , sdict, dict, int]
-ResolvableTaskGroup= Union[TaskGroup, Entity , sdict, dict, int]
-
-EntityObject = Union[Base, EntityBase, Entity, sdict, dict] # NOT int!
-ProjectObject = Union[Project, ProjectEntity, sdict, dict] # NOT int!
+try:
+	ResolvableEntity   = Union[Base, EntityBase, Entity, sdict, dict, int]
+	ResolvableProject  = Union[Project, ProjectEntity, sdict, dict, int, str]
+	REsolvableUser     = Union[User, UserEntity, sdict, dict, int, str]
+	ResolvableAsset    = Union[Asset, AssetEntity, Asset, sdict, dict, int]
+	ResolvableUser     = REsolvableUser # oops, typo above
+	ResolvableSequence = Union[Sequence, SequenceEntity, sdict, dict, int]
+	ResolvableVersion  = Union[Version, VersionEntity, sdict, dict, int]
+	ResolvableTask     = Union[Task, TaskEntity , sdict, dict, int]
+	ResolvableTaskGroup= Union[TaskGroup, Entity , sdict, dict, int]
+	EntityObject = Union[Base, EntityBase, Entity, sdict, dict] # NOT int!
+	ProjectObject = Union[Project, ProjectEntity, sdict, dict] # NOT int!
+except:
+	# Somehow this fails in Nuke 12...
+	ResolvableEntity=ResolvableProject=REsolvableUser=ResolvableAsset = list
+	ResolvableUser=ResolvableSequence=ResolvableVersion=ResolvableTask=ResolvableTaskGroup = list
+	EntityObject=ProjectObject = list
 
 # All data types in Sql columns that we may use in filters:
-filterable_type = Union[str, int, float, bool, dt.datetime]
+try:
+	filterable_type = Union[str, int, float, bool, dt.datetime]
+except:
+	# somehow this failed with py2 in Nuke
+	filterable_type = [str, int, float, bool, dt.datetime]
 
-table_types = Union(*TABLE_LIST)
+try:
+	table_types = Union[TABLE_LIST]
+except:
+	try:
+		table_types = Union[
+			Activity, Asset, Assetfile, Audiofile, Candidate, Client, ColumnSchema, Computer,
+			Config, CustomColumn, CutItem, Cutlist, Department, GitLog, Movie, Note,
+			PlayItem, Playlist, Position, Project, ProjectCost, ProjectFile, ProjectService,
+			PublishEvent, Renderjob, Reply, Retired, Role, Scene, SchemaColumnDefault, Sequence,
+			Service, Shot, Shotgroup, Skattefunn, Slate, SmLightSetup, Software, SoftwareAssignment,
+			Stuff, Take, Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, User,
+			UserService, Version
+		]
+	except:
+		# Nuke 12 whatev...
+		table_types = list
+
 
 if 0:
 	# Some code for testing in IDE
