@@ -45,7 +45,7 @@ class AssetVariant(qshot.sdict):
 	  - `code`, `name`, `id`: Identifiers for the asset variant.
 	  - `rootdir`, `usdfile`, `full_path`: Various paths related to the asset.
 	  - `dev`, `pub`: Dicts containing details of development and published versions of the file, such as paths, existence status, creation and modification times.
-	  - `thumbnail`: A path or identifier for the file’s thumbnail.
+	  - `thumbnail`: A path or identifier for the file's thumbnail.
 
 	- **Entity and Context Data:**
 	  - `entity`, `entity_type`: Describe the entity this variant is associated with, such as an asset or project file.

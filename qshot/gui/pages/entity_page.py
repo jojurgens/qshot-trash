@@ -614,7 +614,7 @@ class EntityPage(object):
 		if self.pageGrid.sourceData() != self.ENTITY_LIST2:
 			qshot.RAISE_HELL('self.pageGrid.sourceData() != self.ENTITY_LIST2')
 
-		"""
+		""" waaaaat
 		self.__grid_rows = self._gridRowObjects()
 		self.__grid_sourcedata = self._gridSourceData()
 		self._loadDetailsPanel()
