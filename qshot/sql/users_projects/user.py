@@ -38,6 +38,7 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	__tablename__ =  'User'
 
 	fm            = sq.Column(sq.Integer, doc='ID of corresponding entry in ShitMaker')
+	pj            = sq.Column(sq.Integer, doc='ID of corresponding entry in Projectal')
 	tb            = sq.Column(sq.Integer, doc='ID of corresponding entry in TiffBiffen')
 	firstname     = sq.Column(sq.String(96),  default='')
 	middlename    = sq.Column(sq.Unicode(96), default=u'')

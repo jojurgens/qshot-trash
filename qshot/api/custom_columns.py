@@ -66,7 +66,7 @@ class ColumnSchemaCache(object):
         """
 		from . import cache, db
 
-		# Create a unique key to identify a schema in the cache
+		# Create a unique key to identify a schema in the cache - usually `project.code + entity.code`
 		if link_type == 'Project':
 			key = 'Project'
 		else:
@@ -605,7 +605,7 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 				return None
 		return None
 
-	if data[key]=='' and datatype in ('int', 'float', 'bool'):
+	if data.get(key)=='' and datatype in ('int', 'float', 'bool'):
 		return None
 	if datatype=='str':
 		value = data[key]

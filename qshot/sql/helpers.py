@@ -36,20 +36,22 @@ class _QUERY_NAMES:
 	assetsidebar_stuff = 'q::_asset_sidebar__get_stuff'
 	get_tags1 = 'saldkokqsodik'
 
-def execute_query(query_str,
-				  params = None,
-				  query_name = '',
-				  as_dict = True,
-				  scoped_session = False,
-				  print_query = False,
-				  print_timing=False,
-				  session = None,
-				  caller = '',
-				  inject = None,
-				  inject_entity_type = '',
-				  commit = True,
-				  precommit = False):
-
+def execute_query(
+	    query_str,
+	    params = None,
+	    query_name = '',
+	    as_dict = True,
+	    scoped_session = False,
+	    auto_replace_session = True,
+	    print_query = False,
+	    print_timing=False,
+	    session = None,
+	    caller = '',
+	    inject = None,
+	    inject_entity_type = '',
+	    commit = True,
+	    precommit = False
+	):
 	try:
 		if len(query_str) > 80:
 			# Query string may be too long to show in RollBar
@@ -64,7 +66,7 @@ def execute_query(query_str,
 
 	if qshot.REST_NO_SQLA:
 		qshot.RAISE_HELL('rest')
-	if not scoped_session:
+	if not scoped_session and auto_replace_session:
 		replace_sessions('_sq_exe')
 	if precommit:
 		qshot.RAISE_HELL('precommit')
