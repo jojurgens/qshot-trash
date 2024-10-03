@@ -82,3 +82,4 @@ __pycache__
 /docs_html
 
 /qshot/apps/projectal/_very_secret_password.py
+_very_secret_password.py

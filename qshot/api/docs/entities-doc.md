@@ -6,7 +6,7 @@ This documentation provides a detailed overview of the `Entity` and `EntityList`
 
 ## Table of Contents
 
-- [Qshot API Documentation: Entity and EntityList Classes](#qshot-api-documentation-entity-and-entitylist-classes)
+- [Api Entities](#api-entities)
   - [Table of Contents](#table-of-contents)
   - [Introduction](#introduction)
   - [Entity Class](#entity-class)
@@ -40,9 +40,9 @@ This documentation provides a detailed overview of the `Entity` and `EntityList`
 
 ## Introduction
 
-In the Qshot system, data is organized into entities such as Shots, Assets, Tasks, etc. These entities represent records in the database. The `Entity` class represents a single record, while the `EntityList` class represents a collection of entities.
+In Qshot, data is organized into enity types such as Shots, Assets, Tasks, etc. Each entity type exists as a separate table in the database. Each entity represents a row (record) in the database. While you can interact with Qshot's entities using raw SQL queries that simpoly return dicts, or full blown SqlAlchemy objects, you may find it easier to use the Entity objects used (for the most part) by Qshot's api.
 
-Understanding how to interact with these classes is essential for integrating with the Qshot API.
+However, some API areas are incomplete, particularly when linking entities (e.g., linking an asset to a shot or a shot to a sequence), which still requires SQLAlchemy. This is possible because the Qshot database server is in-house. If Qshot were to be used outside the studio, this kind of direct database access wouldn’t be possible for a number of security reasons (google 'Little Bobby Tables')).
 
 ---
 
@@ -54,7 +54,22 @@ The `Entity` class represents a single record in the Qshot system. It encapsulat
 
 ### Initialization
 
-Entities are usually not instantiated directly by users. Instead, they are returned by query methods such as `find()`. However, you can create an entity manually if needed.
+Entities are usually not instantiated directly by users. Instead, they are returned by query methods such as `find()` and `find_one()`. 
+
+```python 
+>>> from qshot.api2 import find, find_one 
+>>> projects = find('Project', year=1997)
+>>> projects
+<ProjectList (2 items) at 0x940D908L:  'gay_films_princesses_kiss', 'litago878'>
+>>> projects[0]
+ProjectEntity(id=1265)
+>>> projects[0].code
+u'gay_films_princesses_kiss'
+
+>>> find_one('Project', code='big_buck_bunny')
+ProjectEntity(id=98)
+```
+However, you can create an entity manually if needed.
 
 ```python
 from qshot.api import Entity
@@ -70,10 +85,10 @@ You can access entity data using attribute access or dict-like access.
 
 ```python
 # Attribute access
-print(entity.code)          # Output: 'SHOT_001'
+print(entity.code)      # Output: 'SHOT_001'
 
 # Dict-like access
-print(entity['code'])       # Output: 'SHOT_001'
+print(entity['code'])   # Output: 'SHOT_001'
 ```
 
 ### Updating Data
