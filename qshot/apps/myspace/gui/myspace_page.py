@@ -99,11 +99,11 @@ class Page(entity_page.EntityPage):
 
 		self.widget.daddy = self
 
-		from . import boobs
-		self.taskPane = boobs.TaskPanel(self.widget, self, self.app)
+		from . import panels
+		self.taskPane = panels.TaskPanel(self.widget, self, self.app)
 		self.gui.taskBoxLayout.addWidget(self.taskPane)
 
-		self.notePane = boobs.NotePanel(self.widget, self, self.app)
+		self.notePane = panels.NotePanel(self.widget, self, self.app)
 		self.gui.noteBoxLayout.addWidget(self.notePane)
 
 		if sys.version_info.major==3:

@@ -23,7 +23,7 @@
   - Qshot 3 (the one everytone is using these days) has two versions of the `api` - `qshot.api` and `qshot.api2`
   - Qshot 4 only has `qshot.api`, which is equivalent to `api2` in Qshot 3
   - All the `api.find()` stuff described here should work in either version - only relational queries are different in `api2`.
-  
+
 All examples here use `qshot.api` - replace with `qshot.api2` if needed in Qshot 3
 
 ## Using Test Database
@@ -32,7 +32,7 @@ Before trying out the examples in this tutorial, use either the test database or
 ```python
 import sys
 sys.argv.append('-sqlite')
-# or 
+# or
 sys.argv.append('-testdb')
 ```
 Or simply:
@@ -51,13 +51,13 @@ More here: [Qshot Credentials Management](./balle.md)
 ## Finding stuff
 
 ### find()
-`qshot.api.find()` is the main entry point for searching for stuff with Qshot's api. The api is a relatively user-friendly frontend to the database that hides most of the complexity of the database, and lets you search for data using a simple syntax. 
+`qshot.api.find()` is the main entry point for searching for stuff with Qshot's api. The api is a relatively user-friendly frontend to the database that hides most of the complexity of the database, and lets you search for data using a simple syntax.
 
 
 
 ```python
 # Finds a single project:
-projects = api.find('Project', code='test_project') 
+projects = api.find('Project', code='test_project')
 ```
 
 This returns a `ProjectList`, whose first (and only) member is a `ProjectEnity`:
@@ -74,9 +74,9 @@ We can also search for project that match ONE of a given list of values
 
 ```python
 api.find(
-	'Project', 
+	'Project',
 	code=['myBigBadMovie', 'myBigBadMovie-TheSequel', 'myBigBadMovie-3']
-) 
+)
 ```
 
 This will return all project whose *code* is one of those provided in the list argument.
@@ -84,7 +84,7 @@ This will return all project whose *code* is one of those provided in the list a
 To find only a single item, rather than a list, we can use `find_one()`. This will raise an exception if the result isn't *exactly* one entity, so only use it when filtering by ids, or when you know for certain that no other entity of given type has that name
 
 ```python
->>> api.find_one('Project', id=1234) 
+>>> api.find_one('Project', id=1234)
 <ProjectEntity MyMovie (1234)>
 ```
 
@@ -111,11 +111,11 @@ find_one('Shot', code='q001.0_s001.0', project_id=project.id)
 """Or use `find_one`:"""
 find_one('Project', code='test_project')
 # Result: <ProjectEntity test_project (1)>
- 
+
 ```
 ### Filters
 
-In the examples above, we used keyword arguments to specify what we were looking for. This is fine for simple queries, where we want to match ALL the conditions we provide. For more complex queries, we can use filters. 
+In the examples above, we used keyword arguments to specify what we were looking for. This is fine for simple queries, where we want to match ALL the conditions we provide. For more complex queries, we can use filters.
 
 Filters are a list of clauses that must all be met for a record to be returned.
 
@@ -125,7 +125,7 @@ find(<entity_type> [[<column>, <operator>, <value>]])
 ```
 
 Continuing with the above examples - to find projects where
-- Name starts with *'myBigBadMovie'*  
+- Name starts with *'myBigBadMovie'*
 - The project is NOT made in the year 1943
 
 we can write a query like this:
@@ -133,7 +133,7 @@ we can write a query like this:
 ```python
 api.find(
 	'Project',
-	[['code', 'startswith', 'myBigBadMovie'], 
+	[['code', 'startswith', 'myBigBadMovie'],
      ['year', 'is_not', 2017]]
 )
 ```
@@ -165,7 +165,7 @@ api.find(
 find('Shot', [
     [('cut_in', 'larger_or_equal;', 1000),
      ('cut_out', 'smaller_or_equal', 1200)
- ]]) 
+ ]])
 
 projects = find('Project', [
   ['status', 'is', 'active'],
@@ -187,10 +187,10 @@ And so on. Et cetera. Ad infinitum.
 
 When using filters or keyword arguments, queries are combined with the equivalent of SQL's `AND` operator, meaning the result will match all the conditions you provide. For more complex queries where you want to use the equivalent of SQL's `OR` operators, you can use condition dicts:
 
-To find an entity where 
+To find an entity where
  - column `foo` has value *bar*
  - **AND**
-   -  the column `type` is one of *'my_type'*, *'some_type'* and *'your_type'* 
+   -  the column `type` is one of *'my_type'*, *'some_type'* and *'your_type'*
    -  **OR** the `project_id` is 1
 ```python
 filters = [
@@ -232,7 +232,7 @@ This will return all shots where...
   - **OR**
    - (`cut_in` is smaller than 1000 **OR** `cut_out` is larger tha 1200)
 
-**NOTE:** 
+**NOTE:**
 
 The syntax for conditions dicts are kind of a bitch.  If your query has no OR clauses, it's better to stick to filter lists. It will be simplified in Qshot 4 - we'll see...
 
@@ -240,9 +240,9 @@ The syntax for conditions dicts are kind of a bitch.  If your query has no OR cl
 ## Example
 ```python
 """
-Please for the love of God and all that is holy, remember to 
+Please for the love of God and all that is holy, remember to
 activate the test environment before running any of the code
-in this page, or the REAL version of Qshot will be littered 
+in this page, or the REAL version of Qshot will be littered
 with projects named 'test_project'
 """
 from _qshot_bootstrap import setup_test_environment
@@ -267,11 +267,11 @@ api.create_shot('q001.0_s002.0', project=project, sequence=seq, cut_in=3001, cut
 from qshot.api import find, find_one
 
 # Simple Search: Finding a project by its code
-projects = find('Project', code='test_project') 
-# Result: `<ProjectList (1 items) at 0x27BC7C1AF08:  test_project>` 
+projects = find('Project', code='test_project')
+# Result: `<ProjectList (1 items) at 0x27BC7C1AF08:  test_project>`
 # This is a list-like class containing all matches
 
-projects[0] 
+projects[0]
 # Gets us `<ProjectEntity 'test_project', id=123>`
 
 find('Shot', project_id=project.id)
@@ -282,7 +282,7 @@ find('Shot', sequence_id=seq.id)
 
 find('Shot', project_id=project.id, sequence_id=seq.id)
 # Also gets all the shots belonging to that particular sequence.
-# The `project_id` clause is a waste of precious electrons, 
+# The `project_id` clause is a waste of precious electrons,
 # since we're already filtering by sequence
 
 # Now, look for a specific shot within the project:
@@ -293,7 +293,7 @@ More complex search with filters: Finding shots within a specific frame range
 ```python
 >>> shots = find(
 ...    'Shot', [
-...        ['cut_out', 'smaller_or_equal', 2500], 
+...        ['cut_out', 'smaller_or_equal', 2500],
 ...        ['project_id', 'is', project.id]
 ...    ]
 ... )
@@ -315,7 +315,7 @@ True
 
 >>> for s in shots:
 ... 	print('is: %i, code: %s, length: %i' % (s.id, s.code, s.cut_duration))
-... 
+...
 is: 1, code: q001.0_s001.0, length: 211
 is: 2, code: q001.0_s002.0, length: 78
 # Note that Qshot has automatically set the length of each shot (`cut_duration`),
@@ -377,7 +377,7 @@ You can also run queries with normal SQL. Rsults are returned as a list of dicts
 api.execute_query('SELECT * FROM Shot where id=123')
 ```
 
-Note that Qshot's table names are capitalized. This doesn't make any actual difference in raw SQL queries (unless we sitch to PostGres, oh no) 
+Note that Qshot's table names are capitalized. This doesn't make any actual difference in raw SQL queries (unless we sitch to PostGres, oh no)
 
 ```
 
@@ -403,7 +403,7 @@ To perform a simple search, specify the entity type along with one or more attri
 
 ## Examples
 
-Here's a complete working example that you can try to run. 
+Here's a complete working example that you can try to run.
 
 
 ```python
@@ -447,7 +447,7 @@ find('Shot', filters=[
 # Including Retired (deleted) entities in the search
 shots_including_retired = find('Shot', include_retired=True)
 # Output: List of Shot objects including those that are retired
-``` 
+```
 
 ------------------------------------------------------------------------------------------
 ## Condensed Summary
@@ -458,12 +458,12 @@ Thousands of lines of code and years of work condensed into a single TLDR. Paste
 Use `find()` (returns list) or `find_one()` (returns one record or raises if not exactly one found):
 ```
 find(
-    entity_type:str, 
-    filters: list|dict, 
+    entity_type:str,
+    filters: list|dict,
     colunmns: optional[list[str]], # which columns to return, defaukt is all
     group_by: optional[list[str]],
     order_by: optional[list[str]], # default is `code`
-    add_custom_columns: optional[bool], # Include project specific columns that are not poart of table schema. 
+    add_custom_columns: optional[bool], # Include project specific columns that are not poart of table schema.
     map_entity: optional[bool] # Cast returned rows to qshot entities or return dicts.
 )
 ```
@@ -471,7 +471,7 @@ find(
 * `find_one()` returns a single entity. `find()` returns a list of entities.
 * `entity_type` is name of table to search (Project, User, Asset, Sequence, Shot, Task, etc)
 * Filters can be simple lists
-  * `[['status', 'is', 'active'], ['year', 'is_not', 2016]]`) 
+  * `[['status', 'is', 'active'], ['year', 'is_not', 2016]]`)
 * Or dicts with 'all'/'any' operators
   * `{'operator': 'any', 'conditions': `[['status', 'is', 'active'], ['year', 'is_not', 2016]]`}`
 * Equality operators include `is`, `is_not`, `contains`, `startswith`, `endswith`, `smaller`, `larger`, `on`, etc.
@@ -485,51 +485,54 @@ Most have `tagstr` - a string of tags separated by '#'
 
 `code` is the name column used for all entity types. Generally unique globally, or unique within each project. Generally `AZaz_.-00` only allowed. Some types have `name` as well - this is generally for gui display and has no format or uniqueness restrictions.
 
-- **Asset**: 
+- **Asset**:
   - Columns: type, subtype
   - Relations: project, tasks, notes
-- **Project**: 
+- **Project**:
   - Columns: code, name, status, teqhnique, path_root, start_date, due_date
   - Relations: assets, tasks, sequences, shots, versions, many more...
-- **Sequence**: 
+- **Sequence**:
   - Columns: title, status, description
   - Relations: project, shots, tasks
-- **Shot**: 
+- **Shot**:
   - Columns: cut_in, cut_out
   - Relations: project, sequence, tasks, assets, versions
-- **Task**: 
+- **Task**:
   - Columns: status:str, users (m2m), usernames:str, bid_days:float, worked:float
   - Relations: project, sequence, shot, asset, taskgroup, taskwork, notes
-- **TaskGroup** (called Activity in gui): 
+- **TaskGroup** (called Activity in gui):
   - Columns: code, label
   - Relations: project, tasks, taskwork
-- **TaskWork** (called TimeLog in gui): 
+- **TaskWork** (called TimeLog in gui):
   - Columns: hours, status
   - Relations: project, task, taskgroup, user
-- **Version**: 
+- **Version**:
   - Columns: status, step, cut_in, cut_out
   - Relations: project, sequence, shot, notes
 
 
 ### SqlAlchemy Summary
 
-`qshot.api` is a user friendly frontend to the underlying SqlAlchemy model, which is provided by `qshot.sql.model`. 
+`qshot.api` is a user friendly frontend to the underlying SqlAlchemy model, which is provided by `qshot.sql.model`.
 
-All Qshot tables inherit from `Base`/`EntityBase` AND an instance of `sqlalchemy.orm.decl_api.Base`. 
+All Qshot tables inherit from `Base`/`EntityBase` AND an instance of `sqlalchemy.orm.decl_api.Base`.
 
 Session is managed internally, no need for engine setup. It auto-reconnects on timeout/errors in when running inside a gui.
 
-`Base` auto-fetches records if id is passed; otherwise, creates new. Use `add_to_session(commit=True)` to add/commit directly. 
+`Base` auto-fetches records if id is passed; otherwise, creates new. Use `add_to_session(commit=True)` to add/commit directly.
 
 
-Mixins (`ProjectLink`, `SequenceLink`, `ShotLink`, `Thumbnail`) extend tables with project, sequence, shot relationships, and thumbnail colums. 
+Mixins (`ProjectLink`, `SequenceLink`, `ShotLink`, `Thumbnail`) extend tables with project, sequence, shot relationships, and thumbnail colums.
+
 Helper columns `projectname`, `seqname` and `shotname` are set automatically upon linking, allowing user to filter by parent's `code` value.
 
 `Base` has `query()`, `add_to_session(commit:bool)` and `commit()` methods that can be used instead of going through the session
 
 `Base` also has helper methods for querying:
-- `find()`/`find_one()`: Similar to `query().filter().all()`. 
-  - Directly return records; supports `order_by`, `group_by`. 
+- `find()`/`find_one()`: Similar to `query().filter().all()`.
+  - Directly return records; supports `order_by`, `group_by`.
   - Auto eager-joins related tables when they are passed in `join_tables:list[str]`
   - Generally sufficient for none-reational queries
 - `find_by()`: Keyword argument filtering, equivalent to `filter_by` in SqlAlchemy.
+
+I repeat: Writing `session.query(Table).filter().all()` is redundant. `Table.find()` serves the same purpose, while Table.query() should be used for quries that require more advanced stuff, like joins. Use `Table.commit()`, not `session.commit()`

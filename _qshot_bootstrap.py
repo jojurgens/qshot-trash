@@ -1,4 +1,4 @@
-__version__ = '3.16.7-beta2c'
+__version__ = '3.16.7-beta2d'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging, re

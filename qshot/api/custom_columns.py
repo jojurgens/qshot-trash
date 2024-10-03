@@ -247,16 +247,16 @@ def get_schema(
 
 		# Create a new ColumnSchema record with given attributes
 		args.update({
-		    'link_type':       link_type,
-		    'code':            code,
-		    'name':            name or code.split('/')[-1].replace('_', ' ').capitalize(),
-		    'datatype':        datatype,
-		    'default_value':   default_value,
-		    'gui_visible':     gui_visible,
-		    'description':     description,
-		    'category':        category,
-		    'list_values':     list_values,
-		    'default_visible': default_visible,
+			'link_type': link_type,
+			'code': code,
+			'name': name or code.split('/')[-1].replace('_', ' ').capitalize(),
+			'datatype': datatype,
+			'default_value': default_value,
+			'gui_visible': gui_visible,
+			'description': description,
+			'category': category,
+			'list_values': list_values,
+			'default_visible': default_visible,
 		})
 
 		# if link_type is not 'Project', add 'project' attribute to args
@@ -329,11 +329,11 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
     ``entity`` - a resolvable entity, hash or database id
 
     ``schema`` can be any of the following:
-
      * An SqlAlchemy, CachedEntity or Entity instance
      * The schema code (either *projectname/link_type/code* or just the code - eg
        *myproject/shot/myproperty* or simply *myproperty*
      * The schema id
+	Looks for existing custom column entry on given entity and updates it if it exists - or creates a new one
 	"""
 	# todo: preserve db connection
 	# Removed resolving schemas based on their names - sha1: 8bd6111f5cd8a92674e3a126f1fdcb73b6e8e032
@@ -362,8 +362,6 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 		    entity.entity_type.lower(): entity
 		}
 		custcol = CustomColumn(**args)
-		if add_to_session:
-			custcol.add_to_session()
 
 	# Set the value
 	if schema.datatype in ('int', 'float'):
@@ -380,6 +378,8 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 	else:
 		custcol.value = value
 
+	if add_to_session:
+		custcol.add_to_session()
 	if commit:
 		custcol.commit()
 	return custcol
