@@ -18,9 +18,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		EDIT = qshot.DEBUGMODE # enables editing on some columns
 
 		columns = [
-			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
-			('thumbnail',     '',   'filmstrip',   False,   {'hidden': False}),
-			('id',            '',          'id',   False,   {'hidden': True}),
+			('hack',          '.',              'str',  False, {'width':15, 'hidden':True, 'private':True}),
+			('thumbnail',     '',        'filmstrip',   False, {'hidden': False}),
+			('id',            '',               'id',   False, {'hidden': True}),
+			('pj',            'Projectal uuid', 'str',  True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 		    qshot.gui.columns.status.StatusColumn(width=20, gridConfig = gridConfig),
 			('code',          'Name',      'str',  True,   {'wordwrap': False}),
 			('title',         '',          'str',  True,   {}),

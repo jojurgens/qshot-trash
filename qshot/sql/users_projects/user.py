@@ -24,7 +24,6 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	   **email**            *String*       User's work email
 	   **email_private**    *String*       User's private email. This may be deprecated because of GDPR
 	   **firstname**        *String*
-	   **fm**               *Integer*      Qvisten only. The user's id in FileMaker
 	   **info**             *String*       Usually the user's job title
 	   **lastname**         *Unicode*
 	   **location**         *String*       Oslo, external, Kristiansand, etc
@@ -37,7 +36,6 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	"""
 	__tablename__ =  'User'
 
-	fm            = sq.Column(sq.Integer, doc='ID of corresponding entry in ShitMaker')
 	pj            = sq.Column(sq.Integer, doc='ID of corresponding entry in Projectal')
 	tb            = sq.Column(sq.Integer, doc='ID of corresponding entry in TiffBiffen')
 	firstname     = sq.Column(sq.String(96),  default='')

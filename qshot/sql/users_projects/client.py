@@ -15,7 +15,6 @@ class Client(base.EntityBase, base.DeclarativeBase):#, mixin.QprojectMixin):
     mail       = Column(String(128))
     phone      = Column(String(128))
     web        = Column(String(128))
-    fm         = Column(Integer)
     about      = Column(Text)
     sync_date  = Column(DateTime)
 

@@ -22,7 +22,6 @@ CREATE TABLE `qa_projectcost` (
 class ProjectCost(base.EntityBase, base.DeclarativeBase):
 	__tablename__ = "ProjectCost"
 
-	fm         = Column(Integer)
 	code       = Column(String(128))
 	details    = Column(String(128))
 	total_cost = Column(Integer)

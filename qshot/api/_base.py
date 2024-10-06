@@ -34,7 +34,7 @@ DEFAULT_PROJECT_COLUMNS = (
     'Project.path_root', 'Project.path_unc', 'Project.path_template',
     'Project.name', 'Project.project_type',
     'Project.technique', 'Project.fps', 'Project.department',
-    'Project.properties', 'Project.fm', 'Project.tb',
+    'Project.properties', 'Project.tb',
     'Project._thumbnail', 'Project.resolution', 'Project.url'
 )
 

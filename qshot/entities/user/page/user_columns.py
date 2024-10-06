@@ -32,20 +32,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('thumbnail',     '',       'thumbnail',  False,    {}),
 			('id',            'Database id',  'int',  False,    {'hidden': True, 'columnGroup': 'Database'}),
 			('tb',            'TidsBanken id','int',  True,     {'hidden': True, 'columnGroup': 'Database'}),
-			#('fm_shortname', fm+'Shortname', 'str',  True,     {'hidden': True, 'columnGroup': 'Database'}),
-			#('fm_nickname',  fm+'Nickname',  'str',  True,     {'hidden': True, 'columnGroup': 'Database'}),
+			('pj',            'Projectal uuid','str', False,    {'hidden': True, 'columnGroup': 'Database'}),
 			('firstname',     'First Name',   'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('lastname',      'Last Name',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('name',          '',             'str',  True,     None),
 		    #('code',         '',             'str',  True,     {'hidden': True, 'multiEdit':False}),
 		    ('shortname',     'Shortname',    'str',  True,     {'hidden': False,'multiEdit':False}),
 			('login',         'Computer Login','str', True,     {'hidden':False}),
-		    #('aliases',      '',             'str',  True,     {'hidden': True, 'multiEdit':True}),
-		    #('signature',    'Signature',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('email',         '',             'str',  True,     {'multiEdit':True}),
 			('email_private', 'Email Private','str',  True,     {'multiEdit':True}),
 			('phone',         '',             'str',  True,     {'multiEdit':True}),
-			#('shotgun_status''',             'str',  True,     {'hidden': not IS_DEV}),
 			#('tag_str',      'Tags',         'str',  True,     {'wordwrap':True}),
 			('title',          'Projectal Id','str',  True,    {'hidden': True, 'columnGroup': 'Database'}),
 		    ('payment_type',  '',             'str',   True,    {'hidden': True, 'multiEdit':True}),
@@ -76,10 +72,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		                 'name': 142,
 		                 'phone': 70,
 		                 'sg': 40,
-		                 'shotgun_status': 40,
 		                 'tag_str': 144,
-		                 'thumbnail': 27,
-		                 'timetracker_id': 40}
+		                 'thumbnail': 27
+						 }
 
 
 		self.columns = []

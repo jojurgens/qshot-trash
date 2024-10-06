@@ -393,6 +393,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	sequence_type = sq.Column(sq.String(32), default=True)
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 	current_step = sq.Column(sq.String(32))
+	pj           = sq.Column(sq.String(128), info={'no_events': True})
 
 	#@sq.orm.validates('code')
 	def _validate_code2(self, key, value):
@@ -1272,7 +1273,6 @@ if not TASK_REFACTOR:
 			   'code':           'NFI code',
 			   'label':          'Readable NFI code',
 			   'number':         'NFI number',
-			   'fm':             'Qore database id',
 			   'version':        'NFI accounts version',
 			},
 			'default_str': ['category_label', 'label', 'description'],
@@ -1289,7 +1289,6 @@ if not TASK_REFACTOR:
 		number              = _column('number',         sq.Integer)     # type: int # type: ignore
 		version             = _column('version',        sq.Integer)     # type: int # type: ignore
 		#disabled           = _column('disabled',        sq.Boolean)     # type: bool # type: ignore
-		fm                  = _column('fm',             sq.Integer)     # type: int # type: ignore
 		qvisten_custom      = _column('qvisten_custom', sq.Integer,
 			                          doc='NOT an NFI Activity')        # type: int # type: ignore
 		description         = _column('description',    sq.String(1024)) # type: str # type: ignore
@@ -1344,8 +1343,6 @@ if not TASK_REFACTOR:
 		"""
 		__tablename__ = 'TaskGroup'
 
-		fm              = _Col(sq.Integer,
-			                   'Filemaker/Qore id')                                # type: int # type: ignore
 		tb              = _Col(sq.Integer,
 			                   'Tidsbanken id')                                    # type: int # type: ignore
 
@@ -1662,7 +1659,6 @@ if not TASK_REFACTOR:
 		step      = sq.Column(sq.String(32), info={'no_events': True})
 		hours     = sq.Column(sq.Float) # type: float # type: ignore
 		comment   = sq.Column(sq.Unicode(1024))
-		fm        = sq.Column(sq.Integer, info={'no_events': True})
 		status    = sq.Column(sq.String(32), info={'no_events': True})
 		#groupname = sq.Column(sq.String(128), info={'no_events': True})
 		taskgroup_name = sq.Column(sq.String(256), info={'no_events': True})
@@ -2269,7 +2265,6 @@ class Skattefunn(Base, DeclarativeBase):
 	username      = sq.Column(sq.Unicode(128))
 	date          = sq.Column(sq.Date)
 	hours         = sq.Column(sq.Float)
-	#fm           = sq.Column(sq.Integer)
 	tt            = sq.Column(sq.Integer)
 	key           = sq.Column(sq.String(32))
 	code          = sq.Column(sq.String(512))

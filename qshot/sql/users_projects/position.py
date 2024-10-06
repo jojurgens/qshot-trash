@@ -51,7 +51,6 @@ class Role(base.EntityBase, base.DeclarativeBase):
 	responsibility = Column(Text)
 	requirements   = Column(Text)
 	bonus          = Column(Text)
-	fm             = Column(Integer)
 	sync_date      = Column(DateTime)
 	sync_status    = Column(String(256))
 
@@ -90,27 +89,17 @@ class Position(base.EntityBase, base.DeclarativeBase):
 
 		##self.department = department
 		##if self.department:
-		##	self.department_fm = kwargs.get('department_fm') or department.fm
 		##	self.departmentname = kwargs['department'].code
-
-		if user and not kwargs.get('user_fm'):
-			kwargs['user_fm'] = user.fm
-		if project and not kwargs.get('project_fm'):
-			kwargs['project_fm'] = project.fm
-		#	#self.user = user
-		#kwargs['user_fm'] = kwargs.get('user_fm') or user.fm
 
 		# project is the Qshot project. In cases where we're syncing a Qore
 		# project that do not exist in Qshot yet, we will only set project_fm,
 		# which is the id of the Qore project
 		#self.project    = project
-		#self.project_fm = kwargs.get('project_fm') or project.fm
 
 		super(Position, self).__init__(**kwargs)
 
 
 	id = Column(Integer, primary_key=True)
-	fm = Column(Integer)
 
 	# Name is usually inherited from Role, but we do set that value on
 	# each Position record, since that's easier to deal with instead of having to

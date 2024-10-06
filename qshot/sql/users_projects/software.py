@@ -12,7 +12,6 @@ SELECT
   swa.user_id,
   swa._username,
   usr.shortname AS "user.shortname",
-  usr.fm as "user.fm",
   #swa._softwarename,
   swa.software_id,
   sw.code as 'sw.code',
@@ -29,7 +28,6 @@ class Software(base.EntityBase,
 			   base.Thumbnail_mixin):
 	__tablename__ = "Software"
 
-	fm          = Column(Integer)
 	code        = Column(String(128))
 	name        = Column(String(128))
 	type        = Column(String(128))

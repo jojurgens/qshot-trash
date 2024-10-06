@@ -23,5 +23,4 @@ class Department(base.EntityBase, base.DeclarativeBase):#, mixin.QprojectMixin):
 
     code = Column(String(128))
     order = Column(Integer)
-    fm = Column(Integer)
     sync_date = Column(DateTime)

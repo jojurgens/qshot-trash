@@ -23,7 +23,7 @@ def create_project(
     tag_str: str = '',                 # String of tags associated with the project.
     properties: str = '',              # Additional properties or metadata related to the project.
     department: int = 0,               # Department ID related to the project.
-    fm: Optional[int] = None,          # ID from FileMaker system, if integrated.
+    pj: Optional[str] = None,          # UUID from Projectal, if integrated.
     tb: Optional[int] = None,          # ID from TidsBanken system, if integrated.
     qshot: bool = False,               # Boolean indicating if the project is a "Quick Shot" or similar feature.
     start_date: Optional[date] = None, # The starting date of the project.
