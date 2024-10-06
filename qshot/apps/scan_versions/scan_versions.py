@@ -341,6 +341,9 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 	# type: (list, str, str, str, Shot) -> None
 	for v in versions:
 		if set_version_status:
+				assert isinstance(set_version_status, basestring), TypeError(
+					'set_task_status (%s) should have been a string'
+				)
 			LOG.info("INFO: Set version status to '%s' on %s" % (set_version_status, v))
 			v.status = set_version_status
 
@@ -364,6 +367,9 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 				events.NO_EVENTS2 = True
 
 				LOG.info("INFO: Set task status to '%s'" % set_task_status)
+				assert isinstance(set_task_status, basestring), TypeError(
+					'set_task_status (%s) should have been a string'
+				)
 				task.status = set_task_status
 
 				if hasattr(task, 'comment'):

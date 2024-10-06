@@ -278,6 +278,7 @@ def get_task_link_type(task):
 
 
 def sort_tasks_by_step(entities):
+	# type: (list) -> dict
 	sortdict = {}
 	for i, e in enumerate(entities):
 		link_type = get_task_link_type(e)

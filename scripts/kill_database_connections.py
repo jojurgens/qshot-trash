@@ -1,4 +1,3 @@
-from __future__ import print_function
 import sys
 import socket
 
@@ -97,8 +96,8 @@ if __name__=='__main__':
 
 	if not args.instakill:
 		instant_death = raw_input(
-			'\nEnter 666 if you want to kill ALL database connections'
-			' IMMEDIATELY, or press Enter to continue...\n'
+			'\nEnter 666 if you want to kill ALL database connections IMMEDIATELY,'
+			'\nor press Enter to continue...\n'
 		)
 		if instant_death== '666':
 			args.instakill = True

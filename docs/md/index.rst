@@ -30,7 +30,10 @@ Newer docs of varying quality
    :caption: Auto Generated Drivel:
 
    sql-events.md
+
    note-note_applications.md
    pages-entity_page.md
    sidebar-sidebar.md
    delegates-delegates_filmstrips.md
+   projectal-api-details.md
+   projectal-api.md

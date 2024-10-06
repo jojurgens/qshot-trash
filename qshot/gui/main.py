@@ -20,6 +20,8 @@
 #     api.base > resolve
 #     startup - loggedInUSer
 #     maintenance -> maintenance/thumbnail
+#     entity_page_gui > helpers
+#
 
 
 import os, sys, time

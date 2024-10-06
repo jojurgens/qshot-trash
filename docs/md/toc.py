@@ -36,39 +36,33 @@ Newer docs of varying quality
 
 
 def copy_and_rename_md_files(source_folder, target_folder):
-##    # Walk up 3 levels from source_folder
-####    parent_folder = os.path.abspath(os.path.join(source_folder, "../../.."))
-##    
-##    # Look into folders named 'packages' and 'qshot'
-##    for subfolder in ['packages', 'qshot']:
-##        subfolder_path = os.path.join(source_folder, subfolder)
-    for root, dirs, files in os.walk(source_folder):
-        for file in files:
-            if file.endswith(".md") and 'trash' not in root and 'work' not in root:
-                parent_name = os.path.basename(root)
-                grandparent_name = os.path.basename(os.path.dirname(root))
+    # Walk up 3 levels from source_folder
+    parent_folder = os.path.abspath(os.path.join(source_folder, "../../.."))
+    
+    # Look into folders named 'packages' and 'qshot'
+    for subfolder in ['packages', 'qshot']:
+        subfolder_path = os.path.join(parent_folder, subfolder)
+        for root, dirs, files in os.walk(subfolder_path):
+            for file in files:
+                if file.endswith(".md") and 'trash' not in root and 'work' not in root:
+                    parent_name = os.path.basename(os.path.dirname(root))
+                    grandparent_name = os.path.basename(os.path.dirname(os.path.dirname(root)))
 
-                # Determine the prefix for the copied file
-                prefix = parent_name
-                if parent_name in ('docs', '_docs'):
-                    prefix = grandparent_name
-                
-                # Remove '-doc' or '-doc-' from the filename
-                new_filename = file.replace('-doc-', '-').replace('-doc', '')
-                if prefix != new_filename:
+                    # Determine the prefix for the copied file
+                    prefix = parent_name
+                    if parent_name in ('docs', '_docs'):
+                        prefix = grandparent_name
+                    
+                    # Remove '-doc' or '-doc-' from the filename
+                    new_filename = file.replace('-doc-', '-').replace('-doc', '')
                     new_filename = f"{prefix}-{new_filename}"
-                
-                # Copy the file to target_folder with the new name
-                target_path = os.path.join(target_folder, new_filename)
-                print(os.path.join(root, file), '->', target_path)
-                shutil.copyfile(os.path.join(root, file), target_path)
+                    
+                    # Copy the file to target_folder with the new name
+                    target_path = os.path.join(target_folder, new_filename)
+                    shutil.copyfile(os.path.join(root, file), target_path)
 
 
 if __name__ == "__main__":
     target_folder = os.path.dirname(__file__)
-    for sourcedir in (
-        r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot', 
-        r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\packages\qload_beta'
-    ):
-        copy_and_rename_md_files(sourcedir, target_folder)
     generate_toctree(target_folder, "index.rst")
+    copy_and_rename_md_files(target_folder, target_folder)
