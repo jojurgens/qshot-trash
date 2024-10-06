@@ -11,11 +11,7 @@ qshot.lib
    :maxdepth: 4
 
    ../modules/qshot.lib.daniels_funky_wrapper
-   ../modules/qshot.lib.daterange
-   ../modules/qshot.lib.dicts
    ../modules/qshot.lib.helpers
-   ../modules/qshot.lib.ipython_helpers
-   ../modules/qshot.lib.prettytable
    ../modules/qshot.lib.timedate
    ../modules/qshot.lib.video
 
@@ -30,26 +26,6 @@ daniels_funky_wrapper
     :show-inheritance:
 
 
-daterange
----------
-
-
-.. automodule:: qshot.lib.daterange
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-dicts
------
-
-
-.. automodule:: qshot.lib.dicts
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
 helpers
 -------
 
@@ -59,22 +35,11 @@ helpers
     :undoc-members:
     :show-inheritance:
 
-
-ipython_helpers
----------------
-
-
-.. automodule:: qshot.lib.ipython_helpers
-    :members:
-    :undoc-members:
-    :show-inheritance:
+video
+-----
 
 
-prettytable
------------
-
-
-.. automodule:: qshot.lib.prettytable
+.. automodule:: qshot.lib.video
     :members:
     :undoc-members:
     :show-inheritance:
@@ -90,11 +55,11 @@ timedate
     :show-inheritance:
 
 
-video
------
+daterange
+---------
 
 
-.. automodule:: qshot.lib.video
+.. automodule:: qshot.lib.daterange
     :members:
     :undoc-members:
     :show-inheritance:

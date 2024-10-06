@@ -1,27 +1,22 @@
 """
 Connect to Deadline's MongoDB database and perform various operations on it.
 
-## Classes
-
-- `SortedDict`: A subclass of `OrderedDict` that sorts its keys.
+**Classes**
 - `Job`: Represents a job in the Deadline system. Inherits from `SortedDict`.
 - `Props`: Represents the properties of a Deadline job. Inherits from `SortedDict`.
 
-## Functions
-
+**Functions**
 - `mongo_connect()`: Connects to the MongoDB database and initializes global variables.
 - `deadline_connect()`: Connects to the Deadline server.
 - `find_jobs()`: Queries the Deadline MongoDB database directly, bypassing the limitaions of Deadline's API.
 
-## Usage
+::
 
-```python
-jobs = find_jobs(user='jo.jurgens')
-for j in jobs:
-    jprops = j.Props
-    if isinstance(jprops.Ex7, int):
-        print(j._id, jprops.Name, jprops.Ex6, type(jprops.Ex6))
-```
+    jobs = find_jobs(user='jo.jurgens')
+    for j in jobs:
+        jprops = j.Props
+        if isinstance(jprops.Ex7, int):
+            print(j._id, jprops.Name, jprops.Ex6, type(jprops.Ex6))
 
 * The Job class has a save method that saves the job back to the Deadline API.
   This is necessary because injecting values directly into MongoDB can cause issues with Deadline.
@@ -164,13 +159,12 @@ def find_jobs(filters=None, projection=None, skip=0, limit=0, sort=None,
     https://pymongo.readthedocs.io/en/stable/api/pymongo/collection.html#pymongo.collection.Collection.find
 
     The `filter` argument is a Json dict document that all results
-    must match. For example:
+    must match. For example: ::
 
         >>> find_jobs({"Props.Name": "My Render Test"})
 
     - ``projection`` (optional): A list of field names that should be
-      returned, instead of returning the whole document. For example
-      ``{ '_id': 1, 'Props.Name': 1}``
+      returned, instead of returning the whole document. For example ``{ '_id': 1, 'Props.Name': 1}``
 
     - ``skip`` (optional): the number of documents to omit (from
       the start of the result set) when returning the results
@@ -186,7 +180,8 @@ def find_jobs(filters=None, projection=None, skip=0, limit=0, sort=None,
       operation. If the specified time is exceeded, the operation will be
       aborted
 
-   - ``simplify`` (optional): Leave out some data from the returned jobs that one rarely has any use for. Primarily MonTue Wed etc
+   - ``simplify`` (optional): Leave out some data from the returned jobs that one rarely
+      has any use for. Primarily MonTue Wed etc
     - ``kwargs``:  key/value pairs that are compiled to a filters dict.
        For example ``find_jobs(name='My Render Test')`` is equivalent to
       ``find_jobs({"Props.Name": "My Render Test"})``

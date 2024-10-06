@@ -1,7 +1,7 @@
 Modules: Apps
 ========
-
-
+`C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\docs\individual_modules\toc_apps.rst
+`
 .. toctree::
    :maxdepth: 4
 

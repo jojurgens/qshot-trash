@@ -1,11 +1,73 @@
 # -*- coding: utf-8-*-
-"""
-The `entity_page_gui.py` and `page_layout.py` scripts build the whole page
-layout, with sidebars and panels below and to the right. They are an
-absolute horror, with stupid hacks piled on top of each other over a
-period of 10 years or more. Rewriting it would be an absolute nightmare,
-so we probably never will - unless we change the whole layout to using ui files
-(which would be a hundred times easier to deal with). Sorry about this.
+
+"""`entity_page_gui.py` and `page_layout.py` build the whole page layout.
+
+They are an absolute horror, possiblyt the WORST code in all of Qshot -
+with stupid hacks piled on top of each other over a period of 10 years or
+more. Rewriting it would be an absolute nightmare, so we probably never
+will - unless we change the whole layout to using ui files (which would be
+a hundred times easier to deal with). Sorry about this.
+
+
+**Hierarchy:**
+
+- **EntityPage_Gui**:
+    Manages the overall gui of the entity page.
+   - **mainLayout** (`QHBoxLayout`):
+       The main horizontal layout containing the sidebar and main content.
+     - **page_layout_widget** (`PageLayout` instance):
+         Contains the main page layout components.
+       - **mainPageLayout** (`QHBoxLayout`):
+           Organizes the sidebar and main content area horizontally.
+         - **sidebarParent** (`SidebarParentWidget`):
+             Container for the sidebar.
+           - **sidebarWidgetMainLayout** (`QVBoxLayout`):
+               Arranges sidebar components vertically.
+             - **sidebar_tab** (`QWidget`):
+                 Holds the sidebar tabs.
+               - **_sidebar_layout** (`QVBoxLayout`):
+                   Layout for sidebar tabs and search controls.
+                 - **search_frame** (`QWidget`):
+                     Contains search controls.
+                   - **search_layout** (`QHBoxLayout`):
+                       Arranges search button and input field horizontally.
+                     - **searchButton_UGLY** (`QPushButton`/`FunkyLineEdit`):
+                         The search button and input field in the sidebar.
+         - **mainContent** (`QWidget`):
+             Container for the main content area.
+           - **mainContentLayout** (`QHBoxLayout`):
+               Layout for the main content components.
+             - **mainSplitter** (`QSplitter`):
+                 Splits the main content into left and right sections.
+               - **mainSplitter_contentLeft** (`QWidget`):
+                   Left side of the main splitter.
+                 - **mainSplitter_contentLeftLayout** (`QHBoxLayout`):
+                     Layout for the left content.
+                   - **centerSplitter** (`QSplitter`):
+                       Splits left content into top and bottom sections.
+                     - **centerSplitter_topContentWidget** (`QWidget`):
+                         Top content widget.
+                       - **centerSplitter_topContentLayout** (`QVBoxLayout`):
+                           Layout for the top content.
+                         - **centerTabWidget** (`StatefulTabWidget` or `CentralTabWidget`):
+                             Holds main tabs like grid and details view.
+                           - **gridWidget** (`QWidget`):
+                               Contains the grid view.
+                             - **grid_mainLayout** (`QVBoxLayout`):
+                                 Layout for the grid components.
+                     - **centerSplitter_bottomContentWidget** (`QWidget`):
+                         Bottom content widget.
+                       - **centerSplitter_bottomContentLayout** (`QVBoxLayout`):
+                           Layout for the bottom content.
+                         - **sub_tabs** (`EntityTabWidget`):
+                             Sub-tabs in the bottom pane.
+               - **mainSplitter_contentRight** (`_MainSplitterRight`):
+                   Right side of the main splitter.
+                 - **mainSplitter_contentRightLayout** (`QVBoxLayout`):
+                     Layout for the right content.
+                   - **rightPane** (`EntityTabWidget`):
+                       Right pane containing additional tabs or panels.
+
 """
 
 __all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget']
@@ -32,7 +94,7 @@ if TYPE_CHECKING:
 	import 	qshot.gui.pages.entity_page_gui
 
 _NEW_SPLITTER = True
-_DEBUG_LABEL = False
+_DEBUG_LABEL = 1
 _DEBUG_COLORS = False
 _DEMO = False
 
@@ -74,6 +136,9 @@ def WITH(x):
 
 
 class _Widget(QtGui.QWidget):
+	"""
+	A helper widget that can create layouts and add itself to a parent layout.
+	"""
 	def __init__(self, parent,
 	             objectName = '',
 	             parentLayout = None,
@@ -106,7 +171,13 @@ class _Widget(QtGui.QWidget):
 
 class PageLayout(_Widget):
 	"""
-	Builds the layout and default widgets in a Qshot page. This class has always
+	Builds the layout and default widgets in a Qshot page.
+	This class constructs the main page layout, including sidebars, main content area, and optional tabs.
+	It sets up the splitters, layouts, and widgets necessary for the page's structure.
+	"""
+	# piss:
+	"""
+	This class has always
 	been amazingly messy, but we're trying to clean it up. We *could* just use
 	a ui file, but that would make future changes to support QDockWidgets hard
 	to achieve.
@@ -161,6 +232,10 @@ class PageLayout(_Widget):
 		return self.__dict__[key]
 
 	def _buildPageLayout(self):
+		"""
+		Constructs the main page layout by setting up the main content areas, sidebars, and splitters.
+		Handles both cases where main tabs are used and where they are not.
+		"""
 		self._log.debug('')
 		# Doing some butt ugy refactor of this horrible mainTabs/tabDetails poop
 
@@ -219,6 +294,9 @@ class PageLayout(_Widget):
 		self.sidebarParent.raise_()
 
 	def _addSplitter_mainVertical(self):
+		"""
+		Adds the main vertical splitter dividing the main content area and the right pane.
+		"""
 		if _NEW_SPLITTER:
 			self.mainSplitter = StatefulSplitter2(self, self.appx,
 												  self.objectName()+'/mainSplitter',
@@ -240,11 +318,17 @@ class PageLayout(_Widget):
 		self.mainContentLayout.addWidget(self.mainSplitter)
 
 	def _addSplitter_mainVertical_leftSplitter(self):
+		"""
+		Adds the left content area within the main vertical splitter.
+		"""
 		self.mainSplitter_contentLeft, self.mainSplitter_contentLeftLayout = \
             _box(self, u'mainSplitter_contentLeft',
 		         self.mainSplitter, 'horizontal')
 
 	def _addSplitter_mainVertical_rightSplitter(self):
+		"""
+		Adds the right content area within the main vertical splitter.
+		"""
 		self.mainSplitter_contentRight = _MainSplitterRight(
 			self, objectName='mainSplitter_contentRight', direction='vertical'
 		)
@@ -252,6 +336,9 @@ class PageLayout(_Widget):
 		self.mainSplitter.addWidget(self.mainSplitter_contentRight)
 
 	def _addMainTabwidget(self):
+		"""
+		Adds the main tab widget or grid to the layout, depending on the configuration.
+		"""
 		self._log.debug('')
 		self.mainContentWidget, self.mainContentLayout = \
 		    _box(self, 'mainContent',  self.mainPageLayout, 'horizontal')
@@ -305,6 +392,9 @@ class PageLayout(_Widget):
 							_spacer(self.mainSplitter_contentLeftLayout, 1, 10)
 
 	def insertGrid(self, grid):
+		"""
+		Inserts the grid into the layout, handling both cases with and without main tabs.
+		"""
 		self.grid_mainLayout = grid.viewManager.setupLayout(self)
 		if _DEBUG_LABEL:
 			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
@@ -344,6 +434,9 @@ class PageLayout(_Widget):
 			self.centerSplitter_topContentLayout.addLayout(self.grid_mainLayout)
 
 	def insertToolbar(self, toolbar):
+		"""
+		Inserts the toolbar into the grid's main layout.
+		"""
 		if _DEMO:
 			b = qtw2.PushButton(self, 'TOOLBAR', minimumWidth=400, fixedHeight=40)
 			self.grid_mainLayout.insertWidget(1, b)
@@ -353,6 +446,9 @@ class PageLayout(_Widget):
 			self.grid_mainLayout.insertWidget(0, toolbar)
 
 	def insertDetailsTab(self, widget, label, icon):
+		"""
+		Inserts the details tab into the center tab widget.
+		"""
 		if qshot._CENTER_TABWIDGET and hasattr(self.centerTabWidget, '_centralTabRefactor2024'):
 			self.centerTabWidget._addSecondaryTab(widget)
 		else:
@@ -363,11 +459,17 @@ class PageLayout(_Widget):
 				widget.hide()
 
 	def insertSubTabs(self, tabWidget):
+		"""
+		Inserts the sub-tabs widget into the layout.
+		"""
 		#if _DEMO:
 		#	tabWidget = qtw2.PushButton(self, 'SUBTABS', minimumHeight=400)
 		self.centerSplitter_bottomContentLayout.addWidget(tabWidget)
 
 	def insertSidePanel(self, panel):
+		"""
+		Inserts the right side panel into the layout.
+		"""
 		self.mainSplitter_contentRightLayout.setContentsMargins(5,0,0,0) # ltrb
 		# removed some splitter code here - last seen in 99be60364919571c27b73ac22c38b088b0244c1d
 		self.mainSplitter_contentRightLayout.addWidget(panel)
@@ -420,6 +522,9 @@ def _debugLabel(parentLayout, text, direction='horizontal'):
 
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 class SidebarParentWidget(_Widget):
+	"""
+	Manages the sidebar widget and search functionalities on the left side of the page.
+	"""
 
 	def __init__(self, parent, page_type, projectname, has_text_search, sidebar_width, objectName):
 		super(SidebarParentWidget, self).__init__(parent, objectName=objectName)

@@ -1,6 +1,7 @@
 Commands
 =========
 
+`docs\packages\_commands.rst`
 
 
 
@@ -19,38 +20,6 @@ qshot.gui.actions
 
 
 .. automodule:: qshot.gui.actions
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-Create Entities
-----------------
-
-.. automodule:: qshot.gui.create_entities
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-QLoad
----------------
-
-.. automodule:: qshot.apps.published.actions
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-DragonFrame
--------------------------------
-
-.. automodule:: qshot.programs.dragon.actions
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-.. automodule:: qshot.programs.dragon.commands
     :members:
     :undoc-members:
     :show-inheritance:
@@ -89,40 +58,6 @@ Shot Actions
     :show-inheritance:
 
 .. automodule:: qshot.entities.shot.page.shot_actions
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-
-
-Footage/Versions
----------------
-
-.. automodule:: qshot.entities.version.scan_folders4
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-.. automodule:: qshot.entities.version.purge_frames
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-ProjectPaths
----------------
-
-.. automodule:: qshot.projectpaths.fix_paths
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-.. automodule:: qshot.projectpaths.commands.maya_filecommands
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-.. automodule:: qshot.projectpaths.commands.nuke_filecommands
     :members:
     :undoc-members:
     :show-inheritance:

@@ -1,7 +1,9 @@
-Moddules
+Core Piss
 =====
 
 Bla bla bla
+
+`C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\docs\individual_modules\toc_core.rst`
 
 Modules:
 --------
@@ -10,18 +12,8 @@ Modules:
    :maxdepth: 4
 
    packages/qshot
-   packages/qload_beta.gui.sidebar
-   packages/qload_beta.projectfile
-   packages/qload_beta
    packages/qshot.actions
-   packages/qshot.config
-   packages/qshot.config.tasks.projects
-   packages/qshot.config.tasks
    packages/qshot.core
-   packages/qshot.editorial.import_edit
-   packages/qshot.editorial
-   packages/qshot.editorial.subtitling
-   packages/qshot.editorial.subtitling.tests
    packages/qshot.entities.deadjob
    packages/qshot.entities.deadtask
    packages/qshot.filesys.projectpaths
@@ -31,7 +23,6 @@ Modules:
    packages/qshot.lib.qdead.commands
    packages/qshot.lib.qdead.events
    packages/qshot.lib.qdead.qshot_util
-   packages/qshot.lib.qdead
    packages/qshot.lib.qdebug
    packages/qshot.lib.qgraf.qgrafapi.farm
    packages/qshot.lib.qpath

@@ -2,25 +2,25 @@
 
 Manages and updates statuses on Qshot entities based on the status of various Deadline jobs.
 
-* `set_status` - Updates the status of versions and tasks based on a given
-Deadline even, such as `OnJobSubmitted`, `OnJobStarted`, `OnJobFinished` and so on.
-
-* `_decide_current_statuses` - Determines the appropriate statuses for
-both version and task based on the event type and the current status of
-related jobs or shots.
-
-* `_handle_deleted_job` - Adjusts status of versions and tasks when a Deadline job is deleted.
-
-* `job_status` - Fetches the current status of a job, taking
-into account specific characteristics like whether the job is queued or
-actively running.
-
-* `_batch_statuses` - Collects and returns statuses of all jobs in the
-same batch group as the given job. This information is used to assess the
-overall state of the batch operations.
-
-* `_get_all_shotjobs` - Retrieves all jobs related to a specific Qshot shot id,
-including those across various batch groups.
+* `set_status` -
+  Updates the status of versions and tasks based on a given
+  Deadline event, such as `OnJobSubmitted`, `OnJobStarted`, `OnJobFinished` and so on.
+* `_decide_current_statuses` -
+  Determines the appropriate statuses for both version and task based on the
+  event type and the current status of
+  related jobs or shots.
+* `_handle_deleted_job` -
+  Adjusts status of versions and tasks when a Deadline job is deleted.
+* `job_status` -
+  Fetches the current status of a job, taking into account specific characteristics
+  like whether the job is queued or actively running.
+* `_batch_statuses` -
+   Collects and returns statuses of all jobs in the
+   same batch group as the given job. This information is used
+   to assess the overall state of the batch operations.
+* `_get_all_shotjobs` -
+   Retrieves all jobs related to a specific Qshot shot id,
+   including those across various batch groups.
 """
 
 from __future__ import absolute_import
@@ -90,12 +90,12 @@ def set_status(event, job, shot_id, version, task, update_qshot=True,
 	Updates the status of versions and tasks based on a given event, and optionally updates QShot statuses.
 
 	The function follows these steps:
-	1. Resolves version and task entities based on input identifiers or objects.
-	2. Logs the initial action with resolved version and task details.
-	3. Depending on the event, decides on the new status for version and task or handles special cases.
-	4. Determines if updates should be made to QShot based on the resolved statuses.
-	5. Applies status updates to QShot entities if necessary and commits changes.
-	6. Cleans up or resets environment settings after operations.
+	* Resolves version and task entities based on input identifiers or objects.
+	* Logs the initial action with resolved version and task details.
+	* Depending on the event, decides on the new status for version and task or handles special cases.
+	* Determines if updates should be made to QShot based on the resolved statuses.
+	* Applies status updates to QShot entities if necessary and commits changes.
+	* Cleans up or resets environment settings after operations.
 
 	Args:
 		`event` (str): The type of event that triggers the status update.
@@ -196,9 +196,9 @@ def _decide_current_statuses(event, job, shot_id):
 	Decides the new statuses for both version and task based on the specified event and job context.
 
 	Args:
-		event (str): The type of event that has occurred which requires a status evaluation.
-		job (dict or int): The job object or identifier that is associated with the event.
-		shot_id (str): Identifier for the shot related to the job.
+		`event` (str): The type of event that has occurred which requires a status evaluation.
+		`job` (dict or int): The job object or identifier that is associated with the event.
+		`shot_id` (str): Identifier for the shot related to the job.
 
 	Returns:
 		tuple: A tuple containing the decided statuses for the version and task respectively.
