@@ -1,4 +1,5 @@
 import time
+import qshot
 from qshot.sql.model import Sequence, Task, User, Project, x_Task_User
 from  qshot.config.tasks.step import sort_tasks_by_step
 
@@ -7,7 +8,47 @@ from qshot.sql.helpers import execute_query
 from collections import OrderedDict
 
 
-def get_qshot_data():
+USE_FUNKY_CLASSES = True
+class QsTask(qshot.sdict):
+    def __init__(self, data):
+        self.id = data['id']
+        self.code = data['code']
+        self.step = data['step']
+        self.status = data['status']
+        self.bid_days = data['bid_days']
+        self.days_adjust = data['days_adjust']
+        self.pj = data['pj']
+
+        if USE_FUNKY_CLASSES:
+            self.users = list(map(QsUser, data['users']))
+        else:
+            self.users = data['users']
+
+    def __repr__(self):
+        text = f"<QsTask '{self.code}', '{self.status}', bid: {self.bid_days}"
+        if self.users:
+            text += ' - ' + ', '.join([u['login'] for u in self.users])
+        text += ">"
+        return text
+
+class QsUser(qshot.sdict):
+    __state__ = {}
+    def __new__(cls, data):
+        if data['id'] in cls.__state__:
+            return cls.__state__[data['id']]
+        return super(QsUser, cls).__new__(cls)
+
+    def __init__(self, data):
+        self.id = data['id']
+        self.pj = data['pj']
+        self.login = data['login']
+        self.__state__[self.id] = self
+
+    def __repr__(self):
+        return f"<QsUser '{self.login}', {self.id}, {self.pj}>"
+
+
+def get_qshot_data(projectcode):
 
     def dodingo():
         tm = time.time()
@@ -31,21 +72,24 @@ def get_qshot_data():
         """
         tm = time.time()
         sqlquery = """SELECT
-            seq.id AS 'sequence.id',
-            seq.code AS 'sequence.code',
-            seq.title AS 'sequence.title',
-            seq.status AS 'sequence.status',
-            seq.shot_count AS 'sequence.shot_count',
-            seq.cut_duration AS 'sequence.cut_duration',
-            seq.seconds AS 'sequence.seconds',
-            seq.pj AS 'sequence.pj',
-            t.id AS 'task.id',
-            t.code AS 'task.code',
-            t.step AS 'task.step',
-            t.status AS 'task.status',
-            t.pj AS 'task.pj',
-            u.id AS 'user.id',
-            u.pj AS 'user.pj',
+            seq.id            AS 'sequence.id',
+            seq.code          AS 'sequence.code',
+            seq.title         AS 'sequence.title',
+            seq.status        AS 'sequence.status',
+            seq.shot_count    AS 'sequence.shot_count',
+            seq.cut_duration  AS 'sequence.cut_duration',
+            seq.seconds       AS 'sequence.seconds',
+            seq.sequence_type AS 'sequence.sequence_type',
+            seq.pj        AS 'sequence.pj',
+            t.id          AS 'task.id',
+            t.code        AS 'task.code',
+            t.step        AS 'task.step',
+            t.status      AS 'task.status',
+            t.bid_days    AS 'task.bid_days',
+            t.days_adjust AS 'task.days_adjust',
+            t.pj    AS 'task.pj',
+            u.id    AS 'user.id',
+            u.pj    AS 'user.pj',
             u.login AS 'user.login'
         FROM
             Sequence seq
@@ -56,17 +100,15 @@ def get_qshot_data():
         LEFT JOIN
             User u ON u.id = linktable.user_id
         WHERE
-            seq.projectname = 'bukkene'
+            seq.projectname = '%s'
+            AND Task.step in ('anim', 'cfx', 'fx', 'shottd', 'light', 'comp')
         ORDER BY
             seq.code, t.id;
-        """
+        """ % projectcode
 
-        #   t.bid_days AS 'task.bid_days',
-        #   t.days_adjust AS 'task.days_adjust',
         rows = execute_query(sqlquery)
         print('Raw Query:', time.time()-tm)
         return rows
-
 
     def transform(rows):
         """
@@ -129,7 +171,8 @@ def get_qshot_data():
             seq['tasks'] = sort_tasks_by_step(seq['tasks'].values())
             for task in seq['tasks']:
                 task['users'] = sorted( task['users'].values(), key=lambda x: x['login'])
-
+            if USE_FUNKY_CLASSES:
+                seq['tasks'] = list(map(QsTask, seq['tasks']))
         print('Processed raw data:', time.time()-tm)
 
         return seqlist

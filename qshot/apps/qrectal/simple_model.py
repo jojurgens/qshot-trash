@@ -125,7 +125,7 @@ class PoStaff(object):
         entities = sorted(entities, key=lambda x: x['name'])
         return list(map(cls, entities))
 
-from qshot.apps.qrectal.stages import STAGES, PoStage
+from qshot.apps.qrectal.cache.stages import STAGES, PoStage
 
 class PoTask:
     """Simplified Task class containing relevant task data."""
