@@ -61,7 +61,23 @@ def get_qshot_data(projectcode):
         print('Sqa Query:', time.time()-tm)
         return seqs
 
+    def sort_stupid_shit(tasks):
+        # Define the desired order of steps
+        desired_step_order = ('anim', 'cfx', 'fx', 'vfx', 'shottd', 'light', 'comp')
 
+        # Create a mapping from step to its order index
+        step_order_mapping = {step: index for index, step in enumerate(desired_step_order)}
+
+        # Function to get the order index for a given step
+        def get_step_order(task):
+            # Return the index if step is in desired order, else place it at the end
+            return step_order_mapping.get(task['step'], len(desired_step_order))
+
+        # Sort the tasks based on the step order
+        sorted_tasks = sorted(tasks, key=get_step_order)
+        return sorted_tasks
+##        # For better readability, you can use pprint to display the sorted list
+##        pprint.pprint(sorted_tasks)
 
 
     # Execute the SQL query
@@ -80,30 +96,30 @@ def get_qshot_data(projectcode):
             seq.cut_duration  AS 'sequence.cut_duration',
             seq.seconds       AS 'sequence.seconds',
             seq.sequence_type AS 'sequence.sequence_type',
-            seq.pj        AS 'sequence.pj',
-            t.id          AS 'task.id',
-            t.code        AS 'task.code',
-            t.step        AS 'task.step',
-            t.status      AS 'task.status',
-            t.bid_days    AS 'task.bid_days',
-            t.days_adjust AS 'task.days_adjust',
-            t.pj    AS 'task.pj',
-            u.id    AS 'user.id',
-            u.pj    AS 'user.pj',
-            u.login AS 'user.login'
+            seq.pj            AS 'sequence.pj',
+            tsk.id            AS 'task.id',
+            tsk.code          AS 'task.code',
+            tsk.step          AS 'task.step',
+            tsk.status        AS 'task.status',
+            tsk.bid_days      AS 'task.bid_days',
+            tsk.days_adjust   AS 'task.days_adjust',
+            tsk.pj            AS 'task.pj',
+            usr.id            AS 'user.id',
+            usr.pj            AS 'user.pj',
+            usr.login         AS 'user.login'
         FROM
             Sequence seq
         LEFT JOIN
-            Task t ON t.sequence_id = seq.id
+            Task tsk ON tsk.sequence_id = seq.id
         LEFT JOIN
-            x_Task_User linktable ON linktable.task_id = t.id
+            x_Task_User linktable ON linktable.task_id = tsk.id
         LEFT JOIN
-            User u ON u.id = linktable.user_id
+            User usr ON usr.id = linktable.user_id
         WHERE
             seq.projectname = '%s'
-            AND Task.step in ('anim', 'cfx', 'fx', 'shottd', 'light', 'comp')
+            AND tsk.step in ('anim', 'cfx', 'vfx', 'fx', 'shottd', 'light', 'comp')
         ORDER BY
-            seq.code, t.id;
+            seq.code, tsk.id;
         """ % projectcode
 
         rows = execute_query(sqlquery)
@@ -168,7 +184,7 @@ def get_qshot_data(projectcode):
 
         seqlist = sorted(seq_dict.values(), key=lambda x: x['code'])
         for seq in seqlist:
-            seq['tasks'] = sort_tasks_by_step(seq['tasks'].values())
+            seq['tasks'] = sort_stupid_shit(seq['tasks'].values())
             for task in seq['tasks']:
                 task['users'] = sorted( task['users'].values(), key=lambda x: x['login'])
             if USE_FUNKY_CLASSES:

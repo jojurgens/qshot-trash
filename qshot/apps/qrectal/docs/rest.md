@@ -1,3 +1,5 @@
+## Projectal REST
+
 Sure, I'd be happy to help ensure that the combined table is complete and accurate. After reviewing both the "Add New Task" and "Update Existing Task" request body tables, I've combined them into a single table while preserving all details and highlighting differences. I've also made corrections where necessary to ensure consistency with the original documentation.
 
 Below is the consolidated table:
