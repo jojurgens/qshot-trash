@@ -1,4 +1,4 @@
-# Api Create 
+## Api Create 
 
 
 It is very smart to use an SQLite database while trying out things, so we don't mess up the real database.
@@ -6,6 +6,7 @@ It is very smart to use an SQLite database while trying out things, so we don't 
     import sys
     sys.argv.append('-sqlite')
 ```
+
 
 ## Create a project
 
@@ -53,9 +54,8 @@ The following values are required when creating a project:
 All the `create` functions take any column from the database table as a keyword argument.
 This means you can set any column value when creating a project, shot, asset, etc.
 
-`return_type` can be *'record'* (default - an SqlAlchemy object), *'entity'* (a `qshot.api.Entity` object),
+`return_type` can be *'record'* (default - an SqlAlchemy object), *'entity'* (a `qshot.api.ProjectEntity` object),
  *'dict'* or  *'id'*.
-
 
  `commit` can be set to `False` if you want to do more stuff before committing the object to the database. Read the SqlAlchemy documentation for more info on this.
 

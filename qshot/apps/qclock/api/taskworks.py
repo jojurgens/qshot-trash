@@ -38,9 +38,9 @@ def get_taskworks(
 
     The task rows in the main QClock gui
 
-    .-----------------------------------------------------------------------.
-    |   Project/Activity | status | mon | tue | wed | thu | fri | sun | sat  |
-    -------------------------------------------------------------------------
+       .-----------------------------------------------------------------------.
+       |   Project/Activity | status | mon | tue | wed | thu | fri | sun | sat  |
+       -------------------------------------------------------------------------
 
     consist of a list of ``QClockRow`` entries that are returned by this function
 
@@ -90,21 +90,22 @@ def get_taskworks(
 	if isinstance(user, (int, long)):
 		user = qshot.api.find_one('User', [['id', 'is', user]])
 
-	"""
-	Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated) ::
-	  {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimefoering 2.0/It/Banke opp duer i parken\rTimefoering 2.0',
-	   'tw_comment': 'Did a lot of work',
-	   'tw_date': datetime.date(2023, 3, 27),
-	   'tw_day_name': ('Mon',),
-	   'tw_hours': 8.0,
-	   'tw_id': 121849L,
-	   'tw_name': u'pipe\\It\\Banke opp duer i parken\rTimefoering 2.0\\Jo\\2023-03-27',
-	   'tw_project': {u'code': u'pipe', 'entity_type': u'Project', u'id': 1546L},
-	   'tw_sequence': {u'code': None, 'entity_type': u'Sequence', u'id': None},
-	   'tw_task': {u'code': u'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': u'Task', u'id': 311030Le},
-	   'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimefoering 2.0'},
-	   'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
-	   'tw_week': (13,)}
+	r"""
+    Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated) ::
+
+      {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken',
+       'tw_comment': 'Did a lot of work',
+       'tw_date': datetime.date(2023, 3, 27),
+       'tw_day_name': ('Mon',),
+       'tw_hours': 8.0,
+       'tw_id': 121849L,
+       'tw_name': u'pipe\\It\\Banke opp duer i parken\rTimefoering 2.0\\Jo\\2023-03-27',
+       'tw_project': {u'code': u'pipe', 'entity_type': u'Project', u'id': 1546L},
+       'tw_sequence': {u'code': None, 'entity_type': u'Sequence', u'id': None},
+       'tw_task': {u'code': u'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': u'Task', u'id': 311030Le},
+       'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimefoering 2.0'},
+       'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
+       'tw_week': (13,)}
 	"""
 	qs_rows = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
 	qs_rows = sorted(qs_rows, key= lambda x: x.tw_date or dt.date(1900, 1, 1))
@@ -212,25 +213,25 @@ def _default_days_dict(week_dates, project):
 def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False):
 	"""Returns data like this...
 
-	[<TaskWorkEntry 'pipe - It / Timef?ing 2.0 / It - Timef?ring 2.0 (Jo, 2023-12-04, 0.0 hrs)'' at 0x26709894188>,
-	 <TaskWorkEntry 'pipe - It / SnekkerArbeid / It - SnekkerArbeid (Jo, 2023-12-04, 0.0 hrs)'' at 0x26708115248>,
-	]
+        [<TaskWorkEntry 'pipe - It / Timef?ing 2.0 / It - Timef?ring 2.0 (Jo, 2023-12-04, 0.0 hrs)'' at 0x26709894188>,
+         <TaskWorkEntry 'pipe - It / SnekkerArbeid / It - SnekkerArbeid (Jo, 2023-12-04, 0.0 hrs)'' at 0x26708115248>,
+        ]
 
-	TaskWorkEntry example (abbreviated)
+    TaskWorkEntry example (abbreviated): ::
 
-	    {'_QUERY': < ... retired = FALSE AND date >= '2023-12-04' AND date <= '2023-12-10' AND User.id = '15' >,
-		'_db_row': {'_metadata': None, '_thumbnail': None,...},
-		'_name': 'pipe - It / Timeføring 2.0 / It - Timeføring 2.0 (Jo, 2023-12-04, 0.0 hrs)',
-		'projectname': 'pipe',
-		'tw_asset': {'code': None, 'entity_type': 'Asset', 'id': None, 'type': None},
-		...
-		'tw_project': {'brand': '', 'code': 'pipe', 'department': 1, 'id': 1546, 'tb': 101 ...}
-		'tw_task': {'code': 'It - Timeføring 2.0', 'id': 311090, 'taskgroup_id': 1768, taskgroupdefault_id': 1236, ...
-		'tw_taskgroup': { ...},
-		'tw_user': {'entity_type': 'User', 'id': 15, 'shortname': 'Jo', 'tb': 53},
-		'tw_week': 49}
+        {'_QUERY': < ... retired = FALSE AND date >= '2023-12-04' AND date <= '2023-12-10' AND User.id = '15' >,
+        '_db_row': {'_metadata': None, '_thumbnail': None,...},
+        '_name': 'pipe - It / Timeføring 2.0 / It - Timeføring 2.0 (Jo, 2023-12-04, 0.0 hrs)',
+        'projectname': 'pipe',
+        'tw_asset': {'code': None, 'entity_type': 'Asset', 'id': None, 'type': None},
+        ...
+        'tw_project': {'brand': '', 'code': 'pipe', 'department': 1, 'id': 1546, 'tb': 101 ...}
+        'tw_task': {'code': 'It - Timeføring 2.0', 'id': 311090, 'taskgroup_id': 1768, taskgroupdefault_id': 1236, ...
+        'tw_taskgroup': { ...},
+        'tw_user': {'entity_type': 'User', 'id': 15, 'shortname': 'Jo', 'tb': 53},
+        'tw_week': 49}
 
-	Does database query, cleans up data a bit and returns list of dicts or TaskWorkEntry objects
+    Does database query, cleans up data a bit and returns list of dicts or TaskWorkEntry objects
 	"""
 	# type: (int|long, list[dt.datetime]|None, dict, bool) -> list[TaskWorkEntry]
 
