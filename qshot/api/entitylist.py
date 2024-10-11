@@ -877,8 +877,6 @@ class TaskEntity(Entity):
 class TaskList(EntityList):
 	entity_type = 'Task'
 	_repr_columns = ['id','code','status','link_type','usernames', 'bid_days']
-	#				 qshot.constants.TASK_REMAIN, qshot.constants.TASK_WORKED]
-	# __entity_class__ = TaskEntity
 
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)

@@ -13,7 +13,9 @@ import os, time
 import qshot
 from qshot import loggers, constants as c
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
+import qshot.qt.settings as qtsettings
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
@@ -175,8 +177,6 @@ class ViewMenu(_BaseMenu):
 		self.addSeparator()
 
 		# Task sorting
-		if columnConfig.get('datatype') == 'task2':
-			qshot.RAISE_HELL('task2')
 		if columnConfig.get('datatype') == 'task':
 			qth.makeAction(
 				self, 'Sort by Artist',
@@ -231,10 +231,11 @@ class ViewMenu(_BaseMenu):
 				menu.setTearOffEnabled(True)
 				self.addAction(menu.menuAction())
 
-				menu = TaskDisplayMenu(self)
-				menu.setTitle('Task Display')
-				menu.setTearOffEnabled(True)
-				self.addAction(menu.menuAction())
+		if columnConfig.get('datatype') == 'task':
+			menu = TaskDisplayMenu(self)
+			menu.setTitle('Task Display')
+			menu.setTearOffEnabled(True)
+			self.addAction(menu.menuAction())
 
 		qth.makeAction(self, "Drag'n Drop...",
 		           lambda: self.showDragnDropOptions(),
@@ -741,38 +742,45 @@ def showGroupingDialog(parent, grid):
 
 
 class TaskDisplayMenu(QtGui.QMenu):
-	#_log = loggers.getLogger('qshot.qgrid.menus.TaskDisplayMenu')
-
+	taskDisplayPrefs = {}
 	def __init__(self, parent):
 		super(TaskDisplayMenu, self).__init__(parent)
-		from qshot.entities.task.page.task_summary import TASK_DISPLAY # avoid circular
-		self.TASK_DISPLAY = TASK_DISPLAY
 
-		qth.makeAction(self, 'This menu doesnt work. Sorry')
-		self.addSeparator()
-		for label, key in [
-		    ('Show All Tasks',          'show_all_tasks'),
-		    ('Show Assigned Waiting',   'show_assigned_waiting'),
-		    ('Show Unassigned Waiting', 'show_unassigned_waiting'),
-		    ('Show Assigned Omit',      'show_assigned_omit'),
-		    ('Show Unassigned Omitted', 'show_unassigned_omit'),
-		    ('Limit to Time Range',     'show_time_range')
-		    ]:
-			if not label:
-				self.addSeparator()
+		if not self.__class__.taskDisplayPrefs:
+			qsettings = qtsettings.getQSettings('qshot-3.0', 'QshotWindow')
+			if 'task_summary_display' in qsettings._settings:
+				self.__class__.taskDisplayPrefs = qsettings._settings['task_summary_display']
 			else:
+				from qshot.application import QshotPreferences
+				self.__class__.taskDisplayPrefs = QshotPreferences._preference_defaults['task_summary_display']
+
+		show_first = [
+		    'simplified_summary', 'combine_bid_adjust',
+		    'final_overdue_red', 'show_bid_and_worked_in_tooltip'
+		]
+		for conf in show_first:
+			if conf in self.taskDisplayPrefs:
 				qth.makeAction(
-					self, label,
-					lambda: self.setOption(key),
-					enabled = False,
-					checked = self.TASK_DISPLAY[key],
+					self, h.capitalize_sentence(conf.replace('_', ' ')),
+					lambda checked, conf=conf: self.setOption(conf, checked),
+					checked = self.taskDisplayPrefs[conf],
+					checkable = True
+				)
+		self.addSeparator()
+		for conf in self.taskDisplayPrefs:
+			if conf not in show_first and conf not in (
+			    'always_show_days', 'show_step_in_narrow_columns'
+			):
+				qth.makeAction(
+					self, h.capitalize_sentence(conf.replace('_', ' ')),
+					lambda checked, conf=conf: self.setOption(conf, checked),
+					checked = self.taskDisplayPrefs[conf],
+					checkable = True
 				)
 
-	def setOption(self, what):
-		self.TASK_DISPLAY[what] = not self.TASK_DISPLAY[what]
-		#if what == 'show_all_tasks' and TASK_DISPLAY[what]:
-		#	TASK_DISPLAY.update({
-		self.VIEW.model().layoutChanged.emit()
+	def setOption(self, what, state):
+		self.taskDisplayPrefs[what] = state
+		self.parent().parent().parent().model().layoutChanged.emit()
 
 
 class DebugMenu(QtGui.QMenu):

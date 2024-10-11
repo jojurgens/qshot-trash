@@ -119,16 +119,7 @@ def _get_play_cut_items(
 	tasks = fetch_linked_tasks('Shot', shotlist)
 	for t in tasks['data']:
 		for k in ('timelogs',
-			    '_goddamn_qore_tripletex_qclock_pain',
 			    '_HASH',
-			    'worked1_days',
-			    'worked1_hours',
-			    'remain1_days',
-			    'remain1_hours',
-			    'worked2_hours',
-			    'remain2_hours',
-			    'worked2_days',
-			    'remain2_days',
 			):
 			t.pop(k, None)
 

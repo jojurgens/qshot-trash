@@ -1,15 +1,26 @@
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import
 from qshot.qsix import unicode, long, map2, range2
 import sys
 
 if __name__=='__main__':
-	import qshot.lib.qpath.file_sequence as fs
+	import qshot.lib.qpath.file_sequence as this
 	files = [
 		'N:/lystiggjok/seq1.0001.jpg', 'N:/lystiggjok/seq1.0002.jpg', 'N:/lystiggjok/seq1.0003.jpg',
 		'N:/lystiggjok/seq1.0001.exr', 'N:/lystiggjok/seq1.0002.exr', 'N:/lystiggjok/seq1.0003.exr',
 		'N:/lystiggjok/seq2.0001.exr', 'N:/lystiggjok/seq2.0002.exr', 'N:/lystiggjok/seq2.0003.exr',
 	]
-	imseqs = fs.extract_sequences(files, minimum_length=3, get_stats=False)
+	imseqs = this.extract_sequences(files, minimum_length=3, get_stats=False)
+
+
+	files = ['/mahMoovi/output/render/x.%02d.exr'%i for i in range(100)]
+	imseq = this.FileSequence(files, get_stats=False)
+	imseq
+	{'name': imseq.name, 'start': imseq.start, 'end': imseq.end, 'length': imseq.length}
+	imseq.files[0]
+	imseq.frameranges['existing_frameranges_str']
+	imseq.frameranges['existing_ranges_str']
+
+
 	sys.exit(0)
 import os
 
@@ -27,19 +38,28 @@ MINIMUM_LENGTH = 12
 LOG = loggers.getLogger(__name__)
 
 class FileSequence(object):
-	'''::
+	'''
+    FileSequence class represents a sequence of image files and provides utility methods to
+    extract information such as frame ranges, padding, and file properties.
+    ::
 
-	  >>> files = ['a/x.%02d.exr'%i for i in range(100)]
-	  >>> imseq = FileSequence(files)
+        >>> files = ['N:/sabeltann2/feature/output/render/x.%02d.exr'%i for i in range(100)]
+        >>> imseq = FileSequence(files, get_stats=False)
+        >>> imseq
+        <FileSequence N:/sabeltann2/feature/output/render/x.%02d.exr 0-99>
 	  >>> {'name': imseq.name, 'start': imseq.start, 'end': imseq.end, 'length': imseq.length}
-	  {'start': 0, 'length': 100, 'end': 99, 'name': 'x'}
+        {'end': 99, 'length': 100, 'name': 'x', 'start': 0}
 	  >>> imseq.files[0]
-	  'a/x.00.exr'
+        'N:/sabeltann2/feature/output/render/x.00.exr'
 	  >>> imseq.frameranges['existing_frameranges_str']
+        Traceback (most recent call last):
+          Debug Console, prompt 27, line 1
+        builtins.KeyError: 'existing_frameranges_str'
+        >>> imseq.frameranges['existing_ranges_str']
 	  '0-99'
 
-	  # expand a path template to FileSequence object -- NOT IMPLEMENTED, but close
-	  imseq1 = FileSequence('/server/shot1.%02d.exr', 1, 100)
+    FixMe: Currently relies on the database to resolve project dir. That's lame
+
 	'''
 	def __init__(self,
 				 files, # type: list[str | Path ]
@@ -55,6 +75,7 @@ class FileSequence(object):
 		first_file = files[0].path if hasattr(files[0], 'path') else files[0]
 		last_file = files[-1].path if hasattr(files[-1], 'path') else files[-1]
 
+		# Extract frame numbers from the first and last file
 		base, num, ext, start, end = '', None, '', None, None
 		try:
 			pathstr.splitnum(first_file)
@@ -72,6 +93,7 @@ class FileSequence(object):
 		if filename.endswith('.'):
 			filename = filename[:-1]
 
+		# Extract the padding for frame numbers
 		padding_str = padding(files, '%', errors='warn')
 		if padding_str == -1:
 			path = 'PADDING ERROR:' + first_file # breakpoint
@@ -108,13 +130,13 @@ class FileSequence(object):
 		}
 		if get_stats:
 			for f in files:
+				# fixme: This is jsut soooo redundant when using scandir
 				f = Path(f)
 				filestats = f.stat()
 				#self.stats[f.path] = {'filename': f.name,
 				#                      'created_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
 				#                      'modified_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
-				#                      'modified': filestats.st_mtime,
-				#                      'size': filestats.st_size}
+				#                      'modified': filestats.st_mtime, 'size': filestats.st_size}
 				name = f.name.replace(filename, '%s').replace(ext, '%s')
 				self.stats['stats'].append([name, filestats.st_mtime, filestats.st_size])
 
@@ -153,33 +175,38 @@ class FileSequence(object):
 			print('FileSequence.__repr__ UnicodeEncodeError')
 
 	def __getitem__(self, key):
+		# Allows list-style indexing
 		if isinstance(key, int):
 			return self.files[key]
-		raise AttributeError("AttributeError: '%s' object has no attribute '%s'"\
-		                     % (self.__class__.__name__, key))
+		raise AttributeError("AttributeError: '%s' object has no attribute '%s'" % (self.__class__.__name__, key))
 
 	def get_dates(self, clear_cache=False):
+		'''Returns the modification dates of the files in the sequence.'''
 		epochs = [x[1] for x in self.stats['stats']]
 		return timedate.get_dates(epochs=epochs)
 
 	def length_files(self):
+		'''Returns the number of files in the sequence.'''
 		# TODO: confusing: imseq.length is length from start to end, not len(imq.files)
 		# perhaps use another name - filecount?
 		# we have this functiomn here to remind us through auto complete. Deal with later
 		return len(self.files)
 
 	def __deepcopy__(self, memo):
+		# Performs a deep copy of the FileSequence instance
 		from copy import deepcopy
 		dupe = self.__class__(None)
 		dupe.__dict__ = deepcopy(self.__dict__)
 		return dupe
 
 	def copy(self):
+		'''Returns a shallow copy of the FileSequence instance.'''
 		cop = self.__class__(None)
 		cop.__dict__.update(self.__dict__.copy())
 		return cop
 
 	def __getitem__(self, i):
+		# Supports dictionary-style access
 		if isinstance(i, int):
 			return self.files[i]
 		else:
@@ -187,20 +214,15 @@ class FileSequence(object):
 
 
 def padding(files, format=None, errors='strict'):
-	'''::
+	'''
+	Determines the padding (frame number length) in a sequence of files.
+
+	Examples: ::
 
 	   >>> padding(['a001','a010','a100'])
 	   3
 	   >>> padding(['file001.jpg','file002.jpg','file003.jpg'])
 	   3
-	   >>> padding(['001','002.','file003.jpg'])
-	   3
-	   >>> padding(['1','002','00003'], errors='ignore')
-	   -1
-	   >>> padding(['001','002','003'], '#')
-	   '###'
-	   >>> padding(['001','002','003'], '%')
-	   '%03d'
 	'''
 	if hasattr(files[0], 'path'):
 		files = map2(pathstr.splitnum, [f.path for f in files])
@@ -227,27 +249,29 @@ def padding(files, format=None, errors='strict'):
 
 	return lenght
 
-
 def extract_frameranges(files, start=None, end=None):
 	'''
-	Given a list of numbered files, or numbers, returns list of missing and
-	existing frames - as list of numbers, list of ranges, and nicely formatted
-	strings. If `` start`` and/or ``end`` is given, also returns existing frames
-	*outside* the start/end boundaries. *and* range strings. ::
+    Extracts existing and missing frame ranges from a list of files.
 
-	  extract_frameranges((3,4,5,6,7,11,12), start=5, end=15)
+    Args:
+        files (list): List of frame file names or numbers.
+        start (int): Optional starting frame.
+        end (int): Optional ending frame.
 
-	  # result:
-	  {'existing_ranges':       [[5, 6, 7], [11, 12]],
+    Returns:
+        dict: A dict containing existing, missing, and overshoot frame ranges.
+    ::
+
+        >>> extract_frameranges((3,4,5,6,7,11,12), start=5, end=15)
+        {'existing': [5, 6, 7, 11, 12],
+         'existing_ranges': [[5, 6, 7], [11, 12]],
 	   'existing_ranges_str':   '5-7, 11-12',
-	   'existing':              [5, 6, 7, 11, 12],
+         'missing': [8, 9, 10, 13, 14, 15],
 	   'missing_ranges':        [[8, 9, 10], [13, 14, 15]],
 	   'missing_ranges_str':    '8-10, 13-15',
-	   'missing':               [8, 9, 10, 13, 14, 15],
+         'overshoot': [3, 4],
 	   'overshoot_ranges':      [[3, 4]],
-	   'overshoot_ranges_str':  '3-4',
-	   'overshoot':             [3, 4]}
-
+         'overshoot_ranges_str': '3-4'}
 	'''
 	framenums = []
 	missing_frames = []
@@ -298,13 +322,15 @@ def extract_frameranges(files, start=None, end=None):
 	#LOG.debug('Extracted frame ranges')
 	return result
 
-def extract_sequences(files, # type: list[Path | DirEntry | str]
-                      minimum_length = MINIMUM_LENGTH,
+def extract_sequences(
+	    files, # type: list[Path | DirEntry | str]
+	    minimum_length = MINIMUM_LENGTH, # type: int
                       return_split = False,
                       get_stats = True,
                       class_ = FileSequence,
                       exclude_filetypes = None, # type: list[str] | None
                       ):
+	# type: (...) ->  list[FileSequence]
 	"""
 	Given a list of files, extracts image sequences from it. ::
 
@@ -385,9 +411,18 @@ def extract_sequences(files, # type: list[Path | DirEntry | str]
 			imseq = FileSequence(seq, get_stats=get_stats)
 			imseqs.append(imseq)
 
-	LOG.debug('Extracted %i file sequences from list of %i files'
-			  % (len(imseqs), len(files)))
-	return sorted(imseqs, key=lambda x: x.path.lower()) # type: list[FileSequence]
+	imseqs = sorted(imseqs, key=lambda x: x.path.lower())
+
+	LOG.debug(
+		'Extracted %i file sequences from list of %i files in %s'
+		% (len(imseqs), len(files), ', '.join(set([imq.parentdir for imq in imseqs])))
+	)
+	for imq in imseqs:
+		LOG.debug(
+			"        {imq[name]} ({imq.start}-{imq.end}, {count} {imq.filetype}s)"
+			.format(imq=imq, count=len(imq.files))
+		)
+	return imseqs
 
 @qshot.catch_errors
 def _remove_imagemagick_trash(files):

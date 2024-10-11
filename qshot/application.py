@@ -18,13 +18,17 @@ if qshot.TYPE_CHECKING:
 
 LOG = loggers.getLogger(__name__)
 
+
+
 class QshotApp(qshot.core.Application):
 	_app_id_2018 = ['Qshot', qshot.__id2__]
 
 	_beta = {
 	    'use_view_under_mouse': False
 	}
-	_preference_defaults = {'pref_from_QshotApp': 'barf'}
+	_preference_defaults = {
+		'pref_from_QshotApp': 'booger'
+	} # deprecate?
 
 	def __init__(self, appx=None, widget=None, projectname='', errorlogger='',
 	             name='', id_2018=None, **gui_args):
@@ -232,6 +236,17 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	        'dialog_size': (1200, 800),
 	        'audio_volume': 50
 	    },
+		'task_summary_display': {
+			'simplified_summary': True,
+			'final_overdue_red': False,
+			'show_bid_and_worked_in_tooltip': True,
+			'always_show_days': True,
+			'combine_bid_adjust': True,
+			'show_no_task': False,
+			'show_id_on_empty_tasks': False,
+			'show_assignee_in_narrow_columns': False,
+			'show_step_in_narrow_columns': False
+		},
 		'version_loading': {
 			'newest_skip_purged': qshot.DEBUGMODE,
 			'newest_skip_rejected': qshot.DEBUGMODE,

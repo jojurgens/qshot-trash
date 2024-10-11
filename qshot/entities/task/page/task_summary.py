@@ -1,7 +1,6 @@
 from __future__ import print_function, division
 import datetime as dt
 import time
-import pprint
 
 import qshot
 from qshot import qgrid
@@ -12,26 +11,14 @@ import qshot.gui.readers.task as reader_tasks
 import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
 from qshot.sql.helpers import json_decode
-from qshot.entities.task.page.task_summary_delegate import TaskSummaryDelegate
-
+import qshot.qt.settings as qtsettings
+from .task_summary_delegate import TaskSummaryDelegate
 
 _THIS_WEEK = timedate.get_days_in_week()
 _NEXT_WEEK = timedate.get_days_in_week(offset=1)
 
 _TODAY_DATETIME = dt.datetime.now()
 _TODAY_DATE     = dt.date.today()
-
-TASK_DISPLAY = {
-    'show_all_tasks': False,
-    'paint_id_on_empty_tasks': True,
-    'show_assigned_waiting': False,
-    'show_unassigned_waiting': False,
-    'show_assigned_omit': False,
-    'show_unassigned_omit': False,
-    'show_all_on_final': False, # not used
-    'show_time_range': True,
-    'ALWAYS_SHOW_WTG': True
-}
 
 if 1:
 
@@ -65,7 +52,17 @@ if 1:
 
 
 class TaskSummaryColumn(qgrid.columns.Column):
+	taskDisplayPrefs = {}
+
 	def __init__(self, step, **kwargs):
+		if not self.__class__.taskDisplayPrefs:
+			qsettings = qtsettings.getQSettings('qshot-3.0', 'QshotWindow')
+			if 'task_summary_display' in qsettings._settings:
+				self.__class__.taskDisplayPrefs = qsettings._settings['task_summary_display']
+			else:
+				from qshot.application import QshotPreferences
+				self.__class__.taskDisplayPrefs = QshotPreferences._preference_defaults['task_summary_display']
+
 		import qshot.entities.task.page.task_menu as task_menu
 		self._defaults = {
 			'datatype': 'task',
@@ -181,40 +178,23 @@ class TaskSummaryColumn(qgrid.columns.Column):
 
 
 class TaskHtmlTooltip(object):
-	#SUMMARY_HTML = {
 	_htmlBasic = u'''
-	    <table border="0">
-	    <tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
-	    <tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
-	    <tr>{tdr}{f}Status<br>changed: {/f}</td><td>{status_changed_str} </td></tr>
-	    </table>'''
+		<table border="0">
+		<tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
+		<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
+		<tr>{tdr}{f}Status<br>changed: {/f}</td><td>{status_changed_str} </td></tr>
+		</table>'''
 
 	_htmlSummary = u'''
-	    <table border="0">
-	    <tr>{tdr}{f}Artist:           {/f}</td><td></td><td> {usernames}</td></tr>
-	    <tr>{tdr}{f}Status:           {/f}</td><td></td><td> {status_icon} {status_name} </td></tr>
-	    <tr>{tdr}{f}Status<br>changed:{/f}</td><td></td><td>{status_changed_str}         </td></tr>
-	    <tr>{tdr}{f}                  {/f}</td><td></td><td>                             </td></tr>
-	    <tr>{tdr}{f}Bid:              {/f}</td><td></td><td> {bid_days:.1f} days         </td></tr>
-	    <tr>{tdr}{f}Adjust:           {/f}</td><td></td><td> {days_adjust:.1f} days      </td></tr>
-	    <tr>{tdr}{f}Worked:           {/f}</td><td></td><td> {worked_total_days:.1f} days</td></tr>
-	    <tr>{tdr}{f}Remaining:        {/f}</td><td></td><td> {remain_total_days:.1f} days</td></tr>'''
-	##if qshot.DEBUGMODE:
-	##	_htmlSummary += """
-	##	<tr><td><td>
-	##	<tr>{tdr}{f}worked1_hours: {/f}</td><td> {worked1_hours:.1f}</td></tr>
-	##	<tr>{tdr}{f}worked1_days: {/f}</td><td> {worked1_days:.1f} </td></tr>
-	##	<tr>{tdr}{f}worked2_hours: {/f}</td><td> {worked2_hours:.1f}</td></tr>
-	##	<tr>{tdr}{f}worked2_days: {/f}</td><td> {worked2_days:.1f} </td></tr>
-	##	<tr>{tdr}{f}worked_total_hours: {/f}</td><td> {worked_total_hours:.1f} </td></tr>
-	##	<tr>{tdr}{f}worked_total_days: {/f}</td><td> {worked_total_days:.1f} </td></tr>
-	##	<tr>{tdr}</td> <td></td></tr>
-	##	<tr>{tdr}{f}remain2_hours: {/f}</td><td> {remain_total_hours:.1f} </td></tr>
-	##	<tr>{tdr}{f}remain2_days: {/f}</td><td> {remain_total_days:.1f} </td></tr>
-	##	</table>"""
-	## <tr>{tdr}{f}Start Date: {/f}</td><td> {start_date_pretty}</td></tr>
-	## <tr>{tdr}{f}Due Date: {/f}</td><td> {due_date_pretty}</td></tr>
-	# Some extra debug stuff while switching to QClock
+		<table border="0">
+		<tr>{tdr}{f}Artist:           {/f}</td><td></td><td> {usernames}</td></tr>
+		<tr>{tdr}{f}Status:           {/f}</td><td></td><td> {status_icon} {status_name} </td></tr>
+		<tr>{tdr}{f}Status<br>changed:{/f}</td><td></td><td>{status_changed_str}         </td></tr>
+		<tr>{tdr}{f}                  {/f}</td><td></td><td>                             </td></tr>
+		<tr>{tdr}{f}Bid:              {/f}</td><td></td><td> {bid_days:.1f} days         </td></tr>
+		<tr>{tdr}{f}Adjust:           {/f}</td><td></td><td> {days_adjust:.1f} days      </td></tr>
+		<tr>{tdr}{f}Worked:           {/f}</td><td></td><td> {worked_total_days:.1f} days</td></tr>
+		<tr>{tdr}{f}Remaining:        {/f}</td><td></td><td> {remain_total_days:.1f} days</td></tr>'''
 
 	_htmlStatusRow = """
 	    <tr> <!-- 939fje -->
@@ -230,7 +210,7 @@ class TaskHtmlTooltip(object):
 		if not task:
 			return ''
 		if '_metadata' not in task: # Task._metadata
-			# Fetch more data from db. Since this only happems when user
+			# Fetch more data from db. Since this only happens when user
 			# hovers a cell, it won't add much overhead
 			some_more_stuff = reader_tasks._fetch_more_taskdata(task['id'])
 			task.update(some_more_stuff)
@@ -271,32 +251,52 @@ class TaskHtmlTooltip(object):
 		else:
 			data['status_changed_str'] = ''
 
-
-		if not task['metadata']:
-			# Use only basic tooltip template, sine we don't have any metadata to inject
-			html = '<b>%s</b>%s' % (data['code'], self._htmlBasic)
+		if not self.taskDisplayPrefs['show_bid_and_worked_in_tooltip']:
+			if not task['metadata']:
+				# Use only basic tooltip template, since we don't have any metadata to inject
+				html = '<b>%s</b>%s' % (data['code'], self._htmlBasic)
+			else:
+				html = '<b>%s</b>%s' % (data['code'], self._htmlSummary)
+			html += '</table>'
 		else:
-			html = '<b>%s</b>%s' % (data['code'], self._htmlSummary)
+			htmlSummary = [
+				'{tdr}{f}Artist: {/f}</td><td></td><td> {usernames}</td>'
+			]
+			if data['status']:
+				htmlSummary.append(
+					'{tdr}{f}Status: {/f}</td><td></td><td> {status_icon} {status_name} </td>'
+				)
+				if data['status'] != 'wtg' and data['status_changed_str']:
+					htmlSummary.append(
+						'{tdr}{f}Status<br>changed:{/f}</td><td></td><td>{status_changed_str} </td>',
+					)
+			htmlSummary.append(
+				'{tdr}{f} {/f}</td><td></td><td></td>'
+			)
+			if data['bid_days']:
+				htmlSummary.append(
+					'{tdr}{f}Bid:  {/f}</td><td></td><td> {bid_days:.1f} days</td>'
+				)
+			if data['days_adjust']:
+				htmlSummary.append(
+					'{tdr}{f}Adjust: {/f}</td><td></td><td> {days_adjust:.1f} days</td>'
+				)
+			if data['worked_total_days']:
+				htmlSummary.append(
+					'{tdr}{f}Worked:{/f}</td><td></td><td> {worked_total_days:.1f} days</td>'
+				)
+			if  (data['bid_days'] or data['days_adjust']) and data['remain_total_days']:
+				htmlSummary.append(
+					'{tdr}{f}Remaining: {/f}</td><td></td><td> {remain_total_days:.1f} days</td>'
+				)
 
-			## Show combined work per artist. Need to combine Tripletex and Qclock here
-			#if 'summary' in metadata:
-			#	if len(metadata['summary'])>1:
-			#		html += '<tr>{tdr}{f}All Artists:{/f}</td><td>'
-			#		for entry in metadata['summary']:
-			#			html += '{user} ({days:.1f} days)<br>'.format(**entry)
-		html += '</table>'
-
+			html = '<table border="0"><b>%s</b><tr>%s</table>' % (
+				data['code'], '<tr>'.join(htmlSummary)
+			)
 
 		if task.get('timelogs'):
 			html += '<hr><b>Work:</b><br>'
 			html += '<br>'.join(work_summary(task['timelogs']))
-			#for d in [t for t in task['timelogs'] if t['hours']][-5:]:
-			#	#d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
-			#	#d['hours'] = d['hours'] or 0.0
-			#	#html += '{datestr}, {username}: {hours:.1f} hr{commentstr}<br>'.format(
-			#	#	datestr=self._date_format(d['date']), **d
-			#	#)
-
 
 		status_rows = []
 		if not webpage:
@@ -346,7 +346,6 @@ class TaskHtmlTooltip(object):
 							date = self._date_format(v['newest'])
 						)
 					)
-
 		# ..............................................................................
 
 		data.update(qshot.gui.info.TAGS) # html hack
@@ -373,12 +372,6 @@ class TaskHtmlTooltip(object):
 
 def work_summary(timelogs):
 	from collections import defaultdict
-##	from datetime import timedelta
-
-##	data_list = [
-##		# Your list here
-##	]
-##
 	summary = defaultdict(lambda: {'days': 0, 'dates': []})
 
 	for entry in timelogs:

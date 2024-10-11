@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from __future__ import print_function
+from __future__ import absolute_import
 import os, sys, time
 import datetime as dt
 import itertools
@@ -13,6 +13,8 @@ from qshot.qsix import basestring
 if __name__=='__main__':
 	_qapp = QtGui.QApplication([])
 
+from qshot import loggers
+import qshot.core._timing
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.accordion as accordion
@@ -21,13 +23,31 @@ accordion.AccordionWidget.NoDragDrop = True
 from qshot import odict
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.datefilterbox.old_datebox as sidebar_datebox
-import qshot.entities.task.page.task_sidebar_box as taskbox
-import qshot.entities.task.page.task_sidebar_load as tsb_load
-import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
-from qshot import loggers
-import qshot.core._timing
+
+from qshot.entities.task.page import task_sidebar_box as taskbox
+from qshot.entities.task.page import task_sidebar_load as tsb_load
+from qshot.entities.task.page import task_sidebar_debug as tsb_debug
+
 _timing = qshot.core._timing.MAIN_TIMING['taskSideBar']
+
+
+SIDEBAR_DEFAULTS = {
+	c.t_showType_asset: False,  # loadDefaults
+	c.t_dates: {},              # loadDefaults
+	c.t_default_projects: False, # loadDefaults
+	c.t_showType_other: False,   # loadDefaults
+	c.t_project: [],             # loadDefaults
+	c.t_showType_shot: False,    # loadDefaults
+	c.t_status: [],              # loadDefaults
+	c.t_workStatusesOnly: True,  # loadDefaults
+	#c.t_work_only:      True,   # loadDefaults
+	c.t_steps_asset: [],         # loadDefaults
+	c.t_steps_shot: [],          # loadDefaults
+	c.sidebar_textSearch: '',    # loadDefaults
+	c.t_user_tasks_only: True,   # loadDefaults
+	c.t_users: []
+}
 
 class SideBarGui(sidebar.SideBarGui):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBarGui(Task)')
@@ -291,23 +311,8 @@ class SideBar(sidebar.SideBar):
 	# ==========================================================================
 
 	def loadDefaults(self):
-		stupidDefaults = {
-		    c.t_showType_asset: False,  # loadDefaults
-		    c.t_dates: {},              # loadDefaults
-		    c.t_default_projects: False,  # loadDefaults
-		    c.t_showType_other: False,  # loadDefaults
-		    c.t_project: [],            # loadDefaults
-		    c.t_showType_shot: False,   # loadDefaults
-		    c.t_status: [],             # loadDefaults
-		    c.t_workStatusesOnly:      True,   # loadDefaults
-		    #c.t_work_only:      True,   # loadDefaults
-		    c.t_steps_asset: [],          # loadDefaults
-		    c.t_steps_shot: [],           # loadDefaults
-		    c.sidebar_textSearch: '',   # loadDefaults
-		    c.t_user_tasks_only: True,    # loadDefaults
-		    c.t_users: []}
 		with BlockAppSignals('TaskSideBar.loadDefaults'):
-			self._loadFilterBoxes(stupidDefaults, 'loadDefaults', resizeBox=True)
+			self._loadFilterBoxes(SIDEBAR_DEFAULTS, 'loadDefaults', resizeBox=True)
 
 		if not tsb_debug.THREADED_LOAD:
 			self.gui._setBoxHeightsFromContent('loadDefaults')

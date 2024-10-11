@@ -17,8 +17,7 @@ from qshot.qsix import unicode, raw_input # AFTER setting sys.path!
 from qshot import api, constants as c
 import qshot.sql.helpers as sqh
 from qshot.sql.schema import SCHEMA
-import qshot.gui.readers.task as taskread
-import qshot.gui.readers.taskwork as taskwork
+import qshot.gui.readers.taskwork_legacy as taskwork_read
 from qshot.apps.export_data.export_tasks import config
 from qshot.apps.export_data.export_tasks import writers
 from qshot.sql.model import Task, TABLES
@@ -204,11 +203,12 @@ class TaskExporter(object):
 
 		##if link_type=='Asset':
 		# Qclock ugliness
-		tasksworks, _ = taskwork.get_taskworks(link_type, tasks)
+		tasksworks, _ = taskwork_read.get_taskworks(link_type, tasks)
 		for t in tasks:
 			tw_for_this_task = tasksworks.get(t.id)
-			merged = taskwork._merge_qore_triptex_hours(t, tw_for_this_task,
-														delete_none_asset_entries=link_type=='Asset')
+			merged = taskwork_read._merge_qore_triptex_hours(
+				t, tw_for_this_task, delete_none_asset_entries=link_type=='Asset'
+			)
 			t.__dict__.update(merged)
 		##else:
 		##	for t in tasks:

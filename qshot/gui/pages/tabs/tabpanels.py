@@ -464,8 +464,20 @@ class LinkedTasksTab(PagePanel):
 		elif page_type == 'Asset':
 			filters['conditions'] = [['asset_id', 'is', ids]]
 
-		elif page_type == 'Shot':
-			filters['conditions'] = [['shot_id', 'is', ids]]
+		elif page_type=='Shot':
+			# Custom'ish query for tasks on shot page
+			result = rd.find_tasks(
+			    [['shot_id', 'is', ids]],
+			    use_seq_id = False,
+			    shots_seqs_passed = {s['id']: s['sequence_id'] for s in data}
+			)
+
+			if not result:
+				self.content.clear()
+			else:
+				result.sort_by(['link', 'step'], in_place=True)
+				self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
+			return
 
 		elif page_type == 'User':
 			shortnames = [x['shortname'] for x in data if x.get('shortname')]

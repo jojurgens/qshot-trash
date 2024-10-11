@@ -41,14 +41,6 @@ class GuiConfig(object):
 	        c.mediaviewer_reuse_window: True
 	    },
 
-	    # BUG #37371 Task display options are broken (show_all_tasks etc)
-	    'task_display': {
-	        'show_assigned_waiting': False,
-	        'show_unassigned_waiting': False,
-	        'show_assigned_omit': False,
-	        'show_unassigned_omit': False,
-	        'show_time_range': True},
-
 	    'dragDrop': {
 	        'default': 'thumbnail_240',
 	        'Asset':   'mayaMagic',

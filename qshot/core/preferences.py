@@ -14,6 +14,8 @@ class _Constants(object):
 	PROJECT = 'project2018'
 CONSTANTS = _Constants()
 
+_UPDATE_DEFAULTS = False
+
 class Preferences(object):
 	"""
 	Save user settings to database. Qshot mostly uses QSettings, but we will
@@ -23,6 +25,7 @@ class Preferences(object):
 	Note that *parts* of the settings are saved by the old main_config.GuiConfig
 	class. As usual, this class here comes from a refactor that wasn't finished.
 	"""
+	#if not qshot.DEBUGMODE:
 	_preference_defaults = {'prefs_from_core_Preferences': 'puke'}
 	"""Defaults may be stored here or on the app""" # perhaps use only one
 
@@ -58,19 +61,34 @@ class Preferences(object):
 
 		self._stateful_widgets = {}
 
-		if preference_defaults: # Set any defaults that have no saved value
+		if preference_defaults:
+			# Set any defaults that have no saved value. Defaults are stored on the app,
+			# or on a preference object stored on the app as app._cls_preferences
+			if qshot._NAVIGATION_HELPER:
+				#Preferences._preference_defaults
+
+				from qshot.core.application import Application
+				Application._preference_defaults
+
+				from qshot.application import QshotApp, QshotPreferences # self._preference_defaults
+				QshotApp._cls_preferences
+
 			preference_defaults = deepcopy(preference_defaults)
 			for k, v in deepcopy(self._preference_defaults).items():
 				if k not in preference_defaults:
 					preference_defaults[k] = v
-		else:
+
+		elif not qshot.DEBUGMODE:
 			preference_defaults = deepcopy(self._preference_defaults)
 
-		self._apply_defaults(self.__dict__, preference_defaults)
-
+		new_defaults = self._apply_defaults(self.__dict__, preference_defaults)
 		if self._settings._saved_settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
 			self._force_restore_settings_hack()
 		self.last_version_used = qshot.__version__.split(' ')[0]
+
+		if _UPDATE_DEFAULTS and new_defaults:
+			self._settings._saved_settings.update(new_defaults)
+			self._settings.saveAppPrefs(self._settings._saved_settings)
 
 	def _force_restore_settings_hack(self):
 		for k, entry in self.children.items():
@@ -79,14 +97,18 @@ class Preferences(object):
 				entry['columnsVisible'] = []
 
 	def _apply_defaults(self, prefs, defaults):
+		new_defaults = {}
 		for k, v in defaults.items():
 			if isinstance(v, dict):
 				if k in prefs:
 					self._apply_defaults(prefs[k], v)
 				else:
 					prefs[k] = v
+					new_defaults[k] = v
 			elif k not in prefs and k!='_meta':
 				prefs[k] = v
+				new_defaults[k] = v
+		return new_defaults
 
 	_marker = object()
 	def get(self, key, default=_marker):

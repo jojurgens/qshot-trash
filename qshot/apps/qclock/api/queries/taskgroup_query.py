@@ -1,9 +1,4 @@
-import os, time
-if __name__=='__main__':
-	from qshot.apps.qclock.api.queries import get_taskworks
-	tw = get_taskworks(start_date='2023-03-03', end_date='2023-03-03', user_id=945)
-	sys.exit(0)
-
+import os
 import qshot
 from qshot import Path
 from qshot.qsix import map2

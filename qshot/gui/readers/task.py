@@ -12,16 +12,8 @@ from qshot.qsix import map2
 
 HRS_PER_DAY = 7.5  # dbconfig
 _NO_TASKWORKS = {
-    'remain1_days': 0,
-    'remain1_hours': 0.0,
-    'remain2_days': 0.0,
-    'remain2_hours': 0,
     'remain_total_days': 0.0,
     'timelogs': [],
-    'worked1_days': 0,
-    'worked1_hours': 0.0,
-    'worked2_days': 0.0,
-    'worked2_hours': 0,
     'worked_total_days': 0.0,
 }
 _TASKWORKS_MAX_TASKCOUNT = 15000 # dbconfig
@@ -29,7 +21,7 @@ _TASKWORKS_MAX_TASKCOUNT = 15000 # dbconfig
 qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
 
 
-def find_tasks(filters, limit=None, query_name='', use_seq_id=True, api2=False):
+def find_tasks(filters, limit=None, query_name='', use_seq_id=True, shots_seqs_passed=None, api2=False):
 	"""
 	When fetching tasks as individual rows in the Task page, we use find_tasks()
 	When fetching tasks for the task summary columns in the Asset, Seq and Shot pages,
@@ -68,18 +60,18 @@ def find_tasks(filters, limit=None, query_name='', use_seq_id=True, api2=False):
 			tasks_by_linktype.setdefault(ltyp, [])
 			tasks_by_linktype[ltyp].append(t)
 
-		# Fetch taskworks, one linktype at a time *Asset, Seq etc)
+		# Fetch taskworks, one linktype at a time (Asset, Seq etc)
 		for link_type in tasks_by_linktype.keys():
 			if ltyp in ('stupid_tasknote_hack',):
 				taskworks = {}
 			else:
 				taskworks, seqs_shots = twread.get_taskworks(
-					ltyp, tasks_by_linktype[link_type], use_seq_id
+					ltyp, tasks_by_linktype[link_type], use_seq_id, shots_seqs_passed
 				)
 			if taskworks:
 				for t in tasks_by_linktype[link_type]:
 					taskworks_for_this_task = taskworks.get(t['id'], [])
-					merged_hours = twread._merge_qore_triptex_hours(
+					merged_hours = twread.sum_hours(
 						t, taskworks_for_this_task,
 						delete_none_asset_entries=use_seq_id
 					)
@@ -95,17 +87,18 @@ qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
 COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR = 0
 
 def fetch_linked_tasks(
-	    link_type,
-	    entity_list,
-	    step = None,
-	    status = None,
-	    user = None,
+	    link_type, # type: str
+	    entity_list, # type: list[dict]
+	    step = None, # type: str | list[str]
+	    status = None, # type: str | list[str]
+	    user = None, # NOT USED
 	    inject = False,
-	    columns = None,
+	    columns = None, # type: str | list[str]
 	    caller = '',
 	    prnt = False,
 	    _return_locals = False
 	):
+	# type: (...) -> dict
 	#if _return_locals:
 	#	qshot.RAISE_HELL('_return_locals')
 	tm = time.time()
@@ -181,6 +174,28 @@ def fetch_linked_tasks(
 			ids = ','.join(map2(str, ids))
 	)
 	query = query.replace('\n \n','\n')
+	"""
+	query = (
+	    select(columns)
+	    .where(
+	        and_(
+	            Task.c.retired == 0,
+	            Task.c.step.in_(step) if isinstance(step, (list, tuple)) else Task.c.step == step,
+	            Task.c.status.in_(status) if isinstance(status, (list, tuple)) else Task.c.status == status,
+	            Task.c[link_id_column].in_(ids)
+	        )
+	    )
+	.order_by(Task.c.code)
+
+	api.find(
+		'Task', [
+			['step', 'is', step],
+			['status', 'is', status],
+			[link_id_column, 'is', ids],
+		],
+		columns=[x.strip() for x in columns.split(',')]
+	).print_query()
+	"""
 
 	tm = time.time()
 	tasks = api.execute_query(query, query_name = 'q::reader._fetch_linked_tasks #348239')
@@ -191,11 +206,11 @@ def fetch_linked_tasks(
 	# the database since it's faster to add it manually
 	# Fix 2022-08: Separate TaskWork stuff from bo0ring gui reader stuff
 
-	if tasks:
-		taskworks, shots_seqs = twread.get_taskworks(link_type, tasks)
-		#id = [t['id'] for t in tasks if t['step']=='model']
-		#tw = [tw['hours'] for tw in taskworks[304545]]
-		#sum(tw) / 7.5
+##	if tasks:
+##		taskworks, shots_seqs = twread.get_taskworks(link_type, tasks)
+##		#id = [t['id'] for t in tasks if t['step']=='model']
+##		#tw = [tw['hours'] for tw in taskworks[304545]]
+##		#sum(tw) / 7.5
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]
@@ -215,44 +230,6 @@ def fetch_linked_tasks(
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
 		})
 
-		# ------------------------------------------------------------------------------
-		if COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR:
-			# Currently disabled. NO idea if we should keep this...
-			if taskworks:
-				if t['link_type'] in ('Asset', 'Sequence'):
-					task_timelogs = taskworks.get(t['id'], [])
-				else:
-					# The timelogs are linked to sequence tasks, while here we're dealing
-					# with tasks linked to shots. We need to find all corresponding shot
-					# tasks for shots in each sequence
-					sequence_id = shots_seqs[t['shot_id']] # dict saved above of shots/seqs
-					key = (sequence_id, t['step'])
-					task_timelogs = taskworks.get(key, [])
-
-				merge_hours = twread._merge_qore_triptex_hours(
-				    t, task_timelogs, delete_none_asset_entries=False
-				)
-				t.update(merge_hours)
-			else:
-				# This is an older project with Tripletex tasks only
-				# Add columns excpected by TaskSummary delegate
-				whored, remaining = t['worked'] or 0, t['remaining'] or 0
-				assert c.TASK_WORKED == 'worked_total_days'
-				assert c.TASK_REMAIN == 'remain_total_days'
-				ugly_merge_placeholder = {
-					'timelogs':     [],
-					'worked1_hours':      whored * 7.5,
-					'worked2_hours':      whored * 7.5,
-					'worked1_days':       whored,
-					'worked2_days':       whored,
-					#'worked_total_hours': whored * 7.5, # deprecated
-					c.TASK_WORKED:        whored,
-					#'remain_total_hours': remaining * 7.5, # deprecated
-					c.TASK_REMAIN:        remaining
-				}
-				t.update(ugly_merge_placeholder)
-		# ------------------------------------------------------------------------------
-
 		tasks_by_entity[parent_entity['id']].append(t)
 
 		if inject:
@@ -260,10 +237,14 @@ def fetch_linked_tasks(
 
 	# And then the QClock/TaskWork ugliness...
 	# DOING IT SECOND TIME WHILE TESTING - we\ll remove the above and only use
-	# twread.inject_taskwork_dataI() once we're certain it's working
+	# twread.inject_taskwork_dataI() once we're certain it's
+	if link_type=='Shot':
+		# taskwork reader needs to know seq/shot ids, so pass them from here to avoid extra query
+		shots_seqs = {s['id']: s['sequence_id'] for s in entity_list.values()}
+	else:
+		shots_seqs = None
 	twread.inject_taskwork_data(
-		link_type, tasks, taskworks=None, shots_seqs=None,
-		COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR=COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR
+		link_type, tasks, shots_seqs=shots_seqs,
 	)
 
 	for id in entity_list.keys():
