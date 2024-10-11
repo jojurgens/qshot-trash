@@ -156,7 +156,7 @@ class LoadManager(object):
 
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
 		"""Delay the loading of panels Used primarily by the Shot Details page and possibly deprecated"""
-		qshot.RAISE_HELL('HEY there')
+		# this is still in use 2024-10
 		if isinstance(rows, (list, tuple)):
 			# bug on qshot.entities.shot.form.shotform.DetailsPanel.signal_detailsPageLoaded
 			# and maybe other places as well

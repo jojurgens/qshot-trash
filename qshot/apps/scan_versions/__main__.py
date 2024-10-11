@@ -16,11 +16,11 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	sys.path.insert(1, x)
 
-if os.getenv('USERNAME')=='jo.jurgens' or '-wing' in sys.argv:
-	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\lib\qdebug')
-	from helpers import wing # type: ignore
-	wing()
-	sys.path.pop(0)
+##if os.getenv('USERNAME')=='jo.jurgens' or '-wing' in sys.argv:
+##	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\lib\qdebug')
+##	from helpers import wing # type: ignore
+##	wing()
+##	sys.path.pop(0)
 
 INSTAFAIL = 'qscripts' in __file__ or 'dev' in __file__.lower()
 if INSTAFAIL:
@@ -322,3 +322,4 @@ if __name__ == '__main__':
 
 	args = arseparse().parse_args()
 	run(**args.__dict__)
+# -project sabeltann2 -steps render -shots q055.0_s016.0 -loglevel DEBUG -skip_thumbnails -manifest "//storage.qvisten.no/film/sabeltann2/feature/output/render/q055.0/q055.0_s016.0/FG/_submitdata_2024-10-09_20.14.09.json" -render_dirs "//storage.qvisten.no/film/sabeltann2/feature/output/render/q055.0/q055.0_s016.0/FG/v001" -set_version_status rev -set_task_status view

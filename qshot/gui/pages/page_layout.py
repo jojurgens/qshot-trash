@@ -94,7 +94,7 @@ if TYPE_CHECKING:
 	import 	qshot.gui.pages.entity_page_gui
 
 _NEW_SPLITTER = True
-_DEBUG_LABEL = 1
+_DEBUG_LABEL = False
 _DEBUG_COLORS = False
 _DEMO = False
 

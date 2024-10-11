@@ -2,6 +2,11 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+* Projectal - first round of syncing
+* Deprecate lots of `fm` columns and add `pj`
+* - Fixed SUbmit Cache stupid error
+* Added `auto_replace_session` option to sql.execute_query()
+* api2 typehint fixes (Nuke 12 incompatibility) - deploying api2 to all Qshot releases now
 * Rearranging the furniture: Deprecated old help docs; moved api docs up to docs folder
 * Fixes, docs
 * QLoad Legacy cleaning

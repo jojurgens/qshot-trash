@@ -17,10 +17,23 @@ if __name__=='__main__':
         'Assigned': str
     }
 
-    FILE = r"C:\Users\jo\Downloads\setsprops_v01.csv"
+    FILE = r"C:\Users\jo\Downloads\fla_shots_v3.csv"
 
     # Load the CSV file into a DataFrame, and use parse_dates for date columns
     df = pd.read_csv(FILE, dtype=schema, parse_dates=['Start', 'End'], dayfirst=True)
+
+
+	# filter out rows where qID is empty or below 30000
+    df = df[df['qID'].notna()]
+    df = df[df['qID'] >= 30000]
+
+    # Convert 'Start' and 'End' from pandas Timestamp to Python datetime
+    df['Start'] = df['Start'].apply(lambda x: x.to_pydatetime().date() if pd.notna(x) else None)
+    df['End'] = df['End'].apply(lambda x: x.to_pydatetime().date() if pd.notna(x) else None)
+
+
+    df2 = df[['Title', 'Start','End', 'qID']]
+
 
     # Convert 'Duration' and 'Effort' columns to days
     def convert_duration_to_days(duration):
@@ -33,15 +46,13 @@ if __name__=='__main__':
         days = int(match.group(3)) if match.group(3) else 0
         return months * 30 + weeks * 7 + days
 
+    df2 = df[['Title', 'Start','End', 'qID']]
     df['Duration days'] = df['Duration'].apply(convert_duration_to_days)
     df['Effort days'] = df['Effort'].apply(convert_duration_to_days)
 
     # Convert 'Completed' column to percentage (float)
     df['Completed'] = df['Completed'].str.rstrip('%').astype(float) / 100
 
-    # Convert 'Start' and 'End' from pandas Timestamp to Python datetime
-    df['Start'] = df['Start'].apply(lambda x: x.to_pydatetime().date() if pd.notna(x) else None)
-    df['End'] = df['End'].apply(lambda x: x.to_pydatetime().date() if pd.notna(x) else None)
 
     # Fill missing values
     for col in df.columns:
@@ -56,19 +67,6 @@ if __name__=='__main__':
     # Make a copy of the DataFrame to apply the filtering
     filtered_df = df.copy()
 
-    # Filter by valid steps
-    valid_steps = [
-        'design',
-        'model',
-        'look',
-        'cloth',
-        'groom',
-        'shapes',
-        'assfx',
-        'rig',
-        'setdress',
-    ]
-    filtered_df = filtered_df[filtered_df['Step'].isin(valid_steps)]
 
     # Filter out rows where 'Assigned' is empty
     filtered_df = filtered_df[filtered_df['Assigned'] != '']

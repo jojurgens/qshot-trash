@@ -203,87 +203,87 @@ def get_taskworks(link_type, tasks, use_seq_id=True):
 	#	return (taskworks, shots_seqs)
 
 def get_seqshot_taskworks(tasks, use_seq_id=True):
-		# This is insanely confusing, but it works and I'm too scared to refactor it.
-		# Shot tasks in Qshot don't have any actual taskWorks - they are all
-		# connected to the sequences. But we still want to display the taskworks
-		# for that seq on all shot tasks. So we need to do multiple queries to
-		# hook up the seq taskworks to the corresponding shot tasks.
-		if 'dev' in __file__.lower():
-			# Reduce size of task dicts, for more readable error logs
-			tasks2 = []
-			for tsk in tasks:
-				tasks2.append(
-					{k: tsk[k] for k in ('id', 'shot_id', 'code', 'step',
-										 'projectname', 'project_id', 'shot_id')}
-				)
-			tasks = tasks2
+	# This is insanely confusing, but it works and I'm too scared to refactor it.
+	# Shot tasks in Qshot don't have any actual taskWorks - they are all
+	# connected to the sequences. But we still want to display the taskworks
+	# for that seq on all shot tasks. So we need to do multiple queries to
+	# hook up the seq taskworks to the corresponding shot tasks.
+	if 'dev' in __file__.lower():
+		# Reduce size of task dicts, for more readable error logs
+		tasks2 = []
+		for tsk in tasks:
+			tasks2.append(
+				{k: tsk[k] for k in ('id', 'shot_id', 'code', 'step',
+			                         'projectname', 'project_id', 'shot_id')}
+			)
+		tasks = tasks2
 	steps = list(set(t['step'] for t in tasks))
 
 	# Gather steps used by the tasks, and the shots they link to
-			shot_ids = list(set(t['shot_id'] for t in tasks if t['shot_id']))
-			if not shot_ids:
-				return [], {}
+	shot_ids = list(set(t['shot_id'] for t in tasks if t['shot_id']))
+	if not shot_ids:
+		return [], {}
 
-			# I'm too busy and lazy to do this with a join query at the moment
-			# so first get the seqs that these shots belomg to
+	# I'm too busy and lazy to do this with a join query at the moment
+	# so first get the seqs that these shots belomg to
 	# Tasks are linked to shots through Task.shot_id.
-			seq_shot_query = (
-				'SELECT sequence_id, id FROM Shot WHERE id IN (%s)'
-				% ', '.join(map(str, shot_ids))
-			)
-			seqs_shots = api.execute_query(seq_shot_query)
+	seq_shot_query = (
+	    'SELECT sequence_id, id FROM Shot WHERE id IN (%s)'
+	    % ', '.join(map(str, shot_ids))
+	)
+	seqs_shots = api.execute_query(seq_shot_query)
 
 	# list of seq ids on the shots we just found
-			seq_ids = list(set(
-				[str(s['sequence_id']) for s in seqs_shots if s['sequence_id']]
-			))
-			# dict of {shot_id: seq_id}
-			shots_seqs = {
-				int(s['id']): int(s['sequence_id'] or 0) for s in seqs_shots
-			}
+	seq_ids = list(set(
+	    [str(s['sequence_id']) for s in seqs_shots if s['sequence_id']]
+	))
+	# dict of {shot_id: seq_id}
+	shots_seqs = {
+	    int(s['id']): int(s['sequence_id'] or 0) for s in seqs_shots
+	}
 
-			# Then get the seq tasks, since taskworks are connected to the seq tasks,
-			# not the shot tasks that we are dealing with here
-			# eg {'id': 157067, 'hours': 4.0, 'comment': None, 'username': 'David.b', 'date': datetime.date(2024, 1, 12), 'task_id': 341887, 'groupname': 'David.b/sabeltann2/seq-anim', 'step': 'anim', 'code': 'q042.0', 'sequence_id': 5088, 'asset_id': None, 'shot_id': None}
-			seqtask_query = (
-				"SELECT id FROM task"
-				" WHERE sequence_id IN (%s) AND step IN ('%s')"
-				%  (", ".join(seq_ids), "', '".join(steps))
-			)
-			seqtasks = api.execute_query(seqtask_query, query_name = 'q::reader._fetch_linked_tasks #32628')
-			if not seqtasks:
-				return [], {}
+	# Then get the seq tasks, since taskworks are connected to the seq tasks,
+	# not the shot tasks that we are dealing with here
+	# eg {'id': 157067, 'hours': 4.0, 'comment': None, 'username': 'David.b', 'date': datetime.date(2024, 1, 12), 'task_id': 341887, 'groupname': 'David.b/sabeltann2/seq-anim', 'step': 'anim', 'code': 'q042.0', 'sequence_id': 5088, 'asset_id': None, 'shot_id': None}
+	seqtask_query = (
+	    "SELECT id FROM task"
+	    " WHERE sequence_id IN (%s) AND step IN ('%s')"
+	    %  (", ".join(seq_ids), "', '".join(steps))
+	)
+	seqtasks = api.execute_query(seqtask_query, query_name = 'q::reader._fetch_linked_tasks #32628')
+	if not seqtasks:
+		return [], {}
 
-			# And THEN get the taskworks linked to the seq_tasks
-			taskwork_query = '\n\t'.join([
-				"SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,",
-				"tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id, t.asset_id, t.shot_id",
-				"FROM TaskWork AS tw, Task AS t",
-				" WHERE tw.task_id=t.id AND task_id IN (%s)",
-			]) % ', '.join([str(t['id']) for t in seqtasks])
-			seq_taskworks = api.execute_query(
-				taskwork_query, query_name = 'q::reader._fetch_linked_tasks #32627'
-			)
+	# And THEN get the taskworks linked to the seq_tasks
+	taskwork_query = '\n\t'.join([
+		"SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,",
+		"tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id, t.asset_id, t.shot_id",
+		"FROM TaskWork AS tw, Task AS t",
+		" WHERE tw.task_id=t.id AND task_id IN (%s)",
+	]) % ', '.join([str(t['id']) for t in seqtasks])
+	seq_taskworks = api.execute_query(
+	    taskwork_query, query_name = 'q::reader._fetch_linked_tasks #32627'
+	)
 
-		taskworks = {}
+	taskworks = {}
 
-		for tl in seq_taskworks:
-			key = (tl['sequence_id'], tl['step'])
-			taskworks.setdefault(key, [])
-			taskworks[key].append(tl)
+	for tl in seq_taskworks:
+		key = (tl['sequence_id'], tl['step'])
+		taskworks.setdefault(key, [])
+		taskworks[key].append(tl)
 
-		if not use_seq_id:
-			# This is evil
-			taskworks_by_seq_id = {}
-			for task in tasks:
-				task_id = task['id']
-				shot_id = task['shot_id']
-				seq_id = shots_seqs[shot_id]
-				taskworks_on_current_seq_and_step = taskworks.get((seq_id, task['step']))
-				if taskworks_on_current_seq_and_step:
-					taskworks_by_seq_id[task_id] = taskworks_on_current_seq_and_step
-			return taskworks_by_seq_id, None
-		return taskworks, shots_seqs
+	if not use_seq_id:
+		# This is evil
+		taskworks_by_seq_id = {}
+		for task in tasks:
+			task_id = task['id']
+			shot_id = task['shot_id']
+			seq_id = shots_seqs[shot_id]
+			taskworks_on_current_seq_and_step = taskworks.get((seq_id, task['step']))
+			if taskworks_on_current_seq_and_step:
+				taskworks_by_seq_id[task_id] = taskworks_on_current_seq_and_step
+		return taskworks_by_seq_id, None
+	return taskworks, shots_seqs
 
 def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 	total_bid = (t['bid_days'] or 0) + (t['days_adjust'] or 0)

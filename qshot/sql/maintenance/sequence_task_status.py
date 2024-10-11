@@ -144,10 +144,13 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
 				'shot_statuses':     [x[0].code for x in seq_stepdata['status']]
 			})
 
-			start_date, due_date = start_due_shit(seq_stepdata, status_count)
+
+			# Set start/due date on seq tasks based on oldest and newest on shots
+			# Disabled, since we're not actually setting dates on tasks, while we are no setting them on seqs!
+			##start_date, due_date = start_due_shit(seq_stepdata, status_count)
 			VALUES.update({
-				'start_date': start_date['first'],
-				'due_date':   due_date['first'],
+				##'start_date': start_date['first'],
+				##'due_date':   due_date['first'],
 				'status':     lowest_status,
 				'_metadata':  status_sorted # Task._metadata
 			})
@@ -365,6 +368,9 @@ def get_sequence_status(all_shot_statuses, projectname=''):
 ##		result = get_sequence_status(statuses)
 ##		assert result == expect
 
+# Set start/due date on seq tasks based on oldest and newest on shots
+# Disabled, since we're not actually setting dates on tasks, while we are no setting them on seqs!
+"""
 def start_due_shit(step, status_count):
 	# deadline is the FIRST deadline on any shot/step in seq
 	# not sure why this returns tuples of first and last entry for each
@@ -393,7 +399,7 @@ def start_due_shit(step, status_count):
 ##			start # breakpoint 2016-07-05
 ##		start = (start[0],start[-1])
 	return start, due
-
+"""
 
 def get_seqtask_data(seq_stepdata):
 	#	count the number of statuses for given seq_stepdata on sequence

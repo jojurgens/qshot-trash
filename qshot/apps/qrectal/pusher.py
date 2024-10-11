@@ -6,46 +6,31 @@ from projectal.enums import Currency, ConstraintType, TaskType
 import qshot.apps.qrectal.bootstrap
 
 from projectal import api
-"""
+####from projectal import Staff
+####Staff.query(
+####    [["STAFF.identifier", "eq", '974']],
+####)
+####Staff.get(Staff.list())
+##from qshot.sql.model import User
+##usr = User.find(User.shortname.like('sondre%'))
+##usr = usr[0]
+##usr.pj = 'cf1590a5-c7c9-4b79-9a9c-64186458bb36'
+##usr.commit()
 
-class PredecessorTaskLinker(BaseLinker):
-    _link_name = "predecessor_task"
-    _link_key = "taskList"
-    _link_data_name = "planLink"
-    _link_entity = "Task"
-"""
-"""
-a = Task.query(
-    filter=[["TASK.identifier", "eq", 'task1']],
-    links = ['predecessor_task']
-)[0]
-b = Task.query(
-    filter=[["TASK.identifier", "eq", 'task2']],
-    links = ['predecessor_task']
-)[0]
-
-a.link_predecessor_task(b)
-
-Task.query(
-    filter=[["TASK.identifier", "eq", 'TISSENISSE']],
-    links = ['predecessor_task']
-    )[0]
-print(FUNKYTASK['uuId'], FUNKYTASK['identifier'])
-# 'templateRef': '5816ee32-f40f-488a-a459-5dc4be2107d6'
-
-payload = {
-    'uuId': a['uuId'],
-    'taskList': [{
-            'uuId': b['uuId'],
-            'planLink': {
-                'type': 'Finish_to_start',
-                'lag': 0
-            }
-        }
-    ]
+##def get_acts():
+##    acts = Task.query(
+##        filter=[["TASK.identifier", "regex", 'fullgass/sequences/.*']],
+##        links = ['predecessor_task']
+##    )
+##    acts
+##get_acts()
+ACTS = {
+    'act1': 'a2beeb71-421a-4a39-9327-2f780b5560e5',
+    'act2': '05101756-ec24-44d9-9289-0a76a0c20311',
+    'act3': 'ed970715-0cb8-4ab7-8d1e-be99dd2d974e',
+    'other': '323564da-8ba0-4d0b-a8f8-24ebf14d4d59',
 }
-api.post('/api/task/plan/task/add', payload=payload)
-"""
+
 def link_tasks(daddy, child):
     payload = {
         'uuId': daddy['uuId'],
@@ -69,11 +54,6 @@ def link_tasks(daddy, child):
             reraise(*sys.exc_info())
     return  result
 
-ACTS = {
-    'act1': '5a6f8dc4-a00f-43e6-a7ca-9a7642ad2c7c',
-    'act2': '9407b228-81d1-4893-88c4-a5eb63109bdd',
-    'act3': '1a2db00e-b4e9-4b4e-a032-2081a6e21478'
-}
 from qshot.lib.timedate import seconds_to_string
 from qshot.config.tasks.status import Status
 from qshot.api import execute_query
@@ -107,35 +87,39 @@ ERRORS = []
 def ding_dong_daddy():
     for i, sequence in enumerate(QSHOT_DATA):
         if not sequence['pj']:
+            if not sequence['sequence_type'].lower().startswith('act'):
+                continue
             # Create a sequence task if one doesnt exist
             po_seq = seq = create_sequence(sequence)
             sequence['pj'] = po_seq['uuId']
 
         seq_tasks = {}
 
-        if all([['pj'] for t in sequence.get('tasks', [])]):
+        if all([t['pj'] for t in sequence.get('tasks', [])]):
             continue
 
         for i, qstask in enumerate(sequence.get('tasks', [])):
+            if qstask['step'] == 'vfx':
+                qstask['step'] = 'fx'
             # Create individual step tasks uncer the sequence task
             seq_tasks[qstask['step']] = create_task(qstask, sequence)
         #seq_tasks_by_step = {ts['name']: ts for ts in seq_tasks}
         #if seq_tasks['anim'] and seq_tasks['cfx']:
-
+        #fx_task = seq_tasks.get('fx', seq_tasks.get('vfx'))
         if 'anim' in seq_tasks:
             if 'cfx' in seq_tasks:
                 link_tasks(seq_tasks['anim'], seq_tasks['cfx'])
             if 'fx' in seq_tasks:
                 link_tasks(seq_tasks['anim'], seq_tasks['fx'])
-            if 'vfx' in seq_tasks:
-                link_tasks(seq_tasks['anim'], seq_tasks['vfx'])
+            #if 'vfx' in seq_tasks:
+            #    link_tasks(seq_tasks['anim'], seq_tasks['vfx'])
 
         if 'cfx' in seq_tasks:
             if 'shottd' in seq_tasks:
                 link_tasks(seq_tasks['cfx'], seq_tasks['shottd'])
 
         if 'light' in seq_tasks:
-            for light_predecessor in ('fx', 'vfx', 'shottd'):
+            for light_predecessor in ('fx', 'shottd'):
                 if light_predecessor in seq_tasks:
                     link_tasks(seq_tasks[light_predecessor], seq_tasks['light'])
 
@@ -151,7 +135,7 @@ def create_sequence(sequence):
         'identifier':     f"seq/{sequence['id']}",
         'parent':         (
             ACTS.get(sequence['sequence_type'].replace(' ', '').lower())
-            or SEQTASK_ROOT[PROJECTCODE]
+            or ACTS['other']
         ),
         "constraintType": ConstraintType.ASAP,
         'taskType':       TaskType.Project,
@@ -172,12 +156,12 @@ def create_sequence(sequence):
     print_timing("Created Sequence", sequence['code'], time.time() - tm, sequence_pj_task['uuId'])
     return sequence_pj_task
 
-def create_task(qstask, sequence):
+def create_task(qstask, sequence, force=False):
     tm = time.time()
-##    if qstask['pj']:
-##        return
+    if qstask['pj'] and not force:
+        return
     task_data = {
-        'name': qstask['step'].capitalize(),
+        'name': sequence['code'] + ' - ' + qstask['step'],
         'identifier': 'tsk/%i' % qstask['id'],#qstask['code'],
         'taskType': TaskType.Task,
         'parent': sequence['pj'],
