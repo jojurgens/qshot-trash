@@ -17,7 +17,7 @@ class SideBar(sb.SideBar):
 		bx18 = odict()
 
 		bx18['stuff'] = {
-		    #'boxClass': sidebar_box2.ListFilterBox,
+		    #'boxClass': sidebar_boxes.ListFilterBox,
 		    'boxClass': Box_ComboFilters,
 		    'boxTitle': 'Stuff',
 			'boxHeight': 80 # not height!

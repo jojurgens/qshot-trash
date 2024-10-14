@@ -75,14 +75,14 @@ class SideBar(sidebar.SideBar):
 		bx18 = odict()
 
 		bx18['stuff'] = {
-		    #'boxClass': sidebar_box2.ListFilterBox,
+		    #'boxClass': sidebar_boxes.ListFilterBox,
 		    'boxClass': Box_ComboFilters,
 		    'boxTitle': 'Stuff',
 			'boxHeight': 150 # not height!
 		}
 
 		bx18['projectname'] = {
-		    #'boxClass': sidebar_box2.ListFilterBox,
+		    #'boxClass': sidebar_boxes.ListFilterBox,
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Project',
 			'dataGetter': lambda **xx: funky_sqla_select(['projectname', 'project_id'], **xx),

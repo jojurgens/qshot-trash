@@ -6,8 +6,10 @@ import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+from qshot.gui.sidebar import sidebar_boxes
 import qshot.gui.sidebar.datefilterbox.old_datebox as sidebar_datebox
 import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
+from qshot.gui.sidebar import sidebar_boxes
 import qshot.entities.version.page.version_filter_presets as filter_presets
 import qshot.gui.widgets.statusWidgets as status_widgets
 import qshot.config.tasks as config_tasks
@@ -201,7 +203,7 @@ class SideBar(sidebar.SideBar):
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
 		bx18[c.sb_tags] = {
-		    'boxClass': sidebar_box2.TagFilterBox,
+		    'boxClass': sidebar_boxes.TagFilterBox,
 		    'objectName': self.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,
@@ -294,14 +296,14 @@ class SideBar(sidebar.SideBar):
 		return filters
 
 
-class StepBox(sidebar_box2.ListFilterBox):
+class StepBox(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.StepBox')
 
 
-class LayerBox(sidebar_box2.ListFilterBox):
+class LayerBox(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.LayerBox')
 
-class FileTypeBox(sidebar_box2.ListFilterBox):
+class FileTypeBox(sidebar_boxes.ListFilterBox):
 	def get_filters(self):
 		values = [x.text() for x in self.listWidget.selectedItems()]
 		if values:
@@ -321,7 +323,7 @@ class FileTypeBox(sidebar_box2.ListFilterBox):
 		filetypes = sorted([x['_filetypes'] for x in filetypes if x])
 		return filetypes
 
-class ErrorBox(sidebar_box2.ListFilterBox):
+class ErrorBox(sidebar_boxes.ListFilterBox):
 	_filter_operator = 'contains'
 
 	def selectedText(self):
