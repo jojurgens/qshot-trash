@@ -1,8 +1,8 @@
 from __future__ import print_function
 
 import sys
-sys.path.insert(1, r'C:\qvisten_pipeline\qshot\qshot-master')
 from qshot.qsix import raw_input
+sys.path.insert(1, r'C:\qvisten_pipeline\qshot\qshot-master')
 from qshot import Path
 from qshot.api import find
 import qshot.filesys.version_path as vp
@@ -22,7 +22,7 @@ if __name__=='__main__':
                                     ['projectname', 'is', projectname],
                                     ['status','is_not', ('purge', 'purged')]])
 
-        # Create a dictionary to store the latest version for each shot
+        # Create a dict to store the latest version for each shot
         movs = {}
         for v in versions:
             # Get the path to the corresponding movie file

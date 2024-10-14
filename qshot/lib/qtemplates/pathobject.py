@@ -151,7 +151,7 @@ class PathTemplate(object):
 			'cache_versiondir', 'cachefile_full', 'cachedir'
 			):
 			# Custom hack here - the root folder is set to temp-storage
-			args['rootdir'] = r'\\qfile01.qvisten.no\temp-storage\sabeltann2'
+			args['projectdir'] = args['rootdir'] = r'\\qfile01.qvisten.no\temp-storage\sabeltann2'
 
 		pth = _template_get(key, **args)
 		pth.template_args = {k: v for k, v in args.items() if not isinstance(v, _NonetyNone)}
@@ -383,3 +383,9 @@ def _magic_args_resolver(args, in_place=True):
 	if args and in_place:
 		args.update(args)
 	return args
+
+if __name__=='__main__':
+	from qshot.lib.qtemplates.pathobject import PathTemplate as c
+	tpl = PathTemplate('N:/fullgass/feature', shot='q001.3_s002.5')
+	tpl.cache(step='animcache', ext='qcache')
+	tpl

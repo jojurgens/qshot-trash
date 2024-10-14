@@ -36,7 +36,6 @@ CREATE TABLE `qa_services` (
 class Service(base.EntityBase, base.DeclarativeBase):
 	__tablename__ = "Service"
 
-	fm          = Column(Integer)
 	code        = Column(String(128))
 	type        = Column(String(128))
 	order       = Column(Integer)
@@ -74,7 +73,6 @@ class UserService(base.EntityBase, base.DeclarativeBase):
 	  """
 	__tablename__ = "UserService"
 
-	fm          = Column(Integer)
 	code        = Column(String(128))
 
 	user = relationship('User',
@@ -135,9 +133,7 @@ class ProjectService(base.EntityBase, base.DeclarativeBase):
 	"""
 	__tablename__ = "ProjectService"
 
-	fm          = Column(Integer)
 	code        = Column(String(128))
-
 	project = relationship('Project',
 						   lazy = False,
 						   backref='services',

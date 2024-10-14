@@ -1,47 +1,15 @@
-"""
+from __future__ import absolute_import
+from qshot.qsix import basestring, long
 
+__all__ = ['find', 'find_one']
 
-# qshot3
+import sys as _sys, time as _time
 
-find('User', [
-		['status', 'is' 'active'],
-		['info', 'is_not', 'Service User']
-	]
-)
+if '-api2' in _sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
-find('User', {
-	'conditions': [
-		['status', 'is' 'active'],
-		['info', 'is_not', 'Service User']
-	],
-	'operator': 'any'
-	}
-)
-# .....................................................
-
-# qshot4
-find('User', [
-	['or', [
-		['status', 'is' 'active'],
-		['info', 'is_not', 'Service User']
-	]]]
-)
-
-
-find('User', [
-	['or', [
-		'status is active',
-		'info is_not "Service User"'
-	]]]
-)
-"""
-
-from qshot.qsix import basestring, long, unicode
-
-__all__ = ['find', '_fnd', 'find_one']
-
-import time as _time
-from qshot.sql._sqlalchemy_imports import BinaryExpression as _BinaryExpression, or_ as _or
+from qshot.sql._sqlalchemy_imports import BinaryExpression as _BinaryExpression
 from qshot.core.exceptions import (
 	ArgumentError, FilterError, FindOneError, QueryRefactorError
 )
@@ -49,6 +17,7 @@ from qshot.core.exceptions import (
 import qshot as _qshot
 from qshot import constants as _c
 import qshot.sql.model as _m
+from qshot.sql._sqlalchemy_imports import or_
 
 from . import query as _api_query
 from . import query_debug as _query_debug
@@ -65,11 +34,6 @@ from qshot import loggers as _loggers
 _log = _loggers.getLogger(__name__)
 
 _NULL = _qshot.NULL
-
-from ._base import Operators as op
-ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
-	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
-)
 _QSHOT_VERSION = _qshot.__version__
 
 def find_one(entity_type, *args, **kwargs):
@@ -93,10 +57,6 @@ def _gui_find_one(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""
 	kwargs.pop('map_entity', None)
 	return _gui_find_one(map_entity=False, *args, **kwargs)
-
-def find2(*args, **kwargs):
-	# Same as find(), this is just to differentiate specific api2 usage
-	return find(*args, **kwargs)
 
 def find(entity_type,
          magic         = None,
@@ -123,8 +83,7 @@ def find(entity_type,
          **kwargs
          ):
 	# type: (Any) -> entitylist.EntityList
-	"""
-    Search for and return records of the specified entity type.
+	""" Search for and return records of the specified entity type.
 
 	+---------------------+----------------+----------------------------------------------------------------------------------------+
 	| Name                | Type           | Description                                                                            |
@@ -241,10 +200,19 @@ def find(entity_type,
 	if conditions and fancyfilters:
 		raise ArgumentError("Can't pass conditions and filters at the same time")
 
-	if conditions and isinstance(conditions[CONDITIONS], dict):
-		# Sanitize - condition dict with another condition dict inside
-		conditions = conditions[CONDITIONS]
-		assert CONDITIONS in conditions
+	if conditions:
+		if isinstance(conditions, dict):
+			if isinstance(conditions['conditions'], dict):
+				# Sanitize - condition dict with another condition dict inside
+				# should maybe move this to query, or have a cleanup conditions function
+				# Shut up, amateur. Conditions should have their own class that do all validation and cleaning
+				# I disagree, too much fanciness already. Make a standalone clean functions
+				conditions = conditions[CONDITIONS]
+				assert CONDITIONS in conditions
+		elif isinstance(conditions, list):
+			conditions = {CONDITIONS: conditions, FILTER_OPERATOR: 'all'}
+		else:
+			raise TypeError('conditions: expected dict')
 
 	if conditions and list(conditions.keys()) == [CONDITIONS]:
 		conditions[FILTER_OPERATOR] = ALL
@@ -454,13 +422,15 @@ def _gui_find(*args, **kwargs):
 		# Deprecated, but allowing this in order to provide diff compatibility with dev branch
 		##raise _qshot.ArgumentError('Cannot pass map_entity to _gui_find')
 		kwargs.pop('map_entity', None)
-	return _fnd(map_entity = False,
-				add_custom_columns = (
-					kwargs.pop('add_custom_columns', True)
-					and not kwargs.get('columns')
-					and not kwargs.get('qq_group_by') and not kwargs.get('group_by')
-				),
-				*args, **kwargs)
+	return _fnd(
+		map_entity = False,
+		add_custom_columns = (
+			kwargs.pop('add_custom_columns', True)
+			and not kwargs.get('columns')
+			and not kwargs.get('qq_group_by')
+			),
+		*args, **kwargs
+	)
 
 def _gui_find_one(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""
@@ -602,8 +572,8 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 						"""
 						_log.info('Add _NULL binary expression: %s=%s' % (k, value))
 						QUERY_ARGS['expressions'].append(
-						    _or(instrumented_attribute==None,
-						        instrumented_attribute==''))
+						    or_(instrumented_attribute==None, instrumented_attribute=='')
+						)
 					else:
 						_log.nag('Add binary expression: %s=%s' % (k, value))
 						QUERY_ARGS['expressions'].append(instrumented_attribute==value)

@@ -1,3 +1,4 @@
+import sys
 import qshot
 
 if __name__=='__main__' or qshot.TYPE_CHECKING:
@@ -7,10 +8,22 @@ if __name__=='__main__' or qshot.TYPE_CHECKING:
 		from qshot.qt.QtGui import QApplication
 		qapp = QApplication([])
 
-	from typing import (
-		Union, List, Dict, Tuple, Any, Callable, Optional, Type, TypeVar, Generic,
-		  Iterable, Iterator, Sequence, Mapping, Set, NoReturn, cast
-	)
+	if sys.version_info.major==3:
+		# Some of tehse are imported from qshot.api.typehint_helpers as well, should merge
+		from typing import (
+			Union, List, Dict, Tuple, Any, Callable, Optional, Type, TypeVar, Generic,
+			  Iterable, Iterator, Sequence, Mapping, Set, NoReturn, cast
+		)
+	else:
+		# oh man, whatev... Fails in Nuke 12, possibly
+		Union = list
+		List = list
+		Dict = dict
+		Tuple = tuple
+		Any = list
+		Callable = object
+		Optional = list
+
 	from sqlalchemy.sql.elements import UnaryExpression, BinaryExpression, BooleanClauseList
 	from sqlalchemy.orm.attributes import InstrumentedAttribute
 	import sqlalchemy.engine.row
@@ -39,6 +52,7 @@ if __name__=='__main__' or qshot.TYPE_CHECKING:
 	import datetime as dt
 	import qshot.icons2 as qicons
 
+	import sqlalchemy.engine.row
 
 	if __name__=='__main__':
 		print('Imported all in %s seconds' % (time.time()-tm))

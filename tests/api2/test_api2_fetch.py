@@ -28,7 +28,6 @@ else:
 	from qshot.api2.entity_relations import _get_fetch_method
 	from qshot.api2.entitylist import SequenceEntity
 
-SESSION = {} # filthy... reused by test_api_fetch_o2m
 
 class _fetchtst(unittest.TestCase):
 
@@ -47,7 +46,7 @@ class _fetchtst(unittest.TestCase):
 
 class Test_one_sided(_fetchtst):
 	def test_created_by(self):
-		if 0: # nav helper
+		if qshot._NAVIGATION_HELPER:
 			UserEntity.created_by
 		user_id = qshot.LoggedInUser.id
 		thing = m.Project(code='unittest')

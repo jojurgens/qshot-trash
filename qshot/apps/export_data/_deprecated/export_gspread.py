@@ -122,7 +122,7 @@ def create_new_worksheet(sheet, title, data_column_names, row_data, order_keys =
 	"""
 	title: title of spreadsheet
 	data_column_names: list of tuples with (key, friendly_name, ...)
-	row_data: list of dictionaries with keys given in data_column_names
+	row_data: list of dicts with keys given in data_column_names
 	order_keys: optional list of keys
 	"""
 	print("Create sheet named %r" % title)

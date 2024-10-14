@@ -101,7 +101,7 @@ def fetch_raw_taskworks(
 	# and execute the query with the given parameters
 	resultset = connection.execute(text(querystr), params)  # type: ignore
 
-	# Fetch the results and convert them to a dictionary format
+	# Fetch the results and convert them to a dict format
 	result = resultset.fetchall()
 	result = map2(dict, result)
 

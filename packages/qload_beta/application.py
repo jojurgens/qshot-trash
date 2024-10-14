@@ -1,7 +1,29 @@
-# -*- coding: utf-8-*-
-from __future__ import division, print_function
-from qshot.qsix import basestring, long, reload
+"""
+Handles core functionalities for asset and file management within the Qshot ecosystem.
+Provides context handling, command execution, file operations, GUI interactions, and preference management.
 
+Key Methods:
+
+**Context Management:**
+- `set_context`, `get_context`, `clear_context`
+
+**Command Execution:**
+- `open_file`, `launch_file`, `create_reference`, `edit_reference`, `create_file`, `create_variant`, `save_as`
+
+**File and Path Operations:**
+- `copy_path`, `open_parent`, `load_usd`
+
+**GUI Updates:**
+- `set_project`, `reload`, `_load_filelist`
+
+**Preference Management:**
+- `recent_files`, `add_to_recent`, `favorites`, `add_favorite`, `remove_favorite`
+"""
+
+
+
+# -*- coding: utf-8-*-
+from qshot.qsix import basestring, long
 import os, sys, time
 import datetime as dt
 import six
@@ -11,7 +33,6 @@ _TM = time.time()
 
 
 import qshot
-from qshot import api
 import qshot.qt.settings as qtsettings
 import qshot.core.preferences
 from qshot import loggers
@@ -20,18 +41,26 @@ import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 from qshot.core import app_2022
 
+import  qshot.config
+if '-qapi2' in sys.argv:
+	from qshot import api2 as api
+else:
+	from qshot import api
+
 from . import __version__
 from . import constants as c
 from .context import Context
 from . import settings
 from . import load as load_2023
 from . import commands
+from . import datatypes
 
 if qshot.TYPE_CHECKING:
-	from .gui.window import PublishedWindow
+	from . import paths
 	from .gui import sidebar
 	from .gui.window import PublishedWindow
-	from .datatypes import AssetVariant, AssetMissingVariant
+	from .datatypes import AssetVariant
+
 
 from qshot.gui.readers import task as readtasks
 
@@ -40,27 +69,24 @@ class QloadApp(app_2022.CoreApp):
 	id_2018 = __id__ # compatibility hack
 
 	_log = loggers.getLogger(__name__+'.QloadApp')
-	#__restarts__= 0
-	#__name__ = 'QLoad'
 
-	_preference_defaults = qshot.core.Application._preference_defaults.copy()
+	_preference_defaults = qshot.core.Application._preference_defaults.copy() # type: dict # type: ignore
 	_preference_defaults.update({'pref_from_QloadApp': 'barf'})
 
 	_gui_settings = {
-	    'multi_select': True,
-	    'show_snapshot_action': False,
-	    'show_publish_action': True,
-	    'show_new_asset_action': False,
-	    'sidebar_show_debug_buttons': False,
-	    'sidebar_show_workspace_combo': False,
-	    'show_quicklinks': False,
-	    'grouping': 'Asset'
+		'multi_select':                 True,
+		'show_snapshot_action':         False,
+		'show_publish_action':          True,
+		'show_new_asset_action':        False,
+		'sidebar_show_debug_buttons':   False,
+		'sidebar_show_workspace_combo': False,
+		'show_quicklinks':              False,
+		'grouping':                     'Asset'
 	}
 	def __init__(self,
 	             project = '', # type: api.ProjectEntity | api.cache.ProjectCache | dict | str | int
-	             overrides = None, # type: dict # was used with old App, reimplement?
+	             overrides = None, # type: overrides.OVERRIDES | dict # was used with old App, reimplement?
 	             save_prefs_to_db = False,
-	             running_gui = False
 	             ):
 		super(QloadApp, self).__init__()
 
@@ -105,7 +131,7 @@ class QloadApp(app_2022.CoreApp):
 		self.context = None
 
 	def get_context(self,
-	                entities           = None,
+	                entities           = None, # type: list[dict]
 	                current_entities   = None,
 	                project            = None,
 	                tasks              = None,
@@ -116,7 +142,8 @@ class QloadApp(app_2022.CoreApp):
 	                current_version    = None,
 	                steps              = None,
 	                paths              = None,
-	                **swallow):
+	                **swallow
+	                ):
 
 		if entities and not current_entities:
 			current_entities = [entities[0]]
@@ -162,6 +189,9 @@ class QloadApp(app_2022.CoreApp):
 
 		if operation == 'open_parent':
 			return self.open_parent()
+
+		elif operation==c.LOAD_USD:
+			return self.load_usd()
 
 		raise NotImplementedError(operation)
 
@@ -211,14 +241,15 @@ class QloadApp(app_2022.CoreApp):
 
 	def _run_command(self, # type: QloadApp
 	                 operation, # type: str
-	                command_class, # type: commands.Command
-	                filepath = '',
-	                variant = None,
-	                dev = True,
-	                old_args_debug=None):
+					 command_class, # type: commands.Command
+					 filepath = '',
+					 variant = None,
+					 dev = True,
+					 old_args_debug=None):
 		# FIXME:
 		#  Test caling this with no selection - context should be None and we should raise a raisin
-		filepath, variant = self._resolve_args(filepath, variant, dev)
+		if operation not in (c.LOAD_USD,):
+			filepath, variant = self._resolve_args(filepath, variant, dev)
 
 		if self.window and settings.LOG_PANEL:
 			self.window.logEntry('execute ' + operation, filepath)
@@ -231,7 +262,7 @@ class QloadApp(app_2022.CoreApp):
 		# * A representation of a file that ought to exist but doesnt.
 		# EXPLAIN THIS BETTER
 
-		if 'dev' in __file__:
+		if 'dev' in __file__ and operation!=c.LOAD_USD:
 			assert self.context.filepath(dev=dev)==filepath
 			if old_args_debug:
 				assert old_args_debug['entities'] == self.context.current_variations
@@ -240,7 +271,11 @@ class QloadApp(app_2022.CoreApp):
 			assert isinstance(variant, datatypes.AssetVariant)
 
 		command = command_class(self.WINDOW, self, operation)
-		result = command.execute(filepath, variant)
+		# fixcme: Use inspect to figure out what args this takes
+		try:
+			result = command.execute(filepath, variant, context=self.context)
+		except:
+			result = command.execute(filepath, variant)
 
 		# ..............................................................................
 		if result is None:
@@ -253,7 +288,7 @@ class QloadApp(app_2022.CoreApp):
 					#import __main__
 					os.environ['QLOAD_CURRENT_FILE'] = str(filepath)
 
-			self._something_happened2(c.OPEN_FILE, command, filepath, variant)
+			self._something_happened2(operation, command, filepath, variant)
 
 		return result
 
@@ -262,7 +297,8 @@ class QloadApp(app_2022.CoreApp):
 		assert variant is None or isinstance(variant, datatypes.AssetVariant), TypeError('variant')
 		if not filepath:
 			filepath = self.context.filepath(dev=dev)
-		variant = variant or self.context.current_variations[0]
+		if not variant and self.context.current_variations:
+			variant = self.context.current_variations[0]
 		return filepath, variant
 
 	def open_parent(self):
@@ -298,6 +334,13 @@ class QloadApp(app_2022.CoreApp):
 		return self._run_command(
 		    c.OPEN_FILE, commands.LaunchFile,
 		    filepath, variant, dev, old_args_debug
+		)
+
+	def load_usd(self):
+		return self._run_command(
+			c.LOAD_USD,
+			commands.command_manager.LoadUsdCommand,
+			filepath = '',
 		)
 
 	def create_reference(self, filepath='', variant=None, dev=True, old_args_debug=None):
@@ -341,7 +384,7 @@ class QloadApp(app_2022.CoreApp):
 
 	def register_file(self,
 	                  filepath  ='',
-	                  variant = None, # type: AssetVariant | AssetMissingVariant
+	                  variant = None, # type: AssetVariant
 	                  operation = c.REGISTER_DEFAULT_FILE,
 	                  show_thumbnail_dialog = True,
 	                  message = '',
@@ -412,9 +455,12 @@ class QloadApp(app_2022.CoreApp):
 
 
 class QloadGuiApp(QloadApp):
-	def set_project(self,
-	                project=None, # type: api.ProjectEntity | api.cache.ProjectCache | dict | str | int
-	                force=False):
+
+	def set_project(
+		self,
+		project = None,  # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int
+		force = False,
+		):
 		self._log.debug('')
 		if project and project is getattr(self, 'project', None) and not force:
 			# bug: projectButton.changed is emitted twice
@@ -450,7 +496,7 @@ class QloadGuiApp(QloadApp):
 	def _asset_selection_changed(self, entities):
 		if not entities or entities[0] in ('Favorites', 'Recent', 'References'):
 			self.megaRefactor['entities'] = entities
-			files = self.api.get_files(**self.megaRefactor)
+			#files = self.api.get_files(**self.megaRefactor)
 			self.WINDOW.mainTab.loadShit_DoLoadHoHey([])
 		else:
 			if entities != self.megaRefactor['entities']:
@@ -488,12 +534,17 @@ class QloadGuiApp(QloadApp):
 				slef.WINDOW.mainTab.loadShit_DoLoadHoHey(
 				    files, slef._gui_settings['grouping']
 				)
-				commands._set_actions_enable(slef.WINDOW, None, [c.OPEN_FILE])
+
+				enableToolbarActions = ['open_parent']
+				if entities[0]['project']['code']=='fullgass' or os.getenv('USD_PIPE_VERSION')=='3':
+					enableToolbarActions.append(c.LOAD_USD)
+				commands._set_actions_enable(slef.WINDOW, None, enableToolbarActions)
 
 			self.api.get_files(
 			    callback=lambda files: _got_files__do_the_rest(self, entities, files),
 			    **self.megaRefactor
 			)
+
 
 	def reload(self):
 		files = self.api.get_files(**self.megaRefactor)
@@ -636,22 +687,16 @@ class QloadApi(object):
 
 			# --------------------------------------------------------------------------
 
-			template = 2023 if entities[0]['project'].path_template == 2023 else 2020
+			template = 2020 if entities[0]['project'].path_template == 2020 else 2023
+			files = load_2023.load_filelist_2023(data, filters, template)
 
-			if settings.READER != 'very_new' or settings.READER_TEST:
-				# Use various deprecated read methods, testing only
-				from ._deprecated import mega_gigaload
-				files = mega_gigaload(data, filters, template)
-			else:
-				# The new funky way...
-				files = load_2023.load_filelist_2023(data, filters, template)
 		if callback:
 			callback(files)
 		return files
 
 
 class QloadPreferences(qshot.core.preferences.Preferences):
-	"""This doesnt do much at the moment"""
+	"""This doesn't do much at the moment"""
 	_preference_defaults = {'prefs_from_QloadPreferences': 'nissetisse'}
 
 	def __init__(self, *args, **kwargs):

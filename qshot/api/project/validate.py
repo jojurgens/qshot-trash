@@ -31,7 +31,7 @@ class ValidateProject(object):
 		self.validate_resolution()
 		self.validate_others()
 
-		# Remove empty lists from ERRORS dictionary
+		# Remove empty lists from ERRORS dict
 		#self.errors = {k: v for k, v in self.errors.items() if v}
 		self.valid = len(self.errors) == 0
 

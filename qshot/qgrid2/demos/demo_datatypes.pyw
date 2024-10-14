@@ -17,7 +17,7 @@ if __name__=='__main__':
 
 #import gui as gui
 
-#icon = 'S:/pipeline/qScripts/qScripts_jj/qscripts/packages/qshot/qcut_1_1/qshot/ui/icons/'
+#icon = 'S:/pipeline/qScripts/qScripts_jj/qscripts/packages/qshot/qcut_1_1/qshot/gui/ui/icons/'
 iconpath = qicons._ROOT / 'icons/ball'
 #qicons._ROOT
 

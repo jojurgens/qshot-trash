@@ -1,7 +1,4 @@
-from __future__ import print_function
 import os, sys, time
-
-
 
 _tm = time.time()
 try:
@@ -13,15 +10,15 @@ if __name__ == '__main__':
 	sys.path.pop(0)
 	sys.path.insert(1, __file__.split('packages')[0])  # sys.path.insert allowed
 	import _init_qt
-
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qconfig.jpg')
+
 
 NEW_APP = True
 import qshot
 from qshot import loggers
 import qshot.qt
-import qshot.qt.settings as qtsettings
 import qshot.qt.style
+import qshot.qt.settings as qtsettings
 import qshot.gui.misc
 from qshot.lib.qdebug.widgets import make_debug_hotkeys
 
@@ -36,27 +33,28 @@ else:
 
 
 try:
-	import qsnap
+	import qsnap # type: ignore
 except:
 	sys.path.append(r'S:\pipeline\qscripts\qsnap\qsnap-dev')
 
 
 LOG = loggers.getLogger(__name__)
+
 if __name__== '__main__':
 	loggers.getLogger('qload').setLevel(loggers.DEBUG)
+	os.environ['USD_PIP_VERSION'] = '3'
 
 print('Imported QLoad in {:.1f} seconds'.format(time.time()-_tm))
 
-_PROJECTNAME = os.getenv('PROJECTNAME', 'pipepath')
+_PROJECTNAME = os.getenv('PROJECTNAME', 'fullgass')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
-	from _init_qt import _init_qt
+	from _init_qt import _init_qt as init_qt
 
-	_init_qt(
+	init_qt(
 	    # Don't apply style when window has another parent, like MayaWindow or Qshot
-	    applyStyle=parent is None
-	    and qshot.EXECUTABLE == 'python'
+	    applyStyle = parent is None and qshot.EXECUTABLE == 'python'
 	)
 	if qtsettings.OVERRIDE_QSETTINGS:
 		qtsettings.patchQSettings()
@@ -93,9 +91,9 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	# update correctly
 	app.set_project(app.project, force=True)
 
-	if not parent:
-		# Apply dark mode, unless window is parented to another gui, like Qshot or Maya
-		qshot.qt.style.applyQshotStyle(gui)
+##	if not parent:
+##		# Apply dark mode, unless window is parented to another gui, like Qshot or Maya
+##		qshot.qt.style.applyQshotStyle(gui)
 
 	if qshot.HOSTNAME != 'stasjon109':
 		exe = qshot.EXECUTABLE
@@ -128,7 +126,7 @@ def _main():
 if __name__ == '__main__':
 	from _qshot_bootstrap import global_argparse
 	parser = global_argparse()
-	args, unknown_args = parser.parse_known_args()
+	args, _ = parser.parse_known_args()
 
 	if args.coverage:
 		import qshot.lib.qdebug

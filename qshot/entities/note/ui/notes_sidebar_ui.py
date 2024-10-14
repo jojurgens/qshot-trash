@@ -165,7 +165,7 @@ class Ui_Form(object):
 		self.pushButton_type_todo.setText(_fromUtf8(""))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/todo.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/gui/ui/todo.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.pushButton_type_todo.setIcon(icon)
 		self.pushButton_type_todo.setCheckable(True)
 		self.pushButton_type_todo.setObjectName(_fromUtf8("pushButton_type_todo"))
@@ -196,7 +196,7 @@ class Ui_Form(object):
 		self.pushButton_type_info.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/info.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/gui/ui/info.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.pushButton_type_info.setIcon(icon1)
 		self.pushButton_type_info.setCheckable(True)
 		self.pushButton_type_info.setObjectName(_fromUtf8("pushButton_type_info"))
@@ -227,7 +227,7 @@ class Ui_Form(object):
 		self.pushButton_type_sticky.setText(_fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/sticky.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/gui/ui/sticky.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.pushButton_type_sticky.setIcon(icon2)
 		self.pushButton_type_sticky.setCheckable(True)
 		self.pushButton_type_sticky.setObjectName(_fromUtf8("pushButton_type_sticky"))

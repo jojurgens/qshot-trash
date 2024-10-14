@@ -1,4 +1,37 @@
-from __future__ import print_function
+"""
+Defines the central configuration for steps and statuses used in the QShot pipeline.
+
+It aggregates configurations from various project-specific
+modules and defines the overall `STEP_STATUS_CONFIG`, which includes
+playable steps, GUI names, hidden steps, statuses, and tasks.
+
+- **Purpose:** Central configuration module that defines the steps and statuses for the pipeline. It aggregates configurations from various project-specific modules.
+- **Responsibilities:**
+  - Defines global `STEP_STATUS_CONFIG`.
+  - Specifies playable steps, GUI names, hidden steps, and minimal width steps.
+  - Merges project-specific configurations.
+  - Provides the `get_step_icon` function to retrieve icons for steps.
+
+- `get_step_icon` is a helper function that returns icons for steps based on the step name.
+
+- `STATUS_CONFIG`:
+  List of status definitions with codes, names, and icons.
+
+`STEP_STATUS_CONFIG` is a dict that contains the following
+keys:
+- `playable_steps`: List of steps that have footage that can be played in RV.
+- `playable_steps_2`: Dict of project-specific playable steps.
+- `cache_steps`: Dict of cache steps.
+- `step_gui_names`: Dict of GUI display names used in asset/shot/seq columns and task filters box.
+- `shotlist_steps_hidden`: Dict of shot steps that are hidden in the shotlist.
+- `shotlist_steps_minimal_width`: Dict of shot steps that are hidden in the shotlist.
+- `taskfilter_steps_hidden`: Dict of task filter steps that are hidden.
+- `page`: Dict of page settings.
+- `fps`: Dict of FPS settings.
+- `status`: Dict of status settings.
+- `tasks`: Dict of task settings.
+
+"""
 
 from qshot.lib.dicts import sdict
 _ = sdict
@@ -156,7 +189,8 @@ STEP_STATUS_CONFIG = _(
                             'cache_anim', 'animcache', 'water', 'slaprender',
                             'prep', 'prodlight',
                             #'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
-                            'colkey', 'focus', 'sim', 'assetsim', 'cfxsim', 'clothsim', 'hairsim', 'crowdsim',
+                            'colkey', 'focus',
+                            'cfx', 'sim', 'assetsim', 'cfxsim', 'clothsim', 'hairsim', 'crowdsim',
                             'vfx', VFX,
 
                             # light/render/comp

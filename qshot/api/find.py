@@ -1,42 +1,4 @@
-"""
-
-
-# qshot3
-
-find('User', [
-		['status', 'is' 'active'],
-		['info', 'is_not', 'Service User']
-	]
-)
-
-find('User', {
-	'conditions': [
-		['status', 'is' 'active'],
-		['info', 'is_not', 'Service User']
-	],
-	'operator': 'any'
-	}
-)
-# .....................................................
-
-# qshot4
-find('User', [
-	['or', [
-		['status', 'is' 'active'],
-		['info', 'is_not', 'Service User']
-	]]]
-)
-
-
-find('User', [
-	['or', [
-		'status is active',
-		'info is_not "Service User"'
-	]]]
-)
-"""
-
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import
 from qshot.qsix import basestring, long, unicode
 
 __all__ = ['find', 'find_one', 'repr_']
@@ -106,8 +68,7 @@ def _fnd(entity_type,
          **kwargs
          ):
 	# type: (Any) -> entitylist.EntityList
-	"""
-    Search for and return records of the specified entity type.
+	""" Search for and return records of the specified entity type.
 
 	+---------------------+----------------+----------------------------------------------------------------------------------------+
 	| Name                | Type           | Description                                                                            |

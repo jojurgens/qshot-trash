@@ -1,4 +1,19 @@
-# -*- coding: utf-8-*-
+"""
+Main module for scanning sequences and shots within a project for new
+or updated versions. It interacts with the qshot API to resolve projects
+and shots, detects filesystem changes, updates the database with new
+versions, manages thumbnail creation, and updates version and task
+statuses based on specified parameters.
+
+Functions:
+- scan_sequence: Scans a sequence for new versions of a specified step.
+- scan_shot: Scans a single shot for new or updated versions.
+- _extract_data_from_manifest: Extracts and updates metadata from a manifest file.
+- _set_statuses: Updates version and task statuses.
+- I_HATE_THUMBNAILS: Manages thumbnail creation and refreshing.
+- create_refresh_thumbnails: Creates or refreshes thumbnails for versions.
+"""
+
 
 from __future__ import print_function, absolute_import, division
 from qshot.qsix import basestring
@@ -26,25 +41,11 @@ LOG._notice = LOG.info
 if qshot.TYPE_CHECKING:
 	from qshot._typing import *
 
-
+# deprecate? __main__.py should do this
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
+	# type: (str, str, str, list[str], callable) -> list
 	"""Scans a sequence for new versions of the given step (anim, render, comp) etc
-
-    Args:
-        projectname (str):
-		    The name of the project to search for versions in.
-        step (str, optional):
-		    The step in the production pipeline to search for versions in. Defaults to ''.
-        seqname (str, optional):
-		    The name of the sequence to search for versions in. Defaults to ''.
-        shotnames (list[str], optional):
-		    A list of shot names to search for versions in. Defaults to None.
-        callback (callable, optional):
-		    A function to call after the sequence is scanned. Defaults to None.
-
-    Returns:
-        list: A list of updated and new versions found by the scan.
-    """ # ai doc
+	**DEPRECATED**"""
 
 	# find given project in db
 	project = api.resolve('Project', projectname)
@@ -95,6 +96,7 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 	return found_versions
 
 def _failwhale(msg, instafail):
+	# type: (str, bool) -> str
 	# Tried to report all render errors to RollBar for a while, but we had such a
 	# humongous amount of errors on some movie jobs that we got almost 100 000 messages
 	# in a less than day. Will need to do some kind of filtering of reports here...
@@ -107,63 +109,94 @@ def _failwhale(msg, instafail):
 	return msg
 
 def scan_shot(
-	    project, # type: ResolvableProject
-	    shot, # type: list[ ResolvableEntity ]
-	    step, # str
-	    callback = None,# callable
-	    metadata = None, # type: dict | None
-	    dirname_match = '',
-	    render_rootdir = '',# type: str
-	    render_dirs = None, # type: list[str]
-	    set_version_status = '',
-	    set_task_status = '',
-	    manifest = '',
-	    create_thumbnails = None,
-	    refresh_thumbnail = None,
-	    skip_thumbnails = False,
-	    thumbnails_only = False,
-	    instafail = False
-	):
+		project,  # type: ResolvableProject
+		shot,  # type: list[ResolvableEntity]
+		step,  # type: str
+		callback=None,  # type: callable
+		metadata=None,  # type: dict or None
+		dirname_match='',  # type: str
+		render_rootdir='',  # type: str
+		render_dirs=None,  # type: list[str]
+		set_version_status='',  # type: str
+		set_task_status='',  # type: str
+		manifest='',  # type: str
+		create_thumbnails=None,  # type: bool or None
+		refresh_thumbnail=None,  # type: bool or None
+		skip_thumbnails=False,  # type: bool
+		thumbnails_only=False,  # type: bool
+		instafail=False  # type: bool
+	):  # type: (...) -> list
 	"""
-	Search for new versions of a given step (anim, render, comp, etc) on a single shot.
+    Search for new versions of a given step (anim, render, comp, etc) on a single shot.
+    ::
 
-	Args:
-		project (mixed):
-		   The project to scan. Can be specified by either its id, code - or a qshot
-		   project entity or record.
-		shot (mixed):
-		   The shot to scan. Can be specified by either its id, a code - or qshot
-		    shot entities or records.
-		step (str):
-		    The name of the step to scan, e.g. "anim", "render", or "comp".
-		callback (function, optional):
-		    A function to call after the scan completes.
-		metadata (dict, optional):
-		    A dictionary of metadata to include with the versions.
-		dirname_match (str, optional):
-		    A pattern to match directory names against when searching for versions.
-		render_rootdir (str, optional):
-		    The root directory to search for versions in.
-		render_dirs (list[str], optional):
-		    A list of directories to search for versions in.
-		set_version_status (str, optional):
-		    The status to set for the versions in the database.
-		set_task_status (str, optional):
-		    The status to set for the tasks associated with the versions.
-		manifest (str, optional):
-		    The path to a manifest file to extract data from.
-		create_thumbnails (bool, optional):
-		    Whether to create thumbnails for the new versions.
-		refresh_thumbnail (bool, optional):
-		    Whether to refresh thumbnails for the existing versions.
-		skip_thumbnails (bool, optional):
-		    Whether to skip thumbnail creation and refreshing.
-		thumbnails_only (bool, optional):
-		    Whether to only create or refresh thumbnails.
+        scan_shot(
+            project = 1008, # Resolvable project (dict/entity, code or id)
+            shot = 45182, # Resolvable shot (dict/entity or id)
+            step = 'anim', # pipeline step
+            callback = lambda versions: foo(versions), # callable that takes list of versions
+            metadata = {'someRandomInfo': 1},  # Will be saved to Version._metadata in Qshot
+            set_version_status = 'view',  # What status to set on nEW versions
+            set_task_status = 'rev',  # What status to set on related render tasks
+            create_thumbnails = True,  # Create thumbnails for *new* versions.
+            refresh_thumbnail = False,  # Refresh thumbnails for the existing versions.
+            skip_thumbnails = False,  # Don't create OR refresh thumbnails
+            thumbnails_only=False,  # Don't save versions or set status- only do thumbnails
+            instafail=False  # type: bool
 
-	Returns:
-		A list of the new and updated versions.
-	"""
+            # String with wildcards to match renderdir against.
+            # If provided, only render folders that match will be included in scan
+            dirname_match='*-FG',
+
+            # The render rootfolder - usually dexided based on path tenmplate
+            # defaults, but can be overridden here
+            render_rootdir='K:/render',
+
+            # Specific render dirs to scan.
+            # Default is scanning all folders under render_rootdir
+            render_dirs = ['K:/render/render1', 'K:/render/render2'],
+
+            # Path to Deadline metadata file containing tons of job info
+            manifest = 'K:/render/render1/manifest.txt',
+            ):  # type: (...) -> list
+
+    Args:
+        project (mixed):
+           The project to scan. Can be specified by either its id, code - or a qshot
+           project entity or record.
+        shot (mixed):
+           The shot to scan. Can be specified by either its id, a code - or qshot
+            shot entities or records.
+        step (str):
+            The name of the step to scan, e.g. "anim", "render", or "comp".
+        callback (function, optional):
+            A function to call after the scan completes.
+        metadata (dict, optional):
+            A dict of metadata to include with the versions.
+        dirname_match (str, optional):
+            A pattern to match directory names against when searching for versions.
+        render_rootdir (str, optional):
+            The root directory to search for versions in.
+        render_dirs (list[str], optional):
+            A list of directories to search for versions in.
+        set_version_status (str, optional):
+            The status to set for the versions in the database.
+        set_task_status (str, optional):
+            The status to set for the tasks associated with the versions.
+        manifest (str, optional):
+            The path to a manifest file to extract data from.
+        create_thumbnails (bool, optional):
+            Whether to create thumbnails for the new versions.
+        refresh_thumbnail (bool, optional):
+            Whether to refresh thumbnails for the existing versions.
+        skip_thumbnails (bool, optional):
+            Whether to skip thumbnail creation and refreshing.
+        thumbnails_only (bool, optional):
+            Whether to only create or refresh thumbnails.
+
+    Returns:
+        A list of the new and updated versions (``qshot.sql.model.Version``).
+    """
 	msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}),"
            u" render_rootdir='{render_rootdir}', render_dirs={render_dirs}").format(**locals())
 	LOG._important(msg)
@@ -172,12 +205,14 @@ def scan_shot(
 
 	# Resolve name strings, ids or dicts to db_records, or use given db_record
 	if project:
-		project = api.resolve_one_strict('Project', project)
+		project = api.resolve_one_strict(
+			'Project', project
+	) # type: Project
 	shot = api.resolve(
 		'Shot', shot, project=project, joinedload=['versions']
-	) # type: ResolvableEntity
+	) # type: m.Shot
 	if not project:
-		project = shot.project
+		project = shot.project # type: Project
 
 	LOG.debug('Resolved project: %s' % project)
 	LOG.debug('Resolved shot: %s' % shot)
@@ -228,6 +263,7 @@ def scan_shot(
 	filesystem_versions, files = find_filesystem_versions(
 		step, render_subdirs=render_dirs, metadata=metadata
 	)
+	# [(fv.path_base, fv.filetypes) for fv in filesystem_versions]
 
 	sys.stdout.flush()
 
@@ -238,21 +274,20 @@ def scan_shot(
 		return []
 
 	# save versions on current shot
-	db_versions_new, db_versions_updated = \
-	    save_versions(
-			projectdir = project.path_root,
-			filesystem_versions = filesystem_versions,
-			db_versions = shot.versions,
-			step = step,
-			project = project,
-			sequence = shot.sequence,
-			shot = shot
-		)
+	db_versions_new, db_versions_updated = save_versions(
+		projectdir = project.path_root,
+		filesystem_versions = filesystem_versions,
+		db_versions = shot.versions,
+		step = step,
+		project = project,
+		sequence = shot.sequence,
+		shot = shot
+	)
 	sys.stdout.flush()
 	all_versions = db_versions_new + db_versions_updated
 
 	if thumbnails_only:
-		for v in (all_versions):
+		for v in all_versions:
 			create_refresh_thumbnails(v, 'Bigtime thumbnail refactor, ho hey')
 		Version.commit()
 		return
@@ -279,6 +314,11 @@ def scan_shot(
 	return db_versions_new + db_versions_updated
 
 def _extract_data_from_manifest(versions, manifest):
+	# type: (list, str) -> None
+	"""
+	locals()
+	{'manifest': '//storage.qvisten.no/film/sabeltann2/feature/output/render/q055.0/q055.0_s016.0/FG/_submitdata_2024-10-09_20.14.09.json',
+	 'versions': [Version('sabeltann2/q055.0_s016.0-render-FG-v001', id=322237)]}"""
 	import json
 	manifest = Path(manifest)
 	if not manifest.exists():
@@ -315,11 +355,23 @@ def _extract_data_from_manifest(versions, manifest):
 				metadata['rendersubmit'].append(qshot_info)
 		else:
 			metadata = {'rendersubmit': [qshot_info]}
-		v._version_set_metadata(metadata) # version._metadata
+		v._version_set_metadata(metadata) # Set version._metadata
 
 def _set_statuses(versions, set_version_status, set_task_status, step, shot):
+	"""
+	locals()
+	{'set_task_status': 'view',
+	 'set_version_status': 'rev',
+	 'shot': Shot('sabeltann2/q055.0_s016.0', id=59866),
+	 'step': 'render',
+	 'versions': [Version('sabeltann2/q055.0_s016.0-render-FG-v001', id=322237)]}
+	 """
+	# type: (list, str, str, str, Shot) -> None
 	for v in versions:
 		if set_version_status:
+			assert isinstance(set_version_status, basestring), TypeError(
+				'set_task_status (%s) should have been a string'
+				)
 			LOG.info("INFO: Set version status to '%s' on %s" % (set_version_status, v))
 			v.status = set_version_status
 
@@ -343,6 +395,9 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 				events.NO_EVENTS2 = True
 
 				LOG.info("INFO: Set task status to '%s'" % set_task_status)
+				assert isinstance(set_task_status, basestring), TypeError(
+					'set_task_status (%s) should have been a string'
+				)
 				task.status = set_task_status
 
 				if hasattr(task, 'comment'):
@@ -382,8 +437,6 @@ def I_HATE_THUMBNAILS(
 			if hasattr(v, 'REFRESH_FUCKING_THUMBNAIL'):
 				create_refresh_thumbnails(v, 'Fix exr/jpg')
 			else:
-				#if v.id in (284285, 308861):
-				#	v
 				thumb = qshot.thumbnail.extract_thumbnail(v)
 				if not thumb:
 					# Not sure, but something's awfully scwewy awound here

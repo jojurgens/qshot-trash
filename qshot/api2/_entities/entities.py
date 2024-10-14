@@ -54,11 +54,12 @@ class ActivityEntity(Entity):
     @property
     def created_by(self):
         """
-         Activity.created_by / User.None
+        Activity.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Activity.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Activity.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -278,11 +279,12 @@ class ActivityEntity(Entity):
     @property
     def updated_by(self):
         """
-         Activity.updated_by / User.None
+        Activity.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Activity.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Activity.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -331,11 +333,12 @@ class AssetList(EntityList, _TaskMixin):
     @property
     def customcolumns(self):
         """
-         Asset.customcolumns / CustomColumn.asset
+        Asset.customcolumns / CustomColumn.asset
 
-         * Relationship Type: o2m
-         * Primary Join:      Asset.id > CustomColumn.asset_id
-         * Back Populates:    asset """
+        * Relationship Type: o2m
+        * Primary Join:      Asset.id / CustomColumn.asset_id 
+        * Back Populates:    asset
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CustomColumn',
@@ -346,11 +349,12 @@ class AssetList(EntityList, _TaskMixin):
     @property
     def files(self):
         """
-         Asset.files / Assetfile.asset
+        Asset.files / Assetfile.asset
 
-         * Relationship Type: o2m
-         * Primary Join:      Asset.id > Assetfile.asset_id
-         * Back Populates:    asset """
+        * Relationship Type: o2m
+        * Primary Join:      Asset.id / Assetfile.asset_id 
+        * Back Populates:    asset
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Assetfile',
@@ -361,11 +365,11 @@ class AssetList(EntityList, _TaskMixin):
     @property
     def notes(self):
         """
-         Asset.notes / Note.assets
+        Asset.notes / Note.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > Note.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Asset
+        """
         x = self._fetch_many_to_many(other_type='Note',
                                      here_backref='notes',
                                      there_backref='assets',
@@ -375,21 +379,22 @@ class AssetList(EntityList, _TaskMixin):
     @property
     def projects(self):
         """
-         Asset.project / Project.assets
+        Asset.project / Project.assets
 
-         * Relationship Type: m2o
-         * Primary Join:      Asset.project_id > Project.id
-         * Back Populates:    assets """
+        * Relationship Type: m2o
+        * Primary Join:      Asset.project_id / Project.id 
+        * Back Populates:    assets
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def project_files(self):
         """
-         Asset.project_files / ProjectFile.assets
+        Asset.project_files / ProjectFile.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > ProjectFile.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Asset_ProjectFile
+        """
         x = self._fetch_many_to_many(other_type='ProjectFile',
                                      here_backref='project_files',
                                      there_backref='assets',
@@ -399,11 +404,11 @@ class AssetList(EntityList, _TaskMixin):
     @property
     def publish_events(self):
         """
-         Asset.publish_events / PublishEvent.assets
+        Asset.publish_events / PublishEvent.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > PublishEvent.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Asset_PublishEvent
+        """
         x = self._fetch_many_to_many(other_type='PublishEvent',
                                      here_backref='publish_events',
                                      there_backref='assets',
@@ -413,11 +418,11 @@ class AssetList(EntityList, _TaskMixin):
     @property
     def scenes(self):
         """
-         Asset.scenes / Scene.assets
+        Asset.scenes / Scene.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > Scene.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_Asset
+        """
         x = self._fetch_many_to_many(other_type='Scene',
                                      here_backref='scenes',
                                      there_backref='assets',
@@ -427,11 +432,11 @@ class AssetList(EntityList, _TaskMixin):
     @property
     def sequences(self):
         """
-         Asset.sequences / Sequence.assets
+        Asset.sequences / Sequence.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > Sequence.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Asset
+        """
         x = self._fetch_many_to_many(other_type='Sequence',
                                      here_backref='sequences',
                                      there_backref='assets',
@@ -441,11 +446,11 @@ class AssetList(EntityList, _TaskMixin):
     @property
     def shots(self):
         """
-         Asset.shots / Shot.assets
+        Asset.shots / Shot.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > Shot.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Asset
+        """
         x = self._fetch_many_to_many(other_type='Shot',
                                      here_backref='shots',
                                      there_backref='assets',
@@ -455,11 +460,11 @@ class AssetList(EntityList, _TaskMixin):
     @property
     def slates(self):
         """
-         Asset.slates / Slate.assets
+        Asset.slates / Slate.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > Slate.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Asset
+        """
         x = self._fetch_many_to_many(other_type='Slate',
                                      here_backref='slates',
                                      there_backref='assets',
@@ -469,11 +474,12 @@ class AssetList(EntityList, _TaskMixin):
     @property
     def tasks(self):
         """
-         Asset.tasks / Task.asset
+        Asset.tasks / Task.asset
 
-         * Relationship Type: o2m
-         * Primary Join:      Asset.id > Task.asset_id
-         * Back Populates:    asset """
+        * Relationship Type: o2m
+        * Primary Join:      Asset.id / Task.asset_id 
+        * Back Populates:    asset
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Task',
@@ -513,11 +519,12 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def created_by(self):
         """
-         Asset.created_by / User.None
+        Asset.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Asset.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Asset.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -545,11 +552,12 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def customcolumns(self):
         """
-         Asset.customcolumns / CustomColumn.asset
+        Asset.customcolumns / CustomColumn.asset
 
-         * Relationship Type: o2m
-         * Primary Join:      Asset.id > CustomColumn.asset_id
-         * Back Populates:    asset """
+        * Relationship Type: o2m
+        * Primary Join:      Asset.id / CustomColumn.asset_id 
+        * Back Populates:    asset
+        """
         if 'customcolumns' not in self.DATA:
             x = self._fetch_one_to_many('CustomColumn',
                                      relation_column='asset_id',
@@ -572,11 +580,12 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def files(self):
         """
-         Asset.files / Assetfile.asset
+        Asset.files / Assetfile.asset
 
-         * Relationship Type: o2m
-         * Primary Join:      Asset.id > Assetfile.asset_id
-         * Back Populates:    asset """
+        * Relationship Type: o2m
+        * Primary Join:      Asset.id / Assetfile.asset_id 
+        * Back Populates:    asset
+        """
         if 'files' not in self.DATA:
             x = self._fetch_one_to_many('Assetfile',
                                      relation_column='asset_id',
@@ -599,11 +608,11 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def notes(self):
         """
-         Asset.notes / Note.assets
+        Asset.notes / Note.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > Note.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Asset
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Note',
                                          here_backref='notes',
@@ -627,11 +636,12 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def project(self):
         """
-         Asset.project / Project.assets
+        Asset.project / Project.assets
 
-         * Relationship Type: m2o
-         * Primary Join:      Asset.project_id > Project.id
-         * Back Populates:    assets """
+        * Relationship Type: m2o
+        * Primary Join:      Asset.project_id / Project.id 
+        * Back Populates:    assets
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -643,11 +653,11 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def project_files(self):
         """
-         Asset.project_files / ProjectFile.assets
+        Asset.project_files / ProjectFile.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > ProjectFile.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Asset_ProjectFile
+        """
         if 'project_files' not in self.DATA:
             x = self._fetch_many_to_many(other_type='ProjectFile',
                                          here_backref='project_files',
@@ -679,11 +689,11 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def publish_events(self):
         """
-         Asset.publish_events / PublishEvent.assets
+        Asset.publish_events / PublishEvent.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > PublishEvent.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Asset_PublishEvent
+        """
         if 'publish_events' not in self.DATA:
             x = self._fetch_many_to_many(other_type='PublishEvent',
                                          here_backref='publish_events',
@@ -715,11 +725,11 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def scenes(self):
         """
-         Asset.scenes / Scene.assets
+        Asset.scenes / Scene.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > Scene.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_Asset
+        """
         if 'scenes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Scene',
                                          here_backref='scenes',
@@ -735,11 +745,11 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def sequences(self):
         """
-         Asset.sequences / Sequence.assets
+        Asset.sequences / Sequence.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > Sequence.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Asset
+        """
         if 'sequences' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Sequence',
                                          here_backref='sequences',
@@ -763,11 +773,11 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def shots(self):
         """
-         Asset.shots / Shot.assets
+        Asset.shots / Shot.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > Shot.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Asset
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Shot',
                                          here_backref='shots',
@@ -783,11 +793,11 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def slates(self):
         """
-         Asset.slates / Slate.assets
+        Asset.slates / Slate.assets
 
-         * Relationship Type: m2m
-         * Primary Join:      Asset.id > Slate.assets
-         * Back Populates:    assets """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Asset
+        """
         if 'slates' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Slate',
                                          here_backref='slates',
@@ -827,11 +837,12 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def tasks(self):
         """
-         Asset.tasks / Task.asset
+        Asset.tasks / Task.asset
 
-         * Relationship Type: o2m
-         * Primary Join:      Asset.id > Task.asset_id
-         * Back Populates:    asset """
+        * Relationship Type: o2m
+        * Primary Join:      Asset.id / Task.asset_id 
+        * Back Populates:    asset
+        """
         if 'tasks' not in self.DATA:
             x = self._fetch_one_to_many('Task',
                                      relation_column='asset_id',
@@ -870,11 +881,12 @@ class AssetEntity(Entity, _TaskMixin):
     @property
     def updated_by(self):
         """
-         Asset.updated_by / User.None
+        Asset.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Asset.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Asset.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -915,41 +927,44 @@ class AssetfileList(EntityList):
     @property
     def assets(self):
         """
-         Assetfile.asset / Asset.files
+        Assetfile.asset / Asset.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.asset_id > Asset.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.asset_id / Asset.id 
+        * Back Populates:    files
+        """
         return self._fetch_child_links_m2o('Asset', 'asset_id')
 
     @property
     def candidates(self):
         """
-         Assetfile.candidate / Candidate.files
+        Assetfile.candidate / Candidate.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.candidate_id > Candidate.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.candidate_id / Candidate.id 
+        * Back Populates:    files
+        """
         return self._fetch_child_links_m2o('Candidate', 'candidate_id')
 
     @property
     def lightsetups(self):
         """
-         Assetfile.lightsetup / SmLightSetup.files
+        Assetfile.lightsetup / SmLightSetup.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.smlightsetup_id > SmLightSetup.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.smlightsetup_id / SmLightSetup.id 
+        * Back Populates:    files
+        """
         return self._fetch_child_links_m2o('SmLightSetup', 'smlightsetup_id')
 
     @property
     def notes(self):
         """
-         Assetfile.notes / Note.assetfiles
+        Assetfile.notes / Note.assetfiles
 
-         * Relationship Type: m2m
-         * Primary Join:      Assetfile.id > Note.assetfiles
-         * Back Populates:    assetfiles """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Assetfile
+        """
         x = self._fetch_many_to_many(other_type='Note',
                                      here_backref='notes',
                                      there_backref='assetfiles',
@@ -959,61 +974,67 @@ class AssetfileList(EntityList):
     @property
     def projects(self):
         """
-         Assetfile.project / Project.assetfiles
+        Assetfile.project / Project.assetfiles
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.project_id > Project.id
-         * Back Populates:    assetfiles """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.project_id / Project.id 
+        * Back Populates:    assetfiles
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def sequences(self):
         """
-         Assetfile.sequence / Sequence.files
+        Assetfile.sequence / Sequence.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.sequence_id > Sequence.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.sequence_id / Sequence.id 
+        * Back Populates:    files
+        """
         return self._fetch_child_links_m2o('Sequence', 'sequence_id')
 
     @property
     def shots(self):
         """
-         Assetfile.shot / Shot.files
+        Assetfile.shot / Shot.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.shot_id > Shot.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.shot_id / Shot.id 
+        * Back Populates:    files
+        """
         return self._fetch_child_links_m2o('Shot', 'shot_id')
 
     @property
     def slates(self):
         """
-         Assetfile.slate / Slate.files
+        Assetfile.slate / Slate.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.slate_id > Slate.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.slate_id / Slate.id 
+        * Back Populates:    files
+        """
         return self._fetch_child_links_m2o('Slate', 'slate_id')
 
     @property
     def takes(self):
         """
-         Assetfile.take / Take.files
+        Assetfile.take / Take.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.take_id > Take.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.take_id / Take.id 
+        * Back Populates:    files
+        """
         return self._fetch_child_links_m2o('Take', 'take_id')
 
     @property
     def tasks(self):
         """
-         Assetfile.task / Task.files
+        Assetfile.task / Task.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.task_id > Task.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.task_id / Task.id 
+        * Back Populates:    files
+        """
         return self._fetch_child_links_m2o('Task', 'task_id')
 
 
@@ -1032,11 +1053,12 @@ class AssetfileEntity(Entity):
     @property
     def asset(self):
         """
-         Assetfile.asset / Asset.files
+        Assetfile.asset / Asset.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.asset_id > Asset.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.asset_id / Asset.id 
+        * Back Populates:    files
+        """
         if 'asset' not in self.DATA:
             self.DATA['asset'] = self.fetch_m2o_single('Asset')
         return self.DATA['asset']
@@ -1056,11 +1078,12 @@ class AssetfileEntity(Entity):
     @property
     def candidate(self):
         """
-         Assetfile.candidate / Candidate.files
+        Assetfile.candidate / Candidate.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.candidate_id > Candidate.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.candidate_id / Candidate.id 
+        * Back Populates:    files
+        """
         if 'candidate' not in self.DATA:
             self.DATA['candidate'] = self.fetch_m2o_single('Candidate')
         return self.DATA['candidate']
@@ -1104,11 +1127,12 @@ class AssetfileEntity(Entity):
     @property
     def created_by(self):
         """
-         Assetfile.created_by / User.None
+        Assetfile.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Assetfile.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Assetfile.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -1200,11 +1224,12 @@ class AssetfileEntity(Entity):
     @property
     def lightsetup(self):
         """
-         Assetfile.lightsetup / SmLightSetup.files
+        Assetfile.lightsetup / SmLightSetup.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.smlightsetup_id > SmLightSetup.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.smlightsetup_id / SmLightSetup.id 
+        * Back Populates:    files
+        """
         if 'lightsetup' not in self.DATA:
             self.DATA['lightsetup'] = self.fetch_m2o_single('Lightsetup')
         return self.DATA['lightsetup']
@@ -1240,11 +1265,11 @@ class AssetfileEntity(Entity):
     @property
     def notes(self):
         """
-         Assetfile.notes / Note.assetfiles
+        Assetfile.notes / Note.assetfiles
 
-         * Relationship Type: m2m
-         * Primary Join:      Assetfile.id > Note.assetfiles
-         * Back Populates:    assetfiles """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Assetfile
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Note',
                                          here_backref='notes',
@@ -1276,11 +1301,12 @@ class AssetfileEntity(Entity):
     @property
     def project(self):
         """
-         Assetfile.project / Project.assetfiles
+        Assetfile.project / Project.assetfiles
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.project_id > Project.id
-         * Back Populates:    assetfiles """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.project_id / Project.id 
+        * Back Populates:    assetfiles
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -1316,11 +1342,12 @@ class AssetfileEntity(Entity):
     @property
     def sequence(self):
         """
-         Assetfile.sequence / Sequence.files
+        Assetfile.sequence / Sequence.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.sequence_id > Sequence.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.sequence_id / Sequence.id 
+        * Back Populates:    files
+        """
         if 'sequence' not in self.DATA:
             self.DATA['sequence'] = self.fetch_m2o_single('Sequence')
         return self.DATA['sequence']
@@ -1340,11 +1367,12 @@ class AssetfileEntity(Entity):
     @property
     def shot(self):
         """
-         Assetfile.shot / Shot.files
+        Assetfile.shot / Shot.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.shot_id > Shot.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.shot_id / Shot.id 
+        * Back Populates:    files
+        """
         if 'shot' not in self.DATA:
             self.DATA['shot'] = self.fetch_m2o_single('Shot')
         return self.DATA['shot']
@@ -1372,11 +1400,12 @@ class AssetfileEntity(Entity):
     @property
     def slate(self):
         """
-         Assetfile.slate / Slate.files
+        Assetfile.slate / Slate.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.slate_id > Slate.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.slate_id / Slate.id 
+        * Back Populates:    files
+        """
         if 'slate' not in self.DATA:
             self.DATA['slate'] = self.fetch_m2o_single('Slate')
         return self.DATA['slate']
@@ -1444,11 +1473,12 @@ class AssetfileEntity(Entity):
     @property
     def take(self):
         """
-         Assetfile.take / Take.files
+        Assetfile.take / Take.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.take_id > Take.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.take_id / Take.id 
+        * Back Populates:    files
+        """
         if 'take' not in self.DATA:
             self.DATA['take'] = self.fetch_m2o_single('Take')
         return self.DATA['take']
@@ -1468,11 +1498,12 @@ class AssetfileEntity(Entity):
     @property
     def task(self):
         """
-         Assetfile.task / Task.files
+        Assetfile.task / Task.files
 
-         * Relationship Type: m2o
-         * Primary Join:      Assetfile.task_id > Task.id
-         * Back Populates:    files """
+        * Relationship Type: m2o
+        * Primary Join:      Assetfile.task_id / Task.id 
+        * Back Populates:    files
+        """
         if 'task' not in self.DATA:
             self.DATA['task'] = self.fetch_m2o_single('Task')
         return self.DATA['task']
@@ -1508,11 +1539,12 @@ class AssetfileEntity(Entity):
     @property
     def updated_by(self):
         """
-         Assetfile.updated_by / User.None
+        Assetfile.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Assetfile.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Assetfile.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -1578,11 +1610,12 @@ class AudiofileEntity(Entity):
     @property
     def created_by(self):
         """
-         Audiofile.created_by / User.None
+        Audiofile.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Audiofile.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Audiofile.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -1742,11 +1775,12 @@ class AudiofileEntity(Entity):
     @property
     def updated_by(self):
         """
-         Audiofile.updated_by / User.None
+        Audiofile.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Audiofile.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Audiofile.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -1779,11 +1813,12 @@ class CandidateList(EntityList):
     @property
     def files(self):
         """
-         Candidate.files / Assetfile.candidate
+        Candidate.files / Assetfile.candidate
 
-         * Relationship Type: o2m
-         * Primary Join:      Candidate.id > Assetfile.candidate_id
-         * Back Populates:    candidate """
+        * Relationship Type: o2m
+        * Primary Join:      Candidate.id / Assetfile.candidate_id 
+        * Back Populates:    candidate
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Assetfile',
@@ -1863,11 +1898,12 @@ class CandidateEntity(Entity):
     @property
     def created_by(self):
         """
-         Candidate.created_by / User.None
+        Candidate.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Candidate.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Candidate.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -1903,11 +1939,12 @@ class CandidateEntity(Entity):
     @property
     def files(self):
         """
-         Candidate.files / Assetfile.candidate
+        Candidate.files / Assetfile.candidate
 
-         * Relationship Type: o2m
-         * Primary Join:      Candidate.id > Assetfile.candidate_id
-         * Back Populates:    candidate """
+        * Relationship Type: o2m
+        * Primary Join:      Candidate.id / Assetfile.candidate_id 
+        * Back Populates:    candidate
+        """
         if 'files' not in self.DATA:
             x = self._fetch_one_to_many('Assetfile',
                                      relation_column='candidate_id',
@@ -2122,11 +2159,12 @@ class CandidateEntity(Entity):
     @property
     def updated_by(self):
         """
-         Candidate.updated_by / User.None
+        Candidate.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Candidate.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Candidate.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -2244,11 +2282,12 @@ class ClientEntity(Entity):
     @property
     def created_by(self):
         """
-         Client.created_by / User.None
+        Client.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Client.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Client.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -2332,11 +2371,12 @@ class ClientEntity(Entity):
     @property
     def updated_by(self):
         """
-         Client.updated_by / User.None
+        Client.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Client.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Client.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -2377,11 +2417,12 @@ class ColumnSchemaList(EntityList):
     @property
     def customcolumns(self):
         """
-         ColumnSchema.customcolumns / CustomColumn.schema
+        ColumnSchema.customcolumns / CustomColumn.schema
 
-         * Relationship Type: o2m
-         * Primary Join:      ColumnSchema.id > CustomColumn.schema_id
-         * Back Populates:    schema """
+        * Relationship Type: o2m
+        * Primary Join:      ColumnSchema.id / CustomColumn.schema_id 
+        * Back Populates:    schema
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CustomColumn',
@@ -2392,11 +2433,12 @@ class ColumnSchemaList(EntityList):
     @property
     def projects(self):
         """
-         ColumnSchema.project / Project.columnschemas
+        ColumnSchema.project / Project.columnschemas
 
-         * Relationship Type: m2o
-         * Primary Join:      ColumnSchema.project_id > Project.id
-         * Back Populates:    columnschemas """
+        * Relationship Type: m2o
+        * Primary Join:      ColumnSchema.project_id / Project.id 
+        * Back Populates:    columnschemas
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
 
@@ -2431,11 +2473,12 @@ class ColumnSchemaEntity(Entity):
     @property
     def created_by(self):
         """
-         ColumnSchema.created_by / User.None
+        ColumnSchema.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      ColumnSchema.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      ColumnSchema.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -2463,11 +2506,12 @@ class ColumnSchemaEntity(Entity):
     @property
     def customcolumns(self):
         """
-         ColumnSchema.customcolumns / CustomColumn.schema
+        ColumnSchema.customcolumns / CustomColumn.schema
 
-         * Relationship Type: o2m
-         * Primary Join:      ColumnSchema.id > CustomColumn.schema_id
-         * Back Populates:    schema """
+        * Relationship Type: o2m
+        * Primary Join:      ColumnSchema.id / CustomColumn.schema_id 
+        * Back Populates:    schema
+        """
         if 'customcolumns' not in self.DATA:
             x = self._fetch_one_to_many('CustomColumn',
                                      relation_column='schema_id',
@@ -2562,11 +2606,12 @@ class ColumnSchemaEntity(Entity):
     @property
     def project(self):
         """
-         ColumnSchema.project / Project.columnschemas
+        ColumnSchema.project / Project.columnschemas
 
-         * Relationship Type: m2o
-         * Primary Join:      ColumnSchema.project_id > Project.id
-         * Back Populates:    columnschemas """
+        * Relationship Type: m2o
+        * Primary Join:      ColumnSchema.project_id / Project.id 
+        * Back Populates:    columnschemas
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -2618,11 +2663,12 @@ class ColumnSchemaEntity(Entity):
     @property
     def updated_by(self):
         """
-         ColumnSchema.updated_by / User.None
+        ColumnSchema.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      ColumnSchema.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      ColumnSchema.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -2655,11 +2701,12 @@ class ComputerList(EntityList):
     @property
     def users(self):
         """
-         Computer.user / User.computers
+        Computer.user / User.computers
 
-         * Relationship Type: m2o
-         * Primary Join:      Computer.user_id > User.id
-         * Back Populates:    computers """
+        * Relationship Type: m2o
+        * Primary Join:      Computer.user_id / User.id 
+        * Back Populates:    computers
+        """
         return self._fetch_child_links_m2o('User', 'user_id')
 
 
@@ -2702,11 +2749,12 @@ class ComputerEntity(Entity):
     @property
     def created_by(self):
         """
-         Computer.created_by / User.None
+        Computer.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Computer.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Computer.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -3014,11 +3062,12 @@ class ComputerEntity(Entity):
     @property
     def updated_by(self):
         """
-         Computer.updated_by / User.None
+        Computer.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Computer.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Computer.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -3046,11 +3095,12 @@ class ComputerEntity(Entity):
     @property
     def user(self):
         """
-         Computer.user / User.computers
+        Computer.user / User.computers
 
-         * Relationship Type: m2o
-         * Primary Join:      Computer.user_id > User.id
-         * Back Populates:    computers """
+        * Relationship Type: m2o
+        * Primary Join:      Computer.user_id / User.id 
+        * Back Populates:    computers
+        """
         if 'user' not in self.DATA:
             self.DATA['user'] = self.fetch_m2o_single('User')
         return self.DATA['user']
@@ -3091,21 +3141,23 @@ class ConfigList(EntityList):
     @property
     def projects(self):
         """
-         Config.project / Project.dconfig
+        Config.project / Project.dconfig
 
-         * Relationship Type: m2o
-         * Primary Join:      Config.project_id > Project.id
-         * Back Populates:    dconfig """
+        * Relationship Type: m2o
+        * Primary Join:      Config.project_id / Project.id 
+        * Back Populates:    dconfig
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def users(self):
         """
-         Config.user / User.dconfig
+        Config.user / User.dconfig
 
-         * Relationship Type: m2o
-         * Primary Join:      Config.user_id > User.id
-         * Back Populates:    dconfig """
+        * Relationship Type: m2o
+        * Primary Join:      Config.user_id / User.id 
+        * Back Populates:    dconfig
+        """
         return self._fetch_child_links_m2o('User', 'user_id')
 
 
@@ -3140,11 +3192,12 @@ class ConfigEntity(Entity):
     @property
     def created_by(self):
         """
-         Config.created_by / User.None
+        Config.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Config.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Config.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -3220,11 +3273,12 @@ class ConfigEntity(Entity):
     @property
     def project(self):
         """
-         Config.project / Project.dconfig
+        Config.project / Project.dconfig
 
-         * Relationship Type: m2o
-         * Primary Join:      Config.project_id > Project.id
-         * Back Populates:    dconfig """
+        * Relationship Type: m2o
+        * Primary Join:      Config.project_id / Project.id 
+        * Back Populates:    dconfig
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -3300,11 +3354,12 @@ class ConfigEntity(Entity):
     @property
     def updated_by(self):
         """
-         Config.updated_by / User.None
+        Config.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Config.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Config.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -3332,11 +3387,12 @@ class ConfigEntity(Entity):
     @property
     def user(self):
         """
-         Config.user / User.dconfig
+        Config.user / User.dconfig
 
-         * Relationship Type: m2o
-         * Primary Join:      Config.user_id > User.id
-         * Back Populates:    dconfig """
+        * Relationship Type: m2o
+        * Primary Join:      Config.user_id / User.id 
+        * Back Populates:    dconfig
+        """
         if 'user' not in self.DATA:
             self.DATA['user'] = self.fetch_m2o_single('User')
         return self.DATA['user']
@@ -3377,71 +3433,78 @@ class CustomColumnList(EntityList):
     @property
     def assets(self):
         """
-         CustomColumn.asset / Asset.customcolumns
+        CustomColumn.asset / Asset.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.asset_id > Asset.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.asset_id / Asset.id 
+        * Back Populates:    customcolumns
+        """
         return self._fetch_child_links_m2o('Asset', 'asset_id')
 
     @property
     def projects(self):
         """
-         CustomColumn.project / Project.customcolumns
+        CustomColumn.project / Project.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.project_id > Project.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.project_id / Project.id 
+        * Back Populates:    customcolumns
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def schemas(self):
         """
-         CustomColumn.schema / ColumnSchema.customcolumns
+        CustomColumn.schema / ColumnSchema.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.schema_id > ColumnSchema.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.schema_id / ColumnSchema.id 
+        * Back Populates:    customcolumns
+        """
         return self._fetch_child_links_m2o('ColumnSchema', 'schema_id')
 
     @property
     def sequences(self):
         """
-         CustomColumn.sequence / Sequence.customcolumns
+        CustomColumn.sequence / Sequence.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.sequence_id > Sequence.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.sequence_id / Sequence.id 
+        * Back Populates:    customcolumns
+        """
         return self._fetch_child_links_m2o('Sequence', 'sequence_id')
 
     @property
     def shots(self):
         """
-         CustomColumn.shot / Shot.customcolumns
+        CustomColumn.shot / Shot.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.shot_id > Shot.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.shot_id / Shot.id 
+        * Back Populates:    customcolumns
+        """
         return self._fetch_child_links_m2o('Shot', 'shot_id')
 
     @property
     def takes(self):
         """
-         CustomColumn.take / Take.customcolumns
+        CustomColumn.take / Take.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.take_id > Take.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.take_id / Take.id 
+        * Back Populates:    customcolumns
+        """
         return self._fetch_child_links_m2o('Take', 'take_id')
 
     @property
     def versions(self):
         """
-         CustomColumn.version / Version.customcolumns
+        CustomColumn.version / Version.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.version_id > Version.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.version_id / Version.id 
+        * Back Populates:    customcolumns
+        """
         return self._fetch_child_links_m2o('Version', 'version_id')
 
 
@@ -3452,11 +3515,12 @@ class CustomColumnEntity(Entity):
     @property
     def asset(self):
         """
-         CustomColumn.asset / Asset.customcolumns
+        CustomColumn.asset / Asset.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.asset_id > Asset.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.asset_id / Asset.id 
+        * Back Populates:    customcolumns
+        """
         if 'asset' not in self.DATA:
             self.DATA['asset'] = self.fetch_m2o_single('Asset')
         return self.DATA['asset']
@@ -3508,11 +3572,12 @@ class CustomColumnEntity(Entity):
     @property
     def project(self):
         """
-         CustomColumn.project / Project.customcolumns
+        CustomColumn.project / Project.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.project_id > Project.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.project_id / Project.id 
+        * Back Populates:    customcolumns
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -3548,11 +3613,12 @@ class CustomColumnEntity(Entity):
     @property
     def schema(self):
         """
-         CustomColumn.schema / ColumnSchema.customcolumns
+        CustomColumn.schema / ColumnSchema.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.schema_id > ColumnSchema.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.schema_id / ColumnSchema.id 
+        * Back Populates:    customcolumns
+        """
         if 'schema' not in self.DATA:
             self.DATA['schema'] = self.fetch_m2o_single('Schema')
         return self.DATA['schema']
@@ -3572,11 +3638,12 @@ class CustomColumnEntity(Entity):
     @property
     def sequence(self):
         """
-         CustomColumn.sequence / Sequence.customcolumns
+        CustomColumn.sequence / Sequence.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.sequence_id > Sequence.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.sequence_id / Sequence.id 
+        * Back Populates:    customcolumns
+        """
         if 'sequence' not in self.DATA:
             self.DATA['sequence'] = self.fetch_m2o_single('Sequence')
         return self.DATA['sequence']
@@ -3596,11 +3663,12 @@ class CustomColumnEntity(Entity):
     @property
     def shot(self):
         """
-         CustomColumn.shot / Shot.customcolumns
+        CustomColumn.shot / Shot.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.shot_id > Shot.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.shot_id / Shot.id 
+        * Back Populates:    customcolumns
+        """
         if 'shot' not in self.DATA:
             self.DATA['shot'] = self.fetch_m2o_single('Shot')
         return self.DATA['shot']
@@ -3620,11 +3688,12 @@ class CustomColumnEntity(Entity):
     @property
     def take(self):
         """
-         CustomColumn.take / Take.customcolumns
+        CustomColumn.take / Take.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.take_id > Take.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.take_id / Take.id 
+        * Back Populates:    customcolumns
+        """
         if 'take' not in self.DATA:
             self.DATA['take'] = self.fetch_m2o_single('Take')
         return self.DATA['take']
@@ -3652,11 +3721,12 @@ class CustomColumnEntity(Entity):
     @property
     def version(self):
         """
-         CustomColumn.version / Version.customcolumns
+        CustomColumn.version / Version.customcolumns
 
-         * Relationship Type: m2o
-         * Primary Join:      CustomColumn.version_id > Version.id
-         * Back Populates:    customcolumns """
+        * Relationship Type: m2o
+        * Primary Join:      CustomColumn.version_id / Version.id 
+        * Back Populates:    customcolumns
+        """
         if 'version' not in self.DATA:
             self.DATA['version'] = self.fetch_m2o_single('Version')
         return self.DATA['version']
@@ -3681,11 +3751,12 @@ class CutItemList(EntityList):
     @property
     def cutlists(self):
         """
-         CutItem.cutlist / Cutlist.cut_items
+        CutItem.cutlist / Cutlist.cut_items
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.cutlist_id > Cutlist.id
-         * Back Populates:    cut_items """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.cutlist_id / Cutlist.id 
+        * Back Populates:    cut_items
+        """
         return self._fetch_child_links_m2o('Cutlist', 'cutlist_id')
 
     # NOTIMPLEMENTED CutItem.play_item - o2o entitylist_method -------------------------------------------
@@ -3693,51 +3764,56 @@ class CutItemList(EntityList):
     @property
     def playlists(self):
         """
-         CutItem.playlist / Playlist.cut_items
+        CutItem.playlist / Playlist.cut_items
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.playlist_id > Playlist.id
-         * Back Populates:    cut_items """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.playlist_id / Playlist.id 
+        * Back Populates:    cut_items
+        """
         return self._fetch_child_links_m2o('Playlist', 'playlist_id')
 
     @property
     def projects(self):
         """
-         CutItem.project / Project.cutitems
+        CutItem.project / Project.cutitems
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.project_id > Project.id
-         * Back Populates:    cutitems """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.project_id / Project.id 
+        * Back Populates:    cutitems
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def sequences(self):
         """
-         CutItem.sequence / Sequence.cutitems
+        CutItem.sequence / Sequence.cutitems
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.sequence_id > Sequence.id
-         * Back Populates:    cutitems """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.sequence_id / Sequence.id 
+        * Back Populates:    cutitems
+        """
         return self._fetch_child_links_m2o('Sequence', 'sequence_id')
 
     @property
     def shots(self):
         """
-         CutItem.shot / Shot.cutitems
+        CutItem.shot / Shot.cutitems
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.shot_id > Shot.id
-         * Back Populates:    cutitems """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.shot_id / Shot.id 
+        * Back Populates:    cutitems
+        """
         return self._fetch_child_links_m2o('Shot', 'shot_id')
 
     @property
     def versions(self):
         """
-         CutItem.version / Version.cut_items
+        CutItem.version / Version.cut_items
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.version_id > Version.id
-         * Back Populates:    cut_items """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.version_id / Version.id 
+        * Back Populates:    cut_items
+        """
         return self._fetch_child_links_m2o('Version', 'version_id')
 
 
@@ -3788,11 +3864,12 @@ class CutItemEntity(Entity):
     @property
     def created_by(self):
         """
-         CutItem.created_by / User.None
+        CutItem.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      CutItem.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      CutItem.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -3836,11 +3913,12 @@ class CutItemEntity(Entity):
     @property
     def cutlist(self):
         """
-         CutItem.cutlist / Cutlist.cut_items
+        CutItem.cutlist / Cutlist.cut_items
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.cutlist_id > Cutlist.id
-         * Back Populates:    cut_items """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.cutlist_id / Cutlist.id 
+        * Back Populates:    cut_items
+        """
         if 'cutlist' not in self.DATA:
             self.DATA['cutlist'] = self.fetch_m2o_single('Cutlist')
         return self.DATA['cutlist']
@@ -3918,11 +3996,12 @@ class CutItemEntity(Entity):
     @property
     def playlist(self):
         """
-         CutItem.playlist / Playlist.cut_items
+        CutItem.playlist / Playlist.cut_items
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.playlist_id > Playlist.id
-         * Back Populates:    cut_items """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.playlist_id / Playlist.id 
+        * Back Populates:    cut_items
+        """
         if 'playlist' not in self.DATA:
             self.DATA['playlist'] = self.fetch_m2o_single('Playlist')
         return self.DATA['playlist']
@@ -3942,11 +4021,12 @@ class CutItemEntity(Entity):
     @property
     def project(self):
         """
-         CutItem.project / Project.cutitems
+        CutItem.project / Project.cutitems
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.project_id > Project.id
-         * Back Populates:    cutitems """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.project_id / Project.id 
+        * Back Populates:    cutitems
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -3990,11 +4070,12 @@ class CutItemEntity(Entity):
     @property
     def sequence(self):
         """
-         CutItem.sequence / Sequence.cutitems
+        CutItem.sequence / Sequence.cutitems
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.sequence_id > Sequence.id
-         * Back Populates:    cutitems """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.sequence_id / Sequence.id 
+        * Back Populates:    cutitems
+        """
         if 'sequence' not in self.DATA:
             self.DATA['sequence'] = self.fetch_m2o_single('Sequence')
         return self.DATA['sequence']
@@ -4014,11 +4095,12 @@ class CutItemEntity(Entity):
     @property
     def shot(self):
         """
-         CutItem.shot / Shot.cutitems
+        CutItem.shot / Shot.cutitems
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.shot_id > Shot.id
-         * Back Populates:    cutitems """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.shot_id / Shot.id 
+        * Back Populates:    cutitems
+        """
         if 'shot' not in self.DATA:
             self.DATA['shot'] = self.fetch_m2o_single('Shot')
         return self.DATA['shot']
@@ -4070,11 +4152,12 @@ class CutItemEntity(Entity):
     @property
     def updated_by(self):
         """
-         CutItem.updated_by / User.None
+        CutItem.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      CutItem.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      CutItem.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -4102,11 +4185,12 @@ class CutItemEntity(Entity):
     @property
     def version(self):
         """
-         CutItem.version / Version.cut_items
+        CutItem.version / Version.cut_items
 
-         * Relationship Type: m2o
-         * Primary Join:      CutItem.version_id > Version.id
-         * Back Populates:    cut_items """
+        * Relationship Type: m2o
+        * Primary Join:      CutItem.version_id / Version.id 
+        * Back Populates:    cut_items
+        """
         if 'version' not in self.DATA:
             self.DATA['version'] = self.fetch_m2o_single('Version')
         return self.DATA['version']
@@ -4131,11 +4215,12 @@ class CutlistList(EntityList):
     @property
     def cut_items(self):
         """
-         Cutlist.cut_items / CutItem.cutlist
+        Cutlist.cut_items / CutItem.cutlist
 
-         * Relationship Type: o2m
-         * Primary Join:      Cutlist.id > CutItem.cutlist_id
-         * Back Populates:    cutlist """
+        * Relationship Type: o2m
+        * Primary Join:      Cutlist.id / CutItem.cutlist_id 
+        * Back Populates:    cutlist
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CutItem',
@@ -4146,11 +4231,12 @@ class CutlistList(EntityList):
     @property
     def play_items(self):
         """
-         Cutlist.play_items / PlayItem.cutlist
+        Cutlist.play_items / PlayItem.cutlist
 
-         * Relationship Type: o2m
-         * Primary Join:      Cutlist.id > PlayItem.cutlist_id
-         * Back Populates:    cutlist """
+        * Relationship Type: o2m
+        * Primary Join:      Cutlist.id / PlayItem.cutlist_id 
+        * Back Populates:    cutlist
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'PlayItem',
@@ -4163,21 +4249,22 @@ class CutlistList(EntityList):
     @property
     def projects(self):
         """
-         Cutlist.project / Project.cutlists
+        Cutlist.project / Project.cutlists
 
-         * Relationship Type: m2o
-         * Primary Join:      Cutlist.project_id > Project.id
-         * Back Populates:    cutlists """
+        * Relationship Type: m2o
+        * Primary Join:      Cutlist.project_id / Project.id 
+        * Back Populates:    cutlists
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def sequences(self):
         """
-         Cutlist.sequences / Sequence.cutlists
+        Cutlist.sequences / Sequence.cutlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Cutlist.id > Sequence.cutlists
-         * Back Populates:    cutlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Cutlist
+        """
         x = self._fetch_many_to_many(other_type='Sequence',
                                      here_backref='sequences',
                                      there_backref='cutlists',
@@ -4187,11 +4274,11 @@ class CutlistList(EntityList):
     @property
     def shots(self):
         """
-         Cutlist.shots / Shot.cutlists
+        Cutlist.shots / Shot.cutlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Cutlist.id > Shot.cutlists
-         * Back Populates:    cutlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Cutlist
+        """
         x = self._fetch_many_to_many(other_type='Shot',
                                      here_backref='shots',
                                      there_backref='cutlists',
@@ -4201,11 +4288,11 @@ class CutlistList(EntityList):
     @property
     def versions(self):
         """
-         Cutlist.versions / Version.cutlists
+        Cutlist.versions / Version.cutlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Cutlist.id > Version.cutlists
-         * Back Populates:    cutlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Version_Cutlist
+        """
         x = self._fetch_many_to_many(other_type='Version',
                                      here_backref='versions',
                                      there_backref='cutlists',
@@ -4260,11 +4347,12 @@ class CutlistEntity(Entity):
     @property
     def created_by(self):
         """
-         Cutlist.created_by / User.None
+        Cutlist.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Cutlist.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Cutlist.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -4292,11 +4380,12 @@ class CutlistEntity(Entity):
     @property
     def cut_items(self):
         """
-         Cutlist.cut_items / CutItem.cutlist
+        Cutlist.cut_items / CutItem.cutlist
 
-         * Relationship Type: o2m
-         * Primary Join:      Cutlist.id > CutItem.cutlist_id
-         * Back Populates:    cutlist """
+        * Relationship Type: o2m
+        * Primary Join:      Cutlist.id / CutItem.cutlist_id 
+        * Back Populates:    cutlist
+        """
         if 'cut_items' not in self.DATA:
             x = self._fetch_one_to_many('CutItem',
                                      relation_column='cutlist_id',
@@ -4375,11 +4464,12 @@ class CutlistEntity(Entity):
     @property
     def play_items(self):
         """
-         Cutlist.play_items / PlayItem.cutlist
+        Cutlist.play_items / PlayItem.cutlist
 
-         * Relationship Type: o2m
-         * Primary Join:      Cutlist.id > PlayItem.cutlist_id
-         * Back Populates:    cutlist """
+        * Relationship Type: o2m
+        * Primary Join:      Cutlist.id / PlayItem.cutlist_id 
+        * Back Populates:    cutlist
+        """
         if 'play_items' not in self.DATA:
             x = self._fetch_one_to_many('PlayItem',
                                      relation_column='cutlist_id',
@@ -4404,11 +4494,12 @@ class CutlistEntity(Entity):
     @property
     def project(self):
         """
-         Cutlist.project / Project.cutlists
+        Cutlist.project / Project.cutlists
 
-         * Relationship Type: m2o
-         * Primary Join:      Cutlist.project_id > Project.id
-         * Back Populates:    cutlists """
+        * Relationship Type: m2o
+        * Primary Join:      Cutlist.project_id / Project.id 
+        * Back Populates:    cutlists
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -4460,11 +4551,11 @@ class CutlistEntity(Entity):
     @property
     def sequences(self):
         """
-         Cutlist.sequences / Sequence.cutlists
+        Cutlist.sequences / Sequence.cutlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Cutlist.id > Sequence.cutlists
-         * Back Populates:    cutlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Cutlist
+        """
         if 'sequences' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Sequence',
                                          here_backref='sequences',
@@ -4480,11 +4571,11 @@ class CutlistEntity(Entity):
     @property
     def shots(self):
         """
-         Cutlist.shots / Shot.cutlists
+        Cutlist.shots / Shot.cutlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Cutlist.id > Shot.cutlists
-         * Back Populates:    cutlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Cutlist
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Shot',
                                          here_backref='shots',
@@ -4516,11 +4607,12 @@ class CutlistEntity(Entity):
     @property
     def updated_by(self):
         """
-         Cutlist.updated_by / User.None
+        Cutlist.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Cutlist.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Cutlist.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -4548,11 +4640,11 @@ class CutlistEntity(Entity):
     @property
     def versions(self):
         """
-         Cutlist.versions / Version.cutlists
+        Cutlist.versions / Version.cutlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Cutlist.id > Version.cutlists
-         * Back Populates:    cutlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Version_Cutlist
+        """
         if 'versions' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Version',
                                          here_backref='versions',
@@ -4589,11 +4681,12 @@ class DepartmentList(EntityList):
     @property
     def positions(self):
         """
-         Department.positions / Position.department
+        Department.positions / Position.department
 
-         * Relationship Type: o2m
-         * Primary Join:      Department.id > Position.department_id
-         * Back Populates:    department """
+        * Relationship Type: o2m
+        * Primary Join:      Department.id / Position.department_id 
+        * Back Populates:    department
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Position',
@@ -4604,11 +4697,12 @@ class DepartmentList(EntityList):
     @property
     def roles(self):
         """
-         Department.roles / Role.department
+        Department.roles / Role.department
 
-         * Relationship Type: o2m
-         * Primary Join:      Department.id > Role.department_id
-         * Back Populates:    department """
+        * Relationship Type: o2m
+        * Primary Join:      Department.id / Role.department_id 
+        * Back Populates:    department
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Role',
@@ -4640,11 +4734,12 @@ class DepartmentEntity(Entity):
     @property
     def created_by(self):
         """
-         Department.created_by / User.None
+        Department.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Department.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Department.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -4696,11 +4791,12 @@ class DepartmentEntity(Entity):
     @property
     def positions(self):
         """
-         Department.positions / Position.department
+        Department.positions / Position.department
 
-         * Relationship Type: o2m
-         * Primary Join:      Department.id > Position.department_id
-         * Back Populates:    department """
+        * Relationship Type: o2m
+        * Primary Join:      Department.id / Position.department_id 
+        * Back Populates:    department
+        """
         if 'positions' not in self.DATA:
             x = self._fetch_one_to_many('Position',
                                      relation_column='department_id',
@@ -4723,11 +4819,12 @@ class DepartmentEntity(Entity):
     @property
     def roles(self):
         """
-         Department.roles / Role.department
+        Department.roles / Role.department
 
-         * Relationship Type: o2m
-         * Primary Join:      Department.id > Role.department_id
-         * Back Populates:    department """
+        * Relationship Type: o2m
+        * Primary Join:      Department.id / Role.department_id 
+        * Back Populates:    department
+        """
         if 'roles' not in self.DATA:
             x = self._fetch_one_to_many('Role',
                                      relation_column='department_id',
@@ -4758,11 +4855,12 @@ class DepartmentEntity(Entity):
     @property
     def updated_by(self):
         """
-         Department.updated_by / User.None
+        Department.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Department.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Department.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -4885,11 +4983,11 @@ class MovieList(EntityList):
     @property
     def notes(self):
         """
-         Movie.notes / Note.movies
+        Movie.notes / Note.movies
 
-         * Relationship Type: m2m
-         * Primary Join:      Movie.id > Note.movies
-         * Back Populates:    movies """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Movie
+        """
         x = self._fetch_many_to_many(other_type='Note',
                                      here_backref='notes',
                                      there_backref='movies',
@@ -4899,31 +4997,34 @@ class MovieList(EntityList):
     @property
     def projects(self):
         """
-         Movie.project / Project.movies
+        Movie.project / Project.movies
 
-         * Relationship Type: m2o
-         * Primary Join:      Movie.project_id > Project.id
-         * Back Populates:    movies """
+        * Relationship Type: m2o
+        * Primary Join:      Movie.project_id / Project.id 
+        * Back Populates:    movies
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def sequences(self):
         """
-         Movie.sequence / Sequence.movies
+        Movie.sequence / Sequence.movies
 
-         * Relationship Type: m2o
-         * Primary Join:      Movie.sequence_id > Sequence.id
-         * Back Populates:    movies """
+        * Relationship Type: m2o
+        * Primary Join:      Movie.sequence_id / Sequence.id 
+        * Back Populates:    movies
+        """
         return self._fetch_child_links_m2o('Sequence', 'sequence_id')
 
     @property
     def shots(self):
         """
-         Movie.shot / Shot.movies
+        Movie.shot / Shot.movies
 
-         * Relationship Type: m2o
-         * Primary Join:      Movie.shot_id > Shot.id
-         * Back Populates:    movies """
+        * Relationship Type: m2o
+        * Primary Join:      Movie.shot_id / Shot.id 
+        * Back Populates:    movies
+        """
         return self._fetch_child_links_m2o('Shot', 'shot_id')
 
     # NOTIMPLEMENTED Movie.version - o2o entitylist_method -------------------------------------------
@@ -4976,11 +5077,12 @@ class MovieEntity(Entity):
     @property
     def created_by(self):
         """
-         Movie.created_by / User.None
+        Movie.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Movie.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Movie.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -5072,11 +5174,11 @@ class MovieEntity(Entity):
     @property
     def notes(self):
         """
-         Movie.notes / Note.movies
+        Movie.notes / Note.movies
 
-         * Relationship Type: m2m
-         * Primary Join:      Movie.id > Note.movies
-         * Back Populates:    movies """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Movie
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Note',
                                          here_backref='notes',
@@ -5108,11 +5210,12 @@ class MovieEntity(Entity):
     @property
     def project(self):
         """
-         Movie.project / Project.movies
+        Movie.project / Project.movies
 
-         * Relationship Type: m2o
-         * Primary Join:      Movie.project_id > Project.id
-         * Back Populates:    movies """
+        * Relationship Type: m2o
+        * Primary Join:      Movie.project_id / Project.id 
+        * Back Populates:    movies
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -5164,11 +5267,12 @@ class MovieEntity(Entity):
     @property
     def sequence(self):
         """
-         Movie.sequence / Sequence.movies
+        Movie.sequence / Sequence.movies
 
-         * Relationship Type: m2o
-         * Primary Join:      Movie.sequence_id > Sequence.id
-         * Back Populates:    movies """
+        * Relationship Type: m2o
+        * Primary Join:      Movie.sequence_id / Sequence.id 
+        * Back Populates:    movies
+        """
         if 'sequence' not in self.DATA:
             self.DATA['sequence'] = self.fetch_m2o_single('Sequence')
         return self.DATA['sequence']
@@ -5188,11 +5292,12 @@ class MovieEntity(Entity):
     @property
     def shot(self):
         """
-         Movie.shot / Shot.movies
+        Movie.shot / Shot.movies
 
-         * Relationship Type: m2o
-         * Primary Join:      Movie.shot_id > Shot.id
-         * Back Populates:    movies """
+        * Relationship Type: m2o
+        * Primary Join:      Movie.shot_id / Shot.id 
+        * Back Populates:    movies
+        """
         if 'shot' not in self.DATA:
             self.DATA['shot'] = self.fetch_m2o_single('Shot')
         return self.DATA['shot']
@@ -5252,11 +5357,12 @@ class MovieEntity(Entity):
     @property
     def updated_by(self):
         """
-         Movie.updated_by / User.None
+        Movie.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Movie.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Movie.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -5307,11 +5413,11 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def assetfiles(self):
         """
-         Note.assetfiles / Assetfile.notes
+        Note.assetfiles / Assetfile.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Assetfile.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Assetfile
+        """
         x = self._fetch_many_to_many(other_type='Assetfile',
                                      here_backref='assetfiles',
                                      there_backref='notes',
@@ -5321,11 +5427,11 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def assets(self):
         """
-         Note.assets / Asset.notes
+        Note.assets / Asset.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Asset.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Asset
+        """
         x = self._fetch_many_to_many(other_type='Asset',
                                      here_backref='assets',
                                      there_backref='notes',
@@ -5335,11 +5441,11 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def movies(self):
         """
-         Note.movies / Movie.notes
+        Note.movies / Movie.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Movie.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Movie
+        """
         x = self._fetch_many_to_many(other_type='Movie',
                                      here_backref='movies',
                                      there_backref='notes',
@@ -5349,21 +5455,23 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def projects(self):
         """
-         Note.project / Project.notes
+        Note.project / Project.notes
 
-         * Relationship Type: m2o
-         * Primary Join:      Note.project_id > Project.id
-         * Back Populates:    notes """
+        * Relationship Type: m2o
+        * Primary Join:      Note.project_id / Project.id 
+        * Back Populates:    notes
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def replies(self):
         """
-         Note.replies / Reply.note
+        Note.replies / Reply.note
 
-         * Relationship Type: o2m
-         * Primary Join:      Note.id > Reply.note_id
-         * Back Populates:    note """
+        * Relationship Type: o2m
+        * Primary Join:      Note.id / Reply.note_id 
+        * Back Populates:    note
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Reply',
@@ -5374,11 +5482,11 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def scenes(self):
         """
-         Note.scenes / Scene.notes
+        Note.scenes / Scene.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Scene.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Scene
+        """
         x = self._fetch_many_to_many(other_type='Scene',
                                      here_backref='scenes',
                                      there_backref='notes',
@@ -5388,11 +5496,11 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def sequences(self):
         """
-         Note.sequences / Sequence.notes
+        Note.sequences / Sequence.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Sequence.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Sequence
+        """
         x = self._fetch_many_to_many(other_type='Sequence',
                                      here_backref='sequences',
                                      there_backref='notes',
@@ -5402,11 +5510,11 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def shots(self):
         """
-         Note.shots / Shot.notes
+        Note.shots / Shot.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Shot.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Shot
+        """
         x = self._fetch_many_to_many(other_type='Shot',
                                      here_backref='shots',
                                      there_backref='notes',
@@ -5416,11 +5524,11 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def slates(self):
         """
-         Note.slates / Slate.notes
+        Note.slates / Slate.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Slate.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Note
+        """
         x = self._fetch_many_to_many(other_type='Slate',
                                      here_backref='slates',
                                      there_backref='notes',
@@ -5430,11 +5538,11 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def takes(self):
         """
-         Note.takes / Take.notes
+        Note.takes / Take.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Take.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Take
+        """
         x = self._fetch_many_to_many(other_type='Take',
                                      here_backref='takes',
                                      there_backref='notes',
@@ -5444,11 +5552,11 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def tasks(self):
         """
-         Note.tasks / Task.notes
+        Note.tasks / Task.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Task.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Task
+        """
         x = self._fetch_many_to_many(other_type='Task',
                                      here_backref='tasks',
                                      there_backref='notes',
@@ -5458,11 +5566,11 @@ class NoteList(EntityList, _TaskMixin):
     @property
     def versions(self):
         """
-         Note.versions / Version.notes
+        Note.versions / Version.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Version.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Version
+        """
         x = self._fetch_many_to_many(other_type='Version',
                                      here_backref='versions',
                                      there_backref='notes',
@@ -5485,11 +5593,11 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def assetfiles(self):
         """
-         Note.assetfiles / Assetfile.notes
+        Note.assetfiles / Assetfile.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Assetfile.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Assetfile
+        """
         if 'assetfiles' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Assetfile',
                                          here_backref='assetfiles',
@@ -5505,11 +5613,11 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def assets(self):
         """
-         Note.assets / Asset.notes
+        Note.assets / Asset.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Asset.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Asset
+        """
         if 'assets' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Asset',
                                          here_backref='assets',
@@ -5555,6 +5663,14 @@ class NoteEntity(Entity, _TaskMixin):
         self.setattr('closed', value)
 
     @property
+    def closed_by(self):
+        return self.DATA['closed_by']
+
+    @closed_by.setter
+    def closed_by(self, value):
+        self.setattr('closed_by', value)
+
+    @property
     def code(self):
         return self.DATA['code']
 
@@ -5581,11 +5697,12 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def created_by(self):
         """
-         Note.created_by / User.None
+        Note.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Note.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Note.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -5637,11 +5754,11 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def movies(self):
         """
-         Note.movies / Movie.notes
+        Note.movies / Movie.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Movie.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Movie
+        """
         if 'movies' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Movie',
                                          here_backref='movies',
@@ -5657,11 +5774,12 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def project(self):
         """
-         Note.project / Project.notes
+        Note.project / Project.notes
 
-         * Relationship Type: m2o
-         * Primary Join:      Note.project_id > Project.id
-         * Back Populates:    notes """
+        * Relationship Type: m2o
+        * Primary Join:      Note.project_id / Project.id 
+        * Back Populates:    notes
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -5689,11 +5807,12 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def replies(self):
         """
-         Note.replies / Reply.note
+        Note.replies / Reply.note
 
-         * Relationship Type: o2m
-         * Primary Join:      Note.id > Reply.note_id
-         * Back Populates:    note """
+        * Relationship Type: o2m
+        * Primary Join:      Note.id / Reply.note_id 
+        * Back Populates:    note
+        """
         if 'replies' not in self.DATA:
             x = self._fetch_one_to_many('Reply',
                                      relation_column='note_id',
@@ -5716,11 +5835,11 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def scenes(self):
         """
-         Note.scenes / Scene.notes
+        Note.scenes / Scene.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Scene.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Scene
+        """
         if 'scenes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Scene',
                                          here_backref='scenes',
@@ -5736,11 +5855,11 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def sequences(self):
         """
-         Note.sequences / Sequence.notes
+        Note.sequences / Sequence.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Sequence.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Sequence
+        """
         if 'sequences' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Sequence',
                                          here_backref='sequences',
@@ -5756,11 +5875,11 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def shots(self):
         """
-         Note.shots / Shot.notes
+        Note.shots / Shot.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Shot.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Shot
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Shot',
                                          here_backref='shots',
@@ -5776,11 +5895,11 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def slates(self):
         """
-         Note.slates / Slate.notes
+        Note.slates / Slate.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Slate.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Note
+        """
         if 'slates' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Slate',
                                          here_backref='slates',
@@ -5820,11 +5939,11 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def takes(self):
         """
-         Note.takes / Take.notes
+        Note.takes / Take.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Take.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Take
+        """
         if 'takes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Take',
                                          here_backref='takes',
@@ -5840,11 +5959,11 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def tasks(self):
         """
-         Note.tasks / Task.notes
+        Note.tasks / Task.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Task.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Task
+        """
         if 'tasks' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Task',
                                          here_backref='tasks',
@@ -5876,11 +5995,12 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def updated_by(self):
         """
-         Note.updated_by / User.None
+        Note.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Note.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Note.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -5908,11 +6028,11 @@ class NoteEntity(Entity, _TaskMixin):
     @property
     def versions(self):
         """
-         Note.versions / Version.notes
+        Note.versions / Version.notes
 
-         * Relationship Type: m2m
-         * Primary Join:      Note.id > Version.notes
-         * Back Populates:    notes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Version
+        """
         if 'versions' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Version',
                                          here_backref='versions',
@@ -5935,62 +6055,67 @@ class PlayItemList(EntityList):
     @property
     def cutlists(self):
         """
-         PlayItem.cutlist / Cutlist.play_items
+        PlayItem.cutlist / Cutlist.play_items
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.cutlist_id > Cutlist.id
-         * Back Populates:    play_items """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.cutlist_id / Cutlist.id 
+        * Back Populates:    play_items
+        """
         return self._fetch_child_links_m2o('Cutlist', 'cutlist_id')
 
     @property
     def playlists(self):
         """
-         PlayItem.playlist / Playlist.play_items
+        PlayItem.playlist / Playlist.play_items
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.playlist_id > Playlist.id
-         * Back Populates:    play_items """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.playlist_id / Playlist.id 
+        * Back Populates:    play_items
+        """
         return self._fetch_child_links_m2o('Playlist', 'playlist_id')
 
     @property
     def projects(self):
         """
-         PlayItem.project / Project.playitems
+        PlayItem.project / Project.playitems
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.project_id > Project.id
-         * Back Populates:    playitems """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.project_id / Project.id 
+        * Back Populates:    playitems
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def sequences(self):
         """
-         PlayItem.sequence / Sequence.playitems
+        PlayItem.sequence / Sequence.playitems
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.sequence_id > Sequence.id
-         * Back Populates:    playitems """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.sequence_id / Sequence.id 
+        * Back Populates:    playitems
+        """
         return self._fetch_child_links_m2o('Sequence', 'sequence_id')
 
     @property
     def shots(self):
         """
-         PlayItem.shot / Shot.playitems
+        PlayItem.shot / Shot.playitems
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.shot_id > Shot.id
-         * Back Populates:    playitems """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.shot_id / Shot.id 
+        * Back Populates:    playitems
+        """
         return self._fetch_child_links_m2o('Shot', 'shot_id')
 
     @property
     def versions(self):
-        # type: () -> VersionList
         """
-         PlayItem.version / Version.play_items
+        PlayItem.version / Version.play_items
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.version_id > Version.id
-         * Back Populates:    play_items """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.version_id / Version.id 
+        * Back Populates:    play_items
+        """
         return self._fetch_child_links_m2o('Version', 'version_id')
 
 
@@ -6049,11 +6174,12 @@ class PlayItemEntity(Entity):
     @property
     def created_by(self):
         """
-         PlayItem.created_by / User.None
+        PlayItem.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      PlayItem.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      PlayItem.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -6099,11 +6225,12 @@ class PlayItemEntity(Entity):
     @property
     def cutlist(self):
         """
-         PlayItem.cutlist / Cutlist.play_items
+        PlayItem.cutlist / Cutlist.play_items
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.cutlist_id > Cutlist.id
-         * Back Populates:    play_items """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.cutlist_id / Cutlist.id 
+        * Back Populates:    play_items
+        """
         if 'cutlist' not in self.DATA:
             self.DATA['cutlist'] = self.fetch_m2o_single('Cutlist')
         return self.DATA['cutlist']
@@ -6179,11 +6306,12 @@ class PlayItemEntity(Entity):
     @property
     def playlist(self):
         """
-         PlayItem.playlist / Playlist.play_items
+        PlayItem.playlist / Playlist.play_items
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.playlist_id > Playlist.id
-         * Back Populates:    play_items """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.playlist_id / Playlist.id 
+        * Back Populates:    play_items
+        """
         if 'playlist' not in self.DATA:
             self.DATA['playlist'] = self.fetch_m2o_single('Playlist')
         return self.DATA['playlist']
@@ -6203,11 +6331,12 @@ class PlayItemEntity(Entity):
     @property
     def project(self):
         """
-         PlayItem.project / Project.playitems
+        PlayItem.project / Project.playitems
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.project_id > Project.id
-         * Back Populates:    playitems """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.project_id / Project.id 
+        * Back Populates:    playitems
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -6251,11 +6380,12 @@ class PlayItemEntity(Entity):
     @property
     def sequence(self):
         """
-         PlayItem.sequence / Sequence.playitems
+        PlayItem.sequence / Sequence.playitems
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.sequence_id > Sequence.id
-         * Back Populates:    playitems """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.sequence_id / Sequence.id 
+        * Back Populates:    playitems
+        """
         if 'sequence' not in self.DATA:
             self.DATA['sequence'] = self.fetch_m2o_single('Sequence')
         return self.DATA['sequence']
@@ -6275,11 +6405,12 @@ class PlayItemEntity(Entity):
     @property
     def shot(self):
         """
-         PlayItem.shot / Shot.playitems
+        PlayItem.shot / Shot.playitems
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.shot_id > Shot.id
-         * Back Populates:    playitems """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.shot_id / Shot.id 
+        * Back Populates:    playitems
+        """
         if 'shot' not in self.DATA:
             self.DATA['shot'] = self.fetch_m2o_single('Shot')
         return self.DATA['shot']
@@ -6331,11 +6462,12 @@ class PlayItemEntity(Entity):
     @property
     def updated_by(self):
         """
-         PlayItem.updated_by / User.None
+        PlayItem.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      PlayItem.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      PlayItem.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -6363,11 +6495,12 @@ class PlayItemEntity(Entity):
     @property
     def version(self):
         """
-         PlayItem.version / Version.play_items
+        PlayItem.version / Version.play_items
 
-         * Relationship Type: m2o
-         * Primary Join:      PlayItem.version_id > Version.id
-         * Back Populates:    play_items """
+        * Relationship Type: m2o
+        * Primary Join:      PlayItem.version_id / Version.id 
+        * Back Populates:    play_items
+        """
         if 'version' not in self.DATA:
             self.DATA['version'] = self.fetch_m2o_single('Version')
         return self.DATA['version']
@@ -6392,11 +6525,12 @@ class PlaylistList(EntityList):
     @property
     def cut_items(self):
         """
-         Playlist.cut_items / CutItem.playlist
+        Playlist.cut_items / CutItem.playlist
 
-         * Relationship Type: o2m
-         * Primary Join:      Playlist.id > CutItem.playlist_id
-         * Back Populates:    playlist """
+        * Relationship Type: o2m
+        * Primary Join:      Playlist.id / CutItem.playlist_id 
+        * Back Populates:    playlist
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CutItem',
@@ -6409,11 +6543,12 @@ class PlaylistList(EntityList):
     @property
     def play_items(self):
         """
-         Playlist.play_items / PlayItem.playlist
+        Playlist.play_items / PlayItem.playlist
 
-         * Relationship Type: o2m
-         * Primary Join:      Playlist.id > PlayItem.playlist_id
-         * Back Populates:    playlist """
+        * Relationship Type: o2m
+        * Primary Join:      Playlist.id / PlayItem.playlist_id 
+        * Back Populates:    playlist
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'PlayItem',
@@ -6424,21 +6559,22 @@ class PlaylistList(EntityList):
     @property
     def projects(self):
         """
-         Playlist.project / Project.playlists
+        Playlist.project / Project.playlists
 
-         * Relationship Type: m2o
-         * Primary Join:      Playlist.project_id > Project.id
-         * Back Populates:    playlists """
+        * Relationship Type: m2o
+        * Primary Join:      Playlist.project_id / Project.id 
+        * Back Populates:    playlists
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def sequences(self):
         """
-         Playlist.sequences / Sequence.playlists
+        Playlist.sequences / Sequence.playlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Playlist.id > Sequence.playlists
-         * Back Populates:    playlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Playlist
+        """
         x = self._fetch_many_to_many(other_type='Sequence',
                                      here_backref='sequences',
                                      there_backref='playlists',
@@ -6448,11 +6584,11 @@ class PlaylistList(EntityList):
     @property
     def shots(self):
         """
-         Playlist.shots / Shot.playlists
+        Playlist.shots / Shot.playlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Playlist.id > Shot.playlists
-         * Back Populates:    playlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Playlist
+        """
         x = self._fetch_many_to_many(other_type='Shot',
                                      here_backref='shots',
                                      there_backref='playlists',
@@ -6462,11 +6598,11 @@ class PlaylistList(EntityList):
     @property
     def versions(self):
         """
-         Playlist.versions / Version.playlists
+        Playlist.versions / Version.playlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Playlist.id > Version.playlists
-         * Back Populates:    playlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Version_Playlist
+        """
         x = self._fetch_many_to_many(other_type='Version',
                                      here_backref='versions',
                                      there_backref='playlists',
@@ -6505,11 +6641,12 @@ class PlaylistEntity(Entity):
     @property
     def created_by(self):
         """
-         Playlist.created_by / User.None
+        Playlist.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Playlist.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Playlist.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -6537,11 +6674,12 @@ class PlaylistEntity(Entity):
     @property
     def cut_items(self):
         """
-         Playlist.cut_items / CutItem.playlist
+        Playlist.cut_items / CutItem.playlist
 
-         * Relationship Type: o2m
-         * Primary Join:      Playlist.id > CutItem.playlist_id
-         * Back Populates:    playlist """
+        * Relationship Type: o2m
+        * Primary Join:      Playlist.id / CutItem.playlist_id 
+        * Back Populates:    playlist
+        """
         if 'cut_items' not in self.DATA:
             x = self._fetch_one_to_many('CutItem',
                                      relation_column='playlist_id',
@@ -6590,11 +6728,12 @@ class PlaylistEntity(Entity):
     @property
     def play_items(self):
         """
-         Playlist.play_items / PlayItem.playlist
+        Playlist.play_items / PlayItem.playlist
 
-         * Relationship Type: o2m
-         * Primary Join:      Playlist.id > PlayItem.playlist_id
-         * Back Populates:    playlist """
+        * Relationship Type: o2m
+        * Primary Join:      Playlist.id / PlayItem.playlist_id 
+        * Back Populates:    playlist
+        """
         if 'play_items' not in self.DATA:
             x = self._fetch_one_to_many('PlayItem',
                                      relation_column='playlist_id',
@@ -6617,11 +6756,12 @@ class PlaylistEntity(Entity):
     @property
     def project(self):
         """
-         Playlist.project / Project.playlists
+        Playlist.project / Project.playlists
 
-         * Relationship Type: m2o
-         * Primary Join:      Playlist.project_id > Project.id
-         * Back Populates:    playlists """
+        * Relationship Type: m2o
+        * Primary Join:      Playlist.project_id / Project.id 
+        * Back Populates:    playlists
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -6657,11 +6797,11 @@ class PlaylistEntity(Entity):
     @property
     def sequences(self):
         """
-         Playlist.sequences / Sequence.playlists
+        Playlist.sequences / Sequence.playlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Playlist.id > Sequence.playlists
-         * Back Populates:    playlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Playlist
+        """
         if 'sequences' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Sequence',
                                          here_backref='sequences',
@@ -6677,11 +6817,11 @@ class PlaylistEntity(Entity):
     @property
     def shots(self):
         """
-         Playlist.shots / Shot.playlists
+        Playlist.shots / Shot.playlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Playlist.id > Shot.playlists
-         * Back Populates:    playlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Playlist
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Shot',
                                          here_backref='shots',
@@ -6713,11 +6853,12 @@ class PlaylistEntity(Entity):
     @property
     def updated_by(self):
         """
-         Playlist.updated_by / User.None
+        Playlist.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Playlist.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Playlist.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -6745,11 +6886,11 @@ class PlaylistEntity(Entity):
     @property
     def versions(self):
         """
-         Playlist.versions / Version.playlists
+        Playlist.versions / Version.playlists
 
-         * Relationship Type: m2m
-         * Primary Join:      Playlist.id > Version.playlists
-         * Back Populates:    playlists """
+        * Relationship Type: m2m
+        * Secondary table:   x_Version_Playlist
+        """
         if 'versions' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Version',
                                          here_backref='versions',
@@ -6770,41 +6911,45 @@ class PositionList(EntityList):
     @property
     def departments(self):
         """
-         Position.department / Department.positions
+        Position.department / Department.positions
 
-         * Relationship Type: m2o
-         * Primary Join:      Position.department_id > Department.id
-         * Back Populates:    positions """
+        * Relationship Type: m2o
+        * Primary Join:      Position.department_id / Department.id 
+        * Back Populates:    positions
+        """
         return self._fetch_child_links_m2o('Department', 'department_id')
 
     @property
     def projects(self):
         """
-         Position.project / Project.positions
+        Position.project / Project.positions
 
-         * Relationship Type: m2o
-         * Primary Join:      Position.project_id > Project.id
-         * Back Populates:    positions """
+        * Relationship Type: m2o
+        * Primary Join:      Position.project_id / Project.id 
+        * Back Populates:    positions
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def roles(self):
         """
-         Position.role / Role.positions
+        Position.role / Role.positions
 
-         * Relationship Type: m2o
-         * Primary Join:      Position.role_id > Role.id
-         * Back Populates:    positions """
+        * Relationship Type: m2o
+        * Primary Join:      Position.role_id / Role.id 
+        * Back Populates:    positions
+        """
         return self._fetch_child_links_m2o('Role', 'role_id')
 
     @property
     def users(self):
         """
-         Position.user / User.positions
+        Position.user / User.positions
 
-         * Relationship Type: m2o
-         * Primary Join:      Position.user_id > User.id
-         * Back Populates:    positions """
+        * Relationship Type: m2o
+        * Primary Join:      Position.user_id / User.id 
+        * Back Populates:    positions
+        """
         return self._fetch_child_links_m2o('User', 'user_id')
 
 
@@ -6839,11 +6984,12 @@ class PositionEntity(Entity):
     @property
     def created_by(self):
         """
-         Position.created_by / User.None
+        Position.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Position.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Position.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -6871,11 +7017,12 @@ class PositionEntity(Entity):
     @property
     def department(self):
         """
-         Position.department / Department.positions
+        Position.department / Department.positions
 
-         * Relationship Type: m2o
-         * Primary Join:      Position.department_id > Department.id
-         * Back Populates:    positions """
+        * Relationship Type: m2o
+        * Primary Join:      Position.department_id / Department.id 
+        * Back Populates:    positions
+        """
         if 'department' not in self.DATA:
             self.DATA['department'] = self.fetch_m2o_single('Department')
         return self.DATA['department']
@@ -6983,11 +7130,12 @@ class PositionEntity(Entity):
     @property
     def project(self):
         """
-         Position.project / Project.positions
+        Position.project / Project.positions
 
-         * Relationship Type: m2o
-         * Primary Join:      Position.project_id > Project.id
-         * Back Populates:    positions """
+        * Relationship Type: m2o
+        * Primary Join:      Position.project_id / Project.id 
+        * Back Populates:    positions
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -7039,11 +7187,12 @@ class PositionEntity(Entity):
     @property
     def role(self):
         """
-         Position.role / Role.positions
+        Position.role / Role.positions
 
-         * Relationship Type: m2o
-         * Primary Join:      Position.role_id > Role.id
-         * Back Populates:    positions """
+        * Relationship Type: m2o
+        * Primary Join:      Position.role_id / Role.id 
+        * Back Populates:    positions
+        """
         if 'role' not in self.DATA:
             self.DATA['role'] = self.fetch_m2o_single('Role')
         return self.DATA['role']
@@ -7127,11 +7276,12 @@ class PositionEntity(Entity):
     @property
     def updated_by(self):
         """
-         Position.updated_by / User.None
+        Position.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Position.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Position.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -7159,11 +7309,12 @@ class PositionEntity(Entity):
     @property
     def user(self):
         """
-         Position.user / User.positions
+        Position.user / User.positions
 
-         * Relationship Type: m2o
-         * Primary Join:      Position.user_id > User.id
-         * Back Populates:    positions """
+        * Relationship Type: m2o
+        * Primary Join:      Position.user_id / User.id 
+        * Back Populates:    positions
+        """
         if 'user' not in self.DATA:
             self.DATA['user'] = self.fetch_m2o_single('User')
         return self.DATA['user']
@@ -7212,11 +7363,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def assetfiles(self):
         """
-         Project.assetfiles / Assetfile.project
+        Project.assetfiles / Assetfile.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Assetfile.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Assetfile.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Assetfile',
@@ -7227,11 +7379,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def assets(self):
         """
-         Project.assets / Asset.project
+        Project.assets / Asset.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Asset.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Asset.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Asset',
@@ -7242,11 +7395,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def columnschemas(self):
         """
-         Project.columnschemas / ColumnSchema.project
+        Project.columnschemas / ColumnSchema.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > ColumnSchema.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / ColumnSchema.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'ColumnSchema',
@@ -7257,11 +7411,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def customcolumns(self):
         """
-         Project.customcolumns / CustomColumn.project
+        Project.customcolumns / CustomColumn.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > CustomColumn.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / CustomColumn.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CustomColumn',
@@ -7272,11 +7427,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def cutitems(self):
         """
-         Project.cutitems / CutItem.project
+        Project.cutitems / CutItem.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > CutItem.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / CutItem.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CutItem',
@@ -7287,11 +7443,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def cutlists(self):
         """
-         Project.cutlists / Cutlist.project
+        Project.cutlists / Cutlist.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Cutlist.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Cutlist.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Cutlist',
@@ -7302,11 +7459,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def dconfig(self):
         """
-         Project.dconfig / Config.project
+        Project.dconfig / Config.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Config.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Config.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Config',
@@ -7317,11 +7475,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def movies(self):
         """
-         Project.movies / Movie.project
+        Project.movies / Movie.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Movie.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Movie.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Movie',
@@ -7332,11 +7491,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def notes(self):
         """
-         Project.notes / Note.project
+        Project.notes / Note.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Note.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Note.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Note',
@@ -7347,11 +7507,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def playitems(self):
         """
-         Project.playitems / PlayItem.project
+        Project.playitems / PlayItem.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > PlayItem.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / PlayItem.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'PlayItem',
@@ -7362,11 +7523,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def playlists(self):
         """
-         Project.playlists / Playlist.project
+        Project.playlists / Playlist.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Playlist.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Playlist.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Playlist',
@@ -7377,11 +7539,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def positions(self):
         """
-         Project.positions / Position.project
+        Project.positions / Position.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Position.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Position.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Position',
@@ -7392,11 +7555,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def project_costs(self):
         """
-         Project.project_costs / ProjectCost.project
+        Project.project_costs / ProjectCost.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > ProjectCost.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / ProjectCost.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'ProjectCost',
@@ -7407,11 +7571,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def projectfiles(self):
         """
-         Project.projectfiles / ProjectFile.project
+        Project.projectfiles / ProjectFile.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > ProjectFile.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / ProjectFile.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'ProjectFile',
@@ -7422,11 +7587,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def publishevents(self):
         """
-         Project.publishevents / PublishEvent.project
+        Project.publishevents / PublishEvent.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > PublishEvent.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / PublishEvent.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'PublishEvent',
@@ -7437,11 +7603,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def scenes(self):
         """
-         Project.scenes / Scene.project
+        Project.scenes / Scene.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Scene.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Scene.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Scene',
@@ -7452,11 +7619,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def schemacolumndefaults(self):
         """
-         Project.schemacolumndefaults / SchemaColumnDefault.project
+        Project.schemacolumndefaults / SchemaColumnDefault.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > SchemaColumnDefault.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / SchemaColumnDefault.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'SchemaColumnDefault',
@@ -7467,11 +7635,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def sequences(self):
         """
-         Project.sequences / Sequence.project
+        Project.sequences / Sequence.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Sequence.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Sequence.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Sequence',
@@ -7482,11 +7651,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def services(self):
         """
-         Project.services / ProjectService.project
+        Project.services / ProjectService.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > ProjectService.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / ProjectService.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'ProjectService',
@@ -7497,11 +7667,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def shotgroups(self):
         """
-         Project.shotgroups / Shotgroup.project
+        Project.shotgroups / Shotgroup.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Shotgroup.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Shotgroup.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Shotgroup',
@@ -7512,11 +7683,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def shots(self):
         """
-         Project.shots / Shot.project
+        Project.shots / Shot.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Shot.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Shot.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Shot',
@@ -7527,11 +7699,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def slates(self):
         """
-         Project.slates / Slate.project
+        Project.slates / Slate.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Slate.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Slate.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Slate',
@@ -7542,11 +7715,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def smlightsetups(self):
         """
-         Project.smlightsetups / SmLightSetup.project
+        Project.smlightsetups / SmLightSetup.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > SmLightSetup.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / SmLightSetup.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'SmLightSetup',
@@ -7557,11 +7731,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def stuffs(self):
         """
-         Project.stuffs / Stuff.project
+        Project.stuffs / Stuff.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Stuff.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Stuff.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Stuff',
@@ -7572,11 +7747,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def takes(self):
         """
-         Project.takes / Take.project
+        Project.takes / Take.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Take.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Take.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Take',
@@ -7587,11 +7763,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def taskgroups(self):
         """
-         Project.taskgroups / TaskGroup.project
+        Project.taskgroups / TaskGroup.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > TaskGroup.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / TaskGroup.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'TaskGroup',
@@ -7602,11 +7779,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def tasks(self):
         """
-         Project.tasks / Task.project
+        Project.tasks / Task.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Task.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Task.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Task',
@@ -7617,11 +7795,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def taskworks(self):
         """
-         Project.taskworks / TaskWork.project
+        Project.taskworks / TaskWork.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > TaskWork.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / TaskWork.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'TaskWork',
@@ -7632,11 +7811,12 @@ class ProjectList(EntityList, _TaskMixin):
     @property
     def versions(self):
         """
-         Project.versions / Version.project
+        Project.versions / Version.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Version.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Version.project_id 
+        * Back Populates:    project
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Version',
@@ -7668,11 +7848,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def assetfiles(self):
         """
-         Project.assetfiles / Assetfile.project
+        Project.assetfiles / Assetfile.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Assetfile.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Assetfile.project_id 
+        * Back Populates:    project
+        """
         if 'assetfiles' not in self.DATA:
             x = self._fetch_one_to_many('Assetfile',
                                      relation_column='project_id',
@@ -7687,11 +7868,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def assets(self):
         """
-         Project.assets / Asset.project
+        Project.assets / Asset.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Asset.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Asset.project_id 
+        * Back Populates:    project
+        """
         if 'assets' not in self.DATA:
             x = self._fetch_one_to_many('Asset',
                                      relation_column='project_id',
@@ -7730,11 +7912,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def columnschemas(self):
         """
-         Project.columnschemas / ColumnSchema.project
+        Project.columnschemas / ColumnSchema.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > ColumnSchema.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / ColumnSchema.project_id 
+        * Back Populates:    project
+        """
         if 'columnschemas' not in self.DATA:
             x = self._fetch_one_to_many('ColumnSchema',
                                      relation_column='project_id',
@@ -7757,11 +7940,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def created_by(self):
         """
-         Project.created_by / User.None
+        Project.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Project.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Project.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -7789,11 +7973,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def customcolumns(self):
         """
-         Project.customcolumns / CustomColumn.project
+        Project.customcolumns / CustomColumn.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > CustomColumn.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / CustomColumn.project_id 
+        * Back Populates:    project
+        """
         if 'customcolumns' not in self.DATA:
             x = self._fetch_one_to_many('CustomColumn',
                                      relation_column='project_id',
@@ -7808,11 +7993,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def cutitems(self):
         """
-         Project.cutitems / CutItem.project
+        Project.cutitems / CutItem.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > CutItem.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / CutItem.project_id 
+        * Back Populates:    project
+        """
         if 'cutitems' not in self.DATA:
             x = self._fetch_one_to_many('CutItem',
                                      relation_column='project_id',
@@ -7827,11 +8013,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def cutlists(self):
         """
-         Project.cutlists / Cutlist.project
+        Project.cutlists / Cutlist.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Cutlist.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Cutlist.project_id 
+        * Back Populates:    project
+        """
         if 'cutlists' not in self.DATA:
             x = self._fetch_one_to_many('Cutlist',
                                      relation_column='project_id',
@@ -7846,11 +8033,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def dconfig(self):
         """
-         Project.dconfig / Config.project
+        Project.dconfig / Config.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Config.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Config.project_id 
+        * Back Populates:    project
+        """
         if 'dconfig' not in self.DATA:
             x = self._fetch_one_to_many('Config',
                                      relation_column='project_id',
@@ -7929,11 +8117,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def movies(self):
         """
-         Project.movies / Movie.project
+        Project.movies / Movie.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Movie.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Movie.project_id 
+        * Back Populates:    project
+        """
         if 'movies' not in self.DATA:
             x = self._fetch_one_to_many('Movie',
                                      relation_column='project_id',
@@ -7956,11 +8145,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def notes(self):
         """
-         Project.notes / Note.project
+        Project.notes / Note.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Note.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Note.project_id 
+        * Back Populates:    project
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_one_to_many('Note',
                                      relation_column='project_id',
@@ -8047,11 +8237,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def playitems(self):
         """
-         Project.playitems / PlayItem.project
+        Project.playitems / PlayItem.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > PlayItem.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / PlayItem.project_id 
+        * Back Populates:    project
+        """
         if 'playitems' not in self.DATA:
             x = self._fetch_one_to_many('PlayItem',
                                      relation_column='project_id',
@@ -8066,11 +8257,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def playlists(self):
         """
-         Project.playlists / Playlist.project
+        Project.playlists / Playlist.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Playlist.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Playlist.project_id 
+        * Back Populates:    project
+        """
         if 'playlists' not in self.DATA:
             x = self._fetch_one_to_many('Playlist',
                                      relation_column='project_id',
@@ -8085,11 +8277,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def positions(self):
         """
-         Project.positions / Position.project
+        Project.positions / Position.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Position.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Position.project_id 
+        * Back Populates:    project
+        """
         if 'positions' not in self.DATA:
             x = self._fetch_one_to_many('Position',
                                      relation_column='project_id',
@@ -8104,11 +8297,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def project_costs(self):
         """
-         Project.project_costs / ProjectCost.project
+        Project.project_costs / ProjectCost.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > ProjectCost.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / ProjectCost.project_id 
+        * Back Populates:    project
+        """
         if 'project_costs' not in self.DATA:
             x = self._fetch_one_to_many('ProjectCost',
                                      relation_column='project_id',
@@ -8131,11 +8325,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def projectfiles(self):
         """
-         Project.projectfiles / ProjectFile.project
+        Project.projectfiles / ProjectFile.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > ProjectFile.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / ProjectFile.project_id 
+        * Back Populates:    project
+        """
         if 'projectfiles' not in self.DATA:
             x = self._fetch_one_to_many('ProjectFile',
                                      relation_column='project_id',
@@ -8158,11 +8353,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def publishevents(self):
         """
-         Project.publishevents / PublishEvent.project
+        Project.publishevents / PublishEvent.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > PublishEvent.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / PublishEvent.project_id 
+        * Back Populates:    project
+        """
         if 'publishevents' not in self.DATA:
             x = self._fetch_one_to_many('PublishEvent',
                                      relation_column='project_id',
@@ -8201,11 +8397,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def scenes(self):
         """
-         Project.scenes / Scene.project
+        Project.scenes / Scene.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Scene.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Scene.project_id 
+        * Back Populates:    project
+        """
         if 'scenes' not in self.DATA:
             x = self._fetch_one_to_many('Scene',
                                      relation_column='project_id',
@@ -8220,11 +8417,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def schemacolumndefaults(self):
         """
-         Project.schemacolumndefaults / SchemaColumnDefault.project
+        Project.schemacolumndefaults / SchemaColumnDefault.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > SchemaColumnDefault.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / SchemaColumnDefault.project_id 
+        * Back Populates:    project
+        """
         if 'schemacolumndefaults' not in self.DATA:
             x = self._fetch_one_to_many('SchemaColumnDefault',
                                      relation_column='project_id',
@@ -8239,11 +8437,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def sequences(self):
         """
-         Project.sequences / Sequence.project
+        Project.sequences / Sequence.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Sequence.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Sequence.project_id 
+        * Back Populates:    project
+        """
         if 'sequences' not in self.DATA:
             x = self._fetch_one_to_many('Sequence',
                                      relation_column='project_id',
@@ -8258,11 +8457,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def services(self):
         """
-         Project.services / ProjectService.project
+        Project.services / ProjectService.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > ProjectService.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / ProjectService.project_id 
+        * Back Populates:    project
+        """
         if 'services' not in self.DATA:
             x = self._fetch_one_to_many('ProjectService',
                                      relation_column='project_id',
@@ -8277,11 +8477,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def shotgroups(self):
         """
-         Project.shotgroups / Shotgroup.project
+        Project.shotgroups / Shotgroup.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Shotgroup.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Shotgroup.project_id 
+        * Back Populates:    project
+        """
         if 'shotgroups' not in self.DATA:
             x = self._fetch_one_to_many('Shotgroup',
                                      relation_column='project_id',
@@ -8296,11 +8497,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def shots(self):
         """
-         Project.shots / Shot.project
+        Project.shots / Shot.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Shot.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Shot.project_id 
+        * Back Populates:    project
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_one_to_many('Shot',
                                      relation_column='project_id',
@@ -8315,11 +8517,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def slates(self):
         """
-         Project.slates / Slate.project
+        Project.slates / Slate.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Slate.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Slate.project_id 
+        * Back Populates:    project
+        """
         if 'slates' not in self.DATA:
             x = self._fetch_one_to_many('Slate',
                                      relation_column='project_id',
@@ -8334,11 +8537,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def smlightsetups(self):
         """
-         Project.smlightsetups / SmLightSetup.project
+        Project.smlightsetups / SmLightSetup.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > SmLightSetup.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / SmLightSetup.project_id 
+        * Back Populates:    project
+        """
         if 'smlightsetups' not in self.DATA:
             x = self._fetch_one_to_many('SmLightSetup',
                                      relation_column='project_id',
@@ -8385,11 +8589,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def stuffs(self):
         """
-         Project.stuffs / Stuff.project
+        Project.stuffs / Stuff.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Stuff.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Stuff.project_id 
+        * Back Populates:    project
+        """
         if 'stuffs' not in self.DATA:
             x = self._fetch_one_to_many('Stuff',
                                      relation_column='project_id',
@@ -8412,11 +8617,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def takes(self):
         """
-         Project.takes / Take.project
+        Project.takes / Take.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Take.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Take.project_id 
+        * Back Populates:    project
+        """
         if 'takes' not in self.DATA:
             x = self._fetch_one_to_many('Take',
                                      relation_column='project_id',
@@ -8431,11 +8637,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def taskgroups(self):
         """
-         Project.taskgroups / TaskGroup.project
+        Project.taskgroups / TaskGroup.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > TaskGroup.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / TaskGroup.project_id 
+        * Back Populates:    project
+        """
         if 'taskgroups' not in self.DATA:
             x = self._fetch_one_to_many('TaskGroup',
                                      relation_column='project_id',
@@ -8450,11 +8657,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def tasks(self):
         """
-         Project.tasks / Task.project
+        Project.tasks / Task.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Task.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Task.project_id 
+        * Back Populates:    project
+        """
         if 'tasks' not in self.DATA:
             x = self._fetch_one_to_many('Task',
                                      relation_column='project_id',
@@ -8469,11 +8677,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def taskworks(self):
         """
-         Project.taskworks / TaskWork.project
+        Project.taskworks / TaskWork.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > TaskWork.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / TaskWork.project_id 
+        * Back Populates:    project
+        """
         if 'taskworks' not in self.DATA:
             x = self._fetch_one_to_many('TaskWork',
                                      relation_column='project_id',
@@ -8512,11 +8721,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def updated_by(self):
         """
-         Project.updated_by / User.None
+        Project.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Project.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Project.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -8552,11 +8762,12 @@ class ProjectEntity(Entity, _TaskMixin):
     @property
     def versions(self):
         """
-         Project.versions / Version.project
+        Project.versions / Version.project
 
-         * Relationship Type: o2m
-         * Primary Join:      Project.id > Version.project_id
-         * Back Populates:    project """
+        * Relationship Type: o2m
+        * Primary Join:      Project.id / Version.project_id 
+        * Back Populates:    project
+        """
         if 'versions' not in self.DATA:
             x = self._fetch_one_to_many('Version',
                                      relation_column='project_id',
@@ -8584,11 +8795,12 @@ class ProjectCostList(EntityList):
     @property
     def projects(self):
         """
-         ProjectCost.project / Project.project_costs
+        ProjectCost.project / Project.project_costs
 
-         * Relationship Type: m2o
-         * Primary Join:      ProjectCost.project_id > Project.id
-         * Back Populates:    project_costs """
+        * Relationship Type: m2o
+        * Primary Join:      ProjectCost.project_id / Project.id 
+        * Back Populates:    project_costs
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
 
@@ -8623,11 +8835,12 @@ class ProjectCostEntity(Entity):
     @property
     def created_by(self):
         """
-         ProjectCost.created_by / User.None
+        ProjectCost.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      ProjectCost.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      ProjectCost.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -8679,11 +8892,12 @@ class ProjectCostEntity(Entity):
     @property
     def project(self):
         """
-         ProjectCost.project / Project.project_costs
+        ProjectCost.project / Project.project_costs
 
-         * Relationship Type: m2o
-         * Primary Join:      ProjectCost.project_id > Project.id
-         * Back Populates:    project_costs """
+        * Relationship Type: m2o
+        * Primary Join:      ProjectCost.project_id / Project.id 
+        * Back Populates:    project_costs
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -8767,11 +8981,12 @@ class ProjectCostEntity(Entity):
     @property
     def updated_by(self):
         """
-         ProjectCost.updated_by / User.None
+        ProjectCost.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      ProjectCost.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      ProjectCost.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -8804,11 +9019,11 @@ class ProjectFileList(EntityList):
     @property
     def assets(self):
         """
-         ProjectFile.assets / Asset.project_files
+        ProjectFile.assets / Asset.project_files
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > Asset.project_files
-         * Back Populates:    project_files """
+        * Relationship Type: m2m
+        * Secondary table:   x_Asset_ProjectFile
+        """
         x = self._fetch_many_to_many(other_type='Asset',
                                      here_backref='assets',
                                      there_backref='project_files',
@@ -8818,11 +9033,11 @@ class ProjectFileList(EntityList):
     @property
     def children(self):
         """
-         ProjectFile.children / ProjectFile.parents
+        ProjectFile.children / ProjectFile.parents
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > ProjectFile.parents
-         * Back Populates:    parents """
+        * Relationship Type: m2m
+        * Secondary table:   x_projectfile_self
+        """
         x = self._fetch_many_to_many(other_type='ProjectFile',
                                      here_backref='children',
                                      there_backref='parents',
@@ -8832,11 +9047,11 @@ class ProjectFileList(EntityList):
     @property
     def parents(self):
         """
-         ProjectFile.parents / ProjectFile.children
+        ProjectFile.parents / ProjectFile.children
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > ProjectFile.children
-         * Back Populates:    children """
+        * Relationship Type: m2m
+        * Secondary table:   x_projectfile_self
+        """
         x = self._fetch_many_to_many(other_type='ProjectFile',
                                      here_backref='parents',
                                      there_backref='children',
@@ -8846,21 +9061,22 @@ class ProjectFileList(EntityList):
     @property
     def projects(self):
         """
-         ProjectFile.project / Project.projectfiles
+        ProjectFile.project / Project.projectfiles
 
-         * Relationship Type: m2o
-         * Primary Join:      ProjectFile.project_id > Project.id
-         * Back Populates:    projectfiles """
+        * Relationship Type: m2o
+        * Primary Join:      ProjectFile.project_id / Project.id 
+        * Back Populates:    projectfiles
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def publish_events(self):
         """
-         ProjectFile.publish_events / PublishEvent.files
+        ProjectFile.publish_events / PublishEvent.files
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > PublishEvent.files
-         * Back Populates:    files """
+        * Relationship Type: m2m
+        * Secondary table:   x_PublishEvent_ProjectFile
+        """
         x = self._fetch_many_to_many(other_type='PublishEvent',
                                      here_backref='publish_events',
                                      there_backref='files',
@@ -8870,11 +9086,11 @@ class ProjectFileList(EntityList):
     @property
     def scenes(self):
         """
-         ProjectFile.scenes / Scene.project_files
+        ProjectFile.scenes / Scene.project_files
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > Scene.project_files
-         * Back Populates:    project_files """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_ProjectFile
+        """
         x = self._fetch_many_to_many(other_type='Scene',
                                      here_backref='scenes',
                                      there_backref='project_files',
@@ -8884,11 +9100,11 @@ class ProjectFileList(EntityList):
     @property
     def sequences(self):
         """
-         ProjectFile.sequences / Sequence.project_files
+        ProjectFile.sequences / Sequence.project_files
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > Sequence.project_files
-         * Back Populates:    project_files """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_ProjectFile
+        """
         x = self._fetch_many_to_many(other_type='Sequence',
                                      here_backref='sequences',
                                      there_backref='project_files',
@@ -8898,11 +9114,11 @@ class ProjectFileList(EntityList):
     @property
     def shots(self):
         """
-         ProjectFile.shots / Shot.project_files
+        ProjectFile.shots / Shot.project_files
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > Shot.project_files
-         * Back Populates:    project_files """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_ProjectFile
+        """
         x = self._fetch_many_to_many(other_type='Shot',
                                      here_backref='shots',
                                      there_backref='project_files',
@@ -8925,11 +9141,11 @@ class ProjectFileEntity(Entity):
     @property
     def assets(self):
         """
-         ProjectFile.assets / Asset.project_files
+        ProjectFile.assets / Asset.project_files
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > Asset.project_files
-         * Back Populates:    project_files """
+        * Relationship Type: m2m
+        * Secondary table:   x_Asset_ProjectFile
+        """
         if 'assets' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Asset',
                                          here_backref='assets',
@@ -8961,11 +9177,11 @@ class ProjectFileEntity(Entity):
     @property
     def children(self):
         """
-         ProjectFile.children / ProjectFile.parents
+        ProjectFile.children / ProjectFile.parents
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > ProjectFile.parents
-         * Back Populates:    parents """
+        * Relationship Type: m2m
+        * Secondary table:   x_projectfile_self
+        """
         if 'children' not in self.DATA:
             x = self._fetch_many_to_many(other_type='ProjectFile',
                                          here_backref='children',
@@ -9005,11 +9221,12 @@ class ProjectFileEntity(Entity):
     @property
     def created_by(self):
         """
-         ProjectFile.created_by / User.None
+        ProjectFile.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      ProjectFile.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      ProjectFile.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -9149,11 +9366,11 @@ class ProjectFileEntity(Entity):
     @property
     def parents(self):
         """
-         ProjectFile.parents / ProjectFile.children
+        ProjectFile.parents / ProjectFile.children
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > ProjectFile.children
-         * Back Populates:    children """
+        * Relationship Type: m2m
+        * Secondary table:   x_projectfile_self
+        """
         if 'parents' not in self.DATA:
             x = self._fetch_many_to_many(other_type='ProjectFile',
                                          here_backref='parents',
@@ -9177,11 +9394,12 @@ class ProjectFileEntity(Entity):
     @property
     def project(self):
         """
-         ProjectFile.project / Project.projectfiles
+        ProjectFile.project / Project.projectfiles
 
-         * Relationship Type: m2o
-         * Primary Join:      ProjectFile.project_id > Project.id
-         * Back Populates:    projectfiles """
+        * Relationship Type: m2o
+        * Primary Join:      ProjectFile.project_id / Project.id 
+        * Back Populates:    projectfiles
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -9209,11 +9427,11 @@ class ProjectFileEntity(Entity):
     @property
     def publish_events(self):
         """
-         ProjectFile.publish_events / PublishEvent.files
+        ProjectFile.publish_events / PublishEvent.files
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > PublishEvent.files
-         * Back Populates:    files """
+        * Relationship Type: m2m
+        * Secondary table:   x_PublishEvent_ProjectFile
+        """
         if 'publish_events' not in self.DATA:
             x = self._fetch_many_to_many(other_type='PublishEvent',
                                          here_backref='publish_events',
@@ -9245,11 +9463,11 @@ class ProjectFileEntity(Entity):
     @property
     def scenes(self):
         """
-         ProjectFile.scenes / Scene.project_files
+        ProjectFile.scenes / Scene.project_files
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > Scene.project_files
-         * Back Populates:    project_files """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_ProjectFile
+        """
         if 'scenes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Scene',
                                          here_backref='scenes',
@@ -9265,11 +9483,11 @@ class ProjectFileEntity(Entity):
     @property
     def sequences(self):
         """
-         ProjectFile.sequences / Sequence.project_files
+        ProjectFile.sequences / Sequence.project_files
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > Sequence.project_files
-         * Back Populates:    project_files """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_ProjectFile
+        """
         if 'sequences' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Sequence',
                                          here_backref='sequences',
@@ -9285,11 +9503,11 @@ class ProjectFileEntity(Entity):
     @property
     def shots(self):
         """
-         ProjectFile.shots / Shot.project_files
+        ProjectFile.shots / Shot.project_files
 
-         * Relationship Type: m2m
-         * Primary Join:      ProjectFile.id > Shot.project_files
-         * Back Populates:    project_files """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_ProjectFile
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Shot',
                                          here_backref='shots',
@@ -9329,11 +9547,12 @@ class ProjectFileEntity(Entity):
     @property
     def updated_by(self):
         """
-         ProjectFile.updated_by / User.None
+        ProjectFile.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      ProjectFile.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      ProjectFile.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -9382,21 +9601,23 @@ class ProjectServiceList(EntityList):
     @property
     def projects(self):
         """
-         ProjectService.project / Project.services
+        ProjectService.project / Project.services
 
-         * Relationship Type: m2o
-         * Primary Join:      ProjectService.project_id > Project.id
-         * Back Populates:    services """
+        * Relationship Type: m2o
+        * Primary Join:      ProjectService.project_id / Project.id 
+        * Back Populates:    services
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def services(self):
         """
-         ProjectService.service / Service.prject_service
+        ProjectService.service / Service.prject_service
 
-         * Relationship Type: m2o
-         * Primary Join:      ProjectService.service_id > Service.id
-         * Back Populates:    prject_service """
+        * Relationship Type: m2o
+        * Primary Join:      ProjectService.service_id / Service.id 
+        * Back Populates:    prject_service
+        """
         return self._fetch_child_links_m2o('Service', 'service_id')
 
 
@@ -9439,11 +9660,12 @@ class ProjectServiceEntity(Entity):
     @property
     def created_by(self):
         """
-         ProjectService.created_by / User.None
+        ProjectService.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      ProjectService.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      ProjectService.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -9535,11 +9757,12 @@ class ProjectServiceEntity(Entity):
     @property
     def project(self):
         """
-         ProjectService.project / Project.services
+        ProjectService.project / Project.services
 
-         * Relationship Type: m2o
-         * Primary Join:      ProjectService.project_id > Project.id
-         * Back Populates:    services """
+        * Relationship Type: m2o
+        * Primary Join:      ProjectService.project_id / Project.id 
+        * Back Populates:    services
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -9575,11 +9798,12 @@ class ProjectServiceEntity(Entity):
     @property
     def service(self):
         """
-         ProjectService.service / Service.prject_service
+        ProjectService.service / Service.prject_service
 
-         * Relationship Type: m2o
-         * Primary Join:      ProjectService.service_id > Service.id
-         * Back Populates:    prject_service """
+        * Relationship Type: m2o
+        * Primary Join:      ProjectService.service_id / Service.id 
+        * Back Populates:    prject_service
+        """
         if 'service' not in self.DATA:
             self.DATA['service'] = self.fetch_m2o_single('Service')
         return self.DATA['service']
@@ -9631,11 +9855,12 @@ class ProjectServiceEntity(Entity):
     @property
     def updated_by(self):
         """
-         ProjectService.updated_by / User.None
+        ProjectService.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      ProjectService.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      ProjectService.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -9668,11 +9893,11 @@ class PublishEventList(EntityList):
     @property
     def assets(self):
         """
-         PublishEvent.assets / Asset.publish_events
+        PublishEvent.assets / Asset.publish_events
 
-         * Relationship Type: m2m
-         * Primary Join:      PublishEvent.id > Asset.publish_events
-         * Back Populates:    publish_events """
+        * Relationship Type: m2m
+        * Secondary table:   x_Asset_PublishEvent
+        """
         x = self._fetch_many_to_many(other_type='Asset',
                                      here_backref='assets',
                                      there_backref='publish_events',
@@ -9682,11 +9907,11 @@ class PublishEventList(EntityList):
     @property
     def files(self):
         """
-         PublishEvent.files / ProjectFile.publish_events
+        PublishEvent.files / ProjectFile.publish_events
 
-         * Relationship Type: m2m
-         * Primary Join:      PublishEvent.id > ProjectFile.publish_events
-         * Back Populates:    publish_events """
+        * Relationship Type: m2m
+        * Secondary table:   x_PublishEvent_ProjectFile
+        """
         x = self._fetch_many_to_many(other_type='ProjectFile',
                                      here_backref='files',
                                      there_backref='publish_events',
@@ -9696,21 +9921,22 @@ class PublishEventList(EntityList):
     @property
     def projects(self):
         """
-         PublishEvent.project / Project.publishevents
+        PublishEvent.project / Project.publishevents
 
-         * Relationship Type: m2o
-         * Primary Join:      PublishEvent.project_id > Project.id
-         * Back Populates:    publishevents """
+        * Relationship Type: m2o
+        * Primary Join:      PublishEvent.project_id / Project.id 
+        * Back Populates:    publishevents
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def scenes(self):
         """
-         PublishEvent.scenes / Scene.publish_events
+        PublishEvent.scenes / Scene.publish_events
 
-         * Relationship Type: m2m
-         * Primary Join:      PublishEvent.id > Scene.publish_events
-         * Back Populates:    publish_events """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_PublishEvent
+        """
         x = self._fetch_many_to_many(other_type='Scene',
                                      here_backref='scenes',
                                      there_backref='publish_events',
@@ -9720,11 +9946,11 @@ class PublishEventList(EntityList):
     @property
     def sequences(self):
         """
-         PublishEvent.sequences / Sequence.publish_events
+        PublishEvent.sequences / Sequence.publish_events
 
-         * Relationship Type: m2m
-         * Primary Join:      PublishEvent.id > Sequence.publish_events
-         * Back Populates:    publish_events """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_PublishEvent
+        """
         x = self._fetch_many_to_many(other_type='Sequence',
                                      here_backref='sequences',
                                      there_backref='publish_events',
@@ -9734,11 +9960,11 @@ class PublishEventList(EntityList):
     @property
     def shots(self):
         """
-         PublishEvent.shots / Shot.publish_events
+        PublishEvent.shots / Shot.publish_events
 
-         * Relationship Type: m2m
-         * Primary Join:      PublishEvent.id > Shot.publish_events
-         * Back Populates:    publish_events """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_PublishEvent
+        """
         x = self._fetch_many_to_many(other_type='Shot',
                                      here_backref='shots',
                                      there_backref='publish_events',
@@ -9761,11 +9987,11 @@ class PublishEventEntity(Entity):
     @property
     def assets(self):
         """
-         PublishEvent.assets / Asset.publish_events
+        PublishEvent.assets / Asset.publish_events
 
-         * Relationship Type: m2m
-         * Primary Join:      PublishEvent.id > Asset.publish_events
-         * Back Populates:    publish_events """
+        * Relationship Type: m2m
+        * Secondary table:   x_Asset_PublishEvent
+        """
         if 'assets' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Asset',
                                          here_backref='assets',
@@ -9805,11 +10031,12 @@ class PublishEventEntity(Entity):
     @property
     def created_by(self):
         """
-         PublishEvent.created_by / User.None
+        PublishEvent.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      PublishEvent.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      PublishEvent.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -9853,11 +10080,11 @@ class PublishEventEntity(Entity):
     @property
     def files(self):
         """
-         PublishEvent.files / ProjectFile.publish_events
+        PublishEvent.files / ProjectFile.publish_events
 
-         * Relationship Type: m2m
-         * Primary Join:      PublishEvent.id > ProjectFile.publish_events
-         * Back Populates:    publish_events """
+        * Relationship Type: m2m
+        * Secondary table:   x_PublishEvent_ProjectFile
+        """
         if 'files' not in self.DATA:
             x = self._fetch_many_to_many(other_type='ProjectFile',
                                          here_backref='files',
@@ -9929,11 +10156,12 @@ class PublishEventEntity(Entity):
     @property
     def project(self):
         """
-         PublishEvent.project / Project.publishevents
+        PublishEvent.project / Project.publishevents
 
-         * Relationship Type: m2o
-         * Primary Join:      PublishEvent.project_id > Project.id
-         * Back Populates:    publishevents """
+        * Relationship Type: m2o
+        * Primary Join:      PublishEvent.project_id / Project.id 
+        * Back Populates:    publishevents
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -10001,11 +10229,11 @@ class PublishEventEntity(Entity):
     @property
     def scenes(self):
         """
-         PublishEvent.scenes / Scene.publish_events
+        PublishEvent.scenes / Scene.publish_events
 
-         * Relationship Type: m2m
-         * Primary Join:      PublishEvent.id > Scene.publish_events
-         * Back Populates:    publish_events """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_PublishEvent
+        """
         if 'scenes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Scene',
                                          here_backref='scenes',
@@ -10021,11 +10249,11 @@ class PublishEventEntity(Entity):
     @property
     def sequences(self):
         """
-         PublishEvent.sequences / Sequence.publish_events
+        PublishEvent.sequences / Sequence.publish_events
 
-         * Relationship Type: m2m
-         * Primary Join:      PublishEvent.id > Sequence.publish_events
-         * Back Populates:    publish_events """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_PublishEvent
+        """
         if 'sequences' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Sequence',
                                          here_backref='sequences',
@@ -10041,11 +10269,11 @@ class PublishEventEntity(Entity):
     @property
     def shots(self):
         """
-         PublishEvent.shots / Shot.publish_events
+        PublishEvent.shots / Shot.publish_events
 
-         * Relationship Type: m2m
-         * Primary Join:      PublishEvent.id > Shot.publish_events
-         * Back Populates:    publish_events """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_PublishEvent
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Shot',
                                          here_backref='shots',
@@ -10133,11 +10361,12 @@ class PublishEventEntity(Entity):
     @property
     def updated_by(self):
         """
-         PublishEvent.updated_by / User.None
+        PublishEvent.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      PublishEvent.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      PublishEvent.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -10186,21 +10415,23 @@ class RenderjobList(EntityList):
     @property
     def shots(self):
         """
-         Renderjob.shot / Shot.renderjobs
+        Renderjob.shot / Shot.renderjobs
 
-         * Relationship Type: m2o
-         * Primary Join:      Renderjob.shot_id > Shot.id
-         * Back Populates:    renderjobs """
+        * Relationship Type: m2o
+        * Primary Join:      Renderjob.shot_id / Shot.id 
+        * Back Populates:    renderjobs
+        """
         return self._fetch_child_links_m2o('Shot', 'shot_id')
 
     @property
     def versions(self):
         """
-         Renderjob.version / Version.renderjobs
+        Renderjob.version / Version.renderjobs
 
-         * Relationship Type: m2o
-         * Primary Join:      Renderjob.version_id > Version.id
-         * Back Populates:    renderjobs """
+        * Relationship Type: m2o
+        * Primary Join:      Renderjob.version_id / Version.id 
+        * Back Populates:    renderjobs
+        """
         return self._fetch_child_links_m2o('Version', 'version_id')
 
 
@@ -10275,11 +10506,12 @@ class RenderjobEntity(Entity):
     @property
     def created_by(self):
         """
-         Renderjob.created_by / User.None
+        Renderjob.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Renderjob.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Renderjob.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -10435,11 +10667,12 @@ class RenderjobEntity(Entity):
     @property
     def shot(self):
         """
-         Renderjob.shot / Shot.renderjobs
+        Renderjob.shot / Shot.renderjobs
 
-         * Relationship Type: m2o
-         * Primary Join:      Renderjob.shot_id > Shot.id
-         * Back Populates:    renderjobs """
+        * Relationship Type: m2o
+        * Primary Join:      Renderjob.shot_id / Shot.id 
+        * Back Populates:    renderjobs
+        """
         if 'shot' not in self.DATA:
             self.DATA['shot'] = self.fetch_m2o_single('Shot')
         return self.DATA['shot']
@@ -10531,11 +10764,12 @@ class RenderjobEntity(Entity):
     @property
     def updated_by(self):
         """
-         Renderjob.updated_by / User.None
+        Renderjob.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Renderjob.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Renderjob.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -10571,11 +10805,12 @@ class RenderjobEntity(Entity):
     @property
     def version(self):
         """
-         Renderjob.version / Version.renderjobs
+        Renderjob.version / Version.renderjobs
 
-         * Relationship Type: m2o
-         * Primary Join:      Renderjob.version_id > Version.id
-         * Back Populates:    renderjobs """
+        * Relationship Type: m2o
+        * Primary Join:      Renderjob.version_id / Version.id 
+        * Back Populates:    renderjobs
+        """
         if 'version' not in self.DATA:
             self.DATA['version'] = self.fetch_m2o_single('Version')
         return self.DATA['version']
@@ -10608,11 +10843,12 @@ class ReplyList(EntityList):
     @property
     def notes(self):
         """
-         Reply.note / Note.replies
+        Reply.note / Note.replies
 
-         * Relationship Type: m2o
-         * Primary Join:      Reply.note_id > Note.id
-         * Back Populates:    replies """
+        * Relationship Type: m2o
+        * Primary Join:      Reply.note_id / Note.id 
+        * Back Populates:    replies
+        """
         return self._fetch_child_links_m2o('Note', 'note_id')
 
 
@@ -10655,11 +10891,12 @@ class ReplyEntity(Entity):
     @property
     def created_by(self):
         """
-         Reply.created_by / User.None
+        Reply.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Reply.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Reply.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -10703,11 +10940,12 @@ class ReplyEntity(Entity):
     @property
     def note(self):
         """
-         Reply.note / Note.replies
+        Reply.note / Note.replies
 
-         * Relationship Type: m2o
-         * Primary Join:      Reply.note_id > Note.id
-         * Back Populates:    replies """
+        * Relationship Type: m2o
+        * Primary Join:      Reply.note_id / Note.id 
+        * Back Populates:    replies
+        """
         if 'note' not in self.DATA:
             self.DATA['note'] = self.fetch_m2o_single('Note')
         return self.DATA['note']
@@ -10751,11 +10989,12 @@ class ReplyEntity(Entity):
     @property
     def updated_by(self):
         """
-         Reply.updated_by / User.None
+        Reply.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Reply.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Reply.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -10817,11 +11056,12 @@ class RetiredEntity(Entity):
     @property
     def created_by(self):
         """
-         Retired.created_by / User.None
+        Retired.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Retired.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Retired.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -10913,11 +11153,12 @@ class RetiredEntity(Entity):
     @property
     def updated_by(self):
         """
-         Retired.updated_by / User.None
+        Retired.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Retired.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Retired.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -10950,21 +11191,23 @@ class RoleList(EntityList):
     @property
     def departments(self):
         """
-         Role.department / Department.roles
+        Role.department / Department.roles
 
-         * Relationship Type: m2o
-         * Primary Join:      Role.department_id > Department.id
-         * Back Populates:    roles """
+        * Relationship Type: m2o
+        * Primary Join:      Role.department_id / Department.id 
+        * Back Populates:    roles
+        """
         return self._fetch_child_links_m2o('Department', 'department_id')
 
     @property
     def positions(self):
         """
-         Role.positions / Position.role
+        Role.positions / Position.role
 
-         * Relationship Type: o2m
-         * Primary Join:      Role.id > Position.role_id
-         * Back Populates:    role """
+        * Relationship Type: o2m
+        * Primary Join:      Role.id / Position.role_id 
+        * Back Populates:    role
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Position',
@@ -11020,11 +11263,12 @@ class RoleEntity(Entity):
     @property
     def created_by(self):
         """
-         Role.created_by / User.None
+        Role.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Role.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Role.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -11052,11 +11296,12 @@ class RoleEntity(Entity):
     @property
     def department(self):
         """
-         Role.department / Department.roles
+        Role.department / Department.roles
 
-         * Relationship Type: m2o
-         * Primary Join:      Role.department_id > Department.id
-         * Back Populates:    roles """
+        * Relationship Type: m2o
+        * Primary Join:      Role.department_id / Department.id 
+        * Back Populates:    roles
+        """
         if 'department' not in self.DATA:
             self.DATA['department'] = self.fetch_m2o_single('Department')
         return self.DATA['department']
@@ -11132,11 +11377,12 @@ class RoleEntity(Entity):
     @property
     def positions(self):
         """
-         Role.positions / Position.role
+        Role.positions / Position.role
 
-         * Relationship Type: o2m
-         * Primary Join:      Role.id > Position.role_id
-         * Back Populates:    role """
+        * Relationship Type: o2m
+        * Primary Join:      Role.id / Position.role_id 
+        * Back Populates:    role
+        """
         if 'positions' not in self.DATA:
             x = self._fetch_one_to_many('Position',
                                      relation_column='role_id',
@@ -11199,11 +11445,12 @@ class RoleEntity(Entity):
     @property
     def updated_by(self):
         """
-         Role.updated_by / User.None
+        Role.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Role.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Role.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -11236,11 +11483,11 @@ class SceneList(EntityList, _TaskMixin):
     @property
     def assets(self):
         """
-         Scene.assets / Asset.scenes
+        Scene.assets / Asset.scenes
 
-         * Relationship Type: m2m
-         * Primary Join:      Scene.id > Asset.scenes
-         * Back Populates:    scenes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_Asset
+        """
         x = self._fetch_many_to_many(other_type='Asset',
                                      here_backref='assets',
                                      there_backref='scenes',
@@ -11250,11 +11497,11 @@ class SceneList(EntityList, _TaskMixin):
     @property
     def notes(self):
         """
-         Scene.notes / Note.scenes
+        Scene.notes / Note.scenes
 
-         * Relationship Type: m2m
-         * Primary Join:      Scene.id > Note.scenes
-         * Back Populates:    scenes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Scene
+        """
         x = self._fetch_many_to_many(other_type='Note',
                                      here_backref='notes',
                                      there_backref='scenes',
@@ -11264,21 +11511,22 @@ class SceneList(EntityList, _TaskMixin):
     @property
     def projects(self):
         """
-         Scene.project / Project.scenes
+        Scene.project / Project.scenes
 
-         * Relationship Type: m2o
-         * Primary Join:      Scene.project_id > Project.id
-         * Back Populates:    scenes """
+        * Relationship Type: m2o
+        * Primary Join:      Scene.project_id / Project.id 
+        * Back Populates:    scenes
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def project_files(self):
         """
-         Scene.project_files / ProjectFile.scenes
+        Scene.project_files / ProjectFile.scenes
 
-         * Relationship Type: m2m
-         * Primary Join:      Scene.id > ProjectFile.scenes
-         * Back Populates:    scenes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_ProjectFile
+        """
         x = self._fetch_many_to_many(other_type='ProjectFile',
                                      here_backref='project_files',
                                      there_backref='scenes',
@@ -11288,11 +11536,11 @@ class SceneList(EntityList, _TaskMixin):
     @property
     def publish_events(self):
         """
-         Scene.publish_events / PublishEvent.scenes
+        Scene.publish_events / PublishEvent.scenes
 
-         * Relationship Type: m2m
-         * Primary Join:      Scene.id > PublishEvent.scenes
-         * Back Populates:    scenes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_PublishEvent
+        """
         x = self._fetch_many_to_many(other_type='PublishEvent',
                                      here_backref='publish_events',
                                      there_backref='scenes',
@@ -11302,21 +11550,23 @@ class SceneList(EntityList, _TaskMixin):
     @property
     def sequences(self):
         """
-         Scene.sequence / Sequence.scenes
+        Scene.sequence / Sequence.scenes
 
-         * Relationship Type: m2o
-         * Primary Join:      Scene.sequence_id > Sequence.id
-         * Back Populates:    scenes """
+        * Relationship Type: m2o
+        * Primary Join:      Scene.sequence_id / Sequence.id 
+        * Back Populates:    scenes
+        """
         return self._fetch_child_links_m2o('Sequence', 'sequence_id')
 
     @property
     def shots(self):
         """
-         Scene.shots / Shot.scene
+        Scene.shots / Shot.scene
 
-         * Relationship Type: o2m
-         * Primary Join:      Scene.id > Shot.scene_id
-         * Back Populates:    scene """
+        * Relationship Type: o2m
+        * Primary Join:      Scene.id / Shot.scene_id 
+        * Back Populates:    scene
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Shot',
@@ -11327,11 +11577,12 @@ class SceneList(EntityList, _TaskMixin):
     @property
     def tasks(self):
         """
-         Scene.tasks / Task.scene
+        Scene.tasks / Task.scene
 
-         * Relationship Type: o2m
-         * Primary Join:      Scene.id > Task.scene_id
-         * Back Populates:    scene """
+        * Relationship Type: o2m
+        * Primary Join:      Scene.id / Task.scene_id 
+        * Back Populates:    scene
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Task',
@@ -11347,11 +11598,11 @@ class SceneEntity(Entity, _TaskMixin):
     @property
     def assets(self):
         """
-         Scene.assets / Asset.scenes
+        Scene.assets / Asset.scenes
 
-         * Relationship Type: m2m
-         * Primary Join:      Scene.id > Asset.scenes
-         * Back Populates:    scenes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_Asset
+        """
         if 'assets' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Asset',
                                          here_backref='assets',
@@ -11383,11 +11634,12 @@ class SceneEntity(Entity, _TaskMixin):
     @property
     def created_by(self):
         """
-         Scene.created_by / User.None
+        Scene.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Scene.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Scene.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -11431,11 +11683,11 @@ class SceneEntity(Entity, _TaskMixin):
     @property
     def notes(self):
         """
-         Scene.notes / Note.scenes
+        Scene.notes / Note.scenes
 
-         * Relationship Type: m2m
-         * Primary Join:      Scene.id > Note.scenes
-         * Back Populates:    scenes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Scene
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Note',
                                          here_backref='notes',
@@ -11467,11 +11719,12 @@ class SceneEntity(Entity, _TaskMixin):
     @property
     def project(self):
         """
-         Scene.project / Project.scenes
+        Scene.project / Project.scenes
 
-         * Relationship Type: m2o
-         * Primary Join:      Scene.project_id > Project.id
-         * Back Populates:    scenes """
+        * Relationship Type: m2o
+        * Primary Join:      Scene.project_id / Project.id 
+        * Back Populates:    scenes
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -11483,11 +11736,11 @@ class SceneEntity(Entity, _TaskMixin):
     @property
     def project_files(self):
         """
-         Scene.project_files / ProjectFile.scenes
+        Scene.project_files / ProjectFile.scenes
 
-         * Relationship Type: m2m
-         * Primary Join:      Scene.id > ProjectFile.scenes
-         * Back Populates:    scenes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_ProjectFile
+        """
         if 'project_files' not in self.DATA:
             x = self._fetch_many_to_many(other_type='ProjectFile',
                                          here_backref='project_files',
@@ -11519,11 +11772,11 @@ class SceneEntity(Entity, _TaskMixin):
     @property
     def publish_events(self):
         """
-         Scene.publish_events / PublishEvent.scenes
+        Scene.publish_events / PublishEvent.scenes
 
-         * Relationship Type: m2m
-         * Primary Join:      Scene.id > PublishEvent.scenes
-         * Back Populates:    scenes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Scene_PublishEvent
+        """
         if 'publish_events' not in self.DATA:
             x = self._fetch_many_to_many(other_type='PublishEvent',
                                          here_backref='publish_events',
@@ -11555,11 +11808,12 @@ class SceneEntity(Entity, _TaskMixin):
     @property
     def sequence(self):
         """
-         Scene.sequence / Sequence.scenes
+        Scene.sequence / Sequence.scenes
 
-         * Relationship Type: m2o
-         * Primary Join:      Scene.sequence_id > Sequence.id
-         * Back Populates:    scenes """
+        * Relationship Type: m2o
+        * Primary Join:      Scene.sequence_id / Sequence.id 
+        * Back Populates:    scenes
+        """
         if 'sequence' not in self.DATA:
             self.DATA['sequence'] = self.fetch_m2o_single('Sequence')
         return self.DATA['sequence']
@@ -11579,11 +11833,12 @@ class SceneEntity(Entity, _TaskMixin):
     @property
     def shots(self):
         """
-         Scene.shots / Shot.scene
+        Scene.shots / Shot.scene
 
-         * Relationship Type: o2m
-         * Primary Join:      Scene.id > Shot.scene_id
-         * Back Populates:    scene """
+        * Relationship Type: o2m
+        * Primary Join:      Scene.id / Shot.scene_id 
+        * Back Populates:    scene
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_one_to_many('Shot',
                                      relation_column='scene_id',
@@ -11598,11 +11853,12 @@ class SceneEntity(Entity, _TaskMixin):
     @property
     def tasks(self):
         """
-         Scene.tasks / Task.scene
+        Scene.tasks / Task.scene
 
-         * Relationship Type: o2m
-         * Primary Join:      Scene.id > Task.scene_id
-         * Back Populates:    scene """
+        * Relationship Type: o2m
+        * Primary Join:      Scene.id / Task.scene_id 
+        * Back Populates:    scene
+        """
         if 'tasks' not in self.DATA:
             x = self._fetch_one_to_many('Task',
                                      relation_column='scene_id',
@@ -11625,11 +11881,12 @@ class SceneEntity(Entity, _TaskMixin):
     @property
     def updated_by(self):
         """
-         Scene.updated_by / User.None
+        Scene.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Scene.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Scene.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -11662,11 +11919,12 @@ class SchemaColumnDefaultList(EntityList):
     @property
     def projects(self):
         """
-         SchemaColumnDefault.project / Project.schemacolumndefaults
+        SchemaColumnDefault.project / Project.schemacolumndefaults
 
-         * Relationship Type: m2o
-         * Primary Join:      SchemaColumnDefault.project_id > Project.id
-         * Back Populates:    schemacolumndefaults """
+        * Relationship Type: m2o
+        * Primary Join:      SchemaColumnDefault.project_id / Project.id 
+        * Back Populates:    schemacolumndefaults
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
 
@@ -11709,11 +11967,12 @@ class SchemaColumnDefaultEntity(Entity):
     @property
     def project(self):
         """
-         SchemaColumnDefault.project / Project.schemacolumndefaults
+        SchemaColumnDefault.project / Project.schemacolumndefaults
 
-         * Relationship Type: m2o
-         * Primary Join:      SchemaColumnDefault.project_id > Project.id
-         * Back Populates:    schemacolumndefaults """
+        * Relationship Type: m2o
+        * Primary Join:      SchemaColumnDefault.project_id / Project.id 
+        * Back Populates:    schemacolumndefaults
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -11762,11 +12021,11 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def assets(self):
         """
-         Sequence.assets / Asset.sequences
+        Sequence.assets / Asset.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > Asset.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Asset
+        """
         x = self._fetch_many_to_many(other_type='Asset',
                                      here_backref='assets',
                                      there_backref='sequences',
@@ -11776,11 +12035,12 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def customcolumns(self):
         """
-         Sequence.customcolumns / CustomColumn.sequence
+        Sequence.customcolumns / CustomColumn.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > CustomColumn.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / CustomColumn.sequence_id 
+        * Back Populates:    sequence
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CustomColumn',
@@ -11791,11 +12051,12 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def cutitems(self):
         """
-         Sequence.cutitems / CutItem.sequence
+        Sequence.cutitems / CutItem.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > CutItem.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / CutItem.sequence_id 
+        * Back Populates:    sequence
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CutItem',
@@ -11806,11 +12067,11 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def cutlists(self):
         """
-         Sequence.cutlists / Cutlist.sequences
+        Sequence.cutlists / Cutlist.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > Cutlist.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Cutlist
+        """
         x = self._fetch_many_to_many(other_type='Cutlist',
                                      here_backref='cutlists',
                                      there_backref='sequences',
@@ -11820,11 +12081,12 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def files(self):
         """
-         Sequence.files / Assetfile.sequence
+        Sequence.files / Assetfile.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Assetfile.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Assetfile.sequence_id 
+        * Back Populates:    sequence
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Assetfile',
@@ -11835,11 +12097,12 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def movies(self):
         """
-         Sequence.movies / Movie.sequence
+        Sequence.movies / Movie.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Movie.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Movie.sequence_id 
+        * Back Populates:    sequence
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Movie',
@@ -11850,11 +12113,11 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def notes(self):
         """
-         Sequence.notes / Note.sequences
+        Sequence.notes / Note.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > Note.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Sequence
+        """
         x = self._fetch_many_to_many(other_type='Note',
                                      here_backref='notes',
                                      there_backref='sequences',
@@ -11864,11 +12127,12 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def playitems(self):
         """
-         Sequence.playitems / PlayItem.sequence
+        Sequence.playitems / PlayItem.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > PlayItem.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / PlayItem.sequence_id 
+        * Back Populates:    sequence
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'PlayItem',
@@ -11879,11 +12143,11 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def playlists(self):
         """
-         Sequence.playlists / Playlist.sequences
+        Sequence.playlists / Playlist.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > Playlist.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Playlist
+        """
         x = self._fetch_many_to_many(other_type='Playlist',
                                      here_backref='playlists',
                                      there_backref='sequences',
@@ -11893,21 +12157,22 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def projects(self):
         """
-         Sequence.project / Project.sequences
+        Sequence.project / Project.sequences
 
-         * Relationship Type: m2o
-         * Primary Join:      Sequence.project_id > Project.id
-         * Back Populates:    sequences """
+        * Relationship Type: m2o
+        * Primary Join:      Sequence.project_id / Project.id 
+        * Back Populates:    sequences
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def project_files(self):
         """
-         Sequence.project_files / ProjectFile.sequences
+        Sequence.project_files / ProjectFile.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > ProjectFile.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_ProjectFile
+        """
         x = self._fetch_many_to_many(other_type='ProjectFile',
                                      here_backref='project_files',
                                      there_backref='sequences',
@@ -11917,11 +12182,11 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def publish_events(self):
         """
-         Sequence.publish_events / PublishEvent.sequences
+        Sequence.publish_events / PublishEvent.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > PublishEvent.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_PublishEvent
+        """
         x = self._fetch_many_to_many(other_type='PublishEvent',
                                      here_backref='publish_events',
                                      there_backref='sequences',
@@ -11931,11 +12196,12 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def scenes(self):
         """
-         Sequence.scenes / Scene.sequence
+        Sequence.scenes / Scene.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Scene.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Scene.sequence_id 
+        * Back Populates:    sequence
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Scene',
@@ -11946,11 +12212,12 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def shots(self):
         """
-         Sequence.shots / Shot.sequence
+        Sequence.shots / Shot.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Shot.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Shot.sequence_id 
+        * Back Populates:    sequence
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Shot',
@@ -11961,11 +12228,11 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def slates(self):
         """
-         Sequence.slates / Slate.sequences
+        Sequence.slates / Slate.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > Slate.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Sequence
+        """
         x = self._fetch_many_to_many(other_type='Slate',
                                      here_backref='slates',
                                      there_backref='sequences',
@@ -11975,11 +12242,12 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def takes(self):
         """
-         Sequence.takes / Take.sequence
+        Sequence.takes / Take.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Take.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Take.sequence_id 
+        * Back Populates:    sequence
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Take',
@@ -11990,11 +12258,12 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def tasks(self):
         """
-         Sequence.tasks / Task.sequence
+        Sequence.tasks / Task.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Task.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Task.sequence_id 
+        * Back Populates:    sequence
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Task',
@@ -12005,11 +12274,12 @@ class SequenceList(EntityList, _TaskMixin):
     @property
     def versions(self):
         """
-         Sequence.versions / Version.sequence
+        Sequence.versions / Version.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Version.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Version.sequence_id 
+        * Back Populates:    sequence
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Version',
@@ -12041,11 +12311,11 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def assets(self):
         """
-         Sequence.assets / Asset.sequences
+        Sequence.assets / Asset.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > Asset.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Asset
+        """
         if 'assets' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Asset',
                                          here_backref='assets',
@@ -12093,11 +12363,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def created_by(self):
         """
-         Sequence.created_by / User.None
+        Sequence.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Sequence.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Sequence.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -12133,11 +12404,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def customcolumns(self):
         """
-         Sequence.customcolumns / CustomColumn.sequence
+        Sequence.customcolumns / CustomColumn.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > CustomColumn.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / CustomColumn.sequence_id 
+        * Back Populates:    sequence
+        """
         if 'customcolumns' not in self.DATA:
             x = self._fetch_one_to_many('CustomColumn',
                                      relation_column='sequence_id',
@@ -12160,11 +12432,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def cutitems(self):
         """
-         Sequence.cutitems / CutItem.sequence
+        Sequence.cutitems / CutItem.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > CutItem.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / CutItem.sequence_id 
+        * Back Populates:    sequence
+        """
         if 'cutitems' not in self.DATA:
             x = self._fetch_one_to_many('CutItem',
                                      relation_column='sequence_id',
@@ -12179,11 +12452,11 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def cutlists(self):
         """
-         Sequence.cutlists / Cutlist.sequences
+        Sequence.cutlists / Cutlist.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > Cutlist.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Cutlist
+        """
         if 'cutlists' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Cutlist',
                                          here_backref='cutlists',
@@ -12207,11 +12480,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def files(self):
         """
-         Sequence.files / Assetfile.sequence
+        Sequence.files / Assetfile.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Assetfile.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Assetfile.sequence_id 
+        * Back Populates:    sequence
+        """
         if 'files' not in self.DATA:
             x = self._fetch_one_to_many('Assetfile',
                                      relation_column='sequence_id',
@@ -12242,11 +12516,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def movies(self):
         """
-         Sequence.movies / Movie.sequence
+        Sequence.movies / Movie.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Movie.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Movie.sequence_id 
+        * Back Populates:    sequence
+        """
         if 'movies' not in self.DATA:
             x = self._fetch_one_to_many('Movie',
                                      relation_column='sequence_id',
@@ -12261,11 +12536,11 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def notes(self):
         """
-         Sequence.notes / Note.sequences
+        Sequence.notes / Note.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > Note.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Sequence
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Note',
                                          here_backref='notes',
@@ -12281,11 +12556,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def playitems(self):
         """
-         Sequence.playitems / PlayItem.sequence
+        Sequence.playitems / PlayItem.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > PlayItem.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / PlayItem.sequence_id 
+        * Back Populates:    sequence
+        """
         if 'playitems' not in self.DATA:
             x = self._fetch_one_to_many('PlayItem',
                                      relation_column='sequence_id',
@@ -12300,11 +12576,11 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def playlists(self):
         """
-         Sequence.playlists / Playlist.sequences
+        Sequence.playlists / Playlist.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > Playlist.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_Playlist
+        """
         if 'playlists' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Playlist',
                                          here_backref='playlists',
@@ -12328,11 +12604,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def project(self):
         """
-         Sequence.project / Project.sequences
+        Sequence.project / Project.sequences
 
-         * Relationship Type: m2o
-         * Primary Join:      Sequence.project_id > Project.id
-         * Back Populates:    sequences """
+        * Relationship Type: m2o
+        * Primary Join:      Sequence.project_id / Project.id 
+        * Back Populates:    sequences
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -12344,11 +12621,11 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def project_files(self):
         """
-         Sequence.project_files / ProjectFile.sequences
+        Sequence.project_files / ProjectFile.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > ProjectFile.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_ProjectFile
+        """
         if 'project_files' not in self.DATA:
             x = self._fetch_many_to_many(other_type='ProjectFile',
                                          here_backref='project_files',
@@ -12380,11 +12657,11 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def publish_events(self):
         """
-         Sequence.publish_events / PublishEvent.sequences
+        Sequence.publish_events / PublishEvent.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > PublishEvent.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Sequence_PublishEvent
+        """
         if 'publish_events' not in self.DATA:
             x = self._fetch_many_to_many(other_type='PublishEvent',
                                          here_backref='publish_events',
@@ -12408,11 +12685,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def scenes(self):
         """
-         Sequence.scenes / Scene.sequence
+        Sequence.scenes / Scene.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Scene.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Scene.sequence_id 
+        * Back Populates:    sequence
+        """
         if 'scenes' not in self.DATA:
             x = self._fetch_one_to_many('Scene',
                                      relation_column='sequence_id',
@@ -12451,11 +12729,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def shots(self):
         """
-         Sequence.shots / Shot.sequence
+        Sequence.shots / Shot.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Shot.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Shot.sequence_id 
+        * Back Populates:    sequence
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_one_to_many('Shot',
                                      relation_column='sequence_id',
@@ -12470,11 +12749,11 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def slates(self):
         """
-         Sequence.slates / Slate.sequences
+        Sequence.slates / Slate.sequences
 
-         * Relationship Type: m2m
-         * Primary Join:      Sequence.id > Slate.sequences
-         * Back Populates:    sequences """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Sequence
+        """
         if 'slates' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Slate',
                                          here_backref='slates',
@@ -12506,11 +12785,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def takes(self):
         """
-         Sequence.takes / Take.sequence
+        Sequence.takes / Take.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Take.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Take.sequence_id 
+        * Back Populates:    sequence
+        """
         if 'takes' not in self.DATA:
             x = self._fetch_one_to_many('Take',
                                      relation_column='sequence_id',
@@ -12525,11 +12805,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def tasks(self):
         """
-         Sequence.tasks / Task.sequence
+        Sequence.tasks / Task.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Task.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Task.sequence_id 
+        * Back Populates:    sequence
+        """
         if 'tasks' not in self.DATA:
             x = self._fetch_one_to_many('Task',
                                      relation_column='sequence_id',
@@ -12568,11 +12849,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def updated_by(self):
         """
-         Sequence.updated_by / User.None
+        Sequence.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Sequence.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Sequence.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -12600,11 +12882,12 @@ class SequenceEntity(Entity, _TaskMixin):
     @property
     def versions(self):
         """
-         Sequence.versions / Version.sequence
+        Sequence.versions / Version.sequence
 
-         * Relationship Type: o2m
-         * Primary Join:      Sequence.id > Version.sequence_id
-         * Back Populates:    sequence """
+        * Relationship Type: o2m
+        * Primary Join:      Sequence.id / Version.sequence_id 
+        * Back Populates:    sequence
+        """
         if 'versions' not in self.DATA:
             x = self._fetch_one_to_many('Version',
                                      relation_column='sequence_id',
@@ -12624,11 +12907,12 @@ class ServiceList(EntityList):
     @property
     def prject_service(self):
         """
-         Service.prject_service / ProjectService.service
+        Service.prject_service / ProjectService.service
 
-         * Relationship Type: o2m
-         * Primary Join:      Service.id > ProjectService.service_id
-         * Back Populates:    service """
+        * Relationship Type: o2m
+        * Primary Join:      Service.id / ProjectService.service_id 
+        * Back Populates:    service
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'ProjectService',
@@ -12639,11 +12923,12 @@ class ServiceList(EntityList):
     @property
     def user_service(self):
         """
-         Service.user_service / UserService.service
+        Service.user_service / UserService.service
 
-         * Relationship Type: o2m
-         * Primary Join:      Service.id > UserService.service_id
-         * Back Populates:    service """
+        * Relationship Type: o2m
+        * Primary Join:      Service.id / UserService.service_id 
+        * Back Populates:    service
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'UserService',
@@ -12675,11 +12960,12 @@ class ServiceEntity(Entity):
     @property
     def created_by(self):
         """
-         Service.created_by / User.None
+        Service.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Service.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Service.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -12763,11 +13049,12 @@ class ServiceEntity(Entity):
     @property
     def prject_service(self):
         """
-         Service.prject_service / ProjectService.service
+        Service.prject_service / ProjectService.service
 
-         * Relationship Type: o2m
-         * Primary Join:      Service.id > ProjectService.service_id
-         * Back Populates:    service """
+        * Relationship Type: o2m
+        * Primary Join:      Service.id / ProjectService.service_id 
+        * Back Populates:    service
+        """
         if 'prject_service' not in self.DATA:
             x = self._fetch_one_to_many('ProjectService',
                                      relation_column='service_id',
@@ -12822,11 +13109,12 @@ class ServiceEntity(Entity):
     @property
     def updated_by(self):
         """
-         Service.updated_by / User.None
+        Service.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Service.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Service.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -12854,11 +13142,12 @@ class ServiceEntity(Entity):
     @property
     def user_service(self):
         """
-         Service.user_service / UserService.service
+        Service.user_service / UserService.service
 
-         * Relationship Type: o2m
-         * Primary Join:      Service.id > UserService.service_id
-         * Back Populates:    service """
+        * Relationship Type: o2m
+        * Primary Join:      Service.id / UserService.service_id 
+        * Back Populates:    service
+        """
         if 'user_service' not in self.DATA:
             x = self._fetch_one_to_many('UserService',
                                      relation_column='service_id',
@@ -12878,11 +13167,11 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def assets(self):
         """
-         Shot.assets / Asset.shots
+        Shot.assets / Asset.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Asset.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Asset
+        """
         x = self._fetch_many_to_many(other_type='Asset',
                                      here_backref='assets',
                                      there_backref='shots',
@@ -12894,11 +13183,12 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def customcolumns(self):
         """
-         Shot.customcolumns / CustomColumn.shot
+        Shot.customcolumns / CustomColumn.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > CustomColumn.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / CustomColumn.shot_id 
+        * Back Populates:    shot
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CustomColumn',
@@ -12909,11 +13199,12 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def cutitems(self):
         """
-         Shot.cutitems / CutItem.shot
+        Shot.cutitems / CutItem.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > CutItem.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / CutItem.shot_id 
+        * Back Populates:    shot
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CutItem',
@@ -12924,11 +13215,11 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def cutlists(self):
         """
-         Shot.cutlists / Cutlist.shots
+        Shot.cutlists / Cutlist.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Cutlist.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Cutlist
+        """
         x = self._fetch_many_to_many(other_type='Cutlist',
                                      here_backref='cutlists',
                                      there_backref='shots',
@@ -12938,11 +13229,12 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def files(self):
         """
-         Shot.files / Assetfile.shot
+        Shot.files / Assetfile.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Assetfile.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / Assetfile.shot_id 
+        * Back Populates:    shot
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Assetfile',
@@ -12953,11 +13245,12 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def movies(self):
         """
-         Shot.movies / Movie.shot
+        Shot.movies / Movie.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Movie.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / Movie.shot_id 
+        * Back Populates:    shot
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Movie',
@@ -12968,11 +13261,11 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def notes(self):
         """
-         Shot.notes / Note.shots
+        Shot.notes / Note.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Note.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Shot
+        """
         x = self._fetch_many_to_many(other_type='Note',
                                      here_backref='notes',
                                      there_backref='shots',
@@ -12982,11 +13275,12 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def playitems(self):
         """
-         Shot.playitems / PlayItem.shot
+        Shot.playitems / PlayItem.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > PlayItem.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / PlayItem.shot_id 
+        * Back Populates:    shot
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'PlayItem',
@@ -12997,11 +13291,11 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def playlists(self):
         """
-         Shot.playlists / Playlist.shots
+        Shot.playlists / Playlist.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Playlist.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Playlist
+        """
         x = self._fetch_many_to_many(other_type='Playlist',
                                      here_backref='playlists',
                                      there_backref='shots',
@@ -13011,21 +13305,22 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def projects(self):
         """
-         Shot.project / Project.shots
+        Shot.project / Project.shots
 
-         * Relationship Type: m2o
-         * Primary Join:      Shot.project_id > Project.id
-         * Back Populates:    shots """
+        * Relationship Type: m2o
+        * Primary Join:      Shot.project_id / Project.id 
+        * Back Populates:    shots
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def project_files(self):
         """
-         Shot.project_files / ProjectFile.shots
+        Shot.project_files / ProjectFile.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > ProjectFile.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_ProjectFile
+        """
         x = self._fetch_many_to_many(other_type='ProjectFile',
                                      here_backref='project_files',
                                      there_backref='shots',
@@ -13035,11 +13330,11 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def publish_events(self):
         """
-         Shot.publish_events / PublishEvent.shots
+        Shot.publish_events / PublishEvent.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > PublishEvent.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_PublishEvent
+        """
         x = self._fetch_many_to_many(other_type='PublishEvent',
                                      here_backref='publish_events',
                                      there_backref='shots',
@@ -13049,11 +13344,12 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def renderjobs(self):
         """
-         Shot.renderjobs / Renderjob.shot
+        Shot.renderjobs / Renderjob.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Renderjob.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / Renderjob.shot_id 
+        * Back Populates:    shot
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Renderjob',
@@ -13064,41 +13360,44 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def scenes(self):
         """
-         Shot.scene / Scene.shots
+        Shot.scene / Scene.shots
 
-         * Relationship Type: m2o
-         * Primary Join:      Shot.scene_id > Scene.id
-         * Back Populates:    shots """
+        * Relationship Type: m2o
+        * Primary Join:      Shot.scene_id / Scene.id 
+        * Back Populates:    shots
+        """
         return self._fetch_child_links_m2o('Scene', 'scene_id')
 
     @property
     def sequences(self):
         """
-         Shot.sequence / Sequence.shots
+        Shot.sequence / Sequence.shots
 
-         * Relationship Type: m2o
-         * Primary Join:      Shot.sequence_id > Sequence.id
-         * Back Populates:    shots """
+        * Relationship Type: m2o
+        * Primary Join:      Shot.sequence_id / Sequence.id 
+        * Back Populates:    shots
+        """
         return self._fetch_child_links_m2o('Sequence', 'sequence_id')
 
     @property
     def shotgroups(self):
         """
-         Shot.shotgroup / Shotgroup.shots
+        Shot.shotgroup / Shotgroup.shots
 
-         * Relationship Type: m2o
-         * Primary Join:      Shot.shotgroup_id > Shotgroup.id
-         * Back Populates:    shots """
+        * Relationship Type: m2o
+        * Primary Join:      Shot.shotgroup_id / Shotgroup.id 
+        * Back Populates:    shots
+        """
         return self._fetch_child_links_m2o('Shotgroup', 'shotgroup_id')
 
     @property
     def slates(self):
         """
-         Shot.slates / Slate.shots
+        Shot.slates / Slate.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Slate.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Shot
+        """
         x = self._fetch_many_to_many(other_type='Slate',
                                      here_backref='slates',
                                      there_backref='shots',
@@ -13108,11 +13407,11 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def takes(self):
         """
-         Shot.takes / Take.shots
+        Shot.takes / Take.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Take.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Take
+        """
         x = self._fetch_many_to_many(other_type='Take',
                                      here_backref='takes',
                                      there_backref='shots',
@@ -13122,11 +13421,12 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def tasks(self):
         """
-         Shot.tasks / Task.shot
+        Shot.tasks / Task.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Task.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / Task.shot_id 
+        * Back Populates:    shot
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Task',
@@ -13137,11 +13437,12 @@ class ShotList(EntityList, _TaskMixin):
     @property
     def versions(self):
         """
-         Shot.versions / Version.shot
+        Shot.versions / Version.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Version.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / Version.shot_id 
+        * Back Populates:    shot
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Version',
@@ -13165,11 +13466,11 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def assets(self):
         """
-         Shot.assets / Asset.shots
+        Shot.assets / Asset.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Asset.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Asset
+        """
         if 'assets' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Asset',
                                          here_backref='assets',
@@ -13219,11 +13520,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def created_by(self):
         """
-         Shot.created_by / User.None
+        Shot.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Shot.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Shot.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -13251,11 +13553,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def customcolumns(self):
         """
-         Shot.customcolumns / CustomColumn.shot
+        Shot.customcolumns / CustomColumn.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > CustomColumn.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / CustomColumn.shot_id 
+        * Back Populates:    shot
+        """
         if 'customcolumns' not in self.DATA:
             x = self._fetch_one_to_many('CustomColumn',
                                      relation_column='shot_id',
@@ -13310,11 +13613,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def cutitems(self):
         """
-         Shot.cutitems / CutItem.shot
+        Shot.cutitems / CutItem.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > CutItem.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / CutItem.shot_id 
+        * Back Populates:    shot
+        """
         if 'cutitems' not in self.DATA:
             x = self._fetch_one_to_many('CutItem',
                                      relation_column='shot_id',
@@ -13329,11 +13633,11 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def cutlists(self):
         """
-         Shot.cutlists / Cutlist.shots
+        Shot.cutlists / Cutlist.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Cutlist.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Cutlist
+        """
         if 'cutlists' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Cutlist',
                                          here_backref='cutlists',
@@ -13389,11 +13693,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def files(self):
         """
-         Shot.files / Assetfile.shot
+        Shot.files / Assetfile.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Assetfile.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / Assetfile.shot_id 
+        * Back Populates:    shot
+        """
         if 'files' not in self.DATA:
             x = self._fetch_one_to_many('Assetfile',
                                      relation_column='shot_id',
@@ -13432,11 +13737,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def movies(self):
         """
-         Shot.movies / Movie.shot
+        Shot.movies / Movie.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Movie.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / Movie.shot_id 
+        * Back Populates:    shot
+        """
         if 'movies' not in self.DATA:
             x = self._fetch_one_to_many('Movie',
                                      relation_column='shot_id',
@@ -13451,11 +13757,11 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def notes(self):
         """
-         Shot.notes / Note.shots
+        Shot.notes / Note.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Note.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Shot
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Note',
                                          here_backref='notes',
@@ -13471,11 +13777,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def playitems(self):
         """
-         Shot.playitems / PlayItem.shot
+        Shot.playitems / PlayItem.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > PlayItem.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / PlayItem.shot_id 
+        * Back Populates:    shot
+        """
         if 'playitems' not in self.DATA:
             x = self._fetch_one_to_many('PlayItem',
                                      relation_column='shot_id',
@@ -13490,11 +13797,11 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def playlists(self):
         """
-         Shot.playlists / Playlist.shots
+        Shot.playlists / Playlist.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Playlist.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Playlist
+        """
         if 'playlists' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Playlist',
                                          here_backref='playlists',
@@ -13518,11 +13825,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def project(self):
         """
-         Shot.project / Project.shots
+        Shot.project / Project.shots
 
-         * Relationship Type: m2o
-         * Primary Join:      Shot.project_id > Project.id
-         * Back Populates:    shots """
+        * Relationship Type: m2o
+        * Primary Join:      Shot.project_id / Project.id 
+        * Back Populates:    shots
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -13534,11 +13842,11 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def project_files(self):
         """
-         Shot.project_files / ProjectFile.shots
+        Shot.project_files / ProjectFile.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > ProjectFile.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_ProjectFile
+        """
         if 'project_files' not in self.DATA:
             x = self._fetch_many_to_many(other_type='ProjectFile',
                                          here_backref='project_files',
@@ -13570,11 +13878,11 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def publish_events(self):
         """
-         Shot.publish_events / PublishEvent.shots
+        Shot.publish_events / PublishEvent.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > PublishEvent.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_PublishEvent
+        """
         if 'publish_events' not in self.DATA:
             x = self._fetch_many_to_many(other_type='PublishEvent',
                                          here_backref='publish_events',
@@ -13590,11 +13898,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def renderjobs(self):
         """
-         Shot.renderjobs / Renderjob.shot
+        Shot.renderjobs / Renderjob.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Renderjob.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / Renderjob.shot_id 
+        * Back Populates:    shot
+        """
         if 'renderjobs' not in self.DATA:
             x = self._fetch_one_to_many('Renderjob',
                                      relation_column='shot_id',
@@ -13625,11 +13934,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def scene(self):
         """
-         Shot.scene / Scene.shots
+        Shot.scene / Scene.shots
 
-         * Relationship Type: m2o
-         * Primary Join:      Shot.scene_id > Scene.id
-         * Back Populates:    shots """
+        * Relationship Type: m2o
+        * Primary Join:      Shot.scene_id / Scene.id 
+        * Back Populates:    shots
+        """
         if 'scene' not in self.DATA:
             self.DATA['scene'] = self.fetch_m2o_single('Scene')
         return self.DATA['scene']
@@ -13689,11 +13999,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def sequence(self):
         """
-         Shot.sequence / Sequence.shots
+        Shot.sequence / Sequence.shots
 
-         * Relationship Type: m2o
-         * Primary Join:      Shot.sequence_id > Sequence.id
-         * Back Populates:    shots """
+        * Relationship Type: m2o
+        * Primary Join:      Shot.sequence_id / Sequence.id 
+        * Back Populates:    shots
+        """
         if 'sequence' not in self.DATA:
             self.DATA['sequence'] = self.fetch_m2o_single('Sequence')
         return self.DATA['sequence']
@@ -13713,11 +14024,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def shotgroup(self):
         """
-         Shot.shotgroup / Shotgroup.shots
+        Shot.shotgroup / Shotgroup.shots
 
-         * Relationship Type: m2o
-         * Primary Join:      Shot.shotgroup_id > Shotgroup.id
-         * Back Populates:    shots """
+        * Relationship Type: m2o
+        * Primary Join:      Shot.shotgroup_id / Shotgroup.id 
+        * Back Populates:    shots
+        """
         if 'shotgroup' not in self.DATA:
             self.DATA['shotgroup'] = self.fetch_m2o_single('Shotgroup')
         return self.DATA['shotgroup']
@@ -13753,11 +14065,11 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def slates(self):
         """
-         Shot.slates / Slate.shots
+        Shot.slates / Slate.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Slate.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Shot
+        """
         if 'slates' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Slate',
                                          here_backref='slates',
@@ -13893,11 +14205,11 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def takes(self):
         """
-         Shot.takes / Take.shots
+        Shot.takes / Take.shots
 
-         * Relationship Type: m2m
-         * Primary Join:      Shot.id > Take.shots
-         * Back Populates:    shots """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Take
+        """
         if 'takes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Take',
                                          here_backref='takes',
@@ -13913,11 +14225,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def tasks(self):
         """
-         Shot.tasks / Task.shot
+        Shot.tasks / Task.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Task.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / Task.shot_id 
+        * Back Populates:    shot
+        """
         if 'tasks' not in self.DATA:
             x = self._fetch_one_to_many('Task',
                                      relation_column='shot_id',
@@ -13956,11 +14269,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def updated_by(self):
         """
-         Shot.updated_by / User.None
+        Shot.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Shot.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Shot.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -14004,11 +14318,12 @@ class ShotEntity(Entity, _TaskMixin):
     @property
     def versions(self):
         """
-         Shot.versions / Version.shot
+        Shot.versions / Version.shot
 
-         * Relationship Type: o2m
-         * Primary Join:      Shot.id > Version.shot_id
-         * Back Populates:    shot """
+        * Relationship Type: o2m
+        * Primary Join:      Shot.id / Version.shot_id 
+        * Back Populates:    shot
+        """
         if 'versions' not in self.DATA:
             x = self._fetch_one_to_many('Version',
                                      relation_column='shot_id',
@@ -14076,21 +14391,23 @@ class ShotgroupList(EntityList):
     @property
     def projects(self):
         """
-         Shotgroup.project / Project.shotgroups
+        Shotgroup.project / Project.shotgroups
 
-         * Relationship Type: m2o
-         * Primary Join:      Shotgroup.project_id > Project.id
-         * Back Populates:    shotgroups """
+        * Relationship Type: m2o
+        * Primary Join:      Shotgroup.project_id / Project.id 
+        * Back Populates:    shotgroups
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def shots(self):
         """
-         Shotgroup.shots / Shot.shotgroup
+        Shotgroup.shots / Shot.shotgroup
 
-         * Relationship Type: o2m
-         * Primary Join:      Shotgroup.id > Shot.shotgroup_id
-         * Back Populates:    shotgroup """
+        * Relationship Type: o2m
+        * Primary Join:      Shotgroup.id / Shot.shotgroup_id 
+        * Back Populates:    shotgroup
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Shot',
@@ -14130,11 +14447,12 @@ class ShotgroupEntity(Entity):
     @property
     def created_by(self):
         """
-         Shotgroup.created_by / User.None
+        Shotgroup.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Shotgroup.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Shotgroup.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -14178,11 +14496,12 @@ class ShotgroupEntity(Entity):
     @property
     def project(self):
         """
-         Shotgroup.project / Project.shotgroups
+        Shotgroup.project / Project.shotgroups
 
-         * Relationship Type: m2o
-         * Primary Join:      Shotgroup.project_id > Project.id
-         * Back Populates:    shotgroups """
+        * Relationship Type: m2o
+        * Primary Join:      Shotgroup.project_id / Project.id 
+        * Back Populates:    shotgroups
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -14226,11 +14545,12 @@ class ShotgroupEntity(Entity):
     @property
     def shots(self):
         """
-         Shotgroup.shots / Shot.shotgroup
+        Shotgroup.shots / Shot.shotgroup
 
-         * Relationship Type: o2m
-         * Primary Join:      Shotgroup.id > Shot.shotgroup_id
-         * Back Populates:    shotgroup """
+        * Relationship Type: o2m
+        * Primary Join:      Shotgroup.id / Shot.shotgroup_id 
+        * Back Populates:    shotgroup
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_one_to_many('Shot',
                                      relation_column='shotgroup_id',
@@ -14253,11 +14573,12 @@ class ShotgroupEntity(Entity):
     @property
     def updated_by(self):
         """
-         Shotgroup.updated_by / User.None
+        Shotgroup.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Shotgroup.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Shotgroup.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -14548,11 +14869,11 @@ class SlateList(EntityList, _TaskMixin):
     @property
     def assets(self):
         """
-         Slate.assets / Asset.slates
+        Slate.assets / Asset.slates
 
-         * Relationship Type: m2m
-         * Primary Join:      Slate.id > Asset.slates
-         * Back Populates:    slates """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Asset
+        """
         x = self._fetch_many_to_many(other_type='Asset',
                                      here_backref='assets',
                                      there_backref='slates',
@@ -14562,11 +14883,12 @@ class SlateList(EntityList, _TaskMixin):
     @property
     def files(self):
         """
-         Slate.files / Assetfile.slate
+        Slate.files / Assetfile.slate
 
-         * Relationship Type: o2m
-         * Primary Join:      Slate.id > Assetfile.slate_id
-         * Back Populates:    slate """
+        * Relationship Type: o2m
+        * Primary Join:      Slate.id / Assetfile.slate_id 
+        * Back Populates:    slate
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Assetfile',
@@ -14577,11 +14899,11 @@ class SlateList(EntityList, _TaskMixin):
     @property
     def notes(self):
         """
-         Slate.notes / Note.slates
+        Slate.notes / Note.slates
 
-         * Relationship Type: m2m
-         * Primary Join:      Slate.id > Note.slates
-         * Back Populates:    slates """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Note
+        """
         x = self._fetch_many_to_many(other_type='Note',
                                      here_backref='notes',
                                      there_backref='slates',
@@ -14591,21 +14913,22 @@ class SlateList(EntityList, _TaskMixin):
     @property
     def projects(self):
         """
-         Slate.project / Project.slates
+        Slate.project / Project.slates
 
-         * Relationship Type: m2o
-         * Primary Join:      Slate.project_id > Project.id
-         * Back Populates:    slates """
+        * Relationship Type: m2o
+        * Primary Join:      Slate.project_id / Project.id 
+        * Back Populates:    slates
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def sequences(self):
         """
-         Slate.sequences / Sequence.slates
+        Slate.sequences / Sequence.slates
 
-         * Relationship Type: m2m
-         * Primary Join:      Slate.id > Sequence.slates
-         * Back Populates:    slates """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Sequence
+        """
         x = self._fetch_many_to_many(other_type='Sequence',
                                      here_backref='sequences',
                                      there_backref='slates',
@@ -14615,11 +14938,11 @@ class SlateList(EntityList, _TaskMixin):
     @property
     def shots(self):
         """
-         Slate.shots / Shot.slates
+        Slate.shots / Shot.slates
 
-         * Relationship Type: m2m
-         * Primary Join:      Slate.id > Shot.slates
-         * Back Populates:    slates """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Shot
+        """
         x = self._fetch_many_to_many(other_type='Shot',
                                      here_backref='shots',
                                      there_backref='slates',
@@ -14629,21 +14952,23 @@ class SlateList(EntityList, _TaskMixin):
     @property
     def smlightsetups(self):
         """
-         Slate.smlightsetup / SmLightSetup.slates
+        Slate.smlightsetup / SmLightSetup.slates
 
-         * Relationship Type: m2o
-         * Primary Join:      Slate.smlightsetup_id > SmLightSetup.id
-         * Back Populates:    slates """
+        * Relationship Type: m2o
+        * Primary Join:      Slate.smlightsetup_id / SmLightSetup.id 
+        * Back Populates:    slates
+        """
         return self._fetch_child_links_m2o('SmLightSetup', 'smlightsetup_id')
 
     @property
     def takes(self):
         """
-         Slate.takes / Take.slate
+        Slate.takes / Take.slate
 
-         * Relationship Type: o2m
-         * Primary Join:      Slate.id > Take.slate_id
-         * Back Populates:    slate """
+        * Relationship Type: o2m
+        * Primary Join:      Slate.id / Take.slate_id 
+        * Back Populates:    slate
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Take',
@@ -14654,11 +14979,12 @@ class SlateList(EntityList, _TaskMixin):
     @property
     def tasks(self):
         """
-         Slate.tasks / Task.slate
+        Slate.tasks / Task.slate
 
-         * Relationship Type: o2m
-         * Primary Join:      Slate.id > Task.slate_id
-         * Back Populates:    slate """
+        * Relationship Type: o2m
+        * Primary Join:      Slate.id / Task.slate_id 
+        * Back Populates:    slate
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Task',
@@ -14706,11 +15032,11 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def assets(self):
         """
-         Slate.assets / Asset.slates
+        Slate.assets / Asset.slates
 
-         * Relationship Type: m2m
-         * Primary Join:      Slate.id > Asset.slates
-         * Back Populates:    slates """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Asset
+        """
         if 'assets' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Asset',
                                          here_backref='assets',
@@ -14766,11 +15092,12 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def created_by(self):
         """
-         Slate.created_by / User.None
+        Slate.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Slate.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Slate.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -14798,11 +15125,12 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def files(self):
         """
-         Slate.files / Assetfile.slate
+        Slate.files / Assetfile.slate
 
-         * Relationship Type: o2m
-         * Primary Join:      Slate.id > Assetfile.slate_id
-         * Back Populates:    slate """
+        * Relationship Type: o2m
+        * Primary Join:      Slate.id / Assetfile.slate_id 
+        * Back Populates:    slate
+        """
         if 'files' not in self.DATA:
             x = self._fetch_one_to_many('Assetfile',
                                      relation_column='slate_id',
@@ -14905,11 +15233,11 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def notes(self):
         """
-         Slate.notes / Note.slates
+        Slate.notes / Note.slates
 
-         * Relationship Type: m2m
-         * Primary Join:      Slate.id > Note.slates
-         * Back Populates:    slates """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Note
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Note',
                                          here_backref='notes',
@@ -14925,11 +15253,12 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def project(self):
         """
-         Slate.project / Project.slates
+        Slate.project / Project.slates
 
-         * Relationship Type: m2o
-         * Primary Join:      Slate.project_id > Project.id
-         * Back Populates:    slates """
+        * Relationship Type: m2o
+        * Primary Join:      Slate.project_id / Project.id 
+        * Back Populates:    slates
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -14989,11 +15318,11 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def sequences(self):
         """
-         Slate.sequences / Sequence.slates
+        Slate.sequences / Sequence.slates
 
-         * Relationship Type: m2m
-         * Primary Join:      Slate.id > Sequence.slates
-         * Back Populates:    slates """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Sequence
+        """
         if 'sequences' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Sequence',
                                          here_backref='sequences',
@@ -15065,11 +15394,11 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def shots(self):
         """
-         Slate.shots / Shot.slates
+        Slate.shots / Shot.slates
 
-         * Relationship Type: m2m
-         * Primary Join:      Slate.id > Shot.slates
-         * Back Populates:    slates """
+        * Relationship Type: m2m
+        * Secondary table:   x_Slate_Shot
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Shot',
                                          here_backref='shots',
@@ -15085,11 +15414,12 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def smlightsetup(self):
         """
-         Slate.smlightsetup / SmLightSetup.slates
+        Slate.smlightsetup / SmLightSetup.slates
 
-         * Relationship Type: m2o
-         * Primary Join:      Slate.smlightsetup_id > SmLightSetup.id
-         * Back Populates:    slates """
+        * Relationship Type: m2o
+        * Primary Join:      Slate.smlightsetup_id / SmLightSetup.id 
+        * Back Populates:    slates
+        """
         if 'smlightsetup' not in self.DATA:
             self.DATA['smlightsetup'] = self.fetch_m2o_single('Smlightsetup')
         return self.DATA['smlightsetup']
@@ -15141,11 +15471,12 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def takes(self):
         """
-         Slate.takes / Take.slate
+        Slate.takes / Take.slate
 
-         * Relationship Type: o2m
-         * Primary Join:      Slate.id > Take.slate_id
-         * Back Populates:    slate """
+        * Relationship Type: o2m
+        * Primary Join:      Slate.id / Take.slate_id 
+        * Back Populates:    slate
+        """
         if 'takes' not in self.DATA:
             x = self._fetch_one_to_many('Take',
                                      relation_column='slate_id',
@@ -15160,11 +15491,12 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def tasks(self):
         """
-         Slate.tasks / Task.slate
+        Slate.tasks / Task.slate
 
-         * Relationship Type: o2m
-         * Primary Join:      Slate.id > Task.slate_id
-         * Back Populates:    slate """
+        * Relationship Type: o2m
+        * Primary Join:      Slate.id / Task.slate_id 
+        * Back Populates:    slate
+        """
         if 'tasks' not in self.DATA:
             x = self._fetch_one_to_many('Task',
                                      relation_column='slate_id',
@@ -15203,11 +15535,12 @@ class SlateEntity(Entity, _TaskMixin):
     @property
     def updated_by(self):
         """
-         Slate.updated_by / User.None
+        Slate.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Slate.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Slate.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -15240,11 +15573,12 @@ class SmLightSetupList(EntityList):
     @property
     def files(self):
         """
-         SmLightSetup.files / Assetfile.lightsetup
+        SmLightSetup.files / Assetfile.lightsetup
 
-         * Relationship Type: o2m
-         * Primary Join:      SmLightSetup.id > Assetfile.smlightsetup_id
-         * Back Populates:    lightsetup """
+        * Relationship Type: o2m
+        * Primary Join:      SmLightSetup.id / Assetfile.smlightsetup_id 
+        * Back Populates:    lightsetup
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Assetfile',
@@ -15255,21 +15589,23 @@ class SmLightSetupList(EntityList):
     @property
     def projects(self):
         """
-         SmLightSetup.project / Project.smlightsetups
+        SmLightSetup.project / Project.smlightsetups
 
-         * Relationship Type: m2o
-         * Primary Join:      SmLightSetup.project_id > Project.id
-         * Back Populates:    smlightsetups """
+        * Relationship Type: m2o
+        * Primary Join:      SmLightSetup.project_id / Project.id 
+        * Back Populates:    smlightsetups
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def slates(self):
         """
-         SmLightSetup.slates / Slate.smlightsetup
+        SmLightSetup.slates / Slate.smlightsetup
 
-         * Relationship Type: o2m
-         * Primary Join:      SmLightSetup.id > Slate.smlightsetup_id
-         * Back Populates:    smlightsetup """
+        * Relationship Type: o2m
+        * Primary Join:      SmLightSetup.id / Slate.smlightsetup_id 
+        * Back Populates:    smlightsetup
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Slate',
@@ -15317,11 +15653,12 @@ class SmLightSetupEntity(Entity):
     @property
     def created_by(self):
         """
-         SmLightSetup.created_by / User.None
+        SmLightSetup.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      SmLightSetup.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      SmLightSetup.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -15349,11 +15686,12 @@ class SmLightSetupEntity(Entity):
     @property
     def files(self):
         """
-         SmLightSetup.files / Assetfile.lightsetup
+        SmLightSetup.files / Assetfile.lightsetup
 
-         * Relationship Type: o2m
-         * Primary Join:      SmLightSetup.id > Assetfile.smlightsetup_id
-         * Back Populates:    lightsetup """
+        * Relationship Type: o2m
+        * Primary Join:      SmLightSetup.id / Assetfile.smlightsetup_id 
+        * Back Populates:    lightsetup
+        """
         if 'files' not in self.DATA:
             x = self._fetch_one_to_many('Assetfile',
                                      relation_column='smlightsetup_id',
@@ -15392,11 +15730,12 @@ class SmLightSetupEntity(Entity):
     @property
     def project(self):
         """
-         SmLightSetup.project / Project.smlightsetups
+        SmLightSetup.project / Project.smlightsetups
 
-         * Relationship Type: m2o
-         * Primary Join:      SmLightSetup.project_id > Project.id
-         * Back Populates:    smlightsetups """
+        * Relationship Type: m2o
+        * Primary Join:      SmLightSetup.project_id / Project.id 
+        * Back Populates:    smlightsetups
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -15456,11 +15795,12 @@ class SmLightSetupEntity(Entity):
     @property
     def slates(self):
         """
-         SmLightSetup.slates / Slate.smlightsetup
+        SmLightSetup.slates / Slate.smlightsetup
 
-         * Relationship Type: o2m
-         * Primary Join:      SmLightSetup.id > Slate.smlightsetup_id
-         * Back Populates:    smlightsetup """
+        * Relationship Type: o2m
+        * Primary Join:      SmLightSetup.id / Slate.smlightsetup_id 
+        * Back Populates:    smlightsetup
+        """
         if 'slates' not in self.DATA:
             x = self._fetch_one_to_many('Slate',
                                      relation_column='smlightsetup_id',
@@ -15507,11 +15847,12 @@ class SmLightSetupEntity(Entity):
     @property
     def updated_by(self):
         """
-         SmLightSetup.updated_by / User.None
+        SmLightSetup.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      SmLightSetup.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      SmLightSetup.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -15552,11 +15893,12 @@ class SoftwareList(EntityList):
     @property
     def software(self):
         """
-         Software.software / SoftwareAssignment.software
+        Software.software / SoftwareAssignment.software
 
-         * Relationship Type: o2m
-         * Primary Join:      Software.id > SoftwareAssignment.software_id
-         * Back Populates:    software """
+        * Relationship Type: o2m
+        * Primary Join:      Software.id / SoftwareAssignment.software_id 
+        * Back Populates:    software
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'SoftwareAssignment',
@@ -15612,11 +15954,12 @@ class SoftwareEntity(Entity):
     @property
     def created_by(self):
         """
-         Software.created_by / User.None
+        Software.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Software.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Software.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -15684,11 +16027,12 @@ class SoftwareEntity(Entity):
     @property
     def software(self):
         """
-         Software.software / SoftwareAssignment.software
+        Software.software / SoftwareAssignment.software
 
-         * Relationship Type: o2m
-         * Primary Join:      Software.id > SoftwareAssignment.software_id
-         * Back Populates:    software """
+        * Relationship Type: o2m
+        * Primary Join:      Software.id / SoftwareAssignment.software_id 
+        * Back Populates:    software
+        """
         if 'software' not in self.DATA:
             x = self._fetch_one_to_many('SoftwareAssignment',
                                      relation_column='software_id',
@@ -15735,11 +16079,12 @@ class SoftwareEntity(Entity):
     @property
     def updated_by(self):
         """
-         Software.updated_by / User.None
+        Software.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Software.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Software.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -15780,21 +16125,23 @@ class SoftwareAssignmentList(EntityList):
     @property
     def softwares(self):
         """
-         SoftwareAssignment.software / Software.software
+        SoftwareAssignment.software / Software.software
 
-         * Relationship Type: m2o
-         * Primary Join:      SoftwareAssignment.software_id > Software.id
-         * Back Populates:    software """
+        * Relationship Type: m2o
+        * Primary Join:      SoftwareAssignment.software_id / Software.id 
+        * Back Populates:    software
+        """
         return self._fetch_child_links_m2o('Software', 'software_id')
 
     @property
     def users(self):
         """
-         SoftwareAssignment.user / User.software
+        SoftwareAssignment.user / User.software
 
-         * Relationship Type: m2o
-         * Primary Join:      SoftwareAssignment.user_id > User.id
-         * Back Populates:    software """
+        * Relationship Type: m2o
+        * Primary Join:      SoftwareAssignment.user_id / User.id 
+        * Back Populates:    software
+        """
         return self._fetch_child_links_m2o('User', 'user_id')
 
 
@@ -15845,11 +16192,12 @@ class SoftwareAssignmentEntity(Entity):
     @property
     def created_by(self):
         """
-         SoftwareAssignment.created_by / User.None
+        SoftwareAssignment.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      SoftwareAssignment.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      SoftwareAssignment.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -15893,11 +16241,12 @@ class SoftwareAssignmentEntity(Entity):
     @property
     def software(self):
         """
-         SoftwareAssignment.software / Software.software
+        SoftwareAssignment.software / Software.software
 
-         * Relationship Type: m2o
-         * Primary Join:      SoftwareAssignment.software_id > Software.id
-         * Back Populates:    software """
+        * Relationship Type: m2o
+        * Primary Join:      SoftwareAssignment.software_id / Software.id 
+        * Back Populates:    software
+        """
         if 'software' not in self.DATA:
             self.DATA['software'] = self.fetch_m2o_single('Software')
         return self.DATA['software']
@@ -15933,11 +16282,12 @@ class SoftwareAssignmentEntity(Entity):
     @property
     def updated_by(self):
         """
-         SoftwareAssignment.updated_by / User.None
+        SoftwareAssignment.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      SoftwareAssignment.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      SoftwareAssignment.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -15965,11 +16315,12 @@ class SoftwareAssignmentEntity(Entity):
     @property
     def user(self):
         """
-         SoftwareAssignment.user / User.software
+        SoftwareAssignment.user / User.software
 
-         * Relationship Type: m2o
-         * Primary Join:      SoftwareAssignment.user_id > User.id
-         * Back Populates:    software """
+        * Relationship Type: m2o
+        * Primary Join:      SoftwareAssignment.user_id / User.id 
+        * Back Populates:    software
+        """
         if 'user' not in self.DATA:
             self.DATA['user'] = self.fetch_m2o_single('User')
         return self.DATA['user']
@@ -15994,11 +16345,12 @@ class StuffList(EntityList):
     @property
     def projects(self):
         """
-         Stuff.project / Project.stuffs
+        Stuff.project / Project.stuffs
 
-         * Relationship Type: m2o
-         * Primary Join:      Stuff.project_id > Project.id
-         * Back Populates:    stuffs """
+        * Relationship Type: m2o
+        * Primary Join:      Stuff.project_id / Project.id 
+        * Back Populates:    stuffs
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
 
@@ -16025,11 +16377,12 @@ class StuffEntity(Entity):
     @property
     def created_by(self):
         """
-         Stuff.created_by / User.None
+        Stuff.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Stuff.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Stuff.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -16089,11 +16442,12 @@ class StuffEntity(Entity):
     @property
     def project(self):
         """
-         Stuff.project / Project.stuffs
+        Stuff.project / Project.stuffs
 
-         * Relationship Type: m2o
-         * Primary Join:      Stuff.project_id > Project.id
-         * Back Populates:    stuffs """
+        * Relationship Type: m2o
+        * Primary Join:      Stuff.project_id / Project.id 
+        * Back Populates:    stuffs
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -16145,11 +16499,12 @@ class StuffEntity(Entity):
     @property
     def updated_by(self):
         """
-         Stuff.updated_by / User.None
+        Stuff.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Stuff.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Stuff.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -16184,11 +16539,12 @@ class TakeList(EntityList):
     @property
     def customcolumns(self):
         """
-         Take.customcolumns / CustomColumn.take
+        Take.customcolumns / CustomColumn.take
 
-         * Relationship Type: o2m
-         * Primary Join:      Take.id > CustomColumn.take_id
-         * Back Populates:    take """
+        * Relationship Type: o2m
+        * Primary Join:      Take.id / CustomColumn.take_id 
+        * Back Populates:    take
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CustomColumn',
@@ -16199,11 +16555,12 @@ class TakeList(EntityList):
     @property
     def files(self):
         """
-         Take.files / Assetfile.take
+        Take.files / Assetfile.take
 
-         * Relationship Type: o2m
-         * Primary Join:      Take.id > Assetfile.take_id
-         * Back Populates:    take """
+        * Relationship Type: o2m
+        * Primary Join:      Take.id / Assetfile.take_id 
+        * Back Populates:    take
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Assetfile',
@@ -16214,11 +16571,11 @@ class TakeList(EntityList):
     @property
     def notes(self):
         """
-         Take.notes / Note.takes
+        Take.notes / Note.takes
 
-         * Relationship Type: m2m
-         * Primary Join:      Take.id > Note.takes
-         * Back Populates:    takes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Take
+        """
         x = self._fetch_many_to_many(other_type='Note',
                                      here_backref='notes',
                                      there_backref='takes',
@@ -16228,31 +16585,33 @@ class TakeList(EntityList):
     @property
     def projects(self):
         """
-         Take.project / Project.takes
+        Take.project / Project.takes
 
-         * Relationship Type: m2o
-         * Primary Join:      Take.project_id > Project.id
-         * Back Populates:    takes """
+        * Relationship Type: m2o
+        * Primary Join:      Take.project_id / Project.id 
+        * Back Populates:    takes
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def sequences(self):
         """
-         Take.sequence / Sequence.takes
+        Take.sequence / Sequence.takes
 
-         * Relationship Type: m2o
-         * Primary Join:      Take.sequence_id > Sequence.id
-         * Back Populates:    takes """
+        * Relationship Type: m2o
+        * Primary Join:      Take.sequence_id / Sequence.id 
+        * Back Populates:    takes
+        """
         return self._fetch_child_links_m2o('Sequence', 'sequence_id')
 
     @property
     def shots(self):
         """
-         Take.shots / Shot.takes
+        Take.shots / Shot.takes
 
-         * Relationship Type: m2m
-         * Primary Join:      Take.id > Shot.takes
-         * Back Populates:    takes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Take
+        """
         x = self._fetch_many_to_many(other_type='Shot',
                                      here_backref='shots',
                                      there_backref='takes',
@@ -16262,21 +16621,23 @@ class TakeList(EntityList):
     @property
     def slates(self):
         """
-         Take.slate / Slate.takes
+        Take.slate / Slate.takes
 
-         * Relationship Type: m2o
-         * Primary Join:      Take.slate_id > Slate.id
-         * Back Populates:    takes """
+        * Relationship Type: m2o
+        * Primary Join:      Take.slate_id / Slate.id 
+        * Back Populates:    takes
+        """
         return self._fetch_child_links_m2o('Slate', 'slate_id')
 
     @property
     def versions(self):
         """
-         Take.versions / Version.take
+        Take.versions / Version.take
 
-         * Relationship Type: o2m
-         * Primary Join:      Take.id > Version.take_id
-         * Back Populates:    take """
+        * Relationship Type: o2m
+        * Primary Join:      Take.id / Version.take_id 
+        * Back Populates:    take
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Version',
@@ -16390,11 +16751,12 @@ class TakeEntity(Entity):
     @property
     def created_by(self):
         """
-         Take.created_by / User.None
+        Take.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Take.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Take.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -16422,11 +16784,12 @@ class TakeEntity(Entity):
     @property
     def customcolumns(self):
         """
-         Take.customcolumns / CustomColumn.take
+        Take.customcolumns / CustomColumn.take
 
-         * Relationship Type: o2m
-         * Primary Join:      Take.id > CustomColumn.take_id
-         * Back Populates:    take """
+        * Relationship Type: o2m
+        * Primary Join:      Take.id / CustomColumn.take_id 
+        * Back Populates:    take
+        """
         if 'customcolumns' not in self.DATA:
             x = self._fetch_one_to_many('CustomColumn',
                                      relation_column='take_id',
@@ -16489,11 +16852,12 @@ class TakeEntity(Entity):
     @property
     def files(self):
         """
-         Take.files / Assetfile.take
+        Take.files / Assetfile.take
 
-         * Relationship Type: o2m
-         * Primary Join:      Take.id > Assetfile.take_id
-         * Back Populates:    take """
+        * Relationship Type: o2m
+        * Primary Join:      Take.id / Assetfile.take_id 
+        * Back Populates:    take
+        """
         if 'files' not in self.DATA:
             x = self._fetch_one_to_many('Assetfile',
                                      relation_column='take_id',
@@ -16588,11 +16952,11 @@ class TakeEntity(Entity):
     @property
     def notes(self):
         """
-         Take.notes / Note.takes
+        Take.notes / Note.takes
 
-         * Relationship Type: m2m
-         * Primary Join:      Take.id > Note.takes
-         * Back Populates:    takes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Take
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Note',
                                          here_backref='notes',
@@ -16616,11 +16980,12 @@ class TakeEntity(Entity):
     @property
     def project(self):
         """
-         Take.project / Project.takes
+        Take.project / Project.takes
 
-         * Relationship Type: m2o
-         * Primary Join:      Take.project_id > Project.id
-         * Back Populates:    takes """
+        * Relationship Type: m2o
+        * Primary Join:      Take.project_id / Project.id 
+        * Back Populates:    takes
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -16672,11 +17037,12 @@ class TakeEntity(Entity):
     @property
     def sequence(self):
         """
-         Take.sequence / Sequence.takes
+        Take.sequence / Sequence.takes
 
-         * Relationship Type: m2o
-         * Primary Join:      Take.sequence_id > Sequence.id
-         * Back Populates:    takes """
+        * Relationship Type: m2o
+        * Primary Join:      Take.sequence_id / Sequence.id 
+        * Back Populates:    takes
+        """
         if 'sequence' not in self.DATA:
             self.DATA['sequence'] = self.fetch_m2o_single('Sequence')
         return self.DATA['sequence']
@@ -16704,11 +17070,11 @@ class TakeEntity(Entity):
     @property
     def shots(self):
         """
-         Take.shots / Shot.takes
+        Take.shots / Shot.takes
 
-         * Relationship Type: m2m
-         * Primary Join:      Take.id > Shot.takes
-         * Back Populates:    takes """
+        * Relationship Type: m2m
+        * Secondary table:   x_Shot_Take
+        """
         if 'shots' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Shot',
                                          here_backref='shots',
@@ -16724,11 +17090,12 @@ class TakeEntity(Entity):
     @property
     def slate(self):
         """
-         Take.slate / Slate.takes
+        Take.slate / Slate.takes
 
-         * Relationship Type: m2o
-         * Primary Join:      Take.slate_id > Slate.id
-         * Back Populates:    takes """
+        * Relationship Type: m2o
+        * Primary Join:      Take.slate_id / Slate.id 
+        * Back Populates:    takes
+        """
         if 'slate' not in self.DATA:
             self.DATA['slate'] = self.fetch_m2o_single('Slate')
         return self.DATA['slate']
@@ -16804,11 +17171,12 @@ class TakeEntity(Entity):
     @property
     def updated_by(self):
         """
-         Take.updated_by / User.None
+        Take.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Take.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Take.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -16836,11 +17204,12 @@ class TakeEntity(Entity):
     @property
     def versions(self):
         """
-         Take.versions / Version.take
+        Take.versions / Version.take
 
-         * Relationship Type: o2m
-         * Primary Join:      Take.id > Version.take_id
-         * Back Populates:    take """
+        * Relationship Type: o2m
+        * Primary Join:      Take.id / Version.take_id 
+        * Back Populates:    take
+        """
         if 'versions' not in self.DATA:
             x = self._fetch_one_to_many('Version',
                                      relation_column='take_id',
@@ -16860,21 +17229,23 @@ class TaskList(EntityList):
     @property
     def assets(self):
         """
-         Task.asset / Asset.tasks
+        Task.asset / Asset.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.asset_id > Asset.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.asset_id / Asset.id 
+        * Back Populates:    tasks
+        """
         return self._fetch_child_links_m2o('Asset', 'asset_id')
 
     @property
     def files(self):
         """
-         Task.files / Assetfile.task
+        Task.files / Assetfile.task
 
-         * Relationship Type: o2m
-         * Primary Join:      Task.id > Assetfile.task_id
-         * Back Populates:    task """
+        * Relationship Type: o2m
+        * Primary Join:      Task.id / Assetfile.task_id 
+        * Back Populates:    task
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Assetfile',
@@ -16885,11 +17256,11 @@ class TaskList(EntityList):
     @property
     def notes(self):
         """
-         Task.notes / Note.tasks
+        Task.notes / Note.tasks
 
-         * Relationship Type: m2m
-         * Primary Join:      Task.id > Note.tasks
-         * Back Populates:    tasks """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Task
+        """
         x = self._fetch_many_to_many(other_type='Note',
                                      here_backref='notes',
                                      there_backref='tasks',
@@ -16899,71 +17270,78 @@ class TaskList(EntityList):
     @property
     def projects(self):
         """
-         Task.project / Project.tasks
+        Task.project / Project.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.project_id > Project.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.project_id / Project.id 
+        * Back Populates:    tasks
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def scenes(self):
         """
-         Task.scene / Scene.tasks
+        Task.scene / Scene.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.scene_id > Scene.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.scene_id / Scene.id 
+        * Back Populates:    tasks
+        """
         return self._fetch_child_links_m2o('Scene', 'scene_id')
 
     @property
     def sequences(self):
         """
-         Task.sequence / Sequence.tasks
+        Task.sequence / Sequence.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.sequence_id > Sequence.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.sequence_id / Sequence.id 
+        * Back Populates:    tasks
+        """
         return self._fetch_child_links_m2o('Sequence', 'sequence_id')
 
     @property
     def shots(self):
         """
-         Task.shot / Shot.tasks
+        Task.shot / Shot.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.shot_id > Shot.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.shot_id / Shot.id 
+        * Back Populates:    tasks
+        """
         return self._fetch_child_links_m2o('Shot', 'shot_id')
 
     @property
     def slates(self):
         """
-         Task.slate / Slate.tasks
+        Task.slate / Slate.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.slate_id > Slate.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.slate_id / Slate.id 
+        * Back Populates:    tasks
+        """
         return self._fetch_child_links_m2o('Slate', 'slate_id')
 
     @property
     def taskgroups(self):
         """
-         Task.taskgroup / TaskGroup.tasks
+        Task.taskgroup / TaskGroup.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.taskgroup_id > TaskGroup.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.taskgroup_id / TaskGroup.id 
+        * Back Populates:    tasks
+        """
         return self._fetch_child_links_m2o('TaskGroup', 'taskgroup_id')
 
     @property
     def taskwork(self):
         """
-         Task.taskwork / TaskWork.task
+        Task.taskwork / TaskWork.task
 
-         * Relationship Type: o2m
-         * Primary Join:      Task.id > TaskWork.task_id
-         * Back Populates:    task """
+        * Relationship Type: o2m
+        * Primary Join:      Task.id / TaskWork.task_id 
+        * Back Populates:    task
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'TaskWork',
@@ -16974,11 +17352,11 @@ class TaskList(EntityList):
     @property
     def users(self):
         """
-         Task.users / User.tasks
+        Task.users / User.tasks
 
-         * Relationship Type: m2m
-         * Primary Join:      Task.id > User.tasks
-         * Back Populates:    tasks """
+        * Relationship Type: m2m
+        * Secondary table:   x_Task_User
+        """
         x = self._fetch_many_to_many(other_type='User',
                                      here_backref='users',
                                      there_backref='tasks',
@@ -17017,11 +17395,12 @@ class TaskEntity(Entity):
     @property
     def asset(self):
         """
-         Task.asset / Asset.tasks
+        Task.asset / Asset.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.asset_id > Asset.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.asset_id / Asset.id 
+        * Back Populates:    tasks
+        """
         if 'asset' not in self.DATA:
             self.DATA['asset'] = self.fetch_m2o_single('Asset')
         return self.DATA['asset']
@@ -17081,11 +17460,12 @@ class TaskEntity(Entity):
     @property
     def created_by(self):
         """
-         Task.created_by / User.None
+        Task.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Task.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Task.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -17137,11 +17517,12 @@ class TaskEntity(Entity):
     @property
     def files(self):
         """
-         Task.files / Assetfile.task
+        Task.files / Assetfile.task
 
-         * Relationship Type: o2m
-         * Primary Join:      Task.id > Assetfile.task_id
-         * Back Populates:    task """
+        * Relationship Type: o2m
+        * Primary Join:      Task.id / Assetfile.task_id 
+        * Back Populates:    task
+        """
         if 'files' not in self.DATA:
             x = self._fetch_one_to_many('Assetfile',
                                      relation_column='task_id',
@@ -17180,11 +17561,11 @@ class TaskEntity(Entity):
     @property
     def notes(self):
         """
-         Task.notes / Note.tasks
+        Task.notes / Note.tasks
 
-         * Relationship Type: m2m
-         * Primary Join:      Task.id > Note.tasks
-         * Back Populates:    tasks """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Task
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Note',
                                          here_backref='notes',
@@ -17208,11 +17589,12 @@ class TaskEntity(Entity):
     @property
     def project(self):
         """
-         Task.project / Project.tasks
+        Task.project / Project.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.project_id > Project.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.project_id / Project.id 
+        * Back Populates:    tasks
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -17256,11 +17638,12 @@ class TaskEntity(Entity):
     @property
     def scene(self):
         """
-         Task.scene / Scene.tasks
+        Task.scene / Scene.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.scene_id > Scene.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.scene_id / Scene.id 
+        * Back Populates:    tasks
+        """
         if 'scene' not in self.DATA:
             self.DATA['scene'] = self.fetch_m2o_single('Scene')
         return self.DATA['scene']
@@ -17280,11 +17663,12 @@ class TaskEntity(Entity):
     @property
     def sequence(self):
         """
-         Task.sequence / Sequence.tasks
+        Task.sequence / Sequence.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.sequence_id > Sequence.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.sequence_id / Sequence.id 
+        * Back Populates:    tasks
+        """
         if 'sequence' not in self.DATA:
             self.DATA['sequence'] = self.fetch_m2o_single('Sequence')
         return self.DATA['sequence']
@@ -17304,11 +17688,12 @@ class TaskEntity(Entity):
     @property
     def shot(self):
         """
-         Task.shot / Shot.tasks
+        Task.shot / Shot.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.shot_id > Shot.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.shot_id / Shot.id 
+        * Back Populates:    tasks
+        """
         if 'shot' not in self.DATA:
             self.DATA['shot'] = self.fetch_m2o_single('Shot')
         return self.DATA['shot']
@@ -17328,11 +17713,12 @@ class TaskEntity(Entity):
     @property
     def slate(self):
         """
-         Task.slate / Slate.tasks
+        Task.slate / Slate.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.slate_id > Slate.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.slate_id / Slate.id 
+        * Back Populates:    tasks
+        """
         if 'slate' not in self.DATA:
             self.DATA['slate'] = self.fetch_m2o_single('Slate')
         return self.DATA['slate']
@@ -17392,11 +17778,12 @@ class TaskEntity(Entity):
     @property
     def taskgroup(self):
         """
-         Task.taskgroup / TaskGroup.tasks
+        Task.taskgroup / TaskGroup.tasks
 
-         * Relationship Type: m2o
-         * Primary Join:      Task.taskgroup_id > TaskGroup.id
-         * Back Populates:    tasks """
+        * Relationship Type: m2o
+        * Primary Join:      Task.taskgroup_id / TaskGroup.id 
+        * Back Populates:    tasks
+        """
         if 'taskgroup' not in self.DATA:
             self.DATA['taskgroup'] = self.fetch_m2o_single('Taskgroup')
         return self.DATA['taskgroup']
@@ -17416,11 +17803,12 @@ class TaskEntity(Entity):
     @property
     def taskwork(self):
         """
-         Task.taskwork / TaskWork.task
+        Task.taskwork / TaskWork.task
 
-         * Relationship Type: o2m
-         * Primary Join:      Task.id > TaskWork.task_id
-         * Back Populates:    task """
+        * Relationship Type: o2m
+        * Primary Join:      Task.id / TaskWork.task_id 
+        * Back Populates:    task
+        """
         if 'taskwork' not in self.DATA:
             x = self._fetch_one_to_many('TaskWork',
                                      relation_column='task_id',
@@ -17451,11 +17839,12 @@ class TaskEntity(Entity):
     @property
     def updated_by(self):
         """
-         Task.updated_by / User.None
+        Task.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Task.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Task.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -17491,11 +17880,11 @@ class TaskEntity(Entity):
     @property
     def users(self):
         """
-         Task.users / User.tasks
+        Task.users / User.tasks
 
-         * Relationship Type: m2m
-         * Primary Join:      Task.id > User.tasks
-         * Back Populates:    tasks """
+        * Relationship Type: m2m
+        * Secondary table:   x_Task_User
+        """
         if 'users' not in self.DATA:
             x = self._fetch_many_to_many(other_type='User',
                                          here_backref='users',
@@ -17524,31 +17913,34 @@ class TaskGroupList(EntityList, _TaskMixin):
     @property
     def projects(self):
         """
-         TaskGroup.project / Project.taskgroups
+        TaskGroup.project / Project.taskgroups
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskGroup.project_id > Project.id
-         * Back Populates:    taskgroups """
+        * Relationship Type: m2o
+        * Primary Join:      TaskGroup.project_id / Project.id 
+        * Back Populates:    taskgroups
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def taskgroupdefaults(self):
         """
-         TaskGroup.taskgroupdefault / TaskGroupDefault.taskgroups
+        TaskGroup.taskgroupdefault / TaskGroupDefault.taskgroups
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskGroup.taskgroupdefault_id > TaskGroupDefault.id
-         * Back Populates:    taskgroups """
+        * Relationship Type: m2o
+        * Primary Join:      TaskGroup.taskgroupdefault_id / TaskGroupDefault.id 
+        * Back Populates:    taskgroups
+        """
         return self._fetch_child_links_m2o('TaskGroupDefault', 'taskgroupdefault_id')
 
     @property
     def tasks(self):
         """
-         TaskGroup.tasks / Task.taskgroup
+        TaskGroup.tasks / Task.taskgroup
 
-         * Relationship Type: o2m
-         * Primary Join:      TaskGroup.id > Task.taskgroup_id
-         * Back Populates:    taskgroup """
+        * Relationship Type: o2m
+        * Primary Join:      TaskGroup.id / Task.taskgroup_id 
+        * Back Populates:    taskgroup
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Task',
@@ -17559,11 +17951,12 @@ class TaskGroupList(EntityList, _TaskMixin):
     @property
     def taskwork(self):
         """
-         TaskGroup.taskwork / TaskWork.taskgroup
+        TaskGroup.taskwork / TaskWork.taskgroup
 
-         * Relationship Type: o2m
-         * Primary Join:      TaskGroup.id > TaskWork.taskgroup_id
-         * Back Populates:    taskgroup """
+        * Relationship Type: o2m
+        * Primary Join:      TaskGroup.id / TaskWork.taskgroup_id 
+        * Back Populates:    taskgroup
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'TaskWork',
@@ -17659,11 +18052,12 @@ class TaskGroupEntity(Entity, _TaskMixin):
     @property
     def created_by(self):
         """
-         TaskGroup.created_by / User.None
+        TaskGroup.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      TaskGroup.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      TaskGroup.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -17731,11 +18125,12 @@ class TaskGroupEntity(Entity, _TaskMixin):
     @property
     def project(self):
         """
-         TaskGroup.project / Project.taskgroups
+        TaskGroup.project / Project.taskgroups
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskGroup.project_id > Project.id
-         * Back Populates:    taskgroups """
+        * Relationship Type: m2o
+        * Primary Join:      TaskGroup.project_id / Project.id 
+        * Back Populates:    taskgroups
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -17811,11 +18206,12 @@ class TaskGroupEntity(Entity, _TaskMixin):
     @property
     def taskgroupdefault(self):
         """
-         TaskGroup.taskgroupdefault / TaskGroupDefault.taskgroups
+        TaskGroup.taskgroupdefault / TaskGroupDefault.taskgroups
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskGroup.taskgroupdefault_id > TaskGroupDefault.id
-         * Back Populates:    taskgroups """
+        * Relationship Type: m2o
+        * Primary Join:      TaskGroup.taskgroupdefault_id / TaskGroupDefault.id 
+        * Back Populates:    taskgroups
+        """
         if 'taskgroupdefault' not in self.DATA:
             self.DATA['taskgroupdefault'] = self.fetch_m2o_single('Taskgroupdefault')
         return self.DATA['taskgroupdefault']
@@ -17835,11 +18231,12 @@ class TaskGroupEntity(Entity, _TaskMixin):
     @property
     def tasks(self):
         """
-         TaskGroup.tasks / Task.taskgroup
+        TaskGroup.tasks / Task.taskgroup
 
-         * Relationship Type: o2m
-         * Primary Join:      TaskGroup.id > Task.taskgroup_id
-         * Back Populates:    taskgroup """
+        * Relationship Type: o2m
+        * Primary Join:      TaskGroup.id / Task.taskgroup_id 
+        * Back Populates:    taskgroup
+        """
         if 'tasks' not in self.DATA:
             x = self._fetch_one_to_many('Task',
                                      relation_column='taskgroup_id',
@@ -17854,11 +18251,12 @@ class TaskGroupEntity(Entity, _TaskMixin):
     @property
     def taskwork(self):
         """
-         TaskGroup.taskwork / TaskWork.taskgroup
+        TaskGroup.taskwork / TaskWork.taskgroup
 
-         * Relationship Type: o2m
-         * Primary Join:      TaskGroup.id > TaskWork.taskgroup_id
-         * Back Populates:    taskgroup """
+        * Relationship Type: o2m
+        * Primary Join:      TaskGroup.id / TaskWork.taskgroup_id 
+        * Back Populates:    taskgroup
+        """
         if 'taskwork' not in self.DATA:
             x = self._fetch_one_to_many('TaskWork',
                                      relation_column='taskgroup_id',
@@ -17905,11 +18303,12 @@ class TaskGroupEntity(Entity, _TaskMixin):
     @property
     def updated_by(self):
         """
-         TaskGroup.updated_by / User.None
+        TaskGroup.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      TaskGroup.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      TaskGroup.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -17942,11 +18341,12 @@ class TaskGroupDefaultList(EntityList):
     @property
     def taskgroups(self):
         """
-         TaskGroupDefault.taskgroups / TaskGroup.taskgroupdefault
+        TaskGroupDefault.taskgroups / TaskGroup.taskgroupdefault
 
-         * Relationship Type: o2m
-         * Primary Join:      TaskGroupDefault.id > TaskGroup.taskgroupdefault_id
-         * Back Populates:    taskgroupdefault """
+        * Relationship Type: o2m
+        * Primary Join:      TaskGroupDefault.id / TaskGroup.taskgroupdefault_id 
+        * Back Populates:    taskgroupdefault
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'TaskGroup',
@@ -18026,11 +18426,12 @@ class TaskGroupDefaultEntity(Entity):
     @property
     def created_by(self):
         """
-         TaskGroupDefault.created_by / User.None
+        TaskGroupDefault.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      TaskGroupDefault.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      TaskGroupDefault.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -18130,11 +18531,12 @@ class TaskGroupDefaultEntity(Entity):
     @property
     def taskgroups(self):
         """
-         TaskGroupDefault.taskgroups / TaskGroup.taskgroupdefault
+        TaskGroupDefault.taskgroups / TaskGroup.taskgroupdefault
 
-         * Relationship Type: o2m
-         * Primary Join:      TaskGroupDefault.id > TaskGroup.taskgroupdefault_id
-         * Back Populates:    taskgroupdefault """
+        * Relationship Type: o2m
+        * Primary Join:      TaskGroupDefault.id / TaskGroup.taskgroupdefault_id 
+        * Back Populates:    taskgroupdefault
+        """
         if 'taskgroups' not in self.DATA:
             x = self._fetch_one_to_many('TaskGroup',
                                      relation_column='taskgroupdefault_id',
@@ -18157,11 +18559,12 @@ class TaskGroupDefaultEntity(Entity):
     @property
     def updated_by(self):
         """
-         TaskGroupDefault.updated_by / User.None
+        TaskGroupDefault.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      TaskGroupDefault.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      TaskGroupDefault.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -18202,41 +18605,45 @@ class TaskWorkList(EntityList):
     @property
     def projects(self):
         """
-         TaskWork.project / Project.taskworks
+        TaskWork.project / Project.taskworks
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskWork.project_id > Project.id
-         * Back Populates:    taskworks """
+        * Relationship Type: m2o
+        * Primary Join:      TaskWork.project_id / Project.id 
+        * Back Populates:    taskworks
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def tasks(self):
         """
-         TaskWork.task / Task.taskwork
+        TaskWork.task / Task.taskwork
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskWork.task_id > Task.id
-         * Back Populates:    taskwork """
+        * Relationship Type: m2o
+        * Primary Join:      TaskWork.task_id / Task.id 
+        * Back Populates:    taskwork
+        """
         return self._fetch_child_links_m2o('Task', 'task_id')
 
     @property
     def taskgroups(self):
         """
-         TaskWork.taskgroup / TaskGroup.taskwork
+        TaskWork.taskgroup / TaskGroup.taskwork
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskWork.taskgroup_id > TaskGroup.id
-         * Back Populates:    taskwork """
+        * Relationship Type: m2o
+        * Primary Join:      TaskWork.taskgroup_id / TaskGroup.id 
+        * Back Populates:    taskwork
+        """
         return self._fetch_child_links_m2o('TaskGroup', 'taskgroup_id')
 
     @property
     def taskwork(self):
         """
-         TaskWork.taskwork / TidsBiffen.taskwork
+        TaskWork.taskwork / TidsBiffen.taskwork
 
-         * Relationship Type: o2m
-         * Primary Join:      TaskWork.id > TidsBiffen.taskwork_id
-         * Back Populates:    taskwork """
+        * Relationship Type: o2m
+        * Primary Join:      TaskWork.id / TidsBiffen.taskwork_id 
+        * Back Populates:    taskwork
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'TidsBiffen',
@@ -18247,11 +18654,12 @@ class TaskWorkList(EntityList):
     @property
     def users(self):
         """
-         TaskWork.user / User.taskwork
+        TaskWork.user / User.taskwork
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskWork.user_id > User.id
-         * Back Populates:    taskwork """
+        * Relationship Type: m2o
+        * Primary Join:      TaskWork.user_id / User.id 
+        * Back Populates:    taskwork
+        """
         return self._fetch_child_links_m2o('User', 'user_id')
 
 
@@ -18310,11 +18718,12 @@ class TaskWorkEntity(Entity):
     @property
     def created_by(self):
         """
-         TaskWork.created_by / User.None
+        TaskWork.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      TaskWork.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      TaskWork.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -18414,11 +18823,12 @@ class TaskWorkEntity(Entity):
     @property
     def project(self):
         """
-         TaskWork.project / Project.taskworks
+        TaskWork.project / Project.taskworks
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskWork.project_id > Project.id
-         * Back Populates:    taskworks """
+        * Relationship Type: m2o
+        * Primary Join:      TaskWork.project_id / Project.id 
+        * Back Populates:    taskworks
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -18478,11 +18888,12 @@ class TaskWorkEntity(Entity):
     @property
     def task(self):
         """
-         TaskWork.task / Task.taskwork
+        TaskWork.task / Task.taskwork
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskWork.task_id > Task.id
-         * Back Populates:    taskwork """
+        * Relationship Type: m2o
+        * Primary Join:      TaskWork.task_id / Task.id 
+        * Back Populates:    taskwork
+        """
         if 'task' not in self.DATA:
             self.DATA['task'] = self.fetch_m2o_single('Task')
         return self.DATA['task']
@@ -18502,11 +18913,12 @@ class TaskWorkEntity(Entity):
     @property
     def taskgroup(self):
         """
-         TaskWork.taskgroup / TaskGroup.taskwork
+        TaskWork.taskgroup / TaskGroup.taskwork
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskWork.taskgroup_id > TaskGroup.id
-         * Back Populates:    taskwork """
+        * Relationship Type: m2o
+        * Primary Join:      TaskWork.taskgroup_id / TaskGroup.id 
+        * Back Populates:    taskwork
+        """
         if 'taskgroup' not in self.DATA:
             self.DATA['taskgroup'] = self.fetch_m2o_single('Taskgroup')
         return self.DATA['taskgroup']
@@ -18534,11 +18946,12 @@ class TaskWorkEntity(Entity):
     @property
     def taskwork(self):
         """
-         TaskWork.taskwork / TidsBiffen.taskwork
+        TaskWork.taskwork / TidsBiffen.taskwork
 
-         * Relationship Type: o2m
-         * Primary Join:      TaskWork.id > TidsBiffen.taskwork_id
-         * Back Populates:    taskwork """
+        * Relationship Type: o2m
+        * Primary Join:      TaskWork.id / TidsBiffen.taskwork_id 
+        * Back Populates:    taskwork
+        """
         if 'taskwork' not in self.DATA:
             x = self._fetch_one_to_many('TidsBiffen',
                                      relation_column='taskwork_id',
@@ -18561,11 +18974,12 @@ class TaskWorkEntity(Entity):
     @property
     def updated_by(self):
         """
-         TaskWork.updated_by / User.None
+        TaskWork.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      TaskWork.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      TaskWork.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -18593,11 +19007,12 @@ class TaskWorkEntity(Entity):
     @property
     def user(self):
         """
-         TaskWork.user / User.taskwork
+        TaskWork.user / User.taskwork
 
-         * Relationship Type: m2o
-         * Primary Join:      TaskWork.user_id > User.id
-         * Back Populates:    taskwork """
+        * Relationship Type: m2o
+        * Primary Join:      TaskWork.user_id / User.id 
+        * Back Populates:    taskwork
+        """
         if 'user' not in self.DATA:
             self.DATA['user'] = self.fetch_m2o_single('User')
         return self.DATA['user']
@@ -18630,11 +19045,12 @@ class TidsBiffenList(EntityList):
     @property
     def taskworks(self):
         """
-         TidsBiffen.taskwork / TaskWork.taskwork
+        TidsBiffen.taskwork / TaskWork.taskwork
 
-         * Relationship Type: m2o
-         * Primary Join:      TidsBiffen.taskwork_id > TaskWork.id
-         * Back Populates:    taskwork """
+        * Relationship Type: m2o
+        * Primary Join:      TidsBiffen.taskwork_id / TaskWork.id 
+        * Back Populates:    taskwork
+        """
         return self._fetch_child_links_m2o('TaskWork', 'taskwork_id')
 
 
@@ -18701,11 +19117,12 @@ class TidsBiffenEntity(Entity):
     @property
     def taskwork(self):
         """
-         TidsBiffen.taskwork / TaskWork.taskwork
+        TidsBiffen.taskwork / TaskWork.taskwork
 
-         * Relationship Type: m2o
-         * Primary Join:      TidsBiffen.taskwork_id > TaskWork.id
-         * Back Populates:    taskwork """
+        * Relationship Type: m2o
+        * Primary Join:      TidsBiffen.taskwork_id / TaskWork.id 
+        * Back Populates:    taskwork
+        """
         if 'taskwork' not in self.DATA:
             self.DATA['taskwork'] = self.fetch_m2o_single('Taskwork')
         return self.DATA['taskwork']
@@ -18762,11 +19179,12 @@ class UserList(EntityList, _TaskMixin):
     @property
     def computers(self):
         """
-         User.computers / Computer.user
+        User.computers / Computer.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > Computer.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / Computer.user_id 
+        * Back Populates:    user
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Computer',
@@ -18777,11 +19195,12 @@ class UserList(EntityList, _TaskMixin):
     @property
     def dconfig(self):
         """
-         User.dconfig / Config.user
+        User.dconfig / Config.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > Config.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / Config.user_id 
+        * Back Populates:    user
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Config',
@@ -18792,11 +19211,12 @@ class UserList(EntityList, _TaskMixin):
     @property
     def positions(self):
         """
-         User.positions / Position.user
+        User.positions / Position.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > Position.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / Position.user_id 
+        * Back Populates:    user
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Position',
@@ -18807,11 +19227,12 @@ class UserList(EntityList, _TaskMixin):
     @property
     def services(self):
         """
-         User.services / UserService.user
+        User.services / UserService.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > UserService.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / UserService.user_id 
+        * Back Populates:    user
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'UserService',
@@ -18822,11 +19243,12 @@ class UserList(EntityList, _TaskMixin):
     @property
     def software(self):
         """
-         User.software / SoftwareAssignment.user
+        User.software / SoftwareAssignment.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > SoftwareAssignment.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / SoftwareAssignment.user_id 
+        * Back Populates:    user
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'SoftwareAssignment',
@@ -18837,11 +19259,11 @@ class UserList(EntityList, _TaskMixin):
     @property
     def tasks(self):
         """
-         User.tasks / Task.users
+        User.tasks / Task.users
 
-         * Relationship Type: m2m
-         * Primary Join:      User.id > Task.users
-         * Back Populates:    users """
+        * Relationship Type: m2m
+        * Secondary table:   x_Task_User
+        """
         x = self._fetch_many_to_many(other_type='Task',
                                      here_backref='tasks',
                                      there_backref='users',
@@ -18851,11 +19273,12 @@ class UserList(EntityList, _TaskMixin):
     @property
     def taskwork(self):
         """
-         User.taskwork / TaskWork.user
+        User.taskwork / TaskWork.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > TaskWork.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / TaskWork.user_id 
+        * Back Populates:    user
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'TaskWork',
@@ -18927,11 +19350,12 @@ class UserEntity(Entity, _TaskMixin):
     @property
     def computers(self):
         """
-         User.computers / Computer.user
+        User.computers / Computer.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > Computer.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / Computer.user_id 
+        * Back Populates:    user
+        """
         if 'computers' not in self.DATA:
             x = self._fetch_one_to_many('Computer',
                                      relation_column='user_id',
@@ -18962,11 +19386,12 @@ class UserEntity(Entity, _TaskMixin):
     @property
     def created_by(self):
         """
-         User.created_by / User.None
+        User.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      User.created_by_id > User.created_by_id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      User.created_by_id / User.created_by_id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -19002,11 +19427,12 @@ class UserEntity(Entity, _TaskMixin):
     @property
     def dconfig(self):
         """
-         User.dconfig / Config.user
+        User.dconfig / Config.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > Config.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / Config.user_id 
+        * Back Populates:    user
+        """
         if 'dconfig' not in self.DATA:
             x = self._fetch_one_to_many('Config',
                                      relation_column='user_id',
@@ -19173,11 +19599,12 @@ class UserEntity(Entity, _TaskMixin):
     @property
     def positions(self):
         """
-         User.positions / Position.user
+        User.positions / Position.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > Position.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / Position.user_id 
+        * Back Populates:    user
+        """
         if 'positions' not in self.DATA:
             x = self._fetch_one_to_many('Position',
                                      relation_column='user_id',
@@ -19224,11 +19651,12 @@ class UserEntity(Entity, _TaskMixin):
     @property
     def services(self):
         """
-         User.services / UserService.user
+        User.services / UserService.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > UserService.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / UserService.user_id 
+        * Back Populates:    user
+        """
         if 'services' not in self.DATA:
             x = self._fetch_one_to_many('UserService',
                                      relation_column='user_id',
@@ -19251,11 +19679,12 @@ class UserEntity(Entity, _TaskMixin):
     @property
     def software(self):
         """
-         User.software / SoftwareAssignment.user
+        User.software / SoftwareAssignment.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > SoftwareAssignment.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / SoftwareAssignment.user_id 
+        * Back Populates:    user
+        """
         if 'software' not in self.DATA:
             x = self._fetch_one_to_many('SoftwareAssignment',
                                      relation_column='user_id',
@@ -19278,11 +19707,11 @@ class UserEntity(Entity, _TaskMixin):
     @property
     def tasks(self):
         """
-         User.tasks / Task.users
+        User.tasks / Task.users
 
-         * Relationship Type: m2m
-         * Primary Join:      User.id > Task.users
-         * Back Populates:    users """
+        * Relationship Type: m2m
+        * Secondary table:   x_Task_User
+        """
         if 'tasks' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Task',
                                          here_backref='tasks',
@@ -19298,11 +19727,12 @@ class UserEntity(Entity, _TaskMixin):
     @property
     def taskwork(self):
         """
-         User.taskwork / TaskWork.user
+        User.taskwork / TaskWork.user
 
-         * Relationship Type: o2m
-         * Primary Join:      User.id > TaskWork.user_id
-         * Back Populates:    user """
+        * Relationship Type: o2m
+        * Primary Join:      User.id / TaskWork.user_id 
+        * Back Populates:    user
+        """
         if 'taskwork' not in self.DATA:
             x = self._fetch_one_to_many('TaskWork',
                                      relation_column='user_id',
@@ -19341,11 +19771,12 @@ class UserEntity(Entity, _TaskMixin):
     @property
     def updated_by(self):
         """
-         User.updated_by / User.None
+        User.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      User.updated_by_id > User.updated_by_id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      User.updated_by_id / User.updated_by_id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -19378,21 +19809,23 @@ class UserServiceList(EntityList):
     @property
     def services(self):
         """
-         UserService.service / Service.user_service
+        UserService.service / Service.user_service
 
-         * Relationship Type: m2o
-         * Primary Join:      UserService.service_id > Service.id
-         * Back Populates:    user_service """
+        * Relationship Type: m2o
+        * Primary Join:      UserService.service_id / Service.id 
+        * Back Populates:    user_service
+        """
         return self._fetch_child_links_m2o('Service', 'service_id')
 
     @property
     def users(self):
         """
-         UserService.user / User.services
+        UserService.user / User.services
 
-         * Relationship Type: m2o
-         * Primary Join:      UserService.user_id > User.id
-         * Back Populates:    services """
+        * Relationship Type: m2o
+        * Primary Join:      UserService.user_id / User.id 
+        * Back Populates:    services
+        """
         return self._fetch_child_links_m2o('User', 'user_id')
 
 
@@ -19435,11 +19868,12 @@ class UserServiceEntity(Entity):
     @property
     def created_by(self):
         """
-         UserService.created_by / User.None
+        UserService.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      UserService.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      UserService.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -19555,11 +19989,12 @@ class UserServiceEntity(Entity):
     @property
     def service(self):
         """
-         UserService.service / Service.user_service
+        UserService.service / Service.user_service
 
-         * Relationship Type: m2o
-         * Primary Join:      UserService.service_id > Service.id
-         * Back Populates:    user_service """
+        * Relationship Type: m2o
+        * Primary Join:      UserService.service_id / Service.id 
+        * Back Populates:    user_service
+        """
         if 'service' not in self.DATA:
             self.DATA['service'] = self.fetch_m2o_single('Service')
         return self.DATA['service']
@@ -19635,11 +20070,12 @@ class UserServiceEntity(Entity):
     @property
     def updated_by(self):
         """
-         UserService.updated_by / User.None
+        UserService.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      UserService.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      UserService.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']
@@ -19667,11 +20103,12 @@ class UserServiceEntity(Entity):
     @property
     def user(self):
         """
-         UserService.user / User.services
+        UserService.user / User.services
 
-         * Relationship Type: m2o
-         * Primary Join:      UserService.user_id > User.id
-         * Back Populates:    services """
+        * Relationship Type: m2o
+        * Primary Join:      UserService.user_id / User.id 
+        * Back Populates:    services
+        """
         if 'user' not in self.DATA:
             self.DATA['user'] = self.fetch_m2o_single('User')
         return self.DATA['user']
@@ -19712,11 +20149,12 @@ class VersionList(EntityList):
     @property
     def customcolumns(self):
         """
-         Version.customcolumns / CustomColumn.version
+        Version.customcolumns / CustomColumn.version
 
-         * Relationship Type: o2m
-         * Primary Join:      Version.id > CustomColumn.version_id
-         * Back Populates:    version """
+        * Relationship Type: o2m
+        * Primary Join:      Version.id / CustomColumn.version_id 
+        * Back Populates:    version
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CustomColumn',
@@ -19727,11 +20165,12 @@ class VersionList(EntityList):
     @property
     def cut_items(self):
         """
-         Version.cut_items / CutItem.version
+        Version.cut_items / CutItem.version
 
-         * Relationship Type: o2m
-         * Primary Join:      Version.id > CutItem.version_id
-         * Back Populates:    version """
+        * Relationship Type: o2m
+        * Primary Join:      Version.id / CutItem.version_id 
+        * Back Populates:    version
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'CutItem',
@@ -19742,11 +20181,11 @@ class VersionList(EntityList):
     @property
     def cutlists(self):
         """
-         Version.cutlists / Cutlist.versions
+        Version.cutlists / Cutlist.versions
 
-         * Relationship Type: m2m
-         * Primary Join:      Version.id > Cutlist.versions
-         * Back Populates:    versions """
+        * Relationship Type: m2m
+        * Secondary table:   x_Version_Cutlist
+        """
         x = self._fetch_many_to_many(other_type='Cutlist',
                                      here_backref='cutlists',
                                      there_backref='versions',
@@ -19758,11 +20197,11 @@ class VersionList(EntityList):
     @property
     def notes(self):
         """
-         Version.notes / Note.versions
+        Version.notes / Note.versions
 
-         * Relationship Type: m2m
-         * Primary Join:      Version.id > Note.versions
-         * Back Populates:    versions """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Version
+        """
         x = self._fetch_many_to_many(other_type='Note',
                                      here_backref='notes',
                                      there_backref='versions',
@@ -19772,11 +20211,12 @@ class VersionList(EntityList):
     @property
     def play_items(self):
         """
-         Version.play_items / PlayItem.version
+        Version.play_items / PlayItem.version
 
-         * Relationship Type: o2m
-         * Primary Join:      Version.id > PlayItem.version_id
-         * Back Populates:    version """
+        * Relationship Type: o2m
+        * Primary Join:      Version.id / PlayItem.version_id 
+        * Back Populates:    version
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'PlayItem',
@@ -19787,11 +20227,11 @@ class VersionList(EntityList):
     @property
     def playlists(self):
         """
-         Version.playlists / Playlist.versions
+        Version.playlists / Playlist.versions
 
-         * Relationship Type: m2m
-         * Primary Join:      Version.id > Playlist.versions
-         * Back Populates:    versions """
+        * Relationship Type: m2m
+        * Secondary table:   x_Version_Playlist
+        """
         x = self._fetch_many_to_many(other_type='Playlist',
                                      here_backref='playlists',
                                      there_backref='versions',
@@ -19801,21 +20241,23 @@ class VersionList(EntityList):
     @property
     def projects(self):
         """
-         Version.project / Project.versions
+        Version.project / Project.versions
 
-         * Relationship Type: m2o
-         * Primary Join:      Version.project_id > Project.id
-         * Back Populates:    versions """
+        * Relationship Type: m2o
+        * Primary Join:      Version.project_id / Project.id 
+        * Back Populates:    versions
+        """
         return self._fetch_child_links_m2o('Project', 'project_id')
 
     @property
     def renderjobs(self):
         """
-         Version.renderjobs / Renderjob.version
+        Version.renderjobs / Renderjob.version
 
-         * Relationship Type: o2m
-         * Primary Join:      Version.id > Renderjob.version_id
-         * Back Populates:    version """
+        * Relationship Type: o2m
+        * Primary Join:      Version.id / Renderjob.version_id 
+        * Back Populates:    version
+        """
         return FetchOneToMany(
 		    entity = self,
 		    link_type = 'Renderjob',
@@ -19826,31 +20268,34 @@ class VersionList(EntityList):
     @property
     def sequences(self):
         """
-         Version.sequence / Sequence.versions
+        Version.sequence / Sequence.versions
 
-         * Relationship Type: m2o
-         * Primary Join:      Version.sequence_id > Sequence.id
-         * Back Populates:    versions """
+        * Relationship Type: m2o
+        * Primary Join:      Version.sequence_id / Sequence.id 
+        * Back Populates:    versions
+        """
         return self._fetch_child_links_m2o('Sequence', 'sequence_id')
 
     @property
     def shots(self):
         """
-         Version.shot / Shot.versions
+        Version.shot / Shot.versions
 
-         * Relationship Type: m2o
-         * Primary Join:      Version.shot_id > Shot.id
-         * Back Populates:    versions """
+        * Relationship Type: m2o
+        * Primary Join:      Version.shot_id / Shot.id 
+        * Back Populates:    versions
+        """
         return self._fetch_child_links_m2o('Shot', 'shot_id')
 
     @property
     def takes(self):
         """
-         Version.take / Take.versions
+        Version.take / Take.versions
 
-         * Relationship Type: m2o
-         * Primary Join:      Version.take_id > Take.id
-         * Back Populates:    versions """
+        * Relationship Type: m2o
+        * Primary Join:      Version.take_id / Take.id 
+        * Back Populates:    versions
+        """
         return self._fetch_child_links_m2o('Take', 'take_id')
 
 
@@ -19949,11 +20394,12 @@ class VersionEntity(Entity):
     @property
     def created_by(self):
         """
-         Version.created_by / User.None
+        Version.created_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Version.created_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Version.created_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'created_by' not in self.DATA:
             self.DATA['created_by'] = self._get_one_sided('created_by', 'User', )
         return self.DATA['created_by']
@@ -19989,11 +20435,12 @@ class VersionEntity(Entity):
     @property
     def customcolumns(self):
         """
-         Version.customcolumns / CustomColumn.version
+        Version.customcolumns / CustomColumn.version
 
-         * Relationship Type: o2m
-         * Primary Join:      Version.id > CustomColumn.version_id
-         * Back Populates:    version """
+        * Relationship Type: o2m
+        * Primary Join:      Version.id / CustomColumn.version_id 
+        * Back Populates:    version
+        """
         if 'customcolumns' not in self.DATA:
             x = self._fetch_one_to_many('CustomColumn',
                                      relation_column='version_id',
@@ -20008,11 +20455,12 @@ class VersionEntity(Entity):
     @property
     def cut_items(self):
         """
-         Version.cut_items / CutItem.version
+        Version.cut_items / CutItem.version
 
-         * Relationship Type: o2m
-         * Primary Join:      Version.id > CutItem.version_id
-         * Back Populates:    version """
+        * Relationship Type: o2m
+        * Primary Join:      Version.id / CutItem.version_id 
+        * Back Populates:    version
+        """
         if 'cut_items' not in self.DATA:
             x = self._fetch_one_to_many('CutItem',
                                      relation_column='version_id',
@@ -20027,11 +20475,11 @@ class VersionEntity(Entity):
     @property
     def cutlists(self):
         """
-         Version.cutlists / Cutlist.versions
+        Version.cutlists / Cutlist.versions
 
-         * Relationship Type: m2m
-         * Primary Join:      Version.id > Cutlist.versions
-         * Back Populates:    versions """
+        * Relationship Type: m2m
+        * Secondary table:   x_Version_Cutlist
+        """
         if 'cutlists' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Cutlist',
                                          here_backref='cutlists',
@@ -20209,11 +20657,11 @@ class VersionEntity(Entity):
     @property
     def notes(self):
         """
-         Version.notes / Note.versions
+        Version.notes / Note.versions
 
-         * Relationship Type: m2m
-         * Primary Join:      Version.id > Note.versions
-         * Back Populates:    versions """
+        * Relationship Type: m2m
+        * Secondary table:   x_Note_Version
+        """
         if 'notes' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Note',
                                          here_backref='notes',
@@ -20261,11 +20709,12 @@ class VersionEntity(Entity):
     @property
     def play_items(self):
         """
-         Version.play_items / PlayItem.version
+        Version.play_items / PlayItem.version
 
-         * Relationship Type: o2m
-         * Primary Join:      Version.id > PlayItem.version_id
-         * Back Populates:    version """
+        * Relationship Type: o2m
+        * Primary Join:      Version.id / PlayItem.version_id 
+        * Back Populates:    version
+        """
         if 'play_items' not in self.DATA:
             x = self._fetch_one_to_many('PlayItem',
                                      relation_column='version_id',
@@ -20280,11 +20729,11 @@ class VersionEntity(Entity):
     @property
     def playlists(self):
         """
-         Version.playlists / Playlist.versions
+        Version.playlists / Playlist.versions
 
-         * Relationship Type: m2m
-         * Primary Join:      Version.id > Playlist.versions
-         * Back Populates:    versions """
+        * Relationship Type: m2m
+        * Secondary table:   x_Version_Playlist
+        """
         if 'playlists' not in self.DATA:
             x = self._fetch_many_to_many(other_type='Playlist',
                                          here_backref='playlists',
@@ -20300,11 +20749,12 @@ class VersionEntity(Entity):
     @property
     def project(self):
         """
-         Version.project / Project.versions
+        Version.project / Project.versions
 
-         * Relationship Type: m2o
-         * Primary Join:      Version.project_id > Project.id
-         * Back Populates:    versions """
+        * Relationship Type: m2o
+        * Primary Join:      Version.project_id / Project.id 
+        * Back Populates:    versions
+        """
         if 'project' not in self.DATA:
             self.DATA['project'] = self.fetch_m2o_single('Project')
         return self.DATA['project']
@@ -20332,11 +20782,12 @@ class VersionEntity(Entity):
     @property
     def renderjobs(self):
         """
-         Version.renderjobs / Renderjob.version
+        Version.renderjobs / Renderjob.version
 
-         * Relationship Type: o2m
-         * Primary Join:      Version.id > Renderjob.version_id
-         * Back Populates:    version """
+        * Relationship Type: o2m
+        * Primary Join:      Version.id / Renderjob.version_id 
+        * Back Populates:    version
+        """
         if 'renderjobs' not in self.DATA:
             x = self._fetch_one_to_many('Renderjob',
                                      relation_column='version_id',
@@ -20375,11 +20826,12 @@ class VersionEntity(Entity):
     @property
     def sequence(self):
         """
-         Version.sequence / Sequence.versions
+        Version.sequence / Sequence.versions
 
-         * Relationship Type: m2o
-         * Primary Join:      Version.sequence_id > Sequence.id
-         * Back Populates:    versions """
+        * Relationship Type: m2o
+        * Primary Join:      Version.sequence_id / Sequence.id 
+        * Back Populates:    versions
+        """
         if 'sequence' not in self.DATA:
             self.DATA['sequence'] = self.fetch_m2o_single('Sequence')
         return self.DATA['sequence']
@@ -20399,11 +20851,12 @@ class VersionEntity(Entity):
     @property
     def shot(self):
         """
-         Version.shot / Shot.versions
+        Version.shot / Shot.versions
 
-         * Relationship Type: m2o
-         * Primary Join:      Version.shot_id > Shot.id
-         * Back Populates:    versions """
+        * Relationship Type: m2o
+        * Primary Join:      Version.shot_id / Shot.id 
+        * Back Populates:    versions
+        """
         if 'shot' not in self.DATA:
             self.DATA['shot'] = self.fetch_m2o_single('Shot')
         return self.DATA['shot']
@@ -20487,11 +20940,12 @@ class VersionEntity(Entity):
     @property
     def take(self):
         """
-         Version.take / Take.versions
+        Version.take / Take.versions
 
-         * Relationship Type: m2o
-         * Primary Join:      Version.take_id > Take.id
-         * Back Populates:    versions """
+        * Relationship Type: m2o
+        * Primary Join:      Version.take_id / Take.id 
+        * Back Populates:    versions
+        """
         if 'take' not in self.DATA:
             self.DATA['take'] = self.fetch_m2o_single('Take')
         return self.DATA['take']
@@ -20519,11 +20973,12 @@ class VersionEntity(Entity):
     @property
     def updated_by(self):
         """
-         Version.updated_by / User.None
+        Version.updated_by (no backref)
 
-         * Relationship Type: one_sided
-         * Primary Join:      Version.updated_by_id > User.id
-         * Back Populates:    None """
+        * Relationship Type: one_sided
+        * Primary Join:      Version.updated_by_id / User.id 
+        * Back Populates:    None
+        """
         if 'updated_by' not in self.DATA:
             self.DATA['updated_by'] = self._get_one_sided('updated_by', 'User', )
         return self.DATA['updated_by']

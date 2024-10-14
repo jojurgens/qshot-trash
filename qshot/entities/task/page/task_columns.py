@@ -25,7 +25,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('hack',         '.',            'str',        False,   {'hidden':True, 'private':True}),
 			(sortColumn,     '',             'int',        False,   {'hidden':True, 'private':True}),
 			('thumbnail',    '',             'filmstrip',  False,   {}),
-			('id',           '',             'id',         False,   {'hidden': True}),
+			('id',           '',             'id',         False,   {'columnGroup': 'Auditing', 'hidden': True}),
+			('pj',           'Projectal uuid','str',       True,    {'columnGroup': 'Auditing', 'hidden': True}),
 			TaskProjectColumn(),
 			TaskStepColumn(gridConfig=gridConfig),
 			TaskLinkColumn('link', ),
@@ -43,24 +44,17 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('priority',     '',             'int',        True,   {'cellDelegateClass': entity_columns.PriorityDelegate,
 																	'hidden': qclock}),
 			('custom_task',  '',             'bool',       True,   {'hidden':True}),
-			('start_date',  'Start Date',    'datetime',   True,   {'hidden': True, 'private': True,
+			('start_date',  'Start Date',    'datetime',   True,   {'hidden': True,
 																	'cellDelegateClass': icon_columns.IconTextDelegate,
 																	'cellContextMenu': task_menu.TaskDateMenu
 																   }),
-			('due_date',    'Due Date',     'datetime',     True,  {'hidden': True, 'private': True,
+			('due_date',    'Due Date',     'datetime',     True,  {'hidden': True,
 																	'cellDelegateClass': icon_columns.IconTextDelegate,
 																	'cellContextMenu': task_menu.TaskDateMenu
 																   }),
 
 			('bid_days',     'Bid',          'float',      True,   {'hidden': qclock, 'dataSetter': roundedFloatSetter}),
 			('days_adjust',  'Adjust',       'float',      True,   {'hidden': True}),
-			# Disabled until updated for QClock:
-
-##			('worked1_days', 'Worked\n(Ttrptx)',  'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
-##			('remain1_days', 'Remain\n(Ttrptx)',  'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
-##
-##			('worked2_days',  'Worked\n(Qore)',   'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
-##			('remain2_days',  'Remain\n(Qore)',   'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
 
 			(c.TASK_WORKED,   'Worked',           'float', True,   {'dataSetter': roundedFloatSetter}),
 			(c.TASK_REMAIN,   'Remain',           'float', True,   {'dataSetter': roundedFloatSetter}),

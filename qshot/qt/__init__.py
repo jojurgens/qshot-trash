@@ -108,6 +108,9 @@ if not _qshot_bootstrap.NO_QT:
 	from . import QtCore
 	QtWidgets = QtGui # type: ignore
 	Qt = QtCore.Qt    # type: ignore
+##else:
+##	print('No Qt for you!')
+##	QtGui = QtCore = QtWidgets = Qt = object   # type: ignore
 
 
 def _import_qtest():

@@ -11,6 +11,25 @@ from .config import ATTRIBUTE_KEYS, TABLE_IDS
 RAW = False
 
 class EventLog(DeclarativeBase):
+	"""
+	ORM model for logging events related to database changes.
+
+	Stores information about changes made to entities, including the user,
+	type of change, and the old/new values of attributes.
+
+	Attributes:
+		* id: Primary key of the event log.
+		* user: User responsible for the change.
+		* event_type: Type of event (e.g., insert, update).
+		* entity_type: Type of entity being modified.
+		* entity_name: Name of the entity.
+		* attribute_name: Name of the attribute being modified.
+		* old_value: Old value before the change.
+		* new_value: New value after the change.
+		* created_at: Timestamp of when the event occurred.
+		* entity_id: ID of the affected entity.
+		* projectname: Name of the project, if applicable.
+	"""
 	__tablename__ = 'eventlog'
 	_session = None
 	_ENTITIES = []
@@ -42,12 +61,18 @@ class EventLog(DeclarativeBase):
 		self.session_name = qshot._SESSION_NAME
 
 	def add_to_session(self):
+		"""
+		Adds the current EventLog instance to the session, unless RAW mode is enabled.
+		"""
 		self._ENTITIES.append(self)
 		if not RAW:
 			self.session.add(self)
 
 	@classmethod
 	def commit(cls):
+		"""
+		Commits all collected EventLog entries to the database, or inserts them in RAW mode.
+		"""
 		if not cls._ENTITIES:
 			return
 		if not RAW:
@@ -67,6 +92,9 @@ class EventLog(DeclarativeBase):
 	# ---------------------------------------------
 
 	def _get_session(cls):
+		"""
+		Fetches the EventLog session instance, initializing it if necessary.
+		"""
 		if not cls._session:
 			from . import session
 			cls._session = session.EVENTLOG_SESSION
@@ -83,34 +111,50 @@ class EventLog(DeclarativeBase):
 
 	@classmethod
 	def columns(class_):
+		"""
+		Returns a dict of the column names for the current EventLog model.
+		"""
 		from sqlalchemy.orm import class_mapper
 		columns = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
 		return columns
 
-	# ---------------------------------------------
-
 	@classmethod
 	def query(cls):
+		"""
+		Returns a query object for retrieving EventLog entries.
+		"""
 		return cls.session.query(EventLog)
 
 	@sq.orm.validates('attribute_name')
 	def validate_attribute_name(self, key, value):
+		"""
+		Validates attribute names and assigns attribute_id using the ATTRIBUTE_KEYS dict.
+		"""
 		self.attribute_id = ATTRIBUTE_KEYS.get(value)
 		return value
 
 	@sq.orm.validates('entity_name')
 	def validate_entity_name(self, key, value):
+		"""
+		Truncates entity names if they exceed 127 characters.
+		"""
 		if value:
 			return value[:127]
 		return value
 
 	@sq.orm.validates('entity_type')
 	def validate_entity_type(self, key, value):
+		"""
+		Sets table_id based on the entity type using TABLE_IDS dict.
+		"""
 		self.table_id = TABLE_IDS.get(value)
 		return value
 
 	@sq.orm.validates('old_value', 'new_value')
 	def validate_value(self, key, value):
-		if isinstance(value, basestring) and len(value)>2047:
+		"""
+		Truncates attribute values if they exceed 2047 characters.
+		"""
+		if isinstance(value, basestring) and len(value) > 2047:
 			value = value[:2047]
 		return value

@@ -2,7 +2,14 @@
 #       so they can't actually be used at the same time!
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
+from __future__ import absolute_import
 from qshot.qsix import basestring, long, map2
+
+import sys
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 if __name__=='__main__':
 	if 'api2' in __file__:
@@ -25,15 +32,16 @@ __all__ = [
 	'TagCacheOld', 'TagCacheNew', 'GigaCache'
 ]
 
+
 import time
 import datetime as dt
 import qshot
 from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
 import qshot.thumbnail
+import qshot.lib.qtemplates as qtp
 from . import _base
 from . import db
-import qshot.lib.qtemplates as qtp
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -352,7 +360,15 @@ class TagCacheNew(TagCacheOld):
 
 
 class ProjectCache(object):
-	"""New cleaned up version of ProjectCache with several improvements:
+	"""
+		huh?
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_more_projects_hack')
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_projects_from_lastyear')
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_testprojects')
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_first_projects')
+		qshot.RAISE_HELL('deprecated: ProjectCache.count_users')
+		
+	New cleaned up version of ProjectCache with several improvements:
 
 	* Fetches data for ALL projects EVER
 	* No funky helper methods
@@ -395,7 +411,13 @@ class ProjectCache(object):
 			})
 		else:
 			from .find import _fnd
-			projects = _fnd('Project', add_custom_columns=False, map_entity=True)
+			projects = _fnd(
+				'Project',
+				add_custom_columns=False,
+				map_entity=True,
+				query_name='ProjectCache._fetch',
+				api2=0
+			)
 			projects.execute()
 			tm2 = time.time()
 			projects.fetch_custom_columns(all_entities=True)
@@ -414,8 +436,8 @@ class ProjectCache(object):
 			else:
 				prj['path_mac'] = ''
 
-		if (qshot._MAC or qshot._FAKE_MAC) and prj['path_mac']:
-			prj['path_root'] = prj['path_mac']
+			if (qshot._MAC or qshot._FAKE_MAC) and prj['path_mac']:
+				prj['path_root'] = prj['path_mac']
 
 		cls._all = projects
 		cls._by_code = {pr.code: pr for pr in projects}

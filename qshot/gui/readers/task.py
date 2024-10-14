@@ -10,8 +10,6 @@ import qshot.sql.helpers as sqh
 from . import taskwork as twread
 from qshot.qsix import map2
 
-PRTIME = loggers.print_timing
-
 HRS_PER_DAY = 7.5  # dbconfig
 _NO_TASKWORKS = {
     'remain1_days': 0,

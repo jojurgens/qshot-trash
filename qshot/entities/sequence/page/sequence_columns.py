@@ -16,40 +16,41 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
 		EDIT = qshot.DEBUGMODE # enables editing on some columns
-
+		toolTips = {
+		    'location': (
+		        'Summary of all set assets assigned to shots in sequence.'
+		        ' Not editable - you must assign assets to the shots'
+			),
+			'char_names': (
+				'Summary of all character assets assigned to shots in sequence.'
+				' Not editable - you must assign assets to the shots.'
+				)
+			}
 		columns = [
-			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
-			('thumbnail',     '',   'filmstrip',   False,   {'hidden': False}),
-			('id',            '',          'id',   False,   {'hidden': True}),
-		    qshot.gui.columns.status.StatusColumn(width=20, gridConfig = gridConfig),
-			('code',          'Name',      'str',  True,   {'wordwrap': False}),
-			('title',         '',          'str',  True,   {}),
-		    current_step.CurrentStepColumn(width=100, gridConfig=gridConfig),
-			('production_order','Priority',  'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate}),
-			('sequence_type',   'Type',      'str',  True, {}),
-		    tagEditor.TagColumn1(),
-			('cut_duration',   'Frames',    'int',  EDIT,  {}),
-			('seconds',        '',          'int',  EDIT,  {'dataSetter': self.dataSetter_seconds}),
-			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
-			#('seq_grouping',   '',          'str',  True,  {'hidden': True}),
+			('hack',            '.',             'str',       False, {'width': 15, 'hidden': True, 'private': True}),
+			('thumbnail',       '',              'filmstrip', False, {'hidden': False}),
+			('id',              '',              'id',        False, {'hidden': True}),
+			('pj',              'Projectal uuid', 'str',      True,  {'hidden': True, 'columnGroup': 'Auditing'}),
 
-			('shot_count',     '',          'int',  EDIT,  {}),
-		    entity_columns.NoteCountColumn('_note_count'),
+			qshot.gui.columns.status.StatusColumn(width=20, gridConfig=gridConfig),
+			('code',            'Name',          'str',       True,  {'wordwrap': False}),
+			('title',           '',              'str',       True,  {}),
 
-			('location',       'Sets',         'str',      True   , {
-				'wordwrap': True,
-				'headerToolTip': (
-					'Summary of all set assets assigned to shots in sequence.'
-					' Not editable - you must assign assets to the shots'
-			)}),
-		    ('time_of_day',    '',         'str',      True   , {}),
-		    ('char_names',    'Chars',     'str',      False  , {
-				'headerToolTip': ('Summary of all character assets assigned to shots in sequence.'
-								  ' Not editable - you must assign assets to the shots.')}),
+			current_step.CurrentStepColumn(width=100, gridConfig=gridConfig),
+			('production_order','Priority',      'int',       True,  {'cellDelegateClass': entity_columns.PriorityDelegate}),
+			('sequence_type',   'Type',          'str',       True,  {}),
 
-			('description',   '',          'str',  True,   {'wordwrap': True,
-		                                                    'lineBreaks': True,
-		                                                    'showCellTooltip': True})
+			tagEditor.TagColumn1(),
+			('cut_duration',    'Frames',        'int',       EDIT,  {}),
+			('seconds',         '',              'int',       EDIT,  {'dataSetter': self.dataSetter_seconds}),
+			('audio',           '',              'str',       True,  {'wordwrap': True, 'hidden': True}),
+			('shot_count',      '',              'int',       EDIT,  {}),
+
+			entity_columns.NoteCountColumn('_note_count'),
+			('location',        'Sets',          'str',       True,  {'wordwrap': True, 'headerToolTip': toolTips['location']}),
+			('time_of_day',     '',              'str',       True,  {}),
+			('char_names',      'Chars',         'str',       False, {'headerToolTip': toolTips['char_names']}),
+			('description',     '',              'str',       True,  {'wordwrap': True, 'lineBreaks': True, 'showCellTooltip': True})
 		]
 		return columns
 

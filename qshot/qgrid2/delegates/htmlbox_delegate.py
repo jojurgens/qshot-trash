@@ -10,7 +10,7 @@ import qshot.qt.style as qtstyle
 import qshot.config as QCONFIG
 
 from . import delegates_filmstrip
-from . import delegates_filmstrip_load
+from . import delegates_scratch as scratch
 ttime = delegates_filmstrip.ttime
 
 import qshot.icons2 as _qicons
@@ -82,6 +82,13 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 		#item, colConfig, rowSourceData, filmstrip, thumbnail = _getData(self, index)
 		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail \
 		    = self._getData(index)
+		if delegates_filmstrip._CLEAN_2024:
+			self.x_colConfigX = colConfigX
+			self.x_rowDataX = rowDataX
+			self.x_cellDataX = cellDataX
+			self.x_filmstrip = filmstrip
+			self.x_thumbnail = thumbnail
+
 		if itemX is None:
 			#This happened with ClickTest in Maya.
 			# Can't remember to have seen it elsewhere
@@ -100,9 +107,19 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 		# Do paint
 		if not thumbnail:
 			thumbnail = self._transparentThumbnail
-		self._paintFilmStrip(painter, option, index,
-							 itemX, colConfigX, rowDataX, cellDataX,
-							 filmstrip, thumbnail)
+			self.x_thumbnail = thumbnail
+
+		self._paintFilmStrip(
+			painter, option, index,
+			itemX, colConfigX, rowDataX, cellDataX,
+			filmstrip, thumbnail,
+			#thumbnailRect = QtCore.QRect(
+			#	r.x() + 5,
+			#	r.y() - 20,
+			#	r.width() - 100,
+			#	r.height() - 100
+			#)
+		)
 
 		self._TIMING['total+paint'] += ttime()-tm_total
 		self._TIMING['paint'] += ttime()-tm_paint
@@ -168,21 +185,25 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 		if not doc:
 			doc = QtGui.QTextDocument(self)
 
-		from . import delegates_scratch as scratch
-		html, data = scratch.getCardHtml(self, rowSourceData, doc)
+		html = scratch.getCardHtml(
+			self = self,
+			data = rowSourceData,
+			allFuckingRows2024 = [x._rowSourceData18 for x in self.parent().CONTROLLER.sourceData()],
+			doc = doc
+		)
 
 		doc.setTextWidth(textWidth)
 		return doc, html
-
+	"""
 	def _get_html__thumbBox_empty(self, item, doc):
-		img = r"S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/transparent.png"
+		img = r"S:\pipeline\qshot_storage2\misc\placeholders\square_163.png"
 		if img not in self.pixmaps:
 			pixmap = QtGui.QPixmap(img)
 			self.pixmaps[img] = [pixmap, 290]
 
 		url = 'file:///'+img
-		doc.addResource(QtGui.QTextDocument.ImageResource,
-		                QtCore.QUrl(url), self.pixmaps[img][0])
+##		doc.addResource(QtGui.QTextDocument.ImageResource,
+##		                QtCore.QUrl(url), self.pixmaps[img][0])
 		url = ('<img src="%s" width=%i height=%i>'  % (url, self.imageWidth-10, self.imageHeight))
 
 		html = '''
@@ -235,6 +256,7 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 		if QCONFIG._old_debug_settings['reload_paint_thumbnail']:
 			reload(scratch) # ok
 		return scratch.paint_info_fucker(self, img, item, doc)
+	"""
 
 	def _paintGroupRow(self, option, painter):
 		doc = QtGui.QTextDocument(self)
@@ -275,7 +297,7 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 			addWidth = self._addWidth
 
 		if self.FISKEFEST:
-			width = self.totalWidth + self.delegateConfig['cardWidth'] + self._addWidth
+			width = self.totalWidth + cardWidth + self._addWidth
 			height = self.totalHeight + addHeight
 			return QtCore.QSize(width, height)
 

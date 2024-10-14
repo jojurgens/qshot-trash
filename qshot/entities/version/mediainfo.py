@@ -70,16 +70,19 @@ def set_version_info(v, path=''):
 			meta['media']['heght'] = info.width
 		v._version_set_metadata(meta) # version._metadata
 	else:
-		try:
-			print('Check img: %s' % path)
+		if qshot.DEBUGMODE:
 			info = ImageInfo(path)
-		except IOError:
-			_setattr(v, 'width', -1)
-			_setattr(v, 'height', -1)
-			return
-		except Exception as err:
-			print(err)
-			return
+		else:
+			try:
+				print('Check img: %s' % path)
+				info = ImageInfo(path)
+			except IOError:
+				_setattr(v, 'width', -1)
+				_setattr(v, 'height', -1)
+				return
+			except Exception as err:
+				print(err)
+				return
 
 		_setattr(v, 'width', info.width)
 		_setattr(v, 'height', info.height)

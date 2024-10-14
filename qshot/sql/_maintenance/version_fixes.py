@@ -54,9 +54,14 @@ def fix_version_length():
 		Version.length == None,
 		order_by=['project_id', 'step', 'code'],
 	)
-	versions
+	changes = []
 	for v in versions:
+		current_length = v.length
 		v._set_duration()
+		if v.length != current_length:
+			changes.append([v.code, current_length, v.length])
+			print('Change {v[projectname]}/{v[code]} from {current_length} to {v[length]}'.format(**locals()))
+
 	Version.commit()
 
 if __name__=='__main__':

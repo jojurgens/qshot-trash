@@ -17,19 +17,12 @@ class SelectUserButton(QtGui.QPushButton):
 	"""A button that opens a dropdown menu to select a user."""
 	userSelectedSignal = QtCore.Signal(object)
 
-	_setupLoginButton = lambda slf, *x, **xx: slf.setup(secret='kjdikdiodik', *x, **xx)
+	_setupLoginButton = lambda slf, *x, **xx: slf.setup(*x, **xx)
 
-	def setup(self, selectUser=None, secret='', hohey=False):
+	def setup(self, selectUser=None, hohey=False):
 		"""Set up the button with a UserListMenu and connect its signals."""
-		if selectUser=='kjdikdiodik':
-			qshot.RAISE_HELL('secretions')
-			selectUser = secret
-		if not secret:
-			qshot.RAISE_HELL('secretions')
 		if not selectUser:
 			selectUser = qshot.LoggedInUser.data
-		else:
-			self
 
 		if hohey:
 			self.menu = UserListMenu(self, selectUser)
@@ -81,7 +74,7 @@ class SelectUserButton(QtGui.QPushButton):
 	def setNextUser(self):
 		"""Cycle to the next user in the list."""
 		self._cycleUsers(1)
-
+"""
 class LoginButton(SelectUserButton):
 	def setup(self, selectUser=None):
 		selectUser = selectUser or qshot.LoggedInUser.name.lower()
@@ -108,7 +101,7 @@ class LoginButton(SelectUserButton):
 		#self.mainWindow.gui.set_note_count()
 		self.userSelectedSignal.emit(user)
 
-
+"""
 def _setUserToolTip(widget):
 	try:
 		user = qshot.LoggedInUser._userdata

@@ -4,8 +4,8 @@ from qshot.qt import QtGui
 import qshot.config.tasks as config_tasks
 import qshot.qt.qtwidgets2 as qtw
 import qshot.gui.sidebar.sidebar as sidebar
-#if qshot.DEBUGMODE: # not ready for this yet...
-#	from qshot.gui.sidebar.sidebar_box_projex2 import XTreeFilterBox2 as XTreeFilterBox
+#if qshot.DEBUGMODE: # not ready for this yet - at keast STep box doesnt work with new sidebar_box_projex2
+##from qshot.gui.sidebar.sidebar_box_projex2 import XTreeFilterBox2 as XTreeFilterBox
 from qshot.gui.sidebar.sidebar_box_projex import XTreeFilterBox
 import qshot.entities.taskwork.page.taskwork_sidebar_boxes as boxes
 import qshot.gui.widgets.statusWidgets as status_widgets

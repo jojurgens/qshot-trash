@@ -22,7 +22,7 @@ if os.getenv('USERNAME')=='jo.jurgens' or '-wing' in sys.argv:
 	wing()
 	sys.path.pop(0)
 
-INSTAFAIL = 'qscripts' in __file__
+INSTAFAIL = 'qscripts' in __file__ or 'dev' in __file__.lower()
 if INSTAFAIL:
 	import _qshot_bootstrap
 	_qshot_bootstrap.ERRORLOGGER = False
@@ -32,12 +32,11 @@ from qshot.qsix import unicode, map2
 from qshot import loggers
 
 if qshot.TYPE_CHECKING:
-	from typing import Callable, Literal
+	from typing import Callable, Literal, Optional as op, Union as un
 	from qshot.sql.model import Project, Shot
 	from qshot.api.typehint_helpers import ProjectEntity, ShotEntity
 
 LOG = loggers.getLogger('qshot.apps.scan_versions')
-
 # Stupid hack to force using 'qshot' as username when this runs from Deadline
 if os.getenv('ID'):
 	os.environ['USERNAME'] = 'qshot'
@@ -289,7 +288,6 @@ def run(
 			'Finished scanning, but some errors occurrred. See details above'
 		)
 
-
 if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	import os
@@ -322,3 +320,6 @@ if __name__ == '__main__':
 
 	args = arseparse().parse_args()
 	run(**args.__dict__)
+
+# -project sabeltann2 -steps render -shots q055.0_s016.0 -loglevel DEBUG -skip_thumbnails -manifest "//storage.qvisten.no/film/sabeltann2/feature/output/render/q055.0/q055.0_s016.0/FG/_submitdata_2024-10-09_20.14.09.json" -render_dirs "//storage.qvisten.no/film/sabeltann2/feature/output/render/q055.0/q055.0_s016.0/FG/v001" -set_version_status rev -set_task_status view
+# -project fullgass -steps preview -shots q201.0_s001.0 -loglevel DEBUG -manifest "\\storage.qvisten.no\film\fullgass\feature\output\preview\q201.0\q201.0_s001.0\main\_submitdata_2024-09-26_11.45.35.json" -render_dirs "\\storage.qvisten.no\film\fullgass\feature\output\preview\q201.0\q201.0_s001.0\main\v003"

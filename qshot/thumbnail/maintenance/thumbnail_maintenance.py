@@ -95,7 +95,7 @@ def create_missing_thumbnails(projectname, check_exists=False):
 		order_by=('id', 'desc'),
 	)
 
-	# Initialize dictionaries to store versions that are missing a thumbnail
+	# Initialize dicts to store versions that are missing a thumbnail
 	# or a filmstrip, or where the existing ones are older than the current
 	# version
 	missing = {k: [] for k in ('both', 'thumb', 'strip')}
@@ -162,7 +162,7 @@ def create_missing_thumbnails(projectname, check_exists=False):
 			if thumb['source_in'] != v.source_in or thumb['source_out'] != v.source_out:
 				outdated['strip'].append(v)
 
-			# Create a dictionary containing version hash and date, and flags for
+			# Create a dict containing version hash and date, and flags for
 			# thumbnail and filmstrip updates
 			thumb_dates = {
 				'v_hash':        _hash(v),  # Get version hash

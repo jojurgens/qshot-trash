@@ -393,6 +393,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	sequence_type = sq.Column(sq.String(32), default=True)
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 	current_step = sq.Column(sq.String(32))
+	pj           = sq.Column(sq.String(128), info={'no_events': True})
 
 	#@sq.orm.validates('code')
 	def _validate_code2(self, key, value):
@@ -1272,7 +1273,6 @@ if not TASK_REFACTOR:
 			   'code':           'NFI code',
 			   'label':          'Readable NFI code',
 			   'number':         'NFI number',
-			   'fm':             'Qore database id',
 			   'version':        'NFI accounts version',
 			},
 			'default_str': ['category_label', 'label', 'description'],
@@ -1289,7 +1289,6 @@ if not TASK_REFACTOR:
 		number              = _column('number',         sq.Integer)     # type: int # type: ignore
 		version             = _column('version',        sq.Integer)     # type: int # type: ignore
 		#disabled           = _column('disabled',        sq.Boolean)     # type: bool # type: ignore
-		fm                  = _column('fm',             sq.Integer)     # type: int # type: ignore
 		qvisten_custom      = _column('qvisten_custom', sq.Integer,
 			                          doc='NOT an NFI Activity')        # type: int # type: ignore
 		description         = _column('description',    sq.String(1024)) # type: str # type: ignore
@@ -1344,8 +1343,6 @@ if not TASK_REFACTOR:
 		"""
 		__tablename__ = 'TaskGroup'
 
-		fm              = _Col(sq.Integer,
-			                   'Filemaker/Qore id')                                # type: int # type: ignore
 		tb              = _Col(sq.Integer,
 			                   'Tidsbanken id')                                    # type: int # type: ignore
 
@@ -1662,7 +1659,6 @@ if not TASK_REFACTOR:
 		step      = sq.Column(sq.String(32), info={'no_events': True})
 		hours     = sq.Column(sq.Float) # type: float # type: ignore
 		comment   = sq.Column(sq.Unicode(1024))
-		fm        = sq.Column(sq.Integer, info={'no_events': True})
 		status    = sq.Column(sq.String(32), info={'no_events': True})
 		#groupname = sq.Column(sq.String(128), info={'no_events': True})
 		taskgroup_name = sq.Column(sq.String(256), info={'no_events': True})
@@ -2269,7 +2265,6 @@ class Skattefunn(Base, DeclarativeBase):
 	username      = sq.Column(sq.Unicode(128))
 	date          = sq.Column(sq.Date)
 	hours         = sq.Column(sq.Float)
-	#fm           = sq.Column(sq.Integer)
 	tt            = sq.Column(sq.Integer)
 	key           = sq.Column(sq.String(32))
 	code          = sq.Column(sq.String(512))
@@ -2304,20 +2299,62 @@ class GitLog(Base, DeclarativeBase):
 	month       = sq.Column(sq.Integer)
 	message     = sq.Column(sq.VARCHAR(2222))
 
+class ColumnSchemaDoc:
+	code = (
+	    "Internal name. Usually projectname/entitytype/columnname"
+	    " - eg 'kutoppen/Shot/framing'"
+	)
+	name = (
+	    "Pretty GUI display name. Not the same as `code`")
+	link_type = (
+	    "The entity type or table that the custom column is linked to, e.g., 'Shot' or 'Asset'.")
+	datatype = (
+	    "The type of data stored in the column: 'str', 'int', 'float', 'bool'"
+	    " - or 'list' (unsupported).")
+	description = (
+	    "Explanation of what the column is for. Primarily for display in the"
+	    " Custom Column editor GUI.")
+	tagstr = (
+	    "A list of tags separated by `#`. Not currently in use in the GUI."
+	)
+	category = (
+	    "Optional. Mainly for grouping columns into submenus in the QGrid column menus."
+	)
+	default_value = (
+	    "The value used as default for entities that dont have an actual `CustomColumn`"
+	    " record for this schema. Can be an empty string or a preset default"
+	)
+	default_visible = (
+	    "Make column visible default in relevant Qshot gui"
+	)
+	gui_visible = (
+	    "If set to False, the column is hidden in the GUI but still exists"
+	    " in the database."
+	)
+	editable = (
+	    "Whether the column value can be modified through the GUI."
+	    "It is always editable with the api."
+	)
+	list_values = (
+	    "For use with columns with datatype `list`.Contains the possible"
+	    " list values as a comma-separated string. Not sure if this is supported..."
+	)
 
 class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  'ColumnSchema'
-	name            = sq.Column(sq.String(256),   nullable=False)
-	link_type       = sq.Column(sq.String(16),    nullable=False)
-	datatype        = sq.Column(sq.String(16),    nullable=False)
-	description     = sq.Column(sq.Unicode(2048), default=u'')
-	tagstr          = sq.Column(sq.Unicode(1234), default=u'')
-	category        = sq.Column(sq.Unicode(666),  default=u'')
-	default_value   = sq.Column(sq.Unicode(666),  default=u'')
-	default_visible = sq.Column(sq.Boolean, default=False)
-	gui_visible     = sq.Column(sq.Boolean, default=True)
-	editable        = sq.Column(sq.Boolean, default=True)
-	list_values     = sq.Column(sq.Text)
+	__tablename__ = 'ColumnSchema'
+	code            = sq.Column(sq.String(256),   nullable=False, doc=ColumnSchemaDoc.code)
+	name            = sq.Column(sq.String(256),   nullable=False, doc=ColumnSchemaDoc.name)
+	link_type       = sq.Column(sq.String(16),    nullable=False, doc=ColumnSchemaDoc.link_type)
+	datatype        = sq.Column(sq.String(16),    nullable=False, doc=ColumnSchemaDoc.datatype)
+	description     = sq.Column(sq.Unicode(2048), default=u'',    doc=ColumnSchemaDoc.description)
+	tagstr          = sq.Column(sq.Unicode(1234), default=u'',    doc=ColumnSchemaDoc.tagstr)
+	category        = sq.Column(sq.Unicode(666),  default=u'',    doc=ColumnSchemaDoc.category)
+	default_value   = sq.Column(sq.Unicode(666),  default=u'',    doc=ColumnSchemaDoc.default_value)
+	default_visible = sq.Column(sq.Boolean,       default=False,  doc=ColumnSchemaDoc.default_visible)
+	gui_visible     = sq.Column(sq.Boolean,       default=True,   doc=ColumnSchemaDoc.gui_visible)
+	editable        = sq.Column(sq.Boolean,       default=True,   doc=ColumnSchemaDoc.editable)
+	list_values     = sq.Column(sq.Text,                          doc=ColumnSchemaDoc.list_values)
+
 
 
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
@@ -2407,7 +2444,8 @@ class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	text = sq.Column(sq.Text)
 	data = sq.Column(sq.Text) #sq.JSON)
 	number = sq.Column(sq.Float)
-	entity_type = sq.Column(sq.String(32))
+	link_type = sq.Column(sq.String(32))
+	link_id = sq.Column(sq.Integer)
 
 	def set_data(self, data):
 		import json
@@ -2484,10 +2522,7 @@ x_Task_User       = sqh.setup_many_to_many(Task,      User,      lazy_first='sub
 x_Shot_Take       = sqh.setup_many_to_many(Shot,      Take,      lazy='select')
 x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
 x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence,  lazy='select')
-x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,     lazy='select')
 x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,      lazy='select')
-x_Note_Take       = sqh.setup_many_to_many(Note,      Take,      lazy='select')
-x_Note_Movie      = sqh.setup_many_to_many(Note,      Movie,     lazy='select')
 x_Note_Version    = sqh.setup_many_to_many(Note,      Version,   lazy='select')
 x_Note_Assetfile  = sqh.setup_many_to_many(Note,      Assetfile, lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,      lazy='select')

@@ -12,7 +12,7 @@ import qshot
 import qshot.core
 import qshot.context
 import qshot.qt
-from qshot.qt import QtGui, QtCore, QtWebKit, Qt
+from qshot.qt import QtGui, QtCore, Qt
 
 import qshot.icons2 as qicons
 import qshot.qt.window as qtwindow
@@ -310,20 +310,6 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 	if 0:
 		def _MISC_GUI______________________________________________(self): pass
-
-	def closeEvent(self, event):
-		"""
-		Hide window if running inside Maya, Nuke or similar. If running
-		standalone, call App.shutdown() to remove references to Qt objects, then
-		save preferences and exit
-		"""
-		self._log.debug('')
-		if 'maya' in sys.executable:
-			self.hide()
-			event.ignore()
-		else:
-			self.appx.shutdown(_savePreferencesOnShitdonw2020=True)
-			super(PublishedWindow, self).closeEvent(event)
 
 	def getTab(self, name):
 		"""Returns the tab widget for given panel.

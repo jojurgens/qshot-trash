@@ -17,8 +17,8 @@ import qshot.qt.style.colors as qtstylecolors
 
 from qshot import loggers
 
-import qshot._timing
-_TIMING = qshot._timing.MAIN_TIMING['tx-task_summary']
+import qshot.core._timing
+_TIMING = qshot.core._timing.MAIN_TIMING['tx-task_summary']
 
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)

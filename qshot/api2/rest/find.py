@@ -5,12 +5,12 @@ from qshot.qsix import reload
 import qshot.config
 
 if __name__=='__main__':
-    if qshot._API2:
-        from qshot.api2 import rest # <- this file
+    if 'api2' in __file__:
+        import qshot.api2.rest as this# <- this file
     else:
-        from qshot.api import rest # <- this file
+        import qshot.api.rest as this# <- this file
 
-    fekk = rest.find({
+    fekk = this.find({
         "add_custom_columns": True,
         "filters": [["year", "larger_or_equal", 2022]],
         "columns": ["id", "code", "name", "year", "project_type", "status", "qshot"],
@@ -134,6 +134,8 @@ def get_csv(project, entity_type):
     text = export_entitylist.export_assets(project, entity_type)
     return text
 
+
+# untested:
 def get_csv(project, entity_type):
     from qshot.apps.export_data import export_entitylist
     reload(export_entitylist)

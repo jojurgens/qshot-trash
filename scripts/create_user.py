@@ -15,7 +15,7 @@ except ImportError:
 ##print(sys.argv)
 from  qshot.api.user import create_user, _commit_user
 
-# qshot create_user --firstname billy --lastname boom --email billy.boom@qvisten.no --info "Junior animator and CEO" --fm 123
+# qshot create_user --firstname billy --lastname boom --email billy.boom@qvisten.no --info "Junior inbetweener and CEO"
 if __name__ == '__main__':
 	if 'gui' in sys.argv:
 		from qshot.qt import QtGui

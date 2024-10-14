@@ -1,3 +1,49 @@
+"""
+Defines classes and functions for managing statuses.
+Includes the `Status` and `Statuses` classes for creating and handling status objects,
+and functions to retrieve statuses based on entity types and projects.
+
+- Classes:
+  - `Status`: Represents a single status with code, name, icon, and weight.
+  - `Statuses`: Manages a collection of Status instances.
+  - `GalleryStatuses`: Manages a collection of Status instances for gallery entities.
+
+- Functions:
+  - `get_statuses(entity_type, projectname, step='', caller='')`:
+     Retrieves statuses for a given entity type and project.
+  - `get_all_statuses()`:
+     Returns a list of all available statuses.
+  - `get_status_color(status, projectname='', qcolor=False)`:
+    Returns the color associated with a status.
+  - `get_status_name_icon_weight(status, imgsrc=False)`:
+    Returns the name, icon, and weight of a status.
+  - `get_status_groups()`:
+    Returns a dictionary of status groups - such as 'Not started', 'Working', 'Done', etc.
+  - `get_status_name_icon_weight(status, imgsrc=False)`:
+    Returns the name, icon, and weight of a status.
+
+- Variables
+  - `STATUS_WAITING`: List of status codes representing waiting statuses - *wtg, rdy*.
+  - `STATUS_WORKING`: List of status codes representing working statuses - *ip, tfix, rev, rej*.
+  - `STATUS_FINAL`: List of status codes representing final statuses - *apr, fin, omt*.
+  - `STATUS_NOT_FINAL`: List of status codes not considered final - * wish, apr, fin, omt*.
+  - `STATUS_GROUPS`: Dictionary grouping statuses into categories - *Not Started, Working, Done*, etc.
+  - `STATUS_GROUPS_ORDER`: List defining the order of status groups - *Not Started, Working, Done*, etc.
+  - `STATUSES`: Instance of `Statuses`, initialized with default statuses.
+  - `GALLERY_STATUSES`: Instance of `GalleryStatuses`.
+
+  ::
+     [
+          ('Not started', [<Status wtg>, <Status rdy>, <Status smhld>]),
+          ('Working', [<Status ip>, <Status rej>, <Status tfix>, <Status tchk>, <Status hld>,  etc]),
+          ('Work/Approval', [<Status ip>, <Status rej>, <Status view>, <Status rev>]),
+          ('Work/Apr/Done', [<Status ip>, ... <Status apr>, <Status fin>, <Status omt>]),
+          ('Approval', [<Status view>, <Status rev>]),
+          ('Done', [<Status wish>, <Status apr>, <Status fin>, <Status omt>]),
+          ('Not Done', [<Status wtg>, <Status rdy>, etc>])
+    ]
+
+"""
 from __future__ import division
 from qshot.qsix	import basestring, long, map2
 
@@ -12,7 +58,7 @@ __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_sta
 import qshot
 import qshot.constants as c
 import qshot.icons2 as _qicons
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 try:
 	import qshot.config.tasks.step_status_config as stconf
 	from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, get_step_icon
@@ -68,6 +114,17 @@ STATUS_GROUPS_ORDER = ['Not started', 'Working', 'Work/Approval', 'Work/Apr/Done
 
 
 class Status(qshot.sdict):
+	"""
+    Represents a *single* status in the pipeline.
+
+    Attributes:
+        `code` (str): The unique code for the status (e.g., 'ip', 'fin').
+        `name` (str): The display name of the status.
+        `icon` (Icon): The icon associated with the status.
+        `weight` (int): The weight used for sorting statuses.
+        `steps` (list): List of steps this status is associated with.
+        id (int): Unique identifier for the status instance.
+	"""
 	entity_type = 'Status'
 	__status_ids = 0
 	def __init__(self, code, name='', weight=None, icon=None, steps=None, unique=False):
@@ -140,6 +197,14 @@ class Status(qshot.sdict):
 
 
 class Statuses(qshot.sdict):
+	"""
+    Manages a collection of Status instances.
+
+    Attributes:
+        `_status_by_code`: Dict of statuses indexed by code.
+        `_status_by_name`: Dict of statuses indexed by name.
+        `_status_by_weight`: List of statuses sorted by weight.
+	"""
 	class _NoneStatus(object):
 		code = None
 		name = None
@@ -214,11 +279,29 @@ class Statuses(qshot.sdict):
 		return [getattr(self, st) for st in statuses]
 
 	def get_icons(self, statuses):
+		qshot.RAISE_HELL('Statuses.get_icons')
 		if not self._inited:
 			self._init()
 		return [getattr(self, st) for st in statuses]
 
 	def get(self, key, default=None):
+		"""::
+
+            >>> statuses = Statuses()
+            >>> ip = statuses.get('ip')
+            >>> ip
+            <Status ip>
+            >>> ip.__dict__
+            {'code': 'ip',
+             'name': 'In Progress',
+             'progress': None,
+             'icon': Icon('{...}icons/qshot/status/sg_ip_yellow.png'),
+             'steps': None,
+             'weight': 9,
+             'id': 85}
+            >>> statuses.get('foo', 'bar')
+            'bar'
+		"""
 		if not self._inited or '_status_by_code' not in self.__dict__: # some silly bug
 			self._init()
 		if default is None:
@@ -263,6 +346,14 @@ def get_all_statuses():
 	return get_statuses('ALL','ALL')
 
 def get_statuses(entity_type, projectname, step='', caller=''):
+	"""
+	Retrieves list of statuses for a given entity type and project. ::
+
+	    >>> get_statuses('Asset', 'big_buck_bunny')
+	    [<Status design>, <Status model>, <Status look>, ...]
+
+    Pass `step` (str) to show statuses for a specific step.
+	"""
 	if not STATUSES._inited:
 		STATUSES._init()
 
@@ -410,6 +501,20 @@ def _map_statuslist(status_list, step='', unique=False):
 
 
 def get_status_groups():
+	"""
+    Get list of statuses grouped by various categories
+    representing how far the work on each task has gotten.
+
+       [
+          ('Not started', [<Status wtg>, <Status rdy>, <Status smhld>]),
+          ('Working', [<Status ip>, <Status rej>, <Status tfix>, <Status tchk>, <Status hld>,  etc]),
+          ('Work/Approval', [<Status ip>, <Status rej>, <Status view>, <Status rev>]),
+          ('Work/Apr/Done', [<Status ip>, ... <Status apr>, <Status fin>, <Status omt>]),
+          ('Approval', [<Status view>, <Status rev>]),
+          ('Done', [<Status wish>, <Status apr>, <Status fin>, <Status omt>]),
+          ('Not Done', [<Status wtg>, <Status rdy>, etc>])
+       ]
+	"""
 	groups = {}
 	all_statuses = dict((st.code, st) for st in get_all_statuses())
 	##found = []
@@ -462,6 +567,11 @@ tm = _timing._time_load('  config_tasks.GALLERY_STATUSES', tm)
 
 
 def get_status_name_icon_weight(status, imgsrc=False):
+	"""::
+
+        >>> get_status_name_icon_weight('ip')
+        ('In Progress',  Icon(.../icons/qshot/status/sg_ip_yellow.png'), 9)
+	"""
 	statusobj = STATUSES.get(status)
 	if isinstance(statusobj, Statuses._NoneStatus):
 		return status.capitalize(), '', 666

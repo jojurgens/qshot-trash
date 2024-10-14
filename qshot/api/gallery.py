@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import
 from qshot.qsix import unicode, basestring
 from qshot.qsix import map2
 

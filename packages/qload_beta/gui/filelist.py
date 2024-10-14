@@ -1,5 +1,5 @@
 from __future__ import absolute_import
-
+import os
 import qshot.core
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets as qtw
@@ -236,6 +236,19 @@ class MainWidget(_mainWidgetBase):
 		snapshotPanel = self.getTab('publishEvents')
 		if snapshotPanel is None:
 			return
+
+		"""
+		# fucking mess:
+		#  getting {'page': <qload...Page>, 'selectedRowsData': [AssetVariant]} OR just list of assetvars
+		try:
+			rows['selectedRowsData']
+			selectedData = rows['selectedRowsData']
+		except:
+			selectedData = rows
+		##if self.currentIndex()==1:
+		##	selectedData = rows['selectedRowsData']
+		##selectedData = rows['selectedRowsData']
+		"""
 		if self.currentIndex()==1:
 			rows = rows['selectedRowsData']
 
@@ -265,6 +278,7 @@ class MainWidget(_mainWidgetBase):
 
 from  qshot.filesys.paths import path_from_entity
 from qshot.gui.explorer import asset_explorer
+#from  qshot.filesys.paths import path_from_entity
 
 class MyFunkyExplorerWidget(asset_explorer.AssetExplorerWidget):
 	def __init__(self,

@@ -7,7 +7,6 @@ from logging import DEBUG, INFO, WARN, ERROR, CRITICAL # type: ignore
 
 import qshot
 import _qshot_bootstrap
-from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING # type: ignore
 from qshot.qsix import basestring, unicode
 
 

@@ -143,7 +143,7 @@ class Preferences(object):
 		data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
 
 		# Remove stuff on this class that are NOT actually prefs
-		# Use list(sata.keys()) to avoid `dictionary changed size during iteration`` error
+		# Use list(sata.keys()) to avoid `dict changed size during iteration`` error
 		[data.pop(k) for k in list(data.keys()) if k.startswith('_')]
 
 		children, prefs = {}, {}

@@ -4,33 +4,37 @@ creating and configuring various log handlers, such as file handlers,
 socket handlers, and standard output handlers, along with utilities for
 setting up the logging environment and formatting.
 
-### Main functions:
-* `setup_logging`:
+Main functions
+--------------
+
+* ``setup_logging``:
     Configures the logging environment, including log level, broadcasting log messages,
-	and redirecting print statements to a logger.
+    and redirecting print statements to a logger.
 
-* `setup_logging_output`:
-    Write log satements to file on disk.
+* ``setup_logging_output``:
+    Writes log statements to a file on disk.
 
-### Helper functions:
+Helper functions
+----------------
 
-* `add_file_handler`:
-   Adds a file handler to the specified logger, for writing logs to a file on disk.
+* ``add_file_handler``:
+    Adds a file handler to the specified logger, for writing logs to a file on disk.
 
-* `add_socket_handler`:
-  Attaches a socket handler to a logger, for sending log messages to a socket server at
-  'localhost' on port 9020.
+* ``add_socket_handler``:
+    Attaches a socket handler to a logger, for sending log messages to a socket server at
+    'localhost' on port 9020.
 
-* `add_stdout_handler`:
-  Adds a logging handler that directs log messages to the standard output (console).
+* ``add_stdout_handler``:
+    Adds a logging handler that directs log messages to the standard output (console).
 
-* `set_formatting`:
+* ``set_formatting``:
     Sets the formatting for log messages directed to the standard output using the
-	provided format template.
+    provided format template.
 
-* `_environment_info`:
-  Generates and returns a string with environment information such as host name,
-  user name, start time, Python version, and system path.
+* ``_environment_info``:
+    Generates and returns a string with environment information such as host name,
+    user name, start time, Python version, and system path.
+
 """
 
 import os, sys
@@ -44,7 +48,7 @@ STDOUT_FORMATTING  = '%(funcName)35s %(message)-120s - %(name)-45s - %(pathname)
 def add_file_handler(
     logger=None, logfile='', format_template=LOGFILE_FORMATTING, error_handling='warn'
     ):
-	"""Adds a file handler to the specified logger, for writing logs to a file on disk."""
+	"""Add a file handler to the specified logger, for writing logs to a file on disk."""
 	logger = logger or logging.getLogger('qshot')
 	logdir = os.path.dirname(logfile)
 
@@ -67,8 +71,7 @@ def add_file_handler(
 	logger.addHandler(handler)
 
 def add_socket_handler(logger=None, format_template=LOGFILE_FORMATTING):
-	"""
-	Attach a socket handler to a logger, allowing log messages to be sent
+	""" Attach a socket handler to a logger, allowing log messages to be sent
 	to a socket server at 'localhost' on port 9020.
 	"""
 	logger = logger or QSHOT_LOGGER
@@ -82,8 +85,7 @@ def add_socket_handler(logger=None, format_template=LOGFILE_FORMATTING):
 	logger._socketHandler = True # type: ignore # Prevent duplicate handlers
 
 def add_stdout_handler(logger=None, format_template=LOGFILE_FORMATTING):
-	"""
-	Adds a logging handler that directs log messages to the standard
+	""" Add a logging handler that directs log messages to the standard
 	output (usually the console). It takes a logger (either a string name or
 	an actual logger object) and an optional format template.
 	"""
@@ -153,15 +155,14 @@ def setup_logging_output(
 		error_handling = 'warn',
 		**swallow
 	):
-	"""
-    Configure log output for a script or app - usually Qshot or QClock.
+	"""Configure log output for a script or app - usually Qshot or QClock.
 
-    This sets up output of stdout and Python logging. The logging directory and
-    filename is dynamically determined based on the current date and qshot session name
-	- unless `logdir` or logfile` is specified.
+	This sets up output of stdout and Python logging. The logging directory
+	and filename is dynamically determined based on the current date and qshot
+	session name, unless `logdir` or `logfile` is specified.
 
-    If `broadcast` is True (default is False), log statements are broadcast
-    on the network, usually for display in the Qt LogView gui.
+    If `broadcast` is True, log statements are broadcast on the network,
+    usually for display in the Qt LogView gui.
     """
 	if echo:
 		print('Writing logs to %s' % logfile)

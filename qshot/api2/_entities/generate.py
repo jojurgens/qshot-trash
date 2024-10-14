@@ -199,16 +199,38 @@ def _generate_doc(entity_type, col, schema):
         ## else:
         ##     direction = 'NISSEBOLLE'
 
-    comment = '{entity_type}.{col} / {other_side}.{schema[relationship][back_populates]}'.format(**locals())
+    if schema['relationship']['back_populates']:
+        comment = '{entity_type}.{col} / {other_side}.{schema[relationship][back_populates]}'
+    else:
+        comment = '{entity_type}.{col} (no backref)'
+    if (entity_type, col) == ('Note', 'slates'):
+        qshot._BREAKPOINT
 
+    if schema['relationship_type']=='m2m':
+        docstr = """
+        {comment_str}
 
-    docstr = """
-         {comment}
+        * Relationship Type: {schema[relationship_type]}
+        * Secondary table:   {secondary}
+        """
+        secondary = schema['relationship']['secondary']
+    else:
+        docstr = """
+        {comment_str}
 
-         * Relationship Type: {schema[relationship_type]}
-         * Primary Join:      {schema[relationship][primaryjoin_str]}
-         * Back Populates:    {schema[relationship][back_populates]} """
-    return comment, docstr.format(**locals())
+        * Relationship Type: {schema[relationship_type]}
+        * Primary Join:      {primaryjoin_str}
+        * Back Populates:    {schema[relationship][back_populates]}
+        """
+        secondary = ''
+
+    return comment, docstr.format(
+        comment_str = comment.format(**locals()),
+        primaryjoin_str = (
+            '{x[0][0]}.{x[0][1]} / {x[1][0]}.{x[1][1]} '
+            .format(x=schema['relationship']['primaryjoin'])
+        ), **locals()
+    )
 
 def main():
     classlist = []

@@ -368,7 +368,7 @@ class ActivityEntry(object):
 		if x['typethumb']:
 			x['typethumb'] = '<IMG SRC="%s">' % x['typethumb']
 		x['text'] = ''
-		x['shotname---entity_name'] = x['name'].split('Purged version ')[1]
+		x['shotname---entity_name'] = x['name'].split('Purged version ')[-1].split('Moved version ')[-1]
 		x['name'] = 'Purged Version'
 		html_text = TEMPLATE_1.format(**x)
 		return html_text

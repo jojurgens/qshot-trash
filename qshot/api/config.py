@@ -5,8 +5,6 @@ __all__ = ['Config2']
 import os
 import qshot
 import qshot.sql.model as m
-import qshot.config as CONFIG
-from . import _base as api_base
 from . import db
 
 

@@ -11,7 +11,7 @@ import qshot.config.dbconfig as dconf
 import qshot.gui.tooltips
 from qshot import odict
 from qshot import loggers
-import qshot._timing
+import qshot.core._timing
 import qshot.qt.QtGui as q
 from qshot import constants as c
 import qshot.gui.sidebar.sidebar as sidebar
@@ -28,7 +28,7 @@ class SideBar(sidebar.SideBar):
 		tm = time.time()
 		self._log.nag('shot_sidebar.SideBar.__init__')
 		super(SideBar, self).__init__(*args, **kwargs)
-		tm, msg = qshot._timing._timing_message('build_sidebar', self.objectName(),
+		tm, msg = qshot.core._timing._timing_message('build_sidebar', self.objectName(),
 		                                        'Sidebar DONE', tm)
 		self._log.info(msg)
 

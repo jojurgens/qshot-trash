@@ -11,7 +11,7 @@ from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
 import qshot.qt.style as qtstyle
 from qshot import loggers
-import qshot._timing
+import qshot.core._timing
 from . import editors as qgrid_editors
 from .. import config as qgrid_config
 
@@ -20,13 +20,13 @@ if qshot.qt._QT5:
 else:
 	QLine_F = QtCore.QLine
 
-if qshot._timing.OPTIONS['tx_delegates']:
-	TIMING = qshot._timing.MAIN_TIMING['tx_delegates']
+if qshot.core._timing.OPTIONS['tx_delegates']:
+	TIMING = qshot.core._timing.MAIN_TIMING['tx_delegates']
 else:
 	TIMING = False
 
-if qshot._timing.OPTIONS['tx_delegates-getColor']:
-	TIMING_COLOR = qshot._timing.MAIN_TIMING['tx_delegates-getColor']
+if qshot.core._timing.OPTIONS['tx_delegates-getColor']:
+	TIMING_COLOR = qshot.core._timing.MAIN_TIMING['tx_delegates-getColor']
 else:
 	TIMING_COLOR = False
 

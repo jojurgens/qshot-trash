@@ -302,7 +302,7 @@ def _update_declarative(
 	del(ids)
 	entities_by_id = dict((x.id,x) for x in entities)
 
-	# Initialize the result dictionary that we'll be returning
+	# Initialize the result dict that we'll be returning
 	result = {
 	    qc.api_changedvalue: {},
 	    constants.UNCHANGED: {},

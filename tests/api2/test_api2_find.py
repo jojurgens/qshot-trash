@@ -35,7 +35,7 @@ from qshot.lib.qdebug import assert_raises, run_test
 WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE')
 
 ##def _setupLotsOfTasks(slef):
-##	qshot.sql.session.setup_sqlite_session()
+##	qshot.sql.session._setup_sqlite_session()
 ##	_setup_testdata.create_current_user()
 ##
 ##	create = _setup_testdata.LotsOfTasks().create_stuff(PROJECTNAME)
@@ -52,7 +52,7 @@ class test_Api_Find(unittest.TestCase):
 		We don't need to run this with every test method; only after running
 		methods that change the data"""
 
-		qshot.sql.session.setup_sqlite_session()
+		qshot.sql.session._setup_sqlite_session()
 		_setup_testdata.create_current_user()
 
 		prj = m.Project('prj')

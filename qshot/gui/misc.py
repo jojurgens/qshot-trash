@@ -99,6 +99,12 @@ class ConfigMenu(QtGui.QMenu):
 			)
 		history.addSeparator()
 
+		qth.makeAction2(
+			self, 'Cfx Manager',
+			lambda: acrun.show_cfx_manager(),
+			icon=ima.icon2('fa.copyright'),
+		)
+
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(True)
@@ -563,6 +569,9 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 	def showDayuWidgets(self):
 		# Force Qt.py to use same Qt as QShot
 		os.environ['QT_PREFERRED_BINDING'] = qshot.qt.QT_VERSION
+
+		# C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\vendor\dayu_widgets\__init__.py
+		# C:\qvisten_pipeline\qshot\vendor\dayu_widgets\menu_tab_widget.py
 		import dayu_widgets # type: ignore
 		os.environ.pop('QT_PREFERRED_BINDING')
 		examples_syspath = os.path.dirname(dayu_widgets.__file__)

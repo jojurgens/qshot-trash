@@ -11,7 +11,7 @@ from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
 import qshot.qt.style as qtstyle
 from qshot import loggers
-import qshot._timing
+import qshot.core._timing
 from . import editors as qgrid_editors
 from .. import config as qgrid_config
 
@@ -20,22 +20,23 @@ if qshot.qt._QT5:
 else:
 	QLine_F = QtCore.QLine
 
-if qshot._timing.OPTIONS['tx_delegates']:
-	TIMING = qshot._timing.MAIN_TIMING['tx_delegates']
+if qshot.core._timing.OPTIONS['tx_delegates']:
+	TIMING = qshot.core._timing.MAIN_TIMING['tx_delegates']
 else:
 	TIMING = False
 
-if qshot._timing.OPTIONS['tx_delegates-getColor']:
-	TIMING_COLOR = qshot._timing.MAIN_TIMING['tx_delegates-getColor']
+if qshot.core._timing.OPTIONS['tx_delegates-getColor']:
+	TIMING_COLOR = qshot.core._timing.MAIN_TIMING['tx_delegates-getColor']
 else:
 	TIMING_COLOR = False
 
 
 if qshot.TYPE_CHECKING:
 	from typing import Tuple, Any
-	from . import model, columns
+	from qshot import qgrid
 	from qshot.qt import QtCore as qc, QtGui as qg
-	from PySide2.QtWidgets import QStyleOptionViewItem
+	from qshot.qt.QtGui import QStyleOptionViewItem, QPainter
+	from qshot.qt.QtCore import QModelIndex
 
 class BaseDelegate(QtGui.QStyledItemDelegate):
 	'''
@@ -47,19 +48,48 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	_pixmapCache = QtGui.QPixmapCache
 	cellValuePlaceholder = 0
 
-	def __init__(self, parent,
-	             globalGridOptions2018 = None,
-		         columnSingle = None,
-		         delegateConfig = None,
-		         editable = True,
-		         underCursor = None,
+	def __init__(
+		    self,
+		    parent, # type: qshot.qgrid2.view.TreeView
+		    globalGridOptions2018 = None, # type: dict
+		    columnSingle = None, # type: columns.Column
+		    delegateConfig = None, # type: dict
+		    editable = True, # type: bool
+		    underCursor = None, # type: dict
 
-	             # not sure what these are good for - defined by TagDelegate
-	             allow_custom = None,
-	             listGetter = None,
-	             listWidth = None,
-	             whatsThisThing = ''
-	             ):
+		    # not sure what these are good for - defined by TagDelegate
+		    allow_custom = None, # type: bool
+		    listGetter = None, # type: Callable
+		    listWidth = None, # type: int
+		    whatsThisThing = ''
+		):
+
+		""" ::
+
+        BaseSelegate(
+            parent = <qshot.qgrid2.view.TreeView>,
+            globalGridOptions2018 = {
+                'pixmap_thread': True,
+                'singleclick_edit': False
+            },
+            columnSingle = <Column(' ')>,
+            delegateConfig = {
+                'alternatingRowColors': True, 'cardWidth': 200, 'delegateRowHeight': 20,
+                'minimumColumnWidth': 20, 'minimumRowHeight': 20, 'rowHeight': 56,
+                'showHorizontalLines': True, 'showTree': True, 'showVerticalLines': True,
+                'thumbSize': 128, 'thumbnailRatio': 1.77777777, 'thumbnailWidth': 100,
+                ...
+            },
+            editable = False,
+            underCursor = {'column': None, 'data': None, 'index': None, 'rowData': None},
+            allow_custom = None,
+            listGetter = None,
+            listWidth = None,
+            whatsThisThing = ''
+            )
+		"""
+		if underCursor != {'column': None, 'data': None, 'index': None, 'rowData': None}:
+			qshot.RAISE_HELL('underCursor')
 		assert parent is not None
 		if TIMING:
 			tm = time.time()
@@ -100,6 +130,37 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	gridColors2016 = {'colors_updated_by_gui': False}
 	def cachedColors(self, color=''):
+		"""
+		Initializes and caches color configurations used throughout the
+		delegate. Caching all colors ensures that color computations are performed
+		once and reused. This avoids having to constantly create new instances
+		of `QColor` and QBr`ush, which greatly affects performance. ::
+
+		- **Row Colors**:
+		  - `rowLightRefactor`: The background color for light rows.
+		  - `rowDarkRefactor`: The background color for dark rows (used in alternating rows).
+
+		- **Selection Colors**:
+		  - `rowSelected`: The background color for selected rows.
+		  - `rowSelectedDark`: A darker variant of the selection color.
+		  - `rowSelected_hover`: Selection color when the row is also hovered.
+
+		- **Hover Colors**:
+		  - `rowHover`: The background color when a row is hovered over.
+
+		- **Text Colors**:
+		  - `fontColor`: The default text color.
+		  - `textColor`: May refer to a custom text color defined in columns or cells.
+
+		- **Grid Line Colors**:
+		  - `gridLines`: The color of grid lines between cells.
+
+		- **Group Row Colors**:
+		  - `groupRowBackground`: Background color for group rows.
+		  - `groupRowBorder`: Border color for group rows.
+		  - `groupRowLine`: Line color for group rows.
+
+		"""
 		gridColors = qtstyle.colors.happyGridColors
 		if self.columnSingle and 'colorOverrides2019' in self.columnSingle.__dict__.keys():
 			gridColors = gridColors.copy()
@@ -325,6 +386,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		editor.setGeometry(option.rect)
 
 	def getCellDataX(self, index):
+		# type: (QModelIndex) -> tuple[qgrid.TreeItem, qgrid.Column, dict, dict]
 		item = index.internalPointer()
 		if not item or item.isGroupingRow:
 			return item, None, None, None
@@ -334,7 +396,18 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			return item, colConfigX, rowDataX, cellDataX
 
 	def paint(self, painter, option, index):
+		# type: (QPainter, QtGui.QStyleOptionViewItemV4, QModelIndex) -> None
+		"""
+		The core function responsible for rendering each cell.
+
+		- **Determines Colors**: Calls `getColors2019` to get the appropriate background and text colors.
+		- **Draws Background**: Fills the cell's background with the determined color.
+		- **Drqws Text**: Renders the cell's text with the appropriate font color.
+		- **Selection Handling**: Adjusts the `option.state` to prevent drawing the default focus rectangle.
+
+		"""
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+
 		if colConfigX=='shotcount_text':
 			itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 
@@ -380,19 +453,26 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self.drawGrid(painter, option, index, colConfigX)
 
 
-	def paintText2019(self,
-					  painter,     # type: qg.QPainter
-					  option,      # type: qc.QStyleOptionViewItemV4
-					  index,       # type: qc.QModelIndex
-					  colConfigX,  # type: columns.Column
-					  rowDataX,    # type: dict
-					  cellDataX,   # type: dict
-					  fontColor,   # type: qg.QColor
-					  marginLeft = 3,
-					  marginRight = 0,
-					  horizontalAlign = None,
-					  verticalAlign = Qt.AlignTop
-					  ):
+	def paintText2019(
+		    self,
+		    painter, # type: qg.QPainter
+		    option, # type: qc.QStyleOptionViewItemV4
+		    index, # type: qc.QModelIndex
+		    colConfigX, # type: columns.Column
+		    rowDataX, # type: dict
+		    cellDataX, # type: dict
+		    fontColor, # type: qg.QColor
+		    marginLeft = 3,
+		    marginRight = 0,
+		    horizontalAlign = None,
+		    verticalAlign = Qt.AlignTop
+		):
+		"""
+		Handles rendering the text within the cell.
+		- **Font Configuration**: Applies any font settings defined in the column configuration.
+		- **Text Alignment**: Adjusts text alignment based on column settings.
+		- **Margins**: Adds margins to prevent text from touching cell borders.
+		"""
 		if cellDataX=='':
 			return
 		if TIMING:
@@ -442,7 +522,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			TIMING['BaseDelegate.paintText'][1] += time.time()-tm
 
 	def paintBackground(self, painter, option, index, columnConfig, drawTopGridLine=False):
-		# type: (qg.QPainter, QStyleOptionViewItem, qc.QModelIndex, columns.Column, bool) -> None
+		# type: (qg.QPainter, QStyleOptionViewItem, qc.QModelIndex, qgrid.Column, bool) -> None
 		fontColor, backgroundColor = self.getColors2019(
 			painter, option, index, columnConfig
 		)
@@ -459,17 +539,34 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	def getColors2019(
 		    self,
-		    painter,           # type: qg.QPainter
-		    option,            # type: QStyleOptionViewItem
-		    index,             # type: qc.QModelIndex
-		    columnConfig,      # type: columns.Column
-		    itemX = None,      # model.TreeItem | None
-		    colConfigX = None, # type: columns.Column | None
-		    rowDataX = None,   # type: dict | None
-		    cellDataX = None,  # type: dict | None
+		    painter, # type: qg.QPainter
+		    option, # type: QStyleOptionViewItem
+		    index, # type: qc.QModelIndex
+		    columnConfig, # type: qgrid.Column
+		    itemX = None, # qgrid.TreeItem | None
+		    colConfigX = None, # type: qgrid.Column | None
+		    rowDataX = None, # type: dict | None
+		    cellDataX = None, # type: dict | None
 		):
+		# type: (...) -> Tuple[qg.QColor, qg.QBrush]
 		"""
-		Get background color and text color.
+		Determines the background and text colors for a cell based on various factors:
+
+		- **Cell-specific Colors**:
+		    Checks if the cell has custom background or foreground colors.
+		- **Column-specific Colors**:
+		    Applies colors defined in the column configuration.
+		- **Selection State**:
+		    Modifies colors if the cell is selected.
+		- **Hover State**:
+		    Modifies colors if the mouse is hovering over the cell.
+		- **Alternating Row Colors**:
+		    Applies different colors to even and odd rows.
+		- **Cell-specific Colors**: Overrides default colors if the cell defines its own colors.
+		- **Selection and Hover States**:
+		    Uses different colors when the cell is selected or hovered.
+		- **Alternating Row Colors**:
+		     Applies alternating colors for better readability.
 
 		Returns the appropiate row colors for alternating, selected and hovered
 		rows automatically.
@@ -477,22 +574,16 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		Custom colors are specified as instances of ``qgrid.color.Color``. This handles
 		alternating row colors and hover colors automatically. Custom colors can be set in two places:
 
-		 * In the column config (``qgrid.columns.Column`` or subclasses), using
+		 * In the column config (``qgrid.Column`` or subclasses), using
 		   the ``.backgroundColor`` and ``.textColor`` attributes. This is used
 		   when setting defaults for the whole column.
 
-		 * In the data cell (``qgrid.data.Cell`` or subclasses), using
+		 * In the data cell (``qgrid.Cell`` or subclasses), using
 		   the ``.backgroundColor`` and ``.textColor`` attributes. This is used
 		   when setting colors on a cell by cell basis.
 
 		TODO: Callables, rules
 		"""
-		# type: (...) -> Tuple[qg.QColor, qg.QBrush]
-
-		##  def getColors2019(
-		##     self, painter, option, index, columnConfig,
-		##     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None
-		##  ):
 
 		if self.gridColors2016['colors_updated_by_gui']:
 			# Some kind of hack that works with the Color Editor.

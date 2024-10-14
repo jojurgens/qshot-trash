@@ -1,9 +1,13 @@
 # pyright: reportGeneralTypeIssues=false
 __all__ = ['find_or_create', 'copy_previous_week', 'update_taskwork', 'validate_taskwork']
-import os, time
+import os, sys, time
 import pprint
 import datetime as dt
 from datetime import datetime, date
+
+if '-api2' in sys.argv and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 import qshot
 from qshot.qsix import long
@@ -13,7 +17,7 @@ import qshot.lib.helpers as h
 from qshot.sql.model import TaskWork
 from . import _base
 from . import task as api_task
-from .find import _gui_find_one, find
+from .find import _gui_find_one
 
 if qshot.TYPE_CHECKING:
 	from qshot._typing import *
@@ -25,7 +29,6 @@ if qshot.TYPE_CHECKING:
 	import qshot.sql.model_task as mt
 	from .entitylist import *
 	from .typehint_helpers import *
-
 
 LOG = loggers.getLogger(__name__)
 
@@ -418,15 +421,15 @@ def _validate_taskgroup(taskgroup, task, entity):
 						'asset or sequence set on task that shouldnt have any', locals().copy()
 					)
 		'''
-		for k, entries in errors.items():
-			if entries:
-				raise TaskWorkError('Validate taskgroup fucking failed: ' + k)
-		for k, entries in warnings.items():
-			if entries:
-				try:
-					raise TaskWorkError('Validate taskgroup warning: ' + k)
-				except:
-					qshot.report_exception(force=True, level='warn')
+	for k, entries in errors.items():
+		if entries:
+			raise TaskWorkError('Validate taskgroup fucking failed: ' + k)
+	for k, entries in warnings.items():
+		if entries:
+			try:
+				raise TaskWorkError('Validate taskgroup warning: ' + k)
+			except:
+				qshot.report_exception(force=True, level='warn')
 
 
 def _log_find_or_create(wat, loc):

@@ -1,4 +1,15 @@
-# OLD DEPRECATED POOP. NEW IMPROVED VERSIONS IS IN APP/SCAN_VERSIONS/GUI.PY
+"""
+GUI application to scan for versions in selected shots.
+
+This module provides a dialog window (`Window` class) that allows users to search for versions in multiple shots within a project. It integrates with the `ProcessWidget` to execute the scanning process and display the output.
+
+**Example:**
+
+::
+
+	app = main(parent=None, project=project_data, shots=shot_list)
+	app.window.show()
+"""
 import os,sys, imp
 import datetime as dt
 
@@ -25,6 +36,8 @@ LOG = loggers.getLogger(__name__)
 
 
 class Window(QtGui.QDialog):
+	"""Dialog window to configure and run the version scanning process."""
+
 	valueChanged = QtCore.Signal()
 
 	_windowTitle = 'VersionScanner'
@@ -66,6 +79,7 @@ class Window(QtGui.QDialog):
 		self.applySettings()
 
 	def build(self):
+		"""Construct the main layout and widgets of the dialog."""
 		LOG.nag('')
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.horLayout = QtGui.QHBoxLayout()
@@ -115,6 +129,7 @@ class Window(QtGui.QDialog):
 		qth.addObjectNames(self)
 
 	def _buildControlPanel(self):
+		"""Create the control panel with checkboxes and options."""
 		with qtw.Widget(
 			parent = self,
 			fixedWidth = 145,
@@ -141,10 +156,12 @@ class Window(QtGui.QDialog):
 				)
 
 	def _addControlPanelBoxes(self, lay2):
+		"""Add checkboxes for steps and export options."""
 		self._addStepCheckBoxes(lay2)
 		lay2.addWidget(Separator(self))
 
 	def _addExportWhatCheckBoxes(self, layout):
+		"""Add checkboxes for export options."""
 		for code, label, default in [
 			('create', 'Create missing', True),
 			('update', 'Update outdated', True),
@@ -157,6 +174,7 @@ class Window(QtGui.QDialog):
 			cb.clicked.connect(self.valueChanged) # PySide OK
 
 	def _addStepCheckBoxes(self, lay2):
+		"""Add checkboxes for each step."""
 		for step in self.steps:
 			step = step['code']
 			if step.startswith('animatic') or step in ('layout', 'block', 'anim', 'light'): # dbconfig
@@ -195,6 +213,7 @@ class Window(QtGui.QDialog):
 			combo.currentIndexChanged.connect(_toggleCheckBoxes)
 
 	def getValues(self):
+		"""Retrieve the selected steps and options."""
 		LOG.debug('')
 		steps = []
 		for step, widget in self.checkBoxes.items():
@@ -206,16 +225,19 @@ class Window(QtGui.QDialog):
 		return result
 
 	def accept(self):
+		"""Handle the accept event."""
 		LOG.debug('emit accepted')
 		self.accepted.emit()
 
 	def onProcessFinished(self):
+		"""Handle the completion of the scanning process."""
 		LOG.nag('')
 		self.buttonBox.setEnabled(True)
 		QtGui.QMessageBox.information(self, 'Finito', 'Finished',
 		                              QtGui.QMessageBox.Ok)
 
 	def reject(self):
+		"""Handle the reject event, ensuring the process is stopped."""
 		LOG.debug('')
 		if self.processWidget._running:
 			reply = QtGui.QMessageBox.question(self.parent(),
@@ -230,16 +252,19 @@ class Window(QtGui.QDialog):
 		super(Window, self).reject()
 
 	def settings(self):
+		"""Load saved settings for the GUI."""
 		return QtCore.QSettings(*self._app_id)\
 		       .value('scan_versions_gui-'+self.project['code'], {})
 
 	def saveSettings(self):
+		"""Save current settings of the GUI."""
 		LOG.debug('')
 		values = dict((k, cb.isChecked()) for k,cb in self.checkBoxes.items())
 		QtCore.QSettings(*self._app_id)\
 		    .setValue('scan_versions_gui-'+self.project['code'], values)
 
 	def applySettings(self, settings=None):
+		"""Apply saved settings to the GUI."""
 		LOG.debug('')
 		settings = settings or self.settings()
 		if settings:
@@ -253,6 +278,8 @@ class Window(QtGui.QDialog):
 
 
 class _OutputSettingsWidget(QtGui.QGroupBox):
+	"""Widget for configuring output settings."""
+
 	valueChanged = QtCore.Signal()
 
 	def __init__(self, parent, project, showFilename=False):
@@ -300,6 +327,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 				widget.setObjectName(name)
 
 	def _onChecked(self):
+		"""Handle changes in output type selection."""
 		LOG.debug('')
 		outType = self.outputType()
 		LOG.debug('outType=%s'%outType)
@@ -316,6 +344,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		self.valueChanged.emit()
 
 	def outputType(self):
+		"""Get the selected output type."""
 		outType = 'editorial'
 		if self.outputDailies.isChecked():
 			outType = 'dailies'
@@ -325,6 +354,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		return outType
 
 	def path(self):
+		"""Get the custom output path if applicable."""
 		if self.outputType() != 'editorial':
 			path = self.customPath.text()
 			LOG.nag(path)
@@ -333,10 +363,16 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		return path
 
 	def fileName(self):
+		"""Get the specified file name."""
 		return self.fileNameEdit.text()
 
 
 def scan_versions_command(entities, steps=None, projectname=''):
+	"""Construct the command to run the version scanner.
+
+	**Returns:**
+	  * (*list[list[str]]*) - Command and arguments to execute.
+	"""
 	flags = ' '.join([
 		'-project', projectname,
 		'-steps', ' '.join(steps),
@@ -347,6 +383,7 @@ def scan_versions_command(entities, steps=None, projectname=''):
 
 import qshot.core
 class BatchGuiApp(qshot.core.Application):
+	"""Application class to handle the GUI and process execution."""
 
 	def __init__(self, parent_app, parent_widget, project, what,
 	             seqs=None, shots=None):
@@ -363,6 +400,7 @@ class BatchGuiApp(qshot.core.Application):
 		isinstance(self, qshot.core.Application)
 
 	def run(self):
+		"""Execute the scanning process with the compiled command."""
 		LOG.info('')
 		commands = self.compile_command()
 		if not self._validate_command():
@@ -375,6 +413,7 @@ class BatchGuiApp(qshot.core.Application):
 			QtCore.QTimer.singleShot(100, lambda: self.window.buttonBox.setEnabled(True))
 
 	def build_gui(self):
+		"""Construct the GUI window."""
 		self.window = Window(self._parent_widget, self.WHAT, project=self.project,
 		                     seqs=self.seqs, shots=self.shots)
 		self.window.accepted.connect(self.run)
@@ -382,12 +421,14 @@ class BatchGuiApp(qshot.core.Application):
 		self._update_cmd_preview()
 
 	def _update_cmd_preview(self):
+		"""Update the command preview displayed in the GUI."""
 		if hasattr(self.window, '_sysArgvLineEdit'):
 			cmd = self.compile_command()[0]
 			cmd = ('python %s %s' % (' '.join(cmd[:-1]), cmd[-1]))
 			self.window._sysArgvLineEdit.setText(cmd)
 
 	def compile_command(self):
+		"""Compile the command to execute based on GUI selections."""
 		LOG.debug('')
 		values = self.window.getValues()
 		commands = scan_versions_command(self.shots, values['steps'],
@@ -397,10 +438,20 @@ class BatchGuiApp(qshot.core.Application):
 		return commands
 
 	def _validate_command(self):
+		"""Validate the compiled command before execution."""
 		return True
 
 
 def main(parent, project, shots):
+	"""Main function to launch the scanning GUI.
+
+	**Example:**
+
+	::
+
+		app = main(parent=None, project=project_data, shots=shot_list)
+		app.window.show()
+	"""
 	app = BatchGuiApp(None, parent, project=project, shots=shots,
 					  what='scan_versions_gui')
 	app.build_gui()

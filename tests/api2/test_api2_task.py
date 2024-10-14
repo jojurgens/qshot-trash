@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
-import os, sys, unittest
+import os, sys, time
+import unittest
 
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'

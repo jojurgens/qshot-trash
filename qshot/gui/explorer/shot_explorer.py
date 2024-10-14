@@ -364,7 +364,6 @@ def _demo():
 
 	explorer = ShotExplorerWidget(
 		mainWidget,
-		APPX=app,
 		parentPageEvilHack=mainWidget,
 		#rootdir=os.path.dirname(__file__),
 		SUBTAB_ARGS={

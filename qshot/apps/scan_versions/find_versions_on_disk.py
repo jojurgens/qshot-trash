@@ -47,10 +47,10 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
     shotname, projectdir, step, and path_template.
 
     If path_template string is not given, then the function uses
-	``PathTemplate``/```qtemplates`` to get the render output path.
+    ``PathTemplate``/```qtemplates`` to get the render output path.
 
-    If ``check_exists`` is True, then it checks whether the parent of version dir
-    exists and returns None if it does not exist. ::
+    If ``check_exists`` is True, checks if the parent of version dir
+    exists and returns None if it is missing. ::
 
        >>> get_render_rootdir(
        ...     'sabeltann2', 'q401.0', 'q401.0_s001.0',
@@ -139,24 +139,24 @@ def _is_versiondir(pth):
 
 def _get_subdirs_old(step, renderdir, dirname_match=''):
 	"""
-	Returns the subdirectories of the render directory based on the given step,
-	renderdir, and dirname_match.
+    Returns the subdirectories of the render directory based on the given step,
+    renderdir, and dirname_match.
 
-	If ``step`` is in ('cache_anim', 'assetsim'), it returns the directories
-	according to the old or new style. Otherwise, it returns the
-	subdirectories of the render directory. If ``dirname_match`` is given,
-	it only returns the subdirectories that match the pattern.
+    If ``step`` is in ('cache_anim', 'assetsim'), it returns the directories
+    according to the old or new style. Otherwise, it returns the
+    subdirectories of the render directory. If ``dirname_match`` is given,
+    it only returns the subdirectories that match the pattern. ::
 
-	Old path template 1:
-	   step='crowdsim',  renderdir='N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0'
-	   result: [
-	       Path(u'N:/spermageddon/feature/output/anim/q047.8/shots/q047.8_s005.0/v001'),
-	       Path(u'N:/spermageddon/feature/output/anim/q047.8/shots/q047.8_s005.0/v002'),
-	   ]
+        # Old path template 1:
+           step='crowdsim',  renderdir='N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0'
+           result: [
+               Path(u'N:/spermageddon/feature/output/anim/q047.8/shots/q047.8_s005.0/v001'),
+               Path(u'N:/spermageddon/feature/output/anim/q047.8/shots/q047.8_s005.0/v002'),
+           ]
 
-	Old path template 2:
-	   step='crowdsim',  renderdir='N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0'
-	   result: [Path(u'N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0/main/v001/preview')]
+        #Old path template 2:
+           step='crowdsim',  renderdir='N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0'
+           result: [Path(u'N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0/main/v001/preview')]
 	"""
 	render_subdirs = []
 	for subdir in Path(renderdir).dirs():
@@ -194,51 +194,51 @@ def	find_filesystem_versions(
 	    get_stats = True,
 	    exclude_filetypes = None # type: list[str] | None
 	):
-	"""
-	Find filesystem versions of files in the given directories.
+	"""Find filesystem versions of files in the given directories.
 
-	For example: ::
+    For example: ::
 
-	find_filesystem_versions(
-		exclude_filetypes = None,
-		get_stats = True,
-		metadata = {
-			'path_template': '',
-			'projectname': u'hakkebakke',
-			'seqname': u'q001.0',
-			'shotname': u'q001.0_s004.0',
-			'step': 'comp'
-		},
-		minimum_length = 1,
-		render_subdirs = [
-			'G:/hakkebakke/FooTagE/q001.0/shots/q001.0_s004.0/OutPuT_comp/backup',
-			'G:/hakkebakke/FooTagE/q001.0/shots/q001.0_s004.0/OutPuT_comp/v001',
-			'G:/hakkebakke/FooTagE/q001.0/shots/q001.0_s004.0/OutPuT_comp/v001 - Copy'
-		],
-		step = 'comp'
-	)
+        find_filesystem_versions(
+            step = 'comp',
+            exclude_filetypes = ['tga', 'iff', 'gif'],
+            get_stats = True, # get creation date and size of files
+            metadata = {
+                'path_template': '',
+                'projectname': u'hakkebakke',
+                'seqname': u'q001.0',
+                'shotname': u'q001.0_s004.0',
+                'step': 'comp'
+            },
+            # minimum number of files for something to be dconsidered an image sequence
+            minimum_length = 3,
 
-	Args:
-		step (str): The step of the production pipeline (e.g. 'comp', 'anim', 'lighting').
-		render_subdirs (list of str or Path): The directories to scan for files.
-		metadata (dict, optional): The metadata associated with the files (default: None).
-			The metadata may contain the following keys:
-			- 'path_template' (str): The template for the path of the files.
-			- 'projectname' (str): The name of the project.
-			- 'seqname' (str): The name of the sequence.
-			- 'shotname' (str): The name of the shot.
-		minimum_length (int, optional): The minimum length of a file sequence (default: 1).
-		get_dates (bool, optional): Whether to get the creation date of the files (default: True).
-		get_size (bool, optional): Whether to get the size of the files (default: True).
-		exclude_filetypes (list of str, optional): The file types to exclude (default: None).
+            render_subdirs = [
+                'G:/hakkebakke/FooTagE/q001.0/shots/q001.0_s004.0/OutPuT_comp/backup',
+                'G:/hakkebakke/FooTagE/q001.0/shots/q001.0_s004.0/OutPuT_comp/v001',
+                'G:/hakkebakke/FooTagE/q001.0/shots/q001.0_s004.0/OutPuT_comp/v001 - Copy'
+            ],
+        )
 
-	Returns:
-		A tuple (fileversions, files) containing:
-		- fileversions (list of ``FilesystemVersion``): The filesystem versions found in the directories.
-		- files (list of ``DirEntry``): The files found in the directories.
+    Args:
+        step (str): The step of the production pipeline (e.g. 'comp', 'anim', 'lighting').
+        render_subdirs (list of str or Path): The directories to scan for files.
+        metadata (dict, optional): The metadata associated with the files (default: None).
+            The metadata may contain the following keys:
+            - 'path_template' (str): The template for the path of the files.
+            - 'projectname' (str): The name of the project.
+            - 'seqname' (str): The name of the sequence.
+            - 'shotname' (str): The name of the shot.
+        minimum_length (int, optional): The minimum length of a file sequence (default: 1).
+        get_stats (bool, optional): Get the creation date and size of the files (default: True).
+        exclude_filetypes (list of str, optional): The file types to exclude (default: None).
 
-	Raises:
-		TypeError: If render_subdirs is empty or not a list of strings or Path objects.
+    Returns:
+        A tuple (fileversions, files) containing:
+        - ``fileversions`` (list of ``FilesystemVersion``): The filesystem versions found in the directories.
+        - ``files`` (list of ``DirEntry``): The files found in the directories.
+
+    Raises:
+        TypeError: If render_subdirs is empty or not a list of strings or Path objects.
 
 	"""
 	# If render_subdirs is not provided or invalid, raise TypeError
@@ -383,15 +383,37 @@ def extract_render_passes(imseqs):
 	# type: (list[FileSequence]) -> tuple[list, list]
 	"""Extract passes/AOVs (beauty/rgba, diffuse, zdepth, etc) from a list of image sequences
 
-	  * `beauty` is new standard as of 2024 on FullGass,
-	     meaning rgba pass with '-beauty' in filename
-	  * `main` is the same type of rgba pass, but WITHOUT '-beauty'
-	     in the filename. This is still used on Sabeltann 2
+    * `beauty` is new standard as of 2024 on FullGass,
+       meaning rgba pass with '-beauty' in filename
+    * `main` is the same type of rgba pass, but WITHOUT '-beauty'
+       in the filename. This is still used on Sabeltann 2
 
-	This function contains an INSANE amount of (hopefully) redundant error
-	checking, for cases where we have both none-beauty and -beauty rgba passes
-	in the same folder. This was a huge problem at some point, but surely
-	won't happen again (hides under a table)
+    This function contains an INSANE amount of (hopefully) redundant error
+    checking, for cases where we have both none-beauty and -beauty rgba passes
+    in the same folder. This was a huge problem at some point, but surely
+    won't happen again (hides under a table)
+
+    For example, when given this list of image sequences: ::
+
+       [<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004-crypto_asset.%05d.exr 0-19>,
+        <FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004-crypto_material.%05d.exr 0-19>,
+        <FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004-crypto_object.%05d.exr 0-19>,
+        <FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004-emission.%05d.exr 0-19>,
+        <FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004-Z.%05d.exr 0-19>,
+        <FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>,
+        <FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>]
+
+    This is resolved to...::
+
+        >>> aovs
+        {  'Z': [<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004-Z.%05d.exr 0-19>],
+           'crypto_asset': [<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004-crypto_asset.%05d.exr 0-19>],
+           'crypto_material': [<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004-crypto_material.%05d.exr 0-19>],
+           'crypto_object': [<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004-crypto_object.%05d.exr 0-19>],
+           'emission': [<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004-emission.%05d.exr 0-19>] }
+        >>> beauty
+        [   <FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>,
+            <FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>]
 	"""
 	render_passes, beauty = None, None
 	beauty, main, aovs = [], [], {}

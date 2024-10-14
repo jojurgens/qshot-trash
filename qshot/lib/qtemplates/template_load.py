@@ -55,7 +55,7 @@ class TemplateLoader(object):
 
 				# Finally, merge any defaults overrides into defaults dict
 				# NOTE: In Py3 `items()` is an enumerator, not a list[tuple] copy.
-				# Since we're expecting to make changes to the dictionary, we need to make a copy here
+				# Since we're expecting to make changes to the dict, we need to make a copy here
 				items_copy = list(entry.__dict__.items())
 				for kk, vv in items_copy:
 					if kk.startswith('defaults.'):

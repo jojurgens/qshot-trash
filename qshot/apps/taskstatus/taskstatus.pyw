@@ -25,7 +25,6 @@ if __name__=='__main__':
 		pass
 
 import qshot.apps.taskstatus.app as app
-import qshot.apps.taskstatus.gui as gui
 
 if __name__=='__main__':
 	from qshot.lib.qdebug import make_debug_hotkeys

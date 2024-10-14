@@ -1,13 +1,13 @@
 """
-Daniel's Fuynky WRapper (tm)
+**Daniel's Fuynky Wrapper** (tm)
+
 Provides a Python interface for interacting with the Qvisten Animation API.
 It supports both Python 2 and Python 3, and includes a wrapper class for making
-GET and POST requests to the API.
+GET and POST requests to the API. ::
 
-```python
-import pprint
-poof = request('qdead/qshot_metadata/63221f2242354c01a596c806')
-pprint.pprint(poof)
+    import pprint
+    poof = request('qdead/qshot_metadata/63221f2242354c01a596c806')
+    pprint.pprint(poof)
 """
 
 import socket

@@ -1,8 +1,8 @@
+import os as _os, sys as _sys
 
 from ._all import *
-from ._all import _gui_find, _gui_find_one, _fnd, _create_note, _create_task # type: ignore
-##from ..api2.find import find
-
+from ._all import _gui_find, _gui_find_one, _fnd, _create_note, _create_task
+from .find import find
 
 def _is_entity(arg):
 	try:
@@ -19,9 +19,13 @@ def _is_entitylist(arg):
 		return False
 
 def repr_(entity):
-	text = u"%s(code='%s', id=%s)" \
-			  % (entity['entity_type'], entity['code'][:20], entity['id'])
-	return text
+	text = u"%s(code='%s', id=%s)" % (
+		entity['entity_type'], entity['code'][:20], entity['id']
+	)
+	if qshot._PY3:
+		return text
+	else:
+		return text.encode('utf-8')
 
 def _rest_find_projects_test(args):
 	import time
@@ -66,3 +70,7 @@ def _rest_find_projects_test(args):
 	entlist = entitylist_class(empty=True)
 	entlist._raw = entities2
 	return entities2
+
+class WrongApi(Exception):
+	def __init__(self, *args, **kwargs):
+		super(WrongApi, self).__init__(*args, **kwargs)

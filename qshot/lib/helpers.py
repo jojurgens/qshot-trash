@@ -57,15 +57,15 @@ def list_cleanup(data, unique=True, remove_none=True, sort=True):# sortNumeric
 
 def natural_sort( l ):
 	"""
-	Sort the given list alphanumerically, the way that humans expect. ::
+    Sort the given list alphanumerically, the way that humans expect. ::
 
-	  >>> data = 'a01 A002 a3 a0004a a05 a05.5 a06a a7a'.split(' ')
-	  >>> sorted(data)
-	  ['a0004a', 'a002', 'a01', 'a05', 'a05.5', 'a06a', 'a3', 'a7a']
-	  >>> natural_sort(data)
-	  ['a01', 'a002', 'a3', 'a0004a', 'a05', 'a05.5', 'a06a', 'a7a']
+      >>> data = 'a01 A002 a3 a0004a a05 a05.5 a06a a7a'.split(' ')
+      >>> sorted(data)
+      ['a0004a', 'a002', 'a01', 'a05', 'a05.5', 'a06a', 'a3', 'a7a']
+      >>> natural_sort(data)
+      ['a01', 'a002', 'a3', 'a0004a', 'a05', 'a05.5', 'a06a', 'a7a']
 
-	http://www.blog.pythonlibrary.org/2012/01/07/reportlab-converting-hundreds-of-images-into-pdfs/
+    http://www.blog.pythonlibrary.org/2012/01/07/reportlab-converting-hundreds-of-images-into-pdfs/
 	"""
 	import re
 	convert = lambda text: int(text) if text.isdigit() else text
@@ -102,7 +102,7 @@ def group_ranges(numbers):
       >>> group_ranges([1,2,3,6,7,8,11])
       [[1, 2, 3], [6, 7, 8], [11]]
 
-	Use ``range_str`` instaed to get a string formatted like this: **1-3,6-8,11**
+    Use ``range_str`` instead to get a string formatted like this: *1-3,6-8,11*
     """
 	def _group(numbers):
 		from itertools import groupby, count
@@ -120,17 +120,16 @@ def group_ranges(numbers):
 def range_str(*numbers):
 	'''Given a list containing lists of numbers, returns a formatted string.::
 
-	  >>> range_str(1,2,4,5)
-	  '1-2, 4-5'
-	  >>> range_str([1,7], 8, 11,12, [18,19,20])
-	  '1, 7, 11-12, 18-20'
-	  >>> range_str([1,2,3,4,10,11,12])
-	  '1-4, 10-12'
-	  >>> range_str(1,4, [2,3], [5, 11,10)
-	  '1-5, 10-11'
-	  >>> range_str(1,6, [2,3], [5, [11,10]])
-	  '1-3, 5-6, 10-11'
-
+      >>> range_str(1,2,4,5)
+      '1-2, 4-5'
+      >>> range_str([1,7], 8, 11,12, [18,19,20])
+      '1, 7, 11-12, 18-20'
+      >>> range_str([1,2,3,4,10,11,12])
+      '1-4, 10-12'
+      >>> range_str(1,4, [2,3], [5, 11,10)
+      '1-5, 10-11'
+      >>> range_str(1,6, [2,3], [5, [11,10]])
+      '1-3, 5-6, 10-11'
 	'''
 	numbers = flatten(numbers)
 	numbers = sorted(set(numbers))
@@ -308,8 +307,7 @@ def unicode_hack(text, replace='#'):
 
 
 def plural(value, word, plural=None):
-	"""
-    Prints number of something. Singular if just 1, plural if more.
+	"""Prints number of something. Singular if just 1, plural if more.
 
     :param int value:
       The value to print
@@ -341,16 +339,16 @@ def plural(value, word, plural=None):
 
 def str_plural(word):
 	"""
-	Very basic pluralization of words. Don't expect too much
+    Very basic pluralization of words. Don't expect too much
 
-	  >>> str_plural('monkey')
-	  'monkeys'
-	  >>> str_plural('entity')
-	  'entities'
-	  >>> str_plural('launch')
-	  'launches'
-	  >>> str_plural('knife')
-	  'knifes' # told you not to expect too much!
+      >>> str_plural('monkey')
+      'monkeys'
+      >>> str_plural('entity')
+      'entities'
+      >>> str_plural('launch')
+      'launches'
+      >>> str_plural('knife')
+      'knifes' # told you not to expect too much!
 	"""
 	# https://web2.uvcs.uvic.ca/elc/studyzone/330/grammar/irrplu.htm
 	# https://www.clips.uantwerpen.be/pages/pattern-en#pluralization
@@ -365,6 +363,19 @@ def str_plural(word):
 		return '%ses' % word
 
 	return '%ss' % word
+
+def capitalize_sentence(sentence):
+	exceptions = {
+	    'and', 'or', 'but', 'nor', 'so', 'yet', 'for', 'a', 'an', 'the',
+	    'as', 'at', 'by', 'for', 'in', 'of', 'on', 'to', 'with', 'is'
+	}
+	words = [x.strip() for x in sentence.split() if x.strip()]
+	capitalized_words = [
+	    word.capitalize() if word.lower() not in exceptions else word.lower()
+	    for word in words
+	]
+	return ' '.join(capitalized_words)
+
 
 def wordwrap(text, width=79, remove_existing_breaks=False):
 	"""
@@ -493,10 +504,8 @@ class TimeFloat(float):
 		return time.strftime(formatting, self.time)
 
 def time_ago(when, suffix='ago', on_one=True, now=None, show_hours_today=''):
-	"""
-    Get a datetime object or an Epoch timestamp and return a
-    pretty string like *'an hour ago', 'Yesterday', '3 months ago',
-    'just now'*, etc
+	""" Get a datetime object or an Epoch timestamp and return a pretty string
+	like *'an hour ago', 'Yesterday', '3 months ago', 'just now'*, etc
 
     Adapted from http://stackoverflow.com/questions/1551382/python-user-friendly-time-format
     """
@@ -610,8 +619,9 @@ print 'MONDAY+', next_monday.strftime('%a, %B %d, %Y')
 
 
 def days_in_week(year=None, week=None, offset=0):
-	'''Returns the first and last date in week. Use ``offset`` to get week
-	relative to the current one. Default is current week.'''
+	'''Returns the first and last date in week.
+	Use ``offset`` to get week relative to the current one.
+	Default is current week.'''
 	from datetime import date, timedelta
 
 	def get_week_days(year, week):
@@ -690,12 +700,12 @@ def extract_sys_argv(args=None):
 
 def subprocess(cmd, shell=False, communicate=False, **kwargs):
 	"""
-	Helper function to call ``subprocess``, with the proper arguments set to
-	avoid having a command window pop up when called from inside Maya or
-	similar.
+    Helper function to call ````subprocess````, with the proper arguments set to
+    avoid having a command window pop up when called from inside Maya or
+    similar.
 
-	If ``communicate`` is True, waits until process is done and returns the
-	process instance, stdin and stdout. Otherwise, returns the process immediately."""
+    If ````communicate```` is True, waits until process is done and returns the
+    process instance, stdin and stdout. Otherwise, returns the process immediately."""
 	import subprocess
 	process = subprocess.Popen(cmd.strip(), shell=shell,
 	                           stdin = subprocess.PIPE,

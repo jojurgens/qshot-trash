@@ -2,8 +2,8 @@
 
 # Random notes in a place that is easy to find:
 
-# qstart maya fullgass -py3 -skip_usersetup -qscripts py3  -pyblish_lite dev  -studio dev --MAYA_VERSION 2024
-# qstart maya heltsuper -skip_usersetup -studio dev
+# db ids:
+# klypa 1692, sabel 1476
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
 # SPLIT FILES:
@@ -20,6 +20,8 @@
 #     api.base > resolve
 #     startup - loggedInUSer
 #     maintenance -> maintenance/thumbnail
+#     entity_page_gui > helpers
+#
 
 
 import os, sys, time
@@ -52,7 +54,7 @@ import _qshot_bootstrap
 from qshot.lib import qdebug
 from qshot import constants as c
 from qshot import loggers
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 qshot._RUNNING_GUI = True
 
 _tm = time.time()
@@ -105,7 +107,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 			objectName = 'QshotWindow',
 			defaultSize = (1300, 1000),
 			autoSaveSettings = True,
-			autoRestoreSettings = True
+			autoRestoreSettings = True,
+			processGroupId = 'Qshot3-%s' % qshot.EXECUTABLE
 		)
 		self.saveSettingsSignal.connect(self.saveWindowSettings)
 		if qshot.DEBUGMODE:
@@ -118,9 +121,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 			# debugging, and ensuring no stupid globals are causing problems
 			self._instance = instance
 		self.create = CreateEntityDialogs(self)
-
-		# Group windows separately in Windows Taskbar, instead of under one Python icon
-		qshot.qt.set_windows_app_id('Qshot3-%s' % qshot.EXECUTABLE)
 
 		self._hotkeyActions = None
 
@@ -189,7 +189,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 		extraSpacerLayout.setContentsMargins(10,0,0,0)
 		extraSpacerLayout.addWidget(self.pageManager)
 		self.gui.verticalLayout.addLayout(extraSpacerLayout)
-		self.setWindowIcon(qicons.film.clapper_red.QIcon)
+		if os.getenv('WINGDB_ACTIVE'):
+			self.setWindowIcon(qicons.film.clapper_green.QIcon)
+		elif 'beta' in __file__:
+			self.setWindowIcon(qicons.film.clapper_red.QIcon)
+		else:
+			self.setWindowIcon(qicons.film.clapper_blue.QIcon)
 
 	def _setupSignals(self):
 		self.gui.signal_command.connect(self._command_delegator)
@@ -943,8 +948,9 @@ class PageLoader(object):
 			if currentPage is None:
 				qshot.RAISE_HELL("currentPage not set; can't set project")
 				return
-			elif currentPage.page_type in ('Project', 'Task', 'MyTasks',
-			                               'Note', 'User', 'Help'):
+			elif currentPage.page_type in (
+				'Project', 'Task',  'Note', 'User', 'Help'
+			):
 				self._log.nag("Set page to 'Overview'")
 				self._setPage('Overview', project)
 			elif currentPage.page_type in ('User', 'Render', 'Machines'):
@@ -1047,8 +1053,6 @@ class PageLoader(object):
 				if 'maya' in sys.executable and not page:
 					# maya silliness: default value isnt used
 					page = 'Project'
-				if page=='Task':
-					page = 'MyTasks' # hahaha
 				if page=='Render':
 					page = c.DEADLINE_PAGETYPE
 
@@ -1149,7 +1153,7 @@ class CreateEntityDialogs(object):
 		return dialog
 
 	def _trackDialog(self, entity_type, dialog):
-		# FixMe: Multiople dialogs of same type
+		# FixMe: Multiple dialogs of same type
 		# We don't really need this except when running Qt tests, so deal with it later
 		entity_type = entity_type.lower()
 

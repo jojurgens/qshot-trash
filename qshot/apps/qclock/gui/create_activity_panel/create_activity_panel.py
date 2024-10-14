@@ -8,7 +8,6 @@ import datetime as dt
 import qshot
 from qshot import loggers
 from qshot.core import app_2022
-##from . import app_core
 
 try:
 	from ... import api
@@ -44,7 +43,7 @@ class CreateActivityApp(app_2022.CoreApp):
 	need to work with the Qshot version of this class.
 
 	``message_from_child``: Handles messages from child widgets or objects.
-	It takes a string and a dictionary as arguments, and based on
+	It takes a string and a dict as arguments, and based on
 	the string, it performs different actions.
 
 	``create_taskgroup``: This method is used to create a new task group. It

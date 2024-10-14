@@ -4,9 +4,9 @@ __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_reply_mail', 'send_note_mail'
 
 if __name__ == '__main__':
 	if 'api2' in __file__:
-		import qshot.api2.mail as this
+		import qshot.api2.mail as this  # noqa
 	else:
-		import qshot.api.mail as this
+		import qshot.api.mail as this  # noqa
 
 	this.send_mail({
         'attachments': [{
@@ -414,11 +414,11 @@ class _QtMailThread(object):
 
 def send_mail(to, subject, body, **kwargs):
 	kwargs.update({
-        'to':          to,
-        'subject':     subject,
-        'body':        body,
-        'sender':     'Qshot <qshot@qvisten.no>',
-        'sending_email_dont_swallow_errors_2023': True
+        'to': to,
+        'subject': subject,
+        'body': body,
+        'sender': 'Qshot <qshot@qvisten.no>',
+        'swallow_errors': False
     })
 	url = (
         'email/send/qshotmail_azure'

@@ -1,32 +1,32 @@
 from __future__ import print_function, absolute_import, division
 __all__ = ['FilmStripDelegate']
 
-import os, time
+import time
 ttime = time.time
+
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
 import qshot.config
 import qshot.icons2 as qicons
+import qshot.core._timing
+import qshot.thumbnail
 from qshot.config.tasks import STATUSES
-import qshot._timing
+from qshot import loggers
 from .. import config as qgridconfig
 from .. config import THUMBNAIL_CONFIG, CINEMASCOPE_HACK
-import qshot.thumbnail
+from . delegates_filmstrip_load import ThumbnailBaseClass
 
-from .. import constants as qgconst
-from . delegates_base import BaseDelegate
-from . delegates_filmstrip_load import ThumbnailBaseClass, _getThumbnailPath
-
-from qshot import loggers
 LOG = loggers.getLogger('qshot.qgrid.filmstrip')
 LOADLOG = loggers.getLogger(__name__+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['qshot.qgrid.filmstrip'])
 
-if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
-	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
+if qshot.core._timing.OPTIONS['FilmStripDelegate-newTiming']:
+	TNEW = qshot.core._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
 else:
 	TNEW = None
+
+_CLEAN_2024 = qshot.DEBUGMODE
 
 # Deleted some code for painting icons - __paintImage(), _paintShotIcons - ae794cd06568cc10459d7a9c3e30d159a3479238
 
@@ -35,48 +35,113 @@ class FilmStripDelegate(ThumbnailBaseClass):
 	_guiType = 'QStyledItemDelegate'
 
 	def paint(self, painter, option, index):
+		"""
+		Renders the cell's content, including filmstrip or thumbnail images.
+
+		This method overrides the paint method to draw the cell content, handling different view types,
+		hover states, and drawing images accordingly.
+		"""
 		if TNEW:
+			# Start timing if TNEW is enabled
 			tm = ttime()
 
+		#if hasattr(self, 'x_colConfigX'):
+		#	del self.x_colConfigX
+		#	del self.x_rowDataX
+		#	del self.x_cellDataX
+		#	del self.x_filmstrip
+		#	del self.x_thumbnail
+		#	#del self.x_filmstripDebug
+		#	#del self.x_finalFactor
+		#	del self.x_imageHeight
+		#	del self.x_is_filmstrip
+		#	del self.x_is_thumbnail
+		#	del self.x_origFactor
+		#	del self.x_pixmap
+		#	del self.x_rectWidth
+		#	del self.x_rectWidth1
+		#	del self.x_scaleFactor
+		#	del self.x_thumbOrigHeight
+		#	del self.x_thumbOrigWidth
+
+		# Retrieve necessary data for painting
 		itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail = self._getData(index)
+		if _CLEAN_2024:
+			self.x_colConfigX = colConfigX
+			self.x_rowDataX = rowDataX
+			self.x_cellDataX = cellDataX
+			self.x_filmstrip = filmstrip
+			self.x_thumbnail = thumbnail
+
 		if itemX.isGroupingRow:
+			# If it's a grouping row, use the group row painter
 			return self.paintGroupRow(painter, option, index)
 
+		# Get font and background colors based on the item state
 		fontColor, backgroundColor = \
-		    self.getColors2019(painter, option, index, colConfigX)
+			self.getColors2019(painter, option, index, colConfigX)
+		# Fill the cell background
 		painter.fillRect(option.rect, backgroundColor)
 
-		# draw image etc
+		# Draw the image (filmstrip or thumbnail)
 		self._paintFilmStrip(painter, option, index,
 		                itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail)
+		# Draw grid lines
 		self.drawGrid(painter, option, index, colConfigX,
 		              drawTopGridLine=False, drawBottomLine=True)
 
 		if TNEW:
+			# Record timing information
 			do_timing_stuff('tt_PAINT_TOTAL', tm)
 
 	def flags(self, index):
+		"""
+		Returns the item flags for the given index, setting the item as enabled and selectable.
+		"""
 		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
 
 	def createEditor(self, parent, option, index):
+		"""
+		Creates an editor widget for the item.
+
+		Overrides the createEditor method to provide a custom editor when editing is enabled.
+		"""
 		# BaseDelegate's createEditor isn't called by PySide for some reason
 		if qshot.DEBUGMODE:
+			# Call the superclass method for debugging purposes
 			super(FilmStripDelegate, self).createEditor(parent, option, index)
 
 	def _paintFilmStrip(self, painter, option, index,
 	                    itemX, colConfigX, rowDataX, cellDataX, filmstrip, thumbnail,
 	                    parentIsWidget=False,
 	                    showQuicktimeIcon=False): # HtmlBox
+		"""
+		Paints the filmstrip or thumbnail image in the cell.
+
+		This method handles the drawing of filmstrip images when hovering over a cell,
+		or thumbnail images when not hovering. It adjusts scaling, borders, and overlays
+		based on the view type and cell state.
+		"""
+		if _CLEAN_2024:
+			assert colConfigX is self.x_colConfigX
+			assert rowDataX   is self.x_rowDataX
+			assert cellDataX  is self.x_cellDataX
+			assert filmstrip  is self.x_filmstrip
+			assert thumbnail  is self.x_thumbnail
+
 		if TNEW:
+			# Start timing if TNEW is enabled
 			T = TNEW['_timing']
 			T['t_PAINT_FILMSTRIP'] = ttime()
 
 		if parentIsWidget:
 			VIEW_TYPE = None
 		else:
+			# Get the current view type (grid, box, card)
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 			self.viewType = VIEW_TYPE
 
+		# Determine if we should display a filmstrip or thumbnail
 		is_filmstrip = filmstrip and filmstrip['path'] and self.isUnderCursor(index)
 		is_thumbnail = thumbnail and not is_filmstrip
 
@@ -86,7 +151,9 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		if is_filmstrip:
 			"""
 			Figure out scale and offset amount of filmstrip in order to show the
-			correct frame, then return that frame as a QImage/QPixMap."""
+			correct frame, then return that frame as a QImage/QPixMap.
+			"""
+
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug = \
 			    self._getFilmStripFrame(RECT, filmstrip)
 			#if CINEMASCOPE_HACK:
@@ -97,74 +164,116 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			#		   ' thumbOrigHeight:{thumbOrigHeight}, thumbOrigWidth:{thumbOrigWidth}').format(**locals()))
             #
 			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
+				# If we couldn't retrieve the filmstrip frame, fall back to thumbnail
 				is_filmstrip = False
 				is_thumbnail = True
 
 		elif is_thumbnail:
+			# Retrieve the thumbnail image and scaling factors
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\
 			    self._get_thumbnail_ShizeSHIT(index, RECT, thumbnail)
+			filmstripDebug = None
 		else:
 			pixmap = None
 			return
+		if _CLEAN_2024:
+			self.x_pixmap, self.x_scaleFactor, self.x_thumbOrigHeight, self.x_thumbOrigWidth, self.x_filmstripDebug, self.x_is_filmstrip, self.x_is_thumbnail \
+				= pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug, is_filmstrip, is_thumbnail
 		#-----------------------------------------------------------------------
 
 		if TNEW:
 			T['tm_b'] = ttime()
 
-		# Decide border (how much space around thumbnail in cell). This varies
-		# depending on whether this is grid, box or card view
+
+		# Decide border (space around thumbnail in cell) based on view type
 		rectWidth = RECT.width()
+		self.x_rectWidth1 = rectWidth
 		if parentIsWidget:
 			borderX2, borderY, borderX1 = 0,0,0
 		else:
 			borderX2, borderY, borderX1 = self._getBorders(VIEW_TYPE, rectWidth)
 		rectWidth = rectWidth - borderX1##-borderX2
+		self.x_rectWidth = rectWidth
 
 		if VIEW_TYPE=='cardView':
+			# Adjustments specific to card view
 			rectWidth = rectWidth - 180
+			self.x_rectWidth = rectWidth
 			imageHeight = int(rectWidth / self.delegateConfig['thumbnailRatio'])
+			self.x_imageHeight = imageHeight
 
 		elif VIEW_TYPE=='boxView':
+			# Adjustments specific to box view
 			imageHeight = int(rectWidth / self.delegateConfig['thumbnailRatio'])
+			self.x_imageHeight = imageHeight
 
 		else:
-			# standard grid view
+			# Standard grid view
 			if thumbOrigHeight and scaleFactor:
 				if self.isUnderCursor(index) and filmstrip:
+					# Use adjusted height for filmstrip under cursor
 					imageHeight = int(thumbOrigHeight / scaleFactor)
+					self.x_imageHeight = imageHeight
 				else:
+					# Use adjusted height for thumbnail
 					imageHeight = int(thumbOrigHeight / scaleFactor)
+					self.x_imageHeight = imageHeight
 			else:
+				# Default image height
 				imageHeight = 123
+				self.x_imageHeight = imageHeight
+			# Ensure image height matches cell height
 			imageHeight = RECT.height()
+			self.x_imageHeight = imageHeight
 		try:
+			# Calculate original and final aspect ratios
 			origFactor  = float(thumbOrigWidth)//float(thumbOrigHeight)
 			finalFactor = float(rectWidth)//float(imageHeight)
 		except:
 			# UGLY UGLY UGLY - none standard aspect ratios hack
 			origFactor = finalFactor = 1
+		if _CLEAN_2024:
+			self.x_origFactor = origFactor
+			self.x_finalFactor = finalFactor
+			self.x_imageHeight = imageHeight
 
 		if TNEW:
+			# Record timing
 			do_timing_stuff('_paintFilmStrip-B', T['tm_b'])
 
 		if not pixmap:
+			# Use placeholder image if pixmap is not available
 			pixmap = self._placeholderImage
+			if _CLEAN_2024:
+				self.x_pixmap = pixmap
+				pixmap.PIKK = 2938
 
-		if pixmap.width()==0:
-			# Image probably doesn't xist on disk
+		if pixmap.width() == 0:
+			# Image file probably doesn't exist on disk
 			pixmap = self._placeholderImage
+			if _CLEAN_2024:
+				self.x_pixmap = pixmap
+				pixmap.PIKK = 3323
 
 		if THUMBNAIL_CONFIG['scale']:
-			# scale the image to fit inside area
+			# Scale the image to fit inside the area
 			PIXMAP_BEFORE_TRANSFORM = pixmap
 
 			if CINEMASCOPE_HACK and is_thumbnail:
+				# Handle special scaling for CinemaScope thumbnails
 				pixmap = _scaleThumbnail(pixmap, option.rect.width(), option.rect.height(),
 					                     thumbOrigWidth, thumbOrigHeight)
+				if _CLEAN_2024:
+					self.x_pixmap = pixmap
+					pixmap.PIKK = 4341
 			else:
+				# Scale the pixmap based on various factors
 				pixmap = self._scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
 				                           scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
 				                           thumbOrigHeight)
+				if _CLEAN_2024:
+					self.x_pixmap = pixmap
+					pixmap.PIKK = 2318
 				##if CINEMASCOPE_HACK and is_filmstrip:
 				##	print(pixmap.size())
 
@@ -173,12 +282,13 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		x,y,w,h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
 		if pixmap:
 			if TNEW:
+				# Record timing
 				T['tm_c'] = ttime()
 
 			pixmap_width = pixmap.width()
 
 			if thumbOrigWidth == thumbOrigHeight:
-				# square thumbnail
+				# Center square thumbnails
 				centerImageOffset = int((w - pixmap_width)//2)
 
 			if VIEW_TYPE=='cardView':
@@ -191,20 +301,24 @@ class FilmStripDelegate(ThumbnailBaseClass):
 					centerImageOffset = 0
 
 			if TNEW:
+				# Record timing
 				do_timing_stuff('_paintFilmStrip-C', T['tm_c'])
 				T['rect'] = ttime()
 
+			# Define the clipping rectangle for the image
 			# Comment from 2014:
 			# I don't think offsetting with bordeX is correct; maybe image is squashed - fix later
 			clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
 			                        y + borderY,
 			                        w - borderX2, h+40)
 
+			# Define the rectangle where the image will be drawn
 			imageRect = QtCore.QRect(x + borderX1 + centerImageOffset,# - int(offset/scaleFactor),
 			                         y + borderY,
 			                         pixmap_width - borderX2,
 			                         imageHeight)
 
+			# Set the clipping region, meaning the area where the image will be drawn
 			painter.setClipRect(clipRect)
 
 			if TNEW:
@@ -217,38 +331,46 @@ class FilmStripDelegate(ThumbnailBaseClass):
 				painter.setOpacity(0.3)
 
 			if qgridconfig.USE_QIMAGE:
+				# Draw the image
 				painter.drawImage(imageRect, pixmap)
 			else:
+				# Draw the pixmap
 				painter.drawPixmap(imageRect, pixmap)
 
 			if TNEW:
+				# Record timing
 				do_timing_stuff('_paintFilmStrip-D', T['_paintFilmStrip-D'])
 				T['_paintFilmStrip-E'] = ttime()
 
 		if is_filmstrip and self._globalGridOptions2018['show_filmstrip_overlay']:
+			# Draw overlay with debug information if enabled
 			self._drawFilmstripDebugOverlay(painter, x, y, locals().copy())
 
-		# temp inline hack - show overlay icon
+		# Temporary inline hack - show overlay icons for specific entity types
 		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':
 			self._paintGalleryIcons(index, rowDataX, painter, w, x, y, borderX1, borderY)
 
 		if showQuicktimeIcon:
+			# Paint QuickTime icon if requested
 			self._paintQuicktimeIcon(painter, w, x, y, borderX1, borderY)
 
 		if VIEW_TYPE=='boxView' and self._paintWhat('text', w):
+			# Paint text below the thumbnail in box view
 			self._thumbBox_paintText(painter, option, index,
 			                         imageHeight, borderX1, borderX2,
 			                         rowDataX)
 		elif VIEW_TYPE=='cardView':
+			# Paint text in card view
 			textWidth = clipRect.width() - imageRect.width() - 10
 			doc, HTML = self._getCardHtml(textWidth, rowDataX, doc=None)
 			doc.setHtml(HTML)
 
 			if clipRect:
+				# Adjust clipping rectangle
 				clipRect.setHeight(clipRect.height()-10)
 				painter.setClipRect(clipRect)
 
-			# position the QTextDocument
+			# Position the QTextDocument
 			painter.translate(QtCore.QPoint(x+rectWidth+10, y))
 
 			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
@@ -261,90 +383,172 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		painter.restore()
 
 		if index:
+			# Draw grid lines
 			self.drawGrid(painter, option, index, colConfigX)
 
 		if TNEW:
+			# Record timing
 			do_timing_stuff('_paintFilmStrip-F', T['_paintFilmStrip-F'])
 			do_timing_stuff('t_PAINT_FILMSTRIP', T['t_PAINT_FILMSTRIP'])
 
-	def _getData(self, index): # HtmlBox
+	def _getData(self, index):  # HtmlBox
 		"""
-		Get itemX, colConfigX, rowDataX, cellDataX from index, and the
-		thumbnail/filmstrip entry from the original sourcedata.
+		Retrieves necessary data for painting from the index.
 
-		TODO: If no thumbnail specified, or deferred load, return
-		transparent.png"""
+		Returns Cell and row datal, filmstrip` data if available and thumbnail
+		data if filmstrip is not available.
+		"""
 		if TNEW:
 			__tm_all = ttime()
 
+		# Retrieve cell and row data, then return early if no row data
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		if not rowDataX:
 			return itemX, colConfigX, rowDataX, cellDataX, None, None
+
+		# If the rowDataX is missing 'thumbnail' value or it is set to
+		# 'deferred', 'not_extracted', or None, call `qshot.thumbnail.extract_thumbnail()`
+		# to extract the thumbnail data from the json encoded `_thumbnail` value.
 		if 'thumbnail' not in rowDataX:
 			# todo: thumbnail placeholder data MUST be set by the reader
 			rowDataX['thumbnail'] = 'not_extracted'
 
 		if rowDataX['thumbnail'] in ('deferred', None, 'not_extracted'):
+			# Extract thumbnail data if not already available
 			thumbnailData = qshot.thumbnail.extract_thumbnail(rowDataX, sql=True, inject=True)
 		else:
 			thumbnailData = rowDataX['thumbnail']
+
+		# Separate the `thumbnailData` into `filmstrip` and `thumbnail` dicts,
+		# which are used by the rest of the class.
 		if 'filmstrip' not in thumbnailData:
 			thumbnailData['filmstrip'] = {}
 		if 'thumbnail' not in thumbnailData:
 			thumbnailData['thumbnail'] = {}
 
 		if TNEW:
+			# Record timing
 			do_timing_stuff('tt_getData', __tm_all)
 
 		if not thumbnailData:
+			# Return None if no thumbnail data
 			return (itemX, colConfigX, rowDataX, cellDataX, None, None)
 		else:
-			return (itemX, colConfigX, rowDataX, cellDataX,
-			        thumbnailData['filmstrip'], thumbnailData['thumbnail'])
+			# Return data along with filmstrip and thumbnail info
+			return (
+			    itemX, colConfigX, rowDataX, cellDataX,
+			    thumbnailData['filmstrip'],
+			    thumbnailData['thumbnail']
+			)
 
-
-	# _scalePixmap, _scaleThumbnail and _get_thumbnail_ShizeSHIT seem to be quite similar
+	# TODO: _scalePixmap, _scaleThumbnail and _get_thumbnail_ShizeSHIT seem to be quite similar
 	# I really can't remember which is which and what is needed when
-	def _scalePixmap(self, pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
-		             thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight): # HtmlBox
+
+	def _scalePixmap(
+		    self,
+		    pixmap,  # type: QPixmap
+		    thumbnail,  # type: dict
+		    is_thumbnail,  # type: bool
+		    origFactor,  # type: float
+		    finalFactor,  # type: float
+		    scaleFactor,  # type: float
+		    thumbOrigWidth,  # type: int
+		    rectWidth,  # type: int
+		    imageHeight,  # type: int
+		    thumbOrigHeight,  # type: int
+	    ):
+		"""
+		Scales the pixmap to fit the desired size, handling aspect ratio differences.
+		The image is scaled twice, to increase visual quality.
+
+		- `origFactor`: Original aspect ratio.
+		- `finalFactor`: Final aspect ratio.
+		- `scaleFactor`: Scaling factor.
+		- `thumbOrigWidth`: Original width of the thumbnail.
+		- `rectWidth`: Width of the rectangle to fit the image.
+		- `imageHeight: Desired image height.
+		- `thumbOrigHeight`: Original height of the thumbnail.
+
+		Returns:
+			QPixmap: The scaled pixmap.
+		"""
+		if _CLEAN_2024:
+			assert thumbOrigWidth == self.x_thumbOrigWidth
+			assert thumbOrigHeight == self.x_thumbOrigHeight
+			assert rectWidth == self.x_rectWidth
+			assert scaleFactor == self.x_scaleFactor
+			assert pixmap == self.x_pixmap
+			assert thumbnail == self.x_thumbnail
+			assert is_thumbnail == self.x_is_thumbnail
+			assert origFactor == self.x_origFactor
+			assert finalFactor == self.x_finalFactor
+
 		if TNEW:
+			# Start timing
 			tm = ttime()
-		# I honestly dont remember what this is supposed to do. But there are
-		# issues with square thumbnails being shown in 16:9 boxes *asset tasks, for
-		# example, so this needs to be looked into
+		# Handle aspect ratio differences for square thumbnails
 		if is_thumbnail and (int(origFactor) != int(finalFactor)):
 			if not THUMBNAIL_CONFIG['scaleTwice'] and all([thumbOrigWidth, scaleFactor]):
+				# Scale the pixmap directly
 				pixmap = pixmap.scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 				                       *THUMBNAIL_CONFIG['quality'])
 			else:
 				# First scale up image to twice the desired size, then scale it
 				# down to target size. This gives better quality, but is twice as slow
 				# Huh - why scale up to 12? Must be a typo
+				# FixMe: This is expensive - would it be happy balzz to FIRST scale normally while user is scrolling, and then refine afterwards
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
 				               .scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 				                       *THUMBNAIL_CONFIG['quality'])
 		elif thumbnail:
+			# Scale the thumbnail using helper method
 			pixmap = self._scaleThumbnail(pixmap, rectWidth, imageHeight,
 			                              thumbOrigWidth, thumbOrigHeight)
 		if TNEW:
+			# Record timing
 			do_timing_stuff('tt_scalePixmap', tm)
 		return pixmap
 
 	def _scaleThumbnail(self, pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight): # HtmlBox
+		"""
+		Scales the thumbnail pixmap to fit the desired size.
+
+		Parameters:
+			pixmap (QPixmap): The thumbnail image to be scaled.
+			rectWidth (int): Width of the rectangle to fit the image.
+			imageHeight (int): Desired image height.
+			thumbOrigWidth (int): Original width of the thumbnail.
+			thumbOrigHeight (int): Original height of the thumbnail.
+
+		Returns:
+			QPixmap: The scaled thumbnail pixmap.
+		"""
 		# This will print 'QPixmap::scaled: Pixmap is a null pixmap' if file missing
+		if _CLEAN_2024:
+			assert thumbOrigWidth is self.x_thumbOrigWidth
+			assert thumbOrigHeight is self.x_thumbOrigHeight
+			assert rectWidth is self.x_rectWidth
+			assert pixmap is self.x_pixmap
+			assert imageHeight is self.x_imageHeight
+
 		if TNEW:
+			# Start timing
 			tm = ttime()
+
 		scaledImageWidth, scaledImageHeight = rectWidth, int(imageHeight)
 		if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
-			# square thumb
+			# Adjust for square thumbnails
 			scaledImageWidth = scaledImageHeight
 
 		if not THUMBNAIL_CONFIG['scaleTwice']:
+			# Scale the pixmap directly
 			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
-			                       *THUMBNAIL_CONFIG['quality'])
+								   *THUMBNAIL_CONFIG['quality'])
 		else:
+
 			# First scale up image to twice the desired size, then scale it
 			# down to target size. This gives better quality, but is twice as slow
+
 			pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
 			    .scaled(scaledImageWidth, scaledImageHeight,
 			            *THUMBNAIL_CONFIG['quality'])
@@ -352,72 +556,121 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			do_timing_stuff('tt_scaleThumbnail', tm)
 		return pixmap
 
-	def _getFilmStripFrame(self, RECT, filmstrip): # HtmlBox
+	def _getFilmStripFrame(self, RECT, filmstrip):  # HtmlBox
+		# type: (QRect, dict) -> tuple[QPixmap, float, int, int, dict] | tuple[None, None, None, None, None]
 		"""
-		Figure out scale and offset amount of filmstrip (using _getFilmstripCropScale),
-		in order to show the correct frame, then return that frame as a QImage/QPixMap.
-		Note that we *first* crop the image, *then* scale it.
+		Calculates the correct frame from the `filmstrip` image to display based on mouse position.
+
+		Parameters:
+			RECT (QRect): The rectangle area of the cell.
+			filmstrip (dict): Filmstrip data containing path and other info.
+
+		Returns:
+			tuple: (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug)
 		"""
-		frameWidth = 320
+		if _CLEAN_2024:
+			filmstrip = self.x_filmstrip
+
+		frameWidth = 320 # Frame width for the filmstrip images
+
 		filmstrip_path = filmstrip['path']
-		filmstrip_path = (filmstrip_path % frameWidth).replace('//','/')
+		filmstrip_path = (filmstrip_path % frameWidth).replace('//', '/')
+
+		# Load the filmstrip image
 		pixmap = QtGui.QImage(filmstrip_path)
 
 		# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
 		# fixme 2018-01-07: Combine _getFilmStripFrame/_getFilmstripCropScale?
-		crop, scaleFactor, filmstripDebug =\
-		    self._getFilmstripCropScale(RECT, filmstrip, pixmap)
+		# Calculate the crop area and scaling factor
+		crop, scaleFactor, filmstripDebug = \
+			self._getFilmstripCropScale(RECT, filmstrip, pixmap)
 
 		if scaleFactor is None:
-			# Appearantly no filmstrip of given size exists?
+			# No filmstrip image available
 			return None, None, None, None, None
 
-		#imageHeight = filmstrip['imageHeight'] / scaleFactor
+		# imageHeight = filmstrip['imageHeight'] / scaleFactor
 
 		if crop is None:
+			# Crop area is invalid
 			LOG.warn('crop is none')
 			return
 
+		# Crop the filmstrip image to get the desired frame
 		pixmap = pixmap.copy(*crop)
-		thumbOrigHeight = 180 # oh lordie lord, on IKnutsen2 (scope) it's 135!
+		thumbOrigHeight = 180  # Original thumbnail height (could vary)
 		thumbOrigWidth = 320
 		return (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug)
 
+	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail):  # HtmlBox
+		"""
+		Retrieves the thumbnail image and calculates scaling factors.
 
-	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail): # HtmlBox
+		Parameters:
+			index (QModelIndex): The index of the cell.
+			RECT (QRect): The rectangle area of the cell.
+			thumbnail (dict): Thumbnail data.
+
+		Returns:
+			tuple: (pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight)
+		"""
+		if _CLEAN_2024:
+			assert thumbnail == self.x_thumbnail
+
 		if TNEW:
+			# Start timing
 			tm = ttime()
 		try:
+			# Get the original size of the thumbnail
 			thumbOrigWidth, thumbOrigHeight = self._getSizeFromThumbnailEntity(RECT, thumbnail)
 		except:
+			# Retry if there was an error
 			thumbOrigWidth, thumbOrigHeight = self._getSizeFromThumbnailEntity(RECT, thumbnail)
 
-		# end of thumbnail size getting
+		# End of thumbnail size retrieval
 		thumbnail_path = thumbnail['path']
 
 		if thumbnail_path:
+			# Load the thumbnail image
 			pixmap = self._getPixmap(index, thumbnail, thumbOrigWidth)
 
-			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
-			if thumbnail['imageHeight']==0:
+			# Update thumbnail data with image height
+			thumbnail['imageHeight'] = thumbOrigHeight  # pixmap.height()
+			if thumbnail['imageHeight'] == 0:
 				return
 			scaleFactor = float(thumbnail['imageHeight']) / float(RECT.height())
 		else:
-			# HACK! ugly temp if missing thumb
+			# Use transparent placeholder if thumbnail is missing
 			pixmap = self._transparent_png
 			scaleFactor = 1
-			thumbOrigWidth, thumbOrigHeight, scaleFactor = 1,1,1
+			thumbOrigWidth, thumbOrigHeight, scaleFactor = 1, 1, 1
 
-		#imageHeight = thumbOrigHeight / scaleFactor
+		# imageHeight = thumbOrigHeight / scaleFactor
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
-	def _getSizeFromThumbnailEntity(self, RECT, thumbnail): # HtmlBox
-		currentWidth = RECT.width() # - offset if thumbbox
-		if thumbnail==self._transparentThumbnail:
+	def _getSizeFromThumbnailEntity(self, RECT, thumbnail):  # HtmlBox
+		"""
+		Determines the original size of the thumbnail image. Returns tuple
+		with (`thumbOrigWidth`, `thumbOrigHeight`).
+
+		Extracts the original thumbnail size from the thumbnail data. If the
+		exact size is not available, it adjusts to the nearest available size.
+		When multiple thumbnails are avilable, we choose the smallest thumbnail
+		size that is larger than or equal to the cell's width.
+
+		The height is determined by the width and aspect ratio of the thumbnail.
+
+		"""
+		if _CLEAN_2024:
+			assert thumbnail == self.x_thumbnail
+
+		currentWidth = RECT.width()  # Current width of the cell
+		if thumbnail == self._transparentThumbnail:
+			# Use cell dimensions if thumbnail is transparent placeholder
 			return RECT.width(), RECT.height()
 
-		if len(thumbnail['sizes'])==1:
-			# Old style sizes - eg Project: [(320, 180)] - also AssetFile, User pages
+		if len(thumbnail['sizes']) == 1:
+			# Handle old style sizes (e.g., Project)
 			if thumbnail['sizes'] and isinstance(thumbnail['sizes'][0], int):
 				thumbOrigWidth = thumbnail['sizes'][0]
 				thumbOrigHeight = {64:36, 128:72, 128:72, 240:135,
@@ -427,7 +680,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 				thumbOrigHeight = thumbnail['sizes'][0][1]
 
 		thumbSize = thumbnail['sizes'][-1]
-		if isinstance(thumbSize, (list,tuple)):
+		if isinstance(thumbSize, (list, tuple)):
 			# Some thumbnail configs have just [(w, h)] - Project, for example,
 			# instead of a list of possible sizes.
 			thumbSize = thumbSize[0]
@@ -438,10 +691,10 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			else:
 				thumbOrigWidth, thumbOrigHeight = thumbSize
 		else:
+			# Find the smallest thumbnail size that is larger than current width
 			for size in thumbnail['sizes']:
 				if isinstance(size, int):
-					# 2.3 style: Storing only width. Are we gonna store both?
-					# TEMP UGLY BUD
+					# 2.3 style: storing only width
 					width = size
 					height = None
 				else:
@@ -453,9 +706,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 		if not thumbOrigHeight:
 			if thumbOrigWidth:
-				# We've removed some of the thumbnail sizes, but they're still stored
-				# on the thumbnail entries in the database. So fall back to the
-				# nearest thumbnail size that does exist
+				# Adjust to the nearest available thumbnail size
 				if thumbOrigWidth ==  64:
 					thumbOrigWidth = 128
 				if thumbOrigWidth == 150:
@@ -478,11 +729,26 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		if not thumbOrigWidth:
 			thumbOrigWidth = 100
 
+		self.x_thumbOrigWidth = thumbOrigWidth
+		self.x_thumbOrigHeight = thumbOrigHeight
+
 		return thumbOrigWidth, thumbOrigHeight
 
-	def _getBorders(self, VIEW_TYPE, rectWidth): # HtmlBox
-		""" Decide border (how much space around thumbnail in cell). This varies
-		depending on whether this is grid, box or card view"""
+	def _getBorders(self, VIEW_TYPE, rectWidth):  # HtmlBox
+		"""
+		Determines the border sizes around the thumbnail based on the view type.
+
+		Parameters:
+			VIEW_TYPE (str): The current view type ('gridView', 'boxView', 'cardView').
+			rectWidth (int): The width of the cell rectangle.
+
+		Returns:
+			tuple: (borderX2, borderY, borderX1)
+		"""
+		if _CLEAN_2024:
+			assert rectWidth == self.x_rectWidth1
+
+		# Decide border based on view type
 		if VIEW_TYPE=='boxView':
 			if self._paintWhat('boxBorder', rectWidth):
 				borderX1,borderX2,borderY = 5,5,5
@@ -495,6 +761,16 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		return borderX2, borderY, borderX1
 
 	def _paintGalleryIcons(self, index, data, painter, w, x, y, borderX1, borderY): # HtmlBox ONLY
+		"""
+		Paints overlay icons on gallery items in box view.
+
+		Parameters:
+			index (QModelIndex): The index of the cell.
+			data (dict): Row data.
+			painter (QPainter): The painter object.
+			w, x, y (int): Dimensions and position.
+			borderX1, borderY (int): Border sizes.
+		"""
 		if not self._paintWhat('galleryIcon', w):
 			return
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
@@ -509,11 +785,12 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			                        y + 5,
 			                        pixmap.width(),
 			                        pixmap.height())
+			# Draw the status icon
 			painter.drawPixmap(iconRect, pixmap)
 
 		leftPos = x + borderX1
 		if format=='movie':
-			# paint assetFile movie icon
+			# paint gallery movie icon
 			if cardView and status:
 				leftPos += 16
 			pixmap2 = qicons.filetypes.mov.getQPixmap()
@@ -524,9 +801,9 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			painter.drawPixmap(iconRect2, pixmap2)
 			leftPos += 16
 
-		elif format=='imseq':
+		elif format == 'imseq':
+			# Paint image sequence icon
 			leftPos += borderX1
-			# paint assetFile movie icon
 			leftPos = x + borderX1
 			if cardView and status:
 				leftPos += 16
@@ -539,6 +816,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			leftPos += 16
 
 		if self.isUnderCursor(index):
+			# Display additional information when hovering over the item
 			text = 'File saved %s\nAdded by %s, %s' % (data['file_modified'].strftime('%Y-%m-%d'),
 			                                           data['created_by_str'],
 			                                           data['created_at'].strftime('%Y-%m-%d'),)
@@ -561,41 +839,66 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			                        lineLength + 12,
 			                        fontMetrics.height() * lineCount + 12)
 
+			# Draw semi-transparent background for text
 			painter.fillRect(textRect, QtGui.QColor(0, 0, 0, 80))
 
 			fontColor = QtGui.QColor('white')
 			painter.setPen(fontColor.toRgb())
+			# Draw the text
 			painter.drawText(QtCore.QRect(x, y + 7, 666, 666),
 			                 Qt.AlignLeft|Qt.AlignTop, text)
 
 	def _paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY):
+		"""
+		Paints the QuickTime icon overlay on the cell.
+
+		Parameters:
+			painter (QPainter): The painter object.
+			w, x, y (int): Dimensions and position.
+			borderX1, borderY (int): Border sizes.
+		"""
+		# Get the QuickTime icon pixmap
 		pixmap = qicons.apps.quicktime.getQPixmap()
 		iconRect = QtCore.QRect(x + w - 25,
 		                        y + 5,
 		                        12, 12)
+		# Draw the QuickTime icon
 		painter.drawPixmap(iconRect, pixmap)
 
 	def _getFilmstripCropScale(self, rect, filmstrip, deprecated_pixmap_arg, stupidArgumentWeDontNeed=True):
 		# HtmlBox
-		# Get mouse position. This is relative to the QTreeView, NOT the hovered
-		# cell so if the filmstrip cell isn't in the FIRST column, this won't work
+		"""
+		Calculates the crop area and scale factor for the filmstrip image based on mouse position.
+
+		Parameters:
+			rect (QRect): The rectangle area of the cell.
+			filmstrip (dict): Filmstrip data.
+			deprecated_pixmap_arg (QPixmap): Deprecated argument, not used.
+			stupidArgumentWeDontNeed (bool): Unused argument.
+
+		Returns:
+			tuple: (crop, scaleFactor, locals())
+		"""
+		if _CLEAN_2024:
+			assert filmstrip == self.x_filmstrip
+
+		# Get mouse position relative to the QTreeView
 		mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
 		mouseLocalX -= rect.x()
 
-		frameWidth = 320#filmstrip['sizes'][320]#[option.rect.width()>320]
+		frameWidth = 320  # Width of individual frames in filmstrip #filmstrip['sizes'][320]#[option.rect.width()>320]
 		if 'imageWidth' not in filmstrip:
+			# Set image dimensions if not already set
 			filmstrip['imageWidth'] = deprecated_pixmap_arg.width()
 			filmstrip['imageHeight'] = deprecated_pixmap_arg.height()
 
 		if filmstrip['imageWidth']==0:
-			# file probably missing
+			# File probably missing
 			return None, None, None
 
 		frameCount = filmstrip['frames']
 		if frameCount == 0:
-			# Only seen this on kutoppen/Sequence/3112/q044.0_filmstrip_%i.jpg
-			# no wait, there's more:
-			#    kutoppen3/Sequence/4540/q034.0_filmstrip_%i.jpg
+			# Handle cases where frame count is zero
 			if 'framenums' not in filmstrip:
 				raise qshot.exc.QshotError('framenums: %s' % filmstrip['path'])
 			frameCount = len(filmstrip['framenums'])
@@ -606,19 +909,33 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		if mouseLocalX_scaled == 0:
 			mouseLocalX_scaled = 1
 
+		# Calculate the offset to display the correct frame
 		offset = int(frameWidth * int(mouseLocalX_scaled // unitsPerFrame))
 
-		# hacky: just make sure we dont move past the width of image
+		# Ensure offset is within image bounds
 		if offset > filmstrip['imageWidth']-frameWidth:
 			offset = filmstrip['imageWidth'] - frameWidth
 		if offset < 0:
 			offset = 0
 
+		# Define the crop area
 		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
+
+		self.x_crop = crop
+		self.x_scaleFactor = scaleFactor
+
 		del(filmstrip, deprecated_pixmap_arg, self, stupidArgumentWeDontNeed)
 		return crop, scaleFactor, locals()
 
 	def _drawFilmstripDebugOverlay(self, painter, x, y, kw):
+		"""
+		Draws a debug overlay on the filmstrip showing various parameters.
+
+		Parameters:
+			painter (QPainter): The painter object.
+			x, y (int): Position coordinates.
+			kw (dict): Local variables for debugging information.
+		"""
 		font = QtGui.QFont('courier')
 		fontColor = QtGui.QColor('yellow')
 
@@ -629,6 +946,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			def line(title, text):
 				return (title + ':').rjust(8) + ' ' + str(text)
 
+			# Prepare debug text with various parameters
 			debug_text = [
 				line('w/h', '{w}x{h} ({thumbOrigWidth}x{thumbOrigHeight})'.format(**kw)),
 				line('mouse x',     kw['filmstripDebug']['mouseLocalX']),
@@ -642,38 +960,66 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			]
 
 			debug_text = '\n'.join(debug_text)
+			# Draw the debug text on the image
 			painter.drawText(QtCore.QRect(x + 3, y + 3, 666, 666),
 				             Qt.AlignLeft|Qt.AlignTop, debug_text)
 
 	def _thumbBox_paintText(self, painter, option, index, imageHeight,
-	                        borderX1, borderX2, rowDataX): # HtmlBox
+							borderX1, borderX2, rowDataX):  # HtmlBox
+		"""
+		Paints text below the thumbnail in box view.
+
+		Parameters:
+			painter (QPainter): The painter object.
+			option (QStyleOptionViewItem): Style options.
+			index (QModelIndex): The index of the cell.
+			imageHeight (int): Height of the image.
+			borderX1, borderX2 (int): Border sizes.
+			rowDataX (dict): Row data.
+		"""
 		rect = option.rect
 		painter.setPen(self._cachedColors['cachedColors_fontColor'])
 
-		if rect.height()<60:
+		if rect.height() < 60:
+			# Skip painting text if cell height is too small
 			return
 		x = rect.x() + borderX1
 		y = rect.y()
 		w = rect.width() - borderX2
-		h = rect.height()-2
+		h = rect.height() - 2
 
-		textRect = QtCore.QRect(rect.x() + borderX1, ## - int(offset/scaleFactor),
-		                        imageHeight + 2,
-		                        rect.width() - borderX2,
-		                        rect.height())
+		"""
+		textRect = QtCore.QRect(rect.x() + borderX1,
+								imageHeight + 2,
+								rect.width() - borderX2,
+								rect.height())
 		textPoint = QtCore.QPoint(rect.x() + borderX1,
-		                          imageHeight + 2)
+								  imageHeight + 2)
 
 		item = index.internalPointer()
+		"""
 		# cheap QLoad hack - should use columnConfig for this
+
+		# Determine the text to display
 		text = (rowDataX['name'] if rowDataX.get('entity_type') == 'ProjectFile'\
 		        else rowDataX['code'])
 
+		# Draw the text centered at the bottom
 		painter.drawText(x, y, w, h,
 		                 Qt.AlignCenter | Qt.AlignBottom,
 		                 text)
 
 	def _paintWhat(self, what, width):
+		"""
+		Determines whether to paint certain elements based on cell width.
+
+		Parameters:
+			what (str): The element to consider ('galleryIcon', 'boxBorder', 'text').
+			width (int): The width of the cell.
+
+		Returns:
+			bool: True if the element should be painted, False otherwise.
+		"""
 		MINIMUM_WIDTH = 100
 		if all([what == 'galleryIcon',
 	            self.viewType == 'boxView',
@@ -690,7 +1036,10 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		return True
 
 
+
 def do_timing_stuff(key, tm):
 	if TNEW:
 		TNEW[key][0] += 1
 		TNEW[key][1] += ttime() - tm
+
+

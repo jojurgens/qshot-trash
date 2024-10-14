@@ -245,7 +245,7 @@ class GuiConfig(object):
 
 		initial_page = settings.get('initial_page')
 
-		if initial_page=='MySpace':
+		if initial_page=='MySpace' and sys.version_info.major==2:
 			return 'Project'
 
 		if initial_page in ('Help', None, ''):

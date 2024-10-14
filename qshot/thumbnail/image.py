@@ -4,9 +4,7 @@ from __future__ import print_function, absolute_import, division
 from qshot.qsix import map2
 
 import time, subprocess, math
-import qshot.config.environment as env
-from qshot import Path
-import qshot.thumbnail.config_thumbnail as thumb_config
+from qshot import Path, Path as Qpath
 from qshot import loggers
 from qshot.qsix import map2
 LOG = loggers.getLogger(__name__)
@@ -18,9 +16,10 @@ IMAGEMAGICK = _qshot_bootstrap.locate_imagemagick() + '/'
 OIOTOOL = r'S:\pipeline\programfiles\openImageIO\lib64\oiiotool.exe'
 
 try:
-	import PIL as pil
+	from PIL import Image as _Image
+	_pil = True
 except:
-	pil = None
+	_pil = False
 
 class ImageInfo(object):
 	_timing = {
@@ -45,12 +44,12 @@ class ImageInfo(object):
 		return decorator
 
 	def __init__(self, path):
-		self.path = path
+		self.path = Qpath(path)
 		self.width = self.height = self.deep = self.data = None
-		if path.ext2=='exr':
+		if self.path.ext2=='exr':
 			self.oiiotool()
 		else:
-			if pil:
+			if _pil:
 				self.pil()
 			else:
 				self.immagick()
@@ -69,7 +68,7 @@ class ImageInfo(object):
 
 	@_timeit('pil')
 	def pil(self):
-		im = pil.Image.open(self.path)
+		im = _Image.open(self.path)
 		self.width, self.height = im._size
 		return self
 
@@ -228,15 +227,15 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 		size = (320, 320)
 		tm = time.time()
 
-##		#enhancer = pil.ImageEnhance.Sharpness(im)
+##		#enhancer = ImageEnhance.Sharpness(im)
 ##		#img2 = enhancer.enhance(1.7)
 ##		im.save(dest)
 		# https://github.com/charlesthk/python-resize-image/blob/master/resizeimage/resizeimage.py
-		image = pil.Image.open(source)
+		image = _Image.open(source)
 		img_format = 'png'
 		img = image.copy()
-		img.thumbnail((size[0], size[1]), pil.Image.LANCZOS)
-		background = pil.Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
+		img.thumbnail((size[0], size[1]), _Image.LANCZOS)
+		background = _Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
 		img_position = (
 			int(math.ceil((size[0] - img.size[0]) / 2)),
 			int(math.ceil((size[1] - img.size[1]) / 2))
@@ -314,8 +313,8 @@ def resize_contain(image, size):
 	"""
 	img_format = image.format
 	img = image.copy()
-	img.thumbnail((size[0], size[1]), pil.Image.LANCZOS)
-	background = pil.Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
+	img.thumbnail((size[0], size[1]), _Image.LANCZOS)
+	background = _Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
 	img_position = (
         int(math.ceil((size[0] - img.size[0]) / 2)),
         int(math.ceil((size[1] - img.size[1]) / 2))
@@ -342,7 +341,7 @@ def resize_width(image, size):
 	img = image.copy()
 	img_size = img.size
 	new_height = int(math.ceil((width / img_size[0]) * img_size[1]))
-	img.thumbnail((width, new_height), pil.Image.LANCZOS)
+	img.thumbnail((width, new_height), _Image.LANCZOS)
 	img.format = img_format
 	return img
 
@@ -361,9 +360,12 @@ def resize_height(image, size):
 	img = image.copy()
 	img_size = img.size
 	new_width = int(math.ceil((height / img_size[1]) * img_size[0]))
-	img.thumbnail((new_width, height), pil.Image.LANCZOS)
+	img.thumbnail((new_width, height), _Image.LANCZOS)
 	img.format = img_format
 	return img
 
 # Some old functions - not supported at this time, can be found in
 # c:\qvisten_pipeline\qshot-dev\qshot\thumbnail\_deprecated\deprecated-2018.py
+
+if __name__=='__main__':
+	info = ImageInfo(r'N:\fullgass\feature\output\preview\q201.0\q201.0_s001.0\main\v003\q201.0_s001.0-preview-main-v003-ACEScg-Beauty.01001.jpg')

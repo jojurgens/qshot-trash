@@ -47,7 +47,7 @@ if MAC or FAKE_MAC:
 	qshot.REST = True
 	qshot.REST_NO_SQLA = True
 
-def run(splashscreen=_SPLASHSCREEN):
+def run(splashscreen=_SPLASHSCREEN, exec_=True):
 	import qshot
 	import qshot.qt
 	from qshot.qt import QtGui as qtg
@@ -87,13 +87,17 @@ def run(splashscreen=_SPLASHSCREEN):
 		_SPLASHSCREEN.hide()
 		_SPLASHSCREEN.deleteLater()
 	window.show()
-	qapp.exec_()
 
-	# Crash on shutdown happening here on stupid Macs - need to delete window
-	window.deleteLater()
+	if exec_:
+		qapp.exec_()
 
-	if '-coverage' not in sys.argv:
-		sys.exit(0)
+		# Crash on shutdown happening here on stupid Macs - need to delete window
+		window.deleteLater()
+
+		if '-coverage' not in sys.argv:
+			sys.exit(0)
+	else:
+		return qclock_app, window
 
 
 if __name__ == '__main__':

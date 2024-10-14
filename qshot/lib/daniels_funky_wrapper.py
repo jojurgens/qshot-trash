@@ -160,7 +160,7 @@ def request(endpoint, *args, **kwargs):
 		{'metadata': [1,2,3], 'data': {'bar': 'is_foo'}}
 
 	Returns:
-	    dict | list: The JSON response from the server or an empty dictionary on error.
+	    dict | list: The JSON response from the server or an empty dict on error.
 	"""
 	swallow_errors = kwargs.pop('swallow_errors', False)
 	report_errors = kwargs.pop('report_errors', True)

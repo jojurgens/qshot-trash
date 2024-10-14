@@ -54,7 +54,7 @@ class test_Api_Query(unittest.TestCase):
 	def setUp(self):
 		"""Set up a clean SqLite database and replace the one currently in use on
 		all model tables - then add some basic test data."""
-		self._session = qshot.sql.session.setup_sqlite_session()
+		self._session = qshot.sql.session._setup_sqlite_session()
 		_setup_testdata.create_current_user()
 		self.project = _make_funky_project()
 	"""
