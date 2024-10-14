@@ -1,7 +1,8 @@
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import
 
 """
-TagEditor1 is the old version that\s been used almost everywhere up til now
+TagEditor1 is the old version that\s been used almost everywhere up til now.
+Completely disabled since September 5, 2023
 
 TagEditor4 is a refactor, but we got some bad Qt crashes with, so it's partially disabled
 
@@ -10,6 +11,7 @@ Please see shotform_assetboxes.py for some leftover code
 OLD = False
 
 if OLD:
+	# Evil old tagEditor. Disabled since September 5, 2023
 	import os
 	import qshot
 	RESTORE_THIS_CRAP = True #'dev' in __file__.lower() or qshot._MAC or qshot._FAKE_MAC

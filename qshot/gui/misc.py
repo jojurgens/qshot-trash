@@ -417,12 +417,38 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		experimentsMenu.setTearOffEnabled(True)
 		menu.addMenu(experimentsMenu)
 
+		def reloadTagColors():
+			from  qshot.qt.style.stylesheet.tag_colors import TagColors
+			TagColors.css = qshot.odict()
+			self.appx.page().reloadGridFromPage()
+
+		def editTagColors():
+			try:
+				Path(r'S:\pipeline\qscripts\qshot\global_settings\tag_colors.css').startfile()
+			except:
+				Path(r'S:\pipeline\qscripts\qshot\global_settings\tag_colors.css').selectfile()
+				self.appx.show_warning(
+					'You shoudl set css files to open in Visual Studio Code or something...',
+					'No default app for css'
+				)
+
 		qth.makeAction(
-			experimentsMenu, 'Edit Colors...',
-			lambda *x: self.showColorEditor(),
+			experimentsMenu, 'Reload Tag Colors',
+			reloadTagColors,
 			qicons.icons.colorwheel,
-			tooltip = 'This doesnt work at all'
 		)
+		qth.makeAction(
+			experimentsMenu, 'Edit Tag Colors', editTagColors
+		)
+		experimentsMenu.addSeparator()
+
+##		if qshot.DEBUGMODE:
+##			qth.makeAction(
+##				experimentsMenu, 'Edit Main Gui Colors...',
+##				lambda *x: self.showColorEditor(),
+##				qicons.icons.colorwheel,
+##				tooltip = 'This doesnt work at all'
+##			)
 
 		qth.makeAction(
 			experimentsMenu, 'QtAwesome...',
