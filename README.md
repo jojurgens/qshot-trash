@@ -2,6 +2,7 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.16.7
 * Projectal - first round of syncing
 * Deprecate lots of `fm` columns and add `pj`
 * - Fixed SUbmit Cache stupid error
@@ -25,7 +26,7 @@ qshot
   - Option to only scan versions that already have versions of given step
   - Fixed setting Version code & name
   - Tiny bit of cleaning
-  - Dpn't raise on exr/jpg mismatch errors
+  - Don't raise on exr/jpg mismatch errors
   - Started imseq validator
   - Added versionfixes to maintenance jobs
 * resolve_versiondata - added support for colorspace in filename; cleanup tests

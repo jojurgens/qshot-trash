@@ -94,7 +94,12 @@ class FunkyCore(qtw.Base):# , QtGui.QWidget):
 
 		if processGroupId:
 			# Group windows separately in Windows Taskbar, instead of under one Python icon.
-			set_windows_app_id(processGroupId)
+			if 'dev' in __file__:
+				set_windows_app_id(processGroupId + '-dev')
+			elif 'DEV' in __file__:
+				set_windows_app_id(processGroupId + '-DEV')
+			else:
+				set_windows_app_id(processGroupId)
 
 		self._windowOptions = {
 			'autoSaveSettings': autoSaveSettings,

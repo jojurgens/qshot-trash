@@ -364,6 +364,19 @@ def str_plural(word):
 
 	return '%ss' % word
 
+def capitalize_sentence(sentence):
+	exceptions = {
+	    'and', 'or', 'but', 'nor', 'so', 'yet', 'for', 'a', 'an', 'the',
+	    'as', 'at', 'by', 'for', 'in', 'of', 'on', 'to', 'with', 'is'
+	}
+	words = [x.strip() for x in sentence.split() if x.strip()]
+	capitalized_words = [
+	    word.capitalize() if word.lower() not in exceptions else word.lower()
+	    for word in words
+	]
+	return ' '.join(capitalized_words)
+
+
 def wordwrap(text, width=79, remove_existing_breaks=False):
 	"""
     A word-wrap function that preserves existing line breaks and most spaces in
