@@ -36,6 +36,10 @@ class ListFilterBox(Box2):
 		    maximumHeight = None,
 		    appPrefsPassToBox = None,
 		    config_page = None,
+			iconMode = False,
+			iconSize = None,
+			gridSize = None,
+			gridSpacing = None,
 		    **kwargs
 		):
 		if not boxObjectName:
@@ -89,6 +93,24 @@ class ListFilterBox(Box2):
 				height = 70
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
+
+		if iconMode:
+			self.listWidget.setViewMode(QtGui.QListWidget.IconMode)
+			for setter, value in (
+					(self.listWidget.setIconSize, iconSize),
+					(self.listWidget.setGridSize, gridSize),
+				):
+				if value:
+					if isinstance(value, int):
+						setter(QtCore.QSize(value, value))
+					elif isinstance(value, tuple):
+						setter(QtCore.QSize(*value))
+					elif isinstance(value, QtCore.QSize):
+						setter(value)
+					else:
+						raise TypeError('iconSize/gridSize')
+			if gridSpacing:
+				self.listWidget.setSpacing(gridSpacing)
 
 	# same as Box2
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):

@@ -15,6 +15,7 @@ import qshot.gui.widgets.statusWidgets as status_widgets
 import qshot.config.tasks as config_tasks
 from qshot.qsix import map2
 
+LISTWIDGET_ICONMODE = qshot.DEBUGMODE
 
 class SideBarGui(sidebar.SideBarGui):
 
@@ -157,18 +158,31 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Steps',
 		    'values': steps3,
 		    'boxSuper': 'ListFilterBox',
-			'hello': 'eike03hyei'
+			'hello': 'eike03hyei',
+
+			'iconMode': LISTWIDGET_ICONMODE,
+			'setHeightFromItemCount': not LISTWIDGET_ICONMODE,
+		    'maximumHeight': 150 if LISTWIDGET_ICONMODE else 200,
+			'iconSize': 16,
+			'gridSize': (52, 35),
+			'gridSpacing': 7
 		}
 
 		# ---------------------------------------------------------------------
 		# STATUS
 		bx18[c.sbv_status] = {
 		    'boxClass': status_widgets.StatusFilterBox,
-		    'maximumHeight': 200,
 		    'boxSuper': 'ListFilterBox',
 			'entity_type': self.page_type,
 			'project': self.config_page.project,
-			'hello': '2233w3jd02i'
+			'hello': '2233w3jd02i',
+
+			'iconMode': qshot.DEBUGMODE,
+			'setHeightFromItemCount': not qshot.DEBUGMODE,
+		    'maximumHeight': 120 if qshot.DEBUGMODE else 200,
+			'iconSize': 16,
+			'gridSize': (52, 35),
+			'gridSpacing': 7
 		}
 		# ---------------------------------------------------------------------
 		# TASKS
@@ -193,9 +207,10 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'File Types',
 		    'objectName': self.objectName()+'/box/filetypes',
 		    'values': filetypes,
-		    'maximumHeight': 150,
 		    'boxSuper': 'ListFilterBox',
-			'hello': '304erhfirfyh'
+			'hello': '304erhfirfyh',
+			'maximumHeight': 50,# if qshot.DEBUGMODE else 150,
+			'iconMode': True
 		}
 		# ---------------------------------------------------------------------
 		# TAGS
@@ -250,7 +265,8 @@ class SideBar(sidebar.SideBar):
 	        'objectName': self.objectName()+'/box/layers',
 	        'values': layers,
 			'maximumHeight': 200,
-	        'boxSuper': 'ListFilterBox'
+	        'boxSuper': 'ListFilterBox',
+			'iconMode': LISTWIDGET_ICONMODE
 	    }
 
 	def _afterSideBarBuild(self):
@@ -304,6 +320,7 @@ class LayerBox(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.LayerBox')
 
 class FileTypeBox(sidebar_boxes.ListFilterBox):
+
 	def get_filters(self):
 		values = [x.text() for x in self.listWidget.selectedItems()]
 		if values:
