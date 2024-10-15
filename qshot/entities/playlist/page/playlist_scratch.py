@@ -204,3 +204,56 @@ def createPlaylist(page):
 def setDefaultLayout(page):
 	page.pageGrid.setGroupingNEW('seqname')
 	page.pageGrid.view3().sort('name') # fails when not number!
+
+"""
+def setTaskStatus(
+	page, args
+	#currentTask, # type: bool
+	#tasks, # type: list[dict],
+	#column, # type: str # usually `status` or `user`
+	#value, # type: str
+	#**swallow
+):
+	from qshot.gui.pages.entity_grid_save_refactor import saveTask2018
+	tasks = saveTask2018(page, args)
+
+	# Just reload page and be done with it!
+	page.reloadGridFromPage()
+# Totally failed attempt at injecting updated tasks into grid
+# Just WAAAAAAY tooo much hassle, oh noes
+	tasks
+	# Now the tasks have been saved and the step-specific TaskSUmmary columns have been updated.
+	# We also need to update the Current Task column where applicable
+##	from qshot import api
+##	api.set_column_value(
+##		entity_type = 'Task',
+##		column = 'status',
+##		value = value,
+##		ids = [t['id'] for t in tasks]
+##	)
+
+
+	taskIds = [t['id'] for t in tasks]
+
+	# Update currentTask status
+	updateRowsWhereCurrentTaskMatchStep = [
+		ent['id'] for ent in page.selectedEntities() if ent['Task.id'] in taskIds
+	]
+	page.pageGrid._gridUpdateRows(
+		rowData=[
+			{'id': id, 'Task.status': args['values']['status']}
+			for id in updateRowsWhereCurrentTaskMatchStep
+		],
+		#highlight=len(entities) > 1,
+		caller='playlist_page._command_delegator',
+	)
+
+	# Update individual tasks
+	bobbyBooger = {}
+	for ent in page.selectedEntities():
+		ent
+
+	# Update any matching task columns
+##	from qshot.entities.note.create_task_status_notes import showNoteDialog
+##	showNoteDialog(self, self.selectedEntities())
+"""
