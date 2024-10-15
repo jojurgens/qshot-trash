@@ -1681,6 +1681,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 						  groupBy, sortBy, objectName2018)
 
 		self._resizeHelper = view_plugins.ResizeThumbnails(self)
+		self._initialShowHideColumn = {'hide': False, 'show': False}
 
 		self._log.debug('')
 		self.DELEGATE_WITH_EDITOR = None
@@ -2052,36 +2053,43 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 	def __columns(self): pass
 
 	def showHideColumns(self, operation, names):
+		# type: (str, list[str]) -> None
 		if operation=='toggle':
 			operation = 'hide' if self.columns().isVisible(names[0]) else 'show'
 
+		def stupid_py3_qt_whatever():
 		for name in names:
 			if operation=='show':
 				self.showColumn(name)
 			else:
 				self.hideColumn(name)
-		if _qgrid_config.SIGNALS:
-			self.model()._emitLayoutChanged()
+		stupid_py3_qt_whatever()
+
+		if qshot._PY3 and not self._initialShowHideColumn[operation]:
+			# Insanely annoying bug in Python 3 where the show/hide command won't
+			# have any effect the FIRST time it is used on each grid.
+			# Just run it again and move on to more intersting problems.
+			stupid_py3_qt_whatever()
+		self._initialShowHideColumn[operation] = True
 
 	def hideColumn(self, name):
-		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
-		col = self.columns().hideColumn(name) # update qgrid.columns.ColumnList
+		col = self.CONTROLLER.COLUMNS.hideColumn(name) # update qgrid.columns.ColumnList
 		if col:
-			self._log.debug('%i - hide %s/%i (v: %i)'
-						% (id(self), name, col['num'],
-						   self.header().visualIndex(col['num'])))
-			super(TreeView, self).hideColumn(col['num']) # update Qt view
+			print(
+				'GRID COLUMNS hide {name}/{col[num]} (v: {index})'.format(
+					index=self.header().visualIndex(col['num']), **locals()
+				))
+			super(TreeView, self).hideColumn(col['num'])
 
 	def showColumn(self, name):
-		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
 		col = self.columns().showColumn(name)
-		self._log.nag('%i - show %s/%s (v: %i)'
-					  % (id(self), name, col['num'],
-						 self.header().visualIndex(col['num'])))
+		print(
+			'GRID COLUMNS show {name}/{col[num]} (v: {index})'.format(
+				index=self.header().visualIndex(col['num']), **locals()
+		))
 		super(TreeView, self).showColumn(col['num'])
 
 	def getColumnWidths(self):
-		self._log.nag('')
 		columns = {}
 		for column in self.columns().getColumns(hidden=True):
 			""" mega refactor
