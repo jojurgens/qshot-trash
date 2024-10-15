@@ -422,23 +422,14 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			TagColors.refresh = True
 			self.appx.page().reloadGridFromPage()
 
-		def editTagColors():
-			try:
-				Path(r'S:\pipeline\qscripts\qshot\global_settings\tag_colors.css').startfile()
-			except:
-				Path(r'S:\pipeline\qscripts\qshot\global_settings\tag_colors.css').selectfile()
-				self.appx.show_warning(
-					'You shoudl set css files to open in Visual Studio Code or something...',
-					'No default app for css'
-				)
-
 		qth.makeAction(
-			experimentsMenu, 'Reload Tag Colors',
+			experimentsMenu, 'Reload Tag Colors (crashy)',
 			reloadTagColors,
 			qicons.icons.colorwheel,
 		)
 		qth.makeAction(
-			experimentsMenu, 'Edit Tag Colors', editTagColors
+			experimentsMenu, 'Edit Tag Colors',
+			lambda: Path(r'S:\pipeline\qscripts\qshot\global_settings').selectfile()
 		)
 		experimentsMenu.addSeparator()
 

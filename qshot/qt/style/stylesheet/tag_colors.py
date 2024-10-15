@@ -1,9 +1,10 @@
+import os
 from qshot import odict
 from qshot.qt.QtGui import QColor
 
 class TagColors(object):
     css = {}
-    css_file = r'S:\pipeline\qscripts\qshot\global_settings\tag_colors.css'
+    css_folder = r'S:\pipeline\qscripts\qshot\global_settings'
     refresh = False
 
     def __init__(self):
@@ -11,12 +12,19 @@ class TagColors(object):
             self.__class__.css = self.read()
 
     def read(self):
-            try:
-                with open(self.css_file, 'r') as f:
-                    css_content = f.read()
-                return self.parse_css(css_content)
-            except Exception as err:
-                return {'error': {'poop': repr(err)}}
+        css_dict = {}
+        try:
+            # List all files in the folder
+            for file_name in os.listdir(self.css_folder):
+                if file_name.endswith('.css'):
+                    css_file_path = os.path.join(self.css_folder, file_name)
+                    with open(css_file_path, 'r') as f:
+                        css_content = f.read()
+                        css_dict.update(self.parse_css(css_content))
+        except Exception as err:
+            return {'error': {'poop': repr(err)}}
+
+        return css_dict
 
 
     def parse_css(self, css_content):
