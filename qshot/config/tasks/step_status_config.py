@@ -170,9 +170,9 @@ STEP_STATUS_CONFIG = _(
                 # Absolutely ALL steps on each entity type
                 Asset    = list(conf2017.STEP2017.keys()),
 
-                Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
-                            'setup', 'solve', 'layout','block','anim','focus',
-                            'light','render',CLEAN,  VFX,'comp'),
+                #Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
+                #            'setup', 'solve', 'layout','block','anim','focus',
+                #            'light', 'lightprep', 'render',CLEAN,  VFX,'comp'),
                 Slate = ('shoot', 'denoise', 'roto', 'cleanup'),
                 Shot     = ('editorial',
                             'assembly',
@@ -262,6 +262,7 @@ STEP_STATUS_CONFIG = _(
 ) ## STEP_STATUS_CONFIG.tasks.sabeltann2.status.Task.editorial
 
 STEP_STATUS_CONFIG.tasks.update(old_stuff.MORE_OLD_PROJECTS)
+STEP_STATUS_CONFIG.tasks.all.steps.Sequence = STEP_STATUS_CONFIG.tasks.all.steps.Shot
 
 NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',
