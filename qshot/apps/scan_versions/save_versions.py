@@ -273,7 +273,7 @@ def save_version(
 
 			# Add 'mov' to the filetypes where applicable. Probably deprecating this
 			if db_version.path_movie and 'mov' not in filetypes:
-				filetypes = f"{filetypes},mov" if filetypes else 'mov'
+				filetypes = filetypes + ',mov' if filetypes else 'mov'
 			if filetypes !=	db_version._filetypes:
 				LOG.debug(
 				    "   Change _filetypes: '%s' -> '%s'"

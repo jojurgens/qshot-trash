@@ -139,7 +139,7 @@ def rvio_command(sessionfile, output, codec='h264',
 			height = height // 2 * 2
 			flags.append('-outres %i %i ' % (width, height))
 
-		flags.append(' '.join(
+		flags.append(' '.join([
 			'-outparams',
 			'pix_fmt=yuv420p', # Sets pixel format to YUV420p - dividing color info into one luminance and two chrominance components
 			'vcc:b=2000000', # Video bitrate at 2 Mbps
@@ -156,7 +156,7 @@ def rvio_command(sessionfile, output, codec='h264',
 			# Number of B-frames to 0. B-frames can improve video quality but require
 			# more processing power for encoding and decoding.
 			'vcc:bf=0'
-		))
+		]))
 	else:
 		flags.extend([
 			'-codec "dnxhd"',
