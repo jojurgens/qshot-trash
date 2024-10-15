@@ -9,46 +9,8 @@ from qshot.entities.taskworkpivot.page import hour_column, activity_column
 import qshot.gui.columns.status as status_columns
 import qshot.apps.qclock.config as clockconfig
 import qshot.config.tasks as config_tasks
-from qshot.gui.widgets import value_widgets
-from qshot.qgrid2.delegates.delegates import FunkyFloatDelegate
 import qshot.gui.columns.status as stepstatus_columns
-
-
-
 import qshot.entities.project.page.project_columns as projcol
-
-"""
-import qshot.api.project.icons as picons
-
-class ProjectColumn(qgrid.columns.Column):
-	def dataSetter(self, x, xx, xxx, data):
-		icon = picons.get_project_logo(data.qr_project['code'])
-		if not icon:
-			icon = picons.get_project_icon(data.qr_project)
-		if icon:
-			icon = icon.resource()
-		else:
-			icon = qicons.gui.transparent.resource()
-
-		html = html_tpl.format(
-			icon = icon,
-			transparent = qicons.gui.transparent.resource(),
-			iconSize = 16,
-		    prname = data.qr_project_name,
-		    taskgroup_label = data.qr_taskgroup_label,
-		    messages = messages,
-		    headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
-		    textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
-		    **data
-		)
-
-		return {
-		    'value': data.qr_taskgroup_label,
-		    'display': html,
-		    'sort': data.code, # qr_code
-		    'group': data.qr_project_name
-		}
-"""
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	_columnsVersion = '3.14.0-beta1x3s2'
@@ -94,6 +56,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             activity_column.ActivityColumn(),
 
             ('username',                  'User',                   'str',   False,  {'hidden': hoursPage}),
+			TaskCodeColumn(
+				'task.code', 'Task\nName', gridConfig=gridConfig, textColor=(28, 197, 89), hidden=True
+			),
             ('total',                     'Total\nHours',           'str',   False,  {'align': 'right',
                                                                                        'textColor': Color2('lightblue')}),
             #('status',                  'Sync Status',            'str',   True,   {'hidden': True}),
@@ -206,6 +171,35 @@ class StatusColumn(status_columns.StatusColumn):
 		#	return qclock_columns_scratch.toolTipSetter(
 		#		self, _, colConfigX, rowDataX, cellDataX
 		#	)
+
+
+class TaskCodeColumn(task_columns.TaskStepColumn):
+	_defaults = {
+		'editable': False,
+		'cellDelegateClass': task_columns.TaskCodeDelegate
+	}
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		taskcode = rowDataX['task.code']
+
+		step = rowDataX['step']
+		if step not in self._steps:
+			stepconf = self._getStep(rowDataX['task.link_type'], step)
+		else:
+			stepconf = self._steps[step]
+
+		entry = {
+			'value':   taskcode,#.replace('_',' '),
+			'display': taskcode,
+			'sort':   '%s-%s' % (taskcode, stepconf['sort']),
+			'pixmap': stepconf['pixmap'],
+			'note_icon': self._getNoteCountIcon(rowDataX),
+			'hello':   '35e5d'}
+		return entry
+
+	def _getNoteCountIcon(self, rowDataX):
+		pass
+
 """
 class StatusContextMenu(status_columns.StatusContextMenu):
 	def statusStepThings(self):
