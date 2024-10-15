@@ -1,12 +1,23 @@
 from qshot import odict
+from qshot.qt.QtGui import QColor
+
 class TagColors(object):
-    css = odict()
+    css = {}
     css_file = r'S:\pipeline\qscripts\qshot\global_settings\tag_colors.css'
+    refresh = False
+
+    def __init__(self):
+        if not self.css:
+            self.__class__.css = self.read()
 
     def read(self):
-        with open(self.css_file, 'r') as f:
-            css_content = f.read()
-        return self.parse_css(css_content)
+            try:
+                with open(self.css_file, 'r') as f:
+                    css_content = f.read()
+                return self.parse_css(css_content)
+            except Exception as err:
+                return {'error': {'poop': repr(err)}}
+
 
     def parse_css(self, css_content):
         css_dict = {}
@@ -22,12 +33,15 @@ class TagColors(object):
             # Split properties and convert them into dictionary entries
             prop_dict = {}
             for prop in properties.split(';'):
+
                 if ':' in prop:
-                    key, value = prop.split(':', 1) # type: tuple[str, str]
+                    key, value = prop.split(':', 1)
                     key = key.strip().lstrip('--')  # Remove `--` from custom properties
                     value = value.strip()
-                    # Convert 'true'/'false' to boolean True/False
-                    if value.lower() == 'true':
+                    if 'rgb(' in value:
+                        value = value.split('(')[1].split(')')[0]
+                        value = [int(x.strip()) for x in value.split(',')]
+                    elif value.lower() == 'true':
                         value = True
                     elif value.lower() == 'false':
                         value = False
@@ -37,11 +51,10 @@ class TagColors(object):
 
         return css_dict
 
-    def format_html(self, tags):
-        if not self.css:
+    def get_properties(self, tag):
+        if not self.css or self.refresh:
             self.__class__.css = self.read()
-
-        # type: (list[str]) -> str
+        # Returns the matched properties dict for the given tag
         def match(tag, selector, match_type, case_sensitive):
             if not case_sensitive:
                 tag_cmp = tag.lower()
@@ -61,58 +74,82 @@ class TagColors(object):
             else:
                 return False
 
+        matched_properties = {}
+
+        # Collect potential matches
+        exact_matches = []
+        startswith_matches = []
+        endswith_matches = []
+        contains_matches = []
+
+        for selector, properties in self.css.items():
+            case_sensitive = properties.get('case_sensitive', False)
+
+            # Check exact match
+            if match(tag, selector, 'exact', case_sensitive):
+                exact_matches.append((selector, properties, case_sensitive))
+                continue  # Exact match takes precedence
+
+            # Check wildcards
+            for wildcard_type in ['startswith', 'endswith', 'contains']:
+                if properties.get(wildcard_type) == True:
+                    if match(tag, selector, wildcard_type, case_sensitive):
+                        match_entry = (selector, properties, case_sensitive)
+                        if wildcard_type == 'startswith':
+                            startswith_matches.append(match_entry)
+                        elif wildcard_type == 'endswith':
+                            endswith_matches.append(match_entry)
+                        elif wildcard_type == 'contains':
+                            contains_matches.append(match_entry)
+
+        # Determine the best match
+        if exact_matches:
+            # Sort exact matches: case_sensitive first
+            exact_matches.sort(key=lambda x: (not x[2]))
+            matched_selector, matched_properties, _ = exact_matches[0]
+        elif startswith_matches or endswith_matches:
+            # Combine and sort matches, prioritizing case sensitivity and selector length
+            combined_matches = startswith_matches + endswith_matches
+            combined_matches.sort(key=lambda x: (not x[2], -len(x[0])))
+            matched_selector, matched_properties, _ = combined_matches[0]
+        elif contains_matches:
+            # Sort contains matches similarly
+            contains_matches.sort(key=lambda x: (not x[2], -len(x[0])))
+            matched_selector, matched_properties, _ = contains_matches[0]
+        else:
+            matched_properties = {}
+
+        if matched_properties:
+            # Remove custom properties from matched_properties
+            return {k: v for k, v in matched_properties.items() if k not in ['startswith', 'endswith', 'contains', 'case_sensitive']}
+        else:
+            return {}
+
+    def get_qcolor(self, key, properties):
+        # fixme: caching
+        value = properties.get(key)
+        if isinstance(value, (list, tuple)):
+            return QColor(*value)
+        elif value:
+            return QColor(value)
+
+
+    def format_html(self, tags):
         html = []
         for tag in tags:
-            matched_properties = None
-
-            # Collect potential matches
-            exact_matches = []
-            startswith_matches = []
-            endswith_matches = []
-            contains_matches = []
-
-            for selector, properties in self.css.items():
-                case_sensitive = properties.get('case_sensitive', False)
-
-                # Check exact match
-                if match(tag, selector, 'exact', case_sensitive):
-                    exact_matches.append((selector, properties, case_sensitive))
-                    continue  # Exact match takes precedence
-
-                # Check wildcards
-                for wildcard_type in ['startswith', 'endswith', 'contains']:
-                    if properties.get(wildcard_type) == True:
-                        if match(tag, selector, wildcard_type, case_sensitive):
-                            match_entry = (selector, properties, case_sensitive)
-                            if wildcard_type == 'startswith':
-                                startswith_matches.append(match_entry)
-                            elif wildcard_type == 'endswith':
-                                endswith_matches.append(match_entry)
-                            elif wildcard_type == 'contains':
-                                contains_matches.append(match_entry)
-
-            # Determine the best match
-            if exact_matches:
-                # Sort exact matches: case_sensitive first
-                exact_matches.sort(key=lambda x: (not x[2]))
-                matched_selector, matched_properties, _ = exact_matches[0]
-            elif startswith_matches or endswith_matches:
-                # Combine and sort matches, prioritizing case sensitivity and selector length
-                combined_matches = startswith_matches + endswith_matches
-                combined_matches.sort(key=lambda x: (not x[2], -len(x[0])))
-                matched_selector, matched_properties, _ = combined_matches[0]
-            elif contains_matches:
-                # Sort contains matches similarly
-                contains_matches.sort(key=lambda x: (not x[2], -len(x[0])))
-                matched_selector, matched_properties, _ = contains_matches[0]
-
-            if matched_properties:
+            properties = self.get_properties(tag)
+            if isinstance(properties.get('color'), (list, tuple)):
+                properties['color'] = 'rgb({}, {}, {})'.format(*properties['color'])
+            if isinstance(properties.get('background-color'), (list, tuple)):
+                properties['background-color'] = 'rgb({}, {}, {})'.format(*properties['background-color'])
+            if properties:
                 # Build the style string
                 style = '; '.join(
-                    f'{prop}: {value}' for prop, value in matched_properties.items()
+                    '{prop}: {value}'.format(**locals())
+                    for prop, value in properties.items()
                     if prop not in ['startswith', 'endswith', 'contains', 'case_sensitive']
                 )
-                html.append(f'<span style="{style};">{tag}</span>')
+                html.append('<span style="{style};">{tag}</span>'.format(**locals()))
             else:
                 # No match, just use the tag as is
                 html.append(tag)
@@ -233,10 +270,10 @@ class TestTagColors(unittest.TestCase):
     def test_multiple_tags(self):
         tags = ['ocean', 'OCEAN', 'oceanStorm', 'batch05', 'unknownTag']
         expected_html = (
-            '<span style="color: #729cf5;">ocean</span> '
-            '<span style="color: #ff0000;">OCEAN</span> '
-            '<span style="color: #170966; font-weight: bold;">oceanStorm</span> '
-            '<span style="color: #00ff73;">batch05</span> unknownTag'
+            '<span style="color: #729cf5;">ocean</span>, '
+            '<span style="color: #ff0000;">OCEAN</span>, '
+            '<span style="color: #170966; font-weight: bold;">oceanStorm</span>, '
+            '<span style="color: #00ff73;">batch05</span>, unknownTag'
         )
         result = self.tag_colors.format_html(tags)
         self.assertEqual(result, expected_html)

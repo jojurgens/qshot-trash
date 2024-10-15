@@ -1,4 +1,5 @@
-##import pprint
+# Extracted from qshot.gui.sidebar.sidebar_box2, October 2024
+# Mostly  unchanged since 2018
 
 from qshot.qt import QtGui, Qt, QtCore
 from qshot.qsix import basestring, unicode, range2
@@ -7,47 +8,43 @@ q = QtGui
 import qshot
 from qshot import api
 from qshot import icons2 as qicons
-##from qshot import constants as c
 from qshot import loggers
-##import qshot.config as CONFIG
 import qshot.qgrid.methods as qgrid_methods
-##import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
-##import qshot.qt.widgets.lineEdit as qtline
-##import qshot.gui.sidebar.sidebar_comborow as comborow
-##import qshot.gui.sidebar.sidebar_widgets as sbwidgets
 import qshot.gui.sidebar.sidebar_filters as sbf
 import qshot.qt.style
 
 from ..sidebar_box2 import Box2
 _PREFSLOG = loggers.getLogger('qshot.SETTINGS_GET.sidebar_box')
 
-# Extracted from qshot.gui.sidebar.sidebar_box2, October 2024
-# Mostly  unchanged since 2018
 
 class ListFilterBox(Box2):
 	"""
-	A QFrame with a listwidget. The box class itself has only a few some
-	standard methods. Subclasof Box2"""
-	# used by Version step, Project page boxes
+	A QFrame with a listwidget.
+	"""
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 
-	def __init__(self, parent,
-	             what = '',
-	             values = None,
-	             height = None,
-	             boxObjectName = '',
-	             setHeightFromItemCount = True,
-	             setHeightFromItemCount_heightFactorDamnit = 16,
-	             maximumHeight = None,
-	             appPrefsPassToBox = None,
-	             config_page = None,
-	             **kwargs):
+	def __init__(
+		    self,
+		    parent,
+		    what = '',
+		    values = None,
+		    height = None,
+		    boxObjectName = '',
+		    setHeightFromItemCount = True,
+		    setHeightFromItemCount_heightFactorDamnit = 16,
+		    maximumHeight = None,
+		    appPrefsPassToBox = None,
+		    config_page = None,
+		    **kwargs
+		):
 		if not boxObjectName:
 			qshot.RAISE_HELL('not boxObjectName %s' % self)
 		if 'objectName' in kwargs:
 			print('objectName/boxObjectName')
-		self.DICT = self.__dict__
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
+
 		#TODO: The `what` argument decides which db column to populate list with
 		assert parent is not None
 		for k in ('what','boxObjectName'):
@@ -64,13 +61,17 @@ class ListFilterBox(Box2):
 		self.what = what
 		self.unknownArgs = kwargs
 
-		Box2.__init__(self,
-		              parent = parent, # super
-		              config_page = config_page,
-		              boxObjectName = boxObjectName,
-		              appPrefsPassToBox = appPrefsPassToBox)
+		Box2.__init__(
+			self,
+			parent = parent, # super
+			config_page = config_page,
+			boxObjectName = boxObjectName,
+			appPrefsPassToBox = appPrefsPassToBox
+		)
 
-		self._log = loggers.getLogger('qshot.gui.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__)
+		self._log = loggers.getLogger(
+			'qshot.gui.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__
+		)
 		self._log.debug('ListFilterBox/%s.__init__' % self.__class__.__name__)
 
 		if setHeightFromItemCount:
@@ -82,6 +83,7 @@ class ListFilterBox(Box2):
 				height = maximumHeight
 			else:
 				qshot.RAISE_HELL('Only use maximumHeight when setHeightFromItemCount is True')
+
 		if height:
 			if height < 70:
 				height = 70
@@ -90,12 +92,12 @@ class ListFilterBox(Box2):
 
 	# same as Box2
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		#self._log.nag2('')
-		return sbf.ComboFilterBox__getCondition(self, caller, ignore=ignore,
-		                                        returnEmpty=returnEmpty)
+		return sbf.ComboFilterBox__getCondition(
+			self, caller, ignore=ignore, returnEmpty=returnEmpty
+		)
 
 	def getGuiValues(self):
-		#self._log.nag2('')
+		##self._log.nag2('')
 		if not self.what:
 			raise RuntimeError('self.what not set on '+str(self))
 		filter_operator = getattr(self, '_filter_operator', 'is')
@@ -108,11 +110,15 @@ class ListFilterBox(Box2):
 		else:
 			values = self.selectedText()
 
-		return {self.what: {'code': self.what,
-		                    'enabled': True,
-		                    'negate': False,
-		                    'operator': filter_operator,
-		                    'value': values}}
+		return {
+			self.what: {
+				'code': self.what,
+				'enabled': True,
+				'negate': False,
+				'operator': filter_operator,
+				'value': values,
+			}
+		}
 
 	def set_box_dirty(self, state=None):
 		self._log.debug('')
@@ -122,7 +128,6 @@ class ListFilterBox(Box2):
 			self.dirty = state
 
 	def hasFilters(self):
-		self._log.nag('')
 		return len(self.listWidget.selectedItems())>0
 
 	def selectedText(self):
@@ -130,11 +135,13 @@ class ListFilterBox(Box2):
 
 	def buildBox(self):
 		super(ListFilterBox, self).buildBox()
-		self._log.debug('')
+		self._buildListWidget()
+
+	def _buildListWidget(self):
 		self.listWidget = _ListFilterWidget(self, self.what, self.values)
 		self.listWidget.signal_selectionChanged.connect(
-		                            lambda: self.signal_boxChanged_2018.emit())
-
+			lambda: self.signal_boxChanged_2018.emit()
+		)
 		self.mainLayout.addWidget(self.listWidget)
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
@@ -168,8 +175,9 @@ class ListFilterBox(Box2):
 		try:
 			_PREFSLOG.nag2(unicode(settings))
 			if settings['listWidgetSelection']:
-				self.listWidget.selectByValue(0, settings['listWidgetSelection'],
-					                          blockSignals=True)
+				self.listWidget.selectByValue(
+					0, settings['listWidgetSelection'], blockSignals=True
+				)
 				self.set_box_dirty(True)
 			else:
 				self.listWidget.clearSelection(blockSignals=True)
@@ -239,7 +247,6 @@ class _ListFilterWidget(QtGui.QListWidget):
 	def selectedShitBang(self):
 		if 'render' not in str(self.parent()):
 			qshot.RAISE_HELL('Well, hello there')
-		self._log.nag('')
 		return [x.DADADATA for x in self.selectedItems()]
 
 	def clearSelection(self, blockSignals=False):
@@ -250,15 +257,12 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.blockSignals(blocked)
 
 	def selectionChanged(self, selected, deselected):
+		# type: (QtCore.QItemSelection,  QtCore.QItemSelection) -> None
 		"""
-		void QAbstractItemView::selectionChanged ( const QItemSelection & selected,
-		                                           const QItemSelection & deselected ) [virtual protected slot]
-
-		This slot is called when the selection is changed. The previous selection
-		(which may be empty), is specified by deselected, and the new selection by
-		selected.
+		Called when the selection is changed. The previous selection (which may be empty),
+		is specified by `deselected`, and the new selection by `selected`.
 		"""
-		self._log.nag('')
+		##self._log.nag('')
 		modifiers = QtGui.QApplication.keyboardModifiers()
 		if modifiers == QtCore.Qt.ShiftModifier:
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
@@ -285,8 +289,10 @@ class _ListFilterWidget(QtGui.QListWidget):
 		self.previous_selection = sorted([x.text() for x in self.selectedItems()])
 		self.signal_selectionChanged.emit(self.what)
 
-	def selectByValue(self, column, values,
-					  blockSignals=True, emitSignals=False, clearSelection=False):
+	def selectByValue(
+		    self, column, values,
+		    blockSignals=True, emitSignals=False, clearSelection=False
+		):
 		if clearSelection:
 			self.clearSelection(blockSignals=True)
 		indexes = []
@@ -303,13 +309,17 @@ class _ListFilterWidget(QtGui.QListWidget):
 
 
 class TagFilterBox(ListFilterBox):
-	# Deleted failed attempt at using XMultiTagDelegate in TagFilterBox, 2018-04-05
-	def __init__(self, *args, **kwargs):
-		super(TagFilterBox, self).__init__(*args, **kwargs)
+	#def __init__(self, *args, **kwargs):
+	#	super(TagFilterBox, self).__init__(*args, **kwargs)
 
-	def buildBox(self):
-		self._log.debug('')
-		super(TagFilterBox, self).buildBox()
+	def _buildListWidget(self):
+		self.listWidget = _TagListFilterWidget(self, self.what, self.values)
+		self.listWidget.signal_selectionChanged.connect(
+			lambda: self.signal_boxChanged_2018.emit()
+		)
+		self.mainLayout.addWidget(self.listWidget)
+		self.mainLayout.setContentsMargins(5, 15, 5, 5)
+
 		self.listWidget.setStyleSheet(qshot.qt.style.STYLESHEET.tagListWidget)
 		self.listWidget.setViewMode(QtGui.QListWidget.IconMode)
 		self.listWidget.setSpacing(4)
@@ -349,8 +359,6 @@ class TagFilterBox(ListFilterBox):
 					1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum
 				)
 				lay.addItem(spacer)
-
-
 
 	def _toggleOperation(self):
 		state = not self.equalNotEqualButton._equal
@@ -404,3 +412,188 @@ class TagFilterBox(ListFilterBox):
 
 	def appPrefs_boxApplyState(self, *args, **kwargs):  # breakpoint
 		ListFilterBox.appPrefs_boxApplyState(self, *args, **kwargs)
+
+
+class _TagListFilterWidget(_ListFilterWidget):
+	def __init__(self, *args, **kwargs):
+		from qshot.qt.style.stylesheet import tag_colors
+		self.tagColors = tag_colors.TagColors()
+		super(_TagListFilterWidget, self).__init__(*args, **kwargs)
+
+		self.setItemDelegate(TagListDelegate(self.tagColors))
+
+	def loadListFilterWidget(self, values):
+		self._log.debug('loadListFilterWidget %i values' % len(values))
+		self.clear()
+		self.values = values
+		if not values:
+			return
+		for entry in values:
+			if entry in (None, ''):
+				name = 'unknown'
+				iconpath = None
+			elif isinstance(entry, basestring):
+				name = entry
+				iconpath = None
+			elif isinstance(entry, dict):
+				name = entry.get('name', entry.get('code'))
+				iconpath = entry.get('icon')
+			else:
+				name, iconpath = entry
+
+			item = QtGui.QListWidgetItem(self)
+			item.setText(name)
+
+			properties = self.tagColors.get_properties(name)
+			if properties:
+				textColor = self.tagColors.get_qcolor('color', properties)
+				backgroundColor = self.tagColors.get_qcolor('background-color', properties)
+				if textColor:
+					item.setForeground(textColor)
+				if backgroundColor:
+					item.setData(QtCore.Qt.BackgroundRole, backgroundColor)
+
+				##if properties.get('font-size'):
+				##	item.setFontSize(properties['font-size'])
+				##if properties.get('font-weight'):
+				##	item.setFontWeight(properties['font-weight'])
+			if isinstance(entry, dict):
+				item.DADADATA = entry
+
+			if iconpath:
+				icon = QtGui.QIcon()
+				icon.addPixmap(QtGui.QPixmap(iconpath))
+				item.setIcon(icon)
+
+
+
+class TagListDelegate(QtGui.QItemDelegate):
+	def __init__(self, tagColors, parent=None):
+		super(TagListDelegate, self).__init__(parent)
+		self.tagColors = tagColors
+
+	def paint(self, painter, option, index):
+		# Get item data
+		name = index.data()
+		properties = self.tagColors.get_properties(name)
+
+		# Save painter state
+		painter.save()
+
+		if 'background-color' in properties:
+			background_color = self.tagColors.get_qcolor('background-color', properties)
+		else:
+			background_color = option.palette.color(QtGui.QPalette.Button)
+
+		isSelected = option.state & QtGui.QStyle.State_Selected
+		if isSelected:
+			if 'background-color' in properties:
+
+				""" failed attempts
+##				#selectionColor = QtGui.QColor('white')
+####				hsv = background_color.toHsl()
+####				increased_saturation = min(hsv.saturation() + 50, 255)  # Increase saturation, max 255
+####				increased_value = min(hsv.value() + 100, 240)  # Increase brightness, max 255
+####				background_color.setHsv(hsv.hue(), increased_saturation, increased_value)
+####				background_color = background_color.toRgb()
+##				hsv = background_color.toHsl()
+##				increased_saturation = min(hsv.saturation() * 1.2, 255)  # Scale saturation by 1.2, cap at 255
+##				increased_lightness = min(hsv.lightness() * 1.2, 255)  # Scale lightness by 1.2, cap at 255
+##				background_color.setHsl(hsv.hue(), int(increased_saturation), int(increased_lightness))
+##				background_color = background_color.toRgb()
+				"""
+				hsl = background_color.toHsl()
+				if hsl.lightness() > 200:  # If lightness is above medium, make it darker
+					new_lightness = max(hsl.lightness() * 0.8, 0)  # Decrease lightness, cap at 0
+				else:  # If lightness is below medium, make it brighter
+					new_lightness = min(hsl.lightness() * 1.2, 255)  # Increase lightness, cap at 255
+
+				increased_saturation = min(hsl.saturation() * 1.2, 255)  # Scale saturation by 1.2
+				background_color.setHsl(hsl.hue(), int(increased_saturation), int(new_lightness))
+				background_color = background_color.toRgb()
+
+				""" failed attempts
+####				selectionColor = QtGui.QColor(
+####					255 - background_color.red(),
+####					255 - background_color.green(),
+####					255 - background_color.blue()
+####				)
+####				hsl = selectionColor.toHsl()
+####				selectionColor.setHsl(hsl.hue(), 255, hsl.lightness())  # Maximize saturation, keep the lightness the same
+####				selectionColor = selectionColor.toRgb()
+##				selectionColor = QtGui.QColor(255, 0, 0)  # Bright red
+##
+##				# Check if the background color is fairly yellow (hue between 40 and 60 in HSL)
+##				hsl = background_color.toHsl()
+##				if 40 <= hsl.hue() <= 60:# <= 60 and hsl.saturation() > 100 and hsl.lightness() > 100:
+##					selectionColor = QtGui.QColor(0, 0, 255)  # Set to bright blue
+##
+####					selectionColor = selectionColor.toRgb()
+				"""
+				selectionColor = QtGui.QColor(255, 0, 0)  # Red
+
+				# Check if the background color is very red (hue between 0 and 10 or 350 and 360 in HSL)
+				hsl = background_color.toHsl()
+				if 0 <= hsl.hue() <= 10 or 350 <= hsl.hue() <= 360:
+					selectionColor = QtGui.QColor(255, 255, 0)  # Set to yellow
+
+				selectionColor = selectionColor.toRgb()
+
+
+			else:
+				selectionColor = QtCore.Qt.lightGray
+			painter.fillRect(option.rect, background_color)
+			pen = QtGui.QPen(selectionColor)
+			painter.setPen(pen)
+			painter.drawRect(option.rect.adjusted(0, 0, -1, -1))
+		else:
+			painter.fillRect(option.rect, background_color)
+
+		""" failed attempts
+		if option.state & QtGui.QStyle.State_Selected:
+			# Draw border with complementary color if background-color is defined
+			if 'background-color' in properties:
+				# Calculate complementary color of background
+				comp_color = QtGui.QColor(
+					255 - background_color.red(),
+					255 - background_color.green(),
+					255 - background_color.blue()
+				)
+				comp_color = QtGui.QColor('white')
+				pen = QtGui.QPen(comp_color)
+
+
+
+				## Increase saturation and brightness
+				#hsv = background_color.toHsv()
+				#increased_saturation = min(hsv.saturation() + 50, 255)  # Increase saturation, max 255
+				#increased_value = min(hsv.value() + 50, 255)  # Increase brightness, max 255
+				#background_color.setHsv(hsv.hue(), increased_saturation, increased_value)
+			else:
+				pen = QtGui.QPen(QtCore.Qt.lightGray)  # Default border color
+				background_color = background_color.lighter(175)
+			painter.setPen(pen)
+			painter.drawRect(option.rect.adjusted(0, 0, -1, -1))  # Adjusted to fit the item correctly
+		"""
+
+		# Set text color
+		if properties and 'color' in properties:
+			text_color = QtGui.QColor(properties['color'])
+		else:
+			text_color = option.palette.color(QtGui.QPalette.Text)
+		painter.setPen(QtGui.QPen(text_color))
+
+		# Draw text
+		text = index.data(QtCore.Qt.DisplayRole)
+		painter.drawText(
+			option.rect.adjusted(4, 1, 2, 0), # ltrb
+			QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter, text
+		)
+
+		# Restore painter state
+		painter.restore()
+
+	def sizeHint(self, option, index):
+		# Increase the size of the items
+		hint = super(TagListDelegate, self).sizeHint(option, index)
+		return QtCore.QSize(hint.width()+2, hint.height()+2)  # Adjust the height as needed
