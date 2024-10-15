@@ -419,7 +419,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		def reloadTagColors():
 			from  qshot.qt.style.stylesheet.tag_colors import TagColors
-			TagColors.css = qshot.odict()
+			TagColors.refresh = True
 			self.appx.page().reloadGridFromPage()
 
 		def editTagColors():

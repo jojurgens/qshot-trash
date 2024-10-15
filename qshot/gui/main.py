@@ -2,6 +2,8 @@
 
 # Random notes in a place that is easy to find:
 
+# o1 5
+
 # db ids:
 # klypa 1692, sabel 1476
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
