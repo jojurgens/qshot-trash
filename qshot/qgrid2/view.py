@@ -1742,13 +1742,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 
 	def _setEditTriggers(self):
 		"""
-		NoEditTriggers	No editing possible.
-		CurrentChanged	Editing start whenever current item changes.
-		DoubleClicked	Editing starts when an item is double clicked.
-		SelectedClicked	Editing starts when clicking on an already selected item.
-		EditKeyPressed	Editing starts when the platform edit key has been pressed over an item.
-		AnyKeyPressed	Editing starts when any key is pressed over an item.
-		AllEditTriggers	Editing starts for all above actions.
+		- `NoEditTriggers`	No editing possible.
+		- `CurrentChanged`	Editing start whenever current item changes.
+		- `DoubleClicked`	Editing starts when an item is double clicked.
+		- `SelectedClicked`	Editing starts when clicking on an already selected item.
+		- `EditKeyPressed`	Editing starts when the platform edit key has been pressed over an item.
+		- `AnyKeyPressed`	Editing starts when any key is pressed over an item.
+		- `AllEditTriggers`	Editing starts for all above actions.
 		"""
 		app = self.getAppHack()
 		if app and hasattr(app, 'global_config'):
@@ -1780,7 +1780,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		header.setClickable(True) # pyqt5 deprecated? Use setSectionsClickable?
 		header.clicked.connect(self.sort)
 
-	def __click(self): pass
+	if qshot._NAVIGATION_HELPER:
+		def _CLICKING________(self): pass
 
 	def  scrollTo(self, index, hint):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#scrollTo"""
@@ -1992,6 +1993,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		super(TreeView, self).keyReleaseEvent(event)
 		#self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
+	if qshot._NAVIGATION_HELPER:
+		def _COLUMN_OPERATIONS_______(self): pass
+
 	def _columnHideHack(self, hidden=None): # devcrepate argument?
 		"""Stupid hack: can't show columns that are initially hidden, unless
 		they're *all* shown first. Deal with later. We could do insertColumns at
@@ -2026,18 +2030,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		self.header().setSortIndicator(clickedColumn['num'], Qt.AscendingOrder) # Not really necessary (PySide?)
 
 	def _setupHeaderMenu(self):
-		self._log.nag('')
-
 		def headerMenu(pos):
 			globalPos = self.header().mapToGlobal(pos)
 			colnum = self.header().logicalIndexAt(pos)
 			colname = self.columns().getColName(colnum)
-
 			menu = self._setupViewContextMenu(self.header(), colname)
-
-			selectedItem = menu.exec_(globalPos) # fails in PySide
-			if selectedItem:
-				print("_setupHeaderMenu()>headerMenu() selected: %s" % selectedItem)
+			menu.exec_(globalPos)
 
 		self.header().setContextMenuPolicy(Qt.CustomContextMenu)
 		self.header().customContextMenuRequested.connect(headerMenu)
@@ -2045,12 +2043,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 	def columns(self):
 		# type: () -> qgrid_columns.ColumnList
 		return self.CONTROLLER.COLUMNS
-
-	def data(self):
-		qshot.RAISE_HELL('view.data()')
-		return self.CONTROLLER.DATA
-
-	def __columns(self): pass
 
 	def showHideColumns(self, operation, names):
 		# type: (str, list[str]) -> None

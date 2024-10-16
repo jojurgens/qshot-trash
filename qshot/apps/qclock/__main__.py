@@ -3,8 +3,9 @@ import sys
 
 if __name__=='__main__':
 	def _showSplashScreen():
-		from _init_qt import show_qshot_splashscreen
-		qapp, splashscreen = show_qshot_splashscreen(
+		import _init_qt
+		_init_qt._AI = False
+		qapp, splashscreen = _init_qt.show_qshot_splashscreen(
 			'qclock.jpg' if os.name=='nt' else 'qclock.png',
 			applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
 			max_dimensions = [500, 600]

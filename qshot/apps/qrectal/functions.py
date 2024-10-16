@@ -30,7 +30,7 @@ def extract_projectdata(projectlist:list[Project], print_=True) -> list[dict]:
             #        text += '\n' + (' ' * 31) + '%s: %s' % (k, dt.datetime.fromtimestamp(pp[k] / 1000))
             print(text)
     return projectdata
-
+'''
 def get_projects():
     # Get list of project ids
     # Figuring out list() and get() here took a while
@@ -109,3 +109,4 @@ def get_that_filthy_task():
         filter=[["TASK.uuId", "eq", 'eceef97e-1184-43df-bd1d-2091ff59604b']],
         links=['staff', 'stage'],#, 'predecessor_task', 'stage']
     )
+'''

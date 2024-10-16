@@ -1,20 +1,19 @@
 import qshot
 from qshot import constants as c
-import qshot.gui.pages.entity_page as entity_page
-import qshot.gui.pages.playback as playback
+##import qshot.gui.pages.entity_page as entity_page
+##import qshot.gui.pages.playback as playback
 from qshot.gui.pages.entity_grid_save_refactor import saveTask2018
 import qshot.entities.playlist.page.playlist_scratch as scratch
 import qshot.entities.playlist.page.playlist_version_form as version_form
-from qshot.qt import QtGui, QtCore, Qt, _PYQT4
-
+##from qshot.qt import QtGui, QtCore, Qt, _PYQT4
 import qshot.icons2 as qicons
-import qshot.gui.pages.entity_page as entity_page
+from qshot.gui.pages import playback_page
 
 from qshot import loggers
 from qshot.qsix import reload
 
 
-class Page(entity_page.EntityPage, playback.PlaybackMixin):
+class Page(playback_page.PlaybackPage):
 	__log = loggers.getLogger(__name__+'.Page')
 	page_type = qshot.constants.PLAYLIST_PAGETYPE
 
@@ -33,18 +32,20 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	        'has_right_sidebar': True,
 	        'auto_load': False,
 	        'side_tabs': [
-	            ('Form', {'class': version_form.Form,
-	                      'trf_pageType': 'Version',
-	                      'trf_hello': 'f3fqf',
-	                      'code': 'version',
-	                      'name': 'Version Data',
-	                      'icon': 'qicons.actions.edit_document'
-						  })]
+	            ('Form', {
+					'class': version_form.Form,
+					'trf_pageType': 'Version',
+					'trf_hello': 'f3fqf',
+					'code': 'version',
+					'name': 'Version Data',
+					'icon': 'qicons.actions.edit_document'
+			})]
 	    }
 	}
 	#_refactor_page_constructor = True
 
 	def _buildRightPane(self):
+		#qshot.RAISE_HELL('oooookay')
 		super(Page, self)._buildRightPane()
 
 		if qshot.qt._PYQT4:

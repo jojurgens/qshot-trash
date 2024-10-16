@@ -23,6 +23,10 @@ LOG = loggers.getLogger(__name__)
 
 
 def emitSaveTaskSignal(self, what, column, value):
+	if qshot.TYPE_CHECKING:
+		from qshot.entities.task.page.task_menu import TaskSummaryMenu
+		TaskSummaryMenu.emit_signal # ONLY called from here
+
 	if what==c.grSave_saveTask:
 		LOG.debug('%s - %s, %s' % (what, column, value))
 		entity_type = self.first.sourcedata[c.ENTITY_TYPE]
@@ -315,18 +319,29 @@ def _uglyOldMultiSaveShots(self, colname, ids, value):
 
 qshot._SPAGHETTI = 'save tasks need total refactor'
 def saveTask2018(self, args, refreshPage=True):
+	"""
+
+	- Retrieves the entities currently selected in the grid.
+	- Calls `api_task._deprecated_create_update` to create or update tasks.
+	- If tasks were successfully processed and `refreshPage` is `True`,
+	  it updates the grid to reflect the changes.
+	- If `status` was changed, displays a note dialog, for adding notes about the status change.
+	- Returns the list of tasks that were created or updated.
+	"""
 	import qshot.api.task as api_task
 
 	self._log.debug('Save task')
 	isinstance(self.pageGrid.gridUpdater, entity_grid.GridUpdater)
-	import qshot.api.task as api_task # lazy import
 	self.widget.setCursor(Qt.BusyCursor)
 	currentSelection = self.selectedEntities()
 
-	tasks = api_task._deprecated_create_update(args['step'],
-	                                           args[c.grSave_entities],
-	                                           return_entities = True,
-	                                           **args[c.grSave_values])
+	tasks = api_task._deprecated_create_update(
+		args['step'],
+		args[c.grSave_entities],
+		return_entities = True,
+		**args[c.grSave_values]
+	)
+
 	"""
 	playlist task refactor
 	tasks = api_task._deprecated_create_update(
@@ -379,3 +394,4 @@ def saveTask2018(self, args, refreshPage=True):
 							  entities=currentSelection,
 							  step = args['step'],
 							  status = args['values']['status'])
+	return tasks

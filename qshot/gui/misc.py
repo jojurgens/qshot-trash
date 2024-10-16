@@ -429,7 +429,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		)
 		qth.makeAction(
 			experimentsMenu, 'Edit Tag Colors',
-			lambda: Path(r'S:\pipeline\qscripts\qshot\global_settings').selectfile()
+			lambda: Path(r'S:\pipeline\qscripts\qshot\global_settings').startfile()
 		)
 		experimentsMenu.addSeparator()
 
