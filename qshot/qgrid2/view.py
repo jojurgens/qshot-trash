@@ -2058,11 +2058,11 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 			operation = 'hide' if self.columns().isVisible(names[0]) else 'show'
 
 		def stupid_py3_qt_whatever():
-		for name in names:
-			if operation=='show':
-				self.showColumn(name)
-			else:
-				self.hideColumn(name)
+			for name in names:
+				if operation=='show':
+					self.showColumn(name)
+				else:
+					self.hideColumn(name)
 		stupid_py3_qt_whatever()
 
 		if qshot._PY3 and not self._initialShowHideColumn[operation]:
