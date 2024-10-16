@@ -323,3 +323,4 @@ if __name__ == '__main__':
 
 # -project sabeltann2 -steps render -shots q055.0_s016.0 -loglevel DEBUG -skip_thumbnails -manifest "//storage.qvisten.no/film/sabeltann2/feature/output/render/q055.0/q055.0_s016.0/FG/_submitdata_2024-10-09_20.14.09.json" -render_dirs "//storage.qvisten.no/film/sabeltann2/feature/output/render/q055.0/q055.0_s016.0/FG/v001" -set_version_status rev -set_task_status view
 # -project fullgass -steps preview -shots q201.0_s001.0 -loglevel DEBUG -manifest "\\storage.qvisten.no\film\fullgass\feature\output\preview\q201.0\q201.0_s001.0\main\_submitdata_2024-09-26_11.45.35.json" -render_dirs "\\storage.qvisten.no\film\fullgass\feature\output\preview\q201.0\q201.0_s001.0\main\v003"
+# -project sabeltann2 -steps comp -shots q067.0_s006.0 -loglevel DEBUG -log_to_stdout -log_format_template "%(levelname)-6s%(funcName)25s %(message)-120s # %(name)s:%(lineno)s"

@@ -1,12 +1,14 @@
 from __future__ import division
-
+from qshot.qsix import long, basestring
+import datetime as dt
 import qshot
 from qshot import Path
 from qshot.sql.model import Version
 import qshot.thumbnail
 from .helpers import CODE, _timing, _make_path_relative_HACK, get_version_names_2023
-##from qshot.lib.qdebug import typecheck
 from qshot import loggers
+
+METADATA_FUCKED = True
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
@@ -225,6 +227,15 @@ def save_version(
 
 			# The database version exists, save its state in BEFORE
 			BEFORE = db_version.DATA.copy()
+			ballz = {}
+			for key, val in BEFORE.copy().items():
+				# eh, this is sqlalchemy now? 2024
+				if val is not None and not isinstance(
+					val, (basestring, int, long, bool, float, dt.date, dt.datetime)
+				):
+					ballz[key] = BEFORE.pop(key)
+			##in ('DATA', 'ID', '_sa_instance_state', 'shot'):
+			#	BEFORE.pop(k, None)
 
 			code = name = layer = ''
 			if (args['project'].path_template or 0) > 2020:
@@ -403,31 +414,44 @@ def save_version(
 			print('UPDATED VERSION:\n %s' % db_version)
 			import pprint
 			print(pprint.pformat(AFTER))
-
-			# Add scan metadata for the database version after the update
-			_add_scan_metadata(db_version, BEFORE)
+			if not METADATA_FUCKED:
+				# Add scan metadata for the database version after the update
+				_add_scan_metadata(db_version, BEFORE)
 	return db_version
 
 def _add_scan_metadata(db_version, data):
-	from qshot.lib.qpath.pathstr import size_pretty
-	if 'size' in data:
-		data['size'] = (
-		    size_pretty('', data['size'][0]) if data['size'][0] else None,
-		    size_pretty('', data['size'][1]) if data['size'][1] else None)
-	if 'path_base' in data:
-		data['filenames'] = (
-		    Path(data['path_base'][0]).name if data['path_base'][0] else None,
-		    Path(data['path_base'][1]).name if data['path_base'][1] else None)
-		# some new bug, boohoo
-		data['filenames'] = sorted(set(data['filenames']))
-		data.pop('path_base')
-	if db_version._metadata: # version._metadata
-		metadata = db_version._version_get_metadata()
-		metadata['scan'] = data
+	"""Something's gone wrong here!"""
+	if METADATA_FUCKED:
+		return {}
 	else:
-		metadata = {'scan': data}
-	db_version._version_set_metadata(metadata)
-	return metadata
+		from qshot.lib.qpath.pathstr import size_pretty
+		if 'size' in data:
+			if isinstance(data['size'], (int, long)):
+				# Seems something changed elsewhere, so size is suddenly int, not tuple
+				data['size'] = size_pretty('', data['size'])
+			else:
+				try:
+					data['size'] = (
+						size_pretty('', data['size'][0]) if data['size'][0] else None,
+						size_pretty('', data['size'][1]) if data['size'][1] else None
+					)
+				except:
+					pass
+		if 'path_base' in data:
+			data['filenames'] = (
+				Path(data['path_base'][0]).name if data['path_base'][0] else None,
+				Path(data['path_base'][1]).name if data['path_base'][1] else None)
+			# some new bug, boohoo
+			data['filenames'] = sorted(set(data['filenames']))
+			data.pop('path_base')
+
+		if db_version._metadata: # version._metadata
+			metadata = db_version._version_get_metadata()
+			metadata['scan'] = data
+		else:
+			metadata = {'scan': data}
+		db_version._version_set_metadata(metadata)
+		return metadata
 
 def create_new_version(
 	    project, # type: Project
