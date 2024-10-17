@@ -86,7 +86,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		    },
 		    # code              name         datatype       edit      show     configs
 			('description',     '',         'str',          True,     SHOW,   {'wordwrap': True}),
-		    tagEditor.TagColumn1(),
+		    tagEditor.TagColumn(),
 
 		    path_columns.PathColumn(code = 'path_base',
 		                                 nicename = 'Root Folder',

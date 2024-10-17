@@ -41,7 +41,7 @@ class EntityTypeColumn(qgrid.columns.Column):
 if qshot._NAVIGATION_HELPER:
 	# Fixme: Verify similar code for setting asset name colors:
 	from qshot.gui.columns.entity_columns import AssetCodeColumn
-	from qshot.gui.widgets.tagEditor.tagEditor4 import AssetColumn
+	from qshot.gui.widgets.tagEditor import AssetColumn
 
 class AssetCodeColumn(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):

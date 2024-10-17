@@ -54,7 +54,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('from_when',         'Available From',   'datetime', False,  {'hidden': True, 'multiEdit':True}),
 			('additional_info',   '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('strengths',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
-		    tagEditor.TagColumn1(),
+		    tagEditor.TagColumn(),
 		    ('years_experience',  '',               'int',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('main_text',         '',               'str',  True,   {                'multiEdit':True}),
 			('url_cv',            '',               'str',  True,   {'hidden': True, 'multiEdit':True}),

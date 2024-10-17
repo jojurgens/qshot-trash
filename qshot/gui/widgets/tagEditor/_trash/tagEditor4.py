@@ -2,14 +2,6 @@ from __future__ import absolute_import
 from qshot.qsix import unicode
 from qshot.qsix import basestring
 
-"""
-TagEditor1 is the old version that\s been used almost everywhere up til now
-
-TagEditor4 is a refactor, but we got some bad Qt crashes with, so it's partially disabled
-
-Please see shotform_assetboxes.py for some leftover code
-"""
-
 import qshot
 from qshot import qgrid
 import qshot.constants as c
@@ -39,9 +31,9 @@ class CompleterPopup4(QtGui.QListView):
 		print('CompleterPopup4.showEvent 7')
 
 
-class TagCompleter4(QtGui.QCompleter):
+class TagCompleter(QtGui.QCompleter):
 	def __init__(self, words, parent, loader=None, loaderArgs=None):
-		loader = loader or TagLoader4
+		loader = loader or TagLoader
 
 		if words is not None:
 			self._loader = None
@@ -50,7 +42,7 @@ class TagCompleter4(QtGui.QCompleter):
 			self._loader = loader(**loaderArgs)
 			self._words = self.fetchWords()
 
-		super(TagCompleter4, self).__init__(self._words, parent)
+		super(TagCompleter, self).__init__(self._words, parent)
 
 		self.setCaseSensitivity(Qt.CaseInsensitive)
 		self.setPopup(CompleterPopup4(parent))
@@ -66,17 +58,17 @@ class TagCompleter4(QtGui.QCompleter):
 				self._loader.clear_tags()
 
 
-class TagLoader4(object):
+class TagLoader(object):
 	def __init__(self, entity_type, project_id, column, refresh=False):
 		self._loaderArgs = locals().copy()
 		del self._loaderArgs['self']
 
 	def get_tags(self):
-		print('TagLoader4.get_tags 1')
+		print('TagLoader.get_tags 1')
 		from qshot import api
 		# self.formValues[k] = GigaCache.get_columnvalues(self.entity_type, k)
 		self.values = api.TagCacheNew.get_tags(**self._loaderArgs)
-		print('TagLoader4.get_tags 2')
+		print('TagLoader.get_tags 2')
 		return self.values
 
 	def clear_tags(self):
@@ -85,7 +77,7 @@ class TagLoader4(object):
 
 
 
-class TagEditor4(projex_multitagedit.XMultiTagEdit):
+class TagEditor(projex_multitagedit.XMultiTagEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)
 
 	def __init__(self, parent):#, words=None, loader=None, loaderArgs=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
@@ -93,15 +85,12 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 			self.setStyleSheet('background-color: rgb(100, 100, 100)')
-			from . import RESTORE_THIS_CRAP
-			if RESTORE_THIS_CRAP:
-				qshot.RAISE_HELL('RESTORE_THIS_CRAP')
 		##self._lazyLoad = {
 		##    'words': None,
 		##    'reader': None,
 		##    'readerArguments': None}
 
-		self._completerClass = TagCompleter4
+		self._completerClass = TagCompleter
 		#self._words = words
 		#self._loader =  loader
 		#self._loaderArgs = loaderArgs
@@ -142,9 +131,9 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 		#	self._words = self._loader(words)
 		#if completer is None:
 		if isinstance(completer, QtGui.QCompleter):
-			if not isinstance(completer, TagCompleter4):
+			if not isinstance(completer, TagCompleter):
 				# Too much hassle otherwise...
-				raise TypeError('Completer must be an instance of TagCompleter4')
+				raise TypeError('Completer must be an instance of TagCompleter')
 			# use already initialized completer
 			pass
 		else:
@@ -197,17 +186,17 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 	##		print 'CANCEL FOCUS OUT'
 	##	else:
 	##		print 'FOCUS OUT'
-	##		super(TagEditor4, self).focusOutEvent(event)
+	##		super(TagEditor, self).focusOutEvent(event)
 
 
 
 # ------------------------------------------------------------------------------
 # QGRID TAG CELLS
 
-class TagColumn4(qgrid.columns.Column):
+class TagColumn(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self._defaults()
-		super(TagColumn4, self).__init__(*args, **kwargs)
+		super(TagColumn, self).__init__(*args, **kwargs)
 		self.tagColors = TagColors()
 
 	def _defaults(self):
@@ -262,7 +251,7 @@ class TagColumn4(qgrid.columns.Column):
 
 class TagDelegate4(qgrid.delegates.HtmlDelegate):
 	_cachedTags = {}
-	_editorClass = TagEditor4
+	_editorClass = TagEditor
 
 	def createEditor(self, parent, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
@@ -273,7 +262,7 @@ class TagDelegate4(qgrid.delegates.HtmlDelegate):
 		# the editor widget, so that it can be bigger than the cell.
 		# Last version in Git 6ff0e882ef210e82cfa4c593227ef7ca51188233
 
-		# init the editor - usually TagEditor4, unless overridden in the editor
+		# init the editor - usually TagEditor, unless overridden in the editor
 		editor = self._editorClass(parent)
 		self.eeditor = editor
 
@@ -334,10 +323,12 @@ class TagDelegate4(qgrid.delegates.HtmlDelegate):
 
 import qshot.qt.style as qtstyle
 
-# Fixme: Identical code for setting asset name colors:
-#        qshot.gui.columns.entity_columns.AssetCodeColumn
-#        qshot.gui.tagEditor2.AssetColumn
-class AssetColumn(TagColumn4):
+if qshot._NAVIGATION_HELPER:
+	# Fixme: Verfy similar code for setting asset name colors:
+	from qshot.gui.columns.entity_columns import AssetCodeColumn
+	from qshot.gui.widgets.tagEditor.TagEditor import AssetColumn
+
+class AssetColumn(TagColumn):
 	_emptyPlaceholder = {
 			'value': '',
 			'display': '',
@@ -393,3 +384,53 @@ class AssetColumn(TagColumn4):
 	def serializeColumnValue(self, row):
 		values = self.dataSetter(None, None, None, row)
 		return ', '.join([x['code'] for x in values['value']])
+
+
+def application_refreshTagWidgets(APP, colname, rowdata, values):
+	"""Called by main App. Refreshes tag cache and updates all relevant widgets."""
+	# old stop motion poop only?
+	# ONLY USED BY qshot.entities.shot.form.shotform_save.save()
+
+	# https://github.com/qvistenanimation/qshot/issues/37
+	etype = rowdata['entity_type']
+	pid = rowdata['id'] if etype=='Project' else rowdata['project_id']
+	if etype=='Shot':
+		# Refresh the tag cache if any new values inserted
+		from qshot.api import TagCacheOld
+		TagCacheOld.insert_tags(etype, pid, values)
+		# 2020-07-05 @tags-refactor/cleanup
+		##tags = cache.get(etype, pid)
+
+		##if 'tagCombo' in APP.registry.things:
+		##	widgets = APP.registry.things['tagCombo'].get((etype, pid))
+		##	for combo in widgets:
+		##		try:
+		##			combo.setComboData(tags)
+		##		except:
+		##			qshot.RAISE_HELL('TAG ERROR: combo.setComboData()')
+		##else:
+		##	tagCache = APP.registry.things['tags']
+		##	tagCache.clear()
+
+	elif etype=='Asset':
+		listWidgets = APP.registry.pagewidgets['tagListWidget'][(etype, pid)]
+		import qshot.api.requests as api_requests
+		tags = api_requests._asset_sidebar__get_stuff('tags', rowdata['projectname'])
+		listWidgets[0].load(tags)
+	elif etype=='Version':
+		# @dkdl391 - Refresh Version tag box after edit - too broken at the moment
+		pass
+		##listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]
+		##import qshot.api.requests as requests
+		##tags = requests.getTags('Version', rowdata['project_id'])
+		##if len(tags) != len(listWidgets[0].values):
+		##	listWidgets[0].load(tags)
+
+	elif etype=='Assetfile':
+		# @dkdl392 - Refresh combo after edit
+		from qshot.lib.qdebug.testdata import ASSET_CATEGORIES
+		listWidgets = ASSET_CATEGORIES['tagListWidget'][(etype, pid)]
+		tags = listWidgets[0].loadTags()
+		if len(listWidgets) > 1:
+			for w in listWidgets[1:]:
+				w.loadTags(tags)

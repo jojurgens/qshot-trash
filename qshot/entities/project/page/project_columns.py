@@ -57,7 +57,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    ('properties',        '',              'str',      True,     {'wordwrap':True}),
 		    ('description',       '',              'str',      True,     {'wordwrap':True,
 		                                                                  'lineBreaks': False}),
-		    tagEditor.TagColumn1(code='tag_str'),
+		    tagEditor.TagColumn(code='tag_str'),
 		    ('start_date',        '',              'date',     False,    {'hidden': True}),
 		    ('due_date',          '',              'date',     False,    {'hidden': True}),
 		    ('path_template',     '',              'float',    True,     {'hidden': True, 'columnGroup': 'Paths'}),

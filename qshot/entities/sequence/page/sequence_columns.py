@@ -40,7 +40,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('production_order','Priority',      'int',       True,  {'cellDelegateClass': entity_columns.PriorityDelegate}),
 			('sequence_type',   'Type',          'str',       True,  {}),
 
-			tagEditor.TagColumn1(),
+			tagEditor.TagColumn(),
 			('cut_duration',    'Frames',        'int',       EDIT,  {}),
 			('seconds',         '',              'int',       EDIT,  {'dataSetter': self.dataSetter_seconds}),
 			('audio',           '',              'str',       True,  {'wordwrap': True, 'hidden': True}),

@@ -143,7 +143,7 @@ class XMultiTagDelegate(QItemDelegate):
         #projexui.ancestor(self, XMultiTagEdit)
         _dbgprnt('XMultiTagDelegate.createEditor 1 - QLineEdit, parent: %s/%s' % (parent.objectName(), parent.objectName()))
         # parent passed here is qt_scrollarea_viewport
-        # multi_tag/self.parent() is TagEditor4 listWIdget
+        # multi_tag/self.parent() is TagEditor listWIdget
         # changing parenting didnt solve crashing
         ##edit = QLineEdit(multi_tag)
         edit = QLineEdit(parent)

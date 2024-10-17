@@ -1,7 +1,7 @@
 import qshot
 from qshot.constants import TAG_SEPARATOR as SEPARATOR
 from qshot.qt import QtGui as QtGui, QtCore as QtCore
-# Tageditor12 really IS tageEditor 1 here!
+# TagEditor2 really IS tageEditor 1 here!
 
 
 class TagDialog(QtGui.QDialog):
@@ -9,18 +9,24 @@ class TagDialog(QtGui.QDialog):
 	with Add, remove and Replace radioButtons"""
 	tagDialogValueChanged = QtCore.Signal(str, list)
 
-	def __init__(self, parent, APPX,
-	             column = None,
-	             entity_type = None,
-	             project_id = None,
-	             dataClass = None,
-	             setDefaultCompleter = True, **kwargs):
-		from . import TagEditor1, TagEditor4
+	def __init__(
+		    self,
+		    parent, # type: ViewContextMenu
+		    APPX, # type: QshotApp
+		    column = '',
+		    entity_type = '',
+		    project_id = None, # type: int
+		    dataClass = None,
+		    setDefaultCompleter = True,
+		    **kwargs
+		):
+		from . import TagEditor
 		super(TagDialog, self).__init__(parent)
 		if APPX is None:
-			# FixMe: Do we actually need app here? It's being passed to TagEditor4
+			# FixMe: Do we actually need app here? It's being passed to TagEditor
 			APPX = qshot.core.get_app_from_parent(self)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'TagDialog')
+		if not qshot.DEBUGMODE:
+			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagDialog')
 
 		self.resize(197, 143)
 		self.setWindowTitle('Edit Tags')
@@ -45,27 +51,16 @@ class TagDialog(QtGui.QDialog):
 		self.f_clear.setText('Clear')
 		self.horizontalLayout.addWidget(self.f_clear)
 
-		from . import BETA1
-		if BETA1 or column in ('var_groom', 'var_look'):
-			# Cheap hack while we still have a whole bunch of differnt versons of the TagEditor
-			self.tagEdit = TagEditor4(self)
-			self.tagEdit.setObjectName('TagDialog/TagEditor1')
+		self.tagEdit = TagEditor(self)
+		self.tagEdit.setObjectName('TagDialog/TagEditor')
 
-			# Arguments that are passed to the QCompleter and used by the loader
-			loaderArgs = {
-				'column': column,
-				'entity_type': entity_type,
-				'project_id': project_id
-			}
-			self.tagEdit.setCompleter(loaderArgs=loaderArgs)
-
-		else:
-			self.tagEdit = TagEditor1(self, self.appx)
-			self.tagEdit.setObjectName('TagDialog/TagEditor1')
-			self.tagEdit.setCompleterClass(None, column=column,
-										   instaLoad=True,
-										   entity_type=entity_type,
-										   project_id=project_id)
+		# Arguments that are passed to the QCompleter and used by the loader
+		loaderArgs = {
+			'column': column,
+			'entity_type': entity_type,
+			'project_id': project_id
+		}
+		self.tagEdit.setCompleter(loaderArgs=loaderArgs)
 
 		self.verticalLayout.addWidget(self.tagEdit)
 		self.buttonBox = QtGui.QDialogButtonBox(self)
@@ -115,11 +110,13 @@ def showTagDialog(menu, entities, column, caller):
 				tagstr = SEPARATOR.join(taglist)
 
 			if tagstr != e[column]:
-				menu.signal_command.emit('save_multiple_sep2014',
-					                     {'entities':[(e['entity_type'], e['id'])],
-					                      'key':column,
-					                      'value': tagstr,
-					                      'hello': 'tagDialog/editorCallback-2e13'})
+				menu.signal_command.emit(
+					'save_multiple_sep2014',
+					{'entities':[(e['entity_type'], e['id'])],
+					 'key':column,
+					 'value': tagstr,
+					 'hello': 'tagDialog/editorCallback-2e13'}
+				)
 
 	entities = [ x.sourcedata for x in menu.selected ]
 	app = qshot.get_app(menu)
@@ -128,11 +125,14 @@ def showTagDialog(menu, entities, column, caller):
 		if entities[0]['entity_type'] in ('Computer', 'Project')
 		else entities[0]['project_id']
 	)
-	widget = menu.tagEditor = TagDialog(menu, app, column,
-										entities[0]['entity_type'],
-										project_id)
-	widget.tagDialogValueChanged.connect(lambda operation,
-										 tags: editorCallback(menu, operation, tags, entities))
+	widget = menu.tagEditor = TagDialog(
+		menu, app, column,
+		entities[0]['entity_type'],
+		project_id
+	)
+	widget.tagDialogValueChanged.connect(
+		lambda operation, tags: editorCallback(menu, operation, tags, entities)
+	)
 	widget.show()
 	#menu.tagEditor.tagEdit.setFocus()
 

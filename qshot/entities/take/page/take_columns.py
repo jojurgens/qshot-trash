@@ -84,7 +84,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		                                                                                 'private': NOT_SM}),
 		    ('layer',                   '',                 'str',      True,   SHOW,   {'cellDelegateClass':TakeColorDelegate}),
 		    ('comment',                 colName['comment'], 'str',      True,   HIDE,   {'wordwrap': True, 'lineBreaks': True}),
-		     tagEditor.TagColumn1(),
+		     tagEditor.TagColumn(),
 		    ('exposures',               '',                 'int',      False,  NOT_SM, {'private': NOT_SM}),
 		    ('length_xsheet',           colName['length'],  'int',      EDIT,   SHOW,   {'columnGroup': 'Editorial'}),
 		    ('length_real',             'Files on Disk',    'int',      EDIT,   SHOW,   {'columnGroup': 'Editorial', 'private': NOT_SM}),

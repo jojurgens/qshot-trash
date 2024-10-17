@@ -14,7 +14,7 @@ from qshot import constants as c
 from qshot.qt import QtCore as qc
 from qshot.qt import QtGui as qg
 import qshot.qt.qthelpers as qth
-from qshot.gui.widgets.tagEditor import TagEditor4
+from qshot.gui.widgets.tagEditor import TagEditor
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 from qshot.api import GigaCache
 from qshot.sql.schema import SCHEMA
@@ -535,7 +535,7 @@ class FormWidget(qg.QFrame):
 			elif isinstance(widget, SgTagsEditorWidget):
 				values[name] = c.TAG_SEPARATOR.join(widget.get_value())
 
-			elif isinstance(widget, TagEditor4):
+			elif isinstance(widget, TagEditor):
 				values[name] = c.TAG_SEPARATOR.join(widget.tags())
 
 			elif hasattr(widget, 'getValue'):
@@ -694,7 +694,7 @@ class FormWidget(qg.QFrame):
 				elif isinstance(widget, (qg.QCheckBox)):
 					widget.toggled[bool].connect(lambda *x: self.emitChanged())
 
-				elif isinstance(widget, (TagEditor4)):
+				elif isinstance(widget, (TagEditor)):
 					widget.valueChanged.connect(lambda *x: self.emitChanged())
 
 				else:

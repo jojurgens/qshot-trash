@@ -576,7 +576,7 @@ class Ui_Form(object):
 		self.verticalLayout_11.addItem(spacerItem)
 		self.horizontalLayout_20.addLayout(self.verticalLayout_11)
 
-		self.w_tag_str = TagEditor4(self.groupBox_2)
+		self.w_tag_str = TagEditor(self.groupBox_2)
 		self.w_tag_str.setEnabled(True)
 		self.w_tag_str.setMinimumSize(QtCore.QSize(0, 40))
 		self.w_tag_str.setMaximumSize(QtCore.QSize(16777215, 50))
@@ -1195,7 +1195,7 @@ from qshot.entities.project.form.create_project_form import ValidationMessage
 from qshot.entities.project.form.project_form_widgets import DepartmentCombo
 from qshot.gui.form.form_widgets import FormCompletionTextEdit, ThumbnailButton
 from qshot.gui.widgets.combo2 import FunkyComboBox
-from qshot.gui.widgets.tagEditor import TagEditor4
+from qshot.gui.widgets.tagEditor import TagEditor
 from qshot.gui.widgets.value_widgets2 import SmartLineEdit
 import qshot.gui.ui.icons.qrc
 

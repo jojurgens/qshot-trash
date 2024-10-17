@@ -408,7 +408,7 @@
              </layout>
             </item>
             <item>
-             <widget class="TagEditor4" name="w_tagstr" native="true">
+             <widget class="TagEditor" name="w_tagstr" native="true">
               <property name="enabled">
                <bool>true</bool>
               </property>
@@ -1189,7 +1189,7 @@
    <header>qshot.gui.form.form_widgets</header>
   </customwidget>
   <customwidget>
-   <class>TagEditor4</class>
+   <class>TagEditor</class>
    <extends>QWidget</extends>
    <header>qshot.gui.widgets.tagEditor</header>
   </customwidget>

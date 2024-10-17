@@ -90,7 +90,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    subTypeColumn,
 		    ('description',   '',             'str',        True,  {}),
 
-		    tagEditor.TagColumn1(),
+		    tagEditor.TagColumn(),
 
 		    ('shot_info',     'Shots',        'str',        False, {'hidden': False, 'align':'right',
 		                                                            'dataSetter': self.dataSetter_shotCount,

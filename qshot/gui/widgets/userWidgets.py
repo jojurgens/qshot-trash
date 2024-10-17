@@ -2,7 +2,7 @@ from __future__ import print_function
 import warnings
 import qshot
 from qshot.qt import Qt, QtGui, QtCore
-from qshot.gui.widgets.tagEditor import TagEditor4
+from qshot.gui.widgets.tagEditor import TagEditor
 import qshot.entities.user.find as user_find
 
 class _Base(object):
@@ -137,7 +137,7 @@ def SgTag_UserWidget(*args, **kwargs):
 	return SgTag_UserWidget(*args, **kwargs)
 
 
-class UserTagWidget(TagEditor4, _Base):
+class UserTagWidget(TagEditor, _Base):
 	"""
 	A tag widget with completer for selecting users. Not in use, but this
 	has no license restrictions - unlike the SHotgun widget we do use
@@ -152,7 +152,7 @@ class UserTagWidget(TagEditor4, _Base):
 			completer = UserCompleter(sorted(self._users.keys()), self)
 			import qshot.qt.projexui.xmultitagedit as xmultitagedit
 			xmultitagedit.XMultiTagEdit.setCompleter(self, completer)
-		TagEditor4.enterEvent(self, event) # super
+		TagEditor.enterEvent(self, event) # super
 
 	def getValue(self, error_level='warn'):
 		usernames = self.tags()
@@ -179,7 +179,7 @@ class UserTagWidget(TagEditor4, _Base):
 		#if completer is None:
 		#	completer = UserCompleter(self._users, self)
 		#xmultitagedit.XMultiTagEdit.setCompleter(self, completer)
-		##super(TagEditor4, self).setCompleter(completer)
+		##super(TagEditor, self).setCompleter(completer)
 		#return
 
 

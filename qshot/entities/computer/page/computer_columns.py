@@ -16,7 +16,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('category',               '',                       'str',    True,     {}),
 			('code',                   '',                       'str',    EDIT,     HIDDEN),
 			('name',                   '',                       'str',    EDIT,     {}),
-			tagEditor.TagColumn4(),
+			tagEditor.TagColumn(),
 			#('primary_owner_name',    'Owner/Location',         'str',    EDIT,     {}),
 			('username',              'User',                    'str',    False,    {'cellContextMenu': UserListMenu,
 																					  'showMenuOnSingleClick': True,

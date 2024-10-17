@@ -90,7 +90,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		    ('name',           'Name',            'str',    True,     {'hidden': True,'wordwrap': True}),
 		    ('code',           'Code',            'str',    True,     {'html': True, 'dataSetter': dataSetter_code}),
-		    tagEditor.TagColumn1(),
+		    tagEditor.TagColumn(),
 		    ('comment',        '',                'str',    True,     {'wordwrap': True,
 					                                                   'hidden': True,
 					                                                   'lineBreaks': True}),

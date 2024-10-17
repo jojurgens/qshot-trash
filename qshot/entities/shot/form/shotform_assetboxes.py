@@ -198,30 +198,19 @@ class AssetBox(QtGui.QWidget):
 		self.selectCombo = self.getWidget('selectCombo')   # type: QtGui.QComboBox
 		self.pasteButton = self.getWidget('pasteAsset')    # type: QtGui.QPushButton
 		self.clearButton = self.getWidget('clearAssetBox') # type: QtGui.QPushButton
-		self.tagEditor   = self.getWidget('tagEditor')     # type: tagEditor.TagEditor1
+		self.tagEditor   = self.getWidget('tagEditor')     # type: tagEditor.TagEditor
 		# .......................................................................
 
-		# setup tag editor (the main bunny)
-		self.tagEditor = self.getWidget('tagEditor')
-		isinstance(self.tagEditor, qshot.gui.widgets.tagEditor.TagEditor1)
+		def callback(widget, tags): # compatibility hack
+			taglist = tags.split(qshot.gui.widgets.tagEditor.SEPARATOR)
+			self.assetBoxChanged.emit(self, assetType, taglist)
 
-		if qshot.gui.widgets.tagEditor.BETA1 and not qshot.gui.widgets.tagEditor.KENNETHCRASH:
-			def callback(widget, tags): # compatibility hack
-				taglist = tags.split(tagEditor.SEPARATOR)
-				self.assetBoxChanged.emit(self, assetType, taglist)
+		self.tagEditor.valueChanged.connect(callback)
 
-			self.tagEditor.valueChanged.connect(callback)
+		assetNames = [x['code'] for x in assets
+	                  if x['type'].lower()==assetType.lower()]
+		self.tagEditor.setCompleter(words=assetNames)
 
-			assetNames = [x['code'] for x in assets
-			              if x['type'].lower()==assetType.lower()]
-			self.tagEditor.setCompleter(words=assetNames)
-		else:
-			self.tagEditor.tagListChanged.connect(
-				lambda tags: self.assetBoxChanged.emit(self, assetType, tags))
-
-			self.tagEditor.setCompleterClass(AssetCompleter,
-				                             assetType=assetType,
-				                             assets=assets)
 		# .......................................................................
 
 		# Setup combo
@@ -288,14 +277,6 @@ class AssetBox(QtGui.QWidget):
 		QtGui.QWidget.leaveEvent(self, event)
 
 
-import qshot.gui.widgets.tagEditor as tagEditor
-if not tagEditor.BETA1 or tagEditor.KENNETHCRASH:
-	class AssetCompleter(tagEditor.Completer):
-		def __init__(self, words, parent, APP, assetType, assets):
-			words = [x['code'] for x in assets if x['type'].lower()==assetType.lower()]
-			tagEditor.Completer.__init__(self, words, parent, APP) # super
-
-
 def clear(parent, shot_ids, commit=True, refreshGui=True):
 	LOG.info('')
 	reply = qg.QMessageBox.question(parent,
@@ -328,10 +309,6 @@ def save_asset_mainfunction(parent, project_id, shot_id, assets, asset_type='', 
 	# This receives complete list of all assets, but also asset_type for the box that was changed.
 	#  Tis is so we can create a new asset of the correct type. It's pretty clumsy - will figure out a better way later
 
-	"""
-	TagEditor1.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...
-		Details.saveAssets > scratch.save_assets_scratch > assetboxes.save_asset_mainfunction()
-	"""
 	LOG.info('')
 
 	if not assets:

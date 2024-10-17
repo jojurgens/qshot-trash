@@ -530,7 +530,7 @@ class _FormBase(object):
 		editWidgets = self.widgets()
 
 		for name, widget in editWidgets.items():
-			if not isinstance(widget, tagEditor.TagEditor1):
+			if not isinstance(widget, tagEditor.TagEditor):
 				self.set_widget_value(name, widget, sourcedata)
 
 		__firstSelectedEntity = qshot._entity_hash(sourcedata[0]) # debug
@@ -665,7 +665,7 @@ class _FormBase(object):
 				qth.setValue2(widget, -1)
 			elif isinstance(widget, QtGui.QLabel):
 				widget.setText('')
-			elif isinstance(widget, tagEditor.TagEditor1):
+			elif isinstance(widget, tagEditor.TagEditor):
 				widget.clear()
 		self.set_dirty(False, 'clear')
 		self.daddy.setting_initial_values = False
@@ -951,15 +951,9 @@ class Form(_FormBase):
 			elif isinstance(widget, (QtGui.QCheckBox)):
 				widget.toggled[bool].connect(lambda x, w=widget: self.daddy.save(w, x))
 
-			elif isinstance(widget, tagEditor.TagEditor4):
-##				assert tagEditor.BETA1
+			elif isinstance(widget, tagEditor.TagEditor):
 				widget.valueChanged.connect(
 				    lambda widget, value: self._widgetLostFocus(widget, value))
-
-			elif isinstance(widget, tagEditor.TagEditor1):
- 				widget.tagStringChanged.connect(
-				    lambda value, widget=widget: self._widgetLostFocus(widget, value))
-
 			else:
 				self._log.warn("98981 - unsupported widget type: '%s' (%s)" \
 					            % (name, str(widget)))
@@ -973,17 +967,13 @@ class Form(_FormBase):
 		pid = self.daddy.project['id']# self.daddy.config_page['project']['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-		if tagEditor.BETA1:
-			# Arguments that are passed to the QCompleter and used by the loader
-			loaderArgs = {
-				'column': 'tagstr',
-				'entity_type': 'Shot',
-				'project_id': self.daddy.project['id']}
-			self.gui.f_tagstr.setCompleter(loaderArgs=loaderArgs)
-		else:
-			self.gui.f_tagstr.setCompleterClass(tagEditor.TagCompleter,
-				                                entity_type='Shot',
-				                                project_id=self.daddy.project['id'])
+
+		# Arguments that are passed to the QCompleter and used by the loader
+		loaderArgs = {
+			'column': 'tagstr',
+			'entity_type': 'Shot',
+			'project_id': self.daddy.project['id']}
+		self.gui.f_tagstr.setCompleter(loaderArgs=loaderArgs)
 
 	def _widgetLostFocus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
