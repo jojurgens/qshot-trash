@@ -1,11 +1,33 @@
-from __future__ import absolute_import as _absolute_import
+import os as _os, sys as _sys
+if ('-api2' in _sys.argv or _os.getenv('UNITTEST_API2')) and 'api2' not in __file__:
+	from ..api2._all import *
+	from ..api2._all import _gui_find, _gui_find_one, _fnd, _create_note, _create_task
+	from ..api2.find import find
+else:
+	from ._all import *
+	from ._all import _gui_find, _gui_find_one, _fnd, _create_note, _create_task
 
-from ._all import *
-from ._all import _gui_find, _gui_find_one, _fnd, _create_note, _create_task # type: ignore
+
+def _is_entity(arg):
+	try:
+		classname = str(arg.__class__)
+		return 'entitylist' in classname and 'List' not in classname
+	except:
+		return False
+
+def _is_entitylist(arg):
+	try:
+		classname = str(arg.__class__)
+		return 'entitylist' in classname and 'List' in classname
+	except:
+		return False
 
 def repr_(entity):
-	text = u"%s(code='%s', id=%s)" \
-			  % (entity['entity_type'], entity['code'][:20], entity['id'])
+	text = u"%s(code='%s', id=%s)" % (
+		entity['entity_type'], entity['code'][:20], entity['id']
+	)
+	if not qshot._PY3:
+		return text.encode('utf-8')
 	return text
 
 def _rest_find_projects_test(args):
@@ -51,3 +73,7 @@ def _rest_find_projects_test(args):
 	entlist = entitylist_class(empty=True)
 	entlist._raw = entities2
 	return entities2
+
+class WrongApi(Exception):
+	def __init__(self, *args, **kwargs):
+		super(WrongApi, self).__init__(*args, **kwargs)

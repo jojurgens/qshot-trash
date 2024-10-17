@@ -70,6 +70,7 @@ def crashprint(x):
 
 # ==============================================================================
 
+_API2 = '-api2' in _sys.argv
 _PY3 = _sys.version_info.major == 3
 _PY3_ERRORS = []
 _PY3_SQA_ERRORS = []
@@ -99,6 +100,8 @@ _CENTER_TABWIDGET = True
 _SHOTS_USE_VERSION_AUDIO = False
 _RUNNING_QCLOCK = False
 
+_API2_SWITCH = True
+_API2_assetquery = True
 
 # Some tables have a column named 'entity_type', which tells us what
 # entity type a Version is linked to, for example. That's silly, since
