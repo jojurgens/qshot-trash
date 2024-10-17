@@ -8,6 +8,7 @@ accordion.AccordionWidget.NoDragDrop = True
 from qshot import loggers
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+from qshot.gui.sidebar import sidebar_boxes
 get_stuff = api.requests._asset_sidebar__get_stuff
 
 
@@ -26,7 +27,7 @@ class SideBar(sidebar.SideBar):
 		assetTypes = get_stuff('type', self.projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
 		bx18[c.sb_asset_type] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxClass': sidebar_boxes.ListFilterBox,
 		    'what': 'type',
 		    'entity_type': self.page_type,
 		    'projectname': self.projectname,
@@ -39,7 +40,7 @@ class SideBar(sidebar.SideBar):
 		subtypes = get_stuff('subtype', self.projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
 		bx18[c.sb_asset_subtype] = {
-		    'boxClass': sidebar_box2.ListFilterBox,
+		    'boxClass': sidebar_boxes.ListFilterBox,
 		    'what': 'subtype',
 		    'entity_type': self.page_type,
 		    'projectname': self.projectname,
@@ -52,7 +53,7 @@ class SideBar(sidebar.SideBar):
 		# TAGS
 		tags = get_stuff('tags', self.projectname)
 		bx18[c.sb_tags] = {
-		    'boxClass': sidebar_box2.TagFilterBox,
+		    'boxClass': sidebar_boxes.TagFilterBox,
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tags',

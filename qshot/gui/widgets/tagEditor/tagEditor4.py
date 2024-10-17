@@ -1,4 +1,4 @@
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import
 from qshot.qsix import unicode
 from qshot.qsix import basestring
 
@@ -14,12 +14,14 @@ import qshot
 from qshot import qgrid
 import qshot.constants as c
 from qshot.qt import Qt, QtGui, QtCore
-from . import projex_multitagedit
+from qshot.qt.style.stylesheet.tag_colors import TagColors
 
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
+
+from . import projex_multitagedit
 
 class CompleterPopup4(QtGui.QListView):
 	def showEvent(self, event):
@@ -206,24 +208,27 @@ class TagColumn4(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self._defaults()
 		super(TagColumn4, self).__init__(*args, **kwargs)
+		self.tagColors = TagColors()
 
 	def _defaults(self):
-		return {'datatype': 'tags',
-				'code': 'tagstr',
-				'nicename': 'Tags',
-				'cellDelegateClass': TagDelegate4,
-				'editable': True,
-				'singleClick': False,
-				'html': False,
-				'wordwrap': True,
-				'width': 80,
-				'ASSET_COLUMN_HACK': False,
-				'cellDelegateArgs': {
-		            'listGetter': None,
-		            'allow_custom': True,
-		            'whatsThisThing': 'Tags',
-		            'listWidth': 80
-		        }}
+		return {
+			'datatype': 'tags',
+			'code': 'tagstr',
+			'nicename': 'Tags',
+			'cellDelegateClass': TagDelegate4,
+			'editable': True,
+			'singleClick': False,
+			'html': True,
+			'wordwrap': True,
+			'width': 80,
+			'ASSET_COLUMN_HACK': False,
+			'cellDelegateArgs': {
+				'listGetter': None,
+				'allow_custom': True,
+				'whatsThisThing': 'Tags',
+				'listWidth': 80
+			}
+		}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		tags = rowDataX.get(self.code)
@@ -238,15 +243,15 @@ class TagColumn4(qgrid.columns.Column):
 				else:
 					tag_codes = tags
 
-			tag_codes = sorted(tag_codes, key=lambda x: x.lower())
-			tag_display = ', '.join(tag_codes)
+			tag_codes = sorted(set(tag_codes), key=lambda x: x.lower())
+			tag_str = ', '.join(tag_codes)
 			entry = {
-				'value':   tags,
-				'display': tag_display,
-				'edit':    tag_codes,
-				'group':   tag_display,
-				'sort':    tag_display,
-			    'hello':   '23u7ertsuyw'
+				'value': tags,
+				'display': self.tagColors.format_html(tag_codes),
+				'edit': tag_codes,
+				'group': tag_str,
+				'sort': tag_str,
+			    'hello': '23u7ertsuyw'
 			}
 		return entry
 
@@ -344,9 +349,8 @@ class AssetColumn(TagColumn4):
 		    'cellValuePlaceholder': True}
 	def _defaults(self):
 		x = super(AssetColumn, self)._defaults()
-		x.update({'code': qshot.RELX+'assets',
-		          'nicename': 'Assets',
-		          'html': True})
+		x['code'] = qshot.RELX+'assets'
+		x['nicename'] = 'Assets'
 		return x
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):

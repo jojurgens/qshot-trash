@@ -1,17 +1,14 @@
-from __future__ import print_function, division
-import time
+from __future__ import division # yes!
 
 import qshot
 from qshot import constants as c
 from qshot import qgrid
 import qshot.qt as qt
-import qshot.api as api
 import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.status as stepstatus_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.entity_columns as entity_columns
-import qshot.gui.columns.path_columns as path_columns
 EDIT = True
 _MAYA = False #'maya' in sys.executable
 

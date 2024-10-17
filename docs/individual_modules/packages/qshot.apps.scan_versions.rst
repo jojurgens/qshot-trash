@@ -10,14 +10,38 @@ qshot.apps.scan_versions
 .. toctree::
    :maxdepth: 4
 
+   ../modules/qshot.apps.scan_versions.scan_versions
    ../modules/qshot.apps.scan_versions.filesystem_version
    ../modules/qshot.apps.scan_versions.find_versions_on_disk
-   ../modules/qshot.apps.scan_versions.gui
    ../modules/qshot.apps.scan_versions.helpers
    ../modules/qshot.apps.scan_versions.save_versions
-   ../modules/qshot.apps.scan_versions.scan_versions
    ../modules/qshot.apps.scan_versions.validate
+   ../modules/qshot.apps.scan_versions.gui
 
+
+
+
+scan_versions
+-------------
+
+STRUTSEKUKEN
+
+.. automodule:: qshot.apps.scan_versions.scan_versions
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+save_versions
+-------------
+
+
+.. automodule:: qshot.apps.scan_versions.save_versions
+    :members:
+    :undoc-members:
+    :show-inheritance:
+    
+bla blabla NIISEBLOD
 
 filesystem_version
 ------------------
@@ -54,26 +78,6 @@ helpers
 
 
 .. automodule:: qshot.apps.scan_versions.helpers
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-save_versions
--------------
-
-
-.. automodule:: qshot.apps.scan_versions.save_versions
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-scan_versions
--------------
-
-
-.. automodule:: qshot.apps.scan_versions.scan_versions
     :members:
     :undoc-members:
     :show-inheritance:

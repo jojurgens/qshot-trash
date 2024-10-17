@@ -14,7 +14,7 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def create_user(firstname='', lastname='', shortname='', email='',
-				login='', code='', fm=None, active=True, assign_tasks=True,
+				login='', code='', active=True, assign_tasks=True,
 				assert_unique=True, commit=True, **kwargs):
 	"""
 	Create a user in database.
@@ -26,12 +26,10 @@ def create_user(firstname='', lastname='', shortname='', email='',
     ``login`` - the user's computer name. This is usually the same as the
     name part of the email address, so passing ``email`` is usually enough.
 
-    ``fm`` - The user's id in FileMaker (Qvisten only).
-
     ``kwargs`` - any additional values to set on user's database record. ::
 
-       create_user('Bobby', 'Bang', shortname='bobby.b', email='bobby.bang@qvisten.no', fm=123)
-       $ qshot create_user --firstname bobby --lastname bang --email bobby.bang@qvisten.no --info "Junior animator and CEO" --fm 123
+       create_user('Bobby', 'Bang', shortname='bobby.b', email='bobby.bang@qvisten.no')
+       $ qshot create_user --firstname bobby --lastname bang --email bobby.bang@qvisten.no --info "Junior animator and CEO"
 
     Here's a more or less complete list of what values may be added to the user record: ::
 
@@ -49,7 +47,6 @@ def create_user(firstname='', lastname='', shortname='', email='',
         **email**            *String*       User's work email
         **email_private**    *String*       User's private email. This may be deprecated because of GDPR
         **firstname**        *String*
-        **fm**               *Integer*      Qvisten only. The user's id in FileMaker
         **info**             *String*       Usually the user's job title
         **lastname**         *Unicode*
         **location**         *String*       Oslo, external, Kristiansand, etc
@@ -100,10 +97,8 @@ def create_user(firstname='', lastname='', shortname='', email='',
 		if email:
 			email = email.split('@')
 			email = '%s%s@%s' % (email[0], randstr[:60], email[1])
-		if fm:
-			fm = random.randint(1,11818181)
 
-	for colname in ('shortname', 'code', 'email', 'login', 'fm', 'name'):
+	for colname in ('shortname', 'code', 'email', 'login', 'name'):
 		col = getattr(User, colname)
 		value = locals()[colname]
 		if value:
@@ -117,7 +112,6 @@ def create_user(firstname='', lastname='', shortname='', email='',
 				  shortname = shortname,
 	              login = login,
 				  email = email,
-				  fm = fm,
 	              **kwargs)
 
 	if commit:

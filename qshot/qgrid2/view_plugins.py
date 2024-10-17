@@ -22,9 +22,6 @@ class ResizeThumbnails(object):
 		if not colnum==imageColNum['num']:
 			return
 
-##		if not self.data():
-##			return
-
 		self._updateThumbnailSize(imageColNum['num'])
 		self._resizingColumns = True
 

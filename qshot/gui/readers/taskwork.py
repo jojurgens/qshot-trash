@@ -11,10 +11,45 @@ HRS_PER_DAY = 7.5 # dbconfig
 
 def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
                          COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR=False, inject=True):
+	"""
+main_task_keys = ['id', 'code', 'step', 'status', 'usernames', 'projectname', 'project_id', 'bid_days', 'days_adjust', 'remaining', 'worked', 'sequence_id',]
+for t in tasks:
+	print({k: t[k] for k in main_task_keys})
+	# RESULT (abbreviated):
+	{'id': 338182, 'step': 'anim', 'status': 'fin', 'usernames': 'Elisabeth.j', 'bid_days': 16.4444, 'days_adjust': None, 'remaining': 16.4444, 'worked': None}
+	{'id': 372206, 'step': 'animcache', 'status': 'view', 'usernames': '', 'bid_days': None, 'days_adjust': None, 'remaining': None, 'worked': None}
+	{'id': 372198, 'step': 'block', 'status': 'apr', 'usernames': '', 'bid_days': None, 'days_adjust': None, 'remaining': None, 'worked': None}
+	{'id': 374595, 'step': 'cfx', 'status': 'wtg', 'usernames': '', 'bid_days': 0.142857, 'days_adjust': None, 'remaining': 0.142857, 'worked': None}
+	{'id': 368855, 'step': 'comp', 'status': 'wtg', 'usernames': '', 'bid_days': 0.25, 'days_adjust': None, 'remaining': 0.25, 'worked': None}
+	{'id': 376332, 'step': 'crowd', 'status': 'omt', 'usernames': '', 'bid_days': 0.0, 'days_adjust': None, 'remaining': 0.0, 'worked': None}
+	{'id': 358545, 'step': 'editorial', 'status': 'apr', 'usernames': 'Fullgass-editorial', 'bid_days': None, 'days_adjust': None, 'remaining': None, 'worked': None}
+	{'id': 358554, 'step': 'layout', 'status': 'apr', 'usernames': 'William K.', 'bid_days': 0.804167, 'days_adjust': None, 'remaining': 0.804167, 'worked': None}
+	{'id': 367643, 'step': 'light', 'status': 'wtg', 'usernames': '', 'bid_days': 0.25, 'days_adjust': None, 'remaining': 0.25, 'worked': None}
+	{'id': 373290, 'step': 'shottd', 'status': 'wtg', 'usernames': '', 'bid_days': 0.04, 'days_adjust': None, 'remaining': 0.04, 'worked': None}
+	{'id': 372210, 'step': 'slaprender', 'status': 'view', 'usernames': '', 'bid_days': None, 'days_adjust': None, 'remaining': None, 'worked': None}
+	{'id': 366190, 'step': 'vfx', 'status': 'omt', 'usernames': '', 'bid_days': None, 'days_adjust': None, 'remaining': None, 'worked': None}
+	"""
+	#main_task_keys = ['id',  'step', 'status', 'usernames',  'bid_days', 'days_adjust', 'remaining', 'worked']
+	#for t in tasks:
+	#	print({k: t.get(k) for k in main_task_keys})
 	if not tasks:
 		return
 	if taskworks is None:
 		taskworks, shots_seqs = get_taskworks(link_type, tasks)
+	"""
+	taskworks look like this
+	{(5057, 'anim'): [
+	    'date': datetime.date(2023, 12, 15), 'groupname': 'Elisabeth.j/sabeltann2/seq-anim', 'hours': 4.0, 'id': 154135, 'sequence_id': 5057,  'step': 'anim', 'task_id': 338179},
+        'date': datetime.date(2023, 12, 18), 'groupname': 'Elisabeth.j/sabeltann2/seq-anim', 'hours': 6.5, 'id': 154455, 'sequence_id': 5057,  'step': 'anim', 'task_id': 338179}
+		and tons more...],
+ (5057, 'comp'): [...],
+ (5057, 'layout'): [...],
+ (5057, 'light'): [...],
+    (5057, 'vfx'): [
+	    {'asset_id': None, 'code': 'q001.0', 'comment': None, 'date': datetime.date(2024, 4, 5), 'groupname': 'Henrik.Dyrkorn/sabeltann2/seq-vfx', 'hours': 5.0, 'id': 167699, 'sequence_id': 5057, 'shot_id': None, 'step': 'vfx', 'task_id': 338313, 'username': 'Henrik.Dyrkorn'},
+                 {'asset_id': None, 'code': 'q001.0', 'comment': None, 'date': datetime.date(2024, 4, 4), 'groupname': 'Henrik.Dyrkorn/sabeltann2/seq-vfx', 'hours': 6.0, 'id': 167701, 'sequence_id': 5057, 'shot_id': None, 'step': 'vfx', 'task_id': 338313, 'username': 'Henrik.Dyrkorn'}}
+
+				  """
 	result = {}
 	for t in tasks:
 		if COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR:
@@ -107,8 +142,39 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
 			}
 	return result
 
-
 def get_taskworks(link_type, tasks, use_seq_id=True):
+	"""Fetches taskwork entries for a list of tasks and links them to the tasks
+
+	For seqs/shots, the taskworks are actually linked to the sequence tasks
+	For example this taskwork:
+		{
+			'date': datetime.date(2023, 12, 15),
+			'groupname': 'Elisabeth.j/sabeltann2/seq-anim',
+			'hours': 4.0,
+			'id': 154135,
+			'sequence_id': 5057,
+			'task_id': 338179,
+			'username': 'Elisabeth.j',
+		}
+
+	Will be linked to a task like this
+
+	{
+		'id': 338182,
+		'step': 'anim',
+		'status': 'fin',
+		'usernames': 'Elisabeth.j',
+		'bid_days': 16.4444,
+		'days_adjust': None,
+		'remaining': 16.4444,
+		'worked': None,
+	}
+
+	But for gui display, we need to inject these taskworks into every shot task.
+	When loading taskworks for
+    """
+
+
 	if not tasks:
 		return {}, None
 	if link_type in ('Sequence', 'Asset', 'Qore'): # 3.10.1 - added Qore
@@ -153,19 +219,21 @@ def get_seqshot_taskworks(tasks, use_seq_id=True):
 		tasks = tasks2
 	steps = list(set(t['step'] for t in tasks))
 
+	# Gather steps used by the tasks, and the shots they link to
 	shot_ids = list(set(t['shot_id'] for t in tasks if t['shot_id']))
 	if not shot_ids:
 		return [], {}
 
 	# I'm too busy and lazy to do this with a join query at the moment
 	# so first get the seqs that these shots belomg to
+	# Tasks are linked to shots through Task.shot_id.
 	seq_shot_query = (
 	    'SELECT sequence_id, id FROM Shot WHERE id IN (%s)'
 	    % ', '.join(map(str, shot_ids))
 	)
 	seqs_shots = api.execute_query(seq_shot_query)
 
-	# list of seq ids
+	# list of seq ids on the shots we just found
 	seq_ids = list(set(
 	    [str(s['sequence_id']) for s in seqs_shots if s['sequence_id']]
 	))
@@ -186,7 +254,7 @@ def get_seqshot_taskworks(tasks, use_seq_id=True):
 	if not seqtasks:
 		return [], {}
 
-	# get the taskworks linked to the seq_tasks
+	# And THEN get the taskworks linked to the seq_tasks
 	taskwork_query = '\n\t'.join([
 		"SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,",
 		"tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id, t.asset_id, t.shot_id",
@@ -254,6 +322,42 @@ def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 		for k in values:
 			values[k] = 0
 	values['timelogs'] = task_timelogs
+
+	"""
+	locals() abbreviated
+	locals()
+{'delete_none_asset_entries': False,
+ 'old_project': False,
+ 'remain1_days': 16.4444,
+ 'remain1_hours': 2.1925866666666667,
+ 'remain2_days': 3.0177333333333367,
+ 'remain2_hours': 22.633000000000024,
+ 'remain_total_days': 3.017733333333336,
+ 't': {'bid_days': 16.4444,
+       'code': 'q001.0_s001.0_anim',
+       'days_adjust': None,
+ 'task_timelogs': [
+             {'id': 154135, 'hours': 4.0,  'date': datetime.date(2023, 12, 15), 'task_id': 338179,  'step': 'anim', 'code': 'q001.0', 'sequence_id': 5057, 'asset_id': None, 'shot_id': None},
+			 etc
+			 ],
+'total_bid': 16.4444,
+ 'values': {'remain1_days': 16.4444,
+            'remain1_hours': 2.1925866666666667,
+            'remain2_days': 3.0177333333333367,
+            'remain2_hours': 22.633000000000024,
+            'remain_total_days': 3.017733333333336,
+            'timelogs': `SAME AS task_timelogs ABOVE`,
+            'worked1_days': 0,
+            'worked1_hours': 0.0,
+            'worked2_days': 13.426666666666666,
+            'worked2_hours': 100.69999999999999,
+            'worked_total_days': 13.426666666666666},
+ 'worked1_days': 0,
+ 'worked1_hours': 0.0,
+ 'worked2_days': 13.426666666666666,
+ 'worked2_hours': 100.69999999999999,
+ 'worked_total_days': 13.426666666666666}
+	"""
 	return values
 
 def _extract_taskwork_metadata(row, inject=True):

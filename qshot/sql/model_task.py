@@ -288,6 +288,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	_note_count       = _column('_note_count',       sq.String(256), no_events=True)# type: str
 	tb                = _column('tb',                sq.Integer, no_events=True)    # type: int
+	pj                = _column('pj',                sq.String(128), no_events=True)    # type: int
 
 	#if _dbconf.db_name.startswith('qshot5'):
 	#	_metadata   =_column('_metadata', sq.Text, info={'no_events': True})

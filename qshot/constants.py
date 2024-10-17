@@ -6,6 +6,7 @@ FPS_25 = 25
 FPS_30 = 30
 ENTITY_TYPE = 'entity_type'
 HASH_TYPE = 'entity_type'
+ETYPE = 'entity_type'
 STEP_SEPARATOR = '_'
 JOIN_OPERATOR = '>#>'
 JOIN_PATH = 'join_path'

@@ -1,4 +1,4 @@
-__version__ = '3.x-api2-16.7b1'
+__version__ = '3.x-api2-16.8b5'
 
 
 import os, sys, socket, time, datetime, argparse as _argparse, logging, re

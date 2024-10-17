@@ -14,6 +14,7 @@ Newer docs of varying quality
 * Some is ChatGpt with lots of manual editing
 * Some is just ChatGP{t spewing out and endless stream of words. At first glance it looks correct, but no guarantees
 
+`/md/index.rst`
 
 .. toctree::
    :maxdepth: 1
@@ -22,6 +23,10 @@ Newer docs of varying quality
 
 Old Docs
 ===========================================================
+
+- `toc_sql`
+- `toc_api`
+- `toc_tutorials`
 
 .. toctree::
    :maxdepth: 1
@@ -33,21 +38,20 @@ Old Docs
 Stuff
 ===========================================================
 
+`toc_modules`
+
 .. toctree::
    :maxdepth: 1
 
    toc_modules
 
-Bla bla bla
-===========================================================
-
-.. toctree::
-   :maxdepth: 1
-
-  /individual_modules/index.rst
-
 BASJ
 ===========================================================
+
+- `/individual_modules/toc_toc.rst`
+- `/individual_modules/toc_api.rst`
+- `/individual_modules/toc_apps.rst`
+- `/individual_modules/toc_gui.rst`
 
 .. toctree::
    :maxdepth: 1

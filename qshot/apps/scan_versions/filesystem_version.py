@@ -18,16 +18,59 @@ if qshot.TYPE_CHECKING:
 JPG_ALWAYS_PROXY = True
 
 class FileSystemVersion(object):
-	'''Represents a version on disk. The class' structure is similar to the database
-	Version class, but this only works with existing files and is completely
-	independent of the database.
+	"""Represents a version on disk.
 
-	Usually, we will find a collection of image sequences, sort them into versions,
-	then save that to the database. From that point on, we should generally use
-	the database Version class; not this one.
+    The class' structure is similar to the SqlAlcchemy
+    ``qshot.sql.model.Version`` class, but this only works with existing files and is completely
+    independent of the database.
 
-	FixMe: This overlaps with qpath.ImSeq
-	'''
+    Usually, we will find a collection of image sequences, sort them into versions,
+    then save that to the database. From that point on, we should generally use
+    the SqlAlcchemy class; not this one.
+
+    FixMe: This overlaps with qpath.ImSeq
+
+    When inited with ::
+
+        FileSystemVersion(**{
+          'code': 'code-notset',
+         'imseqs': [<FileSequence .../char-v001/q027.0_s001.0-char-v001.%05d.exr 1001-1157>,
+                    <FileSequence .../char-v001/q027.0_s001.0-char-v001.%05d.jpg 1001-1157>],
+         'metadata': {'project': {'code': 'kardemommeby', 'entity_type': 'Project', 'id': 1008, 'name': 'Kardemommeby'},
+                      'sequence': {'code': 'q027.0', 'entity_type': 'Sequence', 'id': 3645},
+                      'shot': {'code': 'q027.0_s001.0', 'cut_in': 1001, 'cut_out': 1157, 'entity_type': 'Shot', 'id': 45182},
+                      'step': 'render'},
+         'name': 'name-notset',
+         'placeholder': False,
+         'render_passes': {},
+         'requires_fullres': True,
+         'requires_one_imseq_per_type': True,
+         'requires_proxy': True
+        })
+
+    The resulting object will hold this data (abbreviated): ::
+
+        {'_fullres': [<FileSequence N:/kardemommeby/feature/output/render/q027.0/shots/q027.0_s001.0/char-v001/q027.0_s001.0-char-v001.%05d.exr 1001-1157>],
+        '_proxy': [<FileSequence N:/kardemommeby/feature/output/render/q027.0/shots/q027.0_s001.0/char-v001/q027.0_s001.0-char-v001.%05d.jpg 1001-1157>],
+        'code': 'code-notset',
+        'dates': {'age_difference': datetime.timedelta(seconds=21179),
+                  'datetimes': [datetime.datetime(2022, 3, 28, 15, 3, 54),  ...], # dat eof each file
+                  'newest': datetime.datetime(2022, 3, 28, 20, 34, 1),
+                  'oldest': datetime.datetime(2022, 3, 28, 14, 41, 2)},
+        'start': 1001, 'end': 1157,
+        'errors': [],
+        'filetypes': ['exr', 'jpg'],
+        'imseqs': [<FileSequence N:/kardemommeby/feature/output/render/q027.0/shots/q027.0_s001.0/char-v001/q027.0_s001.0-char-v001.%05d.exr 1001-1157>,
+                   <FileSequence N:/kardemommeby/feature/output/render/q027.0/shots/q027.0_s001.0/char-v001/q027.0_s001.0-char-v001.%05d.jpg 1001-1157>],
+        'length': 157,
+        'metadata': <same as above>, 'missing_frameranges': '', 'missing_frames': [], 'overshoot': None,
+        'path_base': 'output/render/q027.0/shots/q027.0_s001.0/char-v001/q027.0_s001.0-char-v001.%05d.%s',
+        'path_full': 'N:/kardemommeby/feature/output/render/q027.0/shots/q027.0_s001.0/char-v001/q027.0_s001.0-char-v001.%05d.exr',
+        'path_root': Qpath('N:/kardemommeby/feature'),
+        'render_passes': {},
+        'size': 3304395742,
+    }
+	"""
 
 	_defaults = {
 	    '_fullres': [],

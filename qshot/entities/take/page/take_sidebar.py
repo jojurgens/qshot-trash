@@ -11,6 +11,7 @@ else:
 
 import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+from qshot.gui.sidebar import sidebar_boxes
 from qshot import loggers
 from qshot.api import requests as api_requests
 getdata = api_requests._take_sidebar__get_stuff
@@ -60,7 +61,7 @@ class SideBar(shot_sidebar.SideBar):
 		from qshot.api import requests
 		tags = requests._sidebar_get_stuff('Take', 'tagstr', self.projectname)
 		bx18[c.sb_tags] = {
-		    'boxClass': sidebar_box2.TagFilterBox,
+		    'boxClass': sidebar_boxes.TagFilterBox,
 		    'objectName': self.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,
@@ -107,7 +108,7 @@ class SideBar(shot_sidebar.SideBar):
 				'name': '%s (%i takes)' % (v, len(dates2[v]))})
 		dates3 = sorted(dates3, key=lambda x: x['code'])
 		return {
-			'boxClass': sidebar_box2.ListFilterBox,
+			'boxClass': sidebar_boxes.ListFilterBox,
 			'boxTitle': 'Slates',
 			'values': dates3,
 			'boxSuper': 'ListFilterBox'
@@ -209,7 +210,7 @@ class Box_KardemommeTakeSeqListHack(sidebar_seqlist.Box_SeqList):
 	def extraFilterData(self):
 		return {qshot.constants.JOIN_PATH: 'slate.Slate.id'}
 
-class Box_Slate(sidebar_box2.ListFilterBox):
+class Box_Slate(sidebar_boxes.ListFilterBox):
 	_settings_name = 'Take.slates'
 
 	def get_selected(self): #
@@ -223,7 +224,7 @@ class Box_Slate(sidebar_box2.ListFilterBox):
 		return self.get_selected()
 
 
-class Box_Status(sidebar_box2.ListFilterBox):
+class Box_Status(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Status')
 
 	def get_selected(self):
@@ -239,7 +240,7 @@ class Box_Status(sidebar_box2.ListFilterBox):
 		return statuses
 
 
-class Box_Layer(sidebar_box2.ListFilterBox):
+class Box_Layer(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Layer')
 
 	def get_selected(self):

@@ -1,11 +1,50 @@
 """
 The `entity_page_gui.py` and `page_layout.py` scripts build the whole page
-layout, with sidebars and panels below and to the right. They are an
-absolute horror, with stupid hacks piled on top of each other over a
-period of 12 years or more. Rewrititing it would be a nightmare, so we
-probably never will. Sorry.
+layout, with sidebars and panels below and to the right.
+
+Thsse modules are an absolute horror show, with stupid hacks piled on top
+of each other over a period of 12 years or more. Rewrititing it would be a
+nightmare, so we probably never will. Sorry.
 
 2024-02: Starting to THINK about a rewrite, in order to support AdvancedDockingSystem
+
+`EntityPage_Gui` is responsible for constructing and managing the GUI
+components of an `EntityPage`. It builds the main layout, which includes
+sidebars, main content areas, grids, toolbars, and other panels specific
+to the page type (e.g., Shot, Project). It interacts with the `PageLayout`
+class to set up the primary layout structure.
+
+The `PageLayout` class handles the creation of the main page layout,
+organizing the widgets and layouts into a hierarchical structure. It
+includes components such as the sidebar on the left, the main content area
+(which may contain main tabs like grid and details view), a right pane for
+additional tabs or panels, and a bottom pane for subtabs.
+
+The lifecycle of the page build involves the following steps:
+
+
+**Initialization**:
+- The `EntityPage_Gui.buildGui()` creates the main horizontal layout (`mainLayout`).
+- `_buildPageLayout` constructs the primary layout structure using `PageLayout`.
+
+**Setting Up the Page Layout**:
+   - The `PageLayout` instance initializes the main page layout (`mainPageLayout`),
+   which includes the sidebar (`sidebarParent`) and the main content area (`mainContent`).
+   - It sets up splitters (`mainSplitter`, `centerSplitter`) to divide the content area into sections.
+   - If main tabs are enabled, it creates a tab widget (`centerTabWidget`) to hold
+     primary tabs like the grid view and details view.
+
+**Building Specific Components**:
+   - Back in `EntityPage_Gui`, it builds the grid via `_pageGui_buildGrid`
+     and inserts it into the page layout.
+   - It builds the toolbar via `_buildToolBar` and adds it to the layout.
+   - If applicable, it builds the details tab via `_buildDetailsTab`.
+   - It builds the sidebar via `_buildSideBar` and the subtabs via `_buildSubTabs`.
+
+**Finalizing the gui**:
+   - It calls `_hideStuff` to hide components that are not applicable to the current page configuration.
+   - It adjusts margins and other settings via `_afterBuild`.
+
 """
 __all__ = ['EntityPage_Gui', 'HappyPanels', 'PanelManager', 'PageDebugMenu'] # LazyWidget
 
@@ -76,7 +115,12 @@ class PanelManager(object):
 		self.page = page
 		self.gui = gui
 
-	def _allPageTabs(self):
+	def _allPageTabs(self, print_=False):
+		# type: () -> dict
+		"""
+		Get a dict of all the page tabs available in the GUI, regardless of their location.
+		Returns a dict mapping codes to tab widgets and their locations.
+		"""
 		_ = qshot.sdict
 		tabs = _()
 		gui = self.gui
@@ -100,22 +144,36 @@ class PanelManager(object):
 				'location': 'center',
 				'tabWidget': tabWidget,
 				})
+		if print_:
+			try:
+				from qshot.lib.qdebug import black_print
+				black_print(tabs)
+			except:
+				from pprint import pformat
+				pformat(tabs)
 		return tabs
 	tabs = _allPageTabs
 
 	def _assertType(self, obj, expect):
+		# type: (object, type) -> None
+		"""Asserts that object is of the expected type."""
 		if obj and not isinstance(obj, expect):
 			qshot.RAISE_HELL('Object is %s - expected %s' % (obj.__class__, expect))
 
 	def _mainWindow(self):
-		qshot.RAISE_HELL('_manWindow')
+		# type: () -> qshot.gui.main.QshotWindow
+		"""Main application window."""
+		qshot.RAISE_HELL('_mainWindow')
 		widget = self._mainPage()._mainWindow
 		return widget
 	mainWindow = property(_mainWindow) # qshot.gui.main.QshotWindow
 
 	def _mainPage(self):
 		# type: () -> entity_page.EntityPage
-		# oh what the hell to call this - mainPage?
+		"""Returns the main page.
+
+		If the current page is a details page, it returns the parent main page.
+		"""
 		if hasattr(self.page, 'PARENT_DETAILS_PAGE'):
 			assert self.page.PARENT_DETAILS_PAGE.mainPage == self.gui._parentPage # type: ignore
 			return self.gui._parentPage # type: ignore
@@ -124,14 +182,8 @@ class PanelManager(object):
 	mainPage = property(_mainPage)
 
 	def _centerTabWidget(self):
-		"""
-		Returns the center tabWidget (where applicable) that holds the
-		ShotList and ShotDetails tabs. This will return the same widget whether
-		called from the ``EntityPage_Gui`` for the main panel or from the page
-		embedded in the DetailsPanel
-		"""
 		# type: () -> qshot.qt.widgets.stateful2.StatefulTabWidget | None
-
+		"""Center tab widget holding main and details tabs."""
 		try:
 			pageLayout  = self._mainPage().GUI.panels['main'].page_layout
 			widget = getattr(pageLayout, 'centerTabWidget')
@@ -145,7 +197,7 @@ class PanelManager(object):
 
 	def _mainGrid(self):
 		# type: () -> entity_grid.PageGrid | qshot.apps.qclock.gui.panels.Grid
-		# oh what the hell to call all this
+		"""Main grid widget on the page."""
 		widget = self._mainPage().pageGrid
 		self._assertType(widget, (entity_grid.PageGrid, qshot.apps.qclock.gui.panels.Grid))
 		return widget
@@ -153,6 +205,7 @@ class PanelManager(object):
 
 	def _detailsTab(self):
 		# type: () -> qshot.entities.shot.form.shotform.DetailsPanel | None
+		"""Details tab widget."""
 		widget = self._mainPage().GUI.panels.get('entityMainForm')
 		if widget:
 			self._assertType(widget, qshot.entities.shot.form.shotform.DetailsPanel)
@@ -160,7 +213,8 @@ class PanelManager(object):
 	detailsTab = property(_detailsTab)
 
 	def _detailsPage(self):
-		# type: () -> qshot.entities.shot.form.shotform.DetailsPanel
+		# type: () -> entity_page.EntityPage
+		"""Page within the Details tab"""
 		widget = self._detailsTab()
 		if widget:
 			self._assertType(widget, qshot.entities.shot.form.shotform.DetailsPanel)
@@ -170,6 +224,7 @@ class PanelManager(object):
 
 	def _detailsGrid(self):
 		# type: () -> entity_grid.PageGrid
+		"""Grid within the details page."""
 		detailsPage = self._detailsPage()
 		if detailsPage:
 			widget = detailsPage.pageGrid
@@ -179,6 +234,8 @@ class PanelManager(object):
 	detailsGrid = property(_detailsGrid)
 
 	def _detailsForm(self):
+		# type: () -> object
+		"""Form within the details panel."""
 		tab = self._detailsTab()
 		if tab:
 			return tab.form
@@ -186,6 +243,7 @@ class PanelManager(object):
 
 	def _sideBar(self):
 		# type: () -> qshot.gui.sidebar.sidebar.SideBar
+		"""Sidebar widget on the main page."""
 		widget = self._mainPage().sidebar
 		self._assertType(widget, qshot.gui.sidebar.sidebar.SideBar)
 		return widget
@@ -193,6 +251,7 @@ class PanelManager(object):
 
 	def _sideBarWidget(self):
 		# type: () -> qshot.gui.sidebar.sidebar.SideBarGui
+		"""GUI component of the sidebar."""
 		widget = self._sideBar().sideBarWidget
 		self._assertType(widget, qshot.gui.sidebar.sidebar.SideBarGui)
 		return widget
@@ -200,6 +259,7 @@ class PanelManager(object):
 
 	def _bottomPane(self):
 		# type: () -> tabwidget.EntityTabWidget
+		"""Sub-tabs widget in the bottom pane."""
 		widget = self._mainPage().GUI.sub_tabs
 		self._assertType(widget, tabwidget.EntityTabWidget)
 		return widget
@@ -207,6 +267,7 @@ class PanelManager(object):
 
 	def _rightPane(self):
 		# type: () -> tabwidget.EntityTabWidget
+		"""Right pane widget containing additional tabs or panels."""
 		widget = self._mainPage().GUI.rightPane
 		self._assertType(widget, tabwidget.EntityTabWidget)
 		return widget
@@ -214,6 +275,7 @@ class PanelManager(object):
 
 	def _currentPage(self):
 		# type: () -> entity_page.EntityPage
+		"""Currently active page (main or details)."""
 		tabw = self._centerTabWidget()
 		widget = None
 		if tabw is None or tabw.currentIndex()==0:
@@ -225,19 +287,27 @@ class PanelManager(object):
 	currentPage = property(_currentPage)
 
 	def goToMainTab(self):
+		# type: () -> None
+		"""Switche to the main tab (the standard grid used on all pages) in the centerTabWidget."""
 		tabw = self._centerTabWidget()
 		if tabw:
 			tabw.setCurrentIndex(0)
 
 	def goToDetailsTab(self):
+		# type: () -> None
+		"""Switche to the details tab in the centerTabWidget."""
 		tabw = self._centerTabWidget()
 		if tabw:
 			tabw.setCurrentIndex(1)
 
 	def hasDetails(self):
+		# type: () -> bool
+		"""Checks if details tab exists."""
 		return self._centerTabWidget() is not None
 
 	def highlight(self, what, color):
+		# type: (str, str) -> None
+		"""Highlights specified widget with given color."""
 		if isinstance(what, str):
 			if what == 'mainGrid':
 				self.goToMainTab()
@@ -286,10 +356,17 @@ class PanelManager(object):
 '''
 
 class HappyPanels(object):
-	"""
-	Previous PanelManager is quite a mess. Reimplementing it.
-	This will ONLY hold methods for getting panels and panes.
-	Any methods that manipulate these belong on EntityPage_Gui
+	"""Returns the container widget for the specified pane.
+
+	Depending on the parameters, it returns the appropriate pane container
+	such as sidebar, details, edit pane, or sub-tabs.
+
+	Previous PanelManager is quite a mess. Reimplementing it. This will ONLY
+	hold methods for getting panels and panes. Any methods that manipulate
+	these belong on EntityPage_Gui
+
+	2023: Original implementation
+	2024: Oh man
 	"""
 
 	def __init__(self, page, gui):
@@ -303,6 +380,8 @@ class HappyPanels(object):
 	                   editPane=False,
 	                   subTabs=False,
 	                   **backwCompatibility):
+		# type: (str, bool, bool, bool, bool, dict) -> QtGui.QWidget | None
+		"""Container widget for specified pane based on parameters."""
 		if where.lower() in ('west', 'left'):
 			sideBar = True
 		elif where.lower() in ('east', 'right'):
@@ -328,6 +407,8 @@ class HappyPanels(object):
 		return None # type: QtGui.QWidget
 
 	def _paneContainers(self):
+		# type: () -> dict
+		"""Dict of all pane containers."""
 		return  {
 		    'sideBar': self._paneContainer(sideBar=True),
 		    'details': self._paneContainer(details=True),
@@ -338,6 +419,10 @@ class HappyPanels(object):
 
 
 class LazyWidget(QtGui.QWidget):
+	"""
+	A widget that delays the construction of its child widget until it becomes visible.
+	This helps in improving performance by avoiding the loading of heavy widgets upfront.
+	"""
 	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.LazyWidget')
 	if qshot._CENTER_TABWIDGET:
 		lazyWidgetBuilt = QtCore.Signal(object)
@@ -349,6 +434,11 @@ class LazyWidget(QtGui.QWidget):
 		self._build_method = build_method
 
 	def buildLazyWidget(self, load=False):
+		# type: (bool) -> object
+		"""
+		Build the child widget lazily when needed.
+		If 'load' is True, it also performs an initial load on the child widget.
+		"""
 		SPACE = 0
 		if not self._built:
 			self._log.debug('Build lazy widget')
@@ -370,6 +460,17 @@ class LazyWidget(QtGui.QWidget):
 
 
 class EntityPage_Gui(object):
+	""" Manages the overall GUI construction and layout of an entity page.
+
+    The class interacts with the `PageLayout` class to build the main page
+    layout and uses various methods to build specific components like the
+    grid, toolbar, details tab, subtabs, and sidebars.
+
+    It also manages the lifecycle of the GUI build process, ensuring that
+    components are initialized and configured properly, and provides
+    methods to interact with the GUI elements after they are built.
+
+	"""
 	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.EntityPage_Gui')
 
 	def __init__(
@@ -378,6 +479,10 @@ class EntityPage_Gui(object):
 		    app, # type: qshot.application.QshotApp
 		    parentName2018 # type: str
 		):
+		"""
+		Initializes the EntityPage_Gui with the given page, app, and parent name.
+		Sets up initial configurations and prepares for GUI building.
+		"""
 		self._log.debug('Init EntityPage_Gui')
 
 		if qshot.TYPE_CHECKING:
@@ -423,9 +528,10 @@ class EntityPage_Gui(object):
 	#--------------------------------------------------------------------------
 
 	def _buildPageLayout(self):
-		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
-		cleaned up and moved to the relevant entity classes and so on"""
-		# The above is a lie
+		"""
+		Initialize the `PageLayout`, which sets up the primary layout of the page.
+		Hides the sidebar if it isn\t meant to be visible.
+		"""
 		self._log.debug('/START _buildPageLayout (%s)' % (self.parentName2018))
 		pageConfig = self.config_page
 		pg = page_layout.PageLayout(
@@ -441,6 +547,7 @@ class EntityPage_Gui(object):
 		self.page_layout = pg
 
 		if self.hasMainTabs() and not self.isSubTab():
+			# Connect the tab switch signal to update the GUI when switching between main and details tabs
 			#qshot.RAISE_HELL('This used to be broken, but seems its working again. Look ouit for side effects')
 			with BlockAppSignals():
 				self.page_layout.centerTabWidget.currentChanged.connect(
@@ -451,23 +558,29 @@ class EntityPage_Gui(object):
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
 		if pageConfig.is_subtab:
+			"""
+			If the page is a sub-tab, hide the sidebar and right pane,
+			and adjust margins accordingly.
+			"""
 			pg.sidebarParent.hide()
 			pg.mainSplitter_contentRight.hide()
 			pg.mainContentLayout.setContentsMargins(5, 0, 0, 0)
 			pg.centerSplitter_bottomContentWidget.hide()
 		else:
 			if pageConfig.has_sidebar:
+				"""Build the left sidebar if the configuration specifies it"""
 				self.sidebar = self._buildSideBar()
 				if self.sidebar:
 					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar.sideBarWidget)
 
 			if pageConfig.has_subtabs:
+				"""Build the sub-tabs at the bottom of the page if specified"""
 				self.sub_tabs = self._buildSubTabs()
 			else:
 				pg.centerSplitter_bottomContentWidget.hide()
 
 			if pageConfig.has_right_sidebar:
-				# build the right side panel that will contain notes, project details, etc
+				"""Build the right side panel containing notes, project details, etc"""
 				if qshot._NAVIGATION_HELPER:
 					from qshot.gui.pages.tabs import EntityTabWidget # type: ignore
 				self.rightPane = self._buildRightPane()
@@ -476,6 +589,12 @@ class EntityPage_Gui(object):
 		self._log.debug('/END _buildPageLayout (%s)' % (self.parentName2018))
 
 	def buildGui(self, subtabNameHack=''):
+		"""
+		Builds the gui components for the entity page.
+
+		This method creates the main layout, builds the page layout, grid, toolbar, and other components.
+		It initializes and configures all necessary widgets and layouts, preparing the gui for display.
+		"""
 		tm = time.time()
 		self._log.info('/START buildGui (%s)' % (self.parentName2018))
 
@@ -494,6 +613,7 @@ class EntityPage_Gui(object):
 
 		self._built = True
 
+		"""toolbar"""
 		# We're inserting the toolbar into the grid's mainLayout, so do that last
 		# FixMe: maybe we should do the toolbar WITH the grid?
 		#        ...No, I think it needs stuff from page
@@ -503,6 +623,7 @@ class EntityPage_Gui(object):
 		if self.toolBar:
 			self.page_layout.insertToolbar(self.toolBar)
 
+		"""details tab"""
 		# The Details tab must be built last - which is silly and should be changed
 		if self.hasMainTabs() and not self.isFormTab():
 			self._buildDetailsTab()
@@ -517,15 +638,15 @@ class EntityPage_Gui(object):
 		#self._log.debug('/END Build %sPage' % self.page_type)
 
 	def _hideStuff(self):
-		"""Hide sidebar, subtabs parent widgets when page doesnt have it"""
+		"""Hide sidebar, subtabs parent widgets when the page doesnt have it"""
 		if not self.sidebar:
 			self.page_layout.sidebarParent.hide()
 		if not self.sub_tabs:
 			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
 	def _buildRightPane(self):
-		"""Build the right side panel that will contain notes, project details, etc"""
 		# type: () -> qshot.gui.pages.tabs.EntityTabWidget
+		"""Build the right side panel that will contain notes, project details, etc"""
 
 		self._log.debug('/START _buildRightPane (%s)' % (self.parentName2018))
 		module = self._get_module(c.PAGE_SUBTABS)
@@ -555,6 +676,7 @@ class EntityPage_Gui(object):
 
 	def _buildSubTabs(self):
 		# type: () -> EntityTabWidget | None
+		"""Build the sub-tabs at the bottom of the page if specified in the configuration."""
 		#self._buildRightPane()
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
@@ -604,12 +726,14 @@ class EntityPage_Gui(object):
 			subTabs.signal_subTabs_lazyWidgetBuilt.connect(
 			    lambda *x: self.page.subTabBuilt2018(*x))
 
+			"""Allow passing signals from the subtab up to the parent page"""
 			# 2017-07-18: Yet another way of doing stuff - allow passing signals
 			# from the subtab up to the parent page. I'm sure this has been
 			# implemented in various ways already, but I can't remember
 			subTabs.signal_subtab_to_parent_2019.connect(
 			    lambda *x: self.page._signal_from_subtab_2019(*x))
 
+			"""Update SideBar panels (Note) when subtabs selection changes"""
 			# 2017-12-30: Oh, and then we have another signal for updating SideBar
 			# panels (Note) when subtabs selection changes in Version and Gallery tabs
 			subTabs.signal_subTabSelectionChanged.connect(
@@ -620,7 +744,9 @@ class EntityPage_Gui(object):
 			return subTabs
 
 	def _buildSideBar(self):
-		"""Todo: Make this page and project dependent"""
+		"""Build the left sidebar of the page."""
+		# Todo: Make this page and project dependent.
+
 		self._log.debug('/START _buildSideBar (%s)' % (self.parentName2018))
 		module = self._get_module('sidebar')
 		if not module:
@@ -639,6 +765,7 @@ class EntityPage_Gui(object):
 
 		saved_text = sidebar.sideBarPrefs.get('text_search')
 		if saved_text:
+			"""Update the search field with saved text"""
 			# todo 2015-06-02: completely wrong place for this to happen
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
@@ -648,6 +775,7 @@ class EntityPage_Gui(object):
 		return sidebar
 
 	def _buildDetailsTab(self):
+		"""Build the details tab, which usually holds a grid and an additional page."""
 		self._log.debug('_buildDetailsTab (%s)' % (self.parentName2018))
 
 		def lazy_build():
@@ -734,11 +862,16 @@ class EntityPage_Gui(object):
 		return self.tab_details
 
 	def _onSwitchMainTab(self, tabIndex):
+		"""
+		Handles the event when the main tab is switched.
+		Ensures that the appropriate content is loaded and selections are synchronized.
+		"""
 		# Some kind'a thing for switching back and forth between grid and details tabs.
 		# I think... - Similar to a lot of stuff that exists on main Page class
 		# Called when self.page_layout.centerTabWidget.currentChanged is emitted
 		if tabIndex==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
+				"""Clear the details panel if needed"""
 				# How can we know it hasn't been built?
 				self.tab_details._clearShotPanel()
 				if self.tab_details.DIRTY:
@@ -748,6 +881,7 @@ class EntityPage_Gui(object):
 			lazyWidget = self.page_layout.centerTabWidget.currentWidget()
 			lazyWidget.buildLazyWidget()
 			try:
+				"""Attempt to set same selection on ShotForms' grid/form as main grid"""
 				# @2022_shotdetails_assetsave_fail
 				# Attempt to set same selection on ShotForms' grid/form as main
 				# grid. This is kind'a buggy, as setting selection doesn't work
@@ -767,6 +901,10 @@ class EntityPage_Gui(object):
 
 	def _buildToolBar(self):
 		# type: () -> qshot.gui.toolbar3.ToolBar
+		"""
+		Build the toolbar for the page, adding functionality like reload,
+		open folder, and custom commands.
+		"""
 		self._log.debug('/START _buildToolBar (%s)' % (self.parentName2018))
 		toolbar_module_or_class = self._get_module(c.PAGE_TOOLBAR)
 		if toolbar_module_or_class:
@@ -792,7 +930,7 @@ class EntityPage_Gui(object):
 
 		# ............................................................
 
-		# set the view buttons state (grid, thumbs, cards)
+		# Set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):
 			toolbar.view_buttons.setViewState(
 				self.guiGrid.viewManager.currentViewType, blockSignals=True
@@ -829,6 +967,7 @@ class EntityPage_Gui(object):
 		return toolbar
 
 	def _pageGui_buildGrid(self, subtabNameHack=None):
+		"""Build the main grid for displaying entities."""
 		self._log.debug('/START _pageGui_buildGrid (%s)' % self.parentName2018)
 		module = self._get_module(c.PAGE_GRID, entity_grid)
 
@@ -853,6 +992,9 @@ class EntityPage_Gui(object):
 		self._log.debug('/END _pageGui_buildGrid (%s)' % (self.parentName2018))
 
 	def _afterBuild(self):
+		"""
+		Adjusts margins and finalizes the layout after building all components.
+		"""
 		#---------------------------------------------------------------------------
 		# Cheap hack: reset margins and then set them the way we want. It's too much
 		# hassle to dig through the code and find the exact places where the values
@@ -882,9 +1024,9 @@ class EntityPage_Gui(object):
 
 	def disableToolbar(self, busycursor=True):
 		"""
-		Disable the toolbar. Run a QTimer that re-enables it after 5 seconds,
-		just in case something goes south and the method that is supposed to
-		re-enable it is never called"""
+		Disables the toolbar temporarily and sets a busy cursor.
+		A QTimer re-enables it after 5 seconds as a fallback.
+		"""
 		self._log.nag('')
 		if busycursor:
 			self.widget.setCursor(Qt.BusyCursor)
@@ -892,6 +1034,7 @@ class EntityPage_Gui(object):
 		QtCore.QTimer.singleShot(5000, self.enableToolbar)
 
 	def enableToolbar(self):
+		"""Re-enables the toolbar and resets the cursor."""
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	#---------------------------------------------------------------------------
@@ -900,6 +1043,9 @@ class EntityPage_Gui(object):
 	def __PANELS(self): pass
 
 	def _ensureNotepanelVisible(self):
+		"""
+		Ensures that the note panel is visible and adjusts the splitter sizes if necessary.
+		"""
 		rightPane = self.rightPane
 		notePanel = rightPane.tabs.get('NotePanelXYZ')
 		if rightPane.width() < 100:
@@ -915,6 +1061,9 @@ class EntityPage_Gui(object):
 			rightPane.setCurrentWidget(notePanel)
 
 	def hidePane(self, sideBar=False, editPane=False, subTabs=False):
+		"""
+		Hides the specified pane without expanding.
+		"""
 		args = locals().copy(); del(args['self'])
 		if sideBar:
 			self.happyPanels._paneContainer(sideBar=True).hide()
@@ -924,7 +1073,9 @@ class EntityPage_Gui(object):
 			self.happyPanels._paneContainer(subTabs=True).hide()
 
 	def showPane(self, sideBar=False, details=False, editPane=False, subTabs=False):
-		"""Set pane visibility, without expanding"""
+		"""
+		Shows the specified pane without expanding.
+		"""
 		args = locals().copy(); del(args['self'], args['details'])
 		if details:
 			tabw = self._centerTabWidget()
@@ -934,6 +1085,9 @@ class EntityPage_Gui(object):
 
 	def paneVisible(self, sideBar=False, details=False,
 	                editPane=False, subTabs=False):
+		"""
+		Checks if the specified pane is visible.
+		"""
 		if not any([sideBar, details, editPane, subTabs]):
 			raise qshot.ArgumentError('Too much falseness')
 
@@ -954,7 +1108,7 @@ class EntityPage_Gui(object):
 			return self.sub_tabs is not None
 
 	def togglePane(self, sideBar=False, editPane=False, subTabs=False):
-		"""Toggle pane visibility, without expanding"""
+		"""Toggle visibility of the specified pane without, without expanding"""
 		if not any([sideBar, editPane, subTabs]):
 			raise qshot.ArgumentError('Too much falseness')
 		args = locals().copy(); del(args['self'])
@@ -989,14 +1143,18 @@ class EntityPage_Gui(object):
 
 	def __QUERY_GUI(self): pass
 
-	def isSubTab(self): # this is confused abuot Deatils tab and real subtabs - HACKSHIT_EntityTabWidget_Page
+	def isSubTab(self): # type: () -> bool
+		"""Returns True if the current page is a sub-tab."""
+		# this is confused abuot Deatils tab and real subtabs - HACKSHIT_EntityTabWidget_Page
 		return self.page.config_page['is_subtab']
 
-	def isFormTab(self):
+	def isFormTab(self): # type: () -> bool
+		"""Returns True if the current page is a form tab."""
 		# this is wrongs
 		return self.config_page['is_subtab']
 
-	def hasMainTabs(self):
+	def hasMainTabs(self): # type: () -> bool
+		"""Returns True if the page has main tabs (e.g., "Shot List", "Shot Details")."""
 		conf = self.config_page
 		if conf.get('mainTabs2023'):
 			if not self.config_page['is_subtab']:
@@ -1007,6 +1165,7 @@ class EntityPage_Gui(object):
 		return self.page_type in pageTypes and not self.config_page['is_subtab']
 
 	def currentMainTab(self, errors='ignore'):
+		"""Returns the current active main tab."""
 		# This is so ugly it gives me nose bleeds. But everything having
 		# to do with the ShotDetails panel is butt ugly.
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
@@ -1029,6 +1188,9 @@ class EntityPage_Gui(object):
 				return self._detailsTab()
 
 	def detailsTabActive(self):
+		"""
+		Checks if the details tab is currently active.
+		"""
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
 		if self.hasMainTabs():
@@ -1037,6 +1199,9 @@ class EntityPage_Gui(object):
 		return False
 
 	def _detailsTab(self):
+		"""
+		Returns the details tab widget if available.
+		"""
 		if getattr(self, '_parentPage', None) is not None:
 			return self
 		if self.hasMainTabs():
@@ -1047,23 +1212,33 @@ class EntityPage_Gui(object):
 
 	# get stuff from Page object
 	def selectedEntities(self, *args, **kwargs):
+		"""
+		Returns the currently selected entities on the page.
+		"""
 		return self.page._pageSelectedEntities()
 
 	def __crapshit(self): pass
 
 	def objectName(self):
+		"""
+		Returns the object name of the gui.
+		"""
 		return self.objectName2018
 
 	def _get_module(self, what, default=None):
 		# type: (str, types.ModuleType|None) -> types.ModuleType
 		"""
+		Imports and returns the module specified by 'what'.
+		Handles overrides and project-specific modules.
+
 		Most imports of other modules are done through this method, to make it
 		easy to override what modules should be used for different Page
 		classes - eg change what EntityTabs or Sidebar class to use.
 
 		Note that for project specific overrides, we use qshot.get_module() which
 		will look in qshot/projects/projectname/gui for a corresponding script with
-		the same name as the one we want to import."""
+		the same name as the one we want to import.
+		"""
 		# There are many ways to do this, but we want to delay importing modules
 		# until it really is needed, in order to make initial loading faster
 
@@ -1196,7 +1371,6 @@ class PageDebugMenu(QtGui.QMenu):
 
 
 	def _addToggleWidgetsActions(self):
-		ic = self._icon
 		hasDetails = self.pageGui.hasMainTabs()
 		self._makeAction(
 		    'Toggle Header',

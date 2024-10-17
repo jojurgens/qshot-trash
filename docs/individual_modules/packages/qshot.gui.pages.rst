@@ -1,6 +1,6 @@
 qshot.gui.pages
 ===============
-
+HAPPY BALLSACK!~
 
 .. automodule:: qshot.gui.pages.__init__
     :members:

@@ -36,8 +36,8 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	properties   = sq.Column(sq.Unicode(2048),  default=u'')
 	department   = sq.Column(sq.Integer, server_default="0")
 
-	fm           = sq.Column(sq.Integer,        nullable=True,
-							 doc='ID of corresponding entry in FileMaker')
+	pj           = sq.Column(sq.String(128), doc='ID of corresponding entry in Projectal')
+	tb           = sq.Column(sq.Integer, doc='Please go away')
 	tb           = sq.Column(sq.Integer,
 							 doc='ID of corresponding entry in TidsBanken')
 	qshot        = sq.Column(sq.Boolean, default=True)
@@ -216,7 +216,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 		tag_str            = u'',
 		properties         = u'',
 		department         = 0,      # type: int
-		fm                 = None,   # type: int
+		pj                 = None,   # type: int
 		tb                 = None,   # type: int
 		qshot              = False,
 		start_date         = None,   # type: date

@@ -4,6 +4,7 @@ from qshot import constants as c
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar # @import_error_wtf 2019-10-10
+from qshot.gui.sidebar import sidebar_boxes
 import qshot.config.tasks as config_tasks
 
 if 'dev' in __file__.lower():
@@ -89,7 +90,7 @@ class SideBar(shot_sidebar.SideBar):
 		return filters
 
 
-class Box_Status(sidebar_box2.ListFilterBox):
+class Box_Status(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Status')
 
 	def get_selected(self):
@@ -100,7 +101,7 @@ class Box_Status(sidebar_box2.ListFilterBox):
 
 
 
-class Box_Step(sidebar_box2.ListFilterBox):
+class Box_Step(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Step')
 
 	def get_selected(self):

@@ -7,6 +7,7 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.datefilterbox.old_datebox as sidebar_datebox
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar # @import_error_wtf 2019-10-10
+from qshot.gui.sidebar import sidebar_boxes
 import qshot.config.tasks as config_tasks
 from qshot import loggers
 import qshot.entities.slate.page.slate_sidebox_slatedata as slate_sidebox_slatedata
@@ -67,7 +68,7 @@ class SideBar(shot_sidebar.SideBar):
 
 		tags = requests._sidebar_get_stuff('Slate', 'tagstr', self.projectname)
 		bx18['tagstr'] = {
-		    'boxClass': sidebar_box2.TagFilterBox,
+		    'boxClass': sidebar_boxes.TagFilterBox,
 		    'objectName': self.objectName()+'/box/tags',
 		    'values': tags,
 		    'maximumHeight': 150,
@@ -152,7 +153,7 @@ class Box_SlateSeqList(sidebar_seqlist.Box_SeqList):
 			return [['seqnames', 'contains', [x['code'] for x in slected]]]
 		return []
 
-class Box_Status(sidebar_box2.ListFilterBox):
+class Box_Status(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Status')
 
 	def get_selected(self):
@@ -161,7 +162,7 @@ class Box_Status(sidebar_box2.ListFilterBox):
 		statuses = [x.code for x in statuses]
 		return statuses
 
-class Box_Lens(sidebar_box2.ListFilterBox):
+class Box_Lens(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Layer')
 
 	def get_selected(self):

@@ -3,8 +3,9 @@ import sys
 
 if __name__=='__main__':
 	def _showSplashScreen():
-		from _init_qt import show_qshot_splashscreen
-		qapp, splashscreen = show_qshot_splashscreen(
+		import _init_qt
+		_init_qt._AI = False
+		qapp, splashscreen = _init_qt.show_qshot_splashscreen(
 			'qclock.jpg' if os.name=='nt' else 'qclock.png',
 			applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
 			max_dimensions = [500, 600]
@@ -47,7 +48,7 @@ if MAC or FAKE_MAC:
 	qshot.REST = True
 	qshot.REST_NO_SQLA = True
 
-def run(splashscreen=_SPLASHSCREEN):
+def run(splashscreen=_SPLASHSCREEN, exec_=True):
 	import qshot
 	import qshot.qt
 	from qshot.qt import QtGui as qtg
@@ -87,13 +88,17 @@ def run(splashscreen=_SPLASHSCREEN):
 		_SPLASHSCREEN.hide()
 		_SPLASHSCREEN.deleteLater()
 	window.show()
-	qapp.exec_()
 
-	# Crash on shutdown happening here on stupid Macs - need to delete window
-	window.deleteLater()
+	if exec_:
+		qapp.exec_()
 
-	if '-coverage' not in sys.argv:
-		sys.exit(0)
+		# Crash on shutdown happening here on stupid Macs - need to delete window
+		window.deleteLater()
+
+		if '-coverage' not in sys.argv:
+			sys.exit(0)
+	else:
+		return qclock_app, window
 
 
 if __name__ == '__main__':

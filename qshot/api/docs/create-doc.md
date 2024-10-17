@@ -1,4 +1,4 @@
-# Api Create 
+## Api Create 
 
 
 It is very smart to use an SQLite database while trying out things, so we don't mess up the real database.
@@ -7,13 +7,19 @@ It is very smart to use an SQLite database while trying out things, so we don't 
     sys.argv.append('-sqlite')
 ```
 
+
 ## Create a project
 
 The following values are required when creating a project:
 
-* `code` - The project code - usually equivalent to the `PROJECTDIR` env var, and the project root folder on disk. This can only contain lowercase letters, numbers, and underscores. Once the code has been set on a project, it should NOT be changed unless you really know what you're doing
+* `code`: The project code - usually equivalent to the project root folder on disk.  
+  - This can only contain lowercase letters, numbers, and underscores. 
+  - Once the code has been set on a project, it should NOT be changed unless you really know what you're doing
 
-* `name` - The project name - the pretty name for gui display. Can contain spaces, ÆØÅ. etc. If not provided the code will be used. Unlike code, the name value can be changed at any point.
+* `name`: The project's name - the none-technical and pretty name used for gui display.  
+  - Can contain spaces, ÆØÅ. etc. 
+  - If not provided the code will be used. 
+  - Unlike code, the name value can be changed at any point.
 
 * `department` - The department the project belongs to:
    - **1** = Drift
@@ -48,9 +54,8 @@ The following values are required when creating a project:
 All the `create` functions take any column from the database table as a keyword argument.
 This means you can set any column value when creating a project, shot, asset, etc.
 
-`return_type` can be *'record'* (default - an SqlAlchemy object), *'entity'* (a `qshot.api.Entity` object),
+`return_type` can be *'record'* (default - an SqlAlchemy object), *'entity'* (a `qshot.api.ProjectEntity` object),
  *'dict'* or  *'id'*.
-
 
  `commit` can be set to `False` if you want to do more stuff before committing the object to the database. Read the SqlAlchemy documentation for more info on this.
 

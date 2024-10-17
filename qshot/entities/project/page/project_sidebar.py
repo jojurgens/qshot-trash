@@ -30,6 +30,7 @@ import qshot.icons2 as qicons
 import qshot.sql.helpers as sqh
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+from qshot.gui.sidebar import sidebar_boxes
 from qshot import loggers
 
 GRID = False
@@ -66,7 +67,7 @@ class _SideBarGui_hack(sidebar.SideBarGui):
 			('year',         'Year',      100, 120, [(x, '') for x in projectconf.years()]),
 			('location',     'Location',  140, 150, LOCATION)
 		]
-		cls = sidebar_box2.ListFilterBox
+		cls = sidebar_boxes.ListFilterBox
 		for code, label, height, maxHeight, values, in boxes:
 			box = cls(self, what=code,
 			          boxObjectName = DADDY._WIDGETNAMEX+'/bx/'+code,

@@ -1,7 +1,6 @@
 Modules: Api & DB
 ========
 
-
 .. toctree::
    :maxdepth: 4
 

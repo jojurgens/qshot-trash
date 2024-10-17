@@ -2,13 +2,52 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.16.7
+* Projectal - first round of syncing
+* Deprecate lots of `fm` columns and add `pj`
+* - Fixed SUbmit Cache stupid error
+* Added `auto_replace_session` option to sql.execute_query()
+* api2 typehint fixes (Nuke 12 incompatibility) - deploying api2 to all Qshot releases now
+* Rearranging the furniture: Deprecated old help docs; moved api docs up to docs folder
+* Fixes, docs
+* QLoad Legacy cleaning
+* Rearranging the furniture: Starting to deprecate old QLoad
+* QLoad: major cleanup of filelist loading; set attrs explicitly on AssetVariant; docs
+* Moved qshot._timing > qshot.core._timing; removed `loggers.timing`
+* Sync QLoad/Api 2 to 3.16; docs
+* CfxManager - added presets; clean butt
+* Docs & type hints
+* CFxManager fixes; Henni testink
+* CfxManager mostly works
+* CfxManager
+* Scan Versions:
+  - Fixed versions with color space in filename
+  - Restored 'beauty' in filename
+  - Option to only scan versions that already have versions of given step
+  - Fixed setting Version code & name
+  - Tiny bit of cleaning
+  - Don't raise on exr/jpg mismatch errors
+  - Started imseq validator
+  - Added versionfixes to maintenance jobs
+* resolve_versiondata - added support for colorspace in filename; cleanup tests
+* Scan Versions: Fixed versions with color space in filename; fixed setting Version code & name; not setting code and name attrs on on FileSystemVersion, tiny bit of cleaning
+* Scan Versions: New, clean refactored extract_renderpasses/aovs with tests, handles colorspace in filenames, generallya lot cleaner and deuglified
+* Fixes
+* Merge remote-tracking branch 'remotes/origin/master' into dev
+* Improved Qgrid Task cards; some related fixes and card html cleaning
+(cherry picked from commit 92b54e048646285e5f5f6a49a8e540fcdc26dc1b)
+
+# 3.16.6
+Oops, seems I skipped a version...
+
+
 # 3.16.5
 * Fixed showing correct Create Files & Folders qsd dialog
 * Less noisy `save_hostinfo.py`
 * Fixed clipBoard.mimeData error in Python 3
 * QGrid: .    Currently lots of ugly debug code
 
-* QGrid cleaning
+* QGrid cleaning↵↓
   - deprecated _subtabNameHack
   - removed model, sortBy, groupBy arguments to ViewManager
   - deprecating some stupid trash
@@ -632,7 +671,7 @@ Completely redesigned GUI for creating and editing projects, including:
   - Computer page text search
   - Page gui debug menu, type hints, cleaning
   - QMessageBox parenting (avoids PySide2 crashes)
-  - ÆØÅ ���
+  - Ã†Ã˜Ã… ï¿½ï¿½ï¿½
   - retire: Avoid error from EventRecord when detaching tasks from parents
   - SideBar search filter input pretty
   - Show seq bid calculations
@@ -1548,7 +1587,7 @@ qdebug fixes
   - QGrid: Disable thumbnail refresh thread, print/count calls on TreeItem
 
 **Thumbnails (dev):**
-  Hackfix for converting files with ��� in path. Fixed some api.gallery ��� issues
+  Hackfix for converting files with ï¿½ï¿½ï¿½ in path. Fixed some api.gallery ï¿½ï¿½ï¿½ issues
   Added callback from convert function
   Avoid using movs for version thumbnails
 

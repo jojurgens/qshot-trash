@@ -1,4 +1,3 @@
-from __future__ import print_function
 import sys
 import socket
 
@@ -16,7 +15,7 @@ from qshot.qsix import raw_input
 DRY_RUN = False
 
 def get_connections(hosts=None):
-	processes = sqh._sq_exe('SHOW PROCESSLIST')
+	processes = sqh._sq_exe('SHOW PROCESSLIST', auto_replace_session=False)
 	print('Found %i open connections' % len(processes))
 
 	hosts = {}
@@ -61,7 +60,8 @@ def _do_kill(num, name, hosts, cursor, instakill=False):
 	def killarooni(proc_id, hostname):
 		try:
 			if DRY_RUN:
-				print('Would have killed %i (%s) (DRY_RUN is True, so not doing shit)' % (
+				print(
+					'Would have killed %i (%s) (DRY_RUN is True, so not doing shit)' % (
 					proc_id, hostname
 				))
 			else:
@@ -72,7 +72,10 @@ def _do_kill(num, name, hosts, cursor, instakill=False):
 			print(repr(err))
 
 	if instakill:
-		print('Found %i open connections to %s' % (len(hosts[name]), hosts[name][0]['Host']))
+		print(
+			'Found %i open connections to %s'
+			% (len(hosts[name]), hosts[name][0]['Host'])
+		)
 		for proc in hosts[name]:
 			killarooni(proc['Id'], hosts[name][0]['Host'])
 	else:
@@ -92,8 +95,10 @@ if __name__=='__main__':
 		DRY_RUN = True
 
 	if not args.instakill:
-		instant_death = raw_input('\nEnter 666 if you want to kill ALL database connections'
-								  ' IMMEDIATELY, or press Enter to continue...\n')
+		instant_death = raw_input(
+			'\nEnter 666 if you want to kill ALL database connections IMMEDIATELY,'
+			'\nor press Enter to continue...\n'
+		)
 		if instant_death== '666':
 			args.instakill = True
 
@@ -102,6 +107,7 @@ if __name__=='__main__':
 		#kill(hosts, count, my_machine=True, instakill=True)
 		#time.sleep(2)
 		kill(hosts, count, my_machine=False, instakill=True)
+		raw_input('Done, you can close this window now')
 	else:
 		while 1:
 			hosts, count = get_connections()

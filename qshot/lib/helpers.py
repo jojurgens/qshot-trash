@@ -102,7 +102,7 @@ def group_ranges(numbers):
       >>> group_ranges([1,2,3,6,7,8,11])
       [[1, 2, 3], [6, 7, 8], [11]]
 
-    Use ``range_str`` instead to get a string formatted like this: **1-3,6-8,11**
+    Use ``range_str`` instead to get a string formatted like this: *1-3,6-8,11*
     """
 	def _group(numbers):
 		from itertools import groupby, count
@@ -363,6 +363,19 @@ def str_plural(word):
 		return '%ses' % word
 
 	return '%ss' % word
+
+def capitalize_sentence(sentence):
+	exceptions = {
+	    'and', 'or', 'but', 'nor', 'so', 'yet', 'for', 'a', 'an', 'the',
+	    'as', 'at', 'by', 'for', 'in', 'of', 'on', 'to', 'with', 'is'
+	}
+	words = [x.strip() for x in sentence.split() if x.strip()]
+	capitalized_words = [
+	    word.capitalize() if word.lower() not in exceptions else word.lower()
+	    for word in words
+	]
+	return ' '.join(capitalized_words)
+
 
 def wordwrap(text, width=79, remove_existing_breaks=False):
 	"""
@@ -687,12 +700,12 @@ def extract_sys_argv(args=None):
 
 def subprocess(cmd, shell=False, communicate=False, **kwargs):
 	"""
-	Helper function to call ``subprocess``, with the proper arguments set to
-	avoid having a command window pop up when called from inside Maya or
-	similar.
+    Helper function to call ````subprocess````, with the proper arguments set to
+    avoid having a command window pop up when called from inside Maya or
+    similar.
 
-	If ``communicate`` is True, waits until process is done and returns the
-	process instance, stdin and stdout. Otherwise, returns the process immediately."""
+    If ````communicate```` is True, waits until process is done and returns the
+    process instance, stdin and stdout. Otherwise, returns the process immediately."""
 	import subprocess
 	process = subprocess.Popen(cmd.strip(), shell=shell,
 	                           stdin = subprocess.PIPE,

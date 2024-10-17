@@ -15,6 +15,7 @@ import qshot.gui.menus
 from qshot.gui.widgets import loginWidget
 from qshot.filesys import create_files_gui
 from qshot.lib.qtemplates.exceptions import ResolvePathError
+from qshot.config.debug2 import BETA
 
 DATE = 'dev' not in __file__.lower()
 
@@ -242,9 +243,13 @@ class TaskSummaryMenu(qshot.gui.menus.ViewContextMenu):
 		if APPX:
 			qshot.RAISE_HELL('got app and dont need it')
 			self.appx = APPX
+		if not isinstance(showTaskHistory, bool):
+			qshot.RAISE_HELL('get your shit together, man')
 
-		if parent.getSelected()[0].sourcedata['entity_type']=='PlayItem':
-			#self.setEnabled(False)
+		if (
+			not BETA.playlist_save_tasks
+			and parent.getSelected()[0].sourcedata['entity_type'] == 'PlayItem'
+		):
 			qth.makeAction(self, 'Not implemented yet. Sorry :-(')
 			return
 

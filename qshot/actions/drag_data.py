@@ -25,39 +25,35 @@ def onMayaDroppedPythonFile(objectUnderMouse):
 
 def getMayaDragData(entities):
 	"""
-	Builds a Python file with data that can be drag and dropped into Maya.
+    Builds a Python file with data that can be drag and dropped into Maya.
 
-	The file contains the relevant entity data and paths to dev and published
-	versions of all standard Maya files. This file is eval'ed when the user
-	drops it on Maya's viewport. It calls this function with the Qshot data,
-	and the name of the object under the mouse cursor - if any.
+    The file contains the relevant entity data and paths to dev and published
+    versions of all standard Maya files. This file is eval'ed when the user
+    drops it on Maya's viewport. It calls this function with the Qshot data,
+    and the name of the object under the mouse cursor - if any.
 
-	The Python file that is dropped into maya looks someting like this (abbreviated)... ::
-
+    The Python file that is dropped into maya looks someting like this (abbreviated)... ::
 
         from qscripts.apps.maya import qload_commands
-
         DATA = {
-            'entities': [
-                {
-                    'code': 'baker',
-                    'entity_type': 'Asset',
-                    'files': {
-                        'model': {
-                            'dev': 'N:/kardemommeby/feature/asset/char/baker/model/dev/baker_model.ma',
-                            'pub': 'N:/kardemommeby/feature/asset/char/baker/model/baker_model.mb'
-                        },
-                        'rig': {
-                            'dev': 'N:/kardemommeby/feature/asset/char/baker/rig/dev/baker_rig.ma',
-                            'pub': 'N:/kardemommeby/feature/asset/char/baker/rig/baker_rig.mb'
-                        }
-                        # ...
+            'entities': [{
+                'code': 'baker',
+                'entity_type': 'Asset',
+                'files': {
+                    'model': {
+                        'dev': 'N:/kardemommeby/feature/asset/char/baker/model/dev/baker_model.ma',
+                        'pub': 'N:/kardemommeby/feature/asset/char/baker/model/baker_model.mb'
                     },
-                    'id': 9868,
-                    'subtype': '',
-                    'type': 'Char',
-                }
-            ],
+                    'rig': {
+                        'dev': 'N:/kardemommeby/feature/asset/char/baker/rig/dev/baker_rig.ma',
+                        'pub': 'N:/kardemommeby/feature/asset/char/baker/rig/baker_rig.mb'
+                    }
+                    # ...
+                },
+                'id': 9868,
+                'subtype': '',
+                'type': 'Char',
+            }],
             'entity_type': 'Asset',
             'ids': '9868',
             'names': 'baker',

@@ -2,6 +2,8 @@
 
 # Random notes in a place that is easy to find:
 
+# o1 5
+
 # db ids:
 # klypa 1692, sabel 1476
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
@@ -20,6 +22,8 @@
 #     api.base > resolve
 #     startup - loggedInUSer
 #     maintenance -> maintenance/thumbnail
+#     entity_page_gui > helpers
+#
 
 
 import os, sys, time
@@ -106,7 +110,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 			objectName = 'QshotWindow',
 			defaultSize = (1300, 1000),
 			autoSaveSettings = True,
-			autoRestoreSettings = True
+			autoRestoreSettings = True,
+			processGroupId = 'Qshot3-%s' % qshot.EXECUTABLE
 		)
 		self.saveSettingsSignal.connect(self.saveWindowSettings)
 		if qshot.DEBUGMODE:
@@ -119,9 +124,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 			# debugging, and ensuring no stupid globals are causing problems
 			self._instance = instance
 		self.create = CreateEntityDialogs(self)
-
-		# Group windows separately in Windows Taskbar, instead of under one Python icon
-		qshot.qt.set_windows_app_id('Qshot3-%s' % qshot.EXECUTABLE)
 
 		self._hotkeyActions = None
 
@@ -190,7 +192,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 		extraSpacerLayout.setContentsMargins(10,0,0,0)
 		extraSpacerLayout.addWidget(self.pageManager)
 		self.gui.verticalLayout.addLayout(extraSpacerLayout)
-		self.setWindowIcon(qicons.film.clapper_red.QIcon)
+		if os.getenv('WINGDB_ACTIVE'):
+			self.setWindowIcon(qicons.film.clapper_green.QIcon)
+		elif 'beta' in __file__:
+			self.setWindowIcon(qicons.film.clapper_red.QIcon)
+		else:
+			self.setWindowIcon(qicons.film.clapper_blue.QIcon)
 
 	def _setupSignals(self):
 		self.gui.signal_command.connect(self._command_delegator)

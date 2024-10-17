@@ -1,12 +1,53 @@
 # -*- coding: utf-8-*-
 
 """
-http://stackoverflow.com/questions/22069321/realtime-output-from-a-subprogram-to-stdout-of-a-pyqt-widget
+Module for capturing the output of external processes in a PyQt GUI.
 
-Note: In order to show Python output while the script is running, you must add
-sys.stdout.flush() after print statements.
+**ChatGPT o1 preview** not verified
 
-http://www.qtcentre.org/threads/23273-pyqt-4-readyReadStandardOutput-singal-only-emits-after-subprocess-completes
+This module provides the `ProcessWidget` class, which allows you to
+execute external commands and capture their standard output and error
+streams, displaying them in real-time within a PyQt application. It is
+useful for integrating command-line tools into a GUI application,
+monitoring their output, and handling user interaction.
+
+**Examples of usage:**
+
+To use the `ProcessWidget`, you can create an instance in your PyQt
+application and set the commands you wish to execute. Here are some
+examples of how to set up a GUI to capture output from a process.
+
+**Example 1: Running a simple command**::
+
+    from qshot.qt.process_dialog import ProcessWidget
+    from qshot.qt import QtWidgets
+    import sys
+
+    app = QtWidgets.QApplication(sys.argv)
+    widget = ProcessWidget(
+        None, commands=[['echo', 'Hello, World!']],
+        executable='/bin/bash', autoRun=True
+    )
+    widget.show()
+    sys.exit(app.exec_())
+
+**Example 2: Running multiple commands with a progress bar**::
+
+    commands = [
+        ['ping', '-c', '4', 'google.com'],
+        ['ping', '-c', '4', 'yahoo.com'],
+        ['ping', '-c', '4', 'bing.com'],
+    ]
+    widget = ProcessWidget(None, commands=commands, executable='/bin/bash', autoRun=False, showProgressBar=True)
+    widget.runButton.show()
+    widget.show()
+
+**Note:** In order to show Python output while the script is running, you should add
+`sys.stdout.flush()` after print statements.
+
+References:
+- http://stackoverflow.com/questions/22069321/realtime-output-from-a-subprogram-to-stdout-of-a-pyqt-widget
+- http://www.qtcentre.org/threads/23273-pyqt-4-readyReadStandardOutput-singal-only-emits-after-subprocess-completes
 """
 import sys, time
 import re
@@ -17,9 +58,9 @@ import qshot.config.environment as qenv
 # Aborted attempt at getting nice line colors
 
 if sys.version_info.major == 2:
-    from cgi import escape # type: ignore
+	from cgi import escape # type: ignore
 elif sys.version_info.major == 3:
-    from html import escape # type: ignore
+	from html import escape # type: ignore
 
 if __name__ == '__main__':
 	_LOG = loggers.getLogger(__name__)
@@ -64,6 +105,39 @@ from qshot import loggers
 _LOG = loggers.getLogger(__name__)
 
 class ProcessWidget(QtGui.QWidget):
+	"""
+    Widget to execute external processes and capture their output in real-time.
+
+    The `ProcessWidget` allows you to run external commands and display their
+    output within a PyQt application. It captures both standard output and
+    standard error streams and displays them in a text widget. It can handle
+    multiple commands in sequence and optionally display a progress bar.
+
+
+    **ChatGPT o1 preview** not verified: *::
+
+        # Create a ProcessWidget to run a list of commands
+        commands = [
+            ['echo', 'Hello, World!'],
+            ['ls', '-l', '/tmp'],
+            ['ping', '-c', '4', 'example.com'],
+        ]
+        process_widget = ProcessWidget(
+            parent=None,
+            commands=commands,
+            executable='/bin/bash',
+            autoRun=True,
+            showStartButton=False,
+            showProgressBar=True,
+        )
+        process_widget.show()
+
+    **Signals:**
+
+    - ``finished``: Emitted when all commands have finished executing.
+    - ``failed``: Emitted when a command fails, with the list of exit codes.
+	"""
+
 	finished = QtCore.Signal()
 	failed = QtCore.Signal(list)
 
@@ -75,6 +149,25 @@ class ProcessWidget(QtGui.QWidget):
 	             showProgressBar = True,
 	             showReport = False,
 	             lazy=False):
+		"""
+		Initialize the ProcessWidget.
+
+		* ``parent``: The parent widget.
+		* ``commands`` (*list[list[str]]*, optional):
+		   A list of commands to execute. Each command is a list of strings representing the command and its arguments.
+		* ``executable`` (*str*, optional):
+		   The path to the executable to run the commands. Default is the Python 2 executable.
+		* ``autoRun`` (*bool*, optional):
+		   Automatically start executing the commands upon initialization. Default is False.
+		* ``showStartButton`` (*bool*, optional):
+		   Display a Start button to manually start the execution.
+		* ``showProgressBar`` (*bool*, optional):
+		   Display a progress bar indicating the progress of command execution. Default is True.
+		* ``showReport`` (*bool*, optional):
+		   Display a report area for additional output. Default is False.
+		* ``lazy`` (*bool*, optional):
+		   Delay building the widget until needed. Default is False.
+		"""
 		super(ProcessWidget, self).__init__(parent)
 		_LOG.debug('')
 		self._showReport = showReport
@@ -95,7 +188,11 @@ class ProcessWidget(QtGui.QWidget):
 				self.run(self.commands.pop(0))
 
 	def setCommands(self, commands):
-		# bug: Setting text when adding the commands isnt working
+		"""
+		Set the list of commands to be executed.
+
+		* ``commands`` (*list[list[str]]*): A list of commands to execute.
+		"""
 		_LOG.debug('')
 		self.addLine(self.output, __file__.replace('.pyc','.py'), True)
 		self.addLine(self.output, 'Set commands:', True)
@@ -107,6 +204,10 @@ class ProcessWidget(QtGui.QWidget):
 		self.progressBar.setMaximum(self.count)
 
 	def buildWidget(self, showStartButton=True, simplified=False):
+		"""
+		Build the user interface components of the widget,
+		including text areas for output, progress bar, and control buttons.
+		"""
 		centralWidget = self
 
 		self.horizontalLayout = QtGui.QHBoxLayout(centralWidget)
@@ -176,9 +277,18 @@ class ProcessWidget(QtGui.QWidget):
 		self.process.finished.connect(lambda x: self.commandDone(x))
 
 	def _runButtonClicked(self):
+		"""
+		Handle the run button click event. Starts the execution of the next command in the list.
+		"""
 		self.run(self.commands.pop(0))
 
 	def run(self, command=None):
+		"""
+		Execute the given command using QProcess.
+
+		* ``command`` (*list[str]*, optional):
+		   Command and arguments to execute. If not provided, it pops the next command from the list.
+		"""
 		command = command or self.commands.pop(0)
 		print(command)
 		_LOG.debug(' '.join(command) if isinstance(command, (list, tuple)) else command)
@@ -218,6 +328,10 @@ class ProcessWidget(QtGui.QWidget):
 		# ---------------------------------------------------------------------
 
 	def handleOutput(self):
+		""" Handle output from the running process.
+		Reads data from the process's standard output and error streams and appends
+		it to the output widget.
+		"""
 		text = self.process.readAll()
 		if not text:
 			text = self.process.readAllStandardError()
@@ -239,8 +353,10 @@ class ProcessWidget(QtGui.QWidget):
 
 	def addLine(self, widget, text, html=None, dick_tracy=False):
 		"""
-		Adds a line of text to the given widget, processing it for special formatting.
-		Handles special cases such as tracebacks, and adds color to logging statements.
+		Add a line of text to the given widget.
+
+		Processes the text for special formatting and handles tracebacks
+		and log messages with coloring.
 		"""
 		text = str(text).replace('\r\n', '\n').replace('\r', '\n')
 		print(text)
@@ -290,6 +406,12 @@ class ProcessWidget(QtGui.QWidget):
 				self._doAddLine(widget, text, html)
 
 	def _doAddLine(self, widget, text, html):
+		"""
+		Insert text into the widget.
+
+		Formats the text and inserts it into the text widget,
+		handling HTML formatting and coloring for log messages.
+		"""
 		##print('-'*100)
 		###text = text.strip()
 		###if text.endswith('\r\r'):
@@ -346,6 +468,11 @@ class ProcessWidget(QtGui.QWidget):
 		widget.setTextCursor(cursor)
 
 	def commandDone(self, exitCode):
+		"""
+		Handle the completion of a command execution.
+
+		* ``exitCode`` (*int*): The exit code of the finished process.
+		"""
 		_LOG.debug('Command finished')
 		if exitCode:
 			self._exitCodes.append(exitCode)
@@ -413,6 +540,23 @@ class ProcessWidget(QtGui.QWidget):
 def run(parent, commands, autoRun=True, autoClose=False,
         executable=qenv.PYTHON2, unbuffered=False,
         showStartButton=False, showProgressBar=False):
+	"""
+	Set up and run the ProcessWidget in a dialog.
+
+    **Example:**
+
+    ::
+
+        dialog, widget = run(
+            None,
+            commands=[['ping', 'google.com']],
+            executable='/bin/bash',
+            autoRun=True,
+            autoClose=False
+        )
+
+    Returns the dialog and the ProcessWidget instance.
+	"""
 	dialog = QtGui.QDialog(parent)
 	dialog.setWindowTitle('Run')
 	dialog.resize(950,800)

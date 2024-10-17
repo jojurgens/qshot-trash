@@ -30,11 +30,11 @@ class CustomPagesMenu(QtGui.QMenu):
 		    lambda: self._setPageHack(
 		        'Asset', qshot.config.default_projects['qvisten_assets'])
 		)
-		qth.makeAction(
-		    self, 'All Versions (beta)',
-		    lambda: self._setPageHack(
-		        'Version', qshot.config.default_projects['all_versions'])
-		)
+		#qth.makeAction(
+		#    self, 'All Versions (beta)',
+		#    lambda: self._setPageHack(
+		#        'Version', qshot.config.default_projects['all_versions'])
+		#)
 		qth.makeAction(
 		    self, 'Computers',
 		    lambda: self._setPageHack('Computer', None)

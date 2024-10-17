@@ -218,7 +218,7 @@ def get_playlist_from_shotlist(entities, options):
 		elif entity_type == 'Version':
 			_add_version(playback_shots, e, OPTIONS)
 
-		elif entity_type == constants.PLAYLIST_PAGETYPE: # constants.PLAYLIST_PAGETYPE
+		elif entity_type.lower()=='playitem':
 			entry = fuck24.CutItem(e['linked_shot'], e['version'], options=OPTIONS)
 			playback_shots.append(entry)
 

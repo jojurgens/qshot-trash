@@ -8,6 +8,7 @@ from qshot.api import db
 from qshot.api.cache import GigaCache
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+from qshot.gui.sidebar import sidebar_boxes
 
 
 class SideBar(sidebar.SideBar):
@@ -30,7 +31,7 @@ class SideBar(sidebar.SideBar):
 			#combo.finishedEditing.connect(lambda *x: self.filtersChanged.emit())
 			#self.filterWidgets[colname] = combo
 			#setattr(self.w, colname, combo)
-			boxClass = sidebar_box2.ListFilterBox if boxType=='list' else sidebar_box2.TagFilterBox
+			boxClass = sidebar_boxes.ListFilterBox if boxType=='list' else sidebar_boxes.TagFilterBox
 			bx18[colname] = {
 			    'boxCode': colname,
 			    'boxClass': boxClass,

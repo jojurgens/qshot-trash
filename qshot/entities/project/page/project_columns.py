@@ -79,14 +79,14 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 	def getSettingsData(self):
 		return {
-		    'no_grouping': ['description', 'hack', 'id',
-		                    'path_movie', 'path_online', 'path_root',
-		                    'sg', 'tag_str', 'thumbnail', 'timetracker_id'],
+		    'no_grouping': [
+				'description', 'hack', 'id', 'path_movie', 'path_online', 'path_root', 'tag_str', 'thumbnail'
+			],
 
 		    'defaultColumnWidths':  {'code': 149, 'project_type': 98, 'pitch': 22,
 		                             'count_task': 30,'technique': 72, 'updated_by_str': 50, 'project_id': 30,
 		                             'start_date': 66, 'due_date': 64, 'created_by_str': 50, 'crew_production_manager': 100,
-		                             'path_root_exists': 50, 'timetracker_id': 22, 'path_online': 150, 'name': 180, 'path_root': 108,
+		                             'path_root_exists': 50, 'path_online': 150, 'name': 180, 'path_root': 108,
 		                             'path_movie_exists': 50, 'crew_art_director': 81, 'vimeo': 50, 'hack': 0, 'updated_at': 64,
 		                             'count_sequence': 30, 'year': 34, 'id': 27, 'agency': 80, 'client': 107, 'fps': 20, 'path_offline': 50,
 		                              'thumbnail': 111, 'status': 68, 'path_thumbnail_source': 50, 'description': 150, 'hack2': 10, 'tag_str': 71,

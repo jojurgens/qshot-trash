@@ -112,8 +112,8 @@ PAGES = {
 	'Cutlist': {},
 	qshot.constants.GALLERY:{}
 }
-"""
-All supported page types must be listed in the PAGES dict (stupid).
+
+"""All supported page types must be listed in the PAGES dict (stupid).
 - `standalone_pages` are page types that are not linked to a project
 - `autoSwitchProject` are standalone pages that will set the QShot
    window's project inetractively depending on which project the
@@ -130,7 +130,8 @@ for _p in PAGES['standalone_pages']:
 
 
 class PageManager(QtGui.QWidget):
-	""" Class owned by QshotWindow that manages adding, building, and showing
+	"""
+	Class owned by QshotWindow that manages adding, building, and showing
 	pages, keeping track of all pages and their associated page sets. Emits
 	signals before and after switching pages, and connects page signals to
 	the main Qshot window's signals.
@@ -952,8 +953,7 @@ class PageSet(QtGui.QTabWidget):
 		# type: (str) -> str
 		"""Normalize and correct tab titles for consistency."""
 		#
-		"""
-		The following was way more hassle than it's worth, cause we need to deal
+		"""The following was way more hassle than it's worth, cause we need to deal
 		with compatibility with older names that have already been saved to
 		prefs
 
@@ -1044,8 +1044,7 @@ class PageSet(QtGui.QTabWidget):
 
 
 class DialogManager(QtCore.QObject):
-	"""
-	ABANDONED!
+	"""ABANDONED!
 	Build dialogs parented to the Qshot window and manage visibility.
 	Dialogs are linked to project and/or pages. When switching to another
 	project (or page), dialogs belonging to other projects are hidden - and then

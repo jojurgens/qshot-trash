@@ -12,6 +12,9 @@ MM_PRINT = False
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
 
+class BETA:
+	playlist_save_tasks = True
+
 class DEBUGGERI:
 	app_cleanup = DEBUGMODE
 	assetfile_extra_audit_columns = DEBUGMODE

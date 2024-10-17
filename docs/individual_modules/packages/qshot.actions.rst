@@ -10,9 +10,7 @@ qshot.actions
 .. toctree::
    :maxdepth: 4
 
-   ../modules/qshot.actions.dialogs
    ../modules/qshot.actions.drag_data
-   ../modules/qshot.actions.drag_drop
    ../modules/qshot.actions.playback
    ../modules/qshot.actions.run_script
 

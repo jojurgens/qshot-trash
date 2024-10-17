@@ -1,4 +1,18 @@
-from __future__ import print_function
+"""
+Key Classes:
+- `Step`: Represents a single pipeline step with code, name, icon, and weight.
+- `Steps3`: Manages a collection of Step instances across different entity types.
+
+Key Functions:
+- `get_steps(entity_type, projectname='', playable=False)`: Retrieves steps for a given entity type and project.
+- `sort_steps(steps)`: Sorts a list of steps based on their weights.
+- `get_steps_all()`: Retrieves all steps across different entity types.
+- `get_artists(entity_type, projectname, step=None)`: Retrieves artists assigned to a step.
+- `get_task_link_type(task)`: Retrieves the link type of a task.
+- `sort_tasks_by_step(entities)`: Sorts tasks based on their steps.
+- `_Steps`: Base class for managing steps across different entity types.
+- `STEPS3`: Collection of all steps across different entity types.
+"""
 from qshot.qsix import basestring
 
 __all__ = ['Step', 'Steps3', 'STEPS3',
@@ -14,6 +28,23 @@ import qshot.constants as c
 from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, CLEAN, VFX, get_step_icon
 
 class Step(str):
+	"""
+    Represents a *single* pipeline step in the production process.
+
+    Attributes:
+        `code` (str): The unique code for the step (e.g., 'design', 'model').
+        `name` (str): The display name of the step.
+        `icon` (Icon): The icon associated with the step.
+        `weight` (int): The weight used for sorting steps.
+        `substep` (bool): Indicates whether this is a substep.
+        `parent_step` (str): The parent step code if this is a substep.
+        `id` (int): Unique identifier for the step instance.
+
+    Methods:
+        `get(key, default)`: Retrieves an attribute value by key.
+        `__repr__()`: Returns a string representation of the step.
+        `__lt__(other)`: Defines less-than comparison based on weight.
+	"""
 	entity_type = 'Step'
 	STEP_IDS = 0
 	def __new__(class_, step):
@@ -129,6 +160,21 @@ class _Steps(sdict):
 
 
 class Steps3(_Steps):
+	"""
+    Manages a collection of `Step` instances across different entity types.
+
+    Attributes:
+        `Asset` (dict): Steps related to assets.
+        `Shot` (dict): Steps related to shots.
+        `Sequence` (dict): Steps related to sequences.
+        `_all` (dict): All steps across entity types.
+
+    Methods:
+        `get(entity_type, projectcode=None, playable=False, step='')`:
+         Retrieves steps for a given entity type and project.
+        `_map_steps(steps, entity_type)`:
+        Maps step codes to Step instances.
+	"""
 	def __init__(self, steps=None):
 		self['Asset'] = odict()
 		self['Shot'] = odict()
@@ -278,6 +324,10 @@ def get_task_link_type(task):
 
 
 def sort_tasks_by_step(entities):
+	"""Sorts a list of tasks by the weight of their respective steps.
+	*Layout* before *Anim*, *Render* before *Comp*, etc"""
+
+	# type: (list) -> dict
 	sortdict = {}
 	for i, e in enumerate(entities):
 		link_type = get_task_link_type(e)
@@ -300,6 +350,17 @@ def sort_steps(steps):
 
 
 def get_steps(entity_type, projectname='', playable=False):
+	"""
+    Retrieves the steps for a given entity type and project.
+
+    Args:
+        entity_type (str): The type of entity (e.g., 'Asset', 'Shot').
+        projectname (str, optional): The name of the project.
+        playable (bool, optional): If True, retrieves only playable steps.
+
+    Returns:
+        list: A list of Step instances.
+	"""
 	if entity_type in (c.DEADLINE_ENTITY_TYPE,
 					   c.DEADLINE_PAGETYPE):
 		entity_type = 'Shot'

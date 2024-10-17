@@ -1,7 +1,6 @@
 Modules: Gui
 ========
 
-
 .. toctree::
    :maxdepth: 4
 

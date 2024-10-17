@@ -439,12 +439,29 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		experimentsMenu.setTearOffEnabled(True)
 		menu.addMenu(experimentsMenu)
 
+		def reloadTagColors():
+			from  qshot.qt.style.stylesheet.tag_colors import TagColors
+			TagColors.refresh = True
+			self.appx.page().reloadGridFromPage()
+
 		qth.makeAction(
-			experimentsMenu, 'Edit Colors...',
-			lambda *x: self.showColorEditor(),
+			experimentsMenu, 'Reload Tag Colors (crashy)',
+			reloadTagColors,
 			qicons.icons.colorwheel,
-			tooltip = 'This doesnt work at all'
 		)
+		qth.makeAction(
+			experimentsMenu, 'Edit Tag Colors',
+			lambda: Path(r'S:\pipeline\qscripts\qshot\global_settings').startfile()
+		)
+		experimentsMenu.addSeparator()
+
+##		if qshot.DEBUGMODE:
+##			qth.makeAction(
+##				experimentsMenu, 'Edit Main Gui Colors...',
+##				lambda *x: self.showColorEditor(),
+##				qicons.icons.colorwheel,
+##				tooltip = 'This doesnt work at all'
+##			)
 
 		qth.makeAction(
 			experimentsMenu, 'QtAwesome...',

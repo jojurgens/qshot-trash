@@ -38,9 +38,11 @@ class EntityTypeColumn(qgrid.columns.Column):
 		entry['pixmap'] = self.cachedPixmap(img) if img else None
 		return entry
 
-# Fixme: Identical code for setting asset name colors:
-#        qshot.gui.columns.entity_columns.AssetCodeColumn
-#        qshot.gui.tagEditor2.AssetColumn
+if qshot._NAVIGATION_HELPER:
+	# Fixme: Verify similar code for setting asset name colors:
+	from qshot.gui.columns.entity_columns import AssetCodeColumn
+	from qshot.gui.widgets.tagEditor.tagEditor4 import AssetColumn
+
 class AssetCodeColumn(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
@@ -172,12 +174,19 @@ class ShotNameDelegate(qgrid.delegates.BaseDelegate):
 		painter.setPen(fontColor)
 
 		r = option.rect
-		painter.drawText(r.x()+3,
-				         r.y() + 2,
-				         r.width() - 6,
-				         r.height() - 2,
-				         Qt.AlignLeft | Qt.AlignTop,
-				         cellDataX['display'])
+		lineBreakOffset = 0
+		shotName = cellDataX['display']
+		if option.rect.width() < 50:
+			shotName = shotName.replace('_', '\n')
+			lineBreakOffset = 20
+		painter.drawText(
+			r.x()+3,
+			r.y() + 2,
+			r.width() - 6,
+			r.height() - 2 + lineBreakOffset,
+			Qt.AlignLeft | Qt.AlignTop,
+			shotName
+		)
 
 		if rowDataX['status'] == 'omt':
 			extraText = 'omitted'
@@ -188,12 +197,14 @@ class ShotNameDelegate(qgrid.delegates.BaseDelegate):
 			extraText = 'omitted'
 			extraText = '%s fr' % rowDataX['cut_duration']
 
-		painter.drawText(r.x() + 6,
-						 r.y() + 20,
-						 r.width() - 6,
-						 r.height() - 2,
-						 Qt.AlignLeft | Qt.AlignTop,
-						 extraText)
+		painter.drawText(
+			r.x() + 6,
+			r.y() + 20 + lineBreakOffset,
+			r.width() - 6,
+			r.height() - 2,
+			Qt.AlignLeft | Qt.AlignTop,
+			extraText
+		)
 		if rowDataX['status'] == 'omt':
 			painter.restore()
 		self.drawGrid(painter, option, index, colConfigX)

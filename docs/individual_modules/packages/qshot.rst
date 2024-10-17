@@ -12,10 +12,6 @@ qshot
 
    ../modules/qshot.application
    ../modules/qshot.commands
-   ../modules/qshot.constants
-   ../modules/qshot.icons2
-   ../modules/qshot.loggers
-   ../modules/qshot.qsix
    ../modules/qshot.startup
 
 

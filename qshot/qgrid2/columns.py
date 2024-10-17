@@ -450,7 +450,7 @@ class ColumnConfig2(ColumnConfig):
 			'sync_date',
 			'sync_status',
 			'id',
-			'fm',
+			'pj'
 		)
 		firstColumns = []
 		middleColumns = []

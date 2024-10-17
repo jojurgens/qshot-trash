@@ -278,33 +278,60 @@ def _check_input_arguments(args, check_required=True):
 qshot._SPAGHETTI = 'save tasks need total refactor'
 def _deprecated_create_update(step, entities, return_entities=False, **kwargs):
 	"""
-	**This thing here is total shit**
+    **This thing here is total shit**
 
     Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
     updates those that are tasks with given values. For those entities that are
     *not* tasks, creates NEW tasks with given values. The passed values are
     set on all tasks. ::
 
-	God, this is just ridiculous! When tasks exist, args are passed as... ::
+    God, this is just ridiculous! When tasks exist, args are passed as... ::
 
       {'entities': [('Task', 91968L)],
-	  'kwargs': {'status': 'apr'},
-	  'return_entities': True,
-	  'step': 'layout'}
+      'kwargs': {'status': 'apr'},
+      'return_entities': True,
+      'step': 'layout'}
 
-	But when creating a NEW task, we're passing: ::
+    But when creating a NEW task, we're passing: ::
 
-	  {'entities': [('Asset', 8231L)],
-	   'kwargs': {'status': 'hand'},
-	   'return_entities': True,
-	   'step': 'model'}
+      {'entities': [('Asset', 8231L)],
+       'kwargs': {'status': 'hand'},
+       'return_entities': True,
+       'step': 'model'}
+
+    or ::
+
+       {
+           'entities': [
+               {'artist': 1010, 'entity_type': 'Task', 'id': 340431},
+               {'artist': 1010, 'entity_type': 'Shot', 'id': 59157} # no existing task
+               ],
+           'kwargs': {'artist': 1010L},
+           'return_entities': True,
+           'step': 'anim'
+       }
 
     This does not check if entities already have tasks of given step; it
     assumes that the caller has figured that out already.
 
+	- **Process**:
+	  - Ensures entities are in the correct format.
+	  - Differentiates between tasks and other entities.
+	  - Fetches existing tasks if any.
+	  - Fetches the entities that tasks will be linked to.
+	  - Creates new tasks for entities that don't have one for the specified step.
+	  - Updates the tasks with the provided kwargs.
+	  - Returns the tasks either as entities or records.
+
+
+	"""
+	#
+	"""
 	Edit 2018-02-27: That's a SERIOUS bug, because sometimes user creates tasks
 	in gui, and it fails to refresh - or doesn't refresh in time - before she
 	tries to create the tasks again, thinking they weren't created
+	Edit 2024-10-15: FUCKING FIX THIS
+		(actually, api2 has MUCH better create/update tasks functionality, so switch to that)
 	"""
 	if not isinstance(entities, (list, tuple)):
 		entities = [entities]

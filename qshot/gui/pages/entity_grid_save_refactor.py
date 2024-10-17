@@ -23,10 +23,15 @@ LOG = loggers.getLogger(__name__)
 
 
 def emitSaveTaskSignal(self, what, column, value):
+	if qshot.TYPE_CHECKING:
+		from qshot.entities.task.page.task_menu import TaskSummaryMenu
+		TaskSummaryMenu.emit_signal # ONLY called from here
+
 	if what==c.grSave_saveTask:
 		LOG.debug('%s - %s, %s' % (what, column, value))
+		entity_type = self.first.sourcedata[c.ENTITY_TYPE]
 		entities = []
-		if self.first.sourcedata[c.ENTITY_TYPE]=='Task':
+		if entity_type=='Task':
 			step = self.first.sourcedata['step']
 			for e in self.selectedEntities():
 				entities.append({
@@ -46,17 +51,25 @@ def emitSaveTaskSignal(self, what, column, value):
 				task = tasks_by_step.get(step)
 				if task:
 					entities.append({
-					    '__debug': (task['code'], step, '302jh230'),
+					    '__debug': (task['code'], step, 'jUlebrUs24'),
 					    'id': task['id'],
-					    c.HASH_TYPE: 'Task',
+					    c.ETYPE: 'Task',
 					    column: value
+					})
+				elif entity_type=='PlayItem':
+					entities.append({
+						'__debug': ('NO_TASK', step, 'pUlebrUs24'),
+						# Why the FUCK arent playitems linked to shots? Bug?
+						'id': entity['shot_id'] or entity['version']['shot_id'],
+						c.ETYPE: 'Shot',
+						column: value
 					})
 				else:
 					entities.append({
-					    '__debug': ('NO_TASK', step, 'jUlebrUs22'),
-					    'id': entity['id'],
-					    c.HASH_TYPE: entity[c.ENTITY_TYPE],
-					    column: value
+						'__debug': ('NO_TASK', step, 'jUlebrUs22'),
+						'id': entity['id'],
+							c.ETYPE: entity[c.ETYPE],
+						column: value
 					})
 
 		data = {
@@ -307,22 +320,38 @@ def _uglyOldMultiSaveShots(self, colname, ids, value):
 
 qshot._SPAGHETTI = 'save tasks need total refactor'
 def saveTask2018(self, args, refreshPage=True):
+	"""
+
+	- Retrieves the entities currently selected in the grid.
+	- Calls `api_task._deprecated_create_update` to create or update tasks.
+	- If tasks were successfully processed and `refreshPage` is `True`,
+	  it updates the grid to reflect the changes.
+	- If `status` was changed, displays a note dialog, for adding notes about the status change.
+	- Returns the list of tasks that were created or updated.
+	"""
+	import qshot.api.task as api_task
+
 	self._log.debug('Save task')
 	isinstance(self.pageGrid.gridUpdater, entity_grid.GridUpdater)
-	from qshot.api import task as api_task # lazy import
 	self.widget.setCursor(Qt.BusyCursor)
 	currentSelection = self.selectedEntities()
 
-	tasks = api_task._deprecated_create_update(args['step'],
-	                                           args[c.grSave_entities],
-	                                           return_entities = True,
-	                                           **args[c.grSave_values])
-	if not tasks:
-		# debug
-		tasks = api_task._deprecated_create_update(args['step'],
-		                                           args[c.grSave_entities],
-		                                           return_entities = True,
-		                                           **args[c.grSave_values])
+	tasks = api_task._deprecated_create_update(
+		args['step'],
+		args[c.grSave_entities],
+		return_entities = True,
+		**args[c.grSave_values]
+	)
+
+	"""
+	playlist task refactor
+	tasks = api_task._deprecated_create_update(
+		args['step'],
+		args[c.grSave_entities],
+		return_entities = True,
+		**args[c.grSave_values]
+	)
+	"""
 	if not all([isinstance(x, dict) for x in tasks]):
 		# Disgusting bugs here - we're using ugly old api_task._deprecated_create_update().
 		# Among other things, it returns entities or records, and we need tasks
@@ -339,6 +368,18 @@ def saveTask2018(self, args, refreshPage=True):
 		if self.page_type=='Task':
 			assert c.QGRID_UPDATEROWS
 			self.pageGrid._gridUpdateRows(tasks, caller='saveTask2018') # qclock
+		elif self.page_type=='PlayItem':
+				# Oh, just fuck it and reload the grid
+				"""
+				# This is such a nightmare, because we may want to set the status
+				# on multiple different task steps from the playlist page - not just
+				# the task for the particualr step the PlayItem version has
+				tasks_by_shot_id = {t['shot_id']: t for t in tasks}
+				injectData = {}
+				for ent in self.selectedEntities():
+					if ent['shot_id'] in tasks_by_shot_id:
+						injectData[ent['id']] = tasks_by_shot_id[ent['shot_id'] ]
+				"""
 		else:
 			injectData = {}
 			for t in tasks:
@@ -354,3 +395,4 @@ def saveTask2018(self, args, refreshPage=True):
 							  entities=currentSelection,
 							  step = args['step'],
 							  status = args['values']['status'])
+	return tasks
