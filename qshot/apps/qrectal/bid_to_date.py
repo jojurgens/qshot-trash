@@ -6,7 +6,10 @@ from  qshot.apps.qrectal.cache.calendar import CALENDAR
 
 HOURS_PER_DAY = 8  # 8-hour workday
 
-def get_working_hours(calendar: list[dict]) -> tuple[set[dt.date], dict[str, tuple[float, float]]]:
+def get_working_hours(
+        calendar: list[dict],
+        hours_per_day: int | float
+    ) -> tuple[set[dt.date], dict[str, tuple[float, float]]]:
     """
     Processes the calendar entries to extract working hours for each weekday and
     identifies non-working dates (holidays). Returns a set of non-working dates
@@ -26,7 +29,7 @@ def get_working_hours(calendar: list[dict]) -> tuple[set[dt.date], dict[str, tup
             start_hour = entry['startHour'] / (1000 * 60 * 60)
 
             # Assuming an 8-hour workday, end_hour = 9 + 8 = 17
-            end_hour = start_hour + HOURS_PER_DAY
+            end_hour = start_hour + hours_per_day
 
             # Example result: working_hours['Monday'] = (9.0, 17.0)
             working_hours[weekday] = (start_hour, end_hour)
@@ -53,10 +56,10 @@ def get_working_hours(calendar: list[dict]) -> tuple[set[dt.date], dict[str, tup
     return non_working_dates, working_hours
 
 def is_working_day(
-	date: dt.datetime, # The date to check
-	working_hours: dict[str, tuple[float, float]], # A dict mapping weekdays to working hours
-	non_working_dates: set[dt.date] # A set of dates that are non-working days.
-) -> bool:
+        date: dt.datetime, # The date to check
+        working_hours: dict[str, tuple[float, float]], # A dict mapping weekdays to working hours
+        non_working_dates: set[dt.date] # A set of dates that are non-working days.
+    ) -> bool:
     """Returns True if the given `date` is a working day."""
     weekday_str = date.strftime('%A')  # 'Monday', 'Tuesday', etc.
     if weekday_str not in working_hours:
@@ -68,9 +71,10 @@ def is_working_day(
     return True
 
 def _day_timerange(
-	current_datetime: dt.datetime,  # The current datetime
-	working_hours: dict[str, tuple[float, float]] # A dict mapping weekdays to working hours
-) -> tuple[dt.datetime, dt.datetime]:
+        current_datetime: dt.datetime,  # The current datetime
+        working_hours: dict[str, tuple[float, float]], # A dict mapping weekdays to working hours
+        #hours_per_day: int | float
+    ) -> tuple[dt.datetime, dt.datetime]:
     """
     Gets the start and end working times for the current date.
     """
@@ -94,12 +98,13 @@ def _day_timerange(
     # Example: If work_end_hour is 17.0, work_end_time will be set to 17:00 of current date
     return work_start_time, work_end_time
 
-def get_schedule(start_date: dt.datetime,
-	bid_days: float,
-	hours_per_day: int,
-	calendar: list[dict],
-	print_: bool = False
-) -> dt.datetime:
+def get_schedule(
+        start_date: dt.datetime,
+        bid_days: float,
+        hours_per_day: int | float,
+        calendar: list[dict],
+        print_: bool = False
+    ) -> dt.datetime:
     """
     Calculates the datetime when work will be completed based on the start date, total work days,
     and working hours per day.
@@ -133,7 +138,7 @@ def get_schedule(start_date: dt.datetime,
         if print_:
             print(x)
 
-    non_working_dates, working_hours = get_working_hours(calendar)
+    non_working_dates, working_hours = get_working_hours(calendar, hours_per_day)
     remaining_work_hours = bid_days * hours_per_day
 
     # For example, if bid_days is 4.7 and hours_per_day is 8:
@@ -190,7 +195,7 @@ if __name__=='__main__':
     end_time = get_schedule(
         start_date = dt.datetime(2024, 10, 18),
         bid_days = 4.7,
-        hours_per_day = HOURS_PER_DAY,
+        hours_per_day = 8,
         calendar = CALENDAR,
         print_ = True
     )

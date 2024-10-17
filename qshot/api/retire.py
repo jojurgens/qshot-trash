@@ -29,22 +29,23 @@ if __name__=='__main__':
 	import sys
 	import qshot
 	import qshot.api.retire
-	from qshot.sql.model import TaskWork
-	#from qshot.sql import events
-	#events.NO_EVENTS2 = True
-	#qshot.api.retire.retire_task(312891) # nimesh avspass
-	#qshot.api.retire.retire_task(312921) # nimesh avspass
-	taskworks = [
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-04', hours=7.5, id=121118),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-12', hours=7.5, id=121121),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-14', hours=7.5, id=121123),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-04', hours=7.5, id=121568),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-12', hours=7.5, id=121571),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-14', hours=7.5, id=121573),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Yaprak\2023-04-04', hours=7.5, id=122677)
-	]
-	for tw in taskworks:
-		qshot.api.retire.retire_taskwork(tw)
+	from qshot.sql.model import TaskWork, Task
+	"""
+
+SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (365578,360650);
+SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (312590,312907);
+
+SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (365578,360650,312590,312907)
+	"""
+	tasks = Task.find(Task.id.in_( (365578,360650,312590,312907) ))
+	for t in tasks:
+		print('{code} id:{id}, status: {status}, cr: {created_at},  upd: {updated_at}'.format(**t.DATA))
+		print('    ', t.taskwork, t.taskgroup, t.users)
+
+	killlist = [363115, 363142, 362886, 363432, 363187, 366027, 366028, 366029, 371399, 380954, 380955]
+	tasks = Task.find(Task.id.in_(killlist))
+	for t in tasks:
+		qshot.api.retire.retire_task(t)
 	sys.exit(0)
 
 from qshot import loggers
