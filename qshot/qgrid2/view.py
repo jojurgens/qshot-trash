@@ -1222,20 +1222,21 @@ class _ViewBase(_DragDropMixin):
 	# We will be renaming these, so that methods will be named `indexes()`,
 	# not `getIndexes()`, etc
 
-	def cellUnderMouse(self):
+	def cellUnderMouse(self): # type: () -> dict|None
 		# not much used, and seems to fail when selecting the lowest part of a row
 		# 2023-03: Actually, this fails quite a lot with QClock rightclick
 		self = _cast(TreeView, self)
 
 		pos = QtGui.QCursor.pos()
 		localPos = self.mapFromGlobal(pos)
-		# print('Cursor pos: %s' % pos)
-		# print('Cursor mapped to view: %s' % localPos)
 
 		indexAt = self.indexAt(localPos)
 		if not indexAt.isValid():
 			return None
 		itemAt = indexAt.internalPointer()
+		if itemAt._isGroupingRow:
+			return None
+
 		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(
 			index2017=indexAt, caller='_ViewBase.cellUnderMouse'
 		)
