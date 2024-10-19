@@ -208,7 +208,7 @@ def scan_shot(
 		project = api.resolve_one_strict(
 			'Project', project
 	) # type: Project
-	shot = api.resolve(
+	shot = api.resolve_one_strict(
 		'Shot', shot, project=project, joinedload=['versions']
 	) # type: m.Shot
 	if not project:
