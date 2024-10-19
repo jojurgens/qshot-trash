@@ -1,4 +1,4 @@
-DATA = [
+STAFF = [
 {'avatarRef': 'e6a10db4-427e-4f5b-a8cd-3790652f6657',
   'bannerRef': '00000000-0000-0000-0000-000000000000',
   'color': '#fff45d',

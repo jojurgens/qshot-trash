@@ -4,6 +4,7 @@ import datetime as dt
 from projectal import Task, Staff, TaskTemplate
 from projectal.enums import Currency, ConstraintType, TaskType
 import qshot.apps.qrectal.bootstrap
+import qshot.apps.qrectal.cache as cache
 
 from projectal import api
 ####from projectal import Staff
@@ -16,20 +17,6 @@ from projectal import api
 ##usr = usr[0]
 ##usr.pj = 'cf1590a5-c7c9-4b79-9a9c-64186458bb36'
 ##usr.commit()
-
-##def get_acts():
-##    acts = Task.query(
-##        filter=[["TASK.identifier", "regex", 'fullgass/sequences/.*']],
-##        links = ['predecessor_task']
-##    )
-##    acts
-##get_acts()
-ACTS = {
-    'act1': 'a2beeb71-421a-4a39-9327-2f780b5560e5',
-    'act2': '05101756-ec24-44d9-9289-0a76a0c20311',
-    'act3': 'ed970715-0cb8-4ab7-8d1e-be99dd2d974e',
-    'other': '323564da-8ba0-4d0b-a8f8-24ebf14d4d59',
-}
 
 def link_tasks(daddy, child):
     payload = {
@@ -134,8 +121,8 @@ def create_sequence(sequence):
         'name':           f"{sequence['code']} - {sequence['title']}",
         'identifier':     f"seq/{sequence['id']}",
         'parent':         (
-            ACTS.get(sequence['sequence_type'].replace(' ', '').lower())
-            or ACTS['other']
+            cache.ACTS.get(sequence['sequence_type'].replace(' ', '').lower())
+            or cache.ACTS['other']
         ),
         "constraintType": ConstraintType.ASAP,
         'taskType':       TaskType.Project,
@@ -148,7 +135,9 @@ def create_sequence(sequence):
         seqdata['seq_seconds'] = int(float(sequence['seconds']))
     except:
         print('Failed to convert seconds to float: %s' % sequence['seconds'])
-    sequence_pj_task = Task.create(PROJECT_UID[PROJECTCODE], seqdata)
+    sequence_pj_task = Task.create(
+        cache.PROJECT_UID[PROJECTCODE], seqdata
+    )
 
     execute_query(
         f"UPDATE sequence SET pj='{sequence_pj_task['uuId']}' WHERE id = {sequence['id']}"
@@ -200,7 +189,9 @@ def create_task(qstask, sequence, force=False):
     if staff_list:
         task_data['staffList'] = staff_list
 
-    task_pj_task = Task.create(PROJECT_UID[PROJECTCODE], task_data)
+    task_pj_task = Task.create(
+        cache.PROJECT_UID[PROJECTCODE], task_data
+    )
     execute_query(f"UPDATE task SET pj='{task_pj_task['uuId']}' WHERE id = {qstask['id']}")
 
     task_pj_task.save()
