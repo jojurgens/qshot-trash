@@ -3,10 +3,6 @@
 import sys
 from datetime import date
 
-if '-api2' in sys.argv and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
-
 if __name__=='__main__':
 	from qshot.sql.model import TaskGroup
 	taskgroups = TaskGroup.find(joined_load=['taskgroupdefault'])
@@ -30,6 +26,10 @@ if __name__=='__main__':
 	sys.exit(0)
 
 import qshot
+if qshot._API2 and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 import qshot.constants as c
 from qshot.sql.model import TaskGroup
 from . import _base

@@ -1,8 +1,12 @@
+# pyright: reportPossiblyUnboundVariable=true
+# pyright: reportUnusedImport=false
+
 from __future__ import absolute_import as _absolute_import
 
 import time, os, sys
 
-if '-api2' in sys.argv and 'api2' not in __file__:
+import qshot
+if qshot._API2 and 'api2' not in __file__:
 	from qshot.api import WrongApi
 	raise WrongApi('Wrong api')
 

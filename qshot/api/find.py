@@ -5,10 +5,6 @@ __all__ = ['find', 'find_one']
 
 import sys, time
 
-if '-api2' in sys.argv and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
-
 import warnings
 from qshot.sql._sqlalchemy_imports import BinaryExpression
 from qshot.core.exceptions import (
@@ -16,8 +12,9 @@ from qshot.core.exceptions import (
 )
 
 import qshot as _qshot
-if _qshot._API2:
-	_qshot.RAISE_HELL('Shouldnt have made it here')
+if _qshot._API2 and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 from qshot import loggers as _loggers
 from qshot import constants as c

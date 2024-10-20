@@ -39,7 +39,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			qshot.get_app(self).window, 'Hey ho, Arnfinn!', message
 		)
 		if reply == QtGui.QMessageBox.Yes:
-			qshot.api.taskgroup.merge_default_taskgroups(mergeFrom, mergeTo, True)
+			api_taskgroup.merge_default_taskgroups(hidden, unHidden[0], True)
 			self.signal_reloadData.emit()
 
 

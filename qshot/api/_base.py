@@ -18,12 +18,12 @@ import six
 import sqlalchemy
 from sqlalchemy.orm.base import instance_state
 
-if '-api2' in sys.argv and 'api2' not in __file__:
+
+import qshot
+if qshot._API2 and 'api2' not in __file__:
 	from qshot.api import WrongApi
 	raise WrongApi('Wrong api')
 
-
-import qshot
 import qshot.constants as c
 import qshot.sql
 from qshot.lib.qdebug import typecheck

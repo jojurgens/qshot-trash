@@ -42,7 +42,7 @@ import qshot.sql.helpers as sqh
 from qshot.core import app_2022
 
 import  qshot.config
-if '-api2' in sys.argv:
+if qshot._API2:
 	from qshot import api2 as api
 else:
 	from qshot import api

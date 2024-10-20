@@ -11,11 +11,11 @@ import unittest
 
 os.environ['RUNNING_UNITTEST'] = 'True'
 os.environ['MYSQL_UNITTEST'] = 'True'
+# os.environ['QSHOT_TEST_DB'] = '1' 
 
 sys.path.insert(0, os.path.dirname(__file__))
-import _bootstrap # type: ignore
-_bootstrap.unittesting_bootstrap(testdb=True)
-sys.path.pop(0)
+#import _bootstrap
+#_bootstrap.unittesting_bootstrap(sqlite=False)
 
 import unittest
 import qshot.api.rest as rest1

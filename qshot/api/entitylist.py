@@ -13,6 +13,11 @@ __all__ = [
 import sys, time
 
 import qshot
+
+if qshot._API2 and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+	
 import qshot.thumbnail
 import qshot.config.tasks as config_tasks
 from .entitylist_base import EntityList, Entity

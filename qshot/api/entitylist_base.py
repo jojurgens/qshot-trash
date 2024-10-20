@@ -5,11 +5,12 @@ __all__ = ['Entity','EntityList']
 import time, sys
 import warnings
 
-if '-api2' in sys.argv and 'api2' not in __file__:
+
+import qshot as _qshot
+if _qshot._API2 and 'api2' not in __file__:
 	from qshot.api import WrongApi
 	raise WrongApi('Wrong api')
 
-import qshot as _qshot
 from qshot import constants as c
 from sqlalchemy.orm import class_mapper
 from qshot.sql.config import TABLES_JOIN as _TABLES_JOIN

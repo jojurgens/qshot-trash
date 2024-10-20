@@ -11,10 +11,6 @@ __all__ = [
 
 import sys
 
-if '-api2' in sys.argv and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
-
 if __name__ == '__main__':
 	from qshot.api import ProjectCache as _ProjectCache # noqa
 	prjojeccocects = _ProjectCache().by_code()
@@ -22,7 +18,12 @@ if __name__ == '__main__':
 
 import time
 import datetime as dt
+
 import qshot
+if qshot._API2 and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
 import qshot.thumbnail

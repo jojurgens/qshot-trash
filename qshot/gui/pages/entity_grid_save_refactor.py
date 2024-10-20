@@ -333,6 +333,7 @@ def saveTask2018(self, args, refreshPage=True):
 
 	self._log.debug('Save task')
 	isinstance(self.pageGrid.gridUpdater, entity_grid.GridUpdater)
+	from qshot.api import task as api_task # lazy import
 	self.widget.setCursor(Qt.BusyCursor)
 	currentSelection = self.selectedEntities()
 

@@ -2,15 +2,15 @@
 __all__ = ['find_or_create', 'copy_previous_week']
 import os, time, sys
 
-if '-api2' in sys.argv and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
-
 import pprint
 import datetime as dt
 from datetime import datetime, date
 
 import qshot
+if qshot._API2 and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 from qshot.qsix import long
 from qshot import loggers
 import qshot.constants as c

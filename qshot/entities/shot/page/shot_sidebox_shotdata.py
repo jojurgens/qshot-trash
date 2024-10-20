@@ -2,6 +2,7 @@
 import sys
 import qshot
 from qshot import api, constants as c
+from qshot.api import query_custom
 from  qshot.qt import Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
