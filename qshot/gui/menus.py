@@ -1458,6 +1458,12 @@ class ExportMenuController(QtCore.QObject):
 		        'callback': lambda: self.exportExcel2019(),
 		        'icon':     qicons.logos.MicrosoftExcel,
 		        'tooltip':  ('Export visible data to CSV, Excel and similar')},
+
+		    c.WRITE_QSD_META: {
+		        'label':    'Write Qshot &MetaData',
+		        'callback': lambda: self.signal_command.emit(c.WRITE_QSD_META, {}),
+		        'icon':     qicons.logos.houdini_16,
+		        'tooltip':  ('Some Houdini thing, not sure what it is, Johan asked for it...')},
 		}
 
 		if self.entity_type in ('Sequence', 'Shot'):
@@ -1522,11 +1528,13 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, **actions[c.EXPORT_MOV])
 
 		if entity_type in ('Shot',):#'Sequence'):
-			makeAction(self, **actions[c.EXPORT_EDL])
 			self.addSeparator()
 			makeAction(self, **actions[c.SUBMIT_CACHE])
+			makeAction(self, **actions[c.WRITE_QSD_META])
 
 		if entity_type in ('Shot', 'Version'):
+			self.addSeparator()
+			makeAction(self, **actions[c.EXPORT_EDL])
 			makeAction(self, **actions[c.EXPORT_EDITORIAL_MOV])
 
 		self.addSeparator()

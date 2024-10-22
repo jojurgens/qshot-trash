@@ -157,7 +157,28 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				self.showAppMessage('popup', '',
 				    ' Exported EDL of currently displayed shots to\n%s ' % edlpath)
 			except Exception as err:
-				dlg = qdebug_widgets.showTracebackDialog(self.widget)
+				qdebug_widgets.showTracebackDialog(self.widget)
+
+		elif what == c.WRITE_QSD_META:
+			self.widget.setCursor(Qt.BusyCursor)
+			QtGui.QApplication.processEvents()
+			try:
+				from qshot.programs.houdini.qsd import write_qshot_metadata
+				outfiles = write_qshot_metadata(self._pageSelectedEntities())
+			except:
+				qdebug_widgets.showTracebackDialog(self.widget)
+			self.widget.setCursor(Qt.ArrowCursor)
+
+			if outfiles:
+				from qshot.qt.widgets.dialogs import fileSavedDialog
+				fileSavedDialog(
+					self.widget,
+					filepath = outfiles[0],
+					message = 'Saved %s' % '\n'.join(outfiles),
+					openFile = False
+				)
+			else:
+				self.showAppMessage('warn', 'Nothing happened', ' No files saved ')
 
 		else:
 			super(Page, self)._command_delegator(what, args)

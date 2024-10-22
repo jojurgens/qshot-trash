@@ -152,6 +152,7 @@ EXPORT_FREDSFUNKYFLYER = 'fredsfunkyflyer'
 EXPORT_CSV = 'export_excel_2019'
 EXPORT_EDL = 'export_edl'
 SUBMIT_CACHE = 'SUBMIT_CACHE'
+WRITE_QSD_META = 'write_qsd_meta'
 EXPORT_MOV  = 'export_single_mov'
 EXPORT_EDITORIAL_MOV = 'export_editorial_mov'
 
