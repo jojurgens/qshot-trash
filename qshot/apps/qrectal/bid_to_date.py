@@ -1,7 +1,7 @@
 # Inline comments by ChatGPT. Not fully verified
 
 import datetime as dt
-from  qshot.apps.qrectal.cache.calendar import CALENDAR
+from  qshot.apps.qrectal.cache import CALENDAR
 
 
 HOURS_PER_DAY = 8  # 8-hour workday
