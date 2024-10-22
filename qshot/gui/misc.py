@@ -956,6 +956,7 @@ class HotKeys(object):
 			('Ctrl+Alt+Shift+I',  lambda: window.setProject('pipepath'), 'Debug stuff'),
 			('Ctrl+Alt+Shift+U',  lambda: window.setProject('big_buck_bunny'), 'Big Buck Bunny'),
 
+			('E',  lambda: self.hotkeyPressed('E'), 'Show export menu on shot page'),
 			('F',  lambda: self.hotkeyPressed('F'), 'Show open folder menu, where applicable'),
 			('N',  lambda: self.hotkeyPressed('N'), 'Open Nuke menu, where applicable'),
 			('U',  lambda: self.hotkeyPressed('U'), 'Open Usd menu, where applicable'),

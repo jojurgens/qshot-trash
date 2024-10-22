@@ -1411,7 +1411,6 @@ class ExportMenuController(QtCore.QObject):
 		# This is crappy - here we list all actions, but then ``ExportMenu`` decides which actions to add
 		entity_name = self.entity_type.capitalize()
 		entity_plural = self.entity_type + 's'
-		import qshot.entities.shot.page.shot_actions as shot_actions
 		self.actions = {
 		    c.EXPORT_MOV: {
 		        'label':    "Export Movie (Ctrl+M)",
@@ -1457,7 +1456,15 @@ class ExportMenuController(QtCore.QObject):
 		        'label':    'Export to Excel/CSV (Ctrl+E)',
 		        'callback': lambda: self.exportExcel2019(),
 		        'icon':     qicons.logos.MicrosoftExcel,
-		        'tooltip':  ('Export visible data to CSV, Excel and similar')},
+		        'tooltip':  ('Export visible data to CSV, Excel and similar'),
+			},
+
+		    c.SUBMIT_CACHE: {
+		        'label':    'Submit Cache (Control+K)',
+		        'callback': self.submitCache,
+		        'icon':     qicons.apps.deadline,
+		        'tooltip':  'Submit cache jobs for selected shots to Deadline'
+		    },
 
 		    c.WRITE_QSD_META: {
 		        'label':    'Write Qshot &MetaData',
@@ -1483,10 +1490,10 @@ class ExportMenuController(QtCore.QObject):
 				self.actions[
 					'%s_%s_%s' % (c.EXPORT_FREDSFUNKYFLYER, step, operation)
 				] = {
-				                 'label':    label,
-				    'callback': callback,
+					'label': label,
+					'callback': callback,
 					'icon': qicons.filetypes.webpage,
-				             }
+				}
 		"""
 
 	def exportExcel2019(self):
@@ -1528,7 +1535,7 @@ class ExportMenu(QtGui.QMenu):
 		self.DICT = self.__dict__
 		self.useSelectedRows = False
 
-		self.setTitle('Export')
+		self.setTitle('Export (E)')
 		self.setIcon(qicons.actions.export.getQIcon())
 		makeAction(self, **actions[c.EXPORT_CSV])
 
@@ -1547,16 +1554,17 @@ class ExportMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		if entity_type    in ('Shot', 'Asset', 'Sequence'):
+		if entity_type in ('Shot', 'Asset', 'Sequence'):
 			makeAction(self, **actions['export_entitylist_webpage'])
 			makeAction(self, **actions[c.EXPORT_GALLERY_HTML])
-
+		"""
 		if entity_type=='Sequence' and qshot.DEBUGMODE:
 			self.addSeparator()
 			makeAction(self, **actions['fredsfunkyflyer_anim_start'])
 			makeAction(self, **actions['fredsfunkyflyer_anim_end'])
 			makeAction(self, **actions['fredsfunkyflyer_light_start'])
 			makeAction(self, **actions['fredsfunkyflyer_light_end'])
+		"""
 
 		if 'carlos_window' in actions:
 			self.addSeparator()

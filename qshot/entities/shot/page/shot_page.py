@@ -115,6 +115,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			menu.setupActions(self.selectedEntities())
 			menu.exec_(QtGui.QCursor.pos())
 
+		if hotkey=='E':
+			from qshot.gui.menus import ExportMenuController
+			menu = ExportMenuController(self.widget, self.page_type, 'standaloneMenu')
+			menu.signal_command.connect(
+				lambda *x: self._command_delegator(*x))
+			menu.menu.exec_(QtGui.QCursor.pos())
+
 		elif hotkey=='N':
 			from qshot.entities.shot.page.nuke_menu import buildNukeMenu
 			menu = buildNukeMenu(self.widget, self.selectedEntities())
