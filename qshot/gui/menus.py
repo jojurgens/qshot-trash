@@ -1467,10 +1467,11 @@ class ExportMenuController(QtCore.QObject):
 		    },
 
 		    c.WRITE_QSD_META: {
-		        'label':    'Write Qshot &MetaData',
+		        'label': 'Write Qshot &MetaData%s' % ' (Py 3 only)' if sys.version_info.major==2 else '',
 		        'callback': lambda: self.signal_command.emit(c.WRITE_QSD_META, {}),
-		        'icon':     qicons.logos.houdini_16,
-		        'tooltip':  ('Some Houdini thing, not sure what it is, Johan asked for it...')},
+		        'icon': qicons.logos.houdini_16,
+				'enabled': sys.version_info.major==3,
+		        'tooltip': ('Some Houdini thing, not sure what it is, Johan asked for it...')},
 		}
 		"""
 		if self.entity_type in ('Sequence', 'Shot'):
