@@ -46,10 +46,9 @@ class test_Model_Task(unittest.TestCase):
 		task = m.Task('task1', asset=asset)
 		task.add_to_session()
 		shot.add_to_session()
-
-		assert task.entity is None
-		task.commit()
 		assert task.entity is asset
+		assert task.id is None
+		assert task.entity.id is None
 
 		task.asset = None
 		task.shot = shot

@@ -25,7 +25,7 @@ _USER_REST_TEST = False # 'dev' in __file__
 
 class LoggedInUser(object):
 	_USERNAME = _qshot_bootstrap.USERNAME
-	_USER = None
+	_USER = None # type: _LoggedInUserData # type: ignore
 	_userdata = {}
 
 	class _ClassProperty(property):
@@ -113,7 +113,7 @@ class LoggedInUser(object):
 				return cls._get_user()
 
 	_get_user = classmethod(_get_user)
-	user = _ClassProperty(_get_user, None)
+	user = _ClassProperty(_get_user, None) # type: _LoggedInUserData
 
 	# set properties.............................................
 	def _set_user_properties(cls, user):
@@ -218,9 +218,21 @@ class LoggedInUser(object):
 
 class _LoggedInUserData(object):
 	def __init__(self, data):
-		self.__dict__ = data.copy()
+		self.active = data['active'] # type: bool
+		self.assign_tasks = data['assign_tasks'] # type: bool
+		self.code = data['code'] # type: str
+		self.email = data['email'] # type: str
+		self.entity_type = 'User'
+		self.id = data['id'] # type: int
+		self.location = data['location'] # type: str
+		self.login = data['login'] # type: str
+		self.name = data['name'] # type: str
+		self.payment_type = data['payment_type'] # type: str
+		self.shortname = data['shortname'] # type: str
+
 	def __getitem__(self, key):
 		return self.__dict__[key]
+
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
 

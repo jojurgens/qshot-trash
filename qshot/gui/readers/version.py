@@ -395,7 +395,6 @@ def add_latest_version_to_shots(
 	"""
 	if version_loading_options is None:
 		version_loading_options = {}
-		qshot.RAISE_HELL('version_loading_options is None')
 	if show_master_only:
 		qshot.RAISE_HELL('deprecated 2024-08: show_master_only')
 

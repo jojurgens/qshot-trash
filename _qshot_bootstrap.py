@@ -381,26 +381,34 @@ def simple_argparse(echo=False):
 	text = []
 	args = sys.argv[1:]
 	dct = {}
-
 	y = 0
 	for i in args:
 		if y > len(args)-1:
 			break
+
+		if args[y].startswith('--'):
+			flag = args[y][2:]
+		else:
+			flag = args[y][1:]
+
+
 		if y != len(args)-1 and args[y+1].startswith('-'):# and  args[y]!='-audio_offset':
-			if echo:
-				print('   ' + args[y])
-			dct[args[y][1:]] = True
-			y += 1
+			dct[flag] = True
+			#print(1, args[y])
 			text.append(args[y])
-		elif y==len(args)-1:
-			dct[args[y][1:]] = True
 			if echo:
 				print('   %s' % args[y])
+			y += 1
+		elif y==len(args)-1:
 			text.append(args[y])
+			dct[flag] = True
+			if echo:
+				print('   %s' % args[y])
+			y += 1
 			break
 		else:
 			key, value = args[y], args[y+1].strip()
-			dct[key[1:]] = value
+			dct[flag] = value
 			if ' ' in value:
 				value = '"%s"' % value
 			if echo:

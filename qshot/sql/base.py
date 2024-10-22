@@ -1,20 +1,23 @@
-# -*- coding: utf-8-*-
 """
-SQLAlchemy Base Classes and Mixins for QShot
-============================================
-
-This module provides foundational classes and mixins for building SQLAlchemy ORM models in the QShot system, which is similar to Shotgun/Shotgrid and Ftrack. It includes base classes with common methods and properties, exception classes, and mixins for linking models to projects, sequences, shots, and thumbnails.
+Base classes and mixins that are used to build the SQLAlchemy models for QShot.
 
 Classes
 -------
 
-- :class:`RequiredFieldMissing` - Exception raised when a required field is missing.
-- :class:`Base` - Base class for all ORM models, providing common methods and properties.
-- :class:`EntityBase` - Inherits from :class:`Base`; includes standard columns like `code`, `created_by`, `retired`, etc.
-- :class:`ProjectLink_mixin` - Mixin for entities linked to projects, adding `project_id` and `project` attributes.
-- :class:`SequenceLink_mixin` - Mixin for entities linked to sequences, adding `sequence_id` and `sequence` attributes.
-- :class:`ShotLink_mixin` - Mixin for entities linked to shots, adding `shot_id` and `shot` attributes.
-- :class:`Thumbnail_mixin` - Mixin for entities with thumbnails, handling JSON fields for thumbnails.
+- :class:`RequiredFieldMissing`
+    Exception raised when a required field is missing.
+- :class:`Base`
+    Base class for all ORM models, providing common methods and properties.
+- :class:`EntityBase`
+    Inherits from :class:`Base`; includes standard columns like `code`, `created_by`, `retired`, etc.
+- :class:`ProjectLink_mixin`
+    Mixin for entities linked to projects, adding `project_id` and `project` attributes.
+- :class:`SequenceLink_mixin`
+    Mixin for entities linked to sequences, adding `sequence_id` and `sequence` attributes.
+- :class:`ShotLink_mixin`
+    Mixin for entities linked to shots, adding `shot_id` and `shot` attributes.
+- :class:`Thumbnail_mixin`
+    Mixin for entities with thumbnails, handling JSON fields for thumbnails.
 
 Functions
 ---------
@@ -27,48 +30,33 @@ Functions
 Usage
 -----
 
-The module defines base classes and mixins that are used to build SQLAlchemy models for the QShot system. Here are some sample classes that use these base classes:
+The module defines base classes and mixins that are used to build the SQLAlchemy models
+QShot system. Here are some sample classes that use these base classes: ::
 
-.. code-block:: python
 
-    class User(DeclarativeBase):
-        __tablename__ = 'User'
-        # ... fields and relationships ...
+   class User(DeclarativeBase):
 
-    class Project(EntityBase, DeclarativeBase, Thumbnail_mixin):
-        __tablename__ = 'Project'
-        # ... fields and relationships ...
+   class Project(EntityBase, DeclarativeBase, Thumbnail_mixin):
 
-    class Task(EntityBase, DeclarativeBase, ProjectLink_mixin, Thumbnail_mixin):
-        __tablename__ = 'Task'
-        # ... fields and relationships ...
+   class Task(EntityBase, DeclarativeBase, ProjectLink_mixin, Thumbnail_mixin):
 
-    class Asset(DeclarativeBase):
-        __tablename__ = 'Asset'
-        # ... fields and relationships ...
-
-    class Sequence(DeclarativeBase):
-        __tablename__ = 'Sequence'
-        # ... fields and relationships ...
-
-    class Shot(DeclarativeBase):
-        __tablename__ = 'Shot'
-        # ... fields and relationships ...
-
-Dependencies
-------------
-
-- `SQLAlchemy <https://www.sqlalchemy.org/>`_
-- `qshot` library (specific to the QShot system)
+   class Asset(DeclarativeBase):
 
 """
 
-from __future__ import print_function, absolute_import
+from __future__ import absolute_import as _absolute_import
 import six
 from qshot.qsix import basestring, unicode, long
 
-__all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
-           'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
+__all__ = [
+    'RequiredFieldMissing',
+    'Base',
+    'EntityBase',
+    'ProjectLink_mixin',
+    'SequenceLink_mixin',
+    'ShotLink_mixin',
+    'Thumbnail_mixin'
+]
 
 import os, time, sys
 import warnings
@@ -150,7 +138,8 @@ class Base(object):
 	_session = None
 	EXCEPTION_CALLBACK = None
 	_force_project = None # maya backwards compatibility hack
-	#                     # pretty sure we no longer need this
+	_dont_commit_shit = False
+	"""Temporarily disable commit, in order to avoid commits in the middle of api operations"""
 
 	def __new__(cls, *args, **kwargs):
 		"""
@@ -484,14 +473,13 @@ class Base(object):
         Raises:
             Exception: Reraises exceptions if not caught.
 		"""
+		if cls._dont_commit_shit:
+			# Avoid commits in the middle of api operations
+			return
+
 		if qshot.REST_NO_SQLA:
 			qshot.RAISE_HELL('rest')
 		cls._auto_replace_session()
-
-		if is_precommit:
-			cls._log.nag('[tw save] commit %s' %  cls.__name__)
-		else:
-			cls._log.nag('[tw save] commit %s' %  cls.__name__)
 
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?

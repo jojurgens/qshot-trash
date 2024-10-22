@@ -73,7 +73,7 @@ def get_engine(
 		engine = sqlalchemy.create_engine(_dbconfig.database_url+CHARSET, **args)
 	return engine # type: sqlalchemy.engine.base.Engine
 
-
+import traceback
 def init(
 	    database = _dbconfig.database,
 	    sqlite_in_memory = _dbconfig.sqlite_in_memory,
@@ -84,6 +84,12 @@ def init(
 	    event_logging = True,
 	    print_connect = False
 	):
+	if database=='mysql' and not os.getenv('MYSQL_UNITTEST'):
+		stack = traceback.extract_stack()
+		for stackpath in [st.filename.split(os.sep) for st in stack]:
+			if 'tests' in stackpath:
+				raise RuntimeError('Running unittests with MySQl')
+
 	sqlite = sqlite_in_memory or sqlite_path not in (None, '')
 ##	if not sqlite:
 ##		raise Exception("SQLITE")

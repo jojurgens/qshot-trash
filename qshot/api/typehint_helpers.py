@@ -33,7 +33,7 @@ except:
 try:
 	filterable_type = Union[str, int, float, bool, dt.datetime]
 except:
-	# somehow this failed with py2 in Nuke
+	# Avoid problems in Nuke 12...
 	filterable_type = [str, int, float, bool, dt.datetime]
 
 try:
@@ -50,7 +50,7 @@ except:
 			UserService, Version
 		]
 	except:
-		# Nuke 12 whatev...
+		# Puke 12 whatev...
 		table_types = list
 
 

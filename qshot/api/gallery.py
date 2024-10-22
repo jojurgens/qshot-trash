@@ -77,9 +77,9 @@ def create_galleryitem(
 	    records, existing_files, message = qshot.api.gallery.create_galleryitem(
 	         {'code': u'angryOctopus', 'entity_type': 'Asset','id': 12888L},
 	    	 ['D:/___AJ_AJ_AJ/foo.jpg'],
-		)
-		records[9].format = 'imseq'
-		records[0].commit()
+	    )
+	    records[9].format = 'imseq'
+	    records[0].commit()
 	"""
 	##LOG(dropped)
 	 # avoid circular imports:

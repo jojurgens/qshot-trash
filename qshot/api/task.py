@@ -25,6 +25,9 @@ _AUTO_ADD_TO_SESSION = False
 if qshot.TYPE_CHECKING:
 	from .typehint_helpers import *
 
+
+_create_task = create_task = lambda *x, **xx: create(*x, **xx)
+
 def create(entity,
 		   step       = NULL,
 		   status     = NULL,
@@ -153,6 +156,7 @@ def create(entity,
 	return task
 create_task = create
 
+_update_task = lambda *x, **xx: update(*x, **xx)
 def update(tasks,
 		   # careful with argument order here:
 		   status     = NULL,
@@ -453,6 +457,3 @@ def linked_entity(task): # uses SqlAlchemy - should be api!
 	else:
 		raise NotImplementedError(task.link_type)
 
-# Function shortcuts, to make finding usages more effecient
-_create_task = create
-_update_task = update

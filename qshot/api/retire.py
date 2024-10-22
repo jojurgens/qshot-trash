@@ -1,25 +1,11 @@
-"""
-Module for managing the retirement, restoration, and handling of Qshot database records.
+""" Retiring entities is pretty much the same as deleting them as far as
+the user is conserned - except it's possible to restore them (though not
+fully implemented, since we've never actually had much need for it).
 
-Provides functionality to "retire" entities, which marks them as inactive
-or archived in the database, and to restore them when necessary *not fully
-supported). Additionally, utilities for handling the relationships between
-entities, such as unlinking parents and retiring children, are provided.
-
-Entities such as "Asset", "Shot", "TaskWork", "Version", and others have
-specific logic for handling their retirement and restoration. The module
-also manages entity relationships, ensuring that parent and child entities
-are properly linked or unlinked as needed.
-
-Note:
-    - Retirement typically involves marking entities with a '(RETIRED)' tag in their code
-      and setting a retired flag to True.
-    - Restoration involves reverting these changes and relinking entities appropriately.
-
-Attributes:
-    config (dict): Configuration dict specifying the parent-child relationships of entities.
-    DELETES (list): List to store entities that are to be deleted.
-    LOG (logging.Logger): Logger instance for module logging.
+When retiring a record, the `retired` column is set to True, which means
+the record will be automatically excluded from all QShot SqlAlchemy
+queries. When a record is reitred parents are unlinked, and o2m children
+with no other relations are retired as well.
 """
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 from __future__ import print_function, absolute_import

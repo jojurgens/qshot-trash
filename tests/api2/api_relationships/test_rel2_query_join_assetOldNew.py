@@ -4,9 +4,6 @@ import unittest
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-os.environ['QSHOT_SQLITE'] = 'True'
-os.environ['RUNNING_UNITTEST'] = 'True'
-
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
@@ -47,6 +44,28 @@ class _base(unittest.TestCase):
 
 
 class AssetQueryTest_CompareToOld(_base):
+	"""
+	Ensure new query system yields same results as old one.
+
+	The ugly old system - still used by Qshot gui - FIRST does the asset query
+	with `query_custom.filter_shots_by_assets`. This returns the ids for shots
+	linked to assets found, and we then fetch shots with matching ids.
+
+	The new system does a proper join, with a semi ugly condition syntax which we'll eventually improve: ::
+
+	   {'conditions': [['project_id', 'is', 1003],
+					   {'conditions': [['code', 'is', 'langemann']],
+						'join_path': 'assets.Asset',
+						'operator': 'all'}]}
+
+		SELECT Shot.* FROM Shot
+		   JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id
+		    JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id
+		   WHERE Shot.retired = 0
+			  AND Shot.project_id = 1003
+			  AND Asset.code = 'langemann' AND Asset.project_id= 1003
+			  ORDER BY Shot.code
+	"""
 
 	def _test_do_new_query(self, shot_filters, asset_filters, expect_length,
 						   query_str, expect_result_ids):

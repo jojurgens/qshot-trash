@@ -45,7 +45,7 @@ def create_user(firstname='', lastname='', shortname='', email='',
         **assign_tasks**     *Boolean*      Show user name in task menus
         **code**             *String*       Internal
         **email**            *String*       User's work email
-        **email_private**    *String*       User's private email. This may be deprecated because of GDPR
+        **email_private**    *String*       User's private email. GDPR bla bla bla.
         **firstname**        *String*
         **info**             *String*       Usually the user's job title
         **lastname**         *Unicode*
