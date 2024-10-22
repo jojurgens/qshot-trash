@@ -1465,21 +1465,29 @@ class ExportMenuController(QtCore.QObject):
 		        'icon':     qicons.logos.houdini_16,
 		        'tooltip':  ('Some Houdini thing, not sure what it is, Johan asked for it...')},
 		}
-
+		"""
 		if self.entity_type in ('Sequence', 'Shot'):
-			for operation, step in [('start','anim'),('end','anim'),
-			                        ('start','light'),('end','light')]:
-				label = ('{} {}'.format('Starting' if operation=='start' else 'Ending',
-				                        'Animation' if step=='anim' else 'Lighting'))
-				callback = lambda x, op=operation, st=step: \
-				    self.signal_command.emit(c.EXPORT_FREDSFUNKYFLYER,
-				                             {'operation': op, 'step': st})
-				self.actions['%s_%s_%s'
-				             % (c.EXPORT_FREDSFUNKYFLYER, step, operation)] = {
+			for operation, step in [
+				('start', 'anim'),
+				('end', 'anim'),
+				('start', 'light'),
+				('end', 'light'),
+			]:
+				label = '{} {}'.format(
+					'Starting' if operation == 'start' else 'Ending',
+					'Animation' if step == 'anim' else 'Lighting',
+				)
+				callback = lambda x, op=operation, st=step: self.signal_command.emit(
+					c.EXPORT_FREDSFUNKYFLYER, {'operation': op, 'step': st}
+				)
+				self.actions[
+					'%s_%s_%s' % (c.EXPORT_FREDSFUNKYFLYER, step, operation)
+				] = {
 				                 'label':    label,
 				    'callback': callback,
-				    'icon':     qicons.filetypes.webpage
+					'icon': qicons.filetypes.webpage,
 				             }
+		"""
 
 	def exportExcel2019(self):
 		self._log.debug('')
