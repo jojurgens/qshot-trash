@@ -170,7 +170,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.widget.setCursor(Qt.BusyCursor)
 			QtGui.QApplication.processEvents()
 			try:
-				from qshot.programs.houdini.qsd import write_qshot_metadata
+				from qshot.filesys.qsd_commands import write_qshot_metadata
 				outfiles = write_qshot_metadata(self._pageSelectedEntities())
 			except:
 				qdebug_widgets.showTracebackDialog(self.widget)

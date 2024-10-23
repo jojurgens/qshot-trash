@@ -337,7 +337,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			lambda: self.launchWithTestDb('qshot'),
 			ima.icon2('run', color = QtGui.QColor(200, 200, 200))
 		)
-		if qshot.DEBUGMODE:
+		def _addTestingMenu(self):
 			# Old click tests. Kind'a broken
 			testingMenu = QtGui.QMenu(menu)
 			testingMenu.setTitle('Gui Testing')
@@ -360,46 +360,52 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 				shortcut='Ctrl+Alt+G',
 				tooltip=_TIPS.clickTest,
 			)
+			return testingMenu
+		self.testingMenu = _addTestingMenu(self)
 
 		from .pages.entity_page_gui import PageDebugMenu
-		pageDebugMenu = PageDebugMenu(self, self.mainWindow)
-		pageDebugMenu.setTitle('Gui Debug')
-		self.addMenu(pageDebugMenu)
+		self.pageDebugMenu = PageDebugMenu(self, self.mainWindow)
+		self.pageDebugMenu.setTitle('Gui Debug')
+		self.addMenu(self.pageDebugMenu)
 
-		icMenu = iconMenu(self, exec_=False)
-		self.addMenu(icMenu)
+		self.iconMenu = iconMenu(self, exec_=False)
+		self.addMenu(self.iconMenu)
 		self.addSeparator()
 
-		errorMenu = QtGui.QMenu(menu)
-		errorMenu.setTitle('Error Handling')
-		errorMenu.setTearOffEnabled(True)
-		menu.addMenu(errorMenu)
-		qth.makeAction(
-			errorMenu, 'Create Database Error',
-			lambda *x: self.createDatabaseError(),
-			qicons.icons.bug
-		)
+		def _addErrorMenu(self):
+			errorMenu = QtGui.QMenu(self)
+			errorMenu.setTitle('Error Handling')
+			errorMenu.setTearOffEnabled(True)
+			self.addMenu(errorMenu)
 
-		qth.makeAction(
-			errorMenu, 'Destroy SQlAlchemy Session',
-			lambda *x: self.destroySession(),
-			qicons.icons.bug,
-			tooltip = _TIPS.destroySession
-		)
+			qth.makeAction(
+				errorMenu, 'Create Database Error',
+				lambda *x: self.createDatabaseError(),
+				qicons.icons.bug
+			)
 
-		qth.makeAction(
-			errorMenu, 'Raise Exception',
-			lambda *x: self.raiseException(),
-			qicons.icons.bug
-		)
+			qth.makeAction(
+				errorMenu, 'Destroy SQlAlchemy Session',
+				lambda *x: self.destroySession(),
+				qicons.icons.bug,
+				tooltip = _TIPS.destroySession
+			)
 
-		qth.makeAction(
-			errorMenu, 'Raise Hell', lambda *x: self.raiseHell(), qicons.icons.bug
-		)
+			qth.makeAction(
+				errorMenu, 'Raise Exception',
+				lambda *x: self.raiseException(),
+				qicons.icons.bug
+			)
 
-		#qth.makeAction(errorMenu, 'InstaKill DB Connection',
-		#	           lambda: acrun.kill_database_connections(instakill=True),
-		#	           qicons.actions.kill)
+			qth.makeAction(
+				errorMenu, 'Raise Hell', lambda *x: self.raiseHell(), qicons.icons.bug
+			)
+
+			#qth.makeAction(errorMenu, 'InstaKill DB Connection',
+			#	           lambda: acrun.kill_database_connections(instakill=True),
+			#	           qicons.actions.kill)
+			return errorMenu
+		self.errorMenu = _addErrorMenu(self)
 
 		self.messageMenu(menu)
 		menu.addSeparator()
@@ -411,11 +417,14 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		)
 
 		menu.addSeparator()
+		self.experimentsMenu = self._addExperimentsMenu()
 
-		experimentsMenu = QtGui.QMenu(menu)
+
+	def _addExperimentsMenu(self):
+		experimentsMenu = QtGui.QMenu(self)
 		experimentsMenu.setTitle('Experiments')
 		experimentsMenu.setTearOffEnabled(True)
-		menu.addMenu(experimentsMenu)
+		self.addMenu(experimentsMenu)
 
 		def reloadTagColors():
 			from  qshot.qt.style.stylesheet.tag_colors import TagColors
@@ -469,6 +478,21 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 				r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png"
 			).QIcon,
 		)
+		def qsd_version():
+			from qshot.filesys.qsd_commands import version_info
+			info = version_info(self.mainWindow)
+			from qshot.lib.qdebug.widgets import TracebackDialog
+			dlg = TracebackDialog(
+				self.mainWindow, title='Happy Ballz',
+				message='foo=barf', detailsText=info, courier=True
+			)
+			dlg.resize(999, 444)
+			dlg.exec_()
+
+		experimentsMenu.addSeparator()
+		qth.makeAction(
+			experimentsMenu, 'QSD test', qsd_version
+		)
 
 	def launchWithTestDb(self, what):
 		"""
@@ -476,7 +500,6 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		'/usr/local/bin/python3.10 "$HOME/Library/Application Support/qvisten/qshot/qshot-beta/qshot/gui/main.py" -testdb'
 		"""
 		self.mainWindow.showMinimized()
-		import subprocess
 		os.system('/usr/local/bin/python3.10 "$HOME/Library/Application Support/qvisten/qshot/qshot-beta/qshot/gui/main.py" -testdb')
 		"""subprocess.Popen(
 			['/usr/local/bin/python3.10',
