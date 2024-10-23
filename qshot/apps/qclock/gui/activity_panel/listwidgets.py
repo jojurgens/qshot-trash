@@ -21,9 +21,10 @@ except ValueError:
 	from qshot.apps.qclock.config import columnkeys as _ # type: ignore
 
 if qshot.TYPE_CHECKING:
-	from typing import Callable
+	from typing import Callable, Union
 	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
-	from . import ActivityApp
+	Project_TaskGroup_Task = Union[ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup]
+	from . import activity_panel
 	from qshot import sdict
 	import qshot.icons2 as qicon
 
@@ -53,12 +54,12 @@ class ItemList(QtGui.QWidget):
 		self._rootItems = {}
 
 		from .activity_panel import get_app
-		self.app = get_app(self) # type: ActivityApp
+		self.app = get_app(self) # type: activity_panel.ActivityApp
 		self.app.subscribe(self, what)
 
 		self._what = what
 		self._columnName = columnName
-		self.props = None
+		self.props = {}
 
 	def __repr__(self):
 		return '<%s %s at %s>' % (
@@ -149,11 +150,10 @@ class ItemList(QtGui.QWidget):
 					lambda checkState, prp=propt: self._filtersChanged(prp, checkState))
 
 	def propsChanged(self, props):
-		"""
-		Normally list of projects,
-		"""
+		# type: (dict) -> None
+		"""Normally list of projects,"""
 		LOG.debug('propsChanged %s' % props)
-		self.props = props # type: dict
+		self.props = props
 		self._applyFilters(
 			self.props[self._what],
 			callback=self.refreshList
@@ -164,12 +164,13 @@ class ItemList(QtGui.QWidget):
 			self.setToolTip(pprint.pformat(self.guiState) + ' # 98eb38')
 
 	def _applyFilters(self, rows, callback=None):
-		# type: (list[sdict], Callable|None) -> list[sdict]
+		# type: (list[Project_TaskGroup_Task], Callable|None) -> list[sdict]
 		if callback:
 			callback(rows)
 		return rows
 
 	def refreshList(self, rows):
+		# type: (list[Project_TaskGroup_Task]) -> None
 		LOG.debug('Refresh list (%i rows)' % len(rows))
 		collapsed = self.guiState.get('collapsed')
 		with BlockAppSignals(caller='ItemList.refreshList %s' % self._what):
@@ -206,6 +207,7 @@ class ItemList(QtGui.QWidget):
 					})
 
 	def addItem(self, entry):
+		# type: (Project_TaskGroup_Task) -> xtreewidget.XTreeWidgetItem
 		tree = self.listWidget
 		text = self._displayValue(entry)
 		item = xtreewidget.XTreeWidgetItem(tree, [text])
@@ -220,10 +222,11 @@ class ItemList(QtGui.QWidget):
 		self.listWidget._clearXTreeWidget()
 
 	def _displayValue(self, data):
+		# type: (Project_TaskGroup_Task) -> str
 		return data[self._columnName]
 
 	def _getIcon(self, data, column='icon'):
-		# type: (dict, str) -> QtGui.QIcon | None
+		# type: (Project_TaskGroup_Task, str) -> QtGui.QIcon | None
 		icon = data[column]
 		return qicons.resolveQIcon(icon)
 
@@ -242,6 +245,7 @@ class ItemList(QtGui.QWidget):
 		#self.setToolTip(pprint.pformat(self.guiState))
 
 	def _selectionChanged(self, data):
+		# type: (Project_TaskGroup_Task) -> None
 		self.guiState['selected'] = self.listWidget._previousSelectionForReal_text
 		if not data:
 			return
@@ -271,7 +275,8 @@ class ItemList(QtGui.QWidget):
 				called_from = self.__class__.__name__ + '._selectionChanged()'
 			)
 
-	def _itemsExpandedCollapsed(self, indexes):
+	def _itemsExpandedCollapsed(self, index):
+		# type: (QtCore.QModelIndex) -> None
 		self.guiState['expanded'], self.guiState['collapsed'] = \
 			self.listWidget.expandedCollapsedItems(textOnly=True)
 
@@ -341,7 +346,7 @@ class ProjectList(ItemList):
 		return item
 
 	def refreshList(self, rows):
-		# type: (list[ActivityPanelProject]) -> None
+		# type: (list[ActivityPanelProject|ActivityPanelTaskGroup]) -> None
 		self._rootItems = {}
 		super(ProjectList, self).refreshList(rows)
 
@@ -363,7 +368,7 @@ class ProjectList(ItemList):
 
 	def _displayValue(self, data):
 		# type: (ActivityPanelProject) -> str
-		return data.pp_name
+		return data.pp_name or data.pp_code
 
 	def _getIcon(self, data):
 		# type: (ActivityPanelProject) -> QtGui.QIcon
@@ -462,6 +467,7 @@ class ActivityList(ProjectList):
 		self._rootItems = {}
 
 	def _getRootItem(self, what):
+		# type: (str) -> XTreeWidgetItem
 		rootItems = {
 			'sequence': 'Qshot Seq Tasks',
 			'asset': 'Qshot Asset Tasks',
@@ -573,6 +579,7 @@ class TaskList(ItemList):
 		super(TaskList, self).restoreSelection(message_app=False)
 
 	def contextChanged(self, context):
+		# type: (activity_panel.Context) -> None
 		if context.active_project:
 			self.setVisible(context.active_project['code']!='ferie_fravaer')
 		else:

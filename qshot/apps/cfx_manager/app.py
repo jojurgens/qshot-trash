@@ -74,8 +74,8 @@ class CFxManager(object):
         # Qshot doesn't normally use the Studio package, so init a
         # temporary studio environment in order to import required modules
         # from their default locations.
-        from qshot.filesys import qsd
-        filepaths = qsd.write_usd_metadata(project, houdini_data)
+        from qshot.filesys.qsd_commands import write_usd_metadata
+        filepaths = write_usd_metadata(project, houdini_data)
 
         import sys
         filepath = Path(filepaths[0])

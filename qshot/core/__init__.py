@@ -39,11 +39,3 @@ def override(func):
 			result = func(*args, **kwargs)
 		return result
 	return wrapper
-
-def _raise_39(what):
-	import qshot
-	if '3.9' in qshot.__version__:
-		if 'dev' in __file__.lower():
-			raise DeprecationWarning(what)
-		return False
-	return True

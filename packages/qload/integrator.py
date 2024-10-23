@@ -149,7 +149,7 @@ class SceneOperation(object):
 	def load_usd(self, filepaths, context, options=None):
 		if isinstance(filepaths, basestring):
 			filepaths = [filepaths]
-		from qshot.filesys.qsd import reference_usd_asset
+		from qshot.filesys.qsd_commands import reference_usd_asset
 
 		for pth in filepaths: # pth = filepaths[0]
 			# Seems Context is no longer passed here.

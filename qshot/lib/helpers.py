@@ -640,6 +640,8 @@ def days_in_week(year=None, week=None, offset=0):
 
 
 def to_date(date):
+	# type: ( dt.datetime | dt.date  )  -> dt.date
+	'''Converts a datetime object to a date object.'''
 	if isinstance(date, dt.datetime):
 		return date.date()
 	return date

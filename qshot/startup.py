@@ -26,6 +26,7 @@ _USER_REST_TEST = False # 'dev' in __file__
 class LoggedInUser(object):
 	_USERNAME = _qshot_bootstrap.USERNAME
 	_USER = None
+	_userdata = {}
 
 	class _ClassProperty(property):
 		def __get__(self, cls, owner):

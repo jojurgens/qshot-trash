@@ -52,6 +52,8 @@ def reference_usd_asset(*args, **kwargs):
 
 @catch_errors_with_dialog
 def version_info(parent=None):
+	if sys.version_info==2:
+		raise EnvironmentError('Python 3 only')
 	with StudioEnv('houdini', 'foo'):
 		import qsd
 		return qsd.version_info()
