@@ -1467,7 +1467,7 @@ class ExportMenuController(QtCore.QObject):
 		    },
 
 		    c.WRITE_QSD_META: {
-		        'label': 'Write Qshot &MetaData%s' % ' (Py 3 only)' if sys.version_info.major==2 else '',
+		        'label': 'Write Qshot &MetaData%s' % (' (Py 3 only)' if sys.version_info.major==2 else ''),
 		        'callback': lambda: self.signal_command.emit(c.WRITE_QSD_META, {}),
 		        'icon': qicons.logos.houdini_16,
 				'enabled': sys.version_info.major==3,
