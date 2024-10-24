@@ -2,24 +2,37 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.16.8
+* Save task status from PlayList page
+* TagFilterBox colors; tag color fixes
+* Fixed retiring notes - some relationships (movies, takes, scenes) have been removed
+* Projectal fixing
+* Extracted `fileSavedDialog()`
+* Some menu cleaning'; accellerators & hotkeys
+* Fixed export html commands on Shot and Seq pages
+* get_entity_thumbnail_path() bugfix
+* qsd write qshot metadata command; added qshot.programs.houdini
+* Bulk create tasks - updated, ran on FullGass, tests
+* Disabled saving metadata when scanning versions
+* Use same steps on Sequence as on Shot
+* Fixed incredibly annoying py3 QGrid show/hide columns bug
+* Show Task code in Hours page
+* listWidget iconMode experiments on version sidebar
+* Start moving sidebar boxes: Extracted ListFilterBox, TagFilterBox
+
+
+
 # 3.16.7
+* CfxManager
 * Projectal - first round of syncing
 * Deprecate lots of `fm` columns and add `pj`
-* - Fixed SUbmit Cache stupid error
 * Added `auto_replace_session` option to sql.execute_query()
 * api2 typehint fixes (Nuke 12 incompatibility) - deploying api2 to all Qshot releases now
-* Rearranging the furniture: Deprecated old help docs; moved api docs up to docs folder
-* Fixes, docs
-* QLoad Legacy cleaning
-* Rearranging the furniture: Starting to deprecate old QLoad
-* QLoad: major cleanup of filelist loading; set attrs explicitly on AssetVariant; docs
-* Moved qshot._timing > qshot.core._timing; removed `loggers.timing`
-* Sync QLoad/Api 2 to 3.16; docs
-* CfxManager - added presets; clean butt
-* Docs & type hints
-* CFxManager fixes; Henni testink
-* CfxManager mostly works
-* CfxManager
+* Docs cleanup, moving
+* QLoad:
+  - Qload Legacy cleaning; Starting to deprecate old QLoad
+  - Major cleanup of filelist loading; set attrs explicitly on AssetVariant; docs
+* resolve_versiondata - added support for colorspace in filename; cleanup tests
 * Scan Versions:
   - Fixed versions with color space in filename
   - Restored 'beauty' in filename
@@ -29,13 +42,11 @@ qshot
   - Don't raise on exr/jpg mismatch errors
   - Started imseq validator
   - Added versionfixes to maintenance jobs
-* resolve_versiondata - added support for colorspace in filename; cleanup tests
-* Scan Versions: Fixed versions with color space in filename; fixed setting Version code & name; not setting code and name attrs on on FileSystemVersion, tiny bit of cleaning
-* Scan Versions: New, clean refactored extract_renderpasses/aovs with tests, handles colorspace in filenames, generallya lot cleaner and deuglified
-* Fixes
-* Merge remote-tracking branch 'remotes/origin/master' into dev
+  - Fixed versions with color space in filename; fixed setting Version code & name; 
+    not setting code and name attrs on on FileSystemVersion, tiny bit of cleaning
+  - New, clean refactored extract_renderpasses/aovs with tests, 
+    handles colorspace in filenames, generallya lot cleaner and deuglified
 * Improved Qgrid Task cards; some related fixes and card html cleaning
-(cherry picked from commit 92b54e048646285e5f5f6a49a8e540fcdc26dc1b)
 
 # 3.16.6
 Oops, seems I skipped a version...

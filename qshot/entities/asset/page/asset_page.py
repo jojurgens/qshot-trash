@@ -24,7 +24,7 @@ class Page(entity_page.EntityPage):
 	def _command_delegator(self, what, args):
 		if what=='show_qsd_create_dialog':
 			from qshot.filesys.create_files_gui import show_qsd_create_dialog
-			show_qsd_create_dialog(self.selectedEntities())
+			show_qsd_create_dialog(self.widget, self.selectedEntities())
 		else:
 			super(Page, self)._command_delegator(what, args)
 
