@@ -16,8 +16,8 @@ try:
 	ResolvableEntity   = Union[Base, EntityBase, Entity, sdict, dict, int]
 	ResolvableProject  = Union[Project, ProjectEntity, sdict, dict, int, str]
 	REsolvableUser     = Union[User, UserEntity, sdict, dict, int, str]
+	ResolvableUser     = Union[User, UserEntity, sdict, dict, int, str]
 	ResolvableAsset    = Union[Asset, AssetEntity, Asset, sdict, dict, int]
-	ResolvableUser     = REsolvableUser # oops, typo above
 	ResolvableSequence = Union[Sequence, SequenceEntity, sdict, dict, int]
 	ResolvableShot     = Union[Shot, ShotEntity, sdict, dict, int]
 	ResolvableVersion  = Union[Version, VersionEntity, sdict, dict, int]
