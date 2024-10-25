@@ -5,6 +5,7 @@ from qshot.qsix import basestring
 import qshot.constants as c
 from qshot.qt import QtGui, QtCore
 import qshot.core
+from qshot.config.debug2 import BETA
 from qshot import loggers
 from qshot import qgrid
 from . import get_page_module
@@ -15,7 +16,6 @@ if qshot.TYPE_CHECKING:
 	from qshot.application import QshotApp
 	from qshot.gui.pages._stuff import EntityPage_mainWidget
 	import qshot.entities._all as ents
-	ents.EntityPage_mainWidget
 	import qshot.api
 	import qshot.thumbnail
 	import qshot.gui.pages._stuff
@@ -184,19 +184,28 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 		Updates task summary cells (in Asset, Sequence, Shot pages)
 		after saving tasks.
 
-		:param list tasks: list of ``TaskEnity`` objects. Tasks are saved by
-		``api_task.create_or_update()``, which returns ``TaskEntity`` objects for
-		all tasks being updated, including those that have the same value already.
+		:param list tasks: list of task dicts objects, keyed by parent row's id.
+
 		"""
+		# This still true? Tasks are saved by ``api_task.create_or_update()``,
+		# which returns ``TaskEntity`` objects for all tasks being updated, including
+		# those that have the same value already.
+
 		c.REFACTOR_THE_SHIT_OUT_OF_THIS
-		self._log.debug('_updateChildTasks')#; step/column %s/%s = %s (%s tasks)' % (step, column, value, len(tasks)))
+		self._log.debug('_updateChildTasks')
+		#; step/column %s/%s = %s (%s tasks)' % (step, column, value, len(tasks)))
 		if any([isinstance(t, dict) for t in tasks]):
 			raise TypeError('Expected TaskEntity')
 
 		if self.daddyGrid._pageType=='Task':
 			raise Exception('Should be using inject_update_records()')
 
-		tasks = {ent_id: t for ent_id, t in tasks.items()}
+		if BETA.playlist_save_tasks:
+			# eh?
+			tasks2 = {ent_id: t for ent_id, t in tasks.items()}
+			if tasks2 != tasks:
+				qshot.RAISE_HELL('sodi9sid9sid9iu')
+			tasks = tasks2
 
 		# Update tasks that already exist on entities
 		for entity_id, newtask in tasks.items():
@@ -204,6 +213,7 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 			tasklist = row[qshot.RELX+'tasks']
 			existing_task = [t for t in tasklist if t['id']==newtask['id']]
 			if existing_task:
+				# existing_task[0]['id'], newtask['id'], existing_task[0]['status'], newtask['status']
 				existing_task[0].update(newtask)
 			else:
 				row[qshot.RELX+'tasks'].append(newtask)

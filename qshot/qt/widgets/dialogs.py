@@ -610,9 +610,38 @@ def showMessageBox(
 ##	msgBox.addButton(QtGui.QPushButton("Nice going, daddy'o"), QtGui.QMessageBox.AcceptRole)
 ##	#msgBox.addButton(QtGui.QPushButton('Ok'), QtGui.QMessageBox.RejectRole)
 
+	#app.exec_()
+
+def fileSavedDialog(parent, filepath, message, openFile=True):
+	from qshot import Path
+	msg_box = QtGui.QMessageBox(parent)
+	msg_box.setText(message)
+
+	if isinstance(filepath, (list, tuple)):
+		filepath = filepath[0]
+
+	if sys.platform != 'darwin':
+		 # defaultButton to the left on Windows/Linux, or Randi will be angry
+		msg_box.addButton("Ok", QtGui.QMessageBox.AcceptRole)
+
+	show_file_button = msg_box.addButton("Show File", QtGui.QMessageBox.ActionRole)
+	show_file_button.clicked.connect(lambda: Path(filepath).selectfile())
+	if openFile:
+		open_file_button = msg_box.addButton("Open File", QtGui.QMessageBox.ActionRole)
+		open_file_button.clicked.connect(lambda: Path(filepath).startfile())
+	msg_box.addButton('Qshot Rulez', QtGui.QMessageBox.RejectRole)
+
+	if sys.platform == 'darwin':
+		 # defaultButton to the right on Mac
+		msg_box.addButton("Ok", QtGui.QMessageBox.AcceptRole | QtGui.QMessageBox.ButtonRole.RejectRole)
+	msg_box.exec_()
+
+
 
 if __name__ == "__main__":
 	app = QtGui.QApplication([])
+	showFilesDialog(None, [__file__], 'Happy Ballz')
+
 	dlg = MegaDialog(
 		None,
 		title='MegaDialog',
@@ -652,5 +681,3 @@ if __name__ == "__main__":
 	mainWidget.show()
 	filepath_unicode_check(mainWidget, u'c:/MyMovie/abc_æøå_ÆØÅ_xyz.ma')
 	mainWidget.hide()
-	#app.exec_()
-

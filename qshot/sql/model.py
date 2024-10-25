@@ -625,8 +625,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'', info={'name': 'Matte Paint'})
 	slatenames         = sq.Column(sq.Unicode(128),  default=u'', info={'no_events': True})
 	slate_count        = sq.Column(sq.Integer,       default=0)
-	var_groom          = sq.Column(sq.Unicode(128), default=u'')
-	var_look          = sq.Column(sq.Unicode(128), default=u'')
+	# var_groom          = sq.Column(sq.Unicode(128), default=u'') # extra tagColumn on Kardemomme, depr 2024-09
+	# var_look          = sq.Column(sq.Unicode(128), default=u'')  # extra tagColumn on Kardemomme, depr 2024-09
 
 ##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'') # hardly used at all
 ##		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))

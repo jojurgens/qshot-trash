@@ -12,6 +12,7 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_filters as sbf
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.datefilterbox.old_datebox as sidebar_datebox
+from qshot.gui.sidebar import sidebar_boxes
 import qshot.entities.assetfile.page.assetfile_folderlist as folderlist
 import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.statusWidgets as status_widgets
@@ -127,7 +128,7 @@ class MainSideBar(sidebar.SideBar):
 ##		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 ##		                                   self.config_page['project']['code'])
 ##		bx18[c.sb_tags] = {
-##		    'boxClass': sidebar_box2.TagFilterBox,
+##		    'boxClass': sidebar_boxes.TagFilterBox,
 ##		    'objectName': self.objectName()+'/box/tags',
 ##		    'values': tags,
 ##		    'maximumHeight': 150,
@@ -147,11 +148,11 @@ if 1:
 else:
 	SideBar = MainSideBar
 
-class StepBox(sidebar_box2.ListFilterBox):
+class StepBox(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.StepBox(Assetfile)')
 
 
-class LayerBox(sidebar_box2.ListFilterBox):
+class LayerBox(sidebar_boxes.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.LayerBox(Assetfile)')
 
 

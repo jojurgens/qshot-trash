@@ -103,8 +103,8 @@ class TreeItem(object):
 			k: v for k, v in self.rowObject.__dict__.items()
 			if not k.startswith('_')
 		} # type: ignore # keep local reference for debug
-		_isGroupingRow = self.isGroupingRow
-		if _isGroupingRow:
+
+		if self.isGroupingRow:
 			raise RuntimeError('Cannot get row data for Grouping rows')
 
 		itemX, colConfigX, rowDataX, cellDataX = \

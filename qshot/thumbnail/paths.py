@@ -103,11 +103,15 @@ def get_entity_thumbnail_path(entity, size=320, inject=False,
 		thumbnail = extract_thumbnail(entdict['version_latest'], inject=inject)
 	else:
 		thumbnail = extract_thumbnail(entdict, inject=inject)
-	if thumbnail:
-		if '%' in thumbnail['thumbnail_path']:
-			result = thumbnail['thumbnail_path'] % size
+
+	if isinstance(thumbnail, dict):
+		if thumbnail.get('thumbnail_path'):
+			if '%' in thumbnail['thumbnail_path']:
+				result = thumbnail['thumbnail_path'] % size
+			else:
+				result = thumbnail['thumbnail_path']
 		else:
-			result = thumbnail['thumbnail_path']
+			result = "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
 
 	if (not thumbnail or not result) and transparent_if_missing:
 		result = "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"

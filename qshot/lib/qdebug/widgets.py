@@ -201,16 +201,18 @@ def showTracebackDialog(parent,
 class TracebackDialog(QtGui.QDialog):
 	clicked = QtCore.pyqtSignal(str)
 
-	def __init__(self, parent,
-				 title = 'Error',
-				 message = "I'm Angry Now",
-				 detailsText = '',
-				 buttons = None,
-				 showOk = True,
-				 showYes = False,
-				 showCancel = True,
-				 showDialog = True
-				 ):
+	def __init__(
+	         self, parent,
+	         title = 'Error',
+	         message = "I'm Angry Now",
+	         detailsText = '',
+	         buttons = None,
+	         showOk = True,
+	         showYes = False,
+	         showCancel = True,
+	         showDialog = True,
+	         courier = False
+	    ):
 		import qshot.icons2 as qicons2
 		from qshot.ui.angry_error_ui import Ui_Form
 
@@ -228,6 +230,12 @@ class TracebackDialog(QtGui.QDialog):
 
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
+		if courier:
+			# Not working?
+			font = QtGui.QFont()
+			font.setFamily("Courier New")
+			self.gui.plainTextEdit.setFont(font)
+
 		self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
 		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
 		self.update(title, message, detailsText)

@@ -15,91 +15,90 @@ class ColumnConfig(shot_columns.ColumnConfig):
 	_insert_tasks_after_column = 'order'
 
 	def getColumnsData(self):
+		t = 'Task.'
+		ct = 'Current Task\n'
 		self._columns_config = [
-		    ('thumbnail',      '',          'filmstrip',   False,    {}),
-		    ('id',             'id',        'id',          False, {'hidden': True}),
-		    ('code',           'Order',     'int',         False, {'dataSetter': self._dataSetter_code}),
-		    ('seqname',        'Sequence',  'str',         True,  {'hidden': True}),
-		    ('shotname',       'Shot',      'str',         True,  {'hidden': True}),
-		    ('link_type',      'Link\nType','str',         True,  {'hidden': True}),
+            ('thumbnail',      '',          'filmstrip',   False,    {}),
+            ('id',             'id',        'id',          False, {'hidden': True}),
+            ('code',           'Order',     'int',         False, {'dataSetter': self._dataSetter_code}),
+            ('seqname',        'Sequence',  'str',         True,  {'hidden': True}),
+            ('shotname',       'Shot',      'str',         True,  {'hidden': True}),
+            ('link_type',      'Link\nType','str',         True,  {'hidden': True}),
 
-		    stepstatus.StepColumn(   code='Version.step',
-		                             nicename='Step',
-		                             cellDelegateArgs={'narrowColumnIconOnly': 60}),
-		    #stepstatus.StatusColumn2(code='Version.status',
-		    #                         nicename = 'Version\nStatus',
-		    #                         cellContextMenu = stepstatus.StatusContextMenu2,
-		    #                         cellContextMenuArgs = {'entity_type': 'Version'},
-		    #                         cellDelegateArgs = {'narrowColumnIconOnly': 60}),
-		    stepstatus.StatusColumn2(
-				code='Task.status',
-				nicename='Task\nStatus',
-				cellContextMenu = stepstatus.StatusContextMenu2,
-				cellContextMenuArgs = {'entity_type': 'Task'},
-				cellDelegateArgs = {'narrowColumnIconOnly': 60}
-			),
-		    version_cell.VersionColumn(
-				code = 'version',
-				nicename = 'Version',
-				hidden=False
+            stepstatus.StepColumn(
+                code='Version.step', nicename='Step', cellDelegateArgs={'narrowColumnIconOnly': 60}
+             ),
+            stepstatus.StatusColumn2(
+                code='Task.status',
+                nicename='Task\nStatus',
+                #cellContextMenu = stepstatus.StatusContextMenu2,
+                #cellContextMenuArgs = {'entity_type': 'Task'},
+                cellDelegateArgs = {'narrowColumnIconOnly': 60}
+            ),
+            version_cell.VersionColumn(
+				code = 'version', nicename = 'Version', hidden=False
 			),
 
-		    ('name',                    '',                               'str'      , False, {'hidden': True, 'private': True}),
-		    ('comment',                 '',                               'str'      , True,  {'singleClick': False}),
+            ('name',                 '',                 'str',       False, {'hidden': True, 'private': True}),
+            ('comment',              '',                 'str',       True,  {'wordwrap': True, 'html': True, 'singleClick': False}),
 
-		    #('Version.layer',          'Version\nLayer',                  'str'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.length',         'Version\nLength',                 'int'      , False, {'hidden': True,  'columnGroup': 'Version'}),
-		    ('Version.master',         'Version\nMaster',                 'bool'     , False, {'hidden': True,  'columnGroup': 'Version'}),
-		    ('Version.newest',         'Version\nDate',                   'datetime' , False, {'hidden': False, 'columnGroup': 'Version'}),
-		    ('Version._metadata',      'Version\nData',                   'str'      , False, {'hidden': True,
-		                                                                                       'html': True,
-		                                                                                       'dataSetter': versionmeta.dataSetter_versionMetaData,
-		                                                                                       'textColor': Color2('lightgrey')}),
-		    #('Version.path_movie',     'Version\nMovie Path',             'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
-		    #path_columns.PathColumn('Version.path_movie', 'Version\nMovie Path', datatype='str', columnGroup='Version', editable=False),
-		    #path_columns.PathColumn('Version.path_base',  'Version\nPath', datatype='str', columnGroup='Version', editable=False),
+            ('Version.length',      'Version\nLength',   'int',       False, {'hidden': True,  'columnGroup': 'Version'}),
+            ##('Version.master',      'Version\nMaster',   'bool',      False, {'hidden': True,  'columnGroup': 'Version'}),
+            ('Version.newest',      'Version\nDate',     'datetime',  False, {'hidden': False, 'columnGroup': 'Version'}),
+            ##('Version._metadata',   'Version\nData',     'str',       False, {'hidden': True, 'html': True,
+            ##                                                                  'dataSetter': versionmeta.dataSetter_versionMetaData,
+            ##                                                                  'textColor': Color2('lightgrey')}),
 
-		    ('Version.path_base',      'Version\nPath',                   'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
-		    #('Version.path_fullres',   'Version\nPath_fullres',           'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
-		    #('Version.path_proxy',     'Version\npath_proxy',             'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
-		    #('Version.path_root',      'Version\npath_root',              'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+            ('Version.path_base',   'Version\nPath',        'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
 
-		    ('Version.source_in',      'Version\nSource In',              'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
-		    ('Version.source_out',     'Version\nSource Out',             'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
+            ('Version.source_in',   'Version\nSource In',   'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
+            ('Version.source_out',  'Version\nSource Out',  'int'      , False, {'hidden': True, 'columnGroup': 'Version'}),
+            task_summary.TaskSummaryColumn('layout', hidden=True),
+            task_summary.TaskSummaryColumn('block', hidden=True),
+            task_summary.TaskSummaryColumn('anim', hidden=True),
+            task_summary.TaskSummaryColumn('cache_anim', hidden=True),
+            task_summary.TaskSummaryColumn('cfxsim', hidden=True),
+            task_summary.TaskSummaryColumn('slaprender', hidden=True),
+            task_summary.TaskSummaryColumn('vfx', hidden=True),
+            task_summary.TaskSummaryColumn('light', hidden=False),
+            task_summary.TaskSummaryColumn('preview', hidden=True),
+            task_summary.TaskSummaryColumn('render', hidden=True),
+            task_summary.TaskSummaryColumn('comp', hidden=False),
 
-		    #('Version.tagstr',         'Version\nTags',                   'str'      , False, {'hidden': False, 'columnGroup': 'Version'}),
-
-		    task_summary.TaskSummaryColumn('layout', hidden=True),
-		    task_summary.TaskSummaryColumn('block', hidden=True),
-		    task_summary.TaskSummaryColumn('anim', hidden=True),
-		    task_summary.TaskSummaryColumn('cache_anim', hidden=True),
-		    task_summary.TaskSummaryColumn('cfxsim', hidden=True),
-		    task_summary.TaskSummaryColumn('slaprender', hidden=True),
-		    task_summary.TaskSummaryColumn('vfx', hidden=True),
-		    task_summary.TaskSummaryColumn('light', hidden=False),
-		    task_summary.TaskSummaryColumn('preview', hidden=True),
-		    task_summary.TaskSummaryColumn('render', hidden=True),
-		    task_summary.TaskSummaryColumn('comp', hidden=False),
-
-		    ('Task.code',              'Current Task\nName',              'str'      , False, {'hidden': True, 'columnGroup': 'Current Task'}),
-		    ('Task.id',                'Current Task\nId',                'int'      , False, {'hidden': True, 'columnGroup': 'Current Task'}),
-		    ('Task.usernames',         'Current Task\nUser',              'str'      , False, {'hidden': True, 'columnGroup': 'Current Task'}),
-		    ('Task.bid_days',          'Current Task\nBid Days',          'float'    , False, {'hidden': True, 'columnGroup': 'Current Task'}),
-		    ('Task.'+c.TASK_WORKED,    'Current Task\nWorked',            'float'    , False, {'hidden': True, 'columnGroup': 'Current Task'}),
-		    ('Task.'+c.TASK_REMAIN,    'Current Task\nRemain',            'float'    , False, {'hidden': True, 'columnGroup': 'Current Task'}),
-		    ('Task.status_changed',    'Current Task\nStatus Changed',    'datetime' , False, {'hidden': False, 'columnGroup': 'Current Task'}),
-		    ('Task.status_changed_by', 'Current Task\nStatus Changed By', 'str'      , False, {'hidden': False, 'columnGroup': 'Current Task'}),
+            (t+'code',              ct+'Name',              'str'      , False, {'hidden': True, 'columnGroup': 'Current Task'}),
+            (t+'id',                ct+'Id',                'int'      , False, {'hidden': True, 'columnGroup': 'Current Task'}),
+            (t+'usernames',         ct+'User',              'str'      , False, {'hidden': True, 'columnGroup': 'Current Task'}),
+            (t+'bid_days',          ct+'Bid Days',          'float'    , False, {'hidden': True, 'columnGroup': 'Current Task'}),
+            (t+ c.TASK_WORKED,      ct+'Worked',            'float'    , False, {'hidden': True, 'columnGroup': 'Current Task'}),
+            (t+ c.TASK_REMAIN,      ct+'Remain',            'float'    , False, {'hidden': True, 'columnGroup': 'Current Task'}),
+            (t+'status_changed',    ct+'Status Changed',    'datetime' , False, {'hidden': False, 'columnGroup': 'Current Task'}),
+            (t+'status_changed_by', ct+'Status Changed By', 'str'      , False, {'hidden': False, 'columnGroup': 'Current Task'}),
 
 
-		    ('project_id',              'Project\nId',                    'int'      , True,  {'hidden': True, 'columnGroup': 'Auditing'}),
-		    ('playlist_id',             'PlayList\nId',                   'int'      , True,  {'hidden': True, 'columnGroup': 'Auditing'}),
-		    ('sequence_id',             'Sequence\nId',                   'int'      , True,  {'hidden': True, 'columnGroup': 'Auditing'}),
-		    ('version_id',              'Version\nId',                    'int'      , True,  {'hidden': True, 'columnGroup': 'Auditing'}),
-		    ('shot_id',                 'Shot\nId',                       'int'      , True,  {'hidden': True, 'columnGroup': 'Auditing'}),
-		    ('created_by_str',          'Added\nBy',                      'str'      , False, {}),
-		    ('created_on',              'Added\nOn',                      'datetime' , False, {}),
+            ('project_id',              'Project\nId',                    'int'      , True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+            ('playlist_id',             'PlayList\nId',                   'int'      , True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+            ('sequence_id',             'Sequence\nId',                   'int'      , True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+            ('version_id',              'Version\nId',                    'int'      , True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+            ('shot_id',                 'Shot\nId',                       'int'      , True,  {'hidden': True, 'columnGroup': 'Auditing'}),
+            ('created_by_str',          'Added\nBy',                      'str'      , False, {}),
+            ('created_on',              'Added\nOn',                      'datetime' , False, {}),
 
 		]
+
+		#stepstatus.StatusColumn2(code='Version.status',
+		#                         nicename = 'Version\nStatus',
+		#                         cellContextMenu = stepstatus.StatusContextMenu2,
+		#                         cellContextMenuArgs = {'entity_type': 'Version'},
+		#                         cellDelegateArgs = {'narrowColumnIconOnly': 60}),
+		#('Version.layer',          'Version\nLayer',    'str',      , False, {'hidden': True, 'columnGroup': 'Version'}),
+		#('Version.path_movie',     'Version\nMovie Path',             'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+		#path_columns.PathColumn('Version.path_movie', 'Version\nMovie Path', datatype='str', columnGroup='Version', editable=False),
+		#path_columns.PathColumn('Version.path_base',  'Version\nPath', datatype='str', columnGroup='Version', editable=False),
+		#('Version.path_fullres',   'Version\nPath_fullres',           'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+		#('Version.path_proxy',     'Version\npath_proxy',             'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+		#('Version.path_root',      'Version\npath_root',              'str'      , False, {'hidden': True, 'columnGroup': 'Version', 'wordwrap': True}),
+		#('Version.tagstr',         'Version\nTags',                   'str'      , False, {'hidden': False, 'columnGroup': 'Version'}),
+
 		return self._columns_config
 
 	def getSettingsData(self):

@@ -39,6 +39,8 @@ if __name__=='__main__' and (_qshot_bootstrap.MAC or _qshot_bootstrap.FAKE_MAC):
 
 
 if __name__=='__main__':
+	import _init_qt
+	_init_qt._AI = False
 	qapp, splashscreen = _init_qt.show_qshot_splashscreen(
 		'qclock', max_dimensions = [500, 600]
 	)

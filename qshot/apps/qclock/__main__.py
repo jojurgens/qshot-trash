@@ -3,8 +3,9 @@ import sys
 
 if __name__=='__main__':
 	def _showSplashScreen():
-		from _init_qt import show_qshot_splashscreen
-		qapp, splashscreen = show_qshot_splashscreen(
+		import _init_qt
+		_init_qt._AI = False
+		qapp, splashscreen = _init_qt.show_qshot_splashscreen(
 			'qclock.jpg' if os.name=='nt' else 'qclock.png',
 			applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
 			max_dimensions = [500, 600]
@@ -24,12 +25,12 @@ if __name__=='__main__':
 	# Hack: Logging is inited automatically when _qshot_bootstrap is imported, so
 	# force some options by injecting args into sys.argv
 	sys.argv.extend([
-		#'-log_broadcast',
 		# '-testdb',
+		'-log_broadcast',
 		#'-log_prints',
 		#'-log_to_stdout',
-		#'-loglevel', 'INFO',
-		#'-logwindow',
+		'-loglevel', 'DEBUG',
+		'-logwindow',
 		#'-log_all',
 		'-log_format_template', "%(levelname)8s %(funcName)35s %(message)s"
 	])

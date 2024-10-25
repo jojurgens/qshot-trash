@@ -20,7 +20,7 @@ class NukeActions(QtCore.QObject):
 	# dbconfig
 	nukeVersions = [
 		('12.1v1', False, False), ('12.1v1', True, False), ('12.1v1', False, True),
-		('14.0v2', False, False), ('14.0v2', True, False), ('14.0v2', False, True),
+		('15.1v3', False, False), ('15.1v3', True, False), ('15.1v3', False, True),
 		#('13.2v3',   False, False), ('13.2v3',   True, False), ('13.2v3',   False, True)
 	]
 
@@ -232,7 +232,7 @@ class NukeActions(QtCore.QObject):
 
 def buildNukeMenu(parentMenu, shots):
 	nukeMenu = QtGui.QMenu(parentMenu)
-	nukeMenu.setTitle('Nuke (n)')
+	nukeMenu.setTitle('Nuke (N)')
 	nukeMenu.setIcon(qicons.logos.nuke7.QIcon)
 	if isinstance(parentMenu, QtGui.QMenu):
 		parentMenu.addMenu(nukeMenu)

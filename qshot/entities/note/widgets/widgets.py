@@ -319,7 +319,6 @@ class NoteStepCombo(EntityCombo):
 			self.clear()
 			self._log.nag("No entity - clear steps")
 			return
-		link_type = ctx.get_link_type()
 
 		steps = config_tasks.get_steps(ctx.get_link_type(), ctx.projectname)
 		stepcodes = [x['code'] for x in steps]

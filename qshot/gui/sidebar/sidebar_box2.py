@@ -401,7 +401,7 @@ class ComboFilterBox(Box2):
 		# breakpoint helper
 		return super(ComboFilterBox, self)._getSettingsData()
 
-
+'''
 class ListFilterBox(Box2):
 	"""
 	A QFrame with a listwidget. The box class itself has only a few some
@@ -677,7 +677,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 		qgrid_methods.selectIndexes(self, indexes, blockSignals=True)
 		if emitSignals:
 			self.signal_selectionChanged.emit(self.what)
-
+'''
 
 class TaskFilterBox(Box2):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.TaskFilterBox')
@@ -729,7 +729,7 @@ class TaskFilterBox(Box2):
 		qshot.RAISE_HELL('Well, hello there')
 		qshot.RAISE_HELL('TaskBox getGuiValues')
 
-
+'''
 class TagFilterBox(ListFilterBox):
 	# Deleted failed attempt at using XMultiTagDelegate in TagFilterBox, 2018-04-05
 	def __init__(self, *args, **kwargs):
@@ -832,8 +832,9 @@ class TagFilterBox(ListFilterBox):
 
 	def appPrefs_boxApplyState(self, *args, **kwargs):  # breakpoint
 		ListFilterBox.appPrefs_boxApplyState(self, *args, **kwargs)
-
+'''
 def _demos():
+	from qshot.gui.sidebar import sidebar_boxes
 	qapp = None
 	if not QtGui.QApplication.instance():
 		qapp = QtGui.QApplication([])
@@ -866,15 +867,17 @@ def _demos():
 			'what': 'step'}
 
 
-		widget = TagFilterBox(mainWidget, boxObjectName='bx/skdoi0id',
-							  values = [(x, None) for x in ANIMALS[:10]],
-							  what = 'fuck',
-							  appPrefsPassToBox = {},
-							  setHeightFromItemCount= True)
+		widget = sidebar_boxes.TagFilterBox(
+			mainWidget, boxObjectName='bx/skdoi0id',
+			values = [(x, None) for x in ANIMALS[:10]],
+			what = 'fuck',
+			appPrefsPassToBox = {},
+			setHeightFromItemCount= True
+		)
 		mainLayout.addWidget(QtGui.QLabel('TagFilterBox'))
 		mainLayout.addWidget(widget)
 
-		widget = ListFilterBox(mainWidget, **stepArgs)
+		widget = sidebar_boxes.ListFilterBox(mainWidget, **stepArgs)
 		mainLayout.addWidget(QtGui.QLabel('ListFilterBox'))
 		mainLayout.addWidget(widget)
 

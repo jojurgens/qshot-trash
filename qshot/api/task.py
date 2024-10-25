@@ -314,12 +314,24 @@ def _deprecated_create_update(step, entities, return_entities=False, **kwargs):
     This does not check if entities already have tasks of given step; it
     assumes that the caller has figured that out already.
 
-    Edit 2018-02-27: That's a SERIOUS bug, because sometimes user creates tasks
-    in gui, and it fails to refresh - or doesn't refresh in time - before she
-    tries to create the tasks again, thinking they weren't created
+	- **Process**:
+	  - Ensures entities are in the correct format.
+	  - Differentiates between tasks and other entities.
+	  - Fetches existing tasks if any.
+	  - Fetches the entities that tasks will be linked to.
+	  - Creates new tasks for entities that don't have one for the specified step.
+	  - Updates the tasks with the provided kwargs.
+	  - Returns the tasks either as entities or records.
 
-    Edit 2024-10-15: FUCKING FIX THIS
-        (actually, api2 has MUCH better create/update tasks functionality, so switch to that)
+
+	"""
+	#
+	"""
+	Edit 2018-02-27: That's a SERIOUS bug, because sometimes user creates tasks
+	in gui, and it fails to refresh - or doesn't refresh in time - before she
+	tries to create the tasks again, thinking they weren't created
+	Edit 2024-10-15: FUCKING FIX THIS
+		(actually, api2 has MUCH better create/update tasks functionality, so switch to that)
 	"""
 	if not isinstance(entities, (list, tuple)):
 		entities = [entities]

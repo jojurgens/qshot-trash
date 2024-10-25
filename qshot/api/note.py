@@ -22,7 +22,7 @@ from . import _base as base
 from .update import _set_record_value
 
 
-def create(subject        = '',
+def create(subject        = '', # booger
 		   content        = '',
 		   author         = '',
 		   status         = '',

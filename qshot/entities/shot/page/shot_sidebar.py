@@ -18,6 +18,7 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
 import qshot.gui.sidebar.datefilterbox.old_datebox as sidebar_datebox
+from qshot.gui.sidebar import sidebar_boxes
 
 
 class SideBar(sidebar.SideBar):
@@ -55,7 +56,7 @@ class SideBar(sidebar.SideBar):
 		)
 
 		bx18[c.sb_tags] = {
-		    'boxClass': sidebar_box2.TagFilterBox,
+		    'boxClass': sidebar_boxes.TagFilterBox,
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tags Beta',

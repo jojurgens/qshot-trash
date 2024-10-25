@@ -13,14 +13,12 @@ except ImportError:
 from qshot import Path
 from qshot import loggers
 
-if 'FUCK YOU' in __file__.lower():
-	_base = qshot.core.application2.Application2
-else:
-	_base = qshot.core.Application
+if qshot.TYPE_CHECKING:
+	from qshot.gui.pages.entity_page import EntityPage
 
 LOG = loggers.getLogger(__name__)
 
-class QshotApp(_base):
+class QshotApp(qshot.core.Application):
 	_app_id_2018 = ['Qshot', qshot.__id2__]
 
 	_beta = {
@@ -99,6 +97,7 @@ class QshotApp(_base):
 	def __gui_interaction(): pass
 
 	def page(self):
+		# type: () -> EntityPage |
 		#qshot.RAISE_HELL('old app page()')
 		if self.window:
 			return self.window.currentPage()

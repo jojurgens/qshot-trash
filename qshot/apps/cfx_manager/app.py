@@ -1,6 +1,7 @@
 
 from typing import Union as un, Optional as op
 
+from qshot import Path
 import qshot.qt.all as qt
 from qshot.apps.cfx_manager import reader as cfx_reader
 from qshot.apps.cfx_manager import data as cfx_data
@@ -64,7 +65,6 @@ class CFxManager(object):
         }
         """
         assert data is self.qshot_data
-##        self.save()
         houdini_data = cfx_data.qshot_to_houdini(data)
 
         # HENRY DOES HIS THING
@@ -74,16 +74,9 @@ class CFxManager(object):
         # Qshot doesn't normally use the Studio package, so init a
         # temporary studio environment in order to import required modules
         # from their default locations.
-        from studio.environment.temp_env import StudioEnv
-        with StudioEnv('houdini', project, qsd='dev'):
+        from qshot.filesys.qsd_commands import write_usd_metadata
+        filepaths = write_usd_metadata(project, houdini_data)
 
-            import qshot.core.support
-            qshot.core.support.Environment.get('houdini', project, qsd='dev')
-
-            import qsd.builders.metadata.write_usd_metadata as wum # type: ignore
-            filepaths = wum.write_data('cfx', houdini_data)
-
-        from qshot import Path
         import sys
         filepath = Path(filepaths[0])
         from qshot.qt import QtGui

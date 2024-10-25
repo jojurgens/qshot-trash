@@ -1375,7 +1375,7 @@ class EntityPage(object):
 		elif what == 'showBurndown':
 			if sys.version_info.major==3:
 				from qshot.apps.burndown.plotly_chart import dialog
-				dialog(self.widget, self.project.code)
+				dialog(self.widget, self.project['code'])
 			else:
 				self.showAppMessage('warn', 'Py2old', 'Python 3 only!')
 

@@ -6,6 +6,7 @@ FPS_25 = 25
 FPS_30 = 30
 ENTITY_TYPE = 'entity_type'
 HASH_TYPE = 'entity_type'
+ETYPE = 'entity_type'
 STEP_SEPARATOR = '_'
 JOIN_OPERATOR = '>#>'
 JOIN_PATH = 'join_path'
@@ -151,6 +152,7 @@ EXPORT_FREDSFUNKYFLYER = 'fredsfunkyflyer'
 EXPORT_CSV = 'export_excel_2019'
 EXPORT_EDL = 'export_edl'
 SUBMIT_CACHE = 'SUBMIT_CACHE'
+WRITE_QSD_META = 'write_qsd_meta'
 EXPORT_MOV  = 'export_single_mov'
 EXPORT_EDITORIAL_MOV = 'export_editorial_mov'
 

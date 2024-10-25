@@ -1,18 +1,18 @@
 from qshot.qt import QtGui
 import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_toolbar as shot_toolbar
-import qshot.qt.qthelpers as qth
+##import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.widgets as widgets
-from qshot.qt.style import stylesheet
-from qshot.sql.model import Playlist, Project
-from datetime import datetime
+##from qshot.qt.style import stylesheet
+##from qshot.sql.model import Playlist, Project
+##from datetime import datetime
 
 class ToolBar(shot_toolbar.ToolBar):
 	page_type = 'PlayItem'
 
 	def _addToolBarItemsFirst(self):
-		butt = widgets.createCommandButton(
+		widgets.createCommandButton(
 			self.mainLayout,
 			"Add Shots",
 			lambda *x: self.signal_command.emit(

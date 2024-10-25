@@ -210,22 +210,8 @@ class ColumnsDialog(QtGui.QDialog):
 				QtGui.QMessageBox.information(
 					self, 'Yep yep yep', 'Copied data')
 			else:
-				msg_box = QtGui.QMessageBox()
-				msg_box.setText('Saved file to %s' % filepath)
-
-				if sys.platform != 'darwin':
-					 # defaultButton to the left on Windows/Linux, or Randi will be angry
-					msg_box.addButton("Ok", QtGui.QMessageBox.AcceptRole)
-
-				show_file_button = msg_box.addButton("Show File", QtGui.QMessageBox.ActionRole)
-				open_file_button = msg_box.addButton("Open File", QtGui.QMessageBox.ActionRole)
-				show_file_button.clicked.connect(lambda: Path(filepath).selectfile())
-				open_file_button.clicked.connect(lambda: Path(filepath).startfile())
-
-				if sys.platform == 'darwin':
-					 # defaultButton to the right on Mac
-					msg_box.addButton("Ok", QtGui.QMessageBox.AcceptRole)
-				msg_box.exec_()
+				from qshot.qt.widgets.dialogs import fileSavedDialog
+				fileSavedDialog(self, filepath)
 		self.goForItBaby.emit(saveFormat, self.selectedRows.isChecked(), items, callback)
 
 	def close(self):

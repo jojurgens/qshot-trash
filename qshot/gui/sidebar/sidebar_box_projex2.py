@@ -64,7 +64,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 	"""
 	Copy of ListFilterBox. Cleaning out various trash, then we'll make it
 	more standalone. This is used for filter widgets in some sidebars. It is
-	similar to `qshot.gui.sidebar.sidebar_box2.ListFilterBox`, which is being
+	similar to `qshot.gui.sidebar.sidebar_boxes.ListFilterBox`, which is being
 	phased out. The box widget has a listWIdget, usually
 	`XTreeFilterWidget2`,and may contain exctra widgets in addition to that.
 

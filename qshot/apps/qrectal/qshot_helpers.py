@@ -17,6 +17,8 @@ class QsTask(qshot.sdict):
         self.status = data['status']
         self.bid_days = data['bid_days']
         self.days_adjust = data['days_adjust']
+        self.start_date = data['start_date']
+        self.due_date = data['due_date']
         self.pj = data['pj']
 
         if USE_FUNKY_CLASSES:
@@ -82,10 +84,6 @@ def get_qshot_data(projectcode):
 
     # Execute the SQL query
     def do_raw():
-        """Result looks like this:
-
-        [PISS
-        """
         tm = time.time()
         sqlquery = """SELECT
             seq.id            AS 'sequence.id',
@@ -103,6 +101,8 @@ def get_qshot_data(projectcode):
             tsk.status        AS 'task.status',
             tsk.bid_days      AS 'task.bid_days',
             tsk.days_adjust   AS 'task.days_adjust',
+            tsk.start_date    AS 'task.start_date',
+            tsk.due_date      AS 'task.due_date',
             tsk.pj            AS 'task.pj',
             usr.id            AS 'user.id',
             usr.pj            AS 'user.pj',
@@ -181,6 +181,9 @@ def get_qshot_data(projectcode):
                         k.split('.')[-1]: v for k, v in row.items()
                         if k.startswith('user')
                     }
+            else:
+                seq_entry['tasks'] = {}
+                print('No TASKSKS ')
 
         seqlist = sorted(seq_dict.values(), key=lambda x: x['code'])
         for seq in seqlist:

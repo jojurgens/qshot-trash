@@ -28,23 +28,23 @@ from qshot.qsix import basestring
 if __name__=='__main__':
 	import sys
 	import qshot
-	import qshot.api.retire
-	from qshot.sql.model import TaskWork
-	#from qshot.sql import events
-	#events.NO_EVENTS2 = True
-	#qshot.api.retire.retire_task(312891) # nimesh avspass
-	#qshot.api.retire.retire_task(312921) # nimesh avspass
-	taskworks = [
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-04', hours=7.5, id=121118),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-12', hours=7.5, id=121121),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-14', hours=7.5, id=121123),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-04', hours=7.5, id=121568),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-12', hours=7.5, id=121571),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-14', hours=7.5, id=121573),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Yaprak\2023-04-04', hours=7.5, id=122677)
-	]
-	for tw in taskworks:
-		qshot.api.retire.retire_taskwork(tw)
+	import qshot.api.retire as this
+	from qshot.sql.model import TaskWork, Task, Shot
+	shot = Shot.find_one(Shot.id==62706)
+
+	this.retire_shot(shot)
+
+	# Deleting tasks:
+	"""
+	kill = (365578,360650,312590,312907)
+	tasks = Task.find(Task.id.in_(kill))
+	for t in tasks:
+		print('{code} id:{id}, status: {status}, cr: {created_at},  upd: {updated_at}'.format(**t.DATA))
+		print('    ', t.taskwork, t.taskgroup, t.users)
+
+	for t in tasks:
+		qshot.api.retire.retire_task(t)
+	"""
 	sys.exit(0)
 
 from qshot import loggers
@@ -409,21 +409,12 @@ def retire_shot(rec, commit=True):
 	seq = rec.sequence
 	if seq:
 		assert rec in seq.shots
-	##rec.sequence = None
 
 	_unlink_parents(rec)
 
-	# old subshots functionality. Deprecated
-	####if rec.parent:
-	####	rec.parent
-	##parent = rec.parent
-    ##
-	##rec.parent = None
-	##rec.children = []
 	if seq:
 		assert rec not in seq.shots
 	assert not rec.seqname
-	#retire.add_to_session()
 
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
@@ -810,23 +801,24 @@ def retire_note(rec, commit=True):
 	# a shot, and a note is linked to it, but also to a sequence? Liekwise with
 	# notes on shots/versions, assets/assetfiles etc
 	rec = resolve_one('Note', rec)
-	retire = Retired(entity_type=rec.__tablename__,
-	                 entity_id = rec.id,
-	                 code = rec.code,
-	                 projectname = rec.projectname,
-	                 data = {'author': rec.author,
-	                         'shots':      [x.id for x in rec.shots],
-	                         'assets':     [x.id for x in rec.assets],
-	                         'tasks':      [x.id for x in rec.tasks],
-	                         'assetfiles': [x.id for x in rec.assetfiles],
-	                         'movies':     [x.id for x in rec.movies],
-	                         'scenes':     [x.id for x in rec.scenes],
-	                         'slates':     [x.id for x in rec.slates],
-	                         'sequences':  [x.id for x in rec.sequences],
-	                         'takes':      [x.id for x in rec.takes],
-	                         'versions':   [x.id for x in rec.versions],
-	                         'project_id': rec.project_id,
-	                         'environment': qshot.get_environment(minimal=True) })
+	retire = Retired(
+	    entity_type=rec.__tablename__,
+	    entity_id = rec.id,
+	    code = rec.code,
+	    projectname = rec.projectname,
+	    data = {
+	        'author': rec.author,
+	        'shots':      [x.id for x in rec.shots],
+	        'assets':     [x.id for x in rec.assets],
+	        'tasks':      [x.id for x in rec.tasks],
+	        'assetfiles': [x.id for x in rec.assetfiles],
+	        'slates':     [x.id for x in rec.slates],
+	        'sequences':  [x.id for x in rec.sequences],
+	        'versions':   [x.id for x in rec.versions],
+	        'project_id': rec.project_id,
+	        'environment': qshot.get_environment(minimal=True)
+	    }
+	)
 	retire.add_to_session()
 	_prnt(rec)
 
@@ -835,17 +827,15 @@ def retire_note(rec, commit=True):
 	rec.retired = True
 	rec.project = None
 
-	for col in ['assetfiles',
-	            'assets',
-	            'movies',
-	            'scenes',
-	            'sequences',
-	            'shots',
-	            'takes',
-	            'tasks',
-	            'slates',
-	            'versions']:
-		#col = getattr(rec, 'shots')
+	for col in [ # rec.columns(relationships=True, columns=False)
+	        'assetfiles',
+	        'assets',
+	        'sequences',
+	        'shots',
+	        'tasks',
+	        'slates',
+	        'versions'
+	    ]:
 		if rec[col]:
 			rec[col] = []
 

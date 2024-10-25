@@ -1,14 +1,6 @@
-# Collecting all columns that use icons. Not much in use yet
-from __future__ import division
-import time
-
+from __future__ import division # yes
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt
-##import qshot.config.tasks as config_tasks
-##import qshot.icons2 as qicons
-##
-##import qshot.qgrid.delegates as qgrid_delegates
-##import qshot.qgrid.columns as qgrid_columns
 
 
 class IconTextDelegate(qgrid.delegates.BaseDelegate):
@@ -70,26 +62,6 @@ class IconTextDelegate(qgrid.delegates.BaseDelegate):
 		                     Qt.AlignLeft | Qt.AlignTop, value)
 		painter.restore()
 
-##		if colConfigX.code=='project_entity': # Note page hack - perhaps actual painting should be separate method
-##			d = rowDataX
-##			painter.drawText(r.x() + 22,
-##						     r.y() + 2,
-##						     r.width() - 6,
-##						     r.height() - 2,
-##						     Qt.AlignLeft | Qt.AlignTop,
-##						     d['link_code'] or '')
-##			fontColor = QtGui.QColor(155,155,155)
-##			painter.setPen(fontColor.toRgb())
-##			painter.drawText(r.x() + 2,
-##						     r.y() + 22,
-##						     r.width() - 6,
-##						     r.height() - 2,
-##						     Qt.AlignLeft | Qt.AlignTop,
-##						     '(%s)' % d['projectname'])
-##		else:
-##			if r.height()<30 and colConfigX.code in ('start_date','due_date'):
-##				# cheap hack - dont draw both lines of text when row height is < 30
-##				value = value.split('\n')[0]
 
 class IconTextDelegate_scaleIcon(IconTextDelegate):
 	def _doPaint(self, painter, icon, value, x, y, width, height, iconPos, textPos,

@@ -1,5 +1,27 @@
-from projectal import Project, Task, Staff, Stage
+from projectal import Project, Task, Staff, Stage, api
 from . import simple_model
+import qshot.apps.qrectal.bootstrap
+
+
+def rest_match(what, filter, keys=None, start=0, limit=-1):
+     if not keys:
+          keys = ['uuId']
+     if 'uuId' not in keys:
+          keys.append('uuId')
+     WHAT = what.upper()
+     columns = [[f'{WHAT}.{k}'] for k in keys]
+     for filth in filter:
+          if not filth[0].startswith(WHAT):
+               filth[0] = f'{WHAT}.{filth[0]}'
+
+
+     result = api.post(
+        '/api/query/match',
+        {'start': start, 'limit': limit, 'select': columns, 'filter': filter}
+     )
+     result2 = [dict(zip(keys, row)) for row in result]
+     return result2
+
 
 def extract_projectdata(projectlist:list[Project], print_=True) -> list[dict]:
     """ Make a less noisy list/dict of project data with all empty fields removed """
@@ -30,7 +52,11 @@ def extract_projectdata(projectlist:list[Project], print_=True) -> list[dict]:
             #        text += '\n' + (' ' * 31) + '%s: %s' % (k, dt.datetime.fromtimestamp(pp[k] / 1000))
             print(text)
     return projectdata
-
+if __name__=='__main__':
+     a = rest_match('Task', [['identifier', 'eq', 'tsk/358843']])
+     b = rest_match('Task', [['identifier', 'eq', 'tsk/376069']])
+     a
+'''
 def get_projects():
     # Get list of project ids
     # Figuring out list() and get() here took a while
@@ -109,3 +135,4 @@ def get_that_filthy_task():
         filter=[["TASK.uuId", "eq", 'eceef97e-1184-43df-bd1d-2091ff59604b']],
         links=['staff', 'stage'],#, 'predecessor_task', 'stage']
     )
+'''
