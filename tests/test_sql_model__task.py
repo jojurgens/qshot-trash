@@ -61,14 +61,14 @@ class test_Model_Task(unittest.TestCase):
 		TASK.add_to_session()
 		TASK.commit()
 		assert TASK.usernames == ''
-		assert TASK.status == ''
+		assert TASK.status == 'wtg'
 
 	def test_validator_user(self):
 		if os.getenv('QSHOT_SQLITE'):
 			warnings.warn('test_validator_user cannot run properly when using sqlite')
 
 		users = _setup_testdata.create_users({}, commit=False)
-		users = list(users['users'].values())
+		users = list(users.values())
 
 		TASK2 = m.Task('s1_anim', step='anim')
 		TASK2.users = users

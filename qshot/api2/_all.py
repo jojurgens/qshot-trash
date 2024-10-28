@@ -4,8 +4,8 @@
 from __future__ import absolute_import as _absolute_import
 import time, os, sys
 
-
-if ('-api2' in sys.argv or os.getenv('UNITTEST_API2')) and 'api2' not in __file__:
+import qshot as _qshot
+if (_qshot._API2 or os.getenv('UNITTEST_API2')) and 'api2' not in __file__:
 	from qshot.api import WrongApi
 	raise WrongApi('Wrong api')
 
@@ -112,10 +112,10 @@ from . import entitylist
 from . import entitylist_base
 #from . import find
 from . import gallery
+from . import note
 from . import mail
 from . import mail_templates
 from . import movie
-from . import note
 from . import project
 from . import publish
 from . import query

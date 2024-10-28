@@ -128,7 +128,10 @@ class QuerySet(object):
 			if not os.getenv('RUNNING_UNITTEST') and qshot.debug.EXCEPTIONS['api']: # pragma: no cover
 				raise RuntimeError('conditions')
 
-			conditions = {FILTER_OPERATOR: ALL, CONDITIONS: fancyfilters}
+			if fancyfilters:
+				conditions = {FILTER_OPERATOR: ALL, CONDITIONS: fancyfilters}
+			else:
+				assert joins or joins2
 
 		elif isinstance(fancyfilters, dict): # pragma: no cover
 			qshot.RAISE_HELL('fancyfilters argument is actu7ally conditions') # 2022-07

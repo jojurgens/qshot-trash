@@ -186,6 +186,8 @@ def do_condition(table, condition, cond_joins, debug=None):
 					expr_list.append(expression)
 				if join:
 ##					qshot.RAISE_HELL('shouldnt return anything, should it?')
+					# Add table.column to list of joins, eg Shot.assets
+					# FixMe: What if we get several joins to same table? Shot.assets, Shot.sequence
 					cond_joins.append(join)
 				#return expression
 			elif isinstance(cond, dict) and 'custom_query' in cond:
@@ -298,6 +300,32 @@ def _do_relational(table, cond):
             }
 			"""
 			# leftover from clean branch:
+			"""
+			
+			def _do_m2o(table, other_table, cond):
+				if isinstance(cond[CONDITIONS][0][2], dict) and 'id' in cond[CONDITIONS][0][2]:
+					# cheap one2many hack
+					# we handle these further down as well - if condition is missing
+					# c.JOIN_PATH, it won't be picked up here. Will be deprecated
+					assert len(cond[CONDITIONS])==1
+
+					if cond[FILTER_OPERATOR]==ALL:
+						# using `all` rather than `any` on a m2o query makes no sense - just ignore it
+						# qshot.RAISE_HELL('using `all` rather than `any` on a m2o query makes no sense')
+						pass
+					assert len(cond[CONDITIONS])==1
+					expression = _one_to_many__entity_link(
+						table, join_column_name, cond[CONDITIONS][0][1], cond[CONDITIONS][0][2]
+					)
+					return expression, None
+				else:
+					expression = do_condition(
+						other_table, cond, cond_joins=None, debug={'rel': 'm2o'}
+					)
+					return expression, getattr(table, join_column_name)
+			return _do_m2o(table, other_table, cond)
+			"""
+			# and another one:
 			"""
 			from .find import AGGRESSIVE_REFACTOR
 			if (

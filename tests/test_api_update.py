@@ -42,9 +42,10 @@ class test_Api_Update(unittest.TestCase):
 		}]
 		result = db.batch_update2(update, recycle=True)
 
-		assert result['changed'][0]['columns'] \
-		       == {'description': {'new_value': 'foobar', 'old_value': None},
-		           'technique': {'new_value': 'SM', 'old_value': ''}}
+		assert result['changed'][0]['columns']  == {
+			'description': {'new_value': 'foobar', 'old_value': ''},
+			'technique': {'new_value': 'SM', 'old_value': ''}
+		}
 
 		assert result['changed'][1]['columns'] \
 		       == {'type': {'new_value': 'whatever', 'old_value': u'Whatever'}}

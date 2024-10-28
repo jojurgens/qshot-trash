@@ -3,7 +3,7 @@
 import os, sys
 import unittest
 from fnmatch import fnmatch
-
+import uuid
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
@@ -23,16 +23,16 @@ class test_Api_Query(unittest.TestCase):
 
 	def __init__(self, x):
 		super(test_Api_Query, self).__init__(x)
-		S = m.Shot
-		prj = m.Project('prj')
+		ball = '-%s' % uuid.uuid1()
+		prj = m.Project('prj'+ball)
 		prj.add_to_session()
-		S('abc', project=prj)
-		S('ab', project=prj)
-		S('bc', project=prj)
-		S('bac', project=prj)
-		S('c', project=prj)
-		S('a', project=prj)
-		S('A', project=prj)
+		m.Shot('abc', project=prj)
+		m.Shot('ab', project=prj)
+		m.Shot('bc', project=prj)
+		m.Shot('bac', project=prj)
+		m.Shot('c', project=prj)
+		m.Shot('a', project=prj)
+		m.Shot('A', project=prj)
 		prj.commit()
 		self.project = prj
 
@@ -40,28 +40,30 @@ class test_Api_Query(unittest.TestCase):
 		# this test doesnt belong here at all
 		prj = self.project.id #['project_id','is',self.project.id]
 		q = api._fnd('Shot', ['code','startswith','a'], project=prj)
-		assert "code LIKE 'a%'" in  q._queryset.format_query()
+
+		assert "code LIKE 'a%'" in q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc']
 
-		q = api._fnd('Shot', ['code','not_startswith','a'], project=prj)
-		assert "code NOT LIKE 'a%'" in  q._queryset.format_query()
+		q = api._fnd('Shot', ['code', 'not_startswith', 'a'], project=prj)
+		assert "code NOT LIKE 'a%'" in q._queryset.format_query()
 		assert [s.code for s in q] == ['bac', 'bc', 'c']
 
-		q = api._fnd('Shot', ['code','contains','a'], project=prj)
-		assert "code LIKE '%a%'" in  q._queryset.format_query()
+		q = api._fnd('Shot', ['code', 'contains', 'a'], project=prj)
+		assert "code LIKE '%a%'" in q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc', 'bac']
 
-		q = api._fnd('Shot', ['code','not_contains','a'], project=prj)
-		assert "code NOT LIKE '%a%'" in  q._queryset.format_query()
+		q = api._fnd('Shot', ['code', 'not_contains', 'a'], project=prj)
+		assert "code NOT LIKE '%a%'" in q._queryset.format_query()
 		assert [s.code for s in q] == ['bc', 'c']
 
-		q = api._fnd('Shot', [['code','endswith','c'],
-		                     ['project_id','is', prj]], project=prj)
-		assert "code LIKE '%c'" in  q._queryset.format_query()
+		q = api._fnd(
+			'Shot', [['code', 'endswith', 'c'], ['project_id', 'is', prj]], project=prj
+		)
+		assert "code LIKE '%c'" in q._queryset.format_query()
 		assert [s.code for s in q] == ['abc', 'bac', 'bc', 'c']
 
-		q = api._fnd('Shot', [['code','not_endswith','c']], project=prj)
-		assert "code NOT LIKE '%c'" in  q._queryset.format_query()
+		q = api._fnd('Shot', [['code', 'not_endswith', 'c']], project=prj)
+		assert "code NOT LIKE '%c'" in q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab']
 
 	def test_pass_project_and_fancyfilters(self):
@@ -74,7 +76,10 @@ class test_Api_Query(unittest.TestCase):
 		q5 = api._fnd('Shot', [fltr, ['project_id','is',prj.id]], project = {'id': prj.id})
 
 		q6 = api._fnd('Shot', fltr, project = prj.code)
-		q7 = api._fnd('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
+		q7 = api._fnd(
+			'Shot', [fltr, ['project_id','is', prj.id]],
+			project = prj.code
+		)
 
 		for q in (q1, q2, q3, q4, q6, q7):
 			assert fnmatch(

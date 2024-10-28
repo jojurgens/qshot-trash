@@ -6,18 +6,19 @@ import qshot.core.exceptions
 import qshot.config as CONFIG
 from qshot.lib.helpers import str_safe
 
-def create_project(code,
-				   name           = '',
-				   fps            = qshot.constants.FPS_DEFAULT,
-				   year           = date.today().year,
-				   #assert_unique  = True,
-				   path_template  = 2020.0,
-				   add_to_session = True,      # Add the project to the current SqlAlchemy session.
-				   force          = False,     # Force creation without certain validations.
-				   commit         = True,      # Commit the creation to the database.
-				   return_type    = 'record',  # The format/type of the return value.
-				   **kwargs
-				   ): # pyi
+def create_project(
+	    code,
+	    name = '',
+	    fps = qshot.constants.FPS_DEFAULT,
+	    year = date.today().year,
+	    #assert_unique = True,
+	    path_template = 2020.0,
+	    add_to_session = True, # Add the project to the current SqlAlchemy session.
+	    force = False, # Force creation without certain validations.
+	    commit = True, # Commit the creation to the database.
+	    return_type = 'record', # The format/type of the return value.
+	    **kwargs
+	): # pyi
 	# ToDo: Run validators here. Currently, only done CreateProjectApp/Form do that
 	if kwargs.get('id') and not force:
 		raise qshot.core.exceptions.CreateEntityError(
@@ -39,8 +40,8 @@ def create_project(code,
 	if not code:
 		code = str_safe(name.lower())
 
-	from .. import create # avoid circular import in py2
-	project = create(
+	from ..create import _create_entity # avoid circular import in py2
+	project = _create_entity(
 		'Project', code=code, name=name, called_from_create_function=True, **kwargs
 	)
 	return project

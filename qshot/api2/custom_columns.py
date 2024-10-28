@@ -53,12 +53,12 @@ class ColumnSchemaCache(object):
             ``refresh`` (bool, optional):
               Fetch the schema data from the database even if it is already present in the cache.
             ``return_dict`` (bool, optional):
-              If True, the method will return a dictionary of schema records indexed by
+              If True, the method will return a dict of schema records indexed by
               their respective column codes.
 
         Returns:
             A list of schema records, a single schema record indexed by its column code,
-        	or a dictionary of schema records indexed by their respective column codes.
+            or a dict of schema records indexed by their respective column codes.
 
         Raises:
             ``qshot.exc.ArgumentError``: If both `column_name` and `return_dict` are True.
@@ -66,7 +66,7 @@ class ColumnSchemaCache(object):
         """
 		from . import cache, db
 
-		# Create a unique key to identify a schema in the cache
+		# Create a unique key to identify a schema in the cache - usually `project.code + entity.code`
 		if link_type == 'Project':
 			key = 'Project'
 		else:
@@ -135,10 +135,8 @@ class ColumnSchemaCache(object):
 			column_name = get_column_name(link_type, project, column_name)
 			return self._schemas_by_code.get(column_name)
 		elif return_dict:
-			# Return dictionary of schemas by project code
 			return self._schemas_by_project[project['code']]
 		else:
-			# Return all schemas by project code and link type
 			return self._schemas[key]
 
 	@classmethod
@@ -247,16 +245,16 @@ def get_schema(
 
 		# Create a new ColumnSchema record with given attributes
 		args.update({
-		    'link_type':       link_type,
-		    'code':            code,
-		    'name':            name or code.split('/')[-1].replace('_', ' ').capitalize(),
-		    'datatype':        datatype,
-		    'default_value':   default_value,
-		    'gui_visible':     gui_visible,
-		    'description':     description,
-		    'category':        category,
-		    'list_values':     list_values,
-		    'default_visible': default_visible,
+			'link_type': link_type,
+			'code': code,
+			'name': name or code.split('/')[-1].replace('_', ' ').capitalize(),
+			'datatype': datatype,
+			'default_value': default_value,
+			'gui_visible': gui_visible,
+			'description': description,
+			'category': category,
+			'list_values': list_values,
+			'default_visible': default_visible,
 		})
 
 		# if link_type is not 'Project', add 'project' attribute to args
@@ -327,11 +325,11 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
     ``entity`` - a resolvable entity, hash or database id
 
     ``schema`` can be any of the following:
-
      * An SqlAlchemy, CachedEntity or Entity instance
      * The schema code (either *projectname/link_type/code* or just the code - eg
        *myproject/shot/myproperty* or simply *myproperty*
      * The schema id
+	Looks for existing custom column entry on given entity and updates it if it exists - or creates a new one
 	"""
 	# todo: preserve db connection
 	# Removed resolving schemas based on their names - sha1: 8bd6111f5cd8a92674e3a126f1fdcb73b6e8e032
@@ -360,8 +358,6 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 		    entity.entity_type.lower(): entity
 		}
 		custcol = CustomColumn(**args)
-		if add_to_session:
-			custcol.add_to_session()
 
 	# Set the value
 	if schema.datatype in ('int', 'float'):
@@ -378,6 +374,8 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 	else:
 		custcol.value = value
 
+	if add_to_session:
+		custcol.add_to_session()
 	if commit:
 		custcol.commit()
 	return custcol
@@ -469,7 +467,7 @@ def fetch(entitylist, inject=True, all_entities=False):
 			#   colname = col['code']
 			#
 			# If the parent entity's id is not in custcols_per_entity, add it as
-			# a key with an empty dictionary value
+			# a key with an empty dict value
 			parent_id = col[pk]
 			colname = col['code']
 			custcols_per_entity.setdefault(parent_id, {})
@@ -503,7 +501,7 @@ def fetch(entitylist, inject=True, all_entities=False):
 				# fails in qapi.fix later
 				pass
 
-		# Return the dictionary of custom columns per entity
+		# Return the dict of custom columns per entity
 		return custcols_per_entity
 
 	custcols_per_entity = goober()
@@ -609,7 +607,7 @@ def _convert_datatype(datatype, data, key='value', in_place=True):
 				return None
 		return None
 
-	if data[key]=='' and datatype in ('int', 'float', 'bool'):
+	if data.get(key)=='' and datatype in ('int', 'float', 'bool'):
 		return None
 	if datatype=='str':
 		value = data[key]

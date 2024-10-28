@@ -222,7 +222,7 @@ class TestApi_shots_with_version_date_mismatch(unittest.TestCase):
 						}
 					}}
 			]}
-
+		# This will return too many shots if custom_query isnt run
 		shots = api.find('Shot', conditions=conditions)
 		assert [s.code for s in shots] == ['q001.0_s001.0']
 

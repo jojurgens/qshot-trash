@@ -22,7 +22,7 @@ def unittesting_bootstrap(username='unittest-user', sqlite=True, testdb=False):
 
 	import _qshot_bootstrap
 	_qshot_bootstrap.setup_test_environment(sqlite=sqlite)
-
+	
 	if 'api2' in __file__:
 		os.environ['UNITTEST_API2'] = 'True'
 		from qshot.api2.cache import ProjectCache

@@ -23,7 +23,7 @@ def create_sequence(code        = '',
                     project     = '',
                     description = '',
                     assert_unique = True,
-					return_type = '',
+                    return_type = 'record',
                     commit = True):
 	'''Create a Sequence record. The ``project`` and ``code`` arguments are required.
 

@@ -240,8 +240,9 @@ def _set_task_user(artist, task):
 		qshot.RAISE_HELL('artist is NULL')
 		artist = []
 	if artist:
-		artist_record = base.resolve('User', artist,
-									 precommit=c.precommit_false)
+		artist_record = base.resolve_one_strict(
+			'User', artist, precommit=c.precommit_false
+		)
 		if task.users != [artist_record]:
 			task.users = [artist_record] # fires off a lot of queries!
 			task.usernames = artist_record.shortname

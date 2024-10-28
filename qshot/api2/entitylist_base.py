@@ -5,11 +5,12 @@ __all__ = ['Entity','EntityList']
 import os, sys, time
 import warnings
 
-if '-api2' in sys.argv and 'api2' not in __file__:
+
+import qshot as _qshot
+if _qshot._API2 and 'api2' not in __file__:
 	from qshot.api import WrongApi
 	raise WrongApi('Wrong api')
 
-import qshot as _qshot
 #from qshot import API_MOVE_RELATIONS as MOVE_RELATIONS
 
 from qshot import constants as c
@@ -41,7 +42,7 @@ class Entity(entity_relations.EntityRelations):
 
 		# self.NAME is just a helper property
 		if self.entity_type=='SchemaColumnDefault':
-			# SchemaColumnDefault has no `code` column. Shouldnt all?
+			# SchemaColumnDefault has no `code` column. Shouldn't all?
 			name_template = '{column_name} ({projectname}/{id})'
 		elif 'projectname' in data.keys():
 			name_template = u'{code} ({projectname}/{id})'

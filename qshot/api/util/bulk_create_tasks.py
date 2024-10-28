@@ -98,8 +98,11 @@ def _get_stuff(
 	Returns a list of tuples containing entities and the steps for which tasks are missing.
 
 	"""
+	if link_type=='Sequence':
+		filters: list[list] = [['sequence_type', 'startswith', 'act']]
+	else:
+		filters: list[list] = []
 
-	filters: list[list] = [['sequence_type', 'startswith', 'act']]
 	if project_id:
 		filters.append(['project_id','is', project_id])
 	elif entity_ids:

@@ -146,9 +146,8 @@ def create_users(data, commit=False):
 		usr2 = m.User('Ollie', firstname='Ollie', lastname='Johnston', shortname='ollie')
 		usr1.add_to_session()
 		usr2.add_to_session()
-		data['users'] = {'frank': usr1,
-		                 'ollie': usr2}
-	return data
+		data['users'] = {'frank': usr1, 'ollie': usr2}
+	return data['users']
 
 
 def shots_with_tasks(data, commit=True):

@@ -67,24 +67,21 @@ def create(entity_type,
            add_to_session = True,
            commit = True,
            return_type = _base.ReturnTypes.entity,
-           debug = None,
            error_callback = None,
            **kwargs):
 	"""
-	Create and return a new record of the specified entity type. This function handles
-	all entity types supported by Qshot, and serves as a wrapper around SQLAlchemy's ORM
-	capabilities. It creates an SqlAlchemy instance for given table type, sets column
-	values (like `code` and `project`), and then commits the new entity to the database.
-
-	Please read create.rst in the same folder as this script for a lot more explanation!
+	Create and return a new record of the specified entity type. This
+	function handles all entity types supported by Qshot. It creates an
+	SqlAlchemy instance for given table type, sets column values, and then
+	commits the new entity to the database.
 	"""
 
 	if entity_type in CUSTOM_CREATE_FUNCTIONS:
-		# We already have a custom functiom for creating this type.
+		# Looks like we already have a custom function for creating this type.
 		if kwargs.pop('called_from_create_function', None):
-			# In some cases, the custom function may do a few things,
-			# then call THIS function (`create_project()` so far)
-			# If so, keep on truckin'
+			# In some cases, like with `create_project()`, the project-specific function
+			# willdo a few things, then call THIS function (`create_project()`).
+			# So we add a secret argument to avoid infinite loops where no shit ever gets created.
 			pass
 		else:
 			func = CUSTOM_CREATE_FUNCTIONS[entity_type]
@@ -92,10 +89,8 @@ def create(entity_type,
 			result = _base._return_entitity(record, return_type)
 			return result
 
-	debug = debug or {}
 	if entity_type[0] != entity_type[0].upper():
 		raise qshot.exc.ArgumentError('entity_type not capitalized')
-	#called_from_create_function = kwargs.pop('called_from_create_function', None)
 
 	if entity_type=='Project':
 		# fixme: merge standard validators and project validators
@@ -112,14 +107,10 @@ def create(entity_type,
 			ignore = ignore_validators,
 			force = force,
 			error_callback = error_callback,
-			debug = debug,
 			**kwargs
 		)
 		if vavava.errors:
 			raise validators.ValidationError('; '.join(vavava.errors))
-
-	if project:
-		project = _base.resolve('Project', project, precommit=c.precommit_false)
 
 	args = kwargs.copy()
 	args = {
@@ -129,8 +120,8 @@ def create(entity_type,
     }
 	args.update(kwargs)
 
-	if entity_type in m._PROJECTABLE:
-		args['project'] = project
+	if project:
+		args['project'] = _base.resolve('Project', project, precommit=c.precommit_false)
 
 	record = _do_create_entity(entity_type, project, code, **kwargs)
 

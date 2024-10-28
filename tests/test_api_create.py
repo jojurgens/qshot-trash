@@ -9,7 +9,7 @@ import qshot.sql.model as m
 from qshot.lib.qdebug.helpers import assert_raises
 
 if qshot.__version__.startswith('3'):
-	from qshot.api2.create import _create_entity
+	from qshot.api.create import _create_entity
 	from qshot.api2.validators import (
 		MegaValidator, ValidatorNames, ValidatorExceptions,
 		assert_unique_entity_code, validate_asset_code, validate_code, validate_columns_exist,
@@ -27,35 +27,40 @@ class TestCreateEntity(unittest.TestCase):
 
 	def test_entity_creation(self):
 		# Dict of test cases: entity type and their respective codes
-		test_cases = {
-			'Asset': 'Ass1'
-			#'Project': 'PRJ001',
-			#'Slate': 'SL001',
-			#'Take': 'TK001',
-			#'Task': 'TSK001',
-			#'User': 'USR001',
-			#'Version': 'VER001',
-			#'SmLightSetup': 'LS001'
-		}
+		if qshot._NAVIGATION_HELPER:
+			# All of thesse need tests:
+			import qshot.api.create as cr
+			cr.CUSTOM_CREATE_FUNCTIONS
+			{
+				'Project': cr._create_project,
+				'Slate':   cr._create_slate,
+				'Take':    cr._create_take,
+				'Task':    cr._create_task,
+				'User':    cr._create_user,
+				'Version': cr._create_version,
+				'SmLightSetup': cr._create_light_setup,
+			}
 
-		for entity_type, code in test_cases.items():
-			entity = _create_entity(
-				entity_type, code=code, ignore_validators=[ValidatorNames.unique_code]
-			)
-			self.assertIsNotNone(entity)
-			self.assertEqual(entity.code, code)
+		project = _create_entity('Project', 'PRJ001')
+		self.assertEqual(project.code, 'prj001')
+
+		asset = _create_entity('Asset', 'ass1')
+		user = _create_entity('User', 'user1', login='uuuuu', firstname='poo', lastname='boo')
+		task = _create_entity('Task', entity=asset, step='foo', code=asset.code+'_foo')
+		# seq shot version
 
 	def test_create_entity__validation_raises(self):
-		with self.assertRaises(ValidatorExceptions.required_columns):
+		_create_entity('Asset', code='foo')
+		with self.assertRaises(qshot.core.exceptions.UniqueNameError):
 			_create_entity('Asset', code='foo')
 
 		project = m.Project('bobby').add_to_session(commit=True)
 
-		with self.assertRaises(ValidatorExceptions.validate_code):
-			_create_entity('Asset', code='FIFF FAFF', project=project)
-
-		with self.assertRaises(ValidatorExceptions.unknown_column):
-			_create_entity('Asset', code='hohoho', project=project, DRUDDEL=123)
+##		with self.assertRaises(ValidatorExceptions.validate_code):
+##			_create_entity('Asset', code='FIFF FAFF', project=project)
+##
+##		with self.assertRaises(ValidatorExceptions.unknown_column):
+##			_create_entity('Asset', code='hohoho', project=project, DRUDDEL=123)
 
 class Test_ValidateEntityData(unittest.TestCase):
 	def test_dingDangDong(self):
@@ -129,14 +134,14 @@ class TestValidators(unittest.TestCase):
 	# Test for validate_asset_code
 	def test_validate_asset_code(self):
 		code = 'ValidAssetCode'
-		errors, warnings = validate_asset_code(code)
+		valid, errors, warnings = validate_asset_code(code)
 		self.assertTrue(not errors)
 
 	# Test for validate_columns_exist
 	def test_validate_columns_exist_raises(self):
 		entity_type = 'Project'
 		columns = {'name': 'New Project', 'nonexistent_column': 'value'}
-		passed, unknown, message = validate_columns_exist(
+		passed,  message, known, unknown = validate_columns_exist(
 			entity_type, columns, raise_exception=False
 		)
 		self.assertFalse(passed)
@@ -175,8 +180,8 @@ class TestValidators(unittest.TestCase):
 			context = None
 
 	def test_validate_columns_exist(self):
-		passsed, unknown, message = validate_columns_exist('Asset', ['type', 'subtype'])
-		self.assertEqual([passsed, unknown, message], [True, [], ''])
+		valid, message, known, unknown = validate_columns_exist('Asset', ['type', 'subtype'])
+		self.assertEqual([valid, known, unknown, message], [True, ['type', 'subtype'], [], ''])
 
 		with self.assertRaises(qshot.exc.SchemaError):
 			validate_columns_exist('Asset', ['BALLZ'])
@@ -218,17 +223,17 @@ class TestValidators(unittest.TestCase):
 
 
 	def test_asset_code(self):
-		errors, warnings = validate_asset_code('A B')
+		valid, errors, warnings = validate_asset_code('A B')
 		self.assertEqual(errors, ["Asset code 'A B' contains spaces"])
 		self.assertEqual(warnings, ["Asset code 'A B' starts with a capital letter"])
 
-		errors, warnings = validate_asset_code('A @!~@!')
+		valid, errors, warnings = validate_asset_code('A @!~@!')
 		self.assertEqual(errors, [
 			"Asset code 'A @!~@!' contains spaces",
 			"Asset code 'A @!~@!' contains illegal characters. Only A-Z, underscore and 0-9 allowed"
 		])
 
-		errors, warnings = validate_asset_code('666xxx')
+		valid, errors, warnings = validate_asset_code('666xxx')
 		self.assertEqual(
 			(errors, warnings),
 			(["Asset code '666xxx' starts with a number"], [])

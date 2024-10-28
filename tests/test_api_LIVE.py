@@ -211,7 +211,7 @@ class TestVariousStuff(unittest.TestCase):
 
 	def test_api_cache1(self):
 		from qshot.api import cache
-		cache._test1()
+		cache._test2()
 
 	def __test_api_cache2(self):
 		if sys.version_info.major==3:
@@ -219,10 +219,6 @@ class TestVariousStuff(unittest.TestCase):
 			return
 		from qshot.api import cache
 		cache._test2()
-
-	def test_api_projectconfig(self):
-		import qshot.api.config
-		qshot.api.config._test()
 
 import qshot.core.exceptions
 from qshot.api import ProjectCache

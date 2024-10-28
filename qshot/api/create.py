@@ -64,6 +64,7 @@ def create(entity_type,
 		   return_type = 'record',
 		   debug = None,
 		   error_callback = None,
+		   ignore_validators = False,
            **kwargs):
 	"""
     Create and return a new record of the specified entity type.
@@ -106,7 +107,7 @@ def create(entity_type,
 		and not kwargs.pop('called_from_create_function', None)
 		):
 		func = CUSTOM_CREATE_FUNCTIONS[entity_type]
-		record = func(debug=debug, **kwargs)
+		record = func(code=code, project=project, **kwargs)
 		result = _base._return_entitity(record, return_type)
 		return result
 

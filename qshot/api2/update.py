@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import absolute_import
 from qshot.qsix import basestring, long
 
 __all__ = ['batch_update', 'set_column_value']
@@ -6,15 +7,14 @@ __all__ = ['batch_update', 'set_column_value']
 import os, sys
 import datetime as dt
 
-if '-api2' in sys.argv and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
-
 if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb
 	import MySQLdb.cursors
 
 import qshot
+if qshot._API2 and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 from qshot.sql.schema import SCHEMA
 from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
@@ -82,10 +82,10 @@ def _update_entities(entity_type,
 	# types in one go, rather than requiring entity type to be specified, as
 	# this one does. These two functions will eventually be merged.
 	# deprecated:
-    ##By default, the updates are done through SqlAlchemy. If ``declarative`` is
-    ##False, they will be executed as raw SQL statements. This is a lot faster than
-    ##``_update_declarative`` - but changes will not be saved in the EventLog, and
-    ##you may get unexpected results, since no model validators are executed.
+	##By default, the updates are done through SqlAlchemy. If ``declarative`` is
+	##False, they will be executed as raw SQL statements. This is a lot faster than
+	##``_update_declarative`` - but changes will not be saved in the EventLog, and
+	##you may get unexpected results, since no model validators are executed.
 	LOG.debug(u'batch_update %s (%i changes)' % (entity_type, len(changes)))
 	# FixMe:  Don't need this typechecking in both batch_update() and _update_entities()
 	typecheck(entity_type, str)
@@ -428,7 +428,7 @@ def _update_declarative(
 	del(ids)
 	entities_by_id = dict((x.id,x) for x in entities)
 
-	# Initialize the result dictionary that we'll be returning
+	# The dict that we'll be returning:
 	result = {
 	    constants.CHANGED: {},
 	    constants.UNCHANGED: {},

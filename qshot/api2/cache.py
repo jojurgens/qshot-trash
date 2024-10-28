@@ -2,14 +2,9 @@
 #       so they can't actually be used at the same time!
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
-from __future__ import absolute_import
 from qshot.qsix import basestring, long, map2
 
 import sys
-
-if '-api2' in sys.argv and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
 
 if __name__=='__main__':
 	if 'api2' in __file__:
@@ -35,13 +30,18 @@ __all__ = [
 
 import time
 import datetime as dt
+
 import qshot
+if qshot._API2 and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 from qshot.lib.dicts import BasicDict
 import qshot.sql.helpers as sqh
 import qshot.thumbnail
-import qshot.lib.qtemplates as qtp
 from . import _base
 from . import db
+import qshot.lib.qtemplates as qtp
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

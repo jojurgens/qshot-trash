@@ -457,7 +457,11 @@ class Task(_b.EntityBase, DeclarativeBase,
 				self.link_type = ''
 			return None
 
-		if key.startswith('shot') and (self.asset_id or self.sequence_id):
+		# Unittest failing on this for bizarre reason, avaluates wrongly to True
+		# <aybe some SqLite unittest kinkyness...
+		asset = self.asset_id is not None
+		seq = self.sequence_id is not None
+		if key.startswith('shot') and any([asset, seq]):
 			from qshot.core.exceptions import SchemaError
 			raise SchemaError('This task is already connected to an asset or a sequence')
 

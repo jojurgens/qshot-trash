@@ -7,10 +7,7 @@ from sqlalchemy.orm import aliased
 
 import qshot
 from qshot.qsix import long
-import qshot.config as CONFIG
-from qshot.sql.helpers import execute_query
 from qshot.sql.model import Shot, Version
-from qshot.qsix import map2
 
 from ._base import Operators as op
 ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
