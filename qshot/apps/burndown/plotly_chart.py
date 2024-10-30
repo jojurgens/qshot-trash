@@ -197,8 +197,8 @@ class StatusPlot:
         self.data = data
         self.monthly_data = monthly_data
         self.total_framecount = total_framecount
-        self.start_date = datetime.strptime("2024-05-01", "%Y-%m-%d")
-        self.end_date = datetime.strptime("2024-10-31", "%Y-%m-%d")
+        self.start_date = datetime.strptime("2024-05-01", "%Y-%m-%d") # get this from project!
+        self.end_date = datetime.strptime("2024-11-30", "%Y-%m-%d") # get this from project!
         self.first_days_of_month = self.generate_first_days_of_month()
         self.outfile = ''
 

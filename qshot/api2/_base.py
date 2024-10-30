@@ -19,12 +19,12 @@ import six
 import sqlalchemy
 from sqlalchemy.orm.base import instance_state
 
-if '-api2' in sys.argv and 'api2' not in __file__:
+
+import qshot
+if qshot._API2 and 'api2' not in __file__:
 	from qshot.api import WrongApi
 	raise WrongApi('Wrong api')
 
-
-import qshot
 import qshot.constants as c
 import qshot.sql
 from qshot.lib.qdebug import typecheck
@@ -40,7 +40,7 @@ DEFAULT_PROJECT_COLUMNS = (
     'Project.path_root', 'Project.path_unc', 'Project.path_template',
     'Project.name', 'Project.project_type',
     'Project.technique', 'Project.fps', 'Project.department',
-    'Project.properties', 'Project.fm', 'Project.tb',
+    'Project.properties', 'Project.tb',
     'Project._thumbnail', 'Project.resolution', 'Project.url'
 )
 
@@ -928,16 +928,10 @@ class Result(object):
 				return data.serialize()
 			elif isinstance(data, (Entity, EntityList)):
 				from .rest.util import cleanup_entities
-				if qshot.__version__.startswith('4'):
-					if isinstance(data, Entity):
-						data = data.DATA.copy()
-					else:
-						data = [x.DATA.copy() for x in data]
+				if isinstance(data, Entity):
+					data = data.DATA.copy()
 				else:
-					if isinstance(data, Entity):
-						data = data.__dict__.copy()
-					else:
-						data = [x.__dict__.copy() for x in data]
+					data = [x.DATA.copy() for x in data]
 				return cleanup_entities(data)
 
 		if self.return_type==ReturnTypes.record:

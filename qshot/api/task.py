@@ -25,6 +25,9 @@ _AUTO_ADD_TO_SESSION = False
 if qshot.TYPE_CHECKING:
 	from .typehint_helpers import *
 
+
+_create_task = create_task = lambda *x, **xx: create(*x, **xx)
+
 def create(entity,
 		   step       = NULL,
 		   status     = NULL,
@@ -153,6 +156,7 @@ def create(entity,
 	return task
 create_task = create
 
+_update_task = lambda *x, **xx: update(*x, **xx)
 def update(tasks,
 		   # careful with argument order here:
 		   status     = NULL,
@@ -240,8 +244,9 @@ def _set_task_user(artist, task):
 		qshot.RAISE_HELL('artist is NULL')
 		artist = []
 	if artist:
-		artist_record = base.resolve('User', artist,
-									 precommit=c.precommit_false)
+		artist_record = base.resolve_one_strict(
+			'User', artist, precommit=c.precommit_false
+		)
 		if task.users != [artist_record]:
 			task.users = [artist_record] # fires off a lot of queries!
 			task.usernames = artist_record.shortname
@@ -452,6 +457,3 @@ def linked_entity(task): # uses SqlAlchemy - should be api!
 	else:
 		raise NotImplementedError(task.link_type)
 
-# Function shortcuts, to make finding usages more effecient
-_create_task = create
-_update_task = update

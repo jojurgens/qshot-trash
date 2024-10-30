@@ -165,7 +165,7 @@ class QuerySet(object):
 
 
 		# Look for custom queries in conditions They won't be picked up if
-		# passing fiklters rather than conditions, but chaniging this in
+		# passing filters rather than conditions, but changing this in
 		# qshot4/api2 anyway, so fuckit
 		custom_queries = []
 		if conditions:
@@ -247,22 +247,7 @@ class QuerySet(object):
 		"""
 		# ----------------------------------------------------------------------
 		from . import query_condition
-		# Some old thing from 2016.
-		custom_queries = None
-		# Not sure when we stopped using this. Looks like a bad hack
-		"""
-		try: bli
-						# hack bang bang
-						if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
-							self.query = query_condition.relational_clause(entity_type,
-								                                           self.query,
-								                                           cond['conditions'][0])
-							# 9786976
-							cond['conditions'] = 'RELATIONAL CONDITION HACK'
-		except:
-			if 'RELATIONAL CONDITION HACK' in unicode(conditions):
-				raise qshot.exc.FilterError('RELATIONAL CONDITION HACK')
-		"""
+
 		if conditions and not conditions['conditions']:
 			log.debug('Empty condition')
 		elif conditions:

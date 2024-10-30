@@ -452,6 +452,11 @@ def note_set_thumbnail(notes=None,
                        skip_projects=None,
                        commit=True,
                        events=False):
+	# FixMe overlap between...
+	if qshot._NAVIGATION_HELPER:
+		from qshot.sql.model import Note; Note.set_thumbnail
+		from qshot.api.note import _set_thumbnail_from_entity
+		from qshot.sql._maintenance.maintenance import note_set_thumbnail # (uses the api function)
 	qshot.sql.events.NO_EVENTS2 = not events
 	if isinstance(projectname, bool):
 		raise TypeError('bool')

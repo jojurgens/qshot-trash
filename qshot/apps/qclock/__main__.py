@@ -25,12 +25,12 @@ if __name__=='__main__':
 	# Hack: Logging is inited automatically when _qshot_bootstrap is imported, so
 	# force some options by injecting args into sys.argv
 	sys.argv.extend([
-		#'-log_broadcast',
 		# '-testdb',
+		'-log_broadcast',
 		#'-log_prints',
 		#'-log_to_stdout',
-		#'-loglevel', 'INFO',
-		#'-logwindow',
+		'-loglevel', 'DEBUG',
+		'-logwindow',
 		#'-log_all',
 		'-log_format_template', "%(levelname)8s %(funcName)35s %(message)s"
 	])

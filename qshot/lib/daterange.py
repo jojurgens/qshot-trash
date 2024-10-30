@@ -70,17 +70,17 @@ class DateRange(object):
 		return self.__dict__[key]
 
 	def get(self, what):
-		return get_daterange(self, what)
+		return _get_daterange(self, what)
 	_get_daterange = get
 
 	def last_days(self, num):
-		return self.get('last_%i_days')
+		return self.get('last_%i_days' % num)
 
 	def last_weeks(self, num):
-		return self.get('last_%i_days')
+		return self.get('last_%i_weeks' % num)
 
 	def last_months(self, num):
-		return self.get('last_%i_days')
+		return self.get('last_%i_months' % num)
 
 	def month(self, name):
 		return self.get('month:%s' % name)
@@ -94,18 +94,23 @@ class DateRange(object):
 	@property
 	def today(self):
 		return self.get('today')
+
 	@property
 	def yesterday(self):
 		return self.get('yesterday')
+
 	@property
 	def today(self):
 		return self.get('prev_day')
+
 	@property
 	def today(self):
 		return self.get('next_day')
+
 	@property
 	def this_year(self):
 		return self.get('this_year')
+
 	@property
 	def this_week(self):
 		return self.get('this_week')
@@ -142,7 +147,7 @@ class DateRange(object):
 	def prev_month(self):
 		return self.get('prev_month')
 
-def get_daterange(self, what):
+def _get_daterange(self, what):
 	# type: (DateRange, str) -> tuple[dt.date, dt.date]
 
 	self.what = what
@@ -180,6 +185,9 @@ def get_daterange(self, what):
 			new_start = CURRENT_RANGE_START + one_day
 		assert new_start == new_start2
 		new_end = new_start
+	# ------------------------------------------------------------------------------
+	# LAST N DAYS/WEEKS/MONTHS
+	# ------------------------------------------------------------------------------
 	else:
 		# Last n months. Thse terms are a bit unclear. Dealing with it later
 		if any(
@@ -201,12 +209,12 @@ def get_daterange(self, what):
 
 		# ------------------------------------------------------------------------------
 		# WEEKS
+		# ------------------------------------------------------------------------------
 		elif what == 'prev_week':
-			# week before current range
-			new_start = (
-				self.start_date - relativedelta(weekday=0) - relativedelta(weeks=1)
-				)
-			new_end = new_start + relativedelta(days=6)
+			# Respect the current range for correct calculations
+			start_of_current_week = self.start_date - timedelta(days=self.start_date.weekday())
+			new_start = start_of_current_week - timedelta(weeks=1)
+			new_end = new_start + timedelta(days=6)
 
 		elif what == 'last_week':
 			# week before actual week (not relative to current range)
@@ -217,22 +225,19 @@ def get_daterange(self, what):
 			new_start = START_REAL_WEEK
 			new_end   = START_REAL_WEEK + timedelta(days=6)
 
-		elif what == 'next_week':
-			# week after current range
-			current_range_is_one_month = (
-				CURRENT_RANGE_START.day == 1
-				and (CURRENT_RANGE_END + relativedelta(days=1)).month != CURRENT_RANGE_END.month
-			)
-			if current_range_is_one_month:
-				# Adjust to the start of the last week if the month changes in the middle of the last week
-				last_week_start = (
-					CURRENT_RANGE_END - relativedelta(days=CURRENT_RANGE_END.weekday())
-					)  # Monday of the last week
-				new_start = last_week_start
-			else:
-				# Move to the next week directly
-				new_start = CURRENT_RANGE_END + relativedelta(days=1)
-			new_end = new_start + relativedelta(days=6)
+		elif what == what == 'next_week':
+			# Calculate next week from the end of the current range
+			start_of_current_week = self.end_date - timedelta(days=self.end_date.weekday())
+			new_start = start_of_current_week + timedelta(weeks=1)
+			new_end = new_start + timedelta(days=6)
+			##print(
+			##	f"    current end: {self.end_date.strftime('%a %d %b')}\n"
+			##	f"start curr week: {start_of_current_week.strftime('%a %d %b')}\n"
+			##	f"  end curr week: {(start_of_current_week + timedelta(days=6)).strftime('%a %d %b')}\n"
+			##	f"      new start: {new_start.strftime('%a %d %b')}\n"
+			##	f"        new end: {new_end.strftime('%a %d %b')}"
+			##)
+
 		# ------------------------------------------------------------------------------
 		# MONTHS
 
@@ -240,8 +245,14 @@ def get_daterange(self, what):
 		# currently selected, whereas 'last_week'/'last_month' are relative to the
 		# actual date (`date.today()` or `self._override_today`).
 		elif what == 'prev_month':
-			new_start = CURRENT_RANGE_START.replace(day=1) - relativedelta(months=1)
-			new_end   = new_start + relativedelta(months=1, days=-1)
+			# Respect the overridden "today" date for correct calculations
+			if self._override_today:
+				today_month_start = self._override_today.replace(day=1)
+				new_start = today_month_start - relativedelta(months=1)
+				new_end = new_start + relativedelta(months=1, days=-1)
+			else:
+				new_start = CURRENT_RANGE_START.replace(day=1) - relativedelta(months=1)
+				new_end   = new_start + relativedelta(months=1, days=-1)
 
 		elif what == 'last_month':
 			new_start = date(today.year, today.month-1, 1)
@@ -253,8 +264,14 @@ def get_daterange(self, what):
 			new_end   = new_start + relativedelta(months=1, days=-1)
 
 		elif what == 'next_month':
-			new_start = CURRENT_RANGE_START.replace(day=1) + relativedelta(months=1)
-			new_end   = new_start + relativedelta(months=1, days=-1)
+			# Respect the overridden "today" date for correct calculations
+			if self._override_today:
+				today_month_start = self._override_today.replace(day=1)
+				new_start = today_month_start + relativedelta(months=1)
+				new_end = new_start + relativedelta(months=1, days=-1)
+			else:
+				new_start = CURRENT_RANGE_START.replace(day=1) + relativedelta(months=1)
+				new_end   = new_start + relativedelta(months=1, days=-1)
 
 		elif what in ('month:', 'week:', 'day:'):
 			# User probably set combo to first empty selection. Just shift it one
@@ -317,7 +334,7 @@ def get_daterange(self, what):
 		self.date_range_text = ' '.join([x.capitalize() for x in what.split('_')])
 
 	LOG.debug(
-		"get_daterange('{what}'): range:'{date_range_text}',"
+		"_get_daterange('{what}'): range:'{date_range_text}',"
 		" month:'{month}', week:{week}, day:{day}"
 		.format(**self.__dict__)
 	)
@@ -557,7 +574,6 @@ class TestDateRangeCalculator(unittest.TestCase):
 		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
 		self.assertEqual(_dstr(result[1]), _dstr(expect_end))
 
-
 	def test_prev_day(self):
 		"""Test for the day before the current range's start date."""
 		self.set_today(2024, 4, 3)
@@ -586,6 +602,8 @@ class TestDateRangeCalculator(unittest.TestCase):
 
 		expect_start = date(2024, 2, 5)
 		expect_end = date(2024, 2, 11)
+
+		# ERROR: This ignores date override and calculates month based on actual date
 		result = self.daterange._get_daterange('prev_week')
 
 		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
@@ -602,14 +620,38 @@ class TestDateRangeCalculator(unittest.TestCase):
 		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
 		self.assertEqual(_dstr(result[1]), _dstr(expect_end))
 
+	def test_last_week__currentdate(self):
+		"""Test for the week immediately before the current week based on current date."""
+		today = dt.date.today()
+		start_of_this_week = today - timedelta(days=today.weekday())
+		expect_start = start_of_this_week - timedelta(days=7)
+		expect_end = expect_start + timedelta(days=6)
+
+		result = self.daterange._get_daterange('last_week')
+
+		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
+		self.assertEqual(_dstr(result[1]), _dstr(expect_end))
+
 	def test_next_week(self):
 		"""Test for the week immediately after the current range."""
 		self.set_today(2024, 4, 3)
-		self.daterange.start_date = date(2024, 4, 3)
-		self.daterange.end_date = date(2024, 4, 9)
+		self.daterange.start_date = date(2024, 4, 2)
+		self.daterange.end_date = date(2024, 4, 5)
 
-		expect_start = date(2024, 4, 10)
-		expect_end = date(2024, 4, 16)
+		expect_start = date(2024, 4, 8)
+		expect_end = date(2024, 4, 14)
+		result = self.daterange._get_daterange('next_week')
+
+		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
+		self.assertEqual(_dstr(result[1]), _dstr(expect_end))
+
+	def test_next_week__currentdate(self):
+		"""Test for the week after the current week based on current date."""
+		today = dt.date.today()
+		start_of_this_week = today - timedelta(days=today.weekday())
+		expect_start = start_of_this_week + timedelta(days=7)
+		expect_end = expect_start + timedelta(days=6)
+
 		result = self.daterange._get_daterange('next_week')
 
 		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
@@ -621,6 +663,23 @@ class TestDateRangeCalculator(unittest.TestCase):
 
 		expect_start = date(2024, 3, 1)
 		expect_end = date(2024, 3, 31)
+
+		# ERROR: This ignores date override and calculates month based on actual date
+		result = self.daterange._get_daterange('prev_month')
+
+		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
+		self.assertEqual(_dstr(result[1]), _dstr(expect_end))
+
+	def test_prev_month__currentdate(self):
+		"""Test for the month before the current month based on current date."""
+		today = dt.date.today()
+		if today.month == 1:
+			expect_start = date(today.year - 1, 12, 1)
+			expect_end = date(today.year - 1, 12, 31)
+		else:
+			expect_start = date(today.year, today.month - 1, 1)
+			expect_end = expect_start + relativedelta(months=1, days=-1)
+
 		result = self.daterange._get_daterange('prev_month')
 
 		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
@@ -632,6 +691,7 @@ class TestDateRangeCalculator(unittest.TestCase):
 
 		expect_start = date(2024, 4, 1)
 		expect_end = date(2024, 4, 30)
+
 		result = self.daterange._get_daterange('this_month')
 
 		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
@@ -643,6 +703,24 @@ class TestDateRangeCalculator(unittest.TestCase):
 
 		expect_start = date(2024, 5, 1)
 		expect_end = date(2024, 5, 31)
+
+		# ERROR: This ignores date override and calculates month based on actual date
+		result = self.daterange._get_daterange('next_month')
+
+		self.assertEqual(_dstr(result[0]), _dstr(expect_start))
+		self.assertEqual(_dstr(result[1]), _dstr(expect_end))
+
+	def test_next_month__currentdate(self):
+		"""Test for the month after the current range."""
+		today = dt.date.today()
+		if today.month == 12:
+			expect_start = date(today.year+1, 1, 1)
+			expect_end = date(today.year+1, 1, 31)
+		else:
+			expect_start = date(today.year, today.month + 1, 1)
+			expect_end = expect_start + relativedelta(months=1, days=-1)
+
+		# ERROR: This ignores date override and calculates month based on actual date
 		result = self.daterange._get_daterange('next_month')
 
 		self.assertEqual(_dstr(result[0]), _dstr(expect_start))

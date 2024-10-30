@@ -52,7 +52,7 @@ class CreateEntity(qtwindow.FunkyWindow):
 		if not project or project=='NO_PROJECT':
 			self.project = None
 		else:
-			self.project = api.resolve('Project', project)
+			self.project = api.resolve_one_strict('Project', project)
 		self._entityData = entityData
 		self._closeWhenDone = closeWhenDone
 		self._app_id = (

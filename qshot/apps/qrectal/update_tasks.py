@@ -26,6 +26,47 @@ from qshot.apps.qrectal import bid_to_date
 HOURS_PER_DAY = 7.5 # base calculations off this, fokkin importnat
 
 
+# bid_to_date module:
+"""
+- **`is_working_day` Function**: Determines if a given date is a working
+day based on the provided calendars or defaults to weekdays
+(Monday-Friday).
+
+- **`compute_end_date` Function**: Calculates the end date by adding the
+required number of working days to the start date, considering the
+calendars. It advances to the next working day if the calculated end date
+falls on a non-working day.
+
+- **`set_date` Function**:
+  - Retrieves the Projectal task using the `po_task_id`.
+  - Fetches the calendars associated with the project's location.
+  - Calculates the total duration in days (`bid` plus `adjust`).
+  - Computes the new end date using `compute_end_date`.
+  - Updates the task's `startTime`, `closeTime`, and `duration` in minutes.
+  - Saves the task and fetches it again to confirm the updates.
+
+**Notes:**
+
+- The function handles weekends by default. If calendars with specific
+non-working days (like holidays) are provided, it considers them as well.
+
+- The start and end times are set to midnight (`00:00`) of the respective dates.
+
+- The `duration` is calculated in minutes, considering `HOURS_PER_DAY`.
+
+**Assumptions:**
+
+- If calendars cannot be fetched (due to API limitations), the function
+defaults to considering weekends as non-working days.
+
+- The `adjust` parameter is optional and defaults to `0` if `None`.
+
+**Sample Output:**
+
+When running the example with the provided data, the task starting on
+Thursday, October 31, 2024, with a bid of 2 days, will have its end date
+set to Monday, November 4, 2024, correctly accounting for the weekend.
+"""
 class TaskDateTime:
 	def __init__(self, qshot_date, po_timestamp):
 		self.qs_date = qshot_date
@@ -74,7 +115,7 @@ def sync_qshot_dates_to_projectal(
 		   'users': [<QsUser 'chris.lampropoulos'>]}
 		"""
 		for task in sequence['tasks']:
-			sync_task(task, UPDATE_NAME, UPDATE_DATES, UPDATE_STAFF)
+			sync_task(task, None, UPDATE_NAME, UPDATE_DATES, UPDATE_STAFF)
 
 def _fetch_po_task(uuId):
 	# type: (str) -> PoTask
@@ -86,13 +127,13 @@ def _fetch_po_task(uuId):
 	except Exception as e:
 		print(f"Error fetching Projectal task with uuId {po_task['pj']}: {e}")
 		return
-	if po_task is None:
-		print(f"Projectal task not found for uuId {task['pj']}")
+	if not po_task:
+		print(f"Projectal task not found for uuId {uuId}")
 		return
 	po_task = po_task[0]
 	return po_task
 
-from  qshot.apps.qrectal.cache.calendar import CALENDAR
+from  qshot.apps.qrectal.cache import CALENDAR
 
 def sync_task(
 		qs_task, po_task=None,
@@ -104,6 +145,8 @@ def sync_task(
 	# Get the Projectal qs_task
 	if not po_task:
 		po_task = _fetch_po_task(qs_task['pj'])
+	if not po_task:
+		raise qshot.exc.FindOneError('nada')
 	po_previous_values = {k: po_task.get(k) for k in (
 	    'startTime', 'closeTime', 'duration','fixedDuration', 'estimatedDuration',
 	    'actualDuration', 'totalFixedDuration', 'uuId'
@@ -184,7 +227,7 @@ def sync_task(
 
 		sync_date = dt.datetime.now().strftime('%b %d, %Y - %H:%M:%S')
 		po_task['description'] = ( # 'fixedDuration', 'estimatedDuration', 'actualDuration', 'totalFixedDuration'
-			f'{ qs_task.code } - bid: { qs_task.bid_days }'
+			f"{ qs_task['code'] } - bid: { qs_task['bid_days']}"
 		    f'\nsynced from Qshot: { sync_date }'
 			f"\nPrevious start/end: { ts2dt(po_previous_values['startTime']) } - { ts2dt(po_previous_values['closeTime']) }"
 		    f"\n\n{ po_previous_values }"
@@ -200,6 +243,8 @@ def sync_task(
 			print(f"Updated Projectal qs_task {po_task['name']} ({po_task['uuId']}) with new dates.")
 		except Exception as e:
 			print(f"Error saving Projectal qs_task {po_task['name']} ({po_task['uuId']}): {e}")
+	elif ERRORS:
+		raise RuntimeError('; '.join(ERRORS))
 	else:
 		print(f"No update needed for Projectal qs_task {po_task['name']} ({po_task['uuId']}).")
 

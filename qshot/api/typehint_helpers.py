@@ -16,9 +16,10 @@ try:
 	ResolvableEntity   = Union[Base, EntityBase, Entity, sdict, dict, int]
 	ResolvableProject  = Union[Project, ProjectEntity, sdict, dict, int, str]
 	REsolvableUser     = Union[User, UserEntity, sdict, dict, int, str]
+	ResolvableUser     = Union[User, UserEntity, sdict, dict, int, str]
 	ResolvableAsset    = Union[Asset, AssetEntity, Asset, sdict, dict, int]
-	ResolvableUser     = REsolvableUser # oops, typo above
 	ResolvableSequence = Union[Sequence, SequenceEntity, sdict, dict, int]
+	ResolvableShot     = Union[Shot, ShotEntity, sdict, dict, int]
 	ResolvableVersion  = Union[Version, VersionEntity, sdict, dict, int]
 	ResolvableTask     = Union[Task, TaskEntity , sdict, dict, int]
 	ResolvableTaskGroup= Union[TaskGroup, Entity , sdict, dict, int]
@@ -26,15 +27,13 @@ try:
 	ProjectObject = Union[Project, ProjectEntity, sdict, dict] # NOT int!
 except:
 	# Somehow this fails in Nuke 12...
-	ResolvableEntity=ResolvableProject=REsolvableUser=ResolvableAsset = list
-	ResolvableUser=ResolvableSequence=ResolvableVersion=ResolvableTask=ResolvableTaskGroup = list
-	EntityObject=ProjectObject = list
+	pass
 
 # All data types in Sql columns that we may use in filters:
 try:
 	filterable_type = Union[str, int, float, bool, dt.datetime]
 except:
-	# somehow this failed with py2 in Nuke
+	# Avoid problems in Nuke 12...
 	filterable_type = [str, int, float, bool, dt.datetime]
 
 try:
@@ -51,7 +50,7 @@ except:
 			UserService, Version
 		]
 	except:
-		# Nuke 12 whatev...
+		# Puke 12 whatev...
 		table_types = list
 
 

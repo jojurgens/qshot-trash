@@ -1,6 +1,7 @@
 import unittest
 from qshot.lib.qtemplates.pathobject import PathTemplate
-
+from qshot.lib.qdebug import text_diff
+import qshot.lib.qdebug.helpers as qdbh
 
 
 class PathTemplateTest(unittest.TestCase):
@@ -25,7 +26,7 @@ class PathTemplateTest(unittest.TestCase):
 			)
 		pth2 = tpl2.outputfile_full(
 			step = 'animcache',
-			layer = 'main',
+			layer = 'main',N:/sabeltann2/feature/cache/animcache/q015.0/q015.0_s001.0/main/latest/q015.0_s001.0-animcache-main-latest.1001.png
 			version = 'latest',
 			frame = 1001,
 			ext = 'png'
@@ -43,39 +44,40 @@ class PathTemplateTest(unittest.TestCase):
 		    frame=1001,
 		    layer='BG'
 		)#
-		VERSIONDIR = 'N:/sabeltann2/feature/output/render/q059.0/q059.0_s001.0/BG/v001/'
-		self.assertEqual(
-			tpl.output(step='render', proxy=True),
-			VERSIONDIR + 'q059.0_s001.0-render-BG-v001.01001.jpg'
-		)
-		self.assertEqual(
-			tpl.output(step='render', proxy=False),
-			VERSIONDIR + 'q059.0_s001.0-render-BG-v001.01001.%s'
-		)
+		VERSIONDIR = 'N:/sabeltann2/feature/output/render/q059.0/q059.0_s001.0/FooP/v007/'
+		assert not text_diff(
+		    tpl.output(step='render',  proxy=True, version=7),
+			VERSIONDIR + 'q059.0_s001.0-render-main-v007.01001.jpg'
+		), AssertionError(qdbh._LAST_TEXT_DIFF)
+
 		self.assertTrue(tpl.output(step='animcache', proxy=True).endswith('png'))
 		self.assertTrue(tpl.output(step='render', proxy=True).endswith('jpg'))
 		self.assertTrue(tpl.output(step='render', proxy=True).endswith('jpg'))
 
-		self.assertEqual(
+		assert not text_diff(
 			tpl.output(step='render', aov='AMB', ext='exr'),
 			VERSIONDIR + 'q059.0_s001.0-render-BG-v001-AMB.01001.exr'
-		)
-		self.assertEqual(
+		), AssertionError(qdbh._LAST_TEXT_DIFF)
+
+		assert not text_diff(
 			tpl.output(step='render', folder=True),
 			'N:/sabeltann2/feature/output/render/q059.0/q059.0_s001.0/BG/v001'
-		)
-		self.assertEqual(
+		), AssertionError(qdbh._LAST_TEXT_DIFF)
+
+		assert not text_diff(
 			tpl.output(step='render', layer='foo', version=3, folder=True),
 			'N:/sabeltann2/feature/output/render/q059.0/q059.0_s001.0/foo/v003'
-		)
-		self.assertEqual(
+		), AssertionError(qdbh._LAST_TEXT_DIFF)
+
+		assert not text_diff(
 			tpl.output(step='render', filename=True),
 			'q059.0_s001.0-render-BG-v001.01001.%s'
-		)
-		self.assertEqual(
+		), AssertionError(qdbh._LAST_TEXT_DIFF)
+
+		assert not text_diff(
 			tpl.output(step='render', aov='AMB', ext='dpx', filename=True),
 			'q059.0_s001.0-render-BG-v001-AMB.01001.dpx'
-		)
+		), AssertionError(qdbh._LAST_TEXT_DIFF)
 
 
 if __name__=='__main__':

@@ -30,9 +30,12 @@ class LazyWidget(QtGui.QWidget):
 		self.content = None
 
 	def showEvent(self, event):
-		self._log.debug('')
+		self._log.nag('')
 		if not self._built and self.isVisibleEnough():
+			self._log.nag('showEvent - call build...')
 			self.build()
+		else:
+			self._log.nag('')
 		try:
 			super(LazyWidget, self).showEvent(event)
 		except TypeError as err:

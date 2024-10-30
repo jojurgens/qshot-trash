@@ -14,51 +14,53 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def create_user(firstname='', lastname='', shortname='', email='',
-				login='', code='', fm=None, active=True, assign_tasks=True,
+				login='', code='', active=True, assign_tasks=True,
 				assert_unique=True, commit=True, **kwargs):
 	"""
 	Create a user in database.
 
-    ``shortname`` is what will be displayed in Qshot gui. Usually this is
-    first name, or first name and first letter of surname - eg Mickey.m.
-    This must be lowercase and ASCII characters only
+    * ``shortname`` is what will be displayed in Qshot gui. Usually this is
+	first name, or first name and first letter of surname - eg *'Mickey.m'*.
+	This must ASCII characters only
 
-    ``login`` - the user's computer name. This is usually the same as the
-    name part of the email address, so passing ``email`` is usually enough.
+    * ``login`` - the user's computer name. By default, this is the same as the
+	name part of the email address, so passing ``email`` is usually enough.
 
-    ``fm`` - The user's id in FileMaker (Qvisten only).
+    * ``kwargs`` - any additional values to set on user's database record. ::
 
-    ``kwargs`` - any additional values to set on user's database record. ::
+       create_user('Bobby', 'Bang', shortname='bobby.b', email='bobby.bang@qvisten.no')
+       $ qshot create_user --firstname bobby --lastname bang --email bobby.bang@qvisten.no --info "Junior animator and CEO"
 
-       create_user('Bobby', 'Bang', shortname='bobby.b', email='bobby.bang@qvisten.no', fm=123)
-       $ qshot create_user --firstname bobby --lastname bang --email bobby.bang@qvisten.no --info "Junior animator and CEO" --fm 123
-
-    Here's a more or less complete list of what values may be added to the user record: ::
+	Here's a more or less complete list of what values may be added to the user record: ::
 
 
-        ===================  ============   ===========================================
-        name                 type           Description
-        ===================  ============   ===========================================
-        **code**             *String*       Set automatically by API. Nornally, code is the 'name' of
-                                            an entity, but on users, that is shortname. This will be changed
-        **shortname**        *String*       Required., Must be unique. This is the main identifier for the user.
-                                            Usually first name and first letter of last name.
-        **active**           *Boolean*      User is currently working
-        **assign_tasks**     *Boolean*      Show user name in task menus
-        **code**             *String*       Internal
-        **email**            *String*       User's work email
-        **email_private**    *String*       User's private email. This may be deprecated because of GDPR
-        **firstname**        *String*
-        **fm**               *Integer*      Qvisten only. The user's id in FileMaker
-        **info**             *String*       Usually the user's job title
-        **lastname**         *Unicode*
-        **location**         *String*       Oslo, external, Kristiansand, etc
-        **login**            *String*       Computer user name. This is what is used to automatically log in the user in Qshot gui
-        **long_gone**        *Boolean*      User hasn't worked for Qvisten in a long while. Will be hidden in gui by default
-        **name**             *Unicode*
-        **phone**            *String*
-        **shortname**        *Unicode*
-        ===================  ============   ===========================================
+    ===================  ============   ===========================================
+    name                 type           Description
+    ===================  ============   ===========================================
+    **code**             *String*       Set automatically by API. Normally, code is the 'name' of
+                                        an entity, but for users, it is shortname. This will change.
+    **shortname**        *String*       Required. Must be unique. This is the main identifier for
+                                        the user. Usually, the first name and first letter of
+                                        the last name.
+    **active**           *Boolean*      User is currently working.
+    **assign_tasks**     *Boolean*      Show user name in task menus.
+    **code**             *String*       Internal.
+    **email**            *String*       User's work email.
+    **email_private**    *String*       User's private email. GDPR bla bla bla.
+    **firstname**        *String*
+    **fm**               *Integer*      Qvisten only. The user's id in FileMaker.
+    **info**             *String*       Usually the user's job title.
+    **lastname**         *Unicode*
+    **location**         *String*       Oslo, external, Kristiansand, etc.
+    **login**            *String*       Computer user name. Used to automatically log in the user
+                                        in Qshot GUI.
+    **long_gone**        *Boolean*      User hasn't worked for Qvisten in a long while. Will be
+                                        hidden in GUI by default.
+    **name**             *Unicode*
+    **phone**            *String*
+    **shortname**        *Unicode*
+    ===================  ============   ===========================================
+
 	"""
 	debug = kwargs.pop('debug', {})
 	User = _m.User
@@ -100,10 +102,8 @@ def create_user(firstname='', lastname='', shortname='', email='',
 		if email:
 			email = email.split('@')
 			email = '%s%s@%s' % (email[0], randstr[:60], email[1])
-		if fm:
-			fm = random.randint(1,11818181)
 
-	for colname in ('shortname', 'code', 'email', 'login', 'fm', 'name'):
+	for colname in ('shortname', 'code', 'email', 'login', 'name'):
 		col = getattr(User, colname)
 		value = locals()[colname]
 		if value:
@@ -117,7 +117,6 @@ def create_user(firstname='', lastname='', shortname='', email='',
 				  shortname = shortname,
 	              login = login,
 				  email = email,
-				  fm = fm,
 	              **kwargs)
 
 	if commit:

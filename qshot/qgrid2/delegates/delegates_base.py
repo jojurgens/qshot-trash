@@ -329,7 +329,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		if self.delegateConfig['delegateRowHeight'] > 35:
 			self.eeditor = qgrid_editors.PlainTextEditor(
-				parent, self.columnSingle.lineBreaks, readOnly=not self.editable
+				parent, self.columnSingle.lineBreaks,
+				readOnly = not self.editable
 			)
 		else:
 			self.eeditor = qgrid_editors.TextLineEditor(
@@ -349,7 +350,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			horizontalAlign = QtCore.Qt.AlignRight
 
 		self.eeditor.setAlignment(
-	        horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+	        horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing
+		)
 
 	def _onCloseEditor(self, editor, endEditHint):
 		self.parent().isEditing = False

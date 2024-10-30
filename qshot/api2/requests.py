@@ -14,28 +14,6 @@ from qshot import loggers
 LOG = loggers.getLogger('qshot.api.requests')
 
 
-"""
-def __asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
-	if asset_types and len(asset_types)==1:
-		predicate = "AND type='%s'"%asset_types[0]
-	elif asset_types:
-		asset_types_list = []
-		for a in asset_types:
-			asset_types_list.append('"%s"'%a)
-		predicate = "AND type IN (%s)" % ', '.join(asset_types_list)
-	else:
-		predicate = ''
-
-	query = ('SELECT `{col}` AS value, '
-	         'COUNT(`{col}`) AS count FROM Asset '
-	         'WHERE projectname="{prj}" {predicate} '
-	         'AND retired = 0 GROUP BY `{col}`')\
-	    .format(col=column, prj=projectname, predicate=predicate)
-	shit = db.execute_query(query)
-	return shit
-"""
-
-
 def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 	#LOG.debug(column)
 	params = {'retired': False}
@@ -229,22 +207,24 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
        'shortname': u'Chuckie',
        'task_count': 10}]
 
-    Another way of doing the same, but doesn;t make much diference speed wise: ::
+	"""
+	#############
+	"""
+    Another way of doing the same, but doesn't make much difference speed wise: ::
 
-    q = Task.query(User.id)\
-            .join(Task.users)\
-            .filter(Task.projectname=='sabeltann',
-                    Task.link_type=='Asset')\
-            .group_by(Shot.id)
+        q = Task.query(User.id)\
+                .join(Task.users)\
+                .filter(Task.projectname=='sabeltann',
+                        Task.link_type=='Asset')\
+                .group_by(Shot.id)
 
-    SELECT `User`.id, User.code
-    FROM `Task`
-        INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `Task`.id = `x_Task_User_1`.`Task_id`
-        INNER JOIN `User` ON `User`.id = `x_Task_User_1`.`User_id`
-    WHERE `Task`.retired = 0
-        AND `Task`.project_id = 1003
-        AND `Task`.asset_id IS NOT NULL
-
+        SELECT `User`.id, User.code
+        FROM `Task`
+            INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `Task`.id = `x_Task_User_1`.`Task_id`
+            INNER JOIN `User` ON `User`.id = `x_Task_User_1`.`User_id`
+        WHERE `Task`.retired = 0
+            AND `Task`.project_id = 1003
+            AND `Task`.asset_id IS NOT NULL
 	"""
 	# FIXME: This is just taking too bloody long - gui calls it in a thread though
 	##	querystr = """

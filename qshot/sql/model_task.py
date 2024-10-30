@@ -425,9 +425,21 @@ class Task(_b.EntityBase, DeclarativeBase,
 		from .model import TASKABLE_ENTITIES
 		if self.link_type == 'stupid_tasknote_hack':
 			return None
+
+		links = []
 		for k in [x.__tablename__ for x in TASKABLE_ENTITIES]:
-			if getattr(self, k.lower()+'_id'):
-				return getattr(self, k.lower())
+			# Check id first, to avoid firing off extra queries. Except in ca=ses where task hasnt actuyally been committed yet, in which case link id may not have been set.
+			if self.id:
+				if getattr(self, k.lower()+'_id'):
+					links.append(getattr(self, k.lower()))
+			elif k.lower() in self.__dict__:
+				links.append(self[k.lower()])
+		if not links:
+			return None
+		if len(links)==1:
+			return links[0]
+		else:
+			raise ValueError('Found more than one linked entity: %s' % links)
 
 	@sq.orm.validates('status')
 	def _validate_status(self, key, value):
@@ -461,7 +473,12 @@ class Task(_b.EntityBase, DeclarativeBase,
 			if self.link_type.lower()==key.replace('_id', ''):
 				self.link_type = ''
 			return None
-
+		"""
+		# 3.16: Unittest failing on this for bizarre reason, avaluates wrongly to True
+		# <aybe some SqLite unittest kinkyness...
+		asset = self.asset_id is not None
+		seq = self.sequence_id is not None
+		"""
 		if key.startswith('shot') and (self.asset_id or self.sequence_id):
 			if (self.asset, self.sequence) == (None, None):
 				# Most likely, user just removed either Task.asset or Task.sequence

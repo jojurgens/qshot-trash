@@ -1,27 +1,28 @@
+""" Retiring entities is pretty much the same as deleting them as far as
+the user is conserned - except it's possible to restore them (though not
+fully implemented, since we've never actually had much need for it).
+
+When retiring a record, the `retired` column is set to True, which means
+the record will be automatically excluded from all QShot SqlAlchemy
+queries. When a record is reitred parents are unlinked, and o2m children
+with no other relations are retired as well.
+"""
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 from qshot.qsix import basestring
 
 if __name__=='__main__':
 	import sys
-	if 'api2' in __file__:
-		import qshot.api2.retire as this  # noqa
-	else:
-		import qshot.api.retire as this  # noqa
+	import qshot
+	import qshot.api.retire
+	from qshot.sql.model import TaskWork, Task
 
-	from qshot.sql.model import TaskWork
-	#from qshot.sql import events
-	#events.NO_EVENTS2 = True
-	taskworks = [
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-04', hours=7.5, id=121118),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-12', hours=7.5, id=121121),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Karl\2023-04-14', hours=7.5, id=121123),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-04', hours=7.5, id=121568),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-12', hours=7.5, id=121571),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Stian.t\2023-04-14', hours=7.5, id=121573),
-	    TaskWork('qore project: None\Ferie, syk, etc\4 Ferie (Permanent employees only)\Yaprak\2023-04-04', hours=7.5, id=122677)
-	]
-	for tw in taskworks:
-		qshot.api.retire.retire_taskwork(tw)
+	tasks = Task.find(Task.id.in_( (365578,360650,312590,312907) ))
+	for t in tasks:
+		print('{code} id:{id}, status: {status}, cr: {created_at},  upd: {updated_at}'.format(**t.DATA))
+		print('    ', t.taskwork, t.taskgroup, t.users)
+
+	for t in tasks:
+		qshot.api.retire.retire_task(t)
 	sys.exit(0)
 
 from qshot import loggers
@@ -80,6 +81,7 @@ def _prnt(rec):
 	DELETES.append(rec)
 
 def _unlink_parents(rec):
+	"""Unlink parents from the given record based on the config."""
 	typ = rec.__tablename__
 	parents = config[typ]['parents'][:]
 	UNLINKED = {}
@@ -149,6 +151,7 @@ def _unlink_parents(rec):
 
 
 def _retire_children(rec):
+	"""Retire all children of the given record based on the config."""
 	typ = rec.__tablename__
 	children = config[typ]['children'][:]
 
@@ -188,6 +191,7 @@ def _retire_children(rec):
 
 
 def retire(entity_type, records, force=False, error_callback=None):
+	"""Retire a set of records of a specified entity type."""
 	if not isinstance(records, list):
 		records = [records]
 	records = resolve_entities(entity_type, records)

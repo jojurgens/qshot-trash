@@ -46,10 +46,9 @@ class test_Model_Task(unittest.TestCase):
 		task = m.Task('task1', asset=asset)
 		task.add_to_session()
 		shot.add_to_session()
-
-		assert task.entity is None
-		task.commit()
 		assert task.entity is asset
+		assert task.id is None
+		assert task.entity.id is None
 
 		task.asset = None
 		task.shot = shot
@@ -68,7 +67,7 @@ class test_Model_Task(unittest.TestCase):
 			warnings.warn('test_validator_user cannot run properly when using sqlite')
 
 		users = _setup_testdata.create_users({}, commit=False)
-		users = list(users['users'].values())
+		users = list(users.values())
 
 		TASK2 = m.Task('s1_anim', step='anim')
 		TASK2.users = users

@@ -1234,7 +1234,7 @@ class _ViewBase(_DragDropMixin):
 		if not indexAt.isValid():
 			return None
 		itemAt = indexAt.internalPointer()
-		if itemAt._isGroupingRow:
+		if itemAt.isGroupingRow:
 			return None
 
 		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(

@@ -1,14 +1,7 @@
 from __future__ import absolute_import as _absolute_import
 """Most of the fetch methods are deprecated and will be removed soon"""
 
-__all__ = [
-	'ENTITY_TYPES', '_get_class',
-	'AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',
-	'GalleryList', 'MovieEntity', 'MovieList', 'NoteEntity', 'NoteList',
-	'ProjectEntity', 'ProjectList', 'SequenceEntity', 'SequenceList', 'ShotEntity',
-	'ShotList', 'TakeEntity', 'TakeList', 'TaskEntity', 'TaskList', 'UserEntity',
-	'UserList', 'VersionEntity', 'VersionList', 'dict_to_entity'
-]
+# __all__  is declared at bottom of this file
 
 import sys, time
 
@@ -17,6 +10,11 @@ if '-api2' in sys.argv and 'api2' not in __file__:
 	raise WrongApi('Wrong api')
 
 import qshot
+
+if qshot._API2 and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 import qshot.thumbnail
 import qshot.config.tasks as config_tasks
 from .entitylist_base import EntityList, Entity
@@ -112,14 +110,14 @@ class SequenceEntity(_entities.SequenceEntity):
 			                               code = self.DATA['code'])
 		return self._paths
 
-'''
+"""
 class ShotEntity(_entities.ShotEntity):
 
 	def __init__(self, data):
 		super(ShotEntity, self).__init__(data)
 
 	def _get_task_by(self, step, status):
-		"""Get *single* task of given step."""
+		'''Get *single* task of given step.'''
 		qshot.RAISE_HELL('deprecated _get_task_by')
 		if step:
 			tasks = self.get_tasks_by_step(step)
@@ -137,8 +135,7 @@ class ShotEntity(_entities.ShotEntity):
 
 	def get_task_by_status(self, status):
 		return self._get_task_by(None, status)
-
-'''
+"""
 class ShotList(_entities.ShotList):
 
 	@property
@@ -233,7 +230,7 @@ class PlayItemList(_entities.PlayItemList):
 
 		version_shot_ids = {v.id: v.shot_id for v in self.versions}
 		self._linked_shots = _find.find(
-			'Shot', 
+			'Shot',
 			id = list(version_shot_ids.values()), # oh my god i hate python 3's stupid dict view crap
 			map_entity = True
 		).execute()

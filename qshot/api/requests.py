@@ -207,7 +207,10 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
        'shortname': u'Chuckie',
        'task_count': 10}]
 
-    Another way of doing the same, but doesn;t make much diference speed wise: ::
+	"""
+	#############
+	"""
+    Another way of doing the same, but doesn't make much diference speed wise: ::
 
     q = Task.query(User.id)\
             .join(Task.users)\

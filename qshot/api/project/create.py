@@ -39,8 +39,8 @@ def create_project(code,
 	if not code:
 		code = str_safe(name.lower())
 
-	from .. import create # avoid circular import in py2
-	project = create.create(
+	from ..create import create # avoid circular import in py2
+	project = create(
 		'Project', code=code, name=name, called_from_create_function=True, **kwargs
 	)
 	return project

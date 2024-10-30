@@ -44,7 +44,9 @@ LOG = loggers.getLogger(__name__)
 if qshot.TYPE_CHECKING:
 	from qshot._typing import Optional
 	import qshot._typing as tp
+	from qshot._typing import UserEntity, User
 	from .gui import window as qclock_window
+	from qshot.application import QshotApp
 
 FLEXHOURS = 'inject_context'  # refresh_context
 _REFRESH_FLEXHOURS_AFTER_EDIT = False
@@ -64,7 +66,7 @@ class QClock(app_2022.CoreApp):
 		    week = None, # type: int | None
 		    attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
 		    report_exceptions = _qshot_bootstrap.ERRORLOGGER,
-		    parent_app = None, # type: app_2022.CoreApp | None
+		    parent_app = None, # type: app_2022.CoreApp | QshotApp | None
 		    running_gui = False,
 		    **swallow
 		):
@@ -676,7 +678,7 @@ class QClock(app_2022.CoreApp):
 		return taskworks
 
 	def _check_activity_ended(self, activity):
-		# type: (tp.TaskGroupDataData) -> bool
+		# type: (tp.TaskGroupData) -> bool
 		if activity and activity.tgrp_ended:
 			self.window.showError(
 				"TaskGroup (prosjektlinje) '%s' has ended. \nPlease talk"
@@ -691,7 +693,7 @@ class QClock(app_2022.CoreApp):
 		aren't linked to any production entities (Asset, Sequence, Shot). This
 		is equivalent to what we used to call Activities in Qore. Still haven't
 		decided on the naming conventions here."""
-		# type: (tp.TaskGroupDataData, list[tp.ActivityPanelTask]) -> dict
+		# type: (tp.TaskGroupData, list[tp.ActivityPanelTask]) -> dict
 		params = {
 			'user_id':      self.context.user['id'],
 			'taskgroup_id': taskgroup.tgrp_id,
@@ -718,7 +720,8 @@ class QClock(app_2022.CoreApp):
 			)
 		return result
 
-	def set_task_status(self, taskworks, status): # type: (list[tp.QClockRow], str) -> None
+	def set_task_status(self, taskworks, status):
+		# type: (list[tp.QClockRow], str) -> None
 		"""Set status on the task that is linked to given TaskWorks"""
 
 		task_ids = [tw.qr_task['id'] for tw in taskworks]
@@ -737,7 +740,7 @@ class QClock(app_2022.CoreApp):
 		}
 
 		if qshot.REST:
-			result = _api_request('qclock/copy_previous_week', params)
+			result = _api_request('qclock/copy_previous_week', params) # type: dict
 		else:
 			result = qshot.api.taskwork.copy_previous_week(**params)
 
@@ -1264,7 +1267,7 @@ def show_qclock_window(
 	    date = None,    # type: dt.datetime | None
 	    week = None,    # type: int | None
 	    filters = None, # type: list | dict | None
-	    parent_app = None, # type: app_2022.CoreApp
+	    parent_app = None, # type: app_2022.CoreApp | QshotApp | None
 	    attach_errorlogger = True,
 	    report_exceptions = _qshot_bootstrap.ERRORLOGGER,
 	    exec_ = True,

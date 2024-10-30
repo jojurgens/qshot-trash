@@ -1,25 +1,11 @@
-"""
-Module for managing the retirement, restoration, and handling of Qshot database records.
+""" Retiring entities is pretty much the same as deleting them as far as
+the user is conserned - except it's possible to restore them (though not
+fully implemented, since we've never actually had much need for it).
 
-Provides functionality to "retire" entities, which marks them as inactive
-or archived in the database, and to restore them when necessary *not fully
-supported). Additionally, utilities for handling the relationships between
-entities, such as unlinking parents and retiring children, are provided.
-
-Entities such as "Asset", "Shot", "TaskWork", "Version", and others have
-specific logic for handling their retirement and restoration. The module
-also manages entity relationships, ensuring that parent and child entities
-are properly linked or unlinked as needed.
-
-Note:
-    - Retirement typically involves marking entities with a '(RETIRED)' tag in their code
-      and setting a retired flag to True.
-    - Restoration involves reverting these changes and relinking entities appropriately.
-
-Attributes:
-    config (dict): Configuration dict specifying the parent-child relationships of entities.
-    DELETES (list): List to store entities that are to be deleted.
-    LOG (logging.Logger): Logger instance for module logging.
+When retiring a record, the `retired` column is set to True, which means
+the record will be automatically excluded from all QShot SqlAlchemy
+queries. When a record is reitred parents are unlinked, and o2m children
+with no other relations are retired as well.
 """
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 from qshot.qsix import basestring
@@ -27,24 +13,23 @@ from qshot.qsix import basestring
 if __name__=='__main__':
 	import sys
 	import qshot
-	import qshot.api.retire
-	from qshot.sql.model import TaskWork, Task
-	"""
+	import qshot.api.retire as this
+	from qshot.sql.model import TaskWork, Task, Shot
+	shot = Shot.find_one(Shot.id==62706)
 
-SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (365578,360650);
-SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (312590,312907);
+	this.retire_shot(shot)
 
-SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (365578,360650,312590,312907)
+	# Deleting tasks:
 	"""
-	tasks = Task.find(Task.id.in_( (365578,360650,312590,312907) ))
+	kill = (365578,360650,312590,312907)
+	tasks = Task.find(Task.id.in_(kill))
 	for t in tasks:
 		print('{code} id:{id}, status: {status}, cr: {created_at},  upd: {updated_at}'.format(**t.DATA))
 		print('    ', t.taskwork, t.taskgroup, t.users)
 
-	killlist = [363115, 363142, 362886, 363432, 363187, 366027, 366028, 366029, 371399, 380954, 380955]
-	tasks = Task.find(Task.id.in_(killlist))
 	for t in tasks:
 		qshot.api.retire.retire_task(t)
+	"""
 	sys.exit(0)
 
 from qshot import loggers
@@ -409,21 +394,12 @@ def retire_shot(rec, commit=True):
 	seq = rec.sequence
 	if seq:
 		assert rec in seq.shots
-	##rec.sequence = None
 
 	_unlink_parents(rec)
 
-	# old subshots functionality. Deprecated
-	####if rec.parent:
-	####	rec.parent
-	##parent = rec.parent
-    ##
-	##rec.parent = None
-	##rec.children = []
 	if seq:
 		assert rec not in seq.shots
 	assert not rec.seqname
-	#retire.add_to_session()
 
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
@@ -809,23 +785,24 @@ def retire_note(rec, commit=True):
 	# a shot, and a note is linked to it, but also to a sequence? Liekwise with
 	# notes on shots/versions, assets/assetfiles etc
 	rec = resolve_one('Note', rec)
-	retire = Retired(entity_type=rec.__tablename__,
-	                 entity_id = rec.id,
-	                 code = rec.code,
-	                 projectname = rec.projectname,
-	                 data = {'author': rec.author,
-	                         'shots':      [x.id for x in rec.shots],
-	                         'assets':     [x.id for x in rec.assets],
-	                         'tasks':      [x.id for x in rec.tasks],
-	                         'assetfiles': [x.id for x in rec.assetfiles],
-	                         'movies':     [x.id for x in rec.movies],
-	                         'scenes':     [x.id for x in rec.scenes],
-	                         'slates':     [x.id for x in rec.slates],
-	                         'sequences':  [x.id for x in rec.sequences],
-	                         'takes':      [x.id for x in rec.takes],
-	                         'versions':   [x.id for x in rec.versions],
-	                         'project_id': rec.project_id,
-	                         'environment': qshot.get_environment(minimal=True) })
+	retire = Retired(
+	    entity_type=rec.__tablename__,
+	    entity_id = rec.id,
+	    code = rec.code,
+	    projectname = rec.projectname,
+	    data = {
+	        'author': rec.author,
+	        'shots':      [x.id for x in rec.shots],
+	        'assets':     [x.id for x in rec.assets],
+	        'tasks':      [x.id for x in rec.tasks],
+	        'assetfiles': [x.id for x in rec.assetfiles],
+	        'slates':     [x.id for x in rec.slates],
+	        'sequences':  [x.id for x in rec.sequences],
+	        'versions':   [x.id for x in rec.versions],
+	        'project_id': rec.project_id,
+	        'environment': qshot.get_environment(minimal=True)
+	    }
+	)
 	retire.add_to_session()
 	_prnt(rec)
 
@@ -834,17 +811,15 @@ def retire_note(rec, commit=True):
 	rec.retired = True
 	rec.project = None
 
-	for col in ['assetfiles',
-	            'assets',
-	            'movies',
-	            'scenes',
-	            'sequences',
-	            'shots',
-	            'takes',
-	            'tasks',
-	            'slates',
-	            'versions']:
-		#col = getattr(rec, 'shots')
+	for col in [ # rec.columns(relationships=True, columns=False)
+	        'assetfiles',
+	        'assets',
+	        'sequences',
+	        'shots',
+	        'tasks',
+	        'slates',
+	        'versions'
+	    ]:
 		if rec[col]:
 			rec[col] = []
 

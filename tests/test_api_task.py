@@ -105,6 +105,8 @@ class TestApi_CreateTask(unittest.TestCase):
 			          **{k:v})
 
 
+from qshot import api2
+from qshot.api.util import bulk_create_tasks as bulk
 class TestCreateMissingTasks(unittest.TestCase):
 	"""Unit tests for the create_missing_tasks script."""
 
@@ -129,7 +131,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		Ensures that the function returns a list of missing tasks for shots
 		based on specified steps.
 		"""
-		missing_tasks = get_missing_tasks(
+		missing_tasks = bulk.get_missing_tasks(
 			link_type='Shot',
 			project_id=self.project.id,
 			steps=['anim', 'light', 'comp']
@@ -140,7 +142,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		self.assertGreater(len(missing_tasks), 0)
 		# Check that returned entities are Shots and steps are strings
 		for entity, step in missing_tasks:
-			self.assertIsInstance(entity, api2.ShotEntity)
+			self.assertIsInstance(entity, api2.entitylist.ShotEntity)
 			self.assertIsInstance(step, str)
 
 	def test_get_missing_tasks_asset(self):
@@ -150,7 +152,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		Ensures that the function returns a list of missing tasks for assets
 		based on specified steps.
 		"""
-		missing_tasks = get_missing_tasks(
+		missing_tasks = bulk.get_missing_tasks(
 			link_type='Asset',
 			project_id=self.project.id,
 			steps=['design', 'model', 'rig']
@@ -161,7 +163,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		self.assertGreater(len(missing_tasks), 0)
 		# Check that returned entities are Assets and steps are strings
 		for entity, step in missing_tasks:
-			self.assertIsInstance(entity, api2.AssetEntity)
+			self.assertIsInstance(entity, api2.entitylist.AssetEntity)
 			self.assertIsInstance(step, str)
 
 	def test_run_shot_tasks(self):
@@ -171,7 +173,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		Verifies that the run function successfully creates missing tasks
 		for shots and that these tasks are correctly added to the database.
 		"""
-		result = run(
+		result = bulk.run(
 			link_type='Shot',
 			project_id=self.project.id,
 			steps=['anim', 'light', 'comp'],
@@ -181,7 +183,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		self.assertIsNotNone(result)
 		self.assertGreater(len(result), 0)
 		# Verify that tasks exist in the database
-		tasks = find('Task', [['project_id', 'is', self.project.id]])
+		tasks = api2.find('Task', [['project_id', 'is', self.project.id]])
 		self.assertGreater(len(tasks), 0)
 		# Check that the tasks have the correct steps
 		task_steps = set([task.step for task in tasks])
@@ -194,7 +196,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		Verifies that the run function successfully creates missing tasks
 		for assets and that these tasks are correctly added to the database.
 		"""
-		result = run(
+		result = bulk.run(
 			link_type='Asset',
 			project_id=self.project.id,
 			steps=['design', 'model', 'rig'],
@@ -204,7 +206,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		self.assertIsNotNone(result)
 		self.assertGreater(len(result), 0)
 		# Verify that tasks exist in the database
-		tasks = find('Task', [['project_id', 'is', self.project.id]])
+		tasks = api2.find('Task', [['project_id', 'is', self.project.id]])
 		self.assertGreater(len(tasks), 0)
 		# Check that the tasks have the correct steps
 		task_steps = set([task.step for task in tasks])
@@ -218,14 +220,14 @@ class TestCreateMissingTasks(unittest.TestCase):
 		when all tasks are already present.
 		"""
 		# First, create all tasks
-		run(
+		bulk.run(
 			link_type='Shot',
 			project_id=self.project.id,
 			steps=['anim', 'light', 'comp'],
 			interactive=False
 		)
-		# Now, run get_missing_tasks again
-		missing_tasks = get_missing_tasks(
+		# Now, run bulk.get_missing_tasks again
+		missing_tasks = bulk.get_missing_tasks(
 			link_type='Shot',
 			project_id=self.project.id,
 			steps=['anim', 'light', 'comp']
@@ -241,7 +243,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		project_id nor entity_ids are provided.
 		"""
 		with self.assertRaises(qshot.exc.FilterError):
-			get_missing_tasks(
+			bulk.get_missing_tasks(
 				link_type='Shot',
 				project_id=None,
 				entity_ids=None,
@@ -260,7 +262,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		shot_to_omit.status = 'omt'
 		shot_to_omit.commit()
 
-		missing_tasks = get_missing_tasks(
+		missing_tasks = bulk.get_missing_tasks(
 			link_type='Shot',
 			project_id=self.project.id,
 			steps=['anim', 'light', 'comp']
@@ -277,7 +279,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		"""
 		# Test creating tasks for specific entity IDs
 		entity_ids = [shot.id for shot in self.data['shots1'][:2]]  # First two shots
-		missing_tasks = get_missing_tasks(
+		missing_tasks = bulk.get_missing_tasks(
 			link_type='Shot',
 			entity_ids=entity_ids,
 			steps=['anim', 'light', 'comp']
@@ -294,7 +296,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		when the steps parameter is None.
 		"""
 		# Test creating tasks when no steps are provided (should use all steps)
-		result = run(
+		result = bulk.run(
 			link_type='Asset',
 			project_id=self.project.id,
 			steps=None,
@@ -304,7 +306,7 @@ class TestCreateMissingTasks(unittest.TestCase):
 		self.assertGreater(len(result), 0)
 
 		# Verify that tasks have been created for all steps
-		tasks = find('Task', [['project_id', 'is', self.project.id]])
+		tasks = api2.find('Task', [['project_id', 'is', self.project.id]])
 		steps_in_tasks = set([task.step for task in tasks])
 
 		# Assuming get_steps_all() returns all possible steps
@@ -313,10 +315,11 @@ class TestCreateMissingTasks(unittest.TestCase):
 		)
 		self.assertTrue(steps_in_tasks.issubset(all_steps))
 
+import uuid
 class _MakeLotsOfStuff(object):
 	def create_stuff(self):
 		tm = time.time()
-		self.project = m.Project(PROJECTNAME, status='active')
+		self.project = m.Project(PROJECTNAME + str(uuid.uuid1()), status='active')
 		self.seqs, self.shots = self.setup_seqs_shots(self.project)
 		self.assets = self.setup_assets(self.project)
 		self.users  = self.setup_users()
@@ -389,7 +392,7 @@ class _MakeLotsOfStuff(object):
 def _setUp(slef):
 	if os.environ['QSHOT_SQLITE']=='True':
 		qshot.sql.session._setup_sqlite_session()
-	_setup_testdata.stp.create_current_user()
+	stp.create_current_user()
 	create = _MakeLotsOfStuff().create_stuff()
 	for k in ('project','seqs','shots','assets','users','tasks'):
 		setattr(slef, k, getattr(create, k))
@@ -443,6 +446,20 @@ class TestApi_task__old_test(unittest.TestCase):
 		assert len(anim_frank) == 2
 		assert anim_frank[0].id is self.tasks['s1_anim'].id
 
+{'Task': {'conditions': [
+	{'conditions': [
+		['status', 'is', ['fin']],
+		['step', 'is', 'anim'],
+		['projectname', 'is', u'test_project'],
+		['link_type', 'is', 'Shot']],
+	 'operator': 'and'},
+	{'conditions': [
+		['status', 'is', ['fin']],
+		['step', 'is', 'comp'],
+		['projectname', 'is', u'test_project'],
+										 ['link_type', 'is', 'Shot']],
+						 'operator': 'and'}],
+'operator': 'all'}}
 
 class TestApi_shots_filtered_by_tasks(unittest.TestCase):
 	def setUp(self):
@@ -451,33 +468,40 @@ class TestApi_shots_filtered_by_tasks(unittest.TestCase):
 	def make_filters(self, filters):
 		""" For example ::
 
-		  self.make_filters([[['status', 'is', ['fin']], ['step', 'is', 'anim']],
-							 [['status', 'is', ['wtg']], ['step', 'is', 'comp']]])
+		  self.make_filters([
+		      [['status', 'is', ['fin']], ['step', 'is', 'anim']],
+		      [['status', 'is', ['wtg']], ['step', 'is', 'comp']],
+		  ])
 
 		  # Result:
-		  {'Task': {'conditions': [{'conditions': [['status', 'is', ['fin']],
-		                                           ['step', 'is', 'anim'],
-												   ['projectname', 'is', u'test_project'],
-												   ['link_type', 'is', 'Shot']],
-		                           'operator': 'and'},
-								   {'conditions': [['status', 'is', ['fin']],
-												   ['step', 'is', 'comp'],
-												   ['projectname', 'is', u'test_project'],
-												   ['link_type', 'is', 'Shot']],
-		                           'operator': 'and'}],
-          'operator': 'all'}}
+             {'Task': {'conditions': [
+                 {'conditions': [
+                     ['status', 'is', ['fin']],
+                         ['step', 'is', 'anim'],
+                         ['projectname', 'is', u'test_project'],
+                         ['link_type', 'is', 'Shot']],
+                  'operator': 'and'},
+                 {'conditions': [
+                         ['status', 'is', ['fin']],
+                         ['step', 'is', 'comp'],
+                         ['projectname', 'is', u'test_project'],
+                         ['link_type', 'is', 'Shot']],
+                      'operator': 'and'}],
+             'operator': 'all'}}
 		"""
 		conditions = []
 		if not isinstance(filters[0][0], list):
 			raise TypeError('filters[0][0]')
 		for entry in filters:
-			shabab = {'operator': 'and',
-				      'conditions': [['projectname', 'is', PROJECTNAME],
-			                         ['link_type', 'is', 'Shot']]}
+			shabab = {
+				'operator': 'and',
+				'conditions': [
+					['projectname', 'is', self.project.code],
+					['link_type', 'is', 'Shot']
+				]}
 			shabab['conditions'].extend(entry)
 			conditions.append(shabab)
-		return {'Task': {'operator': 'all',
-		                 'conditions': conditions}}
+		return {'Task': {'operator': 'all', 'conditions': conditions}}
 
 	def test_single_status_filters(self):
 		# single status - filter by anim=fin
@@ -500,8 +524,12 @@ class TestApi_shots_filtered_by_tasks(unittest.TestCase):
 		assert [x.code for x in result] == ['s1', 's2']
 
 	def test_multi_tasks__all(self):
-		filters = self.make_filters([[['step', 'is', 'anim'], ['status', 'is', ['fin']]],
-		                             [['step', 'is', 'comp'], ['status', 'is', ['wtg']]]])
+		filters = self.make_filters(
+			[
+				[['step', 'is', 'anim'], ['status', 'is', ['fin']]],
+				[['step', 'is', 'comp'], ['status', 'is', ['wtg']]],
+			]
+		)
 		result = api._fnd('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s2']
 

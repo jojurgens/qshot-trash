@@ -239,6 +239,9 @@ def set_(target, # type: # type: DeclarativeBase | Base | EntityBase
     https://docs.sqlalchemy.org/en/20/orm/events.html#sqlalchemy.orm.AttributeEvents.set
     """
 	if 0:
+		# Amazing Note/Task linking mess. This is being completely replaced, but we
+		# won't touch any old code until funky note refactor October Revolution of 2024 is done
+
 		# Notes are linked to tasks by Note._validate_step(); while count notes is
 		# done by a maintenance script. This is all waiting for an agressive
 		# refactor, but keeping this here as a reminder

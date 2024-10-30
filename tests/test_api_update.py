@@ -43,10 +43,12 @@ class test_Api_Update(unittest.TestCase):
 		result = db.batch_update2(update, recycle=True)
 
 		self.assertEqual(
-			result['changed'][0]['columns'], {
+			result['changed'][0]['columns'],
+			{
 				'description': {'new_value': 'foobar', 'old_value': ''},
 				'technique': {'new_value': 'SM', 'old_value': ''},
-			})
+			}
+		)
 
 		self.assertEqual(
 			result['changed'][1]['columns'],

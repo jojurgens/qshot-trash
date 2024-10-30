@@ -232,7 +232,7 @@ class NukeActions(QtCore.QObject):
 
 def buildNukeMenu(parentMenu, shots):
 	nukeMenu = QtGui.QMenu(parentMenu)
-	nukeMenu.setTitle('Nuke (n)')
+	nukeMenu.setTitle('Nuke (N)')
 	nukeMenu.setIcon(qicons.logos.nuke7.QIcon)
 	if isinstance(parentMenu, QtGui.QMenu):
 		parentMenu.addMenu(nukeMenu)

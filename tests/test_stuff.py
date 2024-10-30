@@ -15,6 +15,58 @@ from qshot import startup as st
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 
+import qshot.api.project.tests
+class TestValidateProject(qshot.api.project.tests.TestValidateProject):
+	pass
+class TestValidateProject2(qshot.api.project.tests.TestValidateProject):
+	pass
+
+
+import qshot.apps.bid_days.sequence_bid_days_tests
+import qshot.apps.bid_days.sum_sec_per_day_test
+class BidDays_layout(qshot.apps.bid_days.sequence_bid_days_tests.TestLayoutBid	):
+	pass
+class BidDays_anim(qshot.apps.bid_days.sequence_bid_days_tests.TestAnimBid	  ):
+	pass
+class BidDays_mock(qshot.apps.bid_days.sequence_bid_days_tests.TestMockedBidDays):
+	pass
+class BidDays_sum_sec_per_day(qshot.apps.bid_days.sum_sec_per_day_test.TestSumSecPerDay):
+	pass
+
+
+# Inject external test cases into class
+##def load_external_tests(testclass, test_cases):
+##	if not isinstance(test_cases, (list, tuple)):
+##		test_cases = [test_cases]
+##	for test_case in test_cases:
+##		for name in dir(test_case):
+##			if name.startswith("test") or name.startswith('_assert'):
+##				attr = getattr(test_case, name)
+##				if callable(attr):
+##					setattr(testclass, name, attr)
+
+import qshot.apps.cfx_manager.data as cfx_data
+class TestCfxManager(cfx_data.TestDataConversion):
+	pass
+
+
+import qshot.filesys.projectpaths.resolve_path_test
+import qshot.filesys.projectpaths.shotpath_test
+class ResolvePathTest(qshot.filesys.projectpaths.resolve_path_test.ResolvePathTest):
+	pass
+class ShotPathTest(qshot.filesys.projectpaths.shotpath_test.ShotPathTest):
+	pass
+
+
+import qshot.lib.daterange
+class TestDateRange(qshot.lib.daterange.TestDateRangeCalculator):
+	pass
+
+
+import qshot.lib.qtemplates.pathobject_test
+class Qtemplates_pathobject(qshot.lib.qtemplates.pathobject_test.PathTemplateTest):
+	pass
+
 class test_stuff(unittest.TestCase):
 
 	#def test_context(self):

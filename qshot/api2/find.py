@@ -5,16 +5,16 @@ __all__ = ['find', 'find_one']
 
 import sys as _sys, time as _time
 
-if '-api2' in _sys.argv and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
-
-from qshot.sql._sqlalchemy_imports import BinaryExpression as _BinaryExpression
+from qshot.sql._sqlalchemy_imports  import BinaryExpression as _BinaryExpression
 from qshot.core.exceptions import (
 	ArgumentError, FilterError, FindOneError, QueryRefactorError
 )
 
 import qshot as _qshot
+if _qshot._API2 and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
+
 from qshot import constants as _c
 import qshot.sql.model as _m
 from qshot.sql._sqlalchemy_imports import or_

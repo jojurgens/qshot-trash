@@ -49,6 +49,7 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 		else:
 			self.textChanged.connect(self._onTextChanged)
 		self.resize(222,222) # huh?
+		self.setTabChangesFocus(True)
 		if qshot._GUI_STYLE != 'light':
 			import qshot.qt.style as qtstyle
 			self.setStyleSheet(qtstyle.STYLESHEET.DARK_SCROLLBAR_MINIMAL)

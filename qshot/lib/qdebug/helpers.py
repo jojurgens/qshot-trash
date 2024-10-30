@@ -8,7 +8,8 @@ __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
 	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback', 'coverage_end',
 	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing',
-	'Coverage', 'black_print', 'locals_to_dict', 'dot_dict', 'black_format', 'typecheck2'
+	'Coverage', 'black_print', 'locals_to_dict', 'dot_dict', 'black_format', 'typecheck2',
+	'text_diff'
 ]
 
 
@@ -183,6 +184,35 @@ def assert_raises(exception, function, *args, **kw):
 			raise AssertionError("expected %s; got %s"
 						         % (exception.__name__, repr(err)))
 		raise AssertionError("Function didn't raise any exceptions")
+
+
+_LAST_TEXT_DIFF = ''
+def text_diff(line1, line2):
+	diff_index = -1
+	for i in range(min(len(line1), len(line2))):  # use xrange for Python 2
+		if line1[i] != line2[i]:
+			diff_index = i
+			break
+
+	if diff_index == -1 and len(line1) != len(line2):
+		diff_index = min(len(line1), len(line2))
+
+	if diff_index != -1:
+		global _LAST_TEXT_DIFF
+
+		marker = ' ' * diff_index + '#'
+		print("{}\n{}\n{}".format(line1, line2, marker))
+
+		if len(line1) > 50 and len(line2) > 50:
+			start = max(0, diff_index - 20)
+			end = min(len(line1), diff_index + 20)
+			snippet1 = line1[start:end]
+			snippet2 = line2[start:end]
+			_LAST_TEXT_DIFF = "'...{}' != 'n{}...'".format(snippet1, snippet2)
+		else:
+			_LAST_TEXT_DIFF = "{}\n{}\n{}".format(line1, line2, marker)
+		return True
+	return False
 
 def typecheck(value, objtype, required=False, name=''):
 	if value in (None,'') and required:

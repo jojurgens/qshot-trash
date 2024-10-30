@@ -179,3 +179,11 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 		if value and value.lower().startswith('sa'):
 			value = 'Salary'
 		return value.capitalize()
+
+
+"""
+change shortname
+Note.author
+Task.usernames
+
+"""

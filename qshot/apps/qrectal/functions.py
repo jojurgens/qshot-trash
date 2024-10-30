@@ -1,5 +1,6 @@
 from projectal import Project, Task, Staff, Stage, api
 from . import simple_model
+import qshot.apps.qrectal.bootstrap
 
 
 def rest_match(what, filter, keys=None, start=0, limit=-1):
@@ -51,6 +52,10 @@ def extract_projectdata(projectlist:list[Project], print_=True) -> list[dict]:
             #        text += '\n' + (' ' * 31) + '%s: %s' % (k, dt.datetime.fromtimestamp(pp[k] / 1000))
             print(text)
     return projectdata
+if __name__=='__main__':
+     a = rest_match('Task', [['identifier', 'eq', 'tsk/358843']])
+     b = rest_match('Task', [['identifier', 'eq', 'tsk/376069']])
+     a
 '''
 def get_projects():
     # Get list of project ids

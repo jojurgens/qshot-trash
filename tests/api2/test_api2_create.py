@@ -1,20 +1,18 @@
+# test.py
 import os, sys
 import unittest
 
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
-
-sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap # type: ignore
-_bootstrap.unittesting_bootstrap()
-sys.path.pop(0)
+import _qshot_bootstrap
+_qshot_bootstrap.setup_test_environment()
 
 import qshot
 import qshot.core.exceptions
 import qshot.sql.model as m
 from qshot.lib.qdebug.helpers import assert_raises
 
-if 'api2' in __file__:
+if qshot.__version__.startswith('3'):
 	from qshot.api2.create import _create_entity
 	from qshot.api2.validators import (
 		MegaValidator, ValidatorNames, ValidatorExceptions,
@@ -28,6 +26,7 @@ else:
 		assert_unique_entity_code, validate_asset_code, validate_code, validate_columns_exist,
 		validate_required_columns, validate_entity
 	)
+
 class TestCreateEntity(unittest.TestCase):
 
 	def test_entity_creation(self):
@@ -72,9 +71,8 @@ class Test_ValidateEntityData(unittest.TestCase):
 
 		assert validate_entity(
 			'Asset', {'code': 'Foo Foo Fiff'},
-			ignore = [ValidatorNames.unique_code]
+			ignore=[ValidatorNames.unique_code]
 		) == ["code 'Foo Foo Fiff' contains spaces"]
-
 
 class TestValidators(unittest.TestCase):
 
@@ -82,7 +80,6 @@ class TestValidators(unittest.TestCase):
 		# Common setup for all tests, if any
 		self.project = m.Project('balls')
 		self.project.add_to_session(commit=True)
-
 
 	def test_required_columns__result(self):
 		va = validate_required_columns('Shot', {'code': 'foo'}, raise_exception=False)
@@ -92,7 +89,7 @@ class TestValidators(unittest.TestCase):
 
 	def test_required_columns__callback(self):
 		def callback(message):
-			assert message=='Missing values for required column(s) on Shot: sequence'
+			assert message == 'Missing values for required column(s) on Shot: sequence'
 		validate_required_columns('Shot', {'code': 'foo'}, error_callback=callback)
 
 	def test_required_columns__exception(self):
@@ -131,57 +128,59 @@ class TestValidators(unittest.TestCase):
 			result, message = validate_code(entity_type, code)
 			self.assertEqual(result, expected)
 
-	# Test for validate_asset_code
-	def test_validate_asset_code(self):
-		code = 'ValidAssetCode'
-		errors, warnings = validate_asset_code(code)
-		self.assertTrue(not errors)
+	def test_asset_code(self):
+		valid, errors, warnings = validate_asset_code('A B')
+		self.assertEqual(errors, ["Asset code 'A B' contains spaces"])
+		self.assertEqual(warnings, ["Asset code 'A B' starts with a capital letter"])
+
+		valid, errors, warnings = validate_asset_code('A @!~@!')
+		self.assertEqual(errors, [
+			"Asset code 'A @!~@!' contains spaces",
+			"Asset code 'A @!~@!' contains illegal characters. Only A-Z, underscore and 0-9 allowed"
+		])
+
+		valid, errors, warnings = validate_asset_code('666xxx')
+		self.assertEqual(
+			(errors, warnings),
+			(["Asset code '666xxx' starts with a number"], [])
+		)
 
 	# Test for validate_columns_exist
 	def test_validate_columns_exist_raises(self):
 		entity_type = 'Project'
-		columns = {'name': 'New Project', 'nonexistent_column': 'value'}
-		passed, unknown, message = validate_columns_exist(
-			entity_type, columns, raise_exception=False
-		)
-		self.assertFalse(passed)
-		self.assertTrue('nonexistent_column' in unknown)
+		self.assertEqual(
+			validate_columns_exist(
+				entity_type, ['code', 'whatsThis'], raise_exception=False
+			), (
+				False,
+				'Table Project has no column(s) named whatsThis',
+				['code'],
+				['whatsThis'],
+			))
 
 		assert_raises(
 			qshot.exc.SchemaError,
 			validate_columns_exist,
-			entity_type, columns,
-			error_message = "Table Project has no column(s) named nonexistent_column"
+			entity_type, ['code', 'thisNoColumn'],
+			error_message='Table Project has no column(s) named thisNoColumn'
 		)
-		with self.assertRaises(qshot.exc.SchemaError):
-			validate_columns_exist(entity_type, columns)
-
-		with self.assertRaisesMessage(
-			qshot.exc.SchemaError,
-			"Table Project has no column\(s\) named nonexistent_column"
-			):
-			validate_columns_exist(entity_type, columns)
 
 		from unittest.case import _AssertRaisesContext
 		with _AssertRaisesContext(
-			qshot.exc.SchemaError,
-			"Table Project has no column\(s\) named nonexistent_column"
-			):
-			validate_columns_exist(entity_type, columns)
-
-	def assertRaisesMessage(self, expected, expected_regex, *args, **kwargs):
-		from unittest.case import _AssertRaisesContext
-		context = _AssertRaisesContext(expected, self, expected_regex)
-		kwargs['msg'] = 'POOF'
-		try:
-			return context.handle('assertRaises', args, kwargs)
-		finally:
-			# bpo-23890: manually break a reference cycle
-			context = None
+			qshot.exc.SchemaError, "Table Proect has no column(s) named stupidColumn"
+		) as context:
+			validate_columns_exist(entity_type, ['code', 'stupidColumn'])
+		assert str(context.exception) == 'Table Project has no column(s) named stupidColumn'
 
 	def test_validate_columns_exist(self):
-		passsed, unknown, message = validate_columns_exist('Asset', ['type', 'subtype'])
-		self.assertEqual([passsed, unknown, message], [True, [], ''])
+		self.assertEqual(
+			validate_columns_exist('Asset', ['type', 'subtype']),
+			(True, '', ['type', 'subtype'], [])  # valid, message, known, unknown
+		)
+		self.assertEqual(
+			validate_columns_exist('Asset', ['type', 'BOING'], raise_exception=False),
+			(False, 'Table Asset has no column(s) named BOING', ['type'], ['BOING'])
+		)
 
 		with self.assertRaises(qshot.exc.SchemaError):
 			validate_columns_exist('Asset', ['BALLZ'])
@@ -221,29 +220,7 @@ class TestValidators(unittest.TestCase):
 			error_message = "Missing values for required column(s) on Shot: sequence"
 		)
 
-
-	def test_asset_code(self):
-		errors, warnings = validate_asset_code('A B')
-		self.assertEqual(errors, ["Asset code 'A B' contains spaces"])
-		self.assertEqual(warnings, ["Asset code 'A B' starts with a capital letter"])
-
-		errors, warnings = validate_asset_code('A @!~@!')
-		self.assertEqual(errors, [
-			"Asset code 'A @!~@!' contains spaces",
-			"Asset code 'A @!~@!' contains illegal characters. Only A-Z, underscore and 0-9 allowed"
-		])
-
-		errors, warnings = validate_asset_code('666xxx')
-		self.assertEqual(
-			(errors, warnings),
-			(["Asset code '666xxx' starts with a number"], [])
-		)
-
-import unittest
-import qshot
-
 class TestMegaValidator(unittest.TestCase):
-
 
 	def test_project_column_error(self):
 		with self.assertRaises(ValidatorExceptions.validate_code):
@@ -286,8 +263,60 @@ class TestMegaValidator(unittest.TestCase):
 			ValidatorExceptions.required_columns,
 			validate_required_columns,
 			'Shot', ['code'],
-			error_message = "Missing values for required column(s) on Shot: sequence"
+			error_message="Missing values for required column(s) on Shot: sequence"
+		)
+
+from unittest.mock import patch, MagicMock
+
+class TestValidatorsWithMock(unittest.TestCase):
+
+	def setUp(self):
+		self.project = {'id': 1, 'name': 'TestProject'}
+		self.entity_type = 'Asset'
+
+	@patch('qshot.api.validators.db.execute_query')
+	def test_assert_unique_entity_code_duplicate(self, mock_execute_query):
+		# Simulate a duplicate code existing in the database
+		mock_execute_query.return_value = [{'id': 1}]
+		with self.assertRaises(qshot.exc.UniqueNameError):
+			assert_unique_entity_code(
+				self.entity_type, 'DUPLICATE_CODE', self.project
+			)
+		mock_execute_query.assert_called_once()
+
+	@patch('qshot.api.validators.db.execute_query')
+	def test_assert_unique_entity_code_unique(self, mock_execute_query):
+		# Simulate no duplicate code existing in the database
+		mock_execute_query.return_value = []
+		unique, message = assert_unique_entity_code(
+			self.entity_type, 'UNIQUE_CODE', self.project
+		)
+		self.assertTrue(unique)
+		self.assertEqual(message, '')
+		mock_execute_query.assert_called_once()
+
+	@patch('qshot.api.validators.db.execute_query')
+	def test_validate_entity_with_mocked_db(self, mock_execute_query):
+		# Simulate no duplicate code existing in the database
+		mock_execute_query.return_value = []
+		errors = validate_entity(
+			self.entity_type, {'code': 'ValidCode', 'project': self.project}
+		)
+		self.assertEqual(errors, [])
+
+	@patch('qshot.api.validators.db.execute_query')
+	def test_validate_entity_duplicate_code(self, mock_execute_query):
+		# Simulate a duplicate code existing in the database
+		mock_execute_query.return_value = [{'id': 1}]
+		errors = validate_entity(
+			self.entity_type, {'code': 'DUPLICATE_CODE', 'project': self.project},
+			raise_exception=False
+		)
+		self.assertIn(
+			"An asset named 'DUPLICATE_CODE' already exists on project 'TestProject'",
+			errors,
 		)
 
 if __name__ == '__main__':
 	unittest.main()
+

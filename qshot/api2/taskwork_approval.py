@@ -198,29 +198,30 @@ def hours_page_message(rows2):
 
 def submit_to_db(self, rows, status):
 	"""
-	for example:
+    For example: ::
 
-	rows = [{
-	    'date': datetime.date(2024, 3, 1),
-	    'day': 'Friday',
-	    'hours': 19.0,
-	    'id': 159896,
-		'code': 'fullgass/Animasjon - Char model/Julian/ip',
-	    'project': {'code': 'fullgass', 'id': 1692},
-	    'status': 'apr',
-	    'task': {'code': 'lPen_model', 'id': 345704},
-	    'taskgroup': {'code': '46: Animasjon / Prop model (462073))', 'id': 2209},
-	    'user': {'id': 15, 'shortname': 'Jo'}}]
-	status = rev
+        rows = [{
+            'date': datetime.date(2024, 3, 1),
+            'day': 'Friday',
+            'hours': 19.0,
+            'id': 159896,
+            'code': 'fullgass/Animasjon - Char model/Julian/ip',
+            'project': {'code': 'fullgass', 'id': 1692},
+            'status': 'apr',
+            'task': {'code': 'lPen_model', 'id': 345704},
+            'taskgroup': {'code': '46: Animasjon / Prop model (462073))', 'id': 2209},
+            'user': {'id': 15, 'shortname': 'Jo'}}]
+        status = rev
 
-	valod status names/values:
-	(
-		('Submit to Approval', 'rev'),
-		('Revoke Submit', ''),
-		('Start Reviewing', 'chk'),
-		('Reject', 'rej'),
-		('Approve', 'apr'),
-		)
+    Valid status names/values: ::
+
+        (
+            ('Submit to Approval', 'rev'),
+            ('Revoke Submit', ''),
+            ('Start Reviewing', 'chk'),
+            ('Reject', 'rej'),
+            ('Approve', 'apr'),
+        )
 	"""
 	text = []
 	rows = sorted(rows, key=lambda x: x['date'])

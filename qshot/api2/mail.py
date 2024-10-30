@@ -4,11 +4,11 @@ __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_reply_mail', 'send_note_mail'
 
 if __name__ == '__main__':
 	if 'api2' in __file__:
-		import qshot.api2.mail as this  # noqa
+		import qshot.api2.mail as elektronisk_brev  # noqa
 	else:
-		import qshot.api.mail as this  # noqa
+		import qshot.api.mail as elektronisk_brev  # noqa
 
-	this.send_mail({
+	elektronisk_brev.send_mail({
         'attachments': [{
                 'name': 'Asset thumbnail',
                 'path': 'S:/pipeline/qshot_storage2/thumbnails/pipepath/Asset/12888/thumbnail_320.png'

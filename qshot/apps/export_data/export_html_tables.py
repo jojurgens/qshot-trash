@@ -120,7 +120,7 @@ def shotlist_table(entities):
 
 		# ----------------------------------------------------------------------
 		_task_summary_cell(ent, entry, projectname)
-		entry['thumbnail'] = qshot.thumbnail.get_entity_thumbnail_path(ent, 128)
+		entry['thumbnail'] = qshot.thumbnail.paths.get_entity_thumbnail_path(ent, 128)
 		# ----------------------------------------------------------------------
 		data.append(entry)
 
@@ -207,7 +207,7 @@ def shot_gallery_table(entities):
 	shots_html = []
 	for ent in entities:
 		entry, data = {}, {}
-		thumbnail = qshot.thumbnail.get_entity_thumbnail_path(ent, 512)
+		thumbnail = qshot.thumbnail.paths.get_entity_thumbnail_path(ent, 512)
 
 		if entity_type == 'Shot':
 			html = """

@@ -6,13 +6,11 @@ __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
 import sys, time
 
-if '-api2' in sys.argv and 'api2' not in __file__:
-	from qshot.api import WrongApi
-	raise WrongApi('Wrong api')
-
-import MySQLdb
 
 import qshot
+if qshot._API2 and 'api2' not in __file__:
+	from qshot.api import WrongApi
+	raise WrongApi('Wrong api')
 
 if qshot._POSTGRES:
 	import psycopg2 # type: ignore

@@ -27,7 +27,6 @@ __all__ = [
     'TaskGroupDefault', 'TaskWork', 'TidsBiffen', 'User', 'UserService', 'commit'
 ]
 
-
 if __name__=='__main__':
 	# testing repr methods
 	import sys
@@ -39,7 +38,7 @@ if __name__=='__main__':
 
 
 # -----------------------------------------------------------------------------
-import os, time, sys
+import os, sys
 import datetime as dt
 import warnings
 
@@ -912,6 +911,10 @@ class Note(_b.EntityBase, DeclarativeBase,
 	attached_files = sq.Column(sq.Text)
 	closed_by      = sq.Column(sq.String(128), default='',  info={'no_events': True})
 
+	def __init__(self, *args, **kwargs):
+		self._auto_create_tasks = kwargs.pop('auto_create_tasks', True)
+		super(Note, self).__init__(*args, **kwargs)
+
 	@sq.orm.validates('linked_entity_type')
 	def _validate_set_thumbnail(self, key, value):
 		if not hasattr(self, 'DONT_SET_THUMBNAIL'):
@@ -952,6 +955,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 		return take
 
 	"""
+	# All this is an amazing mess and is no longer used, but we wont touch
+	# any old code until funky new October Revolution of 2024 is done
 	def link_tasks_to_note(self, tasks, append=False):
 		'''Links a list of tasks to the current note'''
 		# 2.x/3.0 versions of this method are slightly different - should combine
@@ -999,6 +1004,13 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 	"""
 	def set_task_step(self, step, auto_create_tasks=None):
+		"""
+        Sets the note's step and optionally controls automatic task creation.
+
+        If `auto_create_tasks` is True and a task with the given step
+        doesn't exist on the linked entity, a new task is created.
+		"""
+		# THIS GONNA FOKKIN DIIIIIEEEE
 		if auto_create_tasks is None:
 			self._auto_create_tasks = qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='validator'
 		else:
@@ -1010,8 +1022,13 @@ class Note(_b.EntityBase, DeclarativeBase,
 	@sq.orm.validates('step')
 	def _validate_step(self, key, step):
 		"""
-		Automatically reassign note to corresponding task when step is changed.
-		Creates a new task if no task exists with that step.
+		Links the note to tasks based on the given step, creating tasks if
+		they don't exist.
+
+		If tasks are provided, the note is linked to them. Otherwise, it
+		searches for existing tasks with the specified step on the linked
+		entities. If none are found and `auto_create_tasks` is True, new tasks
+		are created.
 		"""
 		# Oh but what the fuck - linking to tasks as part of the validator broke
 		# on Stasjon109, so refactored it to run as a post commit event. But now
@@ -1090,6 +1107,12 @@ class Note(_b.EntityBase, DeclarativeBase,
 	_get_attachment = get_attachment
 
 	def set_thumbnail(self, attachment=None):
+		"""Sets the note's thumbnail based on the provided attachment or linked entities."""
+		# FixMe: overlap between...
+		if qshot._NAVIGATION_HELPER:
+			from qshot.sql.model import Note; Note.set_thumbnail
+			from qshot.api.note import _set_thumbnail_from_entity
+			from qshot.sql._maintenance.maintenance import note_set_thumbnail # (uses the api function)
 		n = self
 		if attachment != '':
 			assert not isinstance(attachment, basestring)
@@ -1107,13 +1130,13 @@ class Note(_b.EntityBase, DeclarativeBase,
 				pass
 		elif n.tasks and n.tasks[0]._thumbnail:
 			n._thumbnail = n.tasks[0]._thumbnail
-		elif n.shots:
-			if n.versions:
-				# This is completely stupid: Setting thumbnail to same as the FIRST
-				# version. We usually won't make it this far in any case, as long as
-				# auto_create task in enabled while creating note. Or at least I think
-				# so... Fix later
-				n._thumbnail = n.versions[0]._thumbnail
+		#elif n.shots:
+		elif n.versions:
+			# This is completely stupid: Setting thumbnail to same as the FIRST
+			# version. We usually won't make it this far in any case, as long as
+			# auto_create task in enabled while creating note. Or at least I think
+			# so... Fix later
+			n._thumbnail = n.versions[0]._thumbnail
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
 				n._thumbnail = n.assets[0]._thumbnail
@@ -1512,6 +1535,7 @@ if not TASK_REFACTOR:
 
 		@sq.orm.validates('step')
 		def _validate_step(self, key, value):
+			# Unchanged since 2016-09-27
 			if value:
 				if not isinstance(value, basestring):
 					if isinstance(value, dict):
@@ -1524,7 +1548,7 @@ if not TASK_REFACTOR:
 			return value
 
 		def _set_usernames(self, caller):# test 938328 - not in use
-
+			# unchanged since 20216/17
 			# Validators on list-like attributes are called once per item in list,
 			# so can't use that for auto-setting username
 			# Called by events.before_insert(), before_update()
@@ -1561,6 +1585,7 @@ if not TASK_REFACTOR:
 
 		@property
 		def entity(self):
+			# 2015
 			if self.link_type == 'stupid_tasknote_hack':
 				return None
 			for k in [x.__tablename__ for x in TASKABLE_ENTITIES]:
@@ -1569,6 +1594,7 @@ if not TASK_REFACTOR:
 
 		@sq.orm.validates('status')
 		def _validate_status(self, key, value):
+			# 2016-18
 			if (value or self.status)\
 			   and value != self.status:
 				self.status_changed = dt.datetime.now()

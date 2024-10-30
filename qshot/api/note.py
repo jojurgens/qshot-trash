@@ -22,7 +22,7 @@ from . import _base as base
 from .update import _set_record_value
 
 
-def create(subject        = '',
+def create(subject        = '', # booger
 		   content        = '',
 		   author         = '',
 		   status         = '',
@@ -84,7 +84,8 @@ def create(subject        = '',
 		raise qshot.exc.SchemaError('Cannot link to assets and shots at the same time')
 
 	# Get database records for passed entities
-	project = base.resolve_one('Project', project)
+	if project:
+		project = base.resolve_one('Project', project)
 
 	# todo 2017-04:: if passing step AND tasks: check that step and task.step match
 	if tasks and not isinstance(tasks, (list, tuple)):

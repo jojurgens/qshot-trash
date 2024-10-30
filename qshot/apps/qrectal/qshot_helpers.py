@@ -84,10 +84,6 @@ def get_qshot_data(projectcode):
 
     # Execute the SQL query
     def do_raw():
-        """Result looks like this:
-
-        [PISS
-        """
         tm = time.time()
         sqlquery = """SELECT
             seq.id            AS 'sequence.id',

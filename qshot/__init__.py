@@ -7,8 +7,9 @@ import sys as _sys
 if False:
 	from qshot.sql.database import DatabaseConfig as _DatabaseConfig
 
-REST         = _os.getenv('QSHOT_REST')=='1'
+REST  = _os.getenv('QSHOT_REST')=='1'
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
+_API2 = '-api2' in _sys.argv
 
 from _qshot_bootstrap import (
     __version__, __doc_version__, __major_version__,

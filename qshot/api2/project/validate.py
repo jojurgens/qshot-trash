@@ -1,11 +1,81 @@
 import re
 import qshot
-from qshot.lib.helpers import str_safe
+from qshot.lib.helpers import strip_silly
 import qshot.config.projects
+
+if __name__=='__main__':
+	import qshot.api.project.validate as this
+	values = {
+		'name': 'MyHappyMovie!',
+		'code': 'myhappymovie!',
+		'path_root': 'Q:/{brand}/{year}_myhappymovie!',
+		'path_unc': '//storage.qvisten.no/reklamefilm/{brand}/{year}_myhappymovie!',
+		'project_type': 'Commercial',
+	}
+	result = this.ValidateProject(values)
+	result.errors
+	result.warnings
+
 from ..cache import ProjectCache
+from .. import validators
+
+
+def str_safe(text, replace='_', allow='_.', scandinavian=False):
+	'''Return string with all evil characters removed. Allows azAZ_.09'''
+	import string
+	safe_chars = string.ascii_letters + string.digits + allow
+
+	for bof in (', ', ' - ', '. ', '; ', ': '):
+		text = text.replace(bof, replace+replace)
+	text = text.strip().replace('  ', replace)
+
+	text = strip_silly(text, scandinavian=scandinavian)
+	safe_text = []
+	for c in text:
+		if c in safe_chars:
+			safe_text.append(c)
+		else:
+			safe_text.append(replace)
+
+	# py25 only?
+	# text=''.join([char if char in safe_chars else replace for char in text])
+	safe_text = ''.join(safe_text)
+	safe_text = safe_text.replace('__','_')
+	return safe_text
 
 
 class ValidateProject(object):
+	""" ::
+        >>> result = ValidateProject(values)
+        >>> result.warnings
+        ['Missing 24/7 id. Hours will not sync to Tidsbanken until 24/7 id has been '
+         'set',
+         'Missing values for fps, resolution. These can be set later, but in some '
+         'cases, you will not be allowed to start the project until this has been '
+         'done.']
+
+        >>> result.errors
+        {'code': ['Code contains illegal characters.'],
+         'department': ["Missing required value 'Department'."],
+         'status': ["Missing required value 'Status'"],
+         'year': ["Missing required value 'Year'."]}
+
+		>>> result.warnings
+        ['Missing 24/7 id. Hours will not sync to Tidsbanken until 24/7 id has been set',
+         'Missing values for fps, resolution. These can be set later, but in some '
+         'cases, you will not be allowed to start the project until this has been done.']
+
+        >>> values.update({
+        ...    'code': 'foo',
+        ...    'department': 'MegasBooBoo',
+        ...    'status': 'In Progress',
+        ...    'year': 'Nineteen Eighty Four'
+        ... })
+        >>> result2 = ValidateProject(values)
+        >>> result2.errors
+        {'year': ['Invalid year.']}
+	"""
+
 	def __init__(self, values, lazy=False):
 		self.values = values
 		self.errors = {}
@@ -31,7 +101,9 @@ class ValidateProject(object):
 		self.validate_resolution()
 		self.validate_others()
 
-		# Remove empty lists from ERRORS dictionary
+		# FIXME: Also run validate.validate_columns_exist(), validate.validate_types(), validate.unknown_columns()
+
+		# Remove empty lists from ERRORS dict
 		#self.errors = {k: v for k, v in self.errors.items() if v}
 		self.valid = len(self.errors) == 0
 
@@ -54,6 +126,7 @@ class ValidateProject(object):
 		self.errors[key].append(message)
 
 	def validate_code(self, assert_unique=True):
+		# FixMe: Parts of this can be replaced with validate_code
 		if not self.values['code']:
 			self._add_error('code', "Missing required value 'Code'.")
 		else:
@@ -70,7 +143,7 @@ class ValidateProject(object):
 			if code_safe != self.values['code'].lower():
 				self._add_error('code', "Code contains illegal characters.")
 
-			if code_safe.isdigit():
+			if code_safe[0].isdigit():
 				self._add_error('code', "Code cannot start with a number.")
 
 	def validate_name(self):
@@ -102,8 +175,8 @@ class ValidateProject(object):
 			self._add_error('brand', "Missing required value 'Brand'.")
 
 	def validate_fps(self, key='fps'):
-		if not self.values.get(key) and (
-			self.values.get('project_type') in qshot.config.projects.HAS_FOOTAGE
+		if not self.values.get('fps') and (
+			self.values.get('project_type') in qshot.config.projects.HAS_FOOTAGE #  ['c', 'Feature Film', 'Short Film', 'Music Video', 'Tv Series']
 			or self.values.get('technique')
 			in ('3d', '2d Digital', '2d Hand Drawn', 'Stop Motion')
 		):
@@ -137,7 +210,6 @@ class ValidateProject(object):
 				)
 			)
 
-
 ##		missing = []
 ##		for k in []:
 ##			if self.values[k] in (None, ''):
@@ -162,8 +234,6 @@ class ValidateProject(object):
 			return False
 		else:
 			return True
-
-
 
 def check_similar_names(name='', code='', minimum_similarity=0.6):
 	"""Returns list of existing projects with similar name or code"""

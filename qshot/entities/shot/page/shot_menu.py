@@ -30,6 +30,30 @@ CHECK_EXISTS = True
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
+	# Keyboard accellerators:
+	"""
+	main menu
+	   &QuickPlay (q)
+	   Load &All Shots in Sequence
+	   Search for New &Versions
+	   Add to Play&List
+
+	folder menu
+	   Se&quence Folder
+	   Current &Version
+	   &Anim Folder'
+	   Cf&xSim Folder
+	   &Light Folder
+	   &Comp Folder
+	   &Render output
+
+	usd menu
+	   Anim &Cache
+	   Slap&Render
+	   Open AnimCache &Folder
+	   Open SlapRender Fol&der
+	   """
+
 	def addItemsFirst(self, showColumnName=True):
 		if len(self.selected) > 1:
 			action = self._addMultiEdit()
@@ -38,7 +62,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		if self.first.sourcedata['entity_type'] in ('Shot', 'Version'):
 			self.makeAction(
-				"&QuickPlay (q)",
+				"&QuickPlay (Q)",
 				lambda: self.signal_command.emit('_showPlayerPopup',
 												 {'entities': self.selectedEntities()}),
 				icon = qicons.film.play_smallArrow_darktheme,
@@ -98,7 +122,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				)
 			if not parentIsSubTab:
 				self.makeAction(
-					"Load All Shots in Se&quence",
+					"Load &All Shots in Sequence",
 					self.loadSiblingsCommand,
 					icon = qicons.shotgun.Shot,
 					tooltip = qhelp.shot_load_all_shots_in_seq
@@ -128,7 +152,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			#playlistMenu.setTitle('Add to PlayList')
 			makeAction(
 				self,
-				'Add to PlayList...',
+				'Add to Play&List...',
 				lambda *x: self.signal_command.emit(
 					'showAddEntitiesWindow',
 					{'entity_type': 'PlayList',
@@ -244,7 +268,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._log.debug('')
 		self.usdMenu = UsdMenu(self, self.selectedEntities())
 		self.addMenu(self.usdMenu)
-		self.usdMenu.setTitle('Usd (u)')
+		self.usdMenu.setTitle('Usd (U)')
 		self.usdMenu.setIcon(
 			qicons.logos.usd.getQIcon()
 			)
@@ -335,7 +359,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 
 	def __init__(self, parent, projectpaths=None):
 		super(FolderMenu, self).__init__(parent)
-		self.setTitle('Folders (f)')
+		self.setTitle('Folders (F)')
 		self.setIcon(qicons.filetype_folder_open.getQIcon())
 		self.projectpaths = projectpaths
 

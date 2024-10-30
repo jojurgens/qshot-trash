@@ -19,16 +19,19 @@ class EntityMenu(_QtGui.QMenu): # used in 2.6
 
 	def __init__(self, parent):
 		super(EntityMenu, self).__init__(parent)
-		self.setStyleSheet('''QMenu::icon:checked { /* appearance of a 'checked' icon */
-		                                            background: gray;
-		                                            border: 1px inset pink;
-		                                            position: absolute;
-		                                            top: 1px;
-		                                            right: 1px;
-		                                            bottom: 1px;
-		                                            left: 1px;
-		                                            font-size:32px;
-		                                        }''')
+		self.setStyleSheet(
+			'''QMenu::icon:checked {
+			      /* appearance of a 'checked' icon */
+			      background: gray;
+			      border: 1px inset pink;
+			      position: absolute;
+			      top: 1px;
+			      right: 1px;
+			      bottom: 1px;
+			      left: 1px;
+			      font-size:32px;
+			}'''
+		)
 
 	def addItems(self, data, display_key, first_empty, checked=None):
 		self.data = data
@@ -87,6 +90,7 @@ class EntityCombo(_QtGui.QComboBox): # used in 2.6
 
 	def addItems(self, data, display_key='name', first_empty=False):
 		self._log.nag('')
+		self = self # type: _QtGui.QComboBox
 		self.clear()
 		self.data = data
 		self.display_key = display_key
@@ -105,6 +109,7 @@ class EntityCombo(_QtGui.QComboBox): # used in 2.6
 
 	def on_changed(self, idx):
 		self._log.nag('')
+		self = self # type: _QtGui.QComboBox
 		if not self.data:
 			return
 		if self.first_empty and idx == 0:
@@ -123,6 +128,8 @@ class EntityCombo(_QtGui.QComboBox): # used in 2.6
 	@_qshot.catch_errors
 	def get_value(self):
 		self._log.nag2('')
+		self = self # type: _QtGui.QComboBox
+
 		if not self.data:
 			return None
 		idx = self.currentIndex()
@@ -182,7 +189,9 @@ class StepCombo(_QtGui.QComboBox): # used in 2.6
 
 	def __init__(self, owner, layout=None, steps=None, page_type=''):
 		super(StepCombo, self).__init__(owner)
-		self.DICT = self.__dict__
+		if _qshot.DEBUGMODE:
+			self.DICT = self.__dict__
+			self = self # type: _QtGui.QComboBox
 		self._log.debug('')
 		self.page_type = page_type
 
@@ -201,11 +210,13 @@ class StepCombo(_QtGui.QComboBox): # used in 2.6
 		self.fill(steps)
 
 	def fill(self, steps):
+		self = self # type: _QtGui.QComboBox
+
 		self.steps = steps
 
 		if len(steps)>1:
-			self.addItem(_qicons2.qshot.sg_task.getQIcon(), 'Date')
-			self.addItem(_qicons2.shotgun.Task.getQIcon(), 'Step')
+			self.addItem(_qicons.qshot.sg_task.getQIcon(), 'Date')
+			self.addItem(_qicons.shotgun.Task.getQIcon(), 'Step')
 			self.addItem('')
 
 		for i, step in enumerate(steps):
@@ -233,21 +244,19 @@ class StepCombo(_QtGui.QComboBox): # used in 2.6
 	}
 
 	def setValue(self, step, blockSignals=True):
+		self = self # type: _QtGui.QComboBox
 		self._log.debug('')
+
 		tip = self.tooltips.get(step, '')
 		self.setToolTip(tip)
 		self.setStatusTip(tip)
 
-		if step.lower() in ('date','status', 'step'):
+		if isinstance(step, basestring):
+			step = {'code': step}
+		if step['code'].lower() in ('date','status', 'step'):
 			_qth.setComboValue(self, step.capitalize(), True)
 			return
 
-		if isinstance(step, basestring):
-			step = {'code': step}
-		if step:
-			text = step['code']
-		else:
-			text = ''
 		self.blockSignals(blockSignals)
 		for i, comboStep in enumerate(self.steps):
 			if comboStep['code'].lower() == step['code']:
@@ -337,7 +346,6 @@ class DropThumbnail(_QtGui.QPushButton): # used in 2.6
 
 	def dragEnterEvent(self, event):
 		if event.mimeData().hasUrls:
-			url = str(str(event.mimeData().urls()[0]))
 			event.accept()
 		else:
 			event.ignore()
