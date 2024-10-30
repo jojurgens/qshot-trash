@@ -370,10 +370,14 @@ class ColumnsMenu(_BaseMenu):
 
 	def _buildAllMenu(self, columns):
 		self._allMenu = QtGui.QMenu('All')
-		self._allMenu.setStyleSheet("""QMenu::separator {
-		margin:5px;
-		background-color: #505F69;
-		}""")
+		if len(columns) < 50:
+			self._allMenu.setTearOffEnabled(True)
+		self._allMenu.setStyleSheet(
+		    """QMenu::separator {
+		    margin:5px;
+		    background-color: #505F69;
+		    }"""
+		)
 		self.addAction(self._allMenu.menuAction())
 		allMenuActions = {'main': [], 'auditing': [], 'task': []}
 		for col in sorted(columns, key=lambda x: x.nicename.lower()):

@@ -125,12 +125,13 @@ _TASK_STATUS.editorial = [
 ]
 
 # Steps that wil have Deadline statuses
-for _st in ('cache_anim', 'animcache', 'slaprender', 'assetsim', 'vfx', 'render', 'preview', 'comp'):
+for _st in ('animcache', 'slaprender', 'cfx', 'vfx', 'fx', 'render', 'preview', 'comp'):
     if _st in _TASK_STATUS:
         index = _TASK_STATUS[_st].index('view') # index = position in list to insert
         _TASK_STATUS[_st].insert(index, 'pend')
         _TASK_STATUS[_st].insert(index+2, 'run')
-        _TASK_STATUS[_st].insert(index+3, 'resubmit')
+_TASK_STATUS['light'].insert(index+3, 'resubmit')
+_TASK_STATUS['comp'].insert(index+3, 'resubmit')
 
 if __name__=='__main__':
     print('STATUS_ASSET')
