@@ -27,6 +27,9 @@ from .sm_setup import create_light_setup as _create_light_setup
 from . import db, _base
 from . import validators
 
+if qshot.TYPE_CHECKING:
+	from typing import Literal
+
 ENFORCE_SAFE_CODE = ('Project', 'Asset', 'Sequence', 'Shot')
 ALLOW_DUPLICATE_NAMES = ('Slate',) #'Project', 'Asset', 'Sequence', 'Shot')
 
@@ -66,7 +69,7 @@ def create(entity_type,
            ignore_validators = None,
            add_to_session = True,
            commit = True,
-           return_type = _base.ReturnTypes.entity,
+           return_type = _base.ReturnTypes.entity, # type: Literal['dict', 'entity', 'entitylist', 'record', 'id']
            error_callback = None,
            **kwargs):
 	"""
@@ -85,7 +88,7 @@ def create(entity_type,
 			pass
 		else:
 			func = CUSTOM_CREATE_FUNCTIONS[entity_type]
-			record = func(code=code, debug=debug, **kwargs)
+			record = func(code=code, **kwargs)
 			result = _base._return_entitity(record, return_type)
 			return result
 

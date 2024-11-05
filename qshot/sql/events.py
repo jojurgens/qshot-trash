@@ -169,7 +169,7 @@ def before_insert(mapper,
 		if _logalot: log.nag('set_count_notes', classname='events')
 		set_count_notes(target)
 	"""
-	columnnames = target.__table__.columns
+	columnnames = target.__table__.columns # type: ignore # reportGeneralTypeIssues
 
 	# If ``code`` is not set on the target, ``RequiredFieldMissing`` is raised
 	if 'code' in columnnames and not target.code:
@@ -178,12 +178,12 @@ def before_insert(mapper,
 
 	if target.__tablename__=='Task':
 		if _logalot: log.nag('_set_usernames', classname='events')
-		target._set_usernames('before_insert')
+		target._set_usernames('before_insert')  # type: ignore # reportGeneralTypeIssues
 
-		if target.status is None:
+		if target.status is None:  # type: ignore # reportGeneralTypeIssues
 			if _RAISE_HELL:
 				qshot.RAISE_HELL("target.status = ''")
-			target.status = ''
+			target.status = ''  # type: ignore # reportGeneralTypeIssues
 
 	if hasattr(target, 'created_at') and not target.created_at:
 		# __init__ won't be called if class inherits DeclarativeBase
@@ -492,7 +492,7 @@ def eventlog_entry(entity, # type: DeclarativeBase | Base | EntityBase
 		# CustomColumn.validate_value() is called AFTER slq.events.set_(),
 		# so the value may still be a list at the time that this event is created.
 		# This has never been an issue before - deal with it later
-		new_value = entity.validate_value('', new_value)
+		new_value = entity.validate_value('', new_value)  # type: ignore # reportGeneralTypeIssues
 
 	if os.getenv('DONT_SET_USER'):
 		user = username = ''
@@ -509,7 +509,7 @@ def eventlog_entry(entity, # type: DeclarativeBase | Base | EntityBase
 	    event_type = event_type,
 	    entity_type = entity_type,
 	    entity_name = entity.code[:127] if entity.code else '',
-	    entity_id = entity.id,
+	    entity_id = entity.id,  # type: ignore # reportGeneralTypeIssues
 	    projectname = getattr(entity, 'projectname', None),
 	    project_id = getattr(entity, 'project_id', None),
 	    attribute_name = attribute_name,
@@ -685,14 +685,14 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 class AttributeExtension_ManyToMany(AttributeExtension):
 	"""
-    .. warning::
+	.. warning::
 
-       :class:`.AttributeExtension` is deprecated.   Please
-       refer to :func:`.event.listen` as well as
-       :class:`.AttributeEvents`.
+	   :class:`.AttributeExtension` is deprecated.   Please
+	   refer to :func:`.event.listen` as well as
+	   :class:`.AttributeEvents`.
 
 	Created by ``qshot.sql.helpers.setup_one_to_many``.
-    """
+	"""
 	active_history = False
 
 	def append(self, state, child, initiator):
@@ -846,20 +846,20 @@ def _install_event(session, # type: sqlalchemy.orm.session.Session
 				   ):
 	"""Define events for object attributes.
 
-    Listeners have the option to return a possibly modified version
-    of the value, when the ``retval=True`` flag is passed
-    to :func:`~.event.listen`::
+	Listeners have the option to return a possibly modified version
+	of the value, when the ``retval=True`` flag is passed
+	to :func:`~.event.listen`::
 
-        def validate_phone(target, value, oldvalue, initiator):
-            "Strip non-numeric characters from a phone number"
-            return re.sub(r'(?![0-9])', '', value)
+	    def validate_phone(target, value, oldvalue, initiator):
+	        "Strip non-numeric characters from a phone number"
+	        return re.sub(r'(?![0-9])', '', value)
 
-        # setup listener on UserContact.phone attribute, instructing
-        # it to use the return value
-        listen(UserContact.phone, 'set', validate_phone, retval=True)
+	    # setup listener on UserContact.phone attribute, instructing
+	    # it to use the return value
+	    listen(UserContact.phone, 'set', validate_phone, retval=True)
 
-    A validation function like the above can also raise an exception
-    such as :exc:`ValueError` to halt the operation.
+	A validation function like the above can also raise an exception
+	such as :exc:`ValueError` to halt the operation.
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#attribute-events
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#mapper-events

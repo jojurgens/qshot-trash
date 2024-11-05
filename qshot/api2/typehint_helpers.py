@@ -15,23 +15,24 @@ from .entitylist_base import EntityList, Entity
 try:
 	ResolvableEntity   = Union[Base, EntityBase, Entity, sdict, dict, int]
 	ResolvableProject  = Union[Project, ProjectEntity, sdict, dict, int, str]
-	REsolvableUser     = Union[User, UserEntity, sdict, dict, int, str]
+	ResolvableUser     = Union[User, UserEntity, sdict, dict, int, str]
+
 	ResolvableAsset    = Union[Asset, AssetEntity, Asset, sdict, dict, int]
-	ResolvableUser     = REsolvableUser # oops, typo above
 	ResolvableSequence = Union[Sequence, SequenceEntity, sdict, dict, int]
 	ResolvableShot     = Union[Shot, ShotEntity, sdict, dict, int]
 	ResolvableVersion  = Union[Version, VersionEntity, sdict, dict, int]
 	ResolvableTask     = Union[Task, TaskEntity , sdict, dict, int]
 	ResolvableTaskGroup= Union[TaskGroup, Entity , sdict, dict, int]
-	EntityObject = Union[Base, EntityBase, Entity, sdict, dict] # NOT int!
-	ProjectObject = Union[Project, ProjectEntity, sdict, dict] # NOT int!
+
+	EntityObject   = Union[Base, EntityBase, Entity, sdict, dict] # NOT int!
+	ProjectObject  = Union[Project, ProjectEntity, sdict, dict] # NOT int!
 	AssetObject    = Union[Asset, AssetEntity, Asset, sdict, dict] # NOT int!
 	SequenceObject = Union[Sequence, SequenceEntity, sdict, dict] # NOT int!
 	ShotObject     = Union[Shot, ShotEntity, sdict, dict] # NOT int!
 except:
 	# Somehow this fails with Py2 in Nuke 12...
-	ResolvableEntity=ResolvableProject=REsolvableUser=ResolvableAsset = list
-	ResolvableUser=ResolvableSequence=ResolvableVersion=ResolvableTask=ResolvableTaskGroup = list
+	ResolvableEntity=ResolvableProject=ResolvableUser = list
+	ResolvableAsset=ResolvableSequence=ResolvableShot=ResolvableVersion=ResolvableTask=ResolvableTaskGroup = list
 	EntityObject=ProjectObject=AssetObject=SequenceObject=ShotObject = list
 
 # All data types in Sql columns that we may use in filters:

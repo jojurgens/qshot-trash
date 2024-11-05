@@ -1,14 +1,10 @@
-from __future__ import absolute_import
-import unittest
+import os, unittest
 
 import bootstrap
 bootstrap.syspath_hacks()
 
 from qtemplates.resolve import resolve_version, get_versiondata
 from qtemplates.exceptions import ResolvePathError
-##import qtemplates.util as util
-##from qtemplates.exceptions import ResolveShotError, ResolveAssetError, ResolvePathError
-##from qtemplates.resolve.shot import FootageResolveResult, ProductResolveResult, ResolveType, resolve_footage, resolve_product
 
 
 if 'unittest.util' in __import__('sys').modules:

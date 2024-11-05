@@ -159,8 +159,8 @@ class DatabaseConfig(object):
 
 			self.sqlite_events = False
 			self.sqlite = (
-				sqlite if sqlite is not
-				None else self.settings['sqlite']
+				sqlite if sqlite is not None 
+				else self.settings['sqlite']
 			)
 			self.sqlite_file = (
 				sqlite_file if sqlite_file is not None

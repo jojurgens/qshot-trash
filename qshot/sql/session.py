@@ -84,11 +84,18 @@ def init(
 	    event_logging = True,
 	    print_connect = False
 	):
-	if database=='mysql' and not os.getenv('MYSQL_UNITTEST'):
-		stack = traceback.extract_stack()
-		for stackpath in [st.filename.split(os.sep) for st in stack]:
-			if 'tests' in stackpath:
-				raise RuntimeError('Running unittests with MySQl')
+	if qshot._PY3 and 'dev' in __file__.lower():
+		if database=='mysql' and not any([
+			os.getenv('MYSQL_UNITTEST'),
+			os.getenv('QSHOT_TEST_DB')
+		]) and not any((
+			getattr(qshot, '_RUNNING_QCLOCK', False),
+			getattr(qshot, '_RUNNING_GUI', False)
+		)):
+			stack = traceback.extract_stack()
+			for stackpath in [st.filename.split(os.sep) for st in stack]:
+				if 'tests' in stackpath and 'test_pages' not in stackpath:
+					raise RuntimeError('Running unittests with MySQl')
 
 	sqlite = sqlite_in_memory or sqlite_path not in (None, '')
 ##	if not sqlite:

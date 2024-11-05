@@ -1,18 +1,18 @@
-from __future__ import print_function, absolute_import
+import os, sys
 import unittest
-import sys
 
-import bootstrap
+import bootstrap  # type: ignore
 bootstrap.syspath_hacks()
 
-from qtemplates.resolve.project import split_projectdir, resolve_project as _resolve_project
-import qtemplates.resolve.version as vrs
-from qtemplates.exceptions import ResolvePathError
+from qtemplates.resolve.project import split_projectdir, resolve_project as _resolve_project  # type: ignore
+import qtemplates.resolve.version as vrs  # type: ignore
+from qtemplates.exceptions import ResolvePathError  # type: ignore
 
 if sys.version_info.major==3:
 	basestring = str # oh yes
 	unicode = str # indeed
 
+os.environ['MYSQL_UNITTEST'] = '1'
 
 class TestResolveProject(unittest.TestCase):
 	def test_resolve_project(self):

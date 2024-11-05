@@ -1,5 +1,4 @@
-from __future__ import absolute_import
-import unittest
+import os, unittest
 
 import bootstrap # type: ignore
 bootstrap.syspath_hacks()
@@ -7,6 +6,7 @@ bootstrap.syspath_hacks()
 from qtemplates.exceptions import ResolveShotError
 from qtemplates.resolve.shot import FootageResolveResult, ProductResolveResult, ResolveType, resolve_footage, resolve_product
 
+os.environ['MYSQL_UNITTEST'] = '1'
 
 if 'unittest.util' in __import__('sys').modules:
 	# Show full diff in self.assertEqual.

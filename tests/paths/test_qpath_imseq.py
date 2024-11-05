@@ -96,6 +96,7 @@ class Test_Functions(unittest.TestCase):
 		tempdir, files = tempfiles(files)
 		files = map2(Path, files)
 
+		# Fails because splitty thing requires project!
 		imseqs = imq.extract_sequences(files)
 		tempdir.rmtree()
 

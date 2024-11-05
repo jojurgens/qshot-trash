@@ -18,13 +18,11 @@ import qshot.sql.model as m
 if 'api2' in __file__:
 	import qshot.api2 as api
 	from qshot.api2.query import QuerySet
-	from qshot.api2 import query_custom
 	from qshot.api2 import query_condition
 	api_name = 'qshot.api2'
 else:
 	import qshot.api as api
 	from qshot.api.query import QuerySet
-	from qshot.api import query_custom
 	from qshot.api import query_condition
 	api_name = 'qshot.api'
 
@@ -415,16 +413,22 @@ class TestMockRelationships(unittest.TestCase):
 
 		with patch(api_name + '.query_condition.do_condition') as mock_do_condition:
 			mock_do_condition.return_value = Mock()
+
+			# Call `query_condition._do_relational`.
+			#This will be calling `query_condition.do_condition()`, which we are mocking
 			expression, attr = query_condition._do_relational(
-			    self.mock_table, self.condition
+			    table=self.mock_table, cond=self.condition
 			)
 
 			mock_do_condition.assert_called_once_with(
-			    self.mock_m.TABLES['Asset'], self.condition,
-			    cond_joins=None, debug={'rel': 'm2m'}
+				table=self.mock_m.TABLES['Asset'],
+				condition=self.condition,
+				cond_joins=None,
+				debug={'rel': 'm2m'}
 			)
 			self.assertIsNotNone(expression)
 			self.assertIsNotNone(attr)
+
 
 if __name__ == '__main__':
 	unittest.main()

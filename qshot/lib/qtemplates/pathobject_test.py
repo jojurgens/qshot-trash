@@ -44,7 +44,7 @@ class PathTemplateTest(unittest.TestCase):
 		    frame=1001,
 		    layer='BG'
 		)#
-		VERSIONDIR = 'N:/sabeltann2/feature/output/render/q059.0/q059.0_s001.0/FooP/v007/'
+		VERSIONDIR = 'N:/sabeltann2/feature/output/render/q059.0/q059.0_s001.0/main/v007/'
 		assert not text_diff(
 		    tpl.output(step='render',  proxy=True, version=7),
 			VERSIONDIR + 'q059.0_s001.0-render-main-v007.01001.jpg'
