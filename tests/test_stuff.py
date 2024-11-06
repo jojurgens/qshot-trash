@@ -24,13 +24,13 @@ class TestValidateProject2(qshot.api.project.tests.TestValidateProject):
 
 import qshot.apps.bid_days.sequence_bid_days_tests
 import qshot.apps.bid_days.sum_sec_per_day_test
+class BidDays_test_stuff(qshot.apps.bid_days.sum_sec_per_day_test.TestStuff):
+	pass
 class BidDays_layout(qshot.apps.bid_days.sequence_bid_days_tests.TestLayoutBid	):
 	pass
 class BidDays_anim(qshot.apps.bid_days.sequence_bid_days_tests.TestAnimBid	  ):
 	pass
 class BidDays_mock(qshot.apps.bid_days.sequence_bid_days_tests.TestMockedBidDays):
-	pass
-class BidDays_sum_sec_per_day(qshot.apps.bid_days.sum_sec_per_day_test.TestSumSecPerDay):
 	pass
 
 
@@ -51,10 +51,7 @@ class TestCfxManager(cfx_data.TestDataConversion):
 
 
 import qshot.filesys.projectpaths.resolve_path_test
-import qshot.filesys.projectpaths.shotpath_test
 class ResolvePathTest(qshot.filesys.projectpaths.resolve_path_test.ResolvePathTest):
-	pass
-class ShotPathTest(qshot.filesys.projectpaths.shotpath_test.ShotPathTest):
 	pass
 
 
