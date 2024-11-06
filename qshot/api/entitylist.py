@@ -73,7 +73,7 @@ class _TaskMixin(object):
 		if not taskresult or not taskresult['data']:
 			# FixMe: Still need to inject
 			print('No tasks found, oh noes')
-			all_tasks = TaskList()
+			all_tasks = TaskList(empty=True)
 		else:
 			all_tasks = TaskList()._inject_data(taskresult['data'])
 
@@ -245,24 +245,6 @@ def __seq_shot_take_version(): pass
 
 class SequenceEntity(Entity, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Sequence'
-
-	@property
-	def path(self):
-		qshot.RAISE_HELL('no, not this one')
-		return self._seqpaths()
-
-	def paths(self):
-		qshot.RAISE_HELL('please go away')
-		return self._seqpaths()
-
-	def _seqpaths(self):
-		qshot.RAISE_HELL('seqpath')
-		if not getattr(self, '_paths', None):
-			import qshot.filesys.projectpaths.shotpath as shotpath
-			project = self.project
-			self._paths = shotpath.SeqPath(projectname = project['code'],
-			                               code = self['code'])
-		return self._paths
 
 class SequenceList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Sequence'
