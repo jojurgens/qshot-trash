@@ -1,8 +1,8 @@
-qshot.sm.footage
+qshot.apps.sm.footage
 ================
 
 
-.. automodule:: qshot.sm.footage.__init__
+.. automodule:: qshot.apps.sm.footage.__init__
     :members:
 
 **Modules:**
@@ -10,16 +10,16 @@ qshot.sm.footage
 .. toctree::
    :maxdepth: 1
 
-   ../modules/qshot.sm.footage.import_take
-   ../modules/qshot.sm.footage.import_take_gui
-   ../modules/qshot.sm.footage.scan_scene
+   ../modules/qshot.apps.sm.footage.import_take
+   ../modules/qshot.apps.sm.footage.import_take_gui
+   ../modules/qshot.apps.sm.footage.scan_scene
 
 
 import_take
 -----------
 
 
-.. automodule:: qshot.sm.footage.import_take
+.. automodule:: qshot.apps.sm.footage.import_take
     :members:
     :undoc-members:
     :show-inheritance:
@@ -29,7 +29,7 @@ import_take_gui
 ---------------
 
 
-.. automodule:: qshot.sm.footage.import_take_gui
+.. automodule:: qshot.apps.sm.footage.import_take_gui
     :members:
     :undoc-members:
     :show-inheritance:
@@ -39,7 +39,7 @@ scan_scene
 ----------
 
 
-.. automodule:: qshot.sm.footage.scan_scene
+.. automodule:: qshot.apps.sm.footage.scan_scene
     :members:
     :undoc-members:
     :show-inheritance:

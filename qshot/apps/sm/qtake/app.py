@@ -16,10 +16,10 @@ import qshot
 from qshot.qsix import basestring, unicode
 from qshot import constants as c
 from qshot import api, Path
-import qshot.sm.slatepaths as slatepaths
+import qshot.apps.sm.slatepaths as slatepaths
 import qshot.programs.dragon.commands as dragon_commands
-import qshot.sm.dragonframe.xml_write_grini as xml_write_grini
-import qshot.sm.dragonframe.xml_write as xml_write_krsand
+import qshot.apps.sm.dragonframe.xml_write_grini as xml_write_grini
+import qshot.apps.sm.dragonframe.xml_write as xml_write_krsand
 from qshot import loggers
 
 class QtakeError(Exception):
@@ -37,7 +37,7 @@ class Qtake(object):
 
 
 	def paths2(self, layer='Beauty', takenum=1, local_shoot=None, moved=None, oslo=None):
-		import qshot.sm.slatepaths2 as slatepaths2
+		import qshot.apps.sm.slatepaths2 as slatepaths2
 		if local_shoot is None:
 			local_shoot = self.slate['local_shoot']
 		if moved is None:
@@ -309,7 +309,7 @@ class Qtake(object):
 
 	def scan_takedirs(self, force=False, takes=None, days=None):
 		"""Check files in Dragonframe take folder and update various data in QShot"""
-		import qshot.sm.footage.scan_scene as scan_scene
+		import qshot.apps.sm.footage.scan_scene as scan_scene
 		results = {
 				'updated': [],
 				'missing_folder': [],

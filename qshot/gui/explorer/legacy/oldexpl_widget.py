@@ -24,7 +24,7 @@ import qshot.config.tasks as config_tasks
 import qshot.filesys.projectpaths
 from qshot.filesys import constants as ppk
 import qshot.qt.widgets.stateful as stateful
-import qshot.sm
+import qshot.apps.sm
 
 from .oldexpl_config import _x
 from . import oldexpl_config as ex
@@ -628,7 +628,7 @@ class OldToolBar(QtGui.QToolBar):
 				('Comp Output', ppk.OUTPUT_COMP),
 				('Plate',      'plate'),
 			)
-		elif projectname in qshot.sm._GRINI_MOVIES:
+		elif projectname in qshot.apps.sm._GRINI_MOVIES:
 			names_codes = (
 				('Sequence',   'seq_dir'),
 				('Shot',       'shot_dir'),
@@ -653,7 +653,7 @@ class OldToolBar(QtGui.QToolBar):
 		projectname = self.SUBTAB_ARGS['projectname']
 
 		names_codes = []
-		if projectname in qshot.sm._GRINI_MOVIES:
+		if projectname in qshot.apps.sm._GRINI_MOVIES:
 			names_codes = (
 				('Sequence','seqdir'),
 				('X-Sheets','xsheet'),

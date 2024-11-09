@@ -1,8 +1,8 @@
-qshot.sm.qtake
+qshot.apps.sm.qtake
 ==============
 
 
-.. automodule:: qshot.sm.qtake.__init__
+.. automodule:: qshot.apps.sm.qtake.__init__
     :members:
 
 **Modules:**
@@ -10,17 +10,17 @@ qshot.sm.qtake
 .. toctree::
    :maxdepth: 1
 
-   ../modules/qshot.sm.qtake.app
-   ../modules/qshot.sm.qtake.slateform
-   ../modules/qshot.sm.qtake.takebox
-   ../modules/qshot.sm.qtake.window
+   ../modules/qshot.apps.sm.qtake.app
+   ../modules/qshot.apps.sm.qtake.slateform
+   ../modules/qshot.apps.sm.qtake.takebox
+   ../modules/qshot.apps.sm.qtake.window
 
 
 app
 ---
 
 
-.. automodule:: qshot.sm.qtake.app
+.. automodule:: qshot.apps.sm.qtake.app
     :members:
     :undoc-members:
     :show-inheritance:
@@ -30,7 +30,7 @@ slateform
 ---------
 
 
-.. automodule:: qshot.sm.qtake.slateform
+.. automodule:: qshot.apps.sm.qtake.slateform
     :members:
     :undoc-members:
     :show-inheritance:
@@ -40,7 +40,7 @@ takebox
 -------
 
 
-.. automodule:: qshot.sm.qtake.takebox
+.. automodule:: qshot.apps.sm.qtake.takebox
     :members:
     :undoc-members:
     :show-inheritance:
@@ -50,7 +50,7 @@ window
 ------
 
 
-.. automodule:: qshot.sm.qtake.window
+.. automodule:: qshot.apps.sm.qtake.window
     :members:
     :undoc-members:
     :show-inheritance:

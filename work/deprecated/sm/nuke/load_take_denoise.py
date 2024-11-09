@@ -29,7 +29,7 @@ def log(level, message, prefix='', prnt=True, linenumber=True):
 """
 
 nuke.scriptOpen('G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk')
-import qshot.sm.nuke.load_take_denoise as load_take_denoise
+import qshot.apps.sm.nuke.load_take_denoise as load_take_denoise
 load_take_denoise.main(NUKE_INPUT = 'G:/hakkebakke/footage/q200.0/shots/q200.0_s016.0/take/q200-0_s016-0.dgn/q200-0_s016-0_Take_anim1-t4/q200-0_s016-0_anim1-    t4_X1/q200-0_s016-0_anim1-t4_X1_%04d.cr2',
                        NUKE_STARTFRAME = 1,
                        NUKE_ENDFRAME = 1900,
@@ -109,7 +109,7 @@ def main(NUKE_EXECUTE_ON_STARTUP = '',
 #To load the footage manually, execute the code below in the script editor:
 
 import nuke
-import qshot.sm.nuke.load_take_denoise as load_take_denoise
+import qshot.apps.sm.nuke.load_take_denoise as load_take_denoise
 
 nuke.scriptOpen('G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk')
 load_take_denoise.main(NUKE_INPUT = '{NUKE_INPUT}',

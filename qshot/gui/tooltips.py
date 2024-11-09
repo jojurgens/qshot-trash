@@ -10,7 +10,7 @@ what's on the server. You need to install BeyondCompare
 for this to work."""[1:]
 
 if _DEV:
-	take_beyond_compare = '<b>TakeMenu.beyond_compare > qshot.sm.footage.move_takes.beyond_compare</b> - ' + take_beyond_compare
+	take_beyond_compare = '<b>TakeMenu.beyond_compare > qshot.apps.sm.footage.move_takes.beyond_compare</b> - ' + take_beyond_compare
 
 show_row_history = 'Show database log for selected row'
 show_column_history = 'Show database log for selected row/column'
@@ -26,7 +26,7 @@ will assume that the take hasn't changed, and cancel
 the update for that take. Use <i>Force Refresh Take Data</i>
 to update the take info and the thumbnail no matter what."""[1:]
 if _DEV:
-	take_refresh_take_data = '<b>TakeMenu.scan_scene > qshot.sm.footage.scan_scene</b> - ' + take_refresh_take_data
+	take_refresh_take_data = '<b>TakeMenu.scan_scene > qshot.apps.sm.footage.scan_scene</b> - ' + take_refresh_take_data
 
 #--------------------------------------------------
 
@@ -38,8 +38,8 @@ take_submit_denoise_5k = """
 Submit a denoise job to Qube, using Nuke 9 with J-Ops.
 The frames are not resized."""[1:]
 if _DEV:
-	take_submit_denoise    = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise > qshot.sm.denoise</b> - ' + take_submit_denoise
-	take_submit_denoise_5k = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise > qshot.sm.denoise</b> - ' + take_submit_denoise_5k
+	take_submit_denoise    = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise > qshot.apps.sm.denoise</b> - ' + take_submit_denoise
+	take_submit_denoise_5k = '<b>TakeMenu.submit_denoise > take_actions.submit_denoise > qshot.apps.sm.denoise</b> - ' + take_submit_denoise_5k
 
 take_submit_denoise_clip = take_submit_denoise
 take_submit_denoise_clip_5k = take_submit_denoise
@@ -76,7 +76,7 @@ takes that have been copied to the server, this may
 cause a lot of problems. Talk to Jo first if you
 absolutely have to. (Creating new local takes is okay)"""[1:]
 if _DEV:
-	take_copy_take = '<b>TakeMenu.move_to_server > qshot.sm.footage.move_takes.submit_move_job</b> - ' + take_copy_take
+	take_copy_take = '<b>TakeMenu.move_to_server > qshot.apps.sm.footage.move_takes.submit_move_job</b> - ' + take_copy_take
 
 #--------------------------------------------------
 

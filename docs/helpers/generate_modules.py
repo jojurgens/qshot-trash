@@ -724,7 +724,7 @@ if __name__ == '__main__':
 ##        #    ('qshot/lib', 'qshot.lib'),
 ##        #    ('qshot/qgrid2', 'qshot.qgrid2'),
 ##        #    ('qshot/qt', 'qshot.qt'),
-##        #    ('qshot/sm', 'qshot.sm'),
+##        #    ('qshot/apps/sm', 'qshot.apps.sm'),
 ##        #    ('qshot/lib/qpath', 'qshot.qpath'),
 ##        #    ('qshot/sql', 'qshot.sql')
 ##        ]

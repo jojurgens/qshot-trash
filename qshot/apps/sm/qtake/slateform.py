@@ -37,7 +37,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 
 	def _build(self):
 		self._log.debug('')
-		import qshot.sm.qtake.ui.slatebox_ui as slatebox_ui
+		import qshot.apps.sm.qtake.ui.slatebox_ui as slatebox_ui
 		self.gui = slatebox_ui.Ui_Form()
 		self.gui.setupUi(self)
 
@@ -273,7 +273,7 @@ Do you still want to resume shooting?"""
 
 	def scan_scene(self, refresh_thumbnail=None):
 		self._log.debug('')
-		import qshot.sm.footage.scan_scene as scan
+		import qshot.apps.sm.footage.scan_scene as scan
 		reload(scan)
 		scan.scan_takedir(self.current_take)
 		self.DADDY.take_saved.emit(self.current_take)

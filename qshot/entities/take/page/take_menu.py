@@ -140,7 +140,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
-			import qshot.sm.takepaths as dragpaths
+			import qshot.apps.sm.takepaths as dragpaths
 			for slected in self.selected:
 				take = slected.sourcedata
 				paths = dragpaths.get_paths(**take)
@@ -154,7 +154,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	# moved in 3.0
 	def beyond_compare(self):
 		take = self.first.sourcedata
-		import qshot.sm.footage.move_takes as move_takes
+		import qshot.apps.sm.footage.move_takes as move_takes
 		try:
 			move_takes.beyond_compare(take['projectname'],'',
 						              take['shotname'],
@@ -190,7 +190,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def get_paths(self):
 		take = self.first.sourcedata
-		import qshot.sm.takepaths as dragpaths
+		import qshot.apps.sm.takepaths as dragpaths
 		return dragpaths.get_paths(**self.first.sourcedata)
 
 
@@ -221,7 +221,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	# bunch of 3.0 incompatible version below
 	def scan_scene(self, force=False):
-		import qshot.sm.footage.scan_scene as scan
+		import qshot.apps.sm.footage.scan_scene as scan
 		errors = []
 		results = []
 		for t in self.selected:

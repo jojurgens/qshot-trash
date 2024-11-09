@@ -481,7 +481,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 				('Comp Output',      ppk.OUTPUT_COMP,       '', shotSelected)
 			])
 		if stop_motion:
-			from qshot.sm import _GRINI_MOVIES
+			from qshot.apps.sm import _GRINI_MOVIES
 			if slected[0]['project']['code'] in _GRINI_MOVIES:
 				actions.extend([
 					('','','',''),

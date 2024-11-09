@@ -48,7 +48,7 @@ class ExplorerPaths(object):
 			raise DeprecationWarning('This should never be reached. Use qshot.gui.explorer.entity_types.shot_explorer')
 
 		if entity_type=='Slate':
-			import qshot.sm.slatepaths as slatepaths
+			import qshot.apps.sm.slatepaths as slatepaths
 			slp = slatepaths.get_paths(data[0])
 			return widget.chdir(slp.scene_dir,
 			                  showHideWidgets=False,
@@ -127,7 +127,7 @@ class ExplorerPaths(object):
 
 	def set_take(self, widget, what, data, step='', caller='', **swallow):
 		_log.debug(what)
-		import qshot.sm.takepaths as take_paths
+		import qshot.apps.sm.takepaths as take_paths
 		paths = take_paths.get_paths(**data[0])
 		paths.update({
 		    'test_dir': paths['scene_dir'] + '/tests',

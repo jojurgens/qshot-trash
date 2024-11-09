@@ -25,9 +25,9 @@ if __name__=='__main__':
 import qshot
 from qshot.qsix import range2
 from qshot import Path, api
-import qshot.sm.footage.scan_scene as scan
-import qshot.sm.takepaths as take_paths
-import qshot.sm.slatepaths as slatepaths
+import qshot.apps.sm.footage.scan_scene as scan
+import qshot.apps.sm.takepaths as take_paths
+import qshot.apps.sm.slatepaths as slatepaths
 
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE

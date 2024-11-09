@@ -29,7 +29,7 @@ class TakeWidget(QtGui.QGroupBox):
 
 	def __init__(self, parent):
 		QtGui.QGroupBox.__init__(self, parent)
-		import qshot.sm.qtake.ui.takebox_ui as takebox_ui
+		import qshot.apps.sm.qtake.ui.takebox_ui as takebox_ui
 		self.ui = takebox_ui.Ui_GroupBox()
 		self.ui.setupUi(self)
 		self.ui.b_new_version.setDisabled(True)

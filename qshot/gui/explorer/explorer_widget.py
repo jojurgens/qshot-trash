@@ -32,7 +32,7 @@ import qshot.config.tasks as config_tasks
 import qshot.filesys.projectpaths
 import qshot.qt.widgets.stateful as stateful
 from qshot.lib.qdebug import typecheck
-import qshot.sm
+import qshot.apps.sm
 
 from .explorer_config import _x
 from . import explorer_config as ex

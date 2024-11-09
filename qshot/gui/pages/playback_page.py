@@ -20,7 +20,7 @@ import qshot.icons2 as qicons2
 import qshot.qt.style as qtstyle
 import qshot.gui.menus
 import qshot.gui.tooltips
-import qshot.sm
+import qshot.apps.sm
 from qshot import loggers
 import qshot.lib.qtemplates as qtp
 LOG = loggers.getLogger(__name__)
@@ -227,7 +227,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self.addSeparator()
 		self._actions_playbackFormat() # choose between mov, exr, jopg etc
 
-		if self.project['code'] in qshot.sm._GRINI_MOVIES: # dbconfig
+		if self.project['code'] in qshot.apps.sm._GRINI_MOVIES: # dbconfig
 			self._actions_dragonTakes()
 			self._actions_matte()
 
@@ -265,7 +265,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  checked = self.playbackRange(projectname)=='cuts',
 		                  tooltip = _TIPS.playback_range_cuts)
 
-		if projectname in qshot.sm._GRINI_MOVIES: # dbconfig
+		if projectname in qshot.apps.sm._GRINI_MOVIES: # dbconfig
 			self.createAction('Play Whole Range', 'playback_range:all',
 							  lambda *x: self.setPlaybackRange('all', projectname),
 							  self._actionGroups['range'],

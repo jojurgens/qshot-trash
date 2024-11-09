@@ -78,7 +78,7 @@ class FileInfoWidget(QtGui.QWidget):
 					return True
 
 		elif pth.endswith('take.xml'):
-			import qshot.sm.dragonframe.xml_read as xml_read
+			import qshot.apps.sm.dragonframe.xml_read as xml_read
 			data = xml_read.read(pth)
 			try:
 				data['xml'].pop('text')

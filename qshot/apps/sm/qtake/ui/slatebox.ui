@@ -1013,7 +1013,7 @@ QPushButton::disabled {
   <customwidget>
    <class>SetupCombo</class>
    <extends>QComboBox</extends>
-   <header>qshot.sm.qtake.slateform</header>
+   <header>qshot.apps.sm.qtake.slateform</header>
   </customwidget>
  </customwidgets>
  <resources>

@@ -1,8 +1,8 @@
-qshot.sm
+qshot.apps.sm
 ========
 
 
-.. automodule:: qshot.sm.__init__
+.. automodule:: qshot.apps.sm.__init__
     :members:
 
 **Modules:**
@@ -10,16 +10,16 @@ qshot.sm
 .. toctree::
    :maxdepth: 1
 
-   ../modules/qshot.sm.slatepaths
-   ../modules/qshot.sm.slatepaths2
-   ../modules/qshot.sm.takepaths
+   ../modules/qshot.apps.sm.slatepaths
+   ../modules/qshot.apps.sm.slatepaths2
+   ../modules/qshot.apps.sm.takepaths
 
 
 slatepaths
 ----------
 
 
-.. automodule:: qshot.sm.slatepaths
+.. automodule:: qshot.apps.sm.slatepaths
     :members:
     :undoc-members:
     :show-inheritance:
@@ -29,7 +29,7 @@ slatepaths2
 -----------
 
 
-.. automodule:: qshot.sm.slatepaths2
+.. automodule:: qshot.apps.sm.slatepaths2
     :members:
     :undoc-members:
     :show-inheritance:
@@ -39,7 +39,7 @@ takepaths
 ---------
 
 
-.. automodule:: qshot.sm.takepaths
+.. automodule:: qshot.apps.sm.takepaths
     :members:
     :undoc-members:
     :show-inheritance:

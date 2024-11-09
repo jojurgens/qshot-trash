@@ -479,7 +479,7 @@ QPushButton::disabled {
   <customwidget>
    <class>TakeList</class>
    <extends>QTreeWidget</extends>
-   <header>qshot.sm.qtake.takebox</header>
+   <header>qshot.apps.sm.qtake.takebox</header>
   </customwidget>
  </customwidgets>
  <resources>

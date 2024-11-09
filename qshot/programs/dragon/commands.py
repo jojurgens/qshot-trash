@@ -14,7 +14,7 @@ import qshot
 from qshot.qsix import basestring, map2, range2
 from qshot import Path
 from qshot import api
-from qshot.api import task as api_task
+import qshot.apps.sm.takepaths as take_paths
 
 
 class FinishShoot(object):
@@ -111,8 +111,8 @@ class FinishShoot(object):
 			QtGui.QApplication.processEvents()
 
 		try:
-			import qshot.sm.footage.move_takes as move_takes
-			import qshot.sm.denoise as denoise
+			import qshot.apps.sm.footage.move_takes as move_takes
+			import qshot.apps.sm.denoise as denoise
 			move_job = move_takes.submit_move_job(self.shot.projectname, self.shot.code)
 			jobs = [move_job[0]['id']]
 
