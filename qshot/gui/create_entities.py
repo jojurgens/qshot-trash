@@ -27,10 +27,10 @@ import qshot.icons2 as qicons
 import qshot.sql.model as m
 
 import qshot.lib.helpers as h
-import qshot.ui.create.create_user_ui  as create_user_ui
-import qshot.ui.create.create_task_ui  as create_task_ui
-import qshot.ui.create.create_thing_ui as create_thing_ui
-import qshot.ui.create.create_columnschema_ui as create_columnschema_ui
+import qshot.gui.ui.create.create_user_ui  as create_user_ui
+import qshot.gui.ui.create.create_task_ui  as create_task_ui
+import qshot.gui.ui.create.create_thing_ui as create_thing_ui
+import qshot.gui.ui.create.create_columnschema_ui as create_columnschema_ui
 
 
 class CreateEntity(qtwindow.FunkyWindow):

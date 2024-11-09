@@ -80,7 +80,7 @@ class ''' + script[1]
 				line = '\t\ticon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage2/placeholders/IndianHeadTestPattern16x9.png"))'
 
 			if line=='import gui_rc':
-				line = 'import qshot.ui.icons_gui.gui_qrc'
+				line = 'import qshot.gui.ui.icons_gui.gui_qrc'
 			elif 'gui/resources' in line:
 				a,b = line.split('_fromUtf8(')
 				b = b.split('resources/')[1]
@@ -90,7 +90,7 @@ class ''' + script[1]
 				line = line.replace('../../../../../../', 'C:/qvisten_pipeline/')
 
 			else:
-				line = line.replace('import qrc_rc', 'import qshot.ui.icons.qrc')
+				line = line.replace('import qrc_rc', 'import qshot.gui.ui.icons.qrc')
 			if 'icons' in line:
 				line = line.replace('"../qshot/', 'PACKAGE_ROOT+"/')
 				line = line.replace('"../../qshot/', 'PACKAGE_ROOT+"/')

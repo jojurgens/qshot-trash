@@ -376,7 +376,7 @@ class DragDropOptionsDialog(QtGui.QDialog):
 		super(DragDropOptionsDialog, self).__init__(parent)
 		self.setWindowTitle("Drag'n Drop")
 		self.setWindowIcon(qicons.icons.hand.QIcon)
-		import qshot.ui.dragDropOptions_ui as ui
+		import qshot.gui.ui.dragDropOptions_ui as ui
 		self.gui = ui.Ui_Dialog()
 		self.gui.setupUi(self)
 		self.gui.nukeReadNode.setDisabled(True)

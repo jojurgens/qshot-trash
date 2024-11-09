@@ -5,7 +5,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.qgrid.constants as qgconst
-from qshot.ui.sabeltann_sails_ui import Ui_Dialog
+from qshot.gui.ui.sabeltann_sails_ui import Ui_Dialog
 
 
 class SetSails(QtGui.QDialog):

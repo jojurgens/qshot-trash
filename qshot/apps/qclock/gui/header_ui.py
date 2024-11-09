@@ -177,7 +177,7 @@ class Ui_Form(object):
 		self.reloadButton.setText(_translate("Form", "Reload", None))
 
 from qshot.gui.widgets.loginWidget import SelectUserButton
-import qshot.ui.icons_gui.gui_qrc
+import qshot.gui.ui.icons_gui.gui_qrc
 
 if __name__ == "__main__":
 	import sys

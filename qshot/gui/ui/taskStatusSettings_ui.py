@@ -129,7 +129,7 @@ class Ui_Dialog(object):
 		self.w_save_summary_status_default.setText(_translate("Dialog", "Save as default", None))
 		self.treeWidget.headerItem().setText(0, _translate("Dialog", "1", None))
 
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

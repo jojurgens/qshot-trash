@@ -188,7 +188,7 @@ class MegaDialog(QtGui.QDialog):
 		self.defaultHeight = None
 		self.offerRestart = offerRestart
 
-		from qshot.ui.message_with_details_ui import Ui_Form
+		from qshot.gui.ui.message_with_details_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
 		self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)

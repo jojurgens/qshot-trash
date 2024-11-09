@@ -1197,7 +1197,7 @@ from qshot.gui.form.form_widgets import FormCompletionTextEdit, ThumbnailButton
 from qshot.gui.widgets.combo2 import FunkyComboBox
 from qshot.gui.widgets.tagEditor import TagEditor4
 from qshot.gui.widgets.value_widgets2 import SmartLineEdit
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

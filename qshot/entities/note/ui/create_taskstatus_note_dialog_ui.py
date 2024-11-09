@@ -124,7 +124,7 @@ class Ui_Dialog(object):
 		self.type_sticky.setText(_translate("Dialog", "Sticky", None))
 		self.type_info.setText(_translate("Dialog", "Comment", None))
 
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

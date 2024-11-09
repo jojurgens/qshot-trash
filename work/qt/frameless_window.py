@@ -195,7 +195,7 @@ class PrettyUnicorn(QtGui.QDialog):
 	def __init__(self, parent, title='Error', message="I'm Angry Now"):
 		assert parent is not None
 		super(AngryBobby, self).__init__(parent)
-		from qshot.ui.angry_error_ui import Ui_Form
+		from qshot.gui.ui.angry_error_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
 		self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)

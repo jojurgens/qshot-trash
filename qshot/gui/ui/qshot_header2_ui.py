@@ -2681,7 +2681,7 @@ class Ui_MainWindow(object):
 		self.actionCreateUser.setText(_translate("MainWindow", "User", None))
 		self.actionCreateProject.setText(_translate("MainWindow", "Project", None))
 
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

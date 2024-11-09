@@ -25,7 +25,7 @@ from qshot.qt.widgets.separator import Separator
 import qshot.config._stupid_gui_config as config_gui
 import qshot.config.tasks as config_tasks
 import qshot.icons2 as qicons
-import qshot.ui.icons_gui.gui_qrc
+import qshot.gui.ui.icons_gui.gui_qrc
 from qshot.sm.gui.sm_schedule.schedule_board._schedule_board_ui import Ui_MainWindow
 
 STATUSES = config_tasks.STATUSES

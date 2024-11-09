@@ -648,7 +648,7 @@ class Ui_Form(object):
 
 from qshot.gui.form.form_widgets import DoubleSpinBox
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

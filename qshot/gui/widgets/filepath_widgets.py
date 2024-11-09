@@ -85,7 +85,7 @@ class FixAssetPathDialog(QtGui.QDialog):
 		#self._getEntitiesFunction = getEntitiesFunction
 		#self._column = getEntitiesFunction
 
-		import qshot.ui.filepath_replace_ui as ui
+		import qshot.gui.ui.filepath_replace_ui as ui
 		self.gui = ui.Ui_Dialog()
 		self.gui.setupUi(self)
 		self.gui.w_remove.setFocus()

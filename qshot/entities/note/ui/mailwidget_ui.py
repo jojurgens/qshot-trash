@@ -116,7 +116,7 @@ class Ui_Form(object):
 
 from qshot.gui.widgets.userWidgets import SgTag_UserWidget
 from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

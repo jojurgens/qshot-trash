@@ -14,7 +14,7 @@ import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_3D
 import qshot.filesys.projectpaths.resolve_path2 as resolve_path2
 import qshot.sql.model as m
-import qshot.ui.create.create_asset_ui as create_asset_ui
+import qshot.gui.ui.create.create_asset_ui as create_asset_ui
 from . import create_entities
 
 HIDE_PATHS = True

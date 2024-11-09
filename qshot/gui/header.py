@@ -30,9 +30,9 @@ from qshot.config import Permissions
 
 
 if Permissions.admin():
-	import qshot.ui.qshot_header3_ui as qshot_header_ui
+	import qshot.gui.ui.qshot_header3_ui as qshot_header_ui
 else:
-	import qshot.ui.qshot_header2_ui as qshot_header_ui
+	import qshot.gui.ui.qshot_header2_ui as qshot_header_ui
 
 LOG = loggers.getLogger(__name__)
 _DISABLE_HEADER_ON_PAGE_SWITCH = False
