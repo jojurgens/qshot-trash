@@ -9,7 +9,6 @@ TIME_TOTAL = time.time()
 
 import qshot
 import qshot.core
-import qshot.core.context
 import qshot.qt
 from qshot.qt import QtCore, Qt
 
@@ -33,7 +32,7 @@ SHOW_SUBTABS = False
 
 if qshot.TYPE_CHECKING:
 	from ..application import QloadGuiApp
-
+	from qshot import context as qs_context
 
 
 class PublishedWindow(qtwindow.FunkyWindow):
@@ -48,10 +47,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 		self.DICT = self.__dict__
 		self._customSelection = None
-
-		## auto completion helper
-		import qshot.core.context
-		self.ctx = None # type: qshot.core.context.Context | None
+		self.ctx = None # type: qs_context.Context | None
 
 	def bootstrap(self, APPX):
 		self._app_id_refactor = APPX.__id__ # gaweddamnit

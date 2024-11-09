@@ -155,6 +155,20 @@ class QClockWindow(window.FunkyWindow):
 
 
 class HotKeys(object):
+	"""
+	* `__init__`
+	  Initializes the hotkey manager with a reference to the main window.
+	* `setup`
+	  Sets up the hotkeys and their associated actions.
+	* `setWeek`
+	  Changes the displayed week based on the direction (`previous` or `next`).
+	* `setUser`
+	  Changes the current user based on the direction (`previous` or `next`).
+	* `showActivityWindow`
+	  Opens the Add Activities dialog.
+	* `showHelp`
+	  Displays a help window with information about hotkeys and their functions.
+	"""
 	# FixMe: this class accesses too much on window
 	def __init__(self, window):
 		self.window = window

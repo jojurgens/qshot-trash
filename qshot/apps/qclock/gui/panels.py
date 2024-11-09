@@ -40,7 +40,6 @@ class TaskWorkFrame(QtGui.QFrame):
 		with qtw.VBoxLayout(self) as self.mainLayout:
 			self.setLayout(self.mainLayout)
 			with qtw.HBoxLayout() as self.topHorizontalLayout:
-				#self._makeLabel(self._title)
 				self.topHorizontalLayout.addItem(
 					QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 				)
@@ -265,6 +264,20 @@ class Grid(gr.PageGrid):
 
 
 class SummaryWidget(qtw.Widget):
+	"""
+	Displays a summary of the total hours worked each day and the user's flex hours.
+
+	- **Flex Hours Label**: Shows the current flex hours with tooltip explanations.
+	- **Day Labels**: Displays total hours for each day of the week.
+	- **Refresh Button**: Allows the user to manually refresh flex hours.
+
+	**Functionality:**
+
+	- Updates when the application context changes.
+	- Calculates and displays total hours per day and week.
+	- Changes label colors based on hours worked (e.g., highlighting overtime).
+	- Provides tooltips and help information.
+	"""
 
 	_flexHelp = (
 		'Shows how many hours of flexi time that you have,'
@@ -316,6 +329,7 @@ class SummaryWidget(qtw.Widget):
 			)
 
 	def contextChanged(self, context): # type: (Context) -> None
+		"""Updates the displayed hours and flex hours when the context changes. """
 		activity_rows = context.qclock_entries # type: list[QClockRow]
 		days = {} # type: dict[str, float]
 		total = 0
@@ -370,6 +384,7 @@ class SummaryWidget(qtw.Widget):
 		)
 
 	def _requestRefresh(self):
+		"""Requests a refresh of flex hours when the refresh button is clicked"""
 		app = qshot.get_app(self)
 		app.message_from_child('refresh_user_flexi_hours')
 
