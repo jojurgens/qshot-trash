@@ -14,6 +14,7 @@
 
 """
 
+
 import datetime
 import datetime as dt
 from datetime import timezone
@@ -23,50 +24,11 @@ from qshot.api import execute_query
 import qshot.apps.qrectal.bootstrap
 from qshot.apps.qrectal import bid_to_date
 
+
+# update_task.py
+
 HOURS_PER_DAY = 7.5 # base calculations off this, fokkin importnat
 
-
-# bid_to_date module:
-"""
-- **`is_working_day` Function**: Determines if a given date is a working
-day based on the provided calendars or defaults to weekdays
-(Monday-Friday).
-
-- **`compute_end_date` Function**: Calculates the end date by adding the
-required number of working days to the start date, considering the
-calendars. It advances to the next working day if the calculated end date
-falls on a non-working day.
-
-- **`set_date` Function**:
-  - Retrieves the Projectal task using the `po_task_id`.
-  - Fetches the calendars associated with the project's location.
-  - Calculates the total duration in days (`bid` plus `adjust`).
-  - Computes the new end date using `compute_end_date`.
-  - Updates the task's `startTime`, `closeTime`, and `duration` in minutes.
-  - Saves the task and fetches it again to confirm the updates.
-
-**Notes:**
-
-- The function handles weekends by default. If calendars with specific
-non-working days (like holidays) are provided, it considers them as well.
-
-- The start and end times are set to midnight (`00:00`) of the respective dates.
-
-- The `duration` is calculated in minutes, considering `HOURS_PER_DAY`.
-
-**Assumptions:**
-
-- If calendars cannot be fetched (due to API limitations), the function
-defaults to considering weekends as non-working days.
-
-- The `adjust` parameter is optional and defaults to `0` if `None`.
-
-**Sample Output:**
-
-When running the example with the provided data, the task starting on
-Thursday, October 31, 2024, with a bid of 2 days, will have its end date
-set to Monday, November 4, 2024, correctly accounting for the weekend.
-"""
 class TaskDateTime:
 	def __init__(self, qshot_date, po_timestamp):
 		self.qs_date = qshot_date
@@ -86,25 +48,27 @@ class TaskDateTime:
 
 from qshot.apps.qrectal.qshot_helpers import get_qshot_data
 ERRORS = []
+WARNINGS = []
+
 def sync_qshot_dates_to_projectal(
 		projectcode,
 		UPDATE_NAME = False,
 		UPDATE_DATES = False,
-		UPDATE_STAFF = True
+		UPDATE_STAFF = False
 	):
 	# Fetch seqs with tasks and users from Qshot
 	sequences = get_qshot_data(projectcode)
 
 	for sequence in sequences:
 		"""
-		sequence may look like this: ::
+		Projectal Sequence (SummaryTask)  may look like this: ::
 
 		   {'id': 5217, 'code': 'q001.0', 'title': 'One man show 1/3', 'status': 'rev',
 		   'shot_count': 13, 'cut_duration': 1370, 'seconds': '57.08', 'sequence_type': 'Act 1',
 		   'pj': 'ea6e78da-40f9-4a68-ae1f-7806aa6a382b',
 		   'tasks': [<QsTask 'q001.0_anim'>, <QsTask 'q001.0_cfx'>, etc]}
 
-		task may look like this: ::
+		And a Task: ::
 
 		   {'id': 357413, 'code': 'q001.0_anim', 'step': 'anim', 'status': 'rev',
 		   'bid_days': 22.0,
@@ -117,15 +81,15 @@ def sync_qshot_dates_to_projectal(
 		for task in sequence['tasks']:
 			sync_task(task, None, UPDATE_NAME, UPDATE_DATES, UPDATE_STAFF)
 
-def _fetch_po_task(uuId):
+def _fetch_po_task(uuId, staff=True):
 	# type: (str) -> PoTask
 	try:
 		po_task = PoTask.query(
 			filter=[["TASK.uuId", "eq", uuId]],
-			links = ['staff']
+			links = ['staff'] if staff else None
 		)
 	except Exception as e:
-		print(f"Error fetching Projectal task with uuId {po_task['pj']}: {e}")
+		print(f"Error fetching Projectal task with uuId {uuId}: {e}")
 		return
 	if not po_task:
 		print(f"Projectal task not found for uuId {uuId}")
@@ -136,29 +100,104 @@ def _fetch_po_task(uuId):
 from  qshot.apps.qrectal.cache import CALENDAR
 
 def sync_task(
-		qs_task, po_task=None,
+		qs_task, po_task=None, set_description=False,
 		UPDATE_NAME=False, UPDATE_DATES=False, UPDATE_STAFF=False
 	):
 
-	if not qs_task['pj']:
+	if not qs_task:
+		WARNINGS.append('No Qshot task')
+		return
+	if not qs_task.get('pj'):
+		WARNINGS.append('`pj` (projectal uuID) not set on Qshot task')
 		return
 	# Get the Projectal qs_task
 	if not po_task:
 		po_task = _fetch_po_task(qs_task['pj'])
 	if not po_task:
-		raise qshot.exc.FindOneError('nada')
+		ERRORS.append(f"No task found with uuId {qs_task['pj']}, for Qshot task {qs_task}")
+		print(ERRORS[-1])
+		#raise qshot.exc.FindOneError('nada')
+		return
 	po_previous_values = {k: po_task.get(k) for k in (
 	    'startTime', 'closeTime', 'duration','fixedDuration', 'estimatedDuration',
 	    'actualDuration', 'totalFixedDuration', 'uuId'
 	)}
+	if UPDATE_STAFF:
+		po_previous_values['staffList'] = [{
+			'uuId': stf['uuId'],
+			'name': stf['name'],
+			'resourceLink': {
+				'utilization': stf['resourceLink']['utilization'],
+				#'duration': stf['resourceLink']['duration']
+			}
+		}
+		for stf in po_task['staffList']
+	]
+
+	# Example data at this point, for use in unit tests:
+	__PO_TASK = {
+		'uuId': '793ef1d4-83a1-410a-8a82-5097e18fc2ea',
+		'name': 'Anim',
+		'color': '#f86c6b',
+		'startTime': 1245678912456789,
+		'closeTime': 2245678912456789,
+		'duration': 10560,
+		'durationAUM': 'D',
+		'progress': 0.9,
+		'priority': 'High',
+		'taskType': 'Task',
+		'description': 'foo',
+		'estimatedTimeToComplete': 4896,
+		'fixedDuration': 10560,
+		'estimatedDuration': 10560,
+		'actualDuration': 5664,
+		'plannedProgress': 1.0,
+		'fullPath': 'Flaklypa - Full Gass\nSequences\nAct 1\nq001.0 - One man show 1/3\nAnim',
+		'autoScheduling': False,
+		'lockDuration': False,
+		'staffList': [{'uuId': '0cf44310-9532-4372-9974-0c4a761efcc4',
+					   'name': 'Christos Lampropoulos',
+					   'resourceLink': {'uuId': '0126c573-bdc7-45e0-a749-b79a54925bb1',
+										'utilization': 0.5,
+										'duration': 5664,
+										'durationAUM': 'D',
+										'quantity': 1},
+					   'identifier': '1019' # qshot database id
+					   }],
+		'order': -4606151995205277946,
+		'constraintType': 'As_soon_as_possible',
+		'projectRef': 'cb3856ce-b7ce-4ba8-a0b5-36c268f63c93',
+		'parent': 'ea6e78da-40f9-4a68-ae1f-7806aa6a382b',
+		'totalFixedDuration': 10560,
+		'identifier': 'tsk/357413',
+		'shotcount': 13,
+		'seq_seconds': 57,
+		'seq': 'q001.0'
+	}
+
+	__QS_TASK = {
+		'id': 357413,
+		'code': 'q001.0_anim',
+		'step': 'anim',
+		'status': 'rev',
+		'bid_days': 23.0,
+		'days_adjust': None,
+		'start_date': datetime.datetime(2024, 9, 30, 0, 0),
+		'due_date': datetime.datetime(2024, 11, 18, 0, 0),
+		'pj': '793ef1d4-83a1-410a-8a82-5097e18fc2ea',
+		'users': [{
+			'id': 1019,
+			'pj': '0cf44310-9532-4372-9974-0c4a761efcc4',
+			'login': 'chris.lampropoulos'
+		}]}
 
 
-	need_update = False
+	need_update = []
 
 	if UPDATE_DATES:
 		if not all([qs_task['start_date'], qs_task['bid_days']]):
-			print(f"Missing start_date or bid_days on {qs_task['code']}")
-			#print(ERRORS[-1])
+			WARNINGS.append(f"Missing start_date or bid_days on {qs_task['code']}")
+			#print(WARNINGS[-1])
 		else:
 			qs_task['start_date'].strftime('%Y-%m-%d %H:%M:%S')
 			#qstask_nineoclock = qs_task['start_date'].replace(
@@ -176,7 +215,7 @@ def sync_task(
 			#
 			if start_time.qs_timestamp != start_time.po_timestamp:
 				po_task['startTime'] = start_time.qs_timestamp
-				need_update = True
+				need_update.append('startTime')
 
 			qshot_endtime = bid_to_date.get_schedule(
 				start_date=qs_task['start_date'],
@@ -189,9 +228,9 @@ def sync_task(
 
 			if end_time.qs_timestamp != end_time.po_timestamp:
 				po_task['closeTime'] = end_time.qs_timestamp
-				need_update = True
+				need_update.append('closeTime')
 
-	if UPDATE_STAFF:
+	if UPDATE_STAFF and qs_task.get('users', []):
 		staff_list = []
 		for user in qs_task.get('users', []):
 			if not user['pj']:
@@ -207,10 +246,9 @@ def sync_task(
 			}
 			staff_list.append(staff_link)
 
-		if staff_list:# and po_task.get('staffList') != staff_list:
+		if sorted([st['uuId'] for st in staff_list]) != sorted([st['uuId'] for st in po_previous_values['staffList']]):
 			po_task['staffList'] = staff_list
-			need_update = True
-
+			need_update.append('staffList')
 
 	#if UPDATE_NAME:
 	#	if po_task['name'].startswith('q'):
@@ -219,53 +257,50 @@ def sync_task(
 	#		po_task['name'] = name
 	#		po_task.save()
 	if need_update:
-		print('{code}\n   bid: {bid_days}, adjust: {days_adjust}\n   start-end: {start} -  {end}'.format(
-			start=qs_task['start_date'].strftime('%A, %B %d') if qs_task['start_date'] else 'x',
-			end=qs_task['due_date'].strftime('%A, %B %d') if qs_task['start_date'] else 'x',
-			**qs_task
-			))
-
+		if 'startTime' in need_update or 'closeTime' in need_update:
+			print('{code}\n   bid: {bid_days}, adjust: {days_adjust}\n   start-end: {start} -  {end}'.format(
+				start=qs_task['start_date'].strftime('%A, %B %d') if qs_task['start_date'] else 'x',
+				end=qs_task['due_date'].strftime('%A, %B %d') if qs_task['start_date'] else 'x',
+				**qs_task
+				))
+		if 'staffList' in need_update:
+			print('{code}\n   previous staff: {prev_staff}, new staff: {new_staff}'.format(
+				prev_staff = sorted([st['name'] for st in po_previous_values['staffList']]) ,
+				new_staff = [usr['login'] for usr in qs_task['users']],
+				**qs_task
+				))
 		sync_date = dt.datetime.now().strftime('%b %d, %Y - %H:%M:%S')
-		po_task['description'] = ( # 'fixedDuration', 'estimatedDuration', 'actualDuration', 'totalFixedDuration'
-			f"{ qs_task['code'] } - bid: { qs_task['bid_days']}"
-		    f'\nsynced from Qshot: { sync_date }'
-			f"\nPrevious start/end: { ts2dt(po_previous_values['startTime']) } - { ts2dt(po_previous_values['closeTime']) }"
-		    f"\n\n{ po_previous_values }"
-			#f'\nPrevious duration: { sec2days(po_previous_values["duration"]) }'
-			#f'\nPrevious estimatedDuration: { sec2days(po_previous_values["estimatedDuration"]) }'
-			#f'\nPrevious actualDuration: { sec2days(po_previous_values["actualDuration"]) }'
-			#f'\nPrevious totalFixedDuration: { sec2days(po_previous_values["totalFixedDuration"]) }'
-		)
+		if set_description:
+			po_task['description'] = ( # 'fixedDuration', 'estimatedDuration', 'actualDuration', 'totalFixedDuration'
+				f"{ qs_task['code'] } - bid: { qs_task['bid_days']}"
+				f'\nsynced from Qshot: { sync_date }'
+				f"\n\n{ po_previous_values }"
+				#f'\nPrevious duration: { sec2days(po_previous_values["duration"]) }'
+				#f'\nPrevious estimatedDuration: { sec2days(po_previous_values["estimatedDuration"]) }'
+				#f'\nPrevious actualDuration: { sec2days(po_previous_values["actualDuration"]) }'
+				#f'\nPrevious totalFixedDuration: { sec2days(po_previous_values["totalFixedDuration"]) }'
+			)
 		# WARNING:root:Entity links were modified but entity not fetched with links.
 		# For better performance, include the links when getting the entity. qs_task
 		try:
 			po_task.save()
-			print(f"Updated Projectal qs_task {po_task['name']} ({po_task['uuId']}) with new dates.")
+##			print(f"Updated Projectal qs_task {po_task['name']} ({po_task['uuId']}).")
 		except Exception as e:
-			print(f"Error saving Projectal qs_task {po_task['name']} ({po_task['uuId']}): {e}")
-	elif ERRORS:
-		raise RuntimeError('; '.join(ERRORS))
-	else:
-		print(f"No update needed for Projectal qs_task {po_task['name']} ({po_task['uuId']}).")
+			ERRORS.append(f"Error saving Projectal qs_task {po_task['name']} ({po_task['uuId']}): {e}")
+			print(ERRORS[-1])
+##	elif ERRORS:
+##		print('\n '.join(ERRORS))
+####	else:
+##		print(f"No update needed for Projectal qs_task {po_task['name']} ({po_task['uuId']}).")
 
 def ts2dt(timestamp):
 	return dt.datetime.utcfromtimestamp(timestamp / 1000).strftime("%A, %B %d %H:%M")
 def sec2days(sec):
 	return sec
-##	return (sec / 60) ) / 8
 
-"""
-for k, v in po_task._Entity__old.items():
-	if po_task[k] != v:
-		print(k, v)
-
-startTime 1730332800000
-closeTime 1730678400000
-"""
-# Example usage:
 if __name__ == '__main__':
-	sync_qshot_dates_to_projectal('fullgass')
-
+	sync_qshot_dates_to_projectal('fullgass', UPDATE_STAFF=True, UPDATE_DATES=True)
+	ERRORS
 """
 
 	# TESTING THIS STUFF ON ONE TASK!

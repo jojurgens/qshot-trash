@@ -72,7 +72,7 @@ classes have so much noise it's hard to read the contenst of eachinstance.
    to the classes to suit specific requirements.
 
 """
-
+from __future__ import annotations
 
 from datetime import datetime
 from typing import List, Dict, Any, Optional

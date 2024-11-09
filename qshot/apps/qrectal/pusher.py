@@ -1,7 +1,10 @@
+from __future__ import annotations
+
 import sys, time
-from six import reraise
 import random
+from six import reraise
 import datetime as dt
+
 from projectal import api
 from projectal import Task, Staff, TaskTemplate
 from projectal.enums import Currency, ConstraintType, TaskType
@@ -121,7 +124,7 @@ def ding_dong_daddy(QSHOT_DATA:list[dict]=None):
         if not sequence['pj']:
             seqtype = sequence['sequence_type']
             if not (sequence['sequence_type'].lower().startswith('act') or seqtype =='Qshot Test'):
-                continue
+                continue  # pragma: no cover
             # Create a sequence task if one doesnt exist
             po_seq = seq = create_sequence(sequence)
             sequence['pj'] = po_seq['uuId']
@@ -133,7 +136,7 @@ def ding_dong_daddy(QSHOT_DATA:list[dict]=None):
 
         for i, qstask in enumerate(sequence.get('tasks', [])):
             if qstask['step'] == 'vfx':
-                qstask['step'] = 'fx'
+                qstask['step'] = 'fx'  # pragma: no cover
             # Create individual step tasks under the sequence task
             seq_tasks[qstask['step']] = create_task(qstask, sequence)
 
