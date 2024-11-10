@@ -228,105 +228,308 @@ class TestFindVersions(unittest.TestCase):
         self.assertEqual(result, expected_result)
 """
 
-class Test_main(unittest.TestCase):
-        # Some quick ChatGPT tests, mainly to assert that __main__ actually gets
-        # imported and runs properly
-
-    @patch("qshot.apps.scan_versions.__main_py3.path_mapping.driveletter")
-    @patch("qshot.apps.scan_versions.__main_py3.LOG.debug")
-    def test_resolve_paths(self, mock_log_debug, mock_driveletter):
-        # Mocking driveletter to return the same value it receives
-        mock_driveletter.side_effect = lambda x: x
-
-        # Testing with only render_rootdir
-        render_rootdir, render_dirs = main.resolve_paths(render_rootdir="some_path")
-        self.assertEqual(render_rootdir, "some_path")
-        self.assertIsNone(render_dirs)
-
-    @patch("_qshot_bootstrap.global_argparse")
-    def test__parse_arguments(self, mock_global_argparse):
-        # You'll mock the behavior of global_argparse and the parser it returns
-        mock_parser = Mock()
-        mock_global_argparse.return_value = mock_parser
-
-        main._parse_arguments()
-
-        # Assert that the expected arguments were added
-        mock_parser.add_argument.assert_any_call('-project', type=str)
 
 
-    @patch("qshot.apps.scan_versions.__main_py3.api.resolve")
-    @patch("qshot.apps.scan_versions.__main_py3.api.resolve_entities")
-    @patch("qshot.apps.scan_versions.__main_py3.scan.scan_shot")
-    @patch("qshot.apps.scan_versions.__main_py3.qshot.sql.helpers.replace_sessions")
-    @patch("qshot.apps.scan_versions.__main_py3.resolve_paths")
-    @patch("qshot.apps.scan_versions.__main_py3.LOG.debug")
-    def test_run(
-        self,
-        mock_log_debug,
-        mock_resolve_paths,
-        mock_replace_sessions,
-        mock_scan_shot,
-        mock_resolve_entities,
-        mock_api_resolve
-        ):
-        # Mock values
-        mock_project = Mock()
-        mock_project.id = 1
-        mock_shot = Mock()
-        mock_shot.id = 2
+import unittest
+from unittest.mock import patch, MagicMock
+from qshot.apps.scan_versions.__main__ import run, str_to_list
+import unittest
+from unittest.mock import patch, MagicMock
+from qshot.apps.scan_versions.__main__ import run, str_to_list, arseparse
 
-        mock_api_resolve.return_value = mock_project
-        mock_resolve_entities.return_value = [mock_shot]
 
-        mock_version = {"type": "Version", "id": 123, "name": "Sample Version"}  # Sample Shotgun Version
-        mock_scan_shot.return_value = [mock_version]
+class TestStrToList(unittest.TestCase):
+    def test_str_to_list(self):
+        self.assertEqual(str_to_list('123'), 123)
+        self.assertEqual(str_to_list('abc'), 'abc')
+        self.assertEqual(str_to_list('123abc'), '123abc')
+        self.assertEqual(str_to_list('123,'), 123)
+        self.assertEqual(str_to_list(''), '')
+        self.assertIsNone(str_to_list(None))
 
-        mock_resolve_paths.return_value = ("some_path", ["dir1", "dir2"])
 
-        # Call the function
-        versions = main.run(
-            project="some_project",
-            shots=["shot1"],
-            steps=["comp"],
-            render_rootdir="root_dir",
-            render_dirs=["dir1", "dir2"],
-            set_version_status="status",
-            set_task_status="task_status",
+class TestArseparse(unittest.TestCase):
+    def test_arseparse(self):
+        parser = arseparse()
+
+        # Test parsing required arguments
+        args = parser.parse_args(['-project', 'TestProject', '-steps', 'comp,fx'])
+        self.assertEqual(args.project, 'TestProject')
+        self.assertEqual(args.steps, ['comp,fx'])
+
+        # Test parsing steps as multiple arguments
+        args = parser.parse_args(['-project', 'TestProject', '-steps', 'comp', 'fx'])
+        self.assertEqual(args.steps, ['comp', 'fx'])
+
+        # Test defaults
+        args = parser.parse_args(['-project', 'TestProject', '-steps', 'comp'])
+        self.assertIsNone(args.shots)
+        self.assertEqual(args.set_version_status, None)
+        self.assertEqual(args.set_task_status, None)
+
+
+class TestRunFunction(unittest.TestCase):
+    def setUp(self):
+        # Patching external dependencies
+        self.patcher_api_resolve_one_strict = patch('qshot.apps.scan_versions.__main__.api.resolve_one_strict')
+        self.mock_resolve_one_strict = self.patcher_api_resolve_one_strict.start()
+
+        self.patcher_api_resolve_entities = patch('qshot.apps.scan_versions.__main__.api.resolve_entities')
+        self.mock_resolve_entities = self.patcher_api_resolve_entities.start()
+
+        self.patcher_scan_shot = patch('qshot.apps.scan_versions.__main__.scan.scan_shot')
+        self.mock_scan_shot = self.patcher_scan_shot.start()
+
+        self.patcher_replace_sessions = patch('qshot.apps.scan_versions.__main__.qshot.sql.helpers.replace_sessions')
+        self.mock_replace_sessions = self.patcher_replace_sessions.start()
+
+        self.patcher_Version = patch('qshot.apps.scan_versions.__main__.Version')
+        self.mock_Version = self.patcher_Version.start()
+
+        self.patcher_Shot = patch('qshot.apps.scan_versions.__main__.Shot')
+        self.mock_Shot = self.patcher_Shot.start()
+
+        self.patcher_LOG = patch('qshot.apps.scan_versions.__main__.LOG')
+        self.mock_LOG = self.patcher_LOG.start()
+
+        # Mocking project and shot objects
+        self.mock_project = MagicMock()
+        self.mock_project.id = 1008
+        self.mock_project.code = 'kardemommeby'
+        self.mock_project.name = 'Kardemommeby'
+        self.mock_resolve_one_strict.return_value = self.mock_project
+
+        self.mock_shot = MagicMock()
+        self.mock_shot.id = 45182
+        self.mock_shot.code = 'q027.0_s001.0'
+        self.mock_shot.retired = False
+        self.mock_project.shots = [self.mock_shot]
+
+        self.mock_resolve_entities.return_value = [self.mock_shot]
+
+    def tearDown(self):
+        patch.stopall()
+
+    def test_run_no_shots_provided(self):
+        # When shots are not provided and shots_with_versions is False
+        run(
+            project='TestProject',
+            shots=None,
+            steps=['comp', 'fx'],
+            render_rootdir=None,
+            render_dirs=None,
+            set_version_status=None,
+            set_task_status=None,
             thumbnails_only=False,
-            manifest="manifest_path",
-            skip_thumbnails=None
+            shots_with_versions=False,
+            manifest=None,
+            skip_thumbnails=False,
+            **{}
         )
 
-        # Assertions
-        self.assertEqual(versions, [mock_version])
+        self.mock_resolve_one_strict.assert_called_once_with('Project', 'TestProject')
 
-        # Ensure resolve was called correctly
-        mock_api_resolve.assert_called_once_with('Project', "some_project")
+        # Should use project.shots
+        self.assertEqual(self.mock_scan_shot.call_count, 2)  # Two steps for one shot
 
-        # Ensure resolve_entities was called correctly
-        mock_resolve_entities.assert_called_once_with('Shot', ["shot1"], project=mock_project, joinedload=['versions', 'sequence'])
-
-        # Ensure scan_shot was called with correct arguments
-        expected_call = call(
-            project=1,
-            shot=2,
-            step="comp",
-            render_rootdir="some_path",
-            render_dirs=["dir1", "dir2"],
-            set_version_status="status",
-            set_task_status="task_status",
+    def test_run_with_shots_provided(self):
+        # When specific shots are provided
+        run(
+            project='TestProject',
+            shots=['q027.0_s001.0'],
+            steps=['comp'],
+            render_rootdir=None,
+            render_dirs=None,
+            set_version_status=None,
+            set_task_status=None,
             thumbnails_only=False,
-            skip_thumbnails=None,
-            manifest="manifest_path",
-            instafail=main.INSTAFAIL
+            shots_with_versions=False,
+            manifest=None,
+            skip_thumbnails=False,
+            **{}
         )
-        mock_scan_shot.assert_has_calls([expected_call])
 
-        # Ensure replace_sessions was called
-        mock_replace_sessions.assert_called_once()
+        self.mock_resolve_entities.assert_called_once_with(
+            'Shot',
+            ['q027.0_s001.0'],
+            project=self.mock_project,
+            joinedload=['versions', 'sequence']
+        )
+        self.assertEqual(self.mock_scan_shot.call_count, 1)
 
-    # ... more test methods ...
+    def test_run_with_shots_with_versions(self):
+        # When shots_with_versions is True
+        mock_version = MagicMock()
+        mock_shot = self.mock_shot
+
+        mock_query = MagicMock()
+        self.mock_Version.query.return_value = mock_query
+        mock_query.join.return_value = mock_query
+        mock_query.filter.return_value = mock_query
+        mock_query.group_by.return_value = mock_query
+        mock_query.all.return_value = [(mock_version, mock_shot)]
+
+        run(
+            project='TestProject',
+            shots=None,
+            steps=['comp'],
+            render_rootdir=None,
+            render_dirs=None,
+            set_version_status=None,
+            set_task_status=None,
+            thumbnails_only=False,
+            shots_with_versions=True,
+            manifest=None,
+            skip_thumbnails=False,
+            **{}
+        )
+
+        self.assertEqual(self.mock_scan_shot.call_count, 1)
+
+##    def test_run_handles_scan_errors(self):
+##        from qshot.apps.scan_versions.__main__ import qshot
+##        self.mock_scan_shot.side_effect = qshot.exc.NothingFoundError('No versions found')
+##
+##        with self.assertRaises(RuntimeError) as context:
+##            run(
+##                project='TestProject',
+##                shots=['q027.0_s001.0'],
+##                steps=['comp'],
+##                render_rootdir=None,
+##                render_dirs=None,
+##                set_version_status=None,
+##                set_task_status=None,
+##                thumbnails_only=False,
+##                shots_with_versions=False,
+##                manifest=None,
+##                skip_thumbnails=False,
+##                **{}
+##            )
+##
+##        self.assertIn('Finished scanning, but some errors occurrred', str(context.exception))
+
+    def test_run_with_render_rootdir(self):
+        # Test that render_rootdir is processed correctly
+        with patch('qshot.apps.scan_versions.__main__.paths.driveletter') as mock_driveletter:
+            mock_driveletter.side_effect = lambda x: x.replace('//storage.qvisten.no', 'S:')
+            run(
+                project='TestProject',
+                shots=['q027.0_s001.0'],
+                steps=['comp'],
+                render_rootdir='//storage.qvisten.no/film/project',
+                render_dirs=None,
+                set_version_status=None,
+                set_task_status=None,
+                thumbnails_only=False,
+                shots_with_versions=False,
+                manifest=None,
+                skip_thumbnails=False,
+                **{}
+            )
+            mock_driveletter.assert_called_with('//storage.qvisten.no/film/project')
+            self.assertEqual(self.mock_scan_shot.call_count, 1)
+
+##    def test_run_handles_extract_aov_error(self):
+##        from qshot.apps.scan_versions.helpers import ExtractAovError
+##        self.mock_scan_shot.side_effect = ExtractAovError('Error extracting AOV')
+##
+##        with self.assertRaises(RuntimeError) as context:
+##            run(
+##                project='TestProject',
+##                shots=['q027.0_s001.0'],
+##                steps=['comp'],
+##                render_rootdir=None,
+##                render_dirs=None,
+##                set_version_status=None,
+##                set_task_status=None,
+##                thumbnails_only=False,
+##                shots_with_versions=False,
+##                manifest=None,
+##                skip_thumbnails=False,
+##                **{}
+##            )
+##
+##        self.assertIn('Finished scanning, but some errors occurrred', str(context.exception))
+
+    def test_run_with_multiple_shots_and_steps(self):
+        # Test with multiple shots and steps
+        shot2 = MagicMock()
+        shot2.id = 45183
+        shot2.code = 'q027.0_s002.0'
+        shot2.retired = False
+        self.mock_project.shots.append(shot2)
+        self.mock_resolve_entities.return_value = [self.mock_shot, shot2]
+
+        run(
+            project='TestProject',
+            shots=['q027.0_s001.0', 'q027.0_s002.0'],
+            steps=['comp', 'fx'],
+            render_rootdir=None,
+            render_dirs=None,
+            set_version_status=None,
+            set_task_status=None,
+            thumbnails_only=False,
+            shots_with_versions=False,
+            manifest=None,
+            skip_thumbnails=False,
+            **{}
+        )
+
+        self.assertEqual(self.mock_scan_shot.call_count, 4)  # 2 shots * 2 steps
+##
+##    def test_run_skips_retired_shots(self):
+##        # Test that retired shots are skipped
+##        self.mock_shot.retired = True
+##
+##        run(
+##            project='TestProject',
+##            shots=None,
+##            steps=['comp'],
+##            render_rootdir=None,
+##            render_dirs=None,
+##            set_version_status=None,
+##            set_task_status=None,
+##            thumbnails_only=False,
+##            shots_with_versions=False,
+##            manifest=None,
+##            skip_thumbnails=False,
+##            **{}
+##        )
+##
+##        self.assertEqual(self.mock_scan_shot.call_count, 0)
+
+    def test_run_thumbnails_only(self):
+        # Test with thumbnails_only=True
+        run(
+            project='TestProject',
+            shots=['q027.0_s001.0'],
+            steps=['comp'],
+            thumbnails_only=True,
+            **{}
+        )
+
+        self.mock_scan_shot.assert_called_once()
+        called_args = self.mock_scan_shot.call_args[1]
+        self.assertTrue(called_args['thumbnails_only'])
+
+    def test_run_skip_thumbnails(self):
+        # Test with skip_thumbnails=True
+        run(
+            project='TestProject',
+            shots=['q027.0_s001.0'],
+            steps=['comp'],
+            skip_thumbnails=True,
+            **{}
+        )
+
+        self.mock_scan_shot.assert_called_once()
+        called_args = self.mock_scan_shot.call_args[1]
+        self.assertTrue(called_args['skip_thumbnails'])
+
+
+if __name__ == '__main__':
+    unittest.main()
+
 
 if __name__ == '__main__':
     unittest.main()

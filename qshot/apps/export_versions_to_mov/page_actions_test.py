@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import MagicMock, patch
+from qshot.apps.export_versions_to_mov import page_actions
 from qshot.apps.export_versions_to_mov.page_actions import _exportIndividualMovs
 
 class TestExportIndividualMovs(unittest.TestCase):
@@ -22,7 +23,8 @@ class TestExportIndividualMovs(unittest.TestCase):
 
     @patch('qshot.gui.pages.playback.do_rv')
     @patch('qshot.apps.export_versions_to_mov.page_actions._do_mov_submit')
-    def test_export_individual_with_deadline(self, mock_submit, mock_do_rv):
+    @patch('qshot.qt.widgets.dialogs.TextDialog2')
+    def test_export_individual_with_deadline(self, mock_dialog, mock_submit, mock_do_rv):
         mock_page = MagicMock()
         mock_page.pageGrid.selectedItems.return_value = [MagicMock()]
         mock_page.ENTITY_LIST2 = [{'id': '123', 'code': 'test'}]
@@ -33,7 +35,7 @@ class TestExportIndividualMovs(unittest.TestCase):
             '_entity': {
                 'entity_type': 'Shot',
                 'code': 'foo',
-                },
+            },
             '_version': {
                 'step': 'test_step',
                 'width': 100,
@@ -43,9 +45,25 @@ class TestExportIndividualMovs(unittest.TestCase):
         mock_do_rv.return_value.playlist.get_input.return_value = "/path/to/session"
         mock_do_rv.return_value.playlist = mock_playlist
 
+        # Run the function under test
         _exportIndividualMovs(mock_page, 'all', 'h264', '/path/to/output', 'testfile', 'deadline', 'individual')
 
+        # Verify that _do_mov_submit was called once
         mock_submit.assert_called_once()
+
+        # Break down assertions for individual parameters
+        # Check the widget argument
+        self.assertEqual(mock_dialog.call_args[0][0], mock_page.widget)
+
+        # Split the actual text and compare each line individually
+        actual_text = mock_dialog.call_args[1]['text']
+        self.assertIn('Submitted 1 Deadline job', actual_text)
+        self.assertIn('foo_test_step (Qshot Rvio)', actual_text)
+        self.assertIn('Saved Rv session file', actual_text)
+
+        # Check additional keyword arguments
+        self.assertTrue(mock_dialog.call_args[1]['html'])
+        self.assertEqual(mock_dialog.call_args[1]['width'], 450)
 
     @patch('qshot.gui.pages.playback.do_rv')
     @patch('qshot.apps.export_versions_to_mov.page_actions._do_mov_submit')

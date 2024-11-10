@@ -302,6 +302,10 @@ def show_qsd_create_dialog(parent, entities, steps=None):
 
 
 def show_qsd_create_dialog_py2_DRITEFAEN(parent, entities):
+	qshot.get_app(parent).window.showPopup(
+		'Launching the Create Asset tool is a lot faster with Python 3!'
+	)
+
 	projectname = entities[0]['project']['code']
 	qshot.core.support.Environment.get('houdini', projectname)
 

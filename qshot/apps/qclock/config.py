@@ -134,7 +134,7 @@ class columnkeys:
     qr_icon      = _prefix + 'icon'
 ##    qr_is_qshot
 
-	# renameing various variables
+	# renaming various variables
     args_refreshWhat = 'what'
 
 class approval:

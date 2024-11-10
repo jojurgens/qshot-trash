@@ -683,7 +683,7 @@ def format_query(statement, bind=None, pretty=True):
 def print_query(statement, bind=None, skip_columns=False):
 	"""Prints the result of ``format_query()``"""
 	text = format_query(statement, bind=bind)
-	if 'JOIN' not in text:
+	if 'JOIN' not in text and 'SELECT' in text:
 		print('SELECT ... FROM %s' % text.split('FROM ')[-1])
 	else:
 		print(text)

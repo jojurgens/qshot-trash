@@ -143,14 +143,14 @@ class SubmitCacheDialog(QtGui.QDialog):
 
 	def getOptions(self):
 		if self.qcacheVersion()==2:
-			return self.ui.optionsForm.getValues()
+			result = self.ui.optionsForm.getValues()
 		else:
 			result = {}
 			for k in self._flags:
 				result[k] = qth.getValue(self.ui.__dict__['w_'+k])
-			result['assets'] = qth.getValue(self.ui.w_assets)
-			result['args'] = qth.getValue(self.ui.w_args)
-			return result
+		result['assets'] = qth.getValue(self.ui.w_assets)
+		result['args'] = qth.getValue(self.ui.w_args)
+		return result
 
 	def getCommand(self):
 		options = self.getOptions()
