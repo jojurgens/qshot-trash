@@ -48,11 +48,25 @@ import qshot.apps.myspace.gui.pages as pages
 class TaskPanel(QtWidgets.QWidget):
 	_labelText = "Tasks:"
 
-	def __init__(self, parent, page, app):
+	def __init__(
+		    self,
+		    parent,
+		    page,
+		    app
+		):
 		super(TaskPanel, self).__init__(parent)
 		self.page = page
 		self.app = app
 		self.build()
+####		self.app._app_connect(self)
+##		self.app.subscribe(self, 'user')
+##		self.build()
+##
+##	def contextChanged(self, context):
+##		context
+##
+##	def propsChanged(self, props):
+##		props
 
 	def itemList(self):
 		return [{

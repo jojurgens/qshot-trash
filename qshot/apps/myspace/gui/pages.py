@@ -3,16 +3,70 @@ import qshot.qt.all as qt
 from qshot.entities.task.page import task_page
 from qshot.entities.note.page import note_page
 
-class TaskList(qt.QWidget):
-	def __init__(self, parent, parentPage, app, initialView=''):
-		super(TaskList, self).__init__(parent)
+if qshot.TYPE_CHECKING:
+	from qshot.apps.myspace import _all
+
+class Boobs(qt.QWidget):
+	def __init__(
+		    self,
+		    parent, # type: QStackedWidget
+		    parentPage, # type: qshot.apps.myspace.gui.myspace_page.Page
+		    app, # type: qshot.apps.myspace.gui.myspace_page.MySpaceApp
+		    initialView=''
+		):
+		"""
+		>>> self.__dict__
+		{'_built': True,
+		 '_initialView': '',
+		 'app': <qshot.apps.myspace.gui.myspace_page.MySpaceApp object at 0x00000126813D4B48>,
+		 'mainLayout': <PySide2.QtWidgets.QVBoxLayout object at 0x00000126867461C8>,
+		 'page': <qshot.apps.myspace.gui.pages.TaskListPage object at 0x0000012683226088>,
+		 'parentPage': <qshot.apps.myspace.gui.myspace_page.Page object at 0x0000012686586608>}
+		 """
+		super(Boobs, self).__init__(parent)
 		self.mainLayout = qt.QVBoxLayout()
 		self.setLayout(self.mainLayout)
 		self._built = False
-		self.page = None
-		self.parentPage = parentPage
-		self.app = app
+		self.page = None # type: qshot.apps.myspace.gui.pages.TaskListPage
+		self.parentPage = parentPage # type: qshot.apps.myspace.gui.myspace_page.Page
 		self._initialView = initialView
+		self.app = app
+		self.app.subscribe(self, 'user')
+
+	def contextChanged(self, context):
+		context
+
+	def propsChanged(self, props):
+		self.load()
+
+class TaskList(Boobs):
+
+	def load(self):
+		#projects = [
+		#	1564, 1594, 98, 1769, 1877, 1600, 1773, 1854, 1785, 1630, 1784, 1692, 1799, 1888, 1644, 1783, 1712,
+		#	1853, 1704, 1701, 1879, 1763, 1889, 1772, 1599, 1771, 1011, 1774, 1855, 1779, 1890, 1509, 1546, 1778,
+		#	1576, 1548, 1856, 1776, 1090, 1476, 1759, 1757, 1790, 1787, 1401, 1631, 1573, 943, 1770, 1609
+		#	]
+		conditions = {
+			'conditions': [
+				#['project_id', 'is', projects],
+				['status', 'is', ['ip', 'rej', 'view', 'run', 'rev']],
+				['usernames', 'is', self.app.context.user['shortname']],
+				['step', 'is_not', ['breakdown', 'editorial', 'shoot', 'xsheet']],
+				['link_type', 'is', ['Asset', 'Shot']]
+			],
+			'operator': 'and'
+		}
+
+		self.page.pageGrid.LOADER.load17(
+			conditions, clear=True, force=True, inject=False
+			)
+
+	#def contextChanged(self, context):
+	#	context
+  #
+	#def propsChanged(self, props):
+	#	props
 
 	def showEvent(self, event):
 		if not self._built:
@@ -55,43 +109,121 @@ class TaskList(qt.QWidget):
 		self._built = True
 		return page
 
-	def load(self):
 
-		projects = [
-			1564, 1594, 98, 1769, 1877, 1600, 1773, 1854, 1785, 1630, 1784, 1692, 1799, 1888, 1644, 1783, 1712,
-			1853, 1704, 1701, 1879, 1763, 1889, 1772, 1599, 1771, 1011, 1774, 1855, 1779, 1890, 1509, 1546, 1778,
-			1576, 1548, 1856, 1776, 1090, 1476, 1759, 1757, 1790, 1787, 1401, 1631, 1573, 943, 1770, 1609
-			]
-		conditions = {
-			'conditions': [
-				['project_id', 'is', projects],
-				['status', 'is', ['ip', 'rej', 'view', 'run', 'rev']],
-				['usernames', 'is', qshot.LoggedInUser.shortname],
-				['step', 'is_not', ['breakdown', 'editorial', 'shoot', 'xsheet']],
-				['link_type', 'is', ['Asset', 'Shot']]
-			],
-			'operator': 'and',
-		}
+class TaskListPage(task_page.Page):
 
-		self.page.pageGrid.LOADER.load17(
-			conditions, clear=True, force=True, inject=False
-			)
+	_config_overrides = {
+        #c.PAGE_CLASSES: {
+        #    c.QGRID_MENU: task_menu.ViewContextMenu
+        #},
+        #'pageConfig2017': {
+        #    'sidebar_width': 240,
+        #    'has_right_sidebar': True,
+        #    'hello': 'sldkslkd30iw3 (%s)' % __file__,
+        #},
+        'gridConfig2017': {
+			'defaultGrouping': 'step', # qclock
+            'thumbnailRatio': 1.77777777
+			##	        'initialView': 'cardView',
+        }
+    }
+
+	#def __init__(self, *args, **kwargs):
+	#	super(TaskListPage, self).__init__(*args, **kwargs)
+	#	self.app._app_connect(self)
+    #
+	#def contextChanged(self, context):
+	#	context
+    #
+	#def propsChanged(self, props):
+	#	props
 
 
-class TaskBoard(qt.QWidget):
-	def __init__(self, parent, parentPage, app, initialView=''):
-		super(TaskBoard, self).__init__(parent)
-		self.mainLayout = qt.QHBoxLayout()  # Use horizontal layout for 3 columns
-		self.setLayout(self.mainLayout)
-		self._built = False
-		self.parentPage = parentPage
-		self.app = app
-		self._initialView = initialView
+class TaskBoard(Boobs):
+	def __init__(
+		    self,
+		    parent, # type: QtGui.QStackedWidget
+		    parentPage, # type: qshot.apps.myspace.gui.myspace_page.Page
+		    app, # type: qshot.apps.myspace.gui.myspace_page.MySpaceApp
+		    initialView=''
+		):
+		super(TaskBoard, self).__init__(parent, parentPage, app, initialView)
+		#self.mainLayout = qt.QHBoxLayout()  # Use horizontal layout for 3 columns
+		#self.setLayout(self.mainLayout)
+		#self._built = False
+		#self.parentPage = parentPage
+		#self.app = app
+		#self._initialView = initialView
 
 		# Initialize placeholders for task pages
 		self.taskListReady = None
 		self.taskListInProgress = None
 		self.taskListApproval = None
+
+		#self.app = app
+##		#self.app._app_connect(self)
+		#self.app.subscribe(self, 'user')
+
+	def contextChanged(self, context):
+		context
+
+	def propsChanged(self, props):
+		self.load()
+
+
+	def load(self):
+		if not self._built:
+			return
+		#projects = [
+        #    1564, 1594, 98, 1769, 1877, 1600, 1773, 1854, 1785, 1630, 1784, 1692, 1799, 1888, 1644, 1783, 1712,
+        #    1853, 1704, 1701, 1879, 1763, 1889, 1772, 1599, 1771, 1011, 1774, 1855, 1779, 1890, 1509, 1546, 1778,
+        #    1576, 1548, 1856, 1776, 1090, 1476, 1759, 1757, 1790, 1787, 1401, 1631, 1573, 943, 1770, 1609
+        #]
+
+		# Conditions for "Ready" tasks
+		conditions_ready = {
+            'conditions': [
+                #['project_id', 'is', projects],
+                ['status', 'is', ['rdy']],
+                ['usernames', 'is', self.app.context.user['shortname']],
+                ['step', 'is_not', ['breakdown', 'editorial', 'shoot', 'xsheet']],
+                ['link_type', 'is', ['Asset', 'Shot']]
+                ],
+            'operator': 'and',
+        }
+		self.taskListReady.pageGrid.LOADER.load17(
+            conditions_ready, clear=True, force=True, inject=False
+        )
+
+		# Conditions for "In Progress" tasks
+		conditions_in_progress = {
+            'conditions': [
+                #['project_id', 'is', projects],
+                ['status', 'is', ['ip']],
+                ['usernames', 'is', self.app.context.user['shortname']],
+                #['step', 'is_not', ['breakdown', 'editorial', 'shoot', 'xsheet']],
+                ['link_type', 'is', ['Asset', 'Shot']]
+			],
+            'operator': 'and',
+        }
+		self.taskListInProgress.pageGrid.LOADER.load17(
+            conditions_in_progress, clear=True, force=True, inject=False
+        )
+
+		# Conditions for "Approval" tasks
+		conditions_approval = {
+            'conditions': [
+                #['project_id', 'is', projects],
+                ['status', 'is', ['rev']],
+                ['usernames', 'is', qshot.LoggedInUser.shortname],
+                #['step', 'is_not', ['breakdown', 'editorial', 'shoot', 'xsheet']],
+                ['link_type', 'is', ['Asset', 'Shot']]
+                ],
+            'operator': 'and',
+        }
+		self.taskListApproval.pageGrid.LOADER.load17(
+            conditions_approval, clear=True, force=True, inject=False
+        )
 
 	def showEvent(self, event):
 		if not self._built:
@@ -160,72 +292,35 @@ class TaskBoard(qt.QWidget):
 		page.gui.guiGrid.viewManager.setLayout('cardView', 'foober')
 		return page
 
-	def load(self):
-		projects = [
-            1564, 1594, 98, 1769, 1877, 1600, 1773, 1854, 1785, 1630, 1784, 1692, 1799, 1888, 1644, 1783, 1712,
-            1853, 1704, 1701, 1879, 1763, 1889, 1772, 1599, 1771, 1011, 1774, 1855, 1779, 1890, 1509, 1546, 1778,
-            1576, 1548, 1856, 1776, 1090, 1476, 1759, 1757, 1790, 1787, 1401, 1631, 1573, 943, 1770, 1609
-        ]
 
-		# Conditions for "Ready" tasks
-		conditions_ready = {
-            'conditions': [
-                ['project_id', 'is', projects],
-                ['status', 'is', ['rdy']],
-                ['usernames', 'is', qshot.LoggedInUser.shortname],
-                ['step', 'is_not', ['breakdown', 'editorial', 'shoot', 'xsheet']],
-                ['link_type', 'is', ['Asset', 'Shot']]
-                ],
-            'operator': 'and',
-        }
-		self.taskListReady.pageGrid.LOADER.load17(
-            conditions_ready, clear=True, force=True, inject=False
-        )
-
-		# Conditions for "In Progress" tasks
-		conditions_in_progress = {
-            'conditions': [
-                ['project_id', 'is', projects],
-                ['status', 'is', ['ip']],
-                ['usernames', 'is', qshot.LoggedInUser.shortname],
-                ['step', 'is_not', ['breakdown', 'editorial', 'shoot', 'xsheet']],
-                ['link_type', 'is', ['Asset', 'Shot']]
-			],
-            'operator': 'and',
-        }
-		self.taskListInProgress.pageGrid.LOADER.load17(
-            conditions_in_progress, clear=True, force=True, inject=False
-        )
-
-		# Conditions for "Approval" tasks
-		conditions_approval = {
-            'conditions': [
-                ['project_id', 'is', projects],
-                ['status', 'is', ['rev']],
-                ['usernames', 'is', qshot.LoggedInUser.shortname],
-                ['step', 'is_not', ['breakdown', 'editorial', 'shoot', 'xsheet']],
-                ['link_type', 'is', ['Asset', 'Shot']]
-                ],
-            'operator': 'and',
-        }
-		self.taskListApproval.pageGrid.LOADER.load17(
-            conditions_approval, clear=True, force=True, inject=False
-        )
-
-
-
-class NoteTab(qt.QWidget):
-	def __init__(self, parent, parentPage, app, inbox=True, outbox=False, subscribed=False):
-		super(NoteTab, self).__init__(parent)
-		self.mainLayout = qt.QVBoxLayout()
-		self.setLayout(self.mainLayout)
+class NoteTab(Boobs):
+	def __init__(
+		    self,
+		    parent, # type: QtGui.QStackedWidget
+		    parentPage, # type: qshot.apps.myspace.gui.myspace_page.Page
+		    app, # type: qshot.apps.myspace.gui.myspace_page.MySpaceApp
+	        inbox=True,
+	        outbox=False,
+	        subscribed=False
+	    ):
+		super(NoteTab, self).__init__(parent, parentPage, app)
+		#self.mainLayout = qt.QVBoxLayout()
+		#self.setLayout(self.mainLayout)
 		self._inbox = inbox
 		self._outbox = outbox
 		self._subscribed = subscribed
-		self._built = False
-		self.page = None
-		self.parentPage = parentPage
-		self.app = app
+##		self._built = False
+##		self.page = None
+##		self.parentPage = parentPage
+
+		#self.app = app
+		#self.app._app_connect(self)
+
+	#def contextChanged(self, context):
+	#	context
+    #
+	#def propsChanged(self, props):
+	#	props
 
 	def showEvent(self, event):
 		if not self._built:
@@ -272,12 +367,15 @@ class NoteTab(qt.QWidget):
 		return page
 
 	def load(self):
+		if not self._built:
+			return
 		note_args = {
             'add_project': True,
+		    'user': self.app.context.user,
             'filters': {
                 'active_projects': True,
                 'all': False,
-                'author': '',
+                'author': None, # self.app.comtext.user['shortname'],
                 'closed': False,
                 'link_code': '',
                 'note_created': None,
@@ -302,28 +400,18 @@ class NoteTab(qt.QWidget):
 		self.page.pageGrid.LOADER.fillGrid(notes)
 
 
-class TaskListPage(task_page.Page):
-
-	_config_overrides = {
-        #c.PAGE_CLASSES: {
-        #    c.QGRID_MENU: task_menu.ViewContextMenu
-        #},
-        #'pageConfig2017': {
-        #    'sidebar_width': 240,
-        #    'has_right_sidebar': True,
-        #    'hello': 'sldkslkd30iw3 (%s)' % __file__,
-        #},
-        'gridConfig2017': {
-##	        'initialView': 'cardView',
-'defaultGrouping': 'step', # qclock
-            'thumbnailRatio': 1.77777777
-        }
-    }
-
-
 class NoteBoxPage(note_page.Page):
 	pass
+##	def __init__(self, *args, **kwargs):
+##		super(NoteBoxPage, self).__init__(*args, **kwargs)
+####		self.app._app_connect(self)
+##		self.app.subscribe(self, 'user')
 
+	#def contextChanged(self, context):
+	#	context
+    #
+	#def propsChanged(self, props):
+	#	props
 
 class ImageWindow(qt.QWidget):
 	def __init__(self, parent):

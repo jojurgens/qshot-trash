@@ -29,7 +29,18 @@ if qshot.TYPE_CHECKING:
 
 class Context:
 	def __init__(self):
-		self.currentUser = qshot.LoggedInUser.user
+		self.user = qshot.LoggedInUser.user
+
+	def __getitem__(self, item):
+		return self.__dict__[item]
+
+	def __setitem__(self, item, value):
+		self.__dict__[item] = value
+
+	def set_user(self, user):
+		self.user = user
+
+
 
 
 class MySpaceApp(app_2022.CoreApp):
@@ -51,7 +62,8 @@ class MySpaceApp(app_2022.CoreApp):
 
 	def message_from_child(self, message, *args, **kwargs):
 		if message == 'userSelected':
-			self.context.currentUser = args[0]
+			self.context.set_user(args[0])
+		self.push_context()
 
 
 class Page(entity_page.EntityPage):
@@ -61,7 +73,9 @@ class Page(entity_page.EntityPage):
 		super(Page, self).__init__(*args, **kwargs)
 
 		self.parent_app = self.app # type: qshot.application.QshotApp
+
 		self.app = MySpaceApp(parent_app=self.parent_app, running_gui=True)
+		self.app._app_connect(self)
 
 		self._filebrowser_startdir = ''
 		if Path('S:/').exists():
@@ -70,6 +84,12 @@ class Page(entity_page.EntityPage):
 		self.context = Context()
 		self.buildPage()
 
+	def contextChanged(self, context):
+		context
+
+	def propsChanged(self, props):
+		props
+
 	def buildPage(self):
 		if hasattr(self, 'gui'):
 			return
@@ -77,26 +97,9 @@ class Page(entity_page.EntityPage):
 		self.gui.setupUi(self.widget)
 		self.gui.userBUtton.setup(hohey=True)
 
-		def userSelected(user):
-			self._mainWindow.gui.onUserSelected(user, setUser=True)
-			self.app.message_from_child('userSelected', user)
-			adjustUserButton()
-
-		def adjustUserButton():
-			import qshot, qshot.gui.widgets.loginWidget
-			button = self.gui.userBUtton
-			username = qshot.LoggedInUser.shortname.capitalize()
-			button.setText(username)
-
-			font = button.font()
-			fontMetrics = qt.QFontMetrics(font)
-			textWidth = fontMetrics.width(username)
-			button.setMinimumWidth(50+textWidth)
-			qshot.gui.widgets.loginWidget._setUserToolTip(button)
-
-		self.gui.userBUtton.userSelectedSignal.connect(userSelected)
-		adjustUserButton()
-
+		self.gui.userBUtton.userSelectedSignal.connect(
+			lambda usr: self.app.message_from_child('userSelected', usr)
+		)
 		self.widget.daddy = self
 
 		from . import panels
