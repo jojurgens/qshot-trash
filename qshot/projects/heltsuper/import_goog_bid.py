@@ -1,4 +1,4 @@
-from __future__ import print_function, division, absolute_import
+from __future__ import print_function, division, absolute_import 
 import os, sys, imp
 import csv
 from qshot.qsix import unicode
@@ -17,8 +17,8 @@ if __name__ == '__main__':
 from qshot import api
 from qshot.sql.model import Asset, Task
 
-PROJECTNAME = 'sabeltann2'
-CSV = r"C:\Users\jo\Downloads\SB2 nedbrekk 31.01.2023 - export_for_Qshot2.csv"
+PROJECTNAME = 'fullgass'
+CSV = r"C:\Users\jo\Downloads\Props - Eksport.csv"
 def read_csv():
 
 	with open(CSV, 'rt') as f:
@@ -27,11 +27,12 @@ def read_csv():
 		headers = raw_rows[0]
 		csv_dicts = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
 		for row in csv_dicts:
-			bid = row['bid'].replace(',', '.')
-			if bid:
-				row['bid'] = float(bid)
-			else:
-				row['bid'] = 0
+			if 'bid' in row:				
+				bid = row['bid'].replace(',', '.')
+				if bid:
+					row['bid'] = float(bid)
+				else:
+					row['bid'] = 0
 		return csv_dicts
 
 
@@ -61,8 +62,10 @@ def create_missing_assets(project, rows, missing=None):
 	new_assets = []
 	for code, asstype in missing:
 		new_assets.append(
-			api.create_asset(code, asstype, project=project,
-							 assert_unique=False, add_to_session=False, commit=False))
+			api.create_asset(
+				code, asstype, project=project,
+				assert_unique=False, add_to_session=True, commit=False
+			))
 	if new_assets:
 		new_assets[0].commit()
 		print('Created assets:\n\t%s' % '\n\t'.join(map2(unicode, new_assets)))
@@ -94,8 +97,10 @@ def create_missing_tasks(project, rows, missing_tasks=None):
 		for taskdata in missing_tasks:
 			asset = assets[taskdata['code'].lower()]
 			new_tasks.append(
-				api._create_task(asset, step=taskdata['step'],
-								 status='wtg', commit=False))
+				api._create_task(
+					asset, step=taskdata['step'],
+					status='wtg', commit=False
+				))
 		Task.commit()
 		print('Created tasks:\n\t%s' % '\n\t'.join(map2(unicode, new_tasks)))
 		return missing_tasks

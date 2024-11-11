@@ -1,5 +1,3 @@
-from __future__ import print_function
-
 import os, sys
 sys.argv.extend([
 	'-log_to_stdout',
@@ -28,8 +26,13 @@ if INSTAFAIL:
 	_qshot_bootstrap.ERRORLOGGER = False
 
 import qshot
+from qshot import api
 from qshot.qsix import unicode, map2
 from qshot import loggers
+from qshot import api
+import qshot.apps.scan_versions.scan_versions as scan
+from qshot.sql.model import Version, Shot
+from qshot.apps.scan_versions.helpers import ExtractAovError
 
 if qshot.TYPE_CHECKING:
 	from typing import Callable, Literal, Optional as op, Union as un
@@ -180,7 +183,7 @@ def run(
 	from qshot.apps.scan_versions import SCAN_ERRORS
 
 	# Resolve project to an SqlAlchemy record
-	project = api.resolve_one_strict('Project', args.project) # type: m.Project
+	project = api.resolve_one_strict('Project', project) # type: m.Project
 
 	# Check if steps is a comma separated string and convert to list
 	if len(steps) == 1 and ',' in steps[0]:
@@ -190,10 +193,10 @@ def run(
 
 	if shots:
 		# If specific shots are provided, resolve them to SqlAlchemy records
-		if len(args.shots)==1 and '\n' in args.shots[0]:
+		if len(shots)==1 and '\n' in shots[0]:
 			args.shots = args.shots[0].split('\n')
 		shots = api.resolve_entities(
-			'Shot', args.shots, project=project,
+			'Shot', shots, project=project,
 			joinedload=['versions', 'sequence']
 		)
 		LOG.debug('Resolved shots: %s' % shots)
@@ -211,8 +214,6 @@ def run(
 	if shots_with_versions:
 		# Restrict scan to those shots that already do have versions on them
 		# ToDo: Scan shots that have active tasks?
-		from qshot.sql.model import Version, Shot
-
 		versions_shots = (
 			Version.query(Version.shot_id, Shot)
 			.join(Shot)
@@ -244,6 +245,7 @@ def run(
 
 	found_versions = []
 	processed = []
+	i = 0
 
 	for i, shot_id in enumerate(shot_ids):
 		processed.append(shot_id)
@@ -279,7 +281,9 @@ def run(
 		# Reconnect to the database for each shot, as the `scan_shot` function may run for a long time
 		qshot.sql.helpers.replace_sessions()
 
-	LOG.debug('Finished scanning %i of %i shots' % (i+1, len(shot_ids)))
+	LOG.debug(
+		'Finished scanning %i of %i shots' % (i + 1 if shot_ids else 0, len(shot_ids))
+	)
 
 	# If there were any errors during scanning, print them and raise a `RuntimeError`
 	if SCAN_ERRORS:
@@ -315,10 +319,6 @@ if __name__ == '__main__':
     )
 	"""
 	LOG.debug('Imported Qshot: %s' % qshot)
-
-	from qshot import api
-	import qshot.apps.scan_versions.scan_versions as scan
-	from qshot.apps.scan_versions.helpers import ExtractAovError
 
 	# --------------------------------------------------------------------------
 

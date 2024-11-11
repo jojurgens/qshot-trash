@@ -17,7 +17,6 @@ sys.path.pop(0)
 
 import qshot.filesys.projectpaths.resolve_path2 as r2
 import qshot.filesys.projectpaths.resolve_path_test as rtest
-import qshot.filesys.projectpaths.shotpath_test as shot_test
 from qshot.lib.qdebug.helpers import run_test
 
 
@@ -47,27 +46,6 @@ class test_ResolvePath(unittest.TestCase):
 		rtest.test_resolve2_split_sequence()
 	def test_resolve2_shotname(self):
 		rtest.test_resolve2_shotname()
-
-class test_ShotPath(unittest.TestCase):
-
-	def test_seqpath(self):
-		shot_test.test_seqpath()
-##	def test_shotpath_outdir(self):
-##		shot_test.test_shotpath_outdir()
-	def test_shotpath_imgfile(self):
-		shot_test.test_shotpath_imgfile()
-##	def test_shotpath_imgpath(self):
-##		shot_test.test_shotpath_imgpath()
-##	def test_relative_path(self):
-##		shot_test.test_relative_path()
-	def te_st_unc_path(self):
-		shot_test.test_unc_path()
-	def test_output_2020(self):
-		shot_test.test_output_2020()
-
-def run():
-	run_test(test_ResolvePath)
-	run_test(test_ShotPath)
 
 if __name__=='__main__':
 	unittest.main(verbosity=2)

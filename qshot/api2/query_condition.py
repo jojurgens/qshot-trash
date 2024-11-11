@@ -245,8 +245,12 @@ def do_condition(table, condition, cond_joins, debug=None):
 				from copy import deepcopy
 				condition = deepcopy(condition)
 				condition[FILTER_OPERATOR] = ALL
+
 			# Match all clauses in expr_list, or any
-			and_or = and_ if condition[FILTER_OPERATOR] == ALL else or_
+			if condition[FILTER_OPERATOR] in ('and', 'any'):
+				warnings.warn("Wrong operator: %s use 'all'/'any'")
+
+			and_or = and_ if condition[FILTER_OPERATOR] in (ALL, 'and') else or_
 			final_expression  = and_or(*expr_list)
 		return final_expression # type: BinaryExpression | BooleanClauseList
 
@@ -301,7 +305,7 @@ def _do_relational(table, cond):
 			"""
 			# leftover from clean branch:
 			"""
-			
+
 			def _do_m2o(table, other_table, cond):
 				if isinstance(cond[CONDITIONS][0][2], dict) and 'id' in cond[CONDITIONS][0][2]:
 					# cheap one2many hack

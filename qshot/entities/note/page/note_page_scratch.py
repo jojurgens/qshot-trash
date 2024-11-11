@@ -43,19 +43,21 @@ Note.updated_by_id AS Note_updated_by_id, Note.created_by_id AS Note_created_by_
 Note.project_id AS Note_project_id
 '''.replace('\n',' ')
 
-DEFAULT_FILTERS = {'active_projects': True,
-                   'all': False,
-                   'author': '',
-                   'closed': False,
-                   'link_code': '',
-                   'project': None,
-                   'sent': False,
-                   'step': '',
-                   'subject': '',
-                   'tasks': True,
-                   'text_search': '',
-                   'type': 'all',
-                   'note_created_enable': False}
+DEFAULT_FILTERS = {
+	'active_projects': True,
+	'all': False,
+	'author': '',
+	'closed': False,
+	'link_code': '',
+	'project': None,
+	'sent': False,
+	'step': '',
+	'subject': '',
+	'tasks': True,
+	'text_search': '',
+	'type': 'all',
+	'note_created_enable': False
+}
 
 # Look, Mommy: This is how I want it to work
 """
@@ -76,7 +78,7 @@ def equals_or_like(shitbang, value):
 		return  "AND %s = '%s'\n" % (shitbang, value)
 
 
-def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
+def find_notes(filters=None, columns=COLUMNS, scoped_session=False, user=None,
                 print_=False, cheap_editorial_hack=False, add_project=True,
                 *args, **kwargs):
 	"""
@@ -98,7 +100,10 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 		if isinstance(filters[k], basestring) and '*' in filters[k]:
 			filters[k] = filters[k].replace('*','%')
 
-	user = qshot.LoggedInUser.name
+	if user:
+		user = user if isinstance(user, basestring) else user['shortname']
+	else:
+		user = user or qshot.LoggedInUser.name
 
 	if not scoped_session:
 		LOG.debug('LOAD NOTES (vanilla sql)')
@@ -150,7 +155,11 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 			query += equals_or_like('Note.author', filters['author'])
 
 		elif filters['tasks']:
-			query += "\tAND Task.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
+			query += (
+				"\tAND Task.usernames='%s'"
+				" AND Task.status NOT IN ('fin','omt','wtg')\n"
+				% user
+			)
 
 		if filters['link_code']:
 			shotname = api_shot.shot_searchstring(filters['link_code'])
@@ -212,7 +221,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 
 
 ##	print('-'*80)
-##	print(query)
+##	print('\n%s\n' % query)
 ##	print('filters:', filters)
 ##	print('Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1)))
 ##	print('-'*80)
@@ -238,6 +247,46 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 
 	#if not scoped_session and not result and filters['project']=='solan':
 	return result
+
+
+# EXAMPLES:
+"""
+>>> filters
+{'active_projects': True,
+ 'all': False,
+ 'author': '',
+ 'closed': True,
+ 'link_code': '',
+ 'note_created': datetime.date(2018, 12, 1),
+ 'note_created_enable': False,
+ 'note_created_when': 'On/After',
+ 'project': <ProjectEntity fullgass (1692)>,
+ 'sent': False,
+ 'step': '',
+ 'subject': '',
+ 'tasks': True,
+ 'text_search': '',
+ 'type': 'all'}
+>>> print(query)
+SELECT COUNT(Reply_1.id) AS reply_count, Note.id AS Note_id, Note._thumbnail AS Note__thumbnail, Note.code AS Note_code, Note.created_by_str AS Note_created_by_str, Note.updated_by_str AS Note_updated_by_str, Note.created_at AS Note_created_at, Note.updated_at AS Note_updated_at, Note.retired AS Note_retired, Note.projectname AS Note_projectname, Note.author AS Note_author, Note.status AS Note_status, Note.closed AS Note_closed, Note.closed_by AS Note_closed_by, Note.type AS Note_type, Note.linked_entity_type AS Note_linked_entity_type, Note.link_code AS Note_link_code, Note.step AS Note_step, Note.subject AS Note_subject, Note.content AS Note_content, Note.attachment AS Note_attachment, Note.updated_by_id AS Note_updated_by_id, Note.created_by_id AS Note_created_by_id, Note.project_id AS Note_project_id
+FROM Task
+INNER JOIN x_Note_Task AS x_Note_Task_1 ON Task.id = x_Note_Task_1.Task_id
+INNER JOIN Note ON Note.id = x_Note_Task_1.Note_id
+LEFT OUTER JOIN Reply AS Reply_1 ON Note.id = Reply_1.note_id
+LEFT OUTER JOIN Project AS Project_1 ON Project_1.id = Note.project_id
+WHERE Note.retired = 0
+	AND Task.usernames='Jo' AND Task.status NOT IN ('fin','omt','wtg')
+AND Note.project_id=1692
+	AND Project_1.status = 'active'
+GROUP BY Note.id
+
+
+**********************************************************************************************
+
+
+
+
+"""
 
 if False:
 	from sqlalchemy.orm import aliased

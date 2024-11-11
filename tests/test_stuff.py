@@ -14,7 +14,7 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 from qshot import startup as st
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-
+##
 import qshot.api.project.tests
 class TestValidateProject(qshot.api.project.tests.TestValidateProject):
 	pass
@@ -24,13 +24,13 @@ class TestValidateProject2(qshot.api.project.tests.TestValidateProject):
 
 import qshot.apps.bid_days.sequence_bid_days_tests
 import qshot.apps.bid_days.sum_sec_per_day_test
+class BidDays_test_stuff(qshot.apps.bid_days.sum_sec_per_day_test.TestStuff):
+	pass
 class BidDays_layout(qshot.apps.bid_days.sequence_bid_days_tests.TestLayoutBid	):
 	pass
 class BidDays_anim(qshot.apps.bid_days.sequence_bid_days_tests.TestAnimBid	  ):
 	pass
 class BidDays_mock(qshot.apps.bid_days.sequence_bid_days_tests.TestMockedBidDays):
-	pass
-class BidDays_sum_sec_per_day(qshot.apps.bid_days.sum_sec_per_day_test.TestSumSecPerDay):
 	pass
 
 
@@ -51,10 +51,7 @@ class TestCfxManager(cfx_data.TestDataConversion):
 
 
 import qshot.filesys.projectpaths.resolve_path_test
-import qshot.filesys.projectpaths.shotpath_test
 class ResolvePathTest(qshot.filesys.projectpaths.resolve_path_test.ResolvePathTest):
-	pass
-class ShotPathTest(qshot.filesys.projectpaths.shotpath_test.ShotPathTest):
 	pass
 
 
@@ -124,6 +121,72 @@ class TestLoggedInUser(unittest.TestCase):
 		st.LoggedInUser.set_user(user)
 		assert st.LoggedInUser._USER is user
 		assert st.LoggedInUser.user is user
+		
+'''
+from unittest.mock import patch, MagicMock
+class TestLoggedInUserMocky(unittest.TestCase):
+	def setUp(self):
+		self.username = 'testuser'
+		# Clear any existing user data before each test
+		st.LoggedInUser.clear(refetch=False)
+		st.LoggedInUser._USERNAME = self.username
 
+	@patch('qshot.sql.model.User.find')
+	def test_get_user_not_found(self, mock_find):
+		# Mock the User.find method to return an empty list
+		mock_find.side_effect = [[], [{'shortname': 'Real User'}]]
+
+		user = st.LoggedInUser.user
+		self.assertIsNotNone(user)
+		self.assertEqual(user, {'shortname': 'Real User'})
+
+		user = st.LoggedInUser.user  # Call again to trigger second return value
+		self.assertIsNotNone(user)
+		self.assertEqual(user['shortname'], 'Real User')
+
+		# Assert the mock was called exactly twice
+		self.assertEqual(mock_find.call_count, 2)
+
+		user = st.LoggedInUser.user
+
+		self.assertIsNotNone(user)
+		self.assertEqual(user['shortname'], 'Unknown User')
+
+	@patch('qshot.sql.model.User.find')
+	def test_set_user_with_username(self, mock_find_one):
+		# Mock the User.find_one method to return a user object
+		mock_user = MagicMock()
+		mock_user.login = self.username
+		mock_find_one.return_value = mock_user
+
+		user = st.LoggedInUser.set_user(self.username)
+
+		self.assertEqual(st.LoggedInUser._USER.login, self.username)
+
+	def test_set_user_with_dict(self):
+		user_data = {
+			'login': self.username,
+			'shortname': 'Test User',
+			'id': 1,
+			'active': True
+		}
+
+		user = st.LoggedInUser.set_user(user_data)
+
+		self.assertEqual(st.LoggedInUser._USER['login'], self.username)
+		self.assertEqual(st.LoggedInUser._USER['shortname'], 'Test User')
+		self.assertEqual(st.LoggedInUser._USER['id'], 1)
+
+	def test_clear_user(self):
+		# Set a user first
+		user_data = {'login': self.username}
+		st.LoggedInUser.set_user(user_data)
+
+		# Clear the user
+		st.LoggedInUser.clear(refetch=False)
+
+		self.assertIsNone(st.LoggedInUser._USER)
+		self.assertFalse(hasattr(st.LoggedInUser, '_userdata'))
+'''
 if __name__=='__main__':
 	unittest.main(verbosity=2)

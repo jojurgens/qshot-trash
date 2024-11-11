@@ -71,6 +71,8 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=Fa
 		what = 'nukeassist'
 
 	cmd = 'qstart {what} {projectname} -file "{filepath}" --NUKE_VERSION {nuke_version}'.format(**locals())
+	if nuke_version.startswith('15'):
+		cmd += ' -studio dev'
 	print(cmd)
 	subprocess.Popen(cmd, shell=True)
 

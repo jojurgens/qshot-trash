@@ -1,5 +1,6 @@
 import os
 import pprint
+import projectal
 from qshot import sdict
 from qshot.apps.qrectal.api_silliness import rest_match
 CACHE_DIR = os.path.join(os.path.dirname(__file__), '_cachefiles')
@@ -33,13 +34,41 @@ def get_acts():
 	acts3 =  {act['name'].lower().replace(' ', ''): act['uuId'] for act in acts2}
 	return acts3
 
-def write_cache(what):
-	if what == 'acts':
-		data = get_acts()
-	with open(CACHE_DIR + '/acts.py', 'w') as f:
+def save_staff():
+	""" ::
+	  {'avatarRef': '00000000-0000-0000-0000-000000000000',
+	  'bannerRef': '00000000-0000-0000-0000-000000000000',
+	  'email': 'adrian.dalen@qvisten.no',
+	  'endDate': '2024-06-30',
+	  'firstName': 'Adrian',
+	  'genericStaff': False,
+	  'identifier': '1005',
+	  'lastName': 'Dalen',
+	  'name': 'Adrian Dalen',
+	  'phones': [{'data': '+47 905 04 498', 'kind': 'mobile'}],
+	  'position': 'Potet',
+	  'resourceQuota': 1,
+	  'staffType': 'Contractor',
+	  'startDate': '1970-01-01',
+	  'uuId': 'f2609852-402c-46c0-b14b-1fd1aecdd0f7'},
+	"""
+	skip = 'avatarRef,bannerRef,endDate,phones,resourceQuota,startDate'.split(',')
+	staff = projectal.Staff.list(expand=True)
+	staff2 = []
+	for stf in staff:
+		staff2.append({k: v for k, v in stf.items() if k not in skip})
+	write_cache('Staff', sorted(staff2, key=lambda x: x['name']))
+	write_cache('Staff', staff2)
+	return staff2
+
+
+def write_cache(what, data):
+	with open(f'{CACHE_DIR}/{what.lower()}.py', 'w') as f:
 		text = f"{what.upper()} = {pprint.pformat(data)}"
-		f.write(text)
+		f.write(f'# -*- coding: cp1252-*-\n\n{text}')
 
 if __name__ == '__main__':
-	write_cache('acts')
+	save_staff()
+
+
 

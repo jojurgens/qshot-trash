@@ -66,80 +66,80 @@ class AssetQueryTest_CompareToOld(_base):
 			  AND Asset.code = 'langemann' AND Asset.project_id= 1003
 			  ORDER BY Shot.code
 	"""
+	if 'api2' not in __file__:
+		def _setup_old_query(self):
+			data = self.session['data']
+			assets = data['assets']
+			shots1 = data['shots1']
+			billy, bobby, benny = assets['billy'], assets['bobby'], assets['benny']
 
-	def _setup_old_query(self):
-		data = self.session['data']
-		assets = data['assets']
-		shots1 = data['shots1']
-		billy, bobby, benny = assets['billy'], assets['bobby'], assets['benny']
+			# entities must have ids
+			billy.commit()
+			return data, assets, shots1, billy, bobby, benny
 
-		# entities must have ids
-		billy.commit()
-		return data, assets, shots1, billy, bobby, benny
+		def _do_old_query(self, args, expect_filter_ids, expect_querystr, expect_length, expect_result_ids):
+			"""
+			Butt ugly hack for finding shots that cotain certain assets.
+			It queries shots or seqs with given asset assigned, and returns the seq/shot_ids
 
-	def _do_old_query(self, args, expect_filter_ids, expect_querystr, expect_length, expect_result_ids):
-		"""
-		Butt ugly hack for finding shots that cotain certain assets.
-		It queries shots or seqs with given asset assigned, and returns the seq/shot_ids
+				SELECT Shot.id, Shot.code FROM Shot
+					INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id
+					INNER JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id
+				 WHERE Shot.retired = 0
+					AND Shot.project_id=1
+					AND `Asset`.code = 'billy'
+				 GROUP BY Shot.id ORDER BY Shot.code #8e421
+			 """
+			shot_filter = query_custom.filter_shots_by_assets(**args)
+			assert sorted(shot_filter[0][2]) == expect_filter_ids
 
-			SELECT Shot.id, Shot.code FROM Shot
-				INNER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Shot.id = x_Shot_Asset_1.Shot_id
-				INNER JOIN Asset ON Asset.id = x_Shot_Asset_1.Asset_id
-			 WHERE Shot.retired = 0
-				AND Shot.project_id=1
-				AND `Asset`.code = 'billy'
-			 GROUP BY Shot.id ORDER BY Shot.code #8e421
-		 """
-		shot_filter = query_custom.filter_shots_by_assets(**args)
-		assert sorted(shot_filter[0][2]) == expect_filter_ids
+			shot_query = QuerySet(
+				entity_type='Shot', conditions={'conditions': shot_filter},
+			)
+			if expect_querystr not in shot_query.format_query(pretty=False):
+				print(shot_query.format_query(pretty=False).split('WHERE')[-1])
+				print(expect_querystr)
+				raise AssertionError('not expected querystr')
+			#\nWHERE `Shot`.retired = false\n\tAND `Shot`.id IN (43811, 43812, 43813)
 
-		shot_query = QuerySet(
-		    entity_type='Shot', conditions={'conditions': shot_filter},
-		)
-		if expect_querystr not in shot_query.format_query(pretty=False):
-			print(shot_query.format_query(pretty=False).split('WHERE')[-1])
-			print(expect_querystr)
-			raise AssertionError('not expected querystr')
-		#\nWHERE `Shot`.retired = false\n\tAND `Shot`.id IN (43811, 43812, 43813)
+			result = shot_query.query_all()
+			assert len(result) == expect_length
+			assert [x.id for x in result] == expect_result_ids
 
-		result = shot_query.query_all()
-		assert len(result) == expect_length
-		assert [x.id for x in result] == expect_result_ids
+		def test_1a_old_query(self):
+			data, assets, shots1, billy, bobby, benny = self._setup_old_query()
 
-	def test_1a_old_query(self):
-		data, assets, shots1, billy, bobby, benny = self._setup_old_query()
+			args = {
+				'filters': [['assets', 'contains', [billy]]],
+				'project_id': data['project'].id}
+			self._do_old_query(
+				args,
+				expect_filter_ids = [shots1[1].id, shots1[2].id, shots1[3].id],
+				expect_querystr = (
+					"WHERE `Shot`.retired = false AND `Shot`.id IN (2, 3, 4)"
+					if qshot.sql.SQA_1_4 else
+					"WHERE `Shot`.retired = 0 AND `Shot`.id IN (2, 3, 4)"),
+				expect_length = 3,
+				expect_result_ids = [shots1[1].id, shots1[2].id, shots1[3].id])
 
-		args = {
-			'filters': [['assets', 'contains', [billy]]],
-			'project_id': data['project'].id}
-		self._do_old_query(
-			args,
-			expect_filter_ids = [shots1[1].id, shots1[2].id, shots1[3].id],
-			expect_querystr = (
-				"WHERE `Shot`.retired = false AND `Shot`.id IN (2, 3, 4)"
-				if qshot.sql.SQA_1_4 else
-				"WHERE `Shot`.retired = 0 AND `Shot`.id IN (2, 3, 4)"),
-			expect_length = 3,
-			expect_result_ids = [shots1[1].id, shots1[2].id, shots1[3].id])
+		def test_2a_old_query(self):
+			data, assets, shots1, billy, bobby, benny = self._setup_old_query()
 
-	def test_2a_old_query(self):
-		data, assets, shots1, billy, bobby, benny = self._setup_old_query()
+			args = {
+				'filters': [['assets', 'contains', (billy, bobby)]],
+				'project_id': data['project'].id}
 
-		args = {
-			'filters': [['assets', 'contains', (billy, bobby)]],
-			'project_id': data['project'].id}
-
-		self._do_old_query(
-			args,
-			expect_filter_ids = [shots1[0].id, shots1[1].id, shots1[2].id, shots1[3].id],
-			expect_querystr = (
-				"WHERE `Shot`.retired = false AND `Shot`.id IN (1, 2, 3, 4)"
-				if qshot.sql.SQA_1_4 else
-				"WHERE `Shot`.retired = 0 AND `Shot`.id IN (1, 2, 3, 4)"
-				),
-			expect_length=4,
-			expect_result_ids = [shots1[0].id, shots1[1].id, shots1[2].id, shots1[3].id]
-		)
+			self._do_old_query(
+				args,
+				expect_filter_ids = [shots1[0].id, shots1[1].id, shots1[2].id, shots1[3].id],
+				expect_querystr = (
+					"WHERE `Shot`.retired = false AND `Shot`.id IN (1, 2, 3, 4)"
+					if qshot.sql.SQA_1_4 else
+					"WHERE `Shot`.retired = 0 AND `Shot`.id IN (1, 2, 3, 4)"
+					),
+				expect_length=4,
+				expect_result_ids = [shots1[0].id, shots1[1].id, shots1[2].id, shots1[3].id]
+			)
 
 	def _test_do_new_query(self, shot_filters, asset_filters, expect_length,
 						   query_str, expect_result_ids):

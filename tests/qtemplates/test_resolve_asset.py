@@ -1,5 +1,4 @@
-from __future__ import absolute_import
-import unittest
+import os, unittest
 
 import bootstrap
 bootstrap.syspath_hacks()
@@ -10,6 +9,7 @@ from qtemplates.exceptions import ResolvePathError
 from qtemplates.resolve.asset import AssetResolveResult, resolve_asset_pubfile, resolve_asset_workfile
 from qtemplates.resolve.helpers import remove_projectdir
 
+os.environ['MYSQL_UNITTEST'] = '1'
 
 if 'unittest.util' in __import__('sys').modules:
 	# Show full diff in self.assertEqual.

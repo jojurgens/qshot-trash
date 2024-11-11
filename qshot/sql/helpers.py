@@ -223,7 +223,6 @@ def replace_sessions(caller='', print_=config.PRINT_SESSION_ID, _log_warning=Fal
 	from . import base
 	tm = time.time()
 
-	# Log a message indicating that the session is being replaced
 	msg = ("Replace SQL session (caller='%s')" % caller
 	       if caller else "Replace SQL session")
 	_LOG.warn(msg) if _log_warning else _LOG.nag(msg)
@@ -263,7 +262,7 @@ def replace_sessions(caller='', print_=config.PRINT_SESSION_ID, _log_warning=Fal
 		msg = (
 		    'Lost connection to the database, so had to reconnect.'
 		    ' If you were in the middle of saving something, your'
-		    ' data may have been lost.'
+		    ' latest changes may have been lost.'
 		    '<br><br><font color=grey>New session: %s<br>%s<br>%s</font>'
 			% (
 				round(time.time()-tm, 3),
@@ -684,7 +683,7 @@ def format_query(statement, bind=None, pretty=True):
 def print_query(statement, bind=None, skip_columns=False):
 	"""Prints the result of ``format_query()``"""
 	text = format_query(statement, bind=bind)
-	if 'JOIN' not in text:
+	if 'JOIN' not in text and 'SELECT' in text:
 		print('SELECT ... FROM %s' % text.split('FROM ')[-1])
 	else:
 		print(text)

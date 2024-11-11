@@ -24,8 +24,44 @@ _USER_REST_TEST = False # 'dev' in __file__
 
 
 class LoggedInUser(object):
+	"""
+    A class representing the currently logged-in user within Qshot.
+
+	Handles fetching and managing user information, whether from a REST API or
+    directly from a database via SQLAlchemy models. It ensures that the user information
+    is readily available throughout the application and provides methods to set, clear,
+    and retrieve user data.
+
+    Attributes:
+        _USERNAME (str): The username obtained from the environment or bootstrap settings.
+        _USER (User or dict): The user object, either as a SQLAlchemy instance or a dict.
+        _userdata (dict): A dict containing user data extracted from the user object.
+
+    Properties:
+        user (User or dict): Retrieves the current user object.
+        shortname (str): The short name of the user.
+        name (str): Alias for `shortname`.
+        id (int): The database id of the user.
+        data (dict): The user's data as a dict.
+
+    Methods:
+        set_user(user): Sets the current user to the specified user object or username.
+        clear(refetch=True): Clears the current user data, optionally refetching it.
+        _refetch_from_db(): Refetches the user object from the database.
+
+
+	By default the current user is determined by using the system's username
+	`'USER' or 'USERNAME` environment variable The data for the corresponding
+	Qshot user is fetched from the database or the REST api.
+
+	If the user cannot be found in the database using the system username,
+	QShot falls back to the "Unknown User" entity.
+
+	In cases where the application is running in a SQLite environment or no users exist,
+	it may create a default user (e.g., "Demo User" or "qshot").
+    """
 	_USERNAME = _qshot_bootstrap.USERNAME
-	_USER = None # type: _LoggedInUserData # type: ignore
+	_USER = None
 	_userdata = {}
 
 	class _ClassProperty(property):
@@ -34,6 +70,7 @@ class LoggedInUser(object):
 
 	@classmethod
 	def _rest_hack(cls, filters):
+		"""Fetches users from the REST API based on provided filters."""
 		from .api._base import DEFAULT_USER_COLUMNS
 		from .lib.daniels_funky_wrapper import _api_request
 
@@ -44,6 +81,12 @@ class LoggedInUser(object):
 		return users
 
 	def _get_user(cls):
+		"""
+		Retrieves the current user object. Handles different scenarios based
+		on the environment (e.g., REST mode, specific usernames). It attempts to
+		find the user in the database or via the REST API. If the user is not
+		found, it tries to fallback to a default or 'Unknown User'.
+		"""
 		import qshot, qshot.constants, qshot.startup
 
 		if cls._USERNAME in ('qshot', 'qube', 'deadline', 'admin'):
@@ -117,6 +160,7 @@ class LoggedInUser(object):
 
 	# set properties.............................................
 	def _set_user_properties(cls, user):
+		"""Sets internal user properties based on the provided user object."""
 		from qshot.core.support import _entity_hash
 		cls._USER = user
 		if hasattr(user, 'extract'):
@@ -126,6 +170,8 @@ class LoggedInUser(object):
 				cls._userdata = user
 			else:
 				cls._userdata = user.__dict__
+		if 'dev' not in __file__.lower():
+			cls._userhash = _entity_hash(user)
 		return user
 	_set_user_properties = classmethod(_set_user_properties)
 
@@ -204,7 +250,9 @@ class LoggedInUser(object):
 
 	@classmethod
 	def _refetch_from_db(cls):
-		"""Fetch SqlAlchemy record for currently logged in user"""
+		"""Fetch SqlAlchemy record for currently logged in user Used when the
+		SQLAlchemy session has been replaced and the user object needs to be
+		reassociated with the new session."""
 		# The _USER property on this class is an SqlAlchemy instance, which causes
 		# some problems every now and then when session is replaced and the user
 		# record belongs to a closed session. There are ways to deal with this,
@@ -218,17 +266,19 @@ class LoggedInUser(object):
 
 class _LoggedInUserData(object):
 	def __init__(self, data):
-		self.active = data['active'] # type: bool
-		self.assign_tasks = data['assign_tasks'] # type: bool
-		self.code = data['code'] # type: str
-		self.email = data['email'] # type: str
 		self.entity_type = 'User'
-		self.id = data['id'] # type: int
-		self.location = data['location'] # type: str
-		self.login = data['login'] # type: str
-		self.name = data['name'] # type: str
-		self.payment_type = data['payment_type'] # type: str
-		self.shortname = data['shortname'] # type: str
+		self.active = data.get('active') # type: bool
+		self.assign_tasks = data.get('assign_tasks') # type: bool
+		self.code = data.get('code') # type: str
+		self.email = data.get('email') # type: str
+		self.id = data.get('id') # type: int
+		self.location = data.get('location') # type: str
+		self.login = data.get('login') # type: str
+		self.name = data.get('name') # type: str
+		self.payment_type = data.get('payment_type') # type: str
+		self.shortname = data.get('shortname') # type: str
+		self.__dict__.update(data) # Just to be on the safe side in case we forgot something...
+
 
 	def __getitem__(self, key):
 		return self.__dict__[key]

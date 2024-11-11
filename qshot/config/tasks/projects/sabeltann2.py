@@ -126,7 +126,7 @@ _TASK_STATUS.editorial = [
 ]
 
 # Steps that wil have Deadline statuses
-for _st in ('cache_anim', 'animcache', 'slaprender', 'assetsim', 'vfx', 'render', 'preview', 'comp'):
+for _st in ('cache_anim', 'animcache', 'slaprender', 'lightprep', 'assetsim', 'vfx', 'render', 'preview', 'comp'):
     if _st in _TASK_STATUS:
         index = _TASK_STATUS[_st].index('view') # index = position in list to insert
         _TASK_STATUS[_st].insert(index, 'pend')

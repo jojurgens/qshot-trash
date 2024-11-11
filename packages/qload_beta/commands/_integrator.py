@@ -2,7 +2,6 @@ from __future__ import division, print_function
 from qshot.qsix import unicode
 
 import os
-import qshot.core.context
 from qshot import Path
 from qshot import filesys
 from qshot import loggers

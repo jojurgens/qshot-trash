@@ -17,6 +17,7 @@ from . import lib
 from . import publish_scratch
 from . import requests
 from . import settings
+from qshot import context as qs_context
 from .datatypes import AssetVariant, AssetMissingVariant
 from .load_2020 import load_filelist_2020
 from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
@@ -277,7 +278,7 @@ def load_custom_filelist(app, what):
 	entries = []
 	for f in files:
 		try:
-			ctx = qshot.context.context_from_path(f)
+			ctx = qs_context.context_from_path(f)
 			ctx_files = load_filelist([ctx.entity],
 				                      filters={'step': [ctx.step]})
 			entries.extend(ctx_files)

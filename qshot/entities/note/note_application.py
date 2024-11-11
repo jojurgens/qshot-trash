@@ -59,7 +59,7 @@ class NoteContext(qshot.context.Context):
 	main window), the context is updated to reflect the new entity, and its
 	notes are loaded from the database.
 
-	Note (ha!) that `NoteCOntext` fetches notes from the database on its own,
+	Note (ha!) that `NoteContext` fetches notes from the database on its own,
 	whereas creating and updating notes is done by the NoteApp. This may a
 	bit too much responsibility for a context object to handsle, so we may
 	change this in the futire.
@@ -160,9 +160,8 @@ class NoteContext(qshot.context.Context):
 		    list: A list of note dicts.
 		"""
 		self._log.nag('Fetch notes from db (NoteApplication.find_notes_by_linked_entity)')
-
-		# Use the find_notes_by_linked_entity method from the app
-		FIND = self.appx.find_notes_by_linked_entity
+		# Oh noes, the context is child of the app, but to find notes it
+		# executes a method ON the app. How utterly unfunny :-(
 
 		if self.entity_type=='PlayItem':
 			# If the entity is a PlayItem, find notes on the associated Version
@@ -178,14 +177,15 @@ class NoteContext(qshot.context.Context):
 				linked_entity['shot_id'] = self.entity['version']['shot_id']
 
 			# Fetch notes linked to the Version
-			notes = FIND(
+
+			notes = self.appx.find_notes_by_linked_entity(
 			    'Version', linked_entity,
 			    show_shotnotes = self._show_shotnotes,
 			    force_include_notes = self._force_include_notes
 			)
 		else:
 			# Fetch notes linked to the entity
-			notes = FIND(
+			notes = self.appx.find_notes_by_linked_entity(
 			    self.entity_type,
 			    self.entity,
 			    show_shotnotes = self._show_shotnotes,
@@ -643,7 +643,7 @@ class NoteApplication(qshot.core.Application):
 		# Check if the note is a sequence note on a shot entity
 		if (ctx.entity['entity_type']=='Shot'
 		    and ctx.current_note['linked_entity_type']=='Sequence'):
-			if not self.show_question(
+			if not self.gui.show_question(
 			    ('This is a sequence note that is showing on all shots in the sequence. '
 			     ' If you open it, it will be opened on all other shots in the same'
 			     ' sequence as well. Do you wish to continue?'), 'Warning'):

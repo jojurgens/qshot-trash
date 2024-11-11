@@ -928,6 +928,18 @@ class Result(object):
 				return data.serialize()
 			elif isinstance(data, (Entity, EntityList)):
 				from .rest.util import cleanup_entities
+				"""
+				if qshot.__version__.startswith('4'):
+					if isinstance(data, Entity):
+						data = data.DATA.copy()
+					else:
+						data = [x.DATA.copy() for x in data]
+				else:
+					if isinstance(data, Entity):
+						data = data.__dict__.copy()
+					else:
+						data = [x.__dict__.copy() for x in data]
+				"""
 				if isinstance(data, Entity):
 					data = data.DATA.copy()
 				else:

@@ -15,8 +15,12 @@ import qshot.sql.config
 import qshot.sql.model as m
 from qshot.lib.qdebug.helpers import run_test
 
-import qshot.api as api
-from qshot.api import note as api_note
+if 'api2' in __file__:
+	import qshot.api2 as api
+	from qshot.api2 import note as api_note
+else:
+	import qshot.api as api
+	from qshot.api import note as api_note
 
 
 THUMBNAIL = """{'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square',
@@ -237,9 +241,9 @@ class NEWtests(unittest.TestCase):
 			'Updated Subject', 'Updated Content', 'closed'
 		])
 
-	def test_create_note_no_entity(self):
+	def test_create_note_no_project(self):
 		"""Test that creating a note without a project raises an error when not a ticket."""
-		with self.assertRaises(qshot.exc.SchemaError) as context:
+		with self.assertRaises(qshot.exc.ArgumentError) as context:
 			api_note.create(
 				subject='Test Note',
 				content='Content',
@@ -248,7 +252,20 @@ class NEWtests(unittest.TestCase):
 				ticket=False,
 				commit=False
 			)
-		self.assertEqual(str(context.exception), 'Notes must be linked to an entity')
+		self.assertEqual(str(context.exception), 'Missing project')
+
+	#def test_create_note_no_entity(self):
+	#	"""Test that creating a note without a project raises an error when not a ticket."""
+	#	with self.assertRaises(qshot.exc.SchemaError) as context:
+	#		api_note.create(
+	#			subject='Test Note',
+	#			content='Content',
+	#			author='tester',
+	#			type='todo',
+	#			ticket=False,
+	#			commit=False
+	#		)
+	#	self.assertEqual(str(context.exception), 'Notes must be linked to an entity')
 
 
 
@@ -298,7 +315,7 @@ class TestEntityLinking(unittest.TestCase):
 
 	def test_create_note_with_multiple_links(self):
 		"""Test that creating a note linked to multiple entities raises an error."""
-		with self.assertRaises(qshot.exc.SchemaError):
+		with self.assertRaises(qshot.exc.CreateEntityError):
 			api_note.create(
 				subject='Invalid multiple links',
 				content='Content',

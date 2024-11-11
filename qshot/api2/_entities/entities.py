@@ -2313,14 +2313,6 @@ class ClientEntity(Entity):
         self.setattr('created_by_str', value)
 
     @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
-
-    @property
     def id(self):
         return self.DATA['id']
 
@@ -4765,14 +4757,6 @@ class DepartmentEntity(Entity):
         self.setattr('created_by_str', value)
 
     @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
-
-    @property
     def id(self):
         return self.DATA['id']
 
@@ -4981,20 +4965,6 @@ class MovieList(EntityList):
     entity_type = 'Movie'
 
     @property
-    def notes(self):
-        """
-        Movie.notes / Note.movies
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Movie
-        """
-        x = self._fetch_many_to_many(other_type='Note',
-                                     here_backref='notes',
-                                     there_backref='movies',
-                                     jointable='x_Note_Movie')
-        return x
-
-    @property
     def projects(self):
         """
         Movie.project / Project.movies
@@ -5170,26 +5140,6 @@ class MovieEntity(Entity):
     @link_type.setter
     def link_type(self, value):
         self.setattr('link_type', value)
-
-    @property
-    def notes(self):
-        """
-        Movie.notes / Note.movies
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Movie
-        """
-        if 'notes' not in self.DATA:
-            x = self._fetch_many_to_many(other_type='Note',
-                                         here_backref='notes',
-                                         there_backref='movies',
-                                         jointable='x_Note_Movie')
-            self.DATA['notes'] = x
-        return self.DATA['notes']
-
-    @notes.setter
-    def notes(self, value):
-        self.setattr('notes', value)
 
     @property
     def path_base(self):
@@ -5439,20 +5389,6 @@ class NoteList(EntityList, _TaskMixin):
         return x
 
     @property
-    def movies(self):
-        """
-        Note.movies / Movie.notes
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Movie
-        """
-        x = self._fetch_many_to_many(other_type='Movie',
-                                     here_backref='movies',
-                                     there_backref='notes',
-                                     jointable='x_Note_Movie')
-        return x
-
-    @property
     def projects(self):
         """
         Note.project / Project.notes
@@ -5478,20 +5414,6 @@ class NoteList(EntityList, _TaskMixin):
 		    relation_column = 'note_id',
 		    backref_attr_on_parent = 'replies'
         ).RESULT # type: ReplyList
-
-    @property
-    def scenes(self):
-        """
-        Note.scenes / Scene.notes
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Scene
-        """
-        x = self._fetch_many_to_many(other_type='Scene',
-                                     here_backref='scenes',
-                                     there_backref='notes',
-                                     jointable='x_Note_Scene')
-        return x
 
     @property
     def sequences(self):
@@ -5533,20 +5455,6 @@ class NoteList(EntityList, _TaskMixin):
                                      here_backref='slates',
                                      there_backref='notes',
                                      jointable='x_Slate_Note')
-        return x
-
-    @property
-    def takes(self):
-        """
-        Note.takes / Take.notes
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Take
-        """
-        x = self._fetch_many_to_many(other_type='Take',
-                                     here_backref='takes',
-                                     there_backref='notes',
-                                     jointable='x_Note_Take')
         return x
 
     @property
@@ -5752,26 +5660,6 @@ class NoteEntity(Entity, _TaskMixin):
         self.setattr('linked_entity_type', value)
 
     @property
-    def movies(self):
-        """
-        Note.movies / Movie.notes
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Movie
-        """
-        if 'movies' not in self.DATA:
-            x = self._fetch_many_to_many(other_type='Movie',
-                                         here_backref='movies',
-                                         there_backref='notes',
-                                         jointable='x_Note_Movie')
-            self.DATA['movies'] = x
-        return self.DATA['movies']
-
-    @movies.setter
-    def movies(self, value):
-        self.setattr('movies', value)
-
-    @property
     def project(self):
         """
         Note.project / Project.notes
@@ -5831,26 +5719,6 @@ class NoteEntity(Entity, _TaskMixin):
     @retired.setter
     def retired(self, value):
         self.setattr('retired', value)
-
-    @property
-    def scenes(self):
-        """
-        Note.scenes / Scene.notes
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Scene
-        """
-        if 'scenes' not in self.DATA:
-            x = self._fetch_many_to_many(other_type='Scene',
-                                         here_backref='scenes',
-                                         there_backref='notes',
-                                         jointable='x_Note_Scene')
-            self.DATA['scenes'] = x
-        return self.DATA['scenes']
-
-    @scenes.setter
-    def scenes(self, value):
-        self.setattr('scenes', value)
 
     @property
     def sequences(self):
@@ -5935,26 +5803,6 @@ class NoteEntity(Entity, _TaskMixin):
     @subject.setter
     def subject(self, value):
         self.setattr('subject', value)
-
-    @property
-    def takes(self):
-        """
-        Note.takes / Take.notes
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Take
-        """
-        if 'takes' not in self.DATA:
-            x = self._fetch_many_to_many(other_type='Take',
-                                         here_backref='takes',
-                                         there_backref='notes',
-                                         jointable='x_Note_Take')
-            self.DATA['takes'] = x
-        return self.DATA['takes']
-
-    @takes.setter
-    def takes(self, value):
-        self.setattr('takes', value)
 
     @property
     def tasks(self):
@@ -7072,14 +6920,6 @@ class PositionEntity(Entity):
         self.setattr('end_date', value)
 
     @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
-
-    @property
     def id(self):
         return self.DATA['id']
 
@@ -8075,14 +7915,6 @@ class ProjectEntity(Entity, _TaskMixin):
         self.setattr('due_date', value)
 
     @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
-
-    @property
     def fps(self):
         return self.DATA['fps']
 
@@ -8233,6 +8065,14 @@ class ProjectEntity(Entity, _TaskMixin):
     @pitch.setter
     def pitch(self, value):
         self.setattr('pitch', value)
+
+    @property
+    def pj(self):
+        return self.DATA['pj']
+
+    @pj.setter
+    def pj(self, value):
+        self.setattr('pj', value)
 
     @property
     def playitems(self):
@@ -8872,14 +8712,6 @@ class ProjectCostEntity(Entity):
     @details.setter
     def details(self, value):
         self.setattr('details', value)
-
-    @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
 
     @property
     def id(self):
@@ -9689,14 +9521,6 @@ class ProjectServiceEntity(Entity):
     @created_by_str.setter
     def created_by_str(self, value):
         self.setattr('created_by_str', value)
-
-    @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
 
     @property
     def groupname(self):
@@ -11327,14 +11151,6 @@ class RoleEntity(Entity):
         self.setattr('description', value)
 
     @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
-
-    @property
     def id(self):
         return self.DATA['id']
 
@@ -11492,20 +11308,6 @@ class SceneList(EntityList, _TaskMixin):
                                      here_backref='assets',
                                      there_backref='scenes',
                                      jointable='x_Scene_Asset')
-        return x
-
-    @property
-    def notes(self):
-        """
-        Scene.notes / Note.scenes
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Scene
-        """
-        x = self._fetch_many_to_many(other_type='Note',
-                                     here_backref='notes',
-                                     there_backref='scenes',
-                                     jointable='x_Note_Scene')
         return x
 
     @property
@@ -11679,26 +11481,6 @@ class SceneEntity(Entity, _TaskMixin):
     @id.setter
     def id(self, value):
         self.setattr('id', value)
-
-    @property
-    def notes(self):
-        """
-        Scene.notes / Note.scenes
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Scene
-        """
-        if 'notes' not in self.DATA:
-            x = self._fetch_many_to_many(other_type='Note',
-                                         here_backref='notes',
-                                         there_backref='scenes',
-                                         jointable='x_Note_Scene')
-            self.DATA['notes'] = x
-        return self.DATA['notes']
-
-    @notes.setter
-    def notes(self, value):
-        self.setattr('notes', value)
 
     @property
     def path_base(self):
@@ -12554,6 +12336,14 @@ class SequenceEntity(Entity, _TaskMixin):
         self.setattr('notes', value)
 
     @property
+    def pj(self):
+        return self.DATA['pj']
+
+    @pj.setter
+    def pj(self, value):
+        self.setattr('pj', value)
+
+    @property
     def playitems(self):
         """
         Sequence.playitems / PlayItem.sequence
@@ -12997,14 +12787,6 @@ class ServiceEntity(Entity):
     @description.setter
     def description(self, value):
         self.setattr('description', value)
-
-    @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
 
     @property
     def id(self):
@@ -14298,22 +14080,6 @@ class ShotEntity(Entity, _TaskMixin):
     @updated_by_str.setter
     def updated_by_str(self, value):
         self.setattr('updated_by_str', value)
-
-    @property
-    def var_groom(self):
-        return self.DATA['var_groom']
-
-    @var_groom.setter
-    def var_groom(self, value):
-        self.setattr('var_groom', value)
-
-    @property
-    def var_look(self):
-        return self.DATA['var_look']
-
-    @var_look.setter
-    def var_look(self, value):
-        self.setattr('var_look', value)
 
     @property
     def versions(self):
@@ -15993,14 +15759,6 @@ class SoftwareEntity(Entity):
         self.setattr('description', value)
 
     @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
-
-    @property
     def id(self):
         return self.DATA['id']
 
@@ -16416,20 +16174,28 @@ class StuffEntity(Entity):
         self.setattr('data', value)
 
     @property
-    def entity_type(self):
-        return self.DATA['entity_type']
-
-    @entity_type.setter
-    def entity_type(self, value):
-        self.setattr('entity_type', value)
-
-    @property
     def id(self):
         return self.DATA['id']
 
     @id.setter
     def id(self, value):
         self.setattr('id', value)
+
+    @property
+    def link_id(self):
+        return self.DATA['link_id']
+
+    @link_id.setter
+    def link_id(self, value):
+        self.setattr('link_id', value)
+
+    @property
+    def link_type(self):
+        return self.DATA['link_type']
+
+    @link_type.setter
+    def link_type(self, value):
+        self.setattr('link_type', value)
 
     @property
     def number(self):
@@ -16567,20 +16333,6 @@ class TakeList(EntityList):
 		    relation_column = 'take_id',
 		    backref_attr_on_parent = 'files'
         ).RESULT # type: AssetfileList
-
-    @property
-    def notes(self):
-        """
-        Take.notes / Note.takes
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Take
-        """
-        x = self._fetch_many_to_many(other_type='Note',
-                                     here_backref='notes',
-                                     there_backref='takes',
-                                     jointable='x_Note_Take')
-        return x
 
     @property
     def projects(self):
@@ -16948,26 +16700,6 @@ class TakeEntity(Entity):
     @name.setter
     def name(self, value):
         self.setattr('name', value)
-
-    @property
-    def notes(self):
-        """
-        Take.notes / Note.takes
-
-        * Relationship Type: m2m
-        * Secondary table:   x_Note_Take
-        """
-        if 'notes' not in self.DATA:
-            x = self._fetch_many_to_many(other_type='Note',
-                                         here_backref='notes',
-                                         there_backref='takes',
-                                         jointable='x_Note_Take')
-            self.DATA['notes'] = x
-        return self.DATA['notes']
-
-    @notes.setter
-    def notes(self, value):
-        self.setattr('notes', value)
 
     @property
     def oldest_frame(self):
@@ -17577,6 +17309,14 @@ class TaskEntity(Entity):
     @notes.setter
     def notes(self, value):
         self.setattr('notes', value)
+
+    @property
+    def pj(self):
+        return self.DATA['pj']
+
+    @pj.setter
+    def pj(self, value):
+        self.setattr('pj', value)
 
     @property
     def priority(self):
@@ -19477,14 +19217,6 @@ class UserEntity(Entity, _TaskMixin):
         self.setattr('firstname', value)
 
     @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
-
-    @property
     def fm_nickname(self):
         return self.DATA['fm_nickname']
 
@@ -19595,6 +19327,14 @@ class UserEntity(Entity, _TaskMixin):
     @phone.setter
     def phone(self, value):
         self.setattr('phone', value)
+
+    @property
+    def pj(self):
+        return self.DATA['pj']
+
+    @pj.setter
+    def pj(self, value):
+        self.setattr('pj', value)
 
     @property
     def positions(self):
@@ -19913,14 +19653,6 @@ class UserServiceEntity(Entity):
     @end_date.setter
     def end_date(self, value):
         self.setattr('end_date', value)
-
-    @property
-    def fm(self):
-        return self.DATA['fm']
-
-    @fm.setter
-    def fm(self, value):
-        self.setattr('fm', value)
 
     @property
     def id(self):

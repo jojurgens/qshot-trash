@@ -170,7 +170,9 @@ def create_users(data, commit=False):
 		usr2 = m.User('Ollie', firstname='Ollie', lastname='Johnston', shortname='ollie', login='ollie.johnston')
 		usr1.add_to_session()
 		usr2.add_to_session()
-		return  {'frank': usr1, 'ollie': usr2}
+		data['users'] = {'frank': usr1, 'ollie': usr2}
+	return data['users']
+
 
 def shots_with_tasks(data, commit=True):
 	import qshot.sql.model as m

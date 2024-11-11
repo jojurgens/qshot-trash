@@ -9,7 +9,7 @@ TIME_TOTAL = time.time()
 
 import qshot
 import qshot.core
-import qshot.context
+from qshot import context as qs_context
 import qshot.qt
 from qshot.qt import QtCore, Qt
 
@@ -43,14 +43,8 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		qshot.qt.set_windows_app_id('PublishedWindow')
 
 		self.DICT = self.__dict__
-##		self.page_type = 'Asset'
-##		self.currentEntity = None
 		self._customSelection = None
-
-		## auto completion helper
-		import qshot.context
-		self.ctx = None
-		isinstance(self.ctx, qshot.context.Context)
+		self.ctx = None # type: qs_context.Context
 
 	def bootstrap(self, APPX):
 		self._app_id_refactor = APPX.__id__ # damnit
@@ -242,9 +236,9 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	##def _onContextChanged(self):
 	##	self._log.debug('')
 	##	if qshot.DEV and self.ctx and self.ctx.filepath:
-	##		import qshot.context
+	##		import qs_context
 	##		tm = time.time()
-	##		context = qshot.context.context_from_path(self.ctx.filepath)
+	##		context = qs_context.context_from_path(self.ctx.filepath)
 	##		print('{:.3f}\n{}'.format(time.time()-tm, context))
     ##
 	##	if hasattr(self.mainTab, 'contextLabel'):

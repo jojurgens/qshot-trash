@@ -99,7 +99,11 @@ TABLE_IDS = {
     'TaskGroupDefault':    48,
     'TaskWork':            49,
     'UserService':         50,
+
+    'BaseRole':            51,
+    'Skattefunn':          52,
 }
+
 
 ATTRIBUTE_KEYS = {
     'asset_id':           1,  # UPDATE EventLog SET attribute_id =  1  WHERE attribute_name ='asset_id'      AND attribute_id IS NULL;
@@ -176,6 +180,3 @@ ATTRIBUTE_KEYS = {
 	'ignore':			 71,  # UPDATE EventLog SET attribute_id = 71  WHERE attribute_name ='ignore'        AND attribute_id IS NULL;
 	'asset_type':		 72,  # UPDATE EventLog SET attribute_id = 72  WHERE attribute_name ='asset_type'    AND attribute_id IS NULL;
 }
-
-"""
-"""

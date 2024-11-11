@@ -8,12 +8,12 @@ import sys, time
 from qshot.lib import qtemplates
 
 import qshot
-import qshot.sql.model as m
 from qshot import constants as qc
 from qshot import icons2 as qicons
 from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
+from qshot import context as qs_context
 
 if qshot._API2:
 	from qshot import api2 as api
@@ -456,7 +456,7 @@ def load_custom_filelist(app, what, template=2023):
 	entries = []
 	for f in files:
 		try:
-			ctx = qshot.core.context.context_from_path(f)
+			ctx = qs_context.context_from_path(f)
 			if template==2020:
 				from . import load_2020
 				ctx_files = load_2020.load_filelist_2020(

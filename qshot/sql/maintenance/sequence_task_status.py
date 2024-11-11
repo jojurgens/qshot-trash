@@ -96,7 +96,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
 		seq = list(seqtasks_all.values())[0]['_seq']
 
 		for step_code in sorted(seqtasks_all.keys()):
-			if step_code in ('fx', 'xsheet', 'edit', 'slap', 'colkey'): # dbconfig
+			if step_code in ('xsheet', 'edit', 'slap', 'colkey'): # dbconfig
 				continue
 
 			"""

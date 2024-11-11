@@ -100,13 +100,13 @@ class EventLog(DeclarativeBase):
 			cls._session = session.EVENTLOG_SESSION
 		return cls._session
 
-	_get_session=classmethod(_get_session)
+	_get_session = classmethod(_get_session)  # type: ignore # reportGeneralTypeIssues
 
 	class _ClassProperty(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
 
-	session = _ClassProperty(_get_session,None)
+	session = _ClassProperty(_get_session, None) # type: sqlalchemy.orm.session.Session # type: ignore
 
 
 	@classmethod
