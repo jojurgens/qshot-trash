@@ -29,7 +29,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
               _base.ProjectLink_mixin,
               _base.Thumbnail_mixin):
 	__tablename__ = cap('Version')
-	_auto_set_code = False
 	_force_project = False
 
 	name            = sq.Column(sq.VARCHAR(64), **_with_events)            # type: str      | InstrumentedAttribute
