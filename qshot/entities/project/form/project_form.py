@@ -10,7 +10,7 @@ from qshot.entities.project.form.ui import project_form_horizontal_ui
 
 class ProjectForm(entity_form.Form):
 	entity_type = 'Project'
-	uiClass = project_form_ui.Ui_Form
+	_uiClass = project_form_ui.Ui_Form
 
 	def buildForm(self, parent):
 		super(ProjectForm, self).buildForm(parent)
@@ -73,8 +73,8 @@ class ProjectForm(entity_form.Form):
 		pass
 
 
-class ProjectHoriozontalForm(ProjectForm):
-	uiClass = project_form_horizontal_ui.Ui_Form
+class ProjectHorizontalForm(ProjectForm):
+	_uiClass = project_form_horizontal_ui.Ui_Form
 
 
 if __name__ == '__main__':

@@ -36,7 +36,7 @@ class Form(object):
 
     Attributes:
         entity_type (str): The type of entity the form represents. This must be set on all sub classes.
-        uiClass (type): The class used for the user interface. This must be set on all sub classes.
+        _uiClass (type): The class used for the user interface. This must be set on all sub classes.
         _formWidgetClass (type): Default is `FormWidget`.
         _saveClass (type): Class responsible for saving form data. Set to FormSaver by default.
         _tabRefactor (bool): Refactort poop.
@@ -49,7 +49,7 @@ class Form(object):
 	entity_type = ''
 	"""The type of entity the form represents"""
 
-	uiClass = None
+	_uiClass = None
 	"""The class used for the user interface. This must be set on all sub classes"""
 
 	_formWidgetClass = None # Set at the end of this script, after FormWidget class has been declared
@@ -89,10 +89,12 @@ class Form(object):
 		"""Inits `self._formWidgetClass` (normally
 		`qshot.gui.form.entity_form.FormWidget`, which will build the gui."""
 		self.widget = self._formWidgetClass(
-		    parent, self,  self.uiClass, self.entity_type, self._schema,
+		    parent, self,  self._uiClass, self.entity_type, self._schema,
 		    self._objectName + '/FormWidget'
 		)
+
 		self.widget.formChanged.connect(lambda x: self.saveForm(x))
+
 		for w in self.widget.gui.__dict__.values():
 			if isinstance(w, form_widgets.ThumbnailButton):
 				if os.name != 'nt':
@@ -154,24 +156,42 @@ class Form(object):
 			self._columns = self.appx.page().pageGrid.COLUMNS
 		return self._columns
 
-	def saveForm(self, values=None):
+	def saveForm(self, values):
+		# Signalled by self.widget.formChanged() when any widget is changed.
+		# Usually receives all form values as aargument, but can collect them
+		# itself as well.
 		if not self.current_entity:
 			return
 		self._log.info('saveForm %s' % values)
 
-		values = values or self.widget._getFormWidgetValues()
+		values = values or self.widget._getFormWidgetValues() # kind'a redundant, but anyway
+
 		changed_values = {}
+		changes = {} # debug
+		ignore = {} # debug
 		for k, v in values.items():
 			if k not in self._schema:
 				qshot.PRINT('Column %s not in schema (value: %s)' % (k, v))
 				continue
-
-			if k in ('id', 'ID', '_thumbnail', 'thumbnail'):
+			if k in ('id', 'ID', '_thumbnail', 'thumbnail', 'created_at', 'updated_at'):
 				continue
 
-			if (self.current_entity[k] != v\
-				and not (self.current_entity[k] in ('', None) and v in ('', None))):
-				changed_values[k] = v
+			current_value = self.current_entity[k]
+
+			if current_value != v:
+				if v in ('', None) and current_value in ('', None):
+					ignore[k] = (self.current_entity[k], v)
+				elif isinstance(v, dt.date) and v in (
+					dt.date(1900, 1, 1), dt.date(1940, 4, 9), dt.date(1940, 5, 8)
+				):
+					ignore[k] = (self.current_entity[k], v)
+				elif isinstance(v, dt.datetime) and v in (
+					dt.datetime(1900, 1, 1, 0, 0), dt.datetime(1940, 4, 9, 0, 0), dt.datetime(1940, 5, 8, 0, 0)
+				):
+					ignore[k] = (self.current_entity[k], v)
+				else:
+					changes[k] = (self.current_entity[k], v)
+					changed_values[k] = v
 
 		if changed_values:
 			from qshot import api
@@ -270,7 +290,7 @@ class FormWidget(qg.QFrame):
 	formChanged = qc.Signal(dict)
 	_titleColumn = 'name'
 
-	def __init__(self, parent, daddy, uiClass, entity_type, schema, objectName):
+	def __init__(self, parent, daddy, _uiClass, entity_type, schema, objectName):
 		qg.QFrame.__init__(self, parent)
 		self.DICT = self.__dict__
 		self.DADDY = daddy
@@ -284,7 +304,7 @@ class FormWidget(qg.QFrame):
 		self._initialValues = None
 		self._thumbnailPath = ''
 
-		self.build(uiClass)
+		self.build(_uiClass)
 
 		if hasattr(self.gui, 'messageBox'):
 			self.gui.messageBox.hide()
@@ -303,8 +323,8 @@ class FormWidget(qg.QFrame):
 		if qshot.LoggedInUser._userdata['code']=='unknown_user':
 			self.setDisabled(True)
 
-	def build(self, uiClass):
-		self.gui = uiClass()
+	def build(self, _uiClass):
+		self.gui = _uiClass()
 		self.gui.setupUi(self)
 
 	@property
@@ -383,7 +403,7 @@ class FormWidget(qg.QFrame):
 			if hasattr(widget, 'setValue2023'):
 				# Project>department combo only for now
 				widget.setValue2023(value)
-			elif isinstance(widget, (qg.QLabel, qg.QLineEdit)):
+			elif isinstance(widget, (qg.QLabel, qg.QLineEdit)): #, qg.QTextBrowser)):
 				widget.setText('')
 			elif isinstance(widget, qg.QComboBox):
 				if widget.lineEdit():
@@ -392,8 +412,8 @@ class FormWidget(qg.QFrame):
 					widget.setCurrentIndex(0)
 			elif isinstance(widget, (qg.QSpinBox, qg.QDoubleSpinBox)):
 				widget.lineEdit().setText('')
-			elif isinstance(widget, qg.QLineEdit):
-				widget.setText(value)
+			elif isinstance(widget, qg.QPlainTextEdit):
+				widget.setPlainText('')
 			return
 
 		elif isinstance(widget, qg.QTextBrowser) or (
@@ -564,29 +584,23 @@ class FormWidget(qg.QFrame):
 		return name in self._schema
 
 	def emitChanged(self, values=None):
-		if not self._loadingForm:
-			if hasattr(self, '_DISABLE_SAVE_HACK_BOING'):
-				app = qshot.get_app(self)
-				app.window.showPopup('Save no workie', timeout=1000)
-				return
-			if values:
-				assert isinstance(values, dict), TypeError
-				if 'id' not in values:
-					values['id'] = self.current_entity['id']
-			else:
-				values = self._getFormWidgetValues(changed=True)
-			if values:
-				self.formChanged.emit(values)
+		if self._loadingForm:
+			return
 
-	def emitChangedWithValue(self, widget, value):
-		if not self._loadingForm:
-			if hasattr(self, '_DISABLE_SAVE_HACK_BOING'):
-				app = qshot.get_app(self)
-				app.window.showPopup('Save no workie', timeout=1000)
-				return
+		if hasattr(self, '_DISABLE_SAVE_HACK_BOING'): # huh?
+			app = qshot.get_app(self)
+			app.window.showPopup('Save no workie', timeout=1000)
+			return
+
+		if values:
+			qshot.RAISE_HELL('Ah, so this does get values passed some times. I see...')
+			assert isinstance(values, dict), TypeError
+			if 'id' not in values:
+				values['id'] = self.current_entity['id']
+		else:
 			values = self._getFormWidgetValues(changed=True)
-			if values:
-				self.formChanged.emit(values)
+		if values:
+			self.formChanged.emit(values)
 
 	def showPopupMessage(self, text, timeout=2000, force=False):
 		from qshot.qt.gpl.message import PopupMessageWidget
@@ -626,12 +640,10 @@ class FormWidget(qg.QFrame):
 					onOffCheckBox.clicked[bool].connect(
 						lambda state, n=name, w=widget: clearWhenOff(w, n, state)
 					)
+				if name in ('step', 'description'):
+					name
 
-				if isinstance(widget, (qg.QPlainTextEdit, qg.QTextEdit)):
-					# widget.editingFinished.connect(lambda: self.emitChanged())
-					print('FORM SIGNALS NOT IMPLEMENTED: %s' % widget.__class__.__name__)
-					continue
-
+				# combos ...............................................................
 				if isinstance(widget, (
 					form_widgets.FormComboBox,
 					form_widgets.FormLineEdit,
@@ -640,7 +652,35 @@ class FormWidget(qg.QFrame):
 				)):
 					# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 					# Use this for all editable combos
-					widget.formValueChanged.connect(lambda *x: self.emitChangedWithValue(*x))
+					widget.formValueChanged.connect(lambda *x: self.emitChanged())
+
+				elif isinstance(widget, qg.QComboBox):
+					widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
+
+				# text widgets .........................................................
+
+				elif isinstance(widget, qg.QLineEdit):
+					# editingFinished is emitted when the user presses Enter/Return
+					# or the widget loses focus, while textChanged is triggered during
+					# every keystroke or text update
+					widget.editingFinished.connect(lambda: self.emitChanged())
+
+				elif isinstance(widget, FunkyLineEdit):
+					widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
+
+				elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):
+					widget.looseFocus.connect(lambda *x: self.emitChanged())
+
+				elif isinstance(widget, qg.QTextBrowser):
+					#def detectTextChange():
+					#	if not self._loadingForm and widget.toPlainText() != self.getCurrentValue(name):
+					#		self.emitChanged()
+					widget.textChanged.connect(lambda *x: self.emitChanged())
+
+				elif isinstance(widget, qg.QTextEdit):
+					widget.looseFocus.connect(lambda: self.emitChanged())
+
+				# other widgets ........................................................
 
 				elif isinstance(widget, (qg.QSpinBox, qg.QDoubleSpinBox)):
 					# The ComboBox custom widgets emits signals for changes to lineEdit as well.
@@ -648,20 +688,8 @@ class FormWidget(qg.QFrame):
 					# do we need editFinished or does it emit currentIndexChanged
 					widget.valueChanged.connect(lambda *x: self.emitChanged())
 
-				elif isinstance(widget, qg.QComboBox):
-					widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
-
-				elif isinstance(widget, FunkyLineEdit):
-					widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
-
-				elif isinstance(widget, qg.QLineEdit):
-					widget.editingFinished.connect(lambda: self.emitChanged())
-
 				elif isinstance(widget, (qg.QDateEdit, qg.QDateTimeEdit)):
 					widget.dateChanged.connect(lambda: self.emitChanged())
-
-				elif isinstance(widget, form_widgets.FormCompletionTextEdit):
-					widget.looseFocus.connect(lambda: self.emitChanged())
 
 				elif isinstance(widget, (qg.QCheckBox)):
 					widget.toggled[bool].connect(lambda *x: self.emitChanged())
@@ -669,27 +697,29 @@ class FormWidget(qg.QFrame):
 				elif isinstance(widget, (TagEditor4)):
 					widget.valueChanged.connect(lambda *x: self.emitChanged())
 
-				elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):
-					widget.looseFocus.connect(lambda *x: self.emitChanged())
-
 				else:
+					# FixMe: Need to implement something custom using focusOutEvent
+					# or similar for QPlainTextEdit and QTextEdit
 					qshot.RAISE_HELL("Unsupported widget type: '%s' (%s)" % (name, widget))
 
 	def _adjustWidgets(self):
 		for widget in self.widgets.values():
 			if isinstance(widget, (
-			        qg.QLabel,
-			        qg.QLineEdit,
-			        qg.QComboBox,
-			        qg.QSpinBox,
-			        qg.QDateEdit,
-			        qg.QDateTimeEdit,
-			        qg.QDoubleSpinBox,
-				)):
+				qg.QLabel,
+				qg.QLineEdit,
+				qg.QComboBox,
+				qg.QSpinBox,
+				qg.QDateEdit,
+				qg.QDateTimeEdit,
+				qg.QDoubleSpinBox,
+				qg.QTextEdit,
+			)):
 				widget.setMinimumHeight(23)
 				font = widget.font()
 				font.setPointSize(9)
 				widget.setFont(font)
+			if isinstance(widget, qg.QTextEdit):
+				widget.setTabChangesFocus(True)
 
 	def resizeEvent(self, event):
 		if hasattr(self.gui, 'debugLabel'):

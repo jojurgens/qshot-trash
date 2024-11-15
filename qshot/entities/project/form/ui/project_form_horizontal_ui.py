@@ -78,7 +78,7 @@ class Ui_Form(object):
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 		self.verticalLayout_7.addWidget(self.label_3)
 
-		self.w_description = QtGui.QPlainTextEdit(self.scrollAreaWidgetContents_3)
+		self.w_description = FormCompletionTextEdit(self.scrollAreaWidgetContents_3)
 
 		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Preferred, QtGui.QSizePolicy.Preferred)
 		sizePolicy.setHorizontalStretch(0)
@@ -134,7 +134,7 @@ class Ui_Form(object):
 
 		self.l_product = QtGui.QLabel(self.mainBox)
 		self.l_product.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_product.setFocusPolicy(QtCore.Qt.WheelFocus)
+		self.l_product.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.l_product.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
 		self.l_product.setObjectName(_fromUtf8("l_product"))
 		self.formLayout_5.setWidget(2, QtGui.QFormLayout.LabelRole, self.l_product)
@@ -408,6 +408,7 @@ class Ui_Form(object):
 
 		self.checkBox = QtGui.QCheckBox(self.dateBox)
 		self.checkBox.setMaximumSize(QtCore.QSize(14, 16777215))
+		self.checkBox.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.checkBox.setText(_fromUtf8(""))
 		self.checkBox.setObjectName(_fromUtf8("checkBox"))
 		self.horizontalLayout_3.addWidget(self.checkBox)
@@ -431,6 +432,7 @@ class Ui_Form(object):
 
 		self.checkBox_2 = QtGui.QCheckBox(self.dateBox)
 		self.checkBox_2.setMaximumSize(QtCore.QSize(14, 16777215))
+		self.checkBox_2.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.checkBox_2.setText(_fromUtf8(""))
 		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
 		self.horizontalLayout_4.addWidget(self.checkBox_2)
@@ -625,6 +627,28 @@ class Ui_Form(object):
 		QtCore.QObject.connect(self.cb_render_deadline, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_render_deadline.setEnabled)
 		QtCore.QObject.connect(self.cb_render_deadline, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_due_date_2.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
+		Form.setTabOrder(self.w_description, self.w_name)
+		Form.setTabOrder(self.w_name, self.w_code)
+		Form.setTabOrder(self.w_code, self.w_brand)
+		Form.setTabOrder(self.w_brand, self.w_campaign)
+		Form.setTabOrder(self.w_campaign, self.w_department)
+		Form.setTabOrder(self.w_department, self.w_year)
+		Form.setTabOrder(self.w_year, self.w_status)
+		Form.setTabOrder(self.w_status, self.w_project_type)
+		Form.setTabOrder(self.w_project_type, self.w_technique)
+		Form.setTabOrder(self.w_technique, self.w_ik_cost)
+		Form.setTabOrder(self.w_ik_cost, self.w_fps)
+		Form.setTabOrder(self.w_fps, self.w_resolution)
+		Form.setTabOrder(self.w_resolution, self.w_length)
+		Form.setTabOrder(self.w_length, self.w_start_dateX)
+		Form.setTabOrder(self.w_start_dateX, self.w_due_dateX)
+		Form.setTabOrder(self.w_due_dateX, self.w_render_deadline)
+		Form.setTabOrder(self.w_render_deadline, self.w_id)
+		Form.setTabOrder(self.w_id, self.w_fm)
+		Form.setTabOrder(self.w_fm, self.w_tb)
+		Form.setTabOrder(self.w_tb, self.w_path_root)
+		Form.setTabOrder(self.w_path_root, self.w_path_unc)
+		Form.setTabOrder(self.w_path_unc, self.tabWidget)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
@@ -635,6 +659,7 @@ class Ui_Form(object):
 		self.l_code.setText(_translate("Form", "Code", None))
 		self.w_code.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.l_product.setText(_translate("Form", "Brand", None))
+		self.w_brand.setText(_translate("Form", "aewrqf", None))
 		self.l_campaign.setText(_translate("Form", "Campaign", None))
 		self.l_year.setText(_translate("Form", "Year", None))
 		self.w_year.setItemText(1, _translate("Form", "2023", None))
@@ -697,7 +722,7 @@ class Ui_Form(object):
 		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_5), _translate("Form", " Details ", None))
 
 from qshot.entities.project.form.project_form_widgets import DepartmentCombo
-from qshot.gui.form.form_widgets import FormComboBox, FormLineEdit, ThumbnailButton
+from qshot.gui.form.form_widgets import FormComboBox, FormCompletionTextEdit, FormLineEdit, ThumbnailButton
 import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
