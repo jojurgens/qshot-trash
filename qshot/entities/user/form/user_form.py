@@ -4,7 +4,7 @@ from . import user_form_ui
 
 class Form(entity_form.Form):
 	entity_type = 'User'
-	uiClass = user_form_ui.Ui_Form
+	_uiClass = user_form_ui.Ui_Form
 
 	_comboColumns = ['location']
 

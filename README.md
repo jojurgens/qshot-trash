@@ -3,17 +3,16 @@ qshot
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
 # 3.16.9
-* Fixes
+* Save CfxManager data to QShot
+* EntityForm fixes
 * Clean Note loading a little bit, lots of tests
 * MySpace loading via app.context_changed
 * Fixes
 * Import OmniPlan tasks
 * Deprecated old ShotPath class
-* Fixed bug that suddenly showed up when trying to iter empty EntityList (shot.tasks)- make sure empty list is inited with empty=True
-
-* Api 2, some sync from Qshot 4, test fixes
-* Fun fixes from QShot 4
-* api2, fixing tests
+* Fixed bug that suddenly showed up when trying to iter empty EntityList (shot.tasks) 
+  make sure empty list is inited with empty=True
+* Api 2, some sync from Qshot 4, test fixes, fun fixes from QShot 4
 
 
 # 3.16.8

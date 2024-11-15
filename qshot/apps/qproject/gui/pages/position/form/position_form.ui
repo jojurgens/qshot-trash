@@ -356,12 +356,19 @@ Position</string>
       </layout>
      </item>
      <item>
-      <widget class="QPlainTextEdit" name="w_responsibility_override"/>
+      <widget class="FormCompletionTextEdit" name="w_responsibility_override"/>
      </item>
     </layout>
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>FormCompletionTextEdit</class>
+   <extends>QTextEdit</extends>
+   <header>qshot.gui.form.form_widgets</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

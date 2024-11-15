@@ -1,14 +1,13 @@
-from __future__ import print_function
-
+import os
 from functools import partial
-from qshot.qt import QtCore
+from qshot.qt import QtCore, QtGui
 from qshot.gui.form import entity_form
 from . import candidate_form_ui
 
 
 class Form(entity_form.Form):
 	entity_type = 'Candidate'
-	uiClass = candidate_form_ui.Ui_Frame
+	_uiClass = candidate_form_ui.Ui_Frame
 
 	_comboColumns = ['job_ad',
 	                 'category',

@@ -209,7 +209,7 @@ class Ui_Form(object):
 		self.verticalLayout_2.addItem(spacerItem1)
 		self.horizontalLayout_3.addLayout(self.verticalLayout_2)
 
-		self.w_responsibility_override = QtGui.QPlainTextEdit(Form)
+		self.w_responsibility_override = FormCompletionTextEdit(Form)
 		self.w_responsibility_override.setObjectName(_fromUtf8("w_responsibility_override"))
 		self.horizontalLayout_3.addWidget(self.w_responsibility_override)
 		self.verticalLayout.addLayout(self.horizontalLayout_3)
@@ -236,6 +236,7 @@ class Ui_Form(object):
 		self.sync_dateLabel.setText(_translate("Form", "Sync Date", None))
 		self.label_2.setText(_translate("Form", "Responsibility", None))
 
+from qshot.gui.form.form_widgets import FormCompletionTextEdit
 
 if __name__ == "__main__":
 	import sys

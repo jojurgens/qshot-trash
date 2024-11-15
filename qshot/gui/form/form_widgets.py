@@ -267,7 +267,7 @@ class FormCompletionTextEdit(QtGui.QTextEdit):
 	def __init__(self, parent, highlightDirty=True):
 		assert parent is not None
 		super(FormCompletionTextEdit, self).__init__(parent)
-		self._log.nag('init')
+		#self._log.nag('init')
 		#self.setCompleter(DictionaryCompleter())
 		#self.moveCursor(QtGui.QTextCursor.End)
 		self.completer = None

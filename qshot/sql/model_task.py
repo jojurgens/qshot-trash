@@ -211,6 +211,16 @@ class TaskGroup(EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	order            = _column('order',            sq.Integer)         # type: int   # type: ignore
 	billable         = _column('billable',         sq.Integer)         # type: int   # type: ignore
 	comment_required = _column('comment_required', sq.Boolean)         # type: bool # type: ignore
+
+	description = sq.Column(sq.Text, default=None, info={'no_events': True})
+	"""
+	max_hours = sq.Column(sq.Float(11), default=0, comment='Total number of hours allowed')
+	max_per_day = sq.Column(sq.Float(11), default=0, comment='Max hours allowed per day')
+	max_per_week = sq.Column(sq.Float(11), default=0, comment='Max hours allowed per week')
+	max_hours_month = sq.Column(sq.Float(11), default=0, comment='Max hours allowed per month')
+	owner = sq.Column(sq.String(64), default='', comment='Name of responsible linje person')
+	"""
+
 	## errors           = _column('errors', sq.String(2222))    # type: str   # type: ignore
 	##comment = _column('comment', sq.String(2222)) not used!
 	#category_override=_column('category_override',sq.Boolean)         # type: bool  # type: ignore

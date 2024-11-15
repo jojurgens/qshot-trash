@@ -1,80 +1,106 @@
-# -*- coding: utf-8-*-
-# Butt ugly code. This is just a quick hack that isn't really supported any longer
+# -*- coding: utf-8 -*-
+import sys
+import os
+import subprocess
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION, _PYQT4
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw
 from qshot import Path
-import qshot.entities.project.page.ui.project_homepage_ui as ui
 from qshot.sql.model import Project
-import qshot.gui.pages.entity_page as entity_page
-import qshot.entities.project.form.project_form as form
+from qshot.gui.pages import entity_page
+from qshot.entities.project.form import project_form
+from qshot.gui.explorer import explorer_widget
 from qshot.filesys.stuff import open_projectdir
 from qshot.gui.pages import get_page_module
+import qshot.qt.all as qt
 
 
-class Page(entity_page.EntityPage):
-	page_type = 'Overview'
+_ENABLE_WEBVIEW = True
+if _PYQT4:
+	from PyQt4.QtWebKit import QWebView as QWebEngineView
+else:
+	try:
+		from qtpy.QtWebEngineWidgets import QWebEngineView
+	except:
+		_ENABLE_WEBVIEW = False
 
-	def __init__(self, *args, **kwargs):
-		super(Page, self).__init__(*args, **kwargs)
-		self.project = Project.find_one(Project.code == self.projectname)
-		self.project = self.project.extract()
+
+class BannerWidget(QtGui.QWidget):
+	_blueButt = """
+		QPushButton {
+			padding: 7px;
+			font-weight: bold;
+			background: #4479BA;
+			color: white;
+			border: solid 1px #20538D;
+			border-radius: 4px;
+		}
+		QPushButton::hover {
+			background: orange;
+			color: black;
+		}
+	"""
+	def __init__(self, project, parent=None):
+		super(BannerWidget, self).__init__(parent)
+		self.project = project
 		self._filebrowser_startdir = ''
 		if Path('S:/').exists():
 			self._filebrowser_startdir = 'S:/'
-		self.sidebar = None
-		self.buildPage()
 
-	def buildPage(self):
-		if hasattr(self, 'gui'):
-			return
-		self.gui = ui.Ui_Form()
-		self.gui.setupUi(self.widget)
-		self.widget.daddy = self
+		with qtw.VBoxLayout(self) as self.mainLayout:
+			self._addWebView()
 
-		self.detailsTabHack = form.ProjectHoriozontalForm(self.widget, self._pageApp)
-		self.gui.horizontalLayout.addWidget(self.detailsTabHack.widget)
-		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.widget.gui.thumbnailButton)
-		self.gui.tabWidget.insertTab(0, self.detailsTabHack.widget, ' Details ')
-		self.gui.tabWidget.setCurrentIndex(0)
-		self.gui.tabWidget.setTabText(1, 'Gallery')
+			# Horizontal layout for buttons
+			with qtw.HBoxLayout() as buttonLayout:
+				#layout.addLayout(buttonLayout)
+				buttonLayout.addStretch()
 
-		if _PYQT4:
-			self.gui.webView.page().mainFrame().setScrollBarPolicy(
-			    QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff
-			)
-			self.gui.webView.page().mainFrame().setScrollBarPolicy(
-			    QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff
-			)
-		elif qshot.qt._ENABLE_WEBVIEW:
-			try:
-				from qtpy.QtWebEngineWidgets import QWebEngineSettings
-				self.gui.webView.settings().setAttribute(QWebEngineSettings.PluginsEnabled, True)
-				self.gui.webView.page().runJavaScript("document.body.style.overflowX = 'hidden';")
-				self.gui.webView.page().runJavaScript("document.body.style.overflowY = 'scroll';")
-			except Exception as err:
-				print('#0e4u74e90', repr(err))
-		else:
-			print('Disabled webview')
+				self.change_picture_button = qtw.PushButton(
+					'Change Picture...', self,
+					styleSheet = 'color: rgb(200,200,200)',
+					flat = True,
+					clicked = self.setBanner
+				)
 
+				self.open_project_folder_button = qtw.PushButton(
+					'Open Folder', self,
+					styleSheet = self._blueButt,
+					flat = True,
+					clicked = self.openProjectDir
+				)
 
+		self.setLayout(self.mainLayout)
+		_zeroMargins(self, self.mainLayout, buttonLayout)
+		self.setFixedHeight(275)
 		self.loadBanner()
 
-		self.gui.button_change_picture.clicked[bool].connect(
-		    lambda *x: self.setBanner()
-		)
-		self.gui.pushButton.clicked[bool].connect(lambda *x: self.openProjectDir(*x))
+	def _addWebView(self):
+		if _ENABLE_WEBVIEW:
+			# Use QWebEngineView
+			self.webView = QWebEngineView()
+			self.webView.setMaximumSize(QtCore.QSize(16777215, 222))
+			self.mainLayout.addWidget(self.webView)
 
-		self._addGallery()
-
-		# Hacketi - has_subtabs=False isnt passed properly, so subtabs ARE built.
-		# Just hide them here.
-		if hasattr(self.content, 'sub_tabs') and self.content.sub_tabs:
-			self.content.sub_tabs.parent().hide()
-
-	def openProjectDir(self, *x):
-		open_projectdir(self.project, self.widget)
+			if _PYQT4:
+				self.webView.page().mainFrame().setScrollBarPolicy(
+					QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff
+				)
+				self.webView.page().mainFrame().setScrollBarPolicy(
+					QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff
+				)
+			elif _ENABLE_WEBVIEW:
+				from qtpy.QtWebEngineWidgets import QWebEngineSettings
+				self.webView.settings().setAttribute(QWebEngineSettings.PluginsEnabled, True)
+				self.webView.page().runJavaScript("document.body.style.overflowX = 'hidden';")
+				self.webView.page().runJavaScript("document.body.style.overflowY = 'scroll';")
+		else:
+			# Use _PlaceholderBannerButton
+			self.webView = _PlaceholderBannerButton()
+			self.webView.setStyleSheet('background-color: red')
+			self.mainLayout.addWidget(self.webView)
+		self.webView.setFixedHeight(222)
 
 	def loadBanner(self, cache=True):
 		banner_path = qshot.environment.storage('project_banners')
@@ -84,6 +110,9 @@ class Page(entity_page.EntityPage):
 		images = dict((f.stem, f) for f in images)
 		code = self.project['code']
 
+		if not _ENABLE_WEBVIEW:
+			self.webView.setImage(images[code])
+			return
 		if code in images:
 			image = "file:///" + str(images[code])
 		else:
@@ -116,62 +145,22 @@ class Page(entity_page.EntityPage):
 			name = self.project['name'],
 			qshot_rootdir = qshot.ROOT,
 			script = script,
-			jquery = (
-				u'file:///%s/entities/project/page/ui/'
-				u'jQuery-Ez-Background-Resize/' % qshot.ROOT
-			)
+			jquery = 'file:///%s/resources/jQuery-Ez-Background-Resize/' % qshot.PACKAGE_ROOT
 		)
-		if not cache and hasattr(self.gui.webView, 'settings'):
-			self.gui.webView.settings().setObjectCacheCapacities(0, 0, 0)
+		if not cache and hasattr(self.webView, 'settings'):
+			self.webView.settings().setObjectCacheCapacities(0, 0, 0)
 		if _PYQT4:
-			self.gui.webView.setHtml(html)
+			self.webView.setHtml(html)
 		else:
-			self.gui.webView.setHtml(
+			self.webView.setHtml(
 				html.replace('file:///S:/pipeline/qshot_storage2/', ''),
 				baseUrl=QtCore.QUrl.fromLocalFile('S:/pipeline/qshot_storage2/')
 			)
-			self.gui.webView.setMinimumHeight(222)
-
-	def _addGallery(self):
-		page = get_page_module('assetfile', self.projectname, 'page')
-		self._WIDGETNAMEX = self.config_page['objectName2018']
-
-		self.content = page.Page(
-		    self.widget,
-		    self._pageApp,
-		    project = self.config_page['project'],
-		    initialView = 'boxView',
-		    objectName2018 = self.config_page['objectName2018'] + '/assetfileHACKSCHMACK',
-		    subtab = True,
-		    has_sidebar = False,
-		    has_details = False,
-		    has_subtabs = False,
-		)
-		self.content.buildPage()
-		self.content.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
-
-		qth.setValue(self.content.toolBar.linkTypeCombo, 0, blockSignals=True)
-		# self.content.toolBar.link_type.hide()
-
-		self.gui.verticalLayout_2.addWidget(self.content.widget)
-		self.gui.verticalLayout_2.setMargin(0)
-
-		self.uglyOldGalleryLoadingFunction(
-		    step = None,
-		    parentEntities = [{
-				'entity_type': 'Project',
-				'code': self.project['code'],
-				'projectname': self.project['code'],  # hacky; dont rememember why exactly
-				'id': self.project['id'],
-			}],
-		)
-
-	def reloadGrid(self, *args, **kwargs):
-		self.content.reloadGrid(*args, **kwargs)
+			self.webView.setMinimumHeight(222)
 
 	def setBanner(self):
 		filename = QtGui.QFileDialog.getOpenFileName(
-		    self.widget, 'Select Image', self._filebrowser_startdir
+		    self, 'Select Image', self._filebrowser_startdir
 		)
 		if not filename:
 			return
@@ -182,44 +171,124 @@ class Page(entity_page.EntityPage):
 		self._filebrowser_startdir = filename.parent
 		target = Path(
 		    qshot.environment.storage('project_banners'),
-			self.config_page['projectname'] + filename.ext
+			self.project['code'] + filename.ext
 		)
 		filename.copy(target, overwrite=True)
 		self.loadBanner(cache=False)
 
-	def _initialLoad(self):
-		values = self.project.copy()
-		self.detailsTabHack.loadForm([values])
+	def openProjectDir(self):
+		open_projectdir(self.project, self)
 
-		self.gui.label.setText(u'''
-	<table>
-	    <tr><td><b>Year:</b></td>          <td>{year}</td></tr>
-	    <tr><td><b>Description:</b>        </td><td>{description}</td></tr>
-	    <tr><td><b>Database Id:</b></td>   <td>{id}</td></tr>
-	    <tr><td><b>24/7 Id:</b></td>       <td>{tb}</td></tr>
-	    <tr><td><b>Status:</b></td>        <td>{status}</td></tr>
-	    <tr><td><b>Project Type:</b></td>  <td>{project_type}</td></tr>
-	    <tr><td><b>Technique:</b></td>     <td>{technique}</td></tr>
-	    <tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
-	    <tr><td><b>Fps:</b>                </td><td>{fps}</td></tr>
-	    <tr><td><b>Resolution:</b>         </td><td>{resolution}</td></tr>
-	</table>'''.format(**self.project))
 
-	def saveSettings(self):
-		pass
+class _PlaceholderBannerButton(QtGui.QWidget):
+	def __init__(self, parent=None):
+		super(_PlaceholderBannerButton, self).__init__(parent)
+		layout = qt.QVBoxLayout(self)
+		self.scrollArea = qt.QScrollArea()
+		self.scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.scrollArea.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.scrollArea.setWidgetResizable(True)
+		layout.addWidget(self.scrollArea)
+		self.label = qt.QLabel()
+		self.label.setAlignment(Qt.AlignCenter)
+		self.scrollArea.setWidget(self.label)
+		self.setLayout(layout)
 
-	def uglyOldGalleryLoadingFunction(
-	    self,
-	    filters = None,
-	    FILTER_GETTER_HACK = None,
-	    parentEntities = None,
-	    clear = True,
-	    force = False,
-	    inject = None,
-	    maintain_selection = True,
-	    caller = 'Assetfile-page',
-	    injectRows2018 = False,
-	    step = '',
+	def setImage(self, image_path):
+		pixmap = QtGui.QPixmap(image_path)
+		if not pixmap.isNull():
+			self.label.setPixmap(pixmap.scaled(
+				self.scrollArea.width(),
+				self.scrollArea.height(),
+				Qt.KeepAspectRatio,
+				Qt.SmoothTransformation
+			))
+
+
+class Page(entity_page.EntityPage):
+	page_type = 'Overview'
+
+	def __init__(self, *args, **kwargs):
+		super(Page, self).__init__(*args, **kwargs)
+		self.project = Project.find_one(Project.code == self.projectname)
+		self.project = self.project.extract()
+		self._filebrowser_startdir = ''
+		if Path('S:/').exists():
+			self._filebrowser_startdir = 'S:/'
+		self.sidebar = None
+
+	def buildPage(self, *x, **xx):
+		mainLayout = qt.QVBoxLayout(self.widget)
+
+		# Add the BannerWidget at the top
+		self.bannerWidget = BannerWidget(self.project, self.widget)
+		mainLayout.addWidget(self.bannerWidget)
+		self.widget.setLayout(mainLayout)
+
+		# Add the bottom splitter
+		splitter = qt.QSplitter(Qt.Horizontal)
+		mainLayout.addWidget(splitter)
+
+		# Left panel: tabWidget with Project details and Gallery
+		leftWidget = qt.QWidget()
+		leftLayout = qt.QVBoxLayout(leftWidget)
+		self.tabWidget = qt.QTabWidget()
+		leftLayout.addWidget(self.tabWidget)
+		leftWidget.setLayout(leftLayout)
+		splitter.addWidget(leftWidget)
+
+		# Add tabs to the tabWidget
+		# Project details tab
+		self.gallery = self._addGallery()
+		self.projectDetailsForm = project_form.ProjectHorizontalForm(
+			self.widget, self._pageApp
+		)
+		self.explorerWidget = explorer_widget.ExplorerWidget(
+			self.widget, self.project['path_root']
+		)
+		splitter.addWidget(self.explorerWidget)
+		splitter.setSizes([self._mainWindow.width()-500, 500])
+
+		self.tabWidget.addTab(self.projectDetailsForm.widget, ' Project Details ')
+		self.tabWidget.addTab(self.gallery.widget, ' Gallery ')
+
+	def _addGallery(self):
+		module = get_page_module('assetfile', self.projectname, 'page')
+		self._WIDGETNAMEX = self.config_page['objectName2018']
+
+		self.gallery = module.Page(
+			self.widget,
+			self._pageApp,
+			project = self.config_page['project'],
+			initialView = 'boxView',
+			objectName2018 = self.config_page['objectName2018'] + '/assetfileHACKSCHMACK',
+			subtab = True,
+			has_sidebar = False,
+			has_details = False,
+			has_subtabs = False,
+		)
+		self.gallery.buildPage()
+		self.gallery.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
+
+		qth.setValue(self.gallery.toolBar.linkTypeCombo, 0, blockSignals=True)
+
+		self.loadGallery(
+			parentEntities = [{
+				'entity_type': 'Project',
+				'code': self.project['code'],
+				'projectname': self.project['code'],  # hacky; dont rememember why exactly
+				'id': self.project['id'],
+			}],
+		)
+		return self.gallery
+
+	def loadGallery(
+	        self,
+	        filters = None,
+	        parentEntities = None,
+	        clear = True,
+	        force = False,
+	        inject = None,
 	    ):
 		filters = filters or {}
 		conditions = [
@@ -229,8 +298,25 @@ class Page(entity_page.EntityPage):
 
 		conditions = {'conditions': {'operator': 'and', 'conditions': conditions}}
 
-		self.content.pageGrid.LOADER.load17(
-		    conditions, clear=clear, force=force, inject=inject, caller=caller
+		self.gallery.pageGrid.LOADER.load17(
+		    conditions, clear=clear, force=force, inject=inject
 		)
-		self.content.widget.setCursor(Qt.ArrowCursor)
+		self.gallery.widget.setCursor(Qt.ArrowCursor)
 		return parentEntities  # emit on loaded
+
+	def reloadGrid(self, *args, **kwargs):
+		self.gallery.reloadGrid(*args, **kwargs)
+
+	def _initialLoad(self):
+		values = self.project.copy()
+		self.projectDetailsForm.loadForm([values])
+
+	def saveSettings(self):
+		pass
+
+def _zeroMargins(*widgets):
+	for widget in widgets:
+		widget.setContentsMargins(0, 0, 0, 0)
+
+if __name__ == "__main__":
+	qshot.application.EntityWindow.project_overview()

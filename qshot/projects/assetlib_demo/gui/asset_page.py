@@ -1,4 +1,4 @@
-from qshot.qt import QtGui, QtCore, Qt, QtWebKit
+from qshot.qt import QtGui, QtCore, Qt, _PYQT4
 from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
@@ -7,7 +7,17 @@ import qshot.entities.asset.page.asset_page as asset_page
 from qshot import loggers
 
 
-class BlendSwapWebPageHack(QtWebKit.QWebView):
+if _PYQT4:
+	from PyQt4.QtWebKit import QWebView as QWebEngineView
+else:
+	try:
+		from qtpy.QtWebEngineWidgets import QWebEngineView
+	except:
+		from qshot.qt import QWebViewPlaceHolder as QWebEngineView
+		_ENABLE_WEBVIEW = False
+
+
+class BlendSwapWebPageHack(QWebEngineView):
 	def loadPanel(self, parentPageData, secretArg=''):
 		url = parentPageData[0]['url'] or ''
 		self.setUrl(QtCore.QUrl(url))

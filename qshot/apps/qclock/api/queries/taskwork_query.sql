@@ -30,7 +30,6 @@ SELECT
 	TaskWork.hours,
 	TaskWork.comment,
 	TaskWork._metadata,
-	TaskWork.sync_status,
 	TaskWork.sync_errors,
 	TaskWork.projectname AS "tw_project",
 	TaskWork.updated_at,

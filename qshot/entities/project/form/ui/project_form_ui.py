@@ -159,7 +159,7 @@ class Ui_Form(object):
 
 		self.l_product = QtGui.QLabel(self.hideThisIfNoRoom)
 		self.l_product.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_product.setFocusPolicy(QtCore.Qt.WheelFocus)
+		self.l_product.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.l_product.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
 		self.l_product.setObjectName(_fromUtf8("l_product"))
 		self.formLayout_5.setWidget(2, QtGui.QFormLayout.LabelRole, self.l_product)
@@ -377,7 +377,7 @@ class Ui_Form(object):
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 		self.verticalLayout_4.addWidget(self.label_3)
 
-		self.w_description = QtGui.QPlainTextEdit(self.hideThisIfNoRoom)
+		self.w_description = AutoResizingTextEdit(self.hideThisIfNoRoom)
 		self.w_description.setTabChangesFocus(True)
 		self.w_description.setObjectName(_fromUtf8("w_description"))
 		self.verticalLayout_4.addWidget(self.w_description)
@@ -828,24 +828,25 @@ class Ui_Form(object):
 		Form.setTabOrder(self.w_name, self.w_code)
 		Form.setTabOrder(self.w_code, self.w_brand)
 		Form.setTabOrder(self.w_brand, self.w_campaign)
-		Form.setTabOrder(self.w_campaign, self.w_department)
+		Form.setTabOrder(self.w_campaign, self.w_agency)
+		Form.setTabOrder(self.w_agency, self.w_department)
 		Form.setTabOrder(self.w_department, self.w_year)
-		Form.setTabOrder(self.w_year, self.w_status)
+		Form.setTabOrder(self.w_year, self.w_ik_cost)
+		Form.setTabOrder(self.w_ik_cost, self.w_status)
 		Form.setTabOrder(self.w_status, self.w_project_type)
 		Form.setTabOrder(self.w_project_type, self.w_technique)
-		Form.setTabOrder(self.w_technique, self.w_path_root)
+		Form.setTabOrder(self.w_technique, self.w_description)
+		Form.setTabOrder(self.w_description, self.w_path_root)
 		Form.setTabOrder(self.w_path_root, self.w_path_unc)
 		Form.setTabOrder(self.w_path_unc, self.w_start_date)
 		Form.setTabOrder(self.w_start_date, self.w_due_date)
-		Form.setTabOrder(self.w_due_date, self.w_fps)
+		Form.setTabOrder(self.w_due_date, self.w_render_deadline)
+		Form.setTabOrder(self.w_render_deadline, self.w_fps)
 		Form.setTabOrder(self.w_fps, self.w_resolution)
-		Form.setTabOrder(self.w_resolution, self.l_product)
-		Form.setTabOrder(self.l_product, self.w_id)
-		Form.setTabOrder(self.w_id, self.tabWidget)
-		Form.setTabOrder(self.tabWidget, self.w_agency)
-		Form.setTabOrder(self.w_agency, self.w_ik_cost)
-		Form.setTabOrder(self.w_ik_cost, self.w_fm)
+		Form.setTabOrder(self.w_resolution, self.w_id)
+		Form.setTabOrder(self.w_id, self.w_fm)
 		Form.setTabOrder(self.w_fm, self.w_tb)
+		Form.setTabOrder(self.w_tb, self.tabWidget)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
@@ -933,6 +934,7 @@ class Ui_Form(object):
 
 from qshot.entities.project.form.project_form_widgets import DepartmentCombo
 from qshot.gui.form.form_widgets import FormComboBox, FormLineEdit, ThumbnailButton
+from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.ui.icons.qrc
 
 if __name__ == "__main__":

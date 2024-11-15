@@ -50,6 +50,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('location',        'Sets',          'str',       True,  {'wordwrap': True, 'headerToolTip': toolTips['location']}),
 			('time_of_day',     '',              'str',       True,  {}),
 			('char_names',      'Chars',         'str',       False, {'headerToolTip': toolTips['char_names']}),
+		    ('screenplay',     'CFX Settings',  'str', True,  {'hidden': True,
+															   'private': projectname!='fullgass',
+		                                                       'wordwrap':  True,
+		                                                       'multiEdit': False}),
 			('description',     '',              'str',       True,  {'wordwrap': True, 'lineBreaks': True, 'showCellTooltip': True})
 		]
 		return columns

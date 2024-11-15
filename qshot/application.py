@@ -415,6 +415,12 @@ class EntityWindow(QtGui.QDialog):
 		return instance
 
 	@classmethod
+	def project_overview(cls, exec_=True, **kwargs):
+		from qshot.entities.project.page.overview2 import Page
+		instance = cls.launch(Page, exec_=exec_, **kwargs)
+		return instance
+
+	@classmethod
 	def taskwork(cls, exec_=True, **kwargs):
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 		from qshot import icons2
@@ -437,7 +443,31 @@ class EntityWindow(QtGui.QDialog):
 
 	def currentPage(self):
 		return self.page
+"""
+def demoApp(name):
+	from qshot.core import DemoApplication
+	class App(DemoApplication):
+		id_2018 = (qshot.__id2__, name)
+		#project = {'code': 'kardemommeby', 'id': 1008}
+		_gui_settings = {
+			#'multi_select': True,
+			#'sidebar_show_debug_buttons': qshot.DEBUGMODE,
+			#'sidebar_show_workspace_combo': False
+		}
+		global_config = {}
 
+	return App(
+		parent_app=None,
+		parent_widget=None,
+		project='',
+		errorlogger='',
+		registry=None,
+		save_settings_on_close=False,
+		overrides=None,
+		id_2018=None,
+		save_prefs_to_db=False,
+	)
+"""
 
 if __name__=='__main__':
 	import time

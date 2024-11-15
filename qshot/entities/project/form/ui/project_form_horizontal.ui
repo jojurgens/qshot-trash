@@ -103,7 +103,7 @@
                 </widget>
                </item>
                <item>
-                <widget class="QPlainTextEdit" name="w_description">
+                <widget class="FormCompletionTextEdit" name="w_description">
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
                    <horstretch>0</horstretch>
@@ -211,7 +211,7 @@
                      </size>
                     </property>
                     <property name="focusPolicy">
-                     <enum>Qt::WheelFocus</enum>
+                     <enum>Qt::NoFocus</enum>
                     </property>
                     <property name="text">
                      <string>Brand</string>
@@ -233,6 +233,9 @@
                      <font>
                       <pointsize>9</pointsize>
                      </font>
+                    </property>
+                    <property name="text">
+                     <string>aewrqf</string>
                     </property>
                    </widget>
                   </item>
@@ -816,6 +819,9 @@
                         <height>16777215</height>
                        </size>
                       </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::NoFocus</enum>
+                      </property>
                       <property name="text">
                        <string/>
                       </property>
@@ -865,6 +871,9 @@
                         <width>14</width>
                         <height>16777215</height>
                        </size>
+                      </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::NoFocus</enum>
                       </property>
                       <property name="text">
                        <string/>
@@ -1292,7 +1301,37 @@
    <extends>QComboBox</extends>
    <header>qshot.gui.form.form_widgets</header>
   </customwidget>
+  <customwidget>
+   <class>FormCompletionTextEdit</class>
+   <extends>QTextEdit</extends>
+   <header>qshot.gui.form.form_widgets</header>
+  </customwidget>
  </customwidgets>
+ <tabstops>
+  <tabstop>w_description</tabstop>
+  <tabstop>w_name</tabstop>
+  <tabstop>w_code</tabstop>
+  <tabstop>w_brand</tabstop>
+  <tabstop>w_campaign</tabstop>
+  <tabstop>w_department</tabstop>
+  <tabstop>w_year</tabstop>
+  <tabstop>w_status</tabstop>
+  <tabstop>w_project_type</tabstop>
+  <tabstop>w_technique</tabstop>
+  <tabstop>w_ik_cost</tabstop>
+  <tabstop>w_fps</tabstop>
+  <tabstop>w_resolution</tabstop>
+  <tabstop>w_length</tabstop>
+  <tabstop>w_start_dateX</tabstop>
+  <tabstop>w_due_dateX</tabstop>
+  <tabstop>w_render_deadline</tabstop>
+  <tabstop>w_id</tabstop>
+  <tabstop>w_fm</tabstop>
+  <tabstop>w_tb</tabstop>
+  <tabstop>w_path_root</tabstop>
+  <tabstop>w_path_unc</tabstop>
+  <tabstop>tabWidget</tabstop>
+ </tabstops>
  <resources>
   <include location="../../../../ui/icons/qrc.qrc"/>
  </resources>

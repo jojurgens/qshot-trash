@@ -22,6 +22,7 @@ SELECT /* hello: 2ee21 */
 	tg.id,
 	tg.taskwork_count,
 	tg.taskwork_total,
+	tg.description,
 	prj.code        AS "project_code",
 	prj.name        AS "project_name",
 	prj.department  AS "project_department",

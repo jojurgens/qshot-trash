@@ -29,6 +29,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('category',           '',      'str',   EDIT,    {'alwaysVisible': True}),
             #
 			('label',             '',                          'str',   EDIT,   {'alwaysVisible': True}),
+			('description',        '\nDescription',           'str',   True,    {}),
 			('number',            'NFI\nNumber',              'int',   EDIT,   {}),
 			('qshot_type',         'Qshot\nType',             'str',   EDIT,    {'treeGroup': 'Qshot Types', 'hidden': True}),
 			('asset_type',         'Asset\nType',             'str',   EDIT,    {'treeGroup': 'Qshot Types', 'hidden': False}),

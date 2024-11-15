@@ -391,6 +391,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	production_order = sq.Column(sq.Integer, default=0)
 	sequence_type = sq.Column(sq.String(32), default=True)
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
+	screenplay   = sq.Column(sq.String(6666)) # used for cfs_manager settings on Full Gass
 	current_step = sq.Column(sq.String(32))
 	pj           = sq.Column(sq.String(128), info={'no_events': True})
 

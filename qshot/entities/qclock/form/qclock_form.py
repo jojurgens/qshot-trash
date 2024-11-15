@@ -12,8 +12,8 @@ if qshot.TYPE_CHECKING:
 
 class QClockForm(entity_form.Form):
 	entity_type = 'QClock'
-	valueChanged = QtCore.Signal(dict)
-	uiClass = ui.Ui_Form
+	#valueChanged = QtCore.Signal(dict)
+	_uiClass = ui.Ui_Form
 
 	def saveForm(self, values=None):
 		# type: (dict) -> None
