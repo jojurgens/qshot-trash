@@ -1,6 +1,6 @@
 # Run qshot.sql.util.write_schema to update this file
-# Auto generated on October 06, 2024 19:10:48
-# qshot 3.16.7-beta2d
+# Auto generated on November 14, 2024 12:52:26
+# qshot 3.16.8c
 
 from qshot import sdict
 
@@ -1680,7 +1680,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                              'length': 64,
                              'name': 'projectname',
                              'type': 'Unicode'},
-             'qshot_version': {'default': '3.16.7-beta2d',
+             'qshot_version': {'default': '3.16.8c',
                                'length': 16,
                                'name': 'qshot_version',
                                'type': 'String'},
@@ -5008,14 +5008,6 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                              'length': 64,
                              'name': 'updated_by_str',
                              'type': 'String'},
-          'var_groom': {'default': '',
-                        'length': 128,
-                        'name': 'var_groom',
-                        'type': 'Unicode'},
-          'var_look': {'default': '',
-                       'length': 128,
-                       'name': 'var_look',
-                       'type': 'Unicode'},
           'versions': {'name': 'versions',
                        'nullable': False,
                        'relationship': {'back_populates': 'shot',
@@ -6246,6 +6238,9 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                                   'length': 64,
                                   'name': 'created_by_str',
                                   'type': 'String'},
+               'description': {'column_info': {'no_events': True},
+                               'name': 'description',
+                               'type': 'Text'},
                'end_date': {'name': 'end_date', 'type': 'DateTime'},
                'ended': {'name': 'ended', 'type': 'Boolean'},
                'id': {'column_info': {'no_events': True},
