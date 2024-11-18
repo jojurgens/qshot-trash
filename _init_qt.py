@@ -18,7 +18,7 @@ import os, sys, time
 
 _PRINT_TIMING = True
 
-_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\cow2b.jpg"
+_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\happy_man1.jpg"
 _MAX_DIMENSIONS = (600, 800)
 _AI = True # let the user know if splash is AI
 _TEXT_TOP = False
