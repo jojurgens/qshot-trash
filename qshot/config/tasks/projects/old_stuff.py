@@ -5,7 +5,7 @@ _STATUS_DEFAULT = ['wtg', 'hand', 'rdy', 'urg', 'ip', 'view', 'rev', 'apr', 'rej
                    'tchk', 'tfix', 'wish', 'fin', 'smhld', 'hld','omt']
 CLEAN = 'cleanup'
 VFX = 'vfx'
-
+FX = 'fx'
 so1 = _TASK_STATUS_SOLAN = _(default   = _STATUS_DEFAULT[:],
                             comp      = _STATUS_DEFAULT[:],
                             cleanup   = _STATUS_DEFAULT[:],

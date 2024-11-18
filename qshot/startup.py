@@ -191,7 +191,9 @@ class LoggedInUser(object):
 			return
 		cls._USER = None
 		if hasattr(cls, '_userdata'):
-			del cls._userdata, cls._userhash
+			del cls._userdata
+		if hasattr(cls, '_userhash'):
+			del cls._userhash
 
 		if refetch:
 			# Get user again immediately. Up until now, we've done this lazily when
