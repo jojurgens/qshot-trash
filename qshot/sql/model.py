@@ -85,7 +85,8 @@ if qshot.TYPE_CHECKING:
 	import sqlalchemy.exc
 	from sqlalchemy.orm.attributes import InstrumentedAttribute
 
-_noevents = {'no_events': True}
+_no_events = {'info': {'no_events': True}}
+
 
 import warnings as _warnings
 _warnings.filterwarnings('ignore',
@@ -2480,6 +2481,45 @@ class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		text = json.dumps(data)
 		self.data = text
 
+class Job(Base, DeclarativeBase):
+	__tablename__ = 'Job'
+
+	id = sq.Column(sq.Integer, primary_key=True, autoincrement=True)
+	code = sq.Column(sq.String(256), **_no_events)
+	deadline = sq.Column(sq.Boolean, default=None)
+	executable = sq.Column(sq.String(256), **_no_events)
+	command = sq.Column(sq.Text, default=None, **_no_events)
+	payload = sq.Column(sq.Text, default=None, **_no_events)
+	status = sq.Column(sq.String(16), default='wtg', server_default='wtg')
+	execution_id = sq.Column(sq.String(256), default='', **_no_events)
+	results = sq.Column(sq.Text, default=None, **_no_events)
+	started = sq.Column(sq.DateTime, default=None, **_no_events)
+	submitted = sq.Column(sq.DateTime, default=None, **_no_events)
+	finished = sq.Column(sq.DateTime, default=None, **_no_events)
+
+	retired = sq.Column(sq.Boolean, default=False)
+	created_by_id = sq.Column(sq.Integer, sq.ForeignKey('User.id'), **_no_events)
+	created_by_str = sq.Column(sq.String(64), **_no_events)
+	updated_by_id = sq.Column(sq.Integer, sq.ForeignKey('User.id'), **_no_events)
+	updated_by_str = sq.Column(sq.String(64), **_no_events)
+	created_at = sq.Column(sq.DateTime, default=None)
+	updated_at = sq.Column(sq.DateTime, default=None)
+
+	#__table_args__ = (sq.Index('Job.created_by_id', 'created_by_id'))
+
+
+	@sq.orm.validates('payload')
+	def _validate_payload(self, key, data):
+		if isinstance(data, dict):
+			import json
+			return json.dumps(data)
+		return data
+
+	def get_payload(self):
+		if self.payload:
+			import json
+			return json.loads(self.payload)
+		return {}
 """
 sqlalchemy.orm.exc.UnmappedClassError: Class 'qshot.sql.model.z_test' is not mapped
 if os.getenv('RUNNING_UNITTEST'):
