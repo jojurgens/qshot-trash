@@ -25,3 +25,5 @@ if __name__=='__main__':
     make_debug_hotkeys(manager.window)
 
     sys.exit(qapp.exec_())
+
+

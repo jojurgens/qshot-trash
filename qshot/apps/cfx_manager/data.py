@@ -206,7 +206,7 @@ def merge_qcache_into_qshot(new_qcache_data, qshot_data):
         dict: Updated QShot data.
     """
     # Track shots from the new QCache data
-    new_shots = {shot.split('.')[0]: shot_data for shot, shot_data in new_qcache_data.items()}
+    new_shots = new_qcache_data # {shot.split('.')[0]: shot_data for shot, shot_data in new_qcache_data.items()}
 
     # Update existing assets and shots in qshot_data
     for asset, asset_data in qshot_data.items():

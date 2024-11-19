@@ -11,6 +11,7 @@ import qshot.qt.qtwidgets2 as qtw
 from qshot import icons2 as qicons
 from qshot.gui.sidebar.sidebar_seqlist2 import SeqBrowser
 from qshot.config.projects import default_projects
+from qshot.apps.cfx_manager import __version__
 
 
 class Config:
@@ -470,6 +471,7 @@ class Dialog(qt.QDialog):
     sequenceSelected = qt.Signal(object)
     save = qt.Signal(str, str, dict)
     write = qt.Signal(str, str, dict)
+    reset = qt.Signal(str, str, dict)
 
     def __init__(self, parent: op[qt.QWidget] = None, app=None):
         super().__init__(parent)
@@ -480,7 +482,7 @@ class Dialog(qt.QDialog):
         """
         Set up the user interface, including the table and its properties.
         """
-        self.setWindowTitle('CFX Manager')
+        self.setWindowTitle('CFX Manager %s (Qshot %s)' % (__version__, qshot.__version__))
         self.resize(1000, 600)
 
         # Create the table widget
@@ -508,15 +510,20 @@ class Dialog(qt.QDialog):
                 CFxManager.write
 
             qtw.PushButton(
-                '  Write USDA  ',
+                '   Write USDA  ',
                 default = True,
                 toolTip = 'Writes USDA file and saves to Qshot',
                 clicked = lambda: self.write.emit('fullgass', self.seqname, self.data)
             )
             qtw.PushButton(
-                ' Save to Qshot ',
+                '  Save to Qshot  ',
                 toolTip = 'Saves to Qshot without writing no HDA',
                 clicked = lambda: self.save.emit('fullgass', self.seqname, self.data)
+            )
+            qtw.PushButton(
+                ' Reset ',
+                toolTip = 'Delets any previous settings from Qshot database',
+                clicked = lambda: self.reset.emit('fullgass', self.seqname, self.data)
             )
             qtw.PushButton(
                 ' Cancel ',

@@ -1,6 +1,6 @@
 # Run qshot.sql.util.write_schema to update this file
-# Auto generated on November 18, 2024 14:53:02
-# qshot 3.16.9-beta2
+# Auto generated on November 19, 2024 13:29:07
+# qshot 3.16.9-beta1
 
 from qshot import sdict
 
@@ -1680,7 +1680,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                              'length': 64,
                              'name': 'projectname',
                              'type': 'Unicode'},
-             'qshot_version': {'default': '3.16.9-beta2',
+             'qshot_version': {'default': '3.16.9-beta1',
                                'length': 16,
                                'name': 'qshot_version',
                                'type': 'String'},
@@ -4212,6 +4212,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                         'length': 256,
                         'name': 'audio',
                         'type': 'String'},
+              'cfx_settings': {'name': 'cfx_settings', 'type': 'Text'},
               'char_names': {'length': 888,
                              'name': 'char_names',
                              'type': 'String'},
@@ -4404,9 +4405,6 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                                           'uselist': True},
                          'relationship_type': 'o2m',
                          'type': 'RelationshipProperty'},
-              'screenplay': {'length': 6666,
-                             'name': 'screenplay',
-                             'type': 'String'},
               'seconds': {'length': 64, 'name': 'seconds', 'type': 'String'},
               'sequence_type': {'default': True,
                                 'length': 32,

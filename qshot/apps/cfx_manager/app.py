@@ -7,6 +7,7 @@ import qshot.qt.all as qt
 from qshot.apps.cfx_manager import reader as cfx_reader
 from qshot.apps.cfx_manager import data as cfx_data
 from qshot.apps.cfx_manager import gui as cfx_gui
+from qshot.apps.cfx_manager import __version__
 from qshot.api import find_one
 
 class CFxManager(object):
@@ -16,6 +17,7 @@ class CFxManager(object):
 			self.window.sequenceSelected.connect(self.load_sequence)
 			self.window.save.connect(self.save)
 			self.window.write.connect(self.write)
+			self.window.reset.connect(self.reset)
 		else:
 			self.gui = None
 
@@ -27,9 +29,9 @@ class CFxManager(object):
 
 		# Look for previously saved data
 		from qshot.api import find_one
-		sequence = find_one('Sequence', id=sequence['id'], columns=['id', 'code', 'screenplay'])
-		if sequence.screenplay:
-			saved_data = json.loads(sequence.screenplay)
+		sequence = find_one('Sequence', id=sequence['id'], columns=['id', 'code', 'cfx_settings'])
+		if sequence.cfx_settings:
+			saved_data = json.loads(sequence.cfx_settings)
 		else:
 			saved_data = {}
 		#saved_data = Stuff.find(Stuff.link_type=='Sequence', Stuff.link_id==sequence['id'])
@@ -62,13 +64,32 @@ class CFxManager(object):
 			text = json.dumps(data)
 		else:
 			text = ''
-		sequence.setattr('screenplay', text)
+		sequence.setattr('cfx_settings', text)
 		sequence.commit()
 
 		from qshot.qt.gpl.message import showPopup
 		showPopup(
 		    self.window, f'Saved to QShot in {time.time()-tm:.2f} seconds', timeout=1000
 		)
+
+	def reset(self, project, sequence, data, save=True):
+		"""Receives Qshot data and saves it... somewhere"""
+		from qshot.qt.QtGui import QMessageBox
+		if QMessageBox.question(
+			self.window, 'Sure you wanna?', "Delete any saved settings?"
+		    ) == QMessageBox.Yes:
+			tm = time.time()
+			sequence = find_one(
+				'Sequence', projectname=project, code=sequence
+			)
+			sequence.setattr('cfx_settings', '')
+			sequence.commit()
+
+			from qshot.qt.gpl.message import showPopup
+			showPopup(
+				self.window, f'Saved to QShot in {time.time()-tm:.2f} seconds', timeout=1000
+			)
+			self.load_sequence(sequence)
 
 	def write(self, project, sequence, data, save=True):
 		"""
