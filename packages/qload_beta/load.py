@@ -13,7 +13,7 @@ from qshot import icons2 as qicons
 from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
-from qshot import context as qs_context
+from qshot.core import context as qs_context
 
 if '-qapi2' in sys.argv:
 	from qshot import api2 as api

@@ -248,7 +248,7 @@ def snap(step='', **kwargs):
 
 
 ##if __name__=='__main__':
-##	from qshot.core import Context
+##	from qshot.core.context import Context
 ##	context = Context(['Project', u'elias', 1001],
 ##		              ['Asset', u'big_blinky', 6632], [], [],
 ##		              'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')

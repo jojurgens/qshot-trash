@@ -9,7 +9,7 @@ TIME_TOTAL = time.time()
 
 import qshot
 import qshot.core
-from qshot import context as qs_context
+import qshot.core.context as qs_context
 import qshot.qt
 from qshot.qt import QtCore, Qt
 
@@ -59,7 +59,6 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	# some silly debug, to ensure no other classes try to set context here:
 	@property
 	def context(self):
-		#qshot.RAISE_HELL('piss')
 		return self.app.context
 
 	def setProject(self, project):

@@ -72,9 +72,13 @@ if 1:
 											query_name = query_name)
 		# SEQUENCE
 		elif entity_type=='Sequence':
-			result = api._gui_find('Sequence', filters,
-			                       projectname = projectname,
-			                       query_name=query_name)
+			if qshot.DEBUGMODE:
+				# Removing projectname argument cause it's stupid
+				result = api._gui_find('Sequence', filters, query_name=query_name)
+			else:
+				result = api._gui_find('Sequence', filters,
+									   projectname = projectname,
+									   query_name=query_name)
 
 		# TAKE
 		elif entity_type=='Assetfile':

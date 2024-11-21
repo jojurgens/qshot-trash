@@ -2,7 +2,7 @@ from __future__ import division
 from qshot.qsix import unicode, basestring
 
 import sys
-from qshot import context as qs_context
+import qshot
 from qshot import Path
 from qshot import filesys
 from qshot import loggers
