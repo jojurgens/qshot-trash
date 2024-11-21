@@ -17,7 +17,7 @@ if __name__=='__main__':
 		'Assigned': str
 	}
 
-	FILE = r"C:\Users\jo\Downloads\fla_shots_v3.csv"
+	FILE = r"C:\Users\jo\Downloads\fla_shots_v4.csv"
 
 	# Load the CSV file into a DataFrame, and use parse_dates for date columns
 	df = pd.read_csv(FILE, dtype=schema, parse_dates=['Start', 'End'], dayfirst=True)
@@ -50,8 +50,8 @@ if __name__=='__main__':
 	df['Duration days'] = df['Duration'].apply(convert_duration_to_days)
 	df['Effort days'] = df['Effort'].apply(convert_duration_to_days)
 
-	# Convert 'Completed' column to percentage (float)
-	df['Completed'] = df['Completed'].str.rstrip('%').astype(float) / 100
+##	# Convert 'Completed' column to percentage (float)
+##	df['Completed'] = df['Completed'].str.rstrip('%').astype(float) / 100
 
 
 	# Fill missing values
@@ -90,8 +90,8 @@ if __name__=='__main__':
 	# Create a PrettyTable object
 	table = PrettyTable()
 
-	# Specify the desired columns
-	desired_columns = ['Assetname', 'Title', 'Step', 'Start', 'End', 'Duration days', 'Duration', 'Completed', 'Assigned']
+	# Specify the desired columns # 'Assetname',
+	desired_columns = ['Title', 'Step', 'Start', 'End', 'Duration days', 'Duration', 'Completed', 'Assigned']
 
 	# Set the table headers to the desired columns
 	table.field_names = desired_columns
@@ -101,7 +101,7 @@ if __name__=='__main__':
 		table.add_row([row[col] for col in desired_columns])
 
 	# Align text columns to the left and numeric columns to the right
-	table.align['Assetname'] = 'l'
+	#table.align['Assetname'] = 'l'
 	table.align['Title'] = 'l'
 	table.align['Step'] = 'l'
 	table.align['Start'] = 'l'

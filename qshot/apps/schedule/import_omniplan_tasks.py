@@ -1,11 +1,14 @@
+# -*- coding: utf-8-*-
+
 from __future__ import annotations
 import csv
 import json
 import datetime
+import datetime as dt
 from typing import Optional as opt
 from typing import Optional, List, Tuple, Dict, Any
 
-ID = 'qID'
+id = 'qID'
 USER = 'Assigned'
 STEP = 'qStep'
 CODE = 'qSeqCode'
@@ -18,37 +21,57 @@ import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
 from qshot.sql.model import Task, User, Shot, Sequence
 
+SYNC_DIFFERENT_USER = True
+
 class OmniEntry:
 	def __init__(self, entry: dict[str, str]):
-		self.id:int = int(entry[ID])
+		self.id:int = int(entry[id])
 		self.user:str = entry[USER]
 		self.step:str = entry[STEP]
 		self.code:str = entry[CODE]
-		self.start_date:Optional[datetime.datetime] = parse_date(entry.get(START_DATE))
-		self.end_date:Optional[datetime.datetime] = parse_date(entry.get(END_DATE))
+
+		# Why do Python 3 typehints have to be so bloody unreadable
+		if False:
+			self.start_date: Optional[dt.datetime] = _parse_date(entry.get(START_DATE))
+			self.due_date: Optional[dt.datetime] = _parse_date(entry.get(END_DATE))
+
+		self.start_date = _parse_date(entry.get(START_DATE)) # type: Optional[dt.datetime]
+		self.due_date = _parse_date(entry.get(END_DATE)) # type: Optional[dt.datetime]
 
 	def __repr__(self) -> str:
 		return f"OmniEntry({self.id}, {self.user}, {self.step}, {self.code})"
 
-	def __getattr__(self, name: str) -> Optional[str|datetime.datetime|int]:
+	def __getattr__(self, name: str) -> Optional[str|dt.datetime|int]:
 		return self.__dict__[name]
 
-	def __getitem__(self, name: str) -> Optional[str|datetime.datetime|int]:
+	def __getitem__(self, name: str) -> Optional[str|dt.datetime|int]:
 		return self.__dict__[name]
 
 	def __setattr__(self, name: str, value: Any) -> None:
 		self.__dict__[name] = value
 
-
+##def get_seqs():
+##	from qshot.sql.helpers import execute_query
+##	seqs = execute_query('SELECT id, pj, code, step from TASK where sequence_id IS NOT NULL and project_id=1692')
+##	return {seq['code']: seq for seq in seqs}
 
 def read_csv_data(
 	file_path: str
 ) -> list[OmniEntry]:
 	"""Reads data from a CSV file and returns a list of dictionaries."""
+	missing_id = []
 	with open(file_path, 'r') as file:
 		reader = csv.DictReader(file)
 		data = [dict(row) for row in reader]
-	return list(map(OmniEntry, data))
+
+	result = []
+	for row in data:
+		if row[id]:
+			result.append(OmniEntry(row))
+		else:
+			print(f'No id on {row[CODE] or row["Title"]} - skipping')
+			missing_id.append((row[CODE] or row["Title"]).lower())
+	return result
 
 
 def create_omni_dict(
@@ -65,7 +88,8 @@ def get_tasks_by_ids(
 
 
 def find_no_match_tasks(
-	omni_data: list[OmniEntry], task_ids: list[int]) -> list[OmniEntry]:
+	omni_data: list[OmniEntry], task_ids: list[int]
+) -> list[OmniEntry]:
 	"""Finds data entries with IDs not matching any task."""
 	return [om for om in omni_data if om.id not in task_ids]
 
@@ -110,9 +134,13 @@ def match_tasks(
 	for t in tasks:
 		omni_entry = omni_dict[t.id]
 		omni_step = omni_entry.step
-		if omni_step in {'fx', '2d'}:
-			omni_step = 'vfx'
+		#if omni_step in {'fx', '2d'}:
+		#	omni_step = 'vfx'
 		omni_code = f"{omni_entry.code}_{omni_step}"
+		#if (
+		#	omni_code != t.code
+		#	and (omni_code.split('_')[-1], t.code.split('_')[-1])!=('vfx', 'fx')
+		#):
 		if omni_code != t.code:
 			print(f'Code mismatch: {omni_code} - {t.code}')
 			no_match.append((t, omni_entry))
@@ -121,7 +149,7 @@ def match_tasks(
 		matches.append((t, omni_entry, user))
 	return matches, no_match
 
-_MatchType = List[Tuple[Task, dict, Optional[User]]]
+_MatchType = List[Tuple[Task, OmniEntry, Optional[User]]]
 
 class MatchResult:
 	def __init__(self):
@@ -131,6 +159,8 @@ class MatchResult:
 		self.no_omni__has_qshot: _MatchType = []
 		self.no_nothing: _MatchType = []
 		self.all_changes: _MatchType = []
+		self.different_start_date: List[Tuple[Task, OmniEntry]] = []
+		self.different_due_date: List[Tuple[Task, OmniEntry]] = []
 
 def categorize_matches(matches: _MatchType) -> MatchResult:
 	"""Categorizes matches based on user assignments."""
@@ -149,9 +179,19 @@ def categorize_matches(matches: _MatchType) -> MatchResult:
 				result.no_omni__has_qshot.append((t, omni_entry, user))
 			else:
 				result.no_nothing.append((t, omni_entry, user))
+	result.all_changes = result.different_user + result.no_qshot_user
+	if SYNC_DIFFERENT_USER:
+		result.all_changes.extend(result.different_user)
 	result.all_changes = sorted(
-		result.different_user + result.no_qshot_user, key=lambda x: x[0].code
+				result.all_changes, key=lambda x: x[0].code
 	)
+	# Loop through seq tasks again to check dates
+	for t, omni_entry, _ in matches:
+		if omni_entry.start_date != t.start_date:
+			result.different_start_date.append((t, omni_entry))
+		if omni_entry.due_date != t.due_date:
+			result.different_due_date.append((t, omni_entry))
+
 	return result
 
 from itertools import groupby
@@ -167,7 +207,7 @@ def print_match_summary(match_result: MatchResult, print_all=1) -> None:
 		)
 
 	for text, data, action, print_tasks in [
-		('Different User',          match_result.different_user,     'Skip',     True),
+		('Different User',          match_result.different_user,     'Sync' if SYNC_DIFFERENT_USER else 'Skip', True),
 		('No Omni, has Qshot User', match_result.no_omni__has_qshot, 'Skip',     True),
 		('Same User',               match_result.same_user,          'Nothing',  False),
 		('No Qshot User',           match_result.no_qshot_user,      'Sync',     True),
@@ -193,77 +233,124 @@ def print_match_summary(match_result: MatchResult, print_all=1) -> None:
 						table.add_row([
 							first_task_code if i==0 else '', step, task.usernames, omni.user
 						])
-				print(table)
+				if print_tasks:
+					print(table)
 
 
+def _parse_date(date_str: str) -> opt[dt.datetime]:
+	"""Parses a date string into a datetime object."""
+	if not date_str:
+		return None
+	try:
+		return dt.datetime.strptime(date_str, '%Y-%m-%d')
+	except (ValueError, TypeError):
+		try:
+			return dt.datetime.strptime(date_str, '%d/%m/%Y')
+		except:
+			print(f'Could not parse date: {date_str}')
+			return None
 
-##def update_tasks_user(
+
+##def sync_task_dates(
 ##	matches: list[tuple[Task, OmniEntry, User]]
 ##) -> None:
-##	"""Updates tasks with user assignments."""
-##	for t, _, user in matches:
-##		t.user = user
+##	"""Synchronizes task start and end dates with data."""
+##	for t, omni_entry, _ in matches:
+##		start_date = _parse_date(omni_entry[START_DATE])
+##		due_date = _parse_date(omni_entry[END_DATE])
+##		if start_date:
+##			t.start_date = start_date
+##		if due_date:
+##			t.due_date = due_date
 
 
-def parse_date(date_str: str) -> opt[datetime.datetime]:
-	"""Parses a date string into a datetime object."""
-	try:
-		return datetime.datetime.strptime(date_str, '%Y-%m-%d')
-	except (ValueError, TypeError):
-		return None
-
-
-def sync_task_dates(
-	matches: list[tuple[Task, OmniEntry, User]]
+def sync_task_users(
+	seq_task: Task,
+	omni: OmniEntry,
+	user: User,
+	shots_by_seq: dict[int, list[Shot]],
+	dry_run: bool
 ) -> None:
-	"""Synchronizes task start and end dates with data."""
-	for t, omni_entry, _ in matches:
-		start_date = parse_date(omni_entry[START_DATE])
-		end_date = parse_date(omni_entry[END_DATE])
-		if start_date:
-			t.start_date = start_date
-		if end_date:
-			t.due_date = end_date
+	CHANGES = []
+	sync_task_users(seq_task, omni, user, shots_by_seq, dry_run)
+	summary_str = (
+		f'{seq_task.code} users = {[user.shortname for usr in seq_task.users]} > {[user.shortname]}'
+	)
+	print(summary_str)
+	CHANGES.append([
+		'Task', seq_task.id, 'users',
+		[usr.id for usr in seq_task.users],
+		[user.id]
+	])
 
-"""
-qSeqCode,Assigned,qStep,qID
-q001.0,Chris,anim,357413
-q001.0,Martin F.,cfx,376059
-q001.0,Johan,shottd,374076
-q001.0,Patricia,light,370246
-q001.0,Johannes,comp,370245
-q001.3,Joachim,anim,357414
-q001.3,Martin F.,cfx,376060
-q001.3,Johan,shottd,374077
-q001.3,Markus,light,370249
-q001.3,Johannes,comp,370248
-q001.7,Sondre,anim,357415
-q001.7,Jee,cfx,376061
-q001.7,Johan,fx,370253
-q001.7,Johan,shottd,374078
-q001.7,Markus,light,370252
-q001.7,Johannes,comp,370251
-q002.0,Chris,anim,357894
-q002.0,Johan,shottd,374079
-q002.0,Patricia,light,370255
-q002.0,Martin F.,cfx,376062
-q002.0,Johan,light,370255
-q002.0,Johannes,comp,370254
-q002.5,William,anim,357895
-q002.5,Johan,shottd,374080
-q002.5,Patricia,light,370258
-q002.5,Martin F.,cfx,376063
-q002.5,Johan,light,370258
-q002.5,Johannes,comp,370257
-"""
-def main(dry_run=False):
-	"""Orchestrates data synchronization."""
-	file_path = r'C:\Users\jo\Downloads\fla_shots_v3_C1_Erlend.csv'
+	if not dry_run:
+		seq_task.users = [user]
+		seq_task.usernames = user.shortname
+
+	# Update tasks on all shots linked to sequence
+	seq_shots: list[Shot] = shots_by_seq[seq_task.sequence_id]
+
+	for shot in seq_shots:
+		shot_tasks = [t for t in shot.tasks if t.step == seq_task.step]
+		if shot_tasks:
+			shot_task: Task = shot_tasks[0]
+			summary_str = (
+				f'{shot_task.code}'
+				f' users:  {[user.shortname for usr in shot_task.users]}'
+				f' > {[user.shortname]}'
+			)
+			print('   ',summary_str)
+			CHANGES.append([
+				'Task', shot_task.id, 'users',
+				[usr.id for usr in shot_task.users],
+				[user.id]
+			])
+
+			if not dry_run:
+				shot_task.users = [user]
+				shot_task.usernames = user.shortname
+	return CHANGES
+
+def sync_dates(
+	seq_task:Task,
+	omni:OmniEntry,
+	column:str,
+	shots_by_seq:dict[int, list[Shot]],
+    dry_run:bool
+):
+	CHANGES = []
+	seq_date = getattr(seq_task, column)
+	omni_date = omni[column]
+	if seq_date != omni_date:
+		print(f'{seq_task.code} {column} = {seq_date} > {omni_date}')
+		CHANGES.append([
+			'Task', seq_task.id, column,
+			seq_date, omni_date
+		])
+		seq_shots = shots_by_seq[seq_task.sequence_id]
+		for shot in seq_shots:
+			shot_tasks = [t for t in shot.tasks if t.step == seq_task.step]
+			if shot_tasks:
+				shot_task = shot_tasks[0]
+				print(f'   {shot_task.code} {column} = {shot_task[column]} > {omni_date}')
+				CHANGES.append([
+					'Task', shot_task.id, column, shot_task[column], omni_date
+				])
+
+				if not dry_run:
+					setattr(shot_task, column, omni_date)
+	return CHANGES
+
+
+
+def main(file_path, dry_run=False):
 	data = read_csv_data(file_path)
 	print(data)
-
+	# Dict of omni entries keyed by task id
 	omni_dict = create_omni_dict(data)
 	ids = [om.id for om in data]
+
+	# get corresponding QShot tasks
 	tasks = get_tasks_by_ids(ids)
 	task_ids = [t.id for t in tasks]
 
@@ -278,7 +365,7 @@ def main(dry_run=False):
 	# Find matches between tasks and omni entries
 	matches, no_match = match_tasks(tasks, omni_dict, user_by_name)
 
-
+	#
 	match_result = categorize_matches(matches)
 	print_match_summary(match_result)
 
@@ -290,6 +377,7 @@ def main(dry_run=False):
 		precommit=False
 	)
 
+	# Prefetch tasks on shots
 	shot_ids = [s.id for s in shots]
 	task_steps = sorted(set(t.step for t, _, _ in matches))
 	shot_tasks: list[Task] = Task.query(
@@ -312,55 +400,31 @@ def main(dry_run=False):
 	CHANGES = [] # entity type, entity_id, old_value, new_value, summary
 
 	for seq_task, omni, user in match_result.all_changes:
-		summary_str = (
-			f'{seq_task.code} users = {[user.shortname for usr in seq_task.users]} > {[user.shortname]}'
-		)
-		print(summary_str)
-		CHANGES.append([
-			'Task', seq_task.id, 'users',
-			[usr.id for usr in seq_task.users],
-			[user.id]
-		])
+		CHANGES += sync_task_users(seq_task, omni, user, shots_by_seq, dry_run)
 
-		if not dry_run:
-			seq_task.users = [user]
-			seq_task.usernames = user.shortname
+	for seq_task, omni in match_result.different_start_date:
+		if omni.start_date != seq_task.start_date:
+			print(omni.start_date, '>', seq_task.start_date)
+		CHANGES += sync_dates(seq_task, omni, 'start_date', shots_by_seq, dry_run)
 
-		# Update tasks on all shots linked to sequence
-		seq_shots: list[Shot] = shots_by_seq[seq_task.sequence_id]
+	for seq_task, omni in match_result.different_due_date:
+		#if omni.due_date != seq_task.due_date:
+		#	print(omni.due_date, '>', seq_task.due_date)
+		CHANGES += sync_dates(seq_task, omni, 'due_date', shots_by_seq, dry_run)
 
-		for shot in seq_shots:
-			shot_tasks = [t for t in shot.tasks if t.step == seq_task.step]
-			if shot_tasks:
-				shot_task: Task = shot_tasks[0]
-				summary_str = (
-					f'{shot_task.code}'
-					f' users:  {[user.shortname for usr in shot_task.users]}'
-					f' > {[user.shortname]}'
-				)
-				print('   ',summary_str)
-				CHANGES.append([
-					'Task', shot_task.id, 'users',
-					[usr.id for usr in shot_task.users],
-					[user.id]
-				])
-
-				if not dry_run:
-					shot_task.users = [user]
-					shot_task.usernames = user.shortname
-	with open(
-		r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\apps\schedule'
-		r'\import_omniplan_tasks3.json', 'w'
-	) as f:
-		text = json.dumps(CHANGES)
-		f.write(text.replace(']], [', ']],\n['))
+##	with open(
+##		r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\apps\schedule'
+##		r'\fla_shots_v4.csv', 'w'
+##	) as f:
+##		text = json.dumps(CHANGES)
+##		f.write(text.replace(']], [', ']],\n['))
 
 	if not dry_run:
 		Task.commit()
-####		Task
-##	update_tasks_user(match_result.all_changes)
-##	sync_task_dates(matches)
 
 
 if __name__ == "__main__":
-	main(dry_run=False)
+	#file_path = r'C:\Users\jo\Downloads\fla_shots_v3_C1_Erlend.csv'
+	#file_path = r'C:\Users\jo\Downloads\fla_shots_v4.csv'
+	file_path = r'C:\Users\jo\Downloads\fla_shots_v4.csv'
+	main(file_path, dry_run=False)
