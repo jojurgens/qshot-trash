@@ -1,4 +1,5 @@
 # Inline comments by ChatGPT. Not fully verified
+from __future__ import annotations
 
 import datetime as dt
 from  qshot.apps.qrectal.cache import CALENDAR
