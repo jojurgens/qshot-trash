@@ -393,6 +393,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	sequence_type = sq.Column(sq.String(32), default=True)
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 	current_step = sq.Column(sq.String(32))
+	cfx_settings = sq.Column(sq.Text) # used for cfs_manager settings on Full Gass
 	pj           = sq.Column(sq.String(128), info={'no_events': True})
 
 	#@sq.orm.validates('code')

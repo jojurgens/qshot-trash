@@ -4,12 +4,14 @@ import sys
 from typing import Union as un, Optional as op
 import webbrowser
 
-
+import qshot
 from qshot.qt.all import *
 import qshot.qt.all as qt
+import qshot.qt.qtwidgets2 as qtw
 from qshot import icons2 as qicons
 from qshot.gui.sidebar.sidebar_seqlist2 import SeqBrowser
 from qshot.config.projects import default_projects
+from qshot.apps.cfx_manager import __version__
 
 
 class Config:
@@ -467,8 +469,9 @@ class Dialog(qt.QDialog):
     Displays a table with assets, frustum checks, batch buttons, and shot buttons.
     """
     sequenceSelected = qt.Signal(object)
-    save = qt.Signal()
+    save = qt.Signal(str, str, dict)
     write = qt.Signal(str, str, dict)
+    reset = qt.Signal(str, str, dict)
 
     def __init__(self, parent: op[qt.QWidget] = None, app=None):
         super().__init__(parent)
@@ -479,7 +482,7 @@ class Dialog(qt.QDialog):
         """
         Set up the user interface, including the table and its properties.
         """
-        self.setWindowTitle('CFX Manager')
+        self.setWindowTitle('CFX Manager %s (Qshot %s)' % (__version__, qshot.__version__))
         self.resize(1000, 600)
 
         # Create the table widget
@@ -493,34 +496,41 @@ class Dialog(qt.QDialog):
         self.seqBrowser.setMaximumWidth(275)
 
         # Set up buttons
-        buttonLayout = qt.QHBoxLayout()
+        with qtw.HBoxLayout() as buttonLayout:
+            qtw.PushButton(
+                '  Hjælp!',
+                icon = qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\help-bubble.png").QIcon,
+                clicked = lambda: webbrowser.open('https://coda.io/d/Flaklypa-Full-Throttle_d2dFinJ6-Ra/FLA-CFX-pipe_su6ghx0d#_luyiU2kd'),
+            )
+            buttonLayout.addStretch()  # Spacer
 
-        halpButton = qt.QPushButton('  Hjælp!')
-        halpButton.clicked.connect(
-            lambda: webbrowser.open('https://coda.io/d/Flaklypa-Full-Throttle_d2dFinJ6-Ra/FLA-CFX-pipe_su6ghx0d#_luyiU2kd')
-        )
-        halpButton.setIcon(
-            qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\help-bubble.png").QIcon
-        )
-        buttonLayout.addWidget(halpButton)
+            if qshot._NAVIGATION_HELPER:
+                from qshot.apps.cfx_manager.app import CFxManager
+                CFxManager.save
+                CFxManager.write
 
-        buttonLayout.addStretch()  # Spacer
-
-        writeButton = qt.QPushButton('Write')
-        writeButton.setDefault(True)
-        writeButton.clicked.connect(
-            lambda: self.write.emit('fullgass', self.seqname, self.data)
-        )
-        buttonLayout.addWidget(writeButton)
-
-        saveButton = qt.QPushButton('Save')
-        saveButton.clicked.connect(lambda: self.save.emit())
-        buttonLayout.addWidget(saveButton)
-
-        cancelButton = qt.QPushButton('Cancel')
-        cancelButton.clicked.connect(self.close)
-        cancelButton.setShortcut(qt.QKeySequence('Esc'))
-        buttonLayout.addWidget(cancelButton)
+            qtw.PushButton(
+                '   Write USDA  ',
+                default = True,
+                toolTip = 'Writes USDA file and saves to Qshot',
+                clicked = lambda: self.write.emit('fullgass', self.seqname, self.data)
+            )
+            qtw.PushButton(
+                '  Save to Qshot  ',
+                toolTip = 'Saves to Qshot without writing no HDA',
+                clicked = lambda: self.save.emit('fullgass', self.seqname, self.data)
+            )
+            qtw.PushButton(
+                ' Reset ',
+                toolTip = 'Delets any previous settings from Qshot database',
+                clicked = lambda: self.reset.emit('fullgass', self.seqname, self.data)
+            )
+            qtw.PushButton(
+                ' Cancel ',
+                toolTip = 'Oh, never mind',
+                clicked = self.close,
+                shortcut = qt.QKeySequence('Esc')
+            )
 
         # Set up layouts
         layout = qt.QHBoxLayout()

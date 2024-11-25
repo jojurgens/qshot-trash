@@ -459,9 +459,9 @@ def _patch_qt_logging():
 		pass
 
 
-class _QWebViewPlaceHolder(QtGui.QWidget):
+class QWebViewPlaceHolder(QtGui.QWidget):
 	def __init__(self, *args, **kwargs):
-		super(_QWebViewPlaceHolder, self).__init__(*args, **kwargs)
+		super(QWebViewPlaceHolder, self).__init__(*args, **kwargs)
 		self.layout = QtGui.QVBoxLayout(self)
 
 		self.text_browser = QtGui.QTextBrowser(self)
@@ -492,6 +492,7 @@ class _QWebViewPlaceHolder(QtGui.QWidget):
 		import webbrowser
 		if self.url:
 			webbrowser.open(self.url)
+__QWebViewPlaceHolder = QWebViewPlaceHolder
 
 if __name__=='__main__':
 	_globs = []

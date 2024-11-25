@@ -7,8 +7,8 @@ from . import position_form_ui as ui
 
 class Form(entity_form.Form):
 	entity_type = 'Position'
-	valueChanged = QtCore.Signal(dict)
-	uiClass = ui.Ui_Form
+	#valueChanged = QtCore.Signal(dict)
+	_uiClass = ui.Ui_Form
 
 	def saveForm(self, values=None):
 		pass

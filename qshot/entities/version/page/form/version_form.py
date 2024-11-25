@@ -6,7 +6,7 @@ from qshot.qsix import unicode
 
 class Form(entity_form.Form):
 	entity_type = 'Version'
-	uiClass = version_form_ui.Ui_Form
+	_uiClass = version_form_ui.Ui_Form
 
 class FormWidget(entity_form.FormWidget):
 	_titleColumn = 'code'

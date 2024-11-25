@@ -4,7 +4,7 @@ from . import slate_form_ui
 
 class Form(entity_form.Form):
 	entity_type = 'Slate'
-	uiClass = slate_form_ui.Ui_Frame
+	_uiClass = slate_form_ui.Ui_Frame
 
 	_comboColumns = ['animator',
 	                 'lighting_camera',

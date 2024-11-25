@@ -110,7 +110,31 @@ class Ui_Form(object):
 		self.w_step = QtGui.QLineEdit(self.groupBox_4)
 		self.w_step.setObjectName(_fromUtf8("w_step"))
 		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_step)
+
+		self.verticalLayout_7 = QtGui.QVBoxLayout()
+		self.verticalLayout_7.setSpacing(0)
+		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
+
+		self.codeLabel_3 = QtGui.QLabel(self.groupBox_4)
+		self.codeLabel_3.setMinimumSize(QtCore.QSize(100, 0))
+		self.codeLabel_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.codeLabel_3.setObjectName(_fromUtf8("codeLabel_3"))
+		self.verticalLayout_7.addWidget(self.codeLabel_3)
+
+		spacerItem = QtGui.QSpacerItem(20, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Minimum)
+		self.verticalLayout_7.addItem(spacerItem)
+		self.formLayout.setLayout(5, QtGui.QFormLayout.LabelRole, self.verticalLayout_7)
+
+		self.w_description = AutoResizingTextEdit(self.groupBox_4)
+		self.w_description.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.w_description.setObjectName(_fromUtf8("w_description"))
+		self.formLayout.setWidget(5, QtGui.QFormLayout.FieldRole, self.w_description)
 		self.verticalLayout_3.addLayout(self.formLayout)
+
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setSpacing(10)
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+		self.verticalLayout_3.addLayout(self.horizontalLayout_3)
 		self.verticalLayout_4.addWidget(self.groupBox_4)
 
 		self.groupBox_3 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
@@ -152,8 +176,8 @@ class Ui_Form(object):
 		self.verticalLayout_6.addWidget(self.w_ended)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_6)
 
-		spacerItem = QtGui.QSpacerItem(5, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem)
+		spacerItem1 = QtGui.QSpacerItem(5, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_2.addItem(spacerItem1)
 
 		self.verticalLayout_8 = QtGui.QVBoxLayout()
 		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
@@ -192,8 +216,8 @@ class Ui_Form(object):
 		self.verticalLayout_9.addWidget(self.w_billable)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_9)
 
-		spacerItem1 = QtGui.QSpacerItem(427, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem1)
+		spacerItem2 = QtGui.QSpacerItem(427, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_2.addItem(spacerItem2)
 		self.verticalLayout_4.addWidget(self.groupBox_3)
 
 		self.groupBox = QtGui.QGroupBox(self.scrollAreaWidgetContents)
@@ -398,8 +422,8 @@ class Ui_Form(object):
 		self.horizontalLayout.addLayout(self.formLayout_4)
 		self.verticalLayout_4.addWidget(self.groupBox_2)
 
-		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_4.addItem(spacerItem2)
+		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Maximum)
+		self.verticalLayout_4.addItem(spacerItem3)
 		self.groupBox_4.raise_()
 		self.groupBox_3.raise_()
 		self.groupBox.raise_()
@@ -411,6 +435,7 @@ class Ui_Form(object):
 		self._departmentnameLabel.setBuddy(self.w_qshot_type)
 		self._usernameLabel.setBuddy(self.w_asset_type)
 		self.taskStepLabel.setBuddy(self.w_step)
+		self.codeLabel_3.setBuddy(self.w_category)
 		self.start_dateLabel.setBuddy(self.w_start_date)
 		self.endedLabel.setBuddy(self.w_ended)
 		self.end_dateLabel.setBuddy(self.w_end_date)
@@ -428,6 +453,7 @@ class Ui_Form(object):
 		self._departmentnameLabel.setText(_translate("Form", "&Qshot Type", None))
 		self._usernameLabel.setText(_translate("Form", "&Asset Type", None))
 		self.taskStepLabel.setText(_translate("Form", "&Task Step", None))
+		self.codeLabel_3.setText(_translate("Form", "Description", None))
 		self.groupBox_3.setTitle(_translate("Form", "Status", None))
 		self.start_dateLabel.setText(_translate("Form", "&Start Date", None))
 		self.endedLabel.setText(_translate("Form", "En&ded", None))
@@ -454,6 +480,7 @@ class Ui_Form(object):
 		self.codeLabel_2.setText(_translate("Form", "Code", None))
 
 from qshot.qt.qtwidgets import EllideLabel
+from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 
 if __name__ == "__main__":
 	import sys
