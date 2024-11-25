@@ -1,6 +1,6 @@
 from projectal import Project, Task, Staff, Stage, api
 from . import simple_model
-import qshot.apps.qrectal.bootstrap
+import qshot.programs.projectal.bootstrap
 
 
 def rest_match(what, filter, keys=None, start=0, limit=-1):

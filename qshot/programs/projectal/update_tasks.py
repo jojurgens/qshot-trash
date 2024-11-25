@@ -21,8 +21,8 @@ from datetime import timezone
 import projectal
 from projectal import Task as PoTask
 from qshot.api import execute_query
-import qshot.apps.qrectal.bootstrap
-from qshot.apps.qrectal import bid_to_date
+import qshot.programs.projectal.bootstrap
+from qshot.programs.projectal import bid_to_date
 
 
 # update_task.py
@@ -46,7 +46,7 @@ class TaskDateTime:
 				"\n po: {po_date}    {po_timestamp}>"
 				).format(**self.__dict__)
 
-from qshot.apps.qrectal.qshot_helpers import get_qshot_data
+from qshot.programs.projectal.qshot_helpers import get_qshot_data
 ERRORS = []
 WARNINGS = []
 
@@ -98,7 +98,7 @@ def _fetch_po_task(uuId, staff=True):
 	po_task = po_task[0]
 	return po_task
 
-from  qshot.apps.qrectal.cache import CALENDAR
+from  qshot.programs.projectal.cache import CALENDAR
 
 def sync_task(
 		qs_task, po_task=None, set_description=True,

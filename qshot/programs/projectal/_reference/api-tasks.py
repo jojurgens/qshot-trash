@@ -30,7 +30,7 @@ use the `links` parameter in the `get()` method.
 
 from projectal import Task, Staff, Location,  api
 from projectal.entity import Entity
-import qshot.apps.qrectal.bootstrap as bs
+import qshot.programs.projectal.bootstrap as bs
 
 # Fetch tasks with linked staff and predecessors
 ### This will involve...
@@ -248,7 +248,7 @@ with timing():
 # Full query (wuthout links)
 sys.exit(0)
 from projectal import Task
-import qshot.apps.qrectal.bootstrap as bs
+import qshot.programs.projectal.bootstrap as bs
 
 """
 Normal Python api query

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
-from  qshot.apps.qrectal.cache import CALENDAR
+from  qshot.programs.projectal.cache import CALENDAR
 
 
 HOURS_PER_DAY = 8  # 8-hour workday

@@ -8,8 +8,8 @@ import datetime as dt
 from projectal import api
 from projectal import Task, Staff, TaskTemplate
 from projectal.enums import Currency, ConstraintType, TaskType
-import qshot.apps.qrectal.bootstrap
-import qshot.apps.qrectal.cache as cache
+import qshot.programs.projectal.bootstrap
+import qshot.programs.projectal.cache as cache
 
 ####from projectal import Staff
 ####Staff.query(
@@ -57,10 +57,10 @@ def link_tasks(daddy, child):
 from qshot.lib.timedate import seconds_to_string
 from qshot.config.tasks.status import Status
 from qshot.api import execute_query
-from qshot.apps.qrectal.bootstrap import ProjectIds
-from qshot.apps.qrectal.qshot_helpers import get_qshot_data
-from qshot.apps.qrectal.simple_model import PoStaff, PoStage, Cache
-from qshot.apps.qrectal.cache import STAGES, STATUSES
+from qshot.programs.projectal.bootstrap import ProjectIds
+from qshot.programs.projectal.qshot_helpers import get_qshot_data
+##from qshot.programs.projectal.simple_model import PoStaff, PoStage, Cache
+from qshot.programs.projectal.cache import STAGES, STATUSES, PROJECT_UID, SEQTASK_ROOT
 
 
 START = time.time()
@@ -69,65 +69,153 @@ qstask = m.Task.find_one(m.Task.id==319369)
 
 
 PROJECTCODE = 'fullgass'
-PROJECT_UID = {
-    'bukkene2': 'f1c6b1c0-0c7d-402a-b5cb-ce2ed759ead1',
-    'sabeltann2': '47dc5c51-83cc-4aae-b5f2-df1e703b13a9',
-    'fullgass': 'cb3856ce-b7ce-4ba8-a0b5-36c268f63c93',
-}
-SEQTASK_ROOT = {
-    'bukkene2': 'fae7d21e-bf37-420b-b0d3-0848aa4eb37b',
-    'sabeltann2': '3b4f8d4c-de75-400a-a4a0-e24ec9cc27fe',
-    'fullgass': 'b2c17451-30c4-43cf-a0af-21427c5d25b8'
-}
+##PROJECT_UID = {
+##    'bukkene2': 'f1c6b1c0-0c7d-402a-b5cb-ce2ed759ead1',
+##    'sabeltann2': '47dc5c51-83cc-4aae-b5f2-df1e703b13a9',
+##    'fullgass': 'cb3856ce-b7ce-4ba8-a0b5-36c268f63c93',
+##}
+##SEQTASK_ROOT = {
+##    'bukkene2': 'fae7d21e-bf37-420b-b0d3-0848aa4eb37b',
+##    'sabeltann2': '3b4f8d4c-de75-400a-a4a0-e24ec9cc27fe',
+##    'fullgass': 'b2c17451-30c4-43cf-a0af-21427c5d25b8'
+##}
 
 # Get the Qshot data
 ERRORS = []
 
+
+class PissPusher:
+    def __init__(self, projectcode:str):
+        self.projectcode = projectcode
+        self.qshot_data = []
+
+    def fetch_qshot_data(self):
+        """
+        Qshot Data is list of dicts representing Qshot sequences like this: ::
+
+          {'id': 5217,
+          'code': 'q001.0',
+          'title': 'One man show 1/3',
+          'status': 'ip',
+          'shot_count': 13,
+          'cut_duration': 1370,
+          'seconds': '57.08',
+          'sequence_type': 'Act 1',
+          'pj': 'ea6e78da-40f9-4a68-ae1f-7806aa6a382b',
+          'tasks': [<QsTask 'q001.0_anim', 'ip', bid: 23.0 - chris.lampropoulos>,
+                    <QsTask 'q001.0_cfx', 'wtg', bid: None>,
+                    <QsTask 'q001.0_vfx', 'omt', bid: None>,
+                    <QsTask 'q001.0_shottd', 'wtg', bid: 0.52>,
+                    <QsTask 'q001.0_light', 'wtg', bid: 3.25>,
+                    <QsTask 'q001.0_comp', 'wtg', bid: 3.25>]}
+
+        Each sequence maps to a Summary Task in Projectal.
+
+        Then the task objects in the Qshot data look like this: ::
+
+          {'id': 357413,
+          'code': 'q001.0_anim',
+          'step': 'anim',
+          'status': 'ip',
+          'bid_days': 23.0,
+          'days_adjust': None,
+          'start_date': datetime.datetime(2024, 9, 30, 0, 0),
+          'due_date': datetime.datetime(2024, 11, 18, 0, 0),
+          'pj': '793ef1d4-83a1-410a-8a82-5097e18fc2ea',
+          'users': [{'id': 1019,
+                     'pj': '0cf44310-9532-4372-9974-0c4a761efcc4',
+                     'login': 'chris.lampropoulos'}]}
+
+        """
+        self.qshot_data = get_qshot_data(self.projectcode)
+        return self.qshot_data
+
+
+class SequenceTask:
+    """Represents a sequence task in Projectal."""
+    """
+
+    seqdata = {
+        'name':           f"{sequence['code']} - {sequence['title']}",
+        'identifier':     f"seq/{sequence['id']}",
+        'parent':         (
+            cache.ACTS.get(sequence['sequence_type'].replace(' ', '').lower())
+            or cache.ACTS['other']
+        ),
+        "constraintType": ConstraintType.ASAP,
+        'taskType':       TaskType.Project,
+        'shotcount':      sequence['shot_count'],
+        'seq_seconds':    sequence['seconds'],
+        'seq':            sequence['code']
+    }
+    """
+
+    def __init__(
+            self,
+            name: str,
+            identifier: str,
+            parent: str,
+            shotcount: int,
+            seq_seconds: int,
+            seq: str,
+            constraintType: str = ConstraintType.ASAP,
+            taskType: str = TaskType.Project,
+        ) -> None:
+        self.name = name
+        self.identifier = identifier
+        self.parent = parent
+        self.constraint_type = constraintType
+        self.task_type = taskType
+        self.shotcount = shotcount
+        self.seq_seconds = seq_seconds
+        self.seq = seq
+
+
+REFACTOR_MEGA_BOO = True
 def ding_dong_daddy(QSHOT_DATA:list[dict]=None):
-    if not QSHOT_DATA:
-        QSHOT_DATA = get_qshot_data(PROJECTCODE)
+    self = PissPusher(PROJECTCODE)
+    QSHOT_DATA = self.fetch_qshot_data()
+    #if not QSHOT_DATA:
+    #    QSHOT_DATA = get_qshot_data(PROJECTCODE)
+    def create_missing_seqs():
+        new_sequences = []
+        for i, sequence in enumerate(QSHOT_DATA):
+            # Loop through all Qshot sequences and look for any seqs that need to be created in Projectal
+##            seqtype = sequence['sequence_type']
+
+            # Only include production sequences (redundant debug)
+            if sequence['sequence_type']=='Qshot Test':
+                continue
+
+            if REFACTOR_MEGA_BOO:
+                seq_object = SequenceTask(
+                    name=sequence['title'],
+                    identifier=sequence['code'],
+                    parent=SEQTASK_ROOT[PROJECTCODE],
+                    constraintType=ConstraintType.ASAP,
+                    taskType=TaskType.Project,
+                    shotcount=sequence['shot_count'],
+                    seq_seconds=sequence['seconds'],
+                    seq=sequence['code']
+                )
+                new_sequences.append(seq_object)
+
+            if not sequence['pj']:
+                # Create a sequence task if one doesnt exist
+                if not sequence['pj']:
+                    sequence = po_seq = seq = create_sequence(sequence)
+                    sequence['pj'] = po_seq['uuId']
+    new_sequences = create_missing_seqs()
+    if new_sequences:
+        # commit any new sequences to projectal. Or can that wait?
+        new_sequences
 
     for i, sequence in enumerate(QSHOT_DATA):
-        """
-        QSHOT_DATA is list of dicts like this:
-        {'id': 5217,
-        'code': 'q001.0',
-        'title': 'One man show 1/3',
-        'status': 'ip',
-        'shot_count': 13,
-        'cut_duration': 1370,
-        'seconds': '57.08',
-        'sequence_type': 'Act 1',
-        'pj': 'ea6e78da-40f9-4a68-ae1f-7806aa6a382b',
-        'tasks': [<QsTask 'q001.0_anim', 'ip', bid: 23.0 - chris.lampropoulos>,
-                  <QsTask 'q001.0_cfx', 'wtg', bid: None>,
-                  <QsTask 'q001.0_vfx', 'omt', bid: None>,
-                  <QsTask 'q001.0_shottd', 'wtg', bid: 0.52>,
-                  <QsTask 'q001.0_light', 'wtg', bid: 3.25>,
-                  <QsTask 'q001.0_comp', 'wtg', bid: 3.25>]}
+        # Loop through sequences again, but this time, deal wioth the individual tasks on each sequence
 
-        And task objects have data like this:
-        {'id': 357413,
-        'code': 'q001.0_anim',
-        'step': 'anim',
-        'status': 'ip',
-        'bid_days': 23.0,
-        'days_adjust': None,
-        'start_date': datetime.datetime(2024, 9, 30, 0, 0),
-        'due_date': datetime.datetime(2024, 11, 18, 0, 0),
-        'pj': '793ef1d4-83a1-410a-8a82-5097e18fc2ea',
-        'users': [{'id': 1019,
-                   'pj': '0cf44310-9532-4372-9974-0c4a761efcc4',
-                   'login': 'chris.lampropoulos'}]}
-
-        """
-        if not sequence['pj']:
-            seqtype = sequence['sequence_type']
-            if not (sequence['sequence_type'].lower().startswith('act') or seqtype =='Qshot Test'):
-                continue  # pragma: no cover
-            # Create a sequence task if one doesnt exist
-            po_seq = seq = create_sequence(sequence)
-            sequence['pj'] = po_seq['uuId']
+        # Only include production sequences (redundant debug)
+        if sequence['sequence_type']=='Qshot Test':
+            continue
 
         seq_tasks = {}
 
@@ -136,7 +224,8 @@ def ding_dong_daddy(QSHOT_DATA:list[dict]=None):
 
         for i, qstask in enumerate(sequence.get('tasks', [])):
             if qstask['step'] == 'vfx':
-                qstask['step'] = 'fx'  # pragma: no cover
+                raise ValueError('vfx should be fx')#['step'] = 'fx'  # pragma: no cover
+
             # Create individual step tasks under the sequence task
             seq_tasks[qstask['step']] = create_task(qstask, sequence)
 

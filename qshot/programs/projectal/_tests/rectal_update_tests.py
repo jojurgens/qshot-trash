@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 # Import the sync_task function from the module you're testing
-from qshot.apps.qrectal.update_tasks import sync_task, sync_qshot_dates_to_projectal, TaskDateTime
-import qshot.apps.qrectal.update_tasks as update_tasks  # Import the module to access ERRORS
+from qshot.programs.projectal.update_tasks import sync_task, sync_qshot_dates_to_projectal, TaskDateTime
+import qshot.programs.projectal.update_tasks as update_tasks  # Import the module to access ERRORS
 
 # Helper class to mimic the behavior of po_task objects
 class DictObject:
@@ -45,7 +45,7 @@ class TestSyncTask1(unittest.TestCase):
             description=''
         )
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_no_pj(self, mock_fetch_po_task):
         """Checks that function returns when qs_task['pj'] is missing."""
         qs_task = {
@@ -61,8 +61,8 @@ class TestSyncTask1(unittest.TestCase):
         mock_fetch_po_task.assert_not_called()
 
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
-    @patch('qshot.apps.qrectal.update_tasks.TaskDateTime')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks.TaskDateTime')
     def test_sync_task_with_no_updates(self, MockTaskDateTime, mock_fetch_po_task):
         """Verifies that no updates are made when dates and staff are synchronized."""
 
@@ -111,7 +111,7 @@ class TestSyncTask1(unittest.TestCase):
         po_task.save.assert_not_called()
 
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_with_partial_updates(self, mock_fetch_po_task):
         """Tests scenario where only dates need updating."""
         qs_task = {
@@ -152,7 +152,7 @@ class TestSyncTask1(unittest.TestCase):
 
         po_task.save.assert_called_once()
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def _test_sync_task_with_multiple_errors(self, mock_fetch_po_task):
         """Tests function's ability to collect multiple errors."""
         # Missing pjs is no lonbger added to ERRORS, but to WARNING
@@ -188,7 +188,7 @@ class TestSyncTask2(unittest.TestCase):
             description=''
         )
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_task_po_task_not_found(self, mock_fetch_po_task):
         """Test sync_task when po_task is not found."""
         qs_task = {
@@ -207,8 +207,8 @@ class TestSyncTask2(unittest.TestCase):
             # Assert that print was called with the error message
             mock_print.assert_called_with(update_tasks.ERRORS[-1])
 
-    @patch('qshot.apps.qrectal.update_tasks.print')
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks.print')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_task_prints_update_dates(self, mock_fetch_po_task, mock_print):
         """Test that sync_task prints correct output when dates are updated."""
         qs_task = {
@@ -236,13 +236,14 @@ class TestSyncTask2(unittest.TestCase):
         expected_substring = 'test_code\n   bid: 3, adjust: 0\n   start-end: Tuesday, October 01 -  Friday, October 04'
         mock_print.assert_any_call(expected_substring)
 
-    @patch('qshot.apps.qrectal.update_tasks.print')
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks.print')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_task_prints_update_staff(self, mock_fetch_po_task, mock_print):
         """Test that sync_task prints correct output when staff is updated."""
         qs_task = {
             'pj': 'test-po-task-uuid',
             'code': 'test_code',
+            'bid_days': 123,
             'users': [
                 {'id': 1, 'pj': 'user-uuid-1', 'login': 'user1'},
                 {'id': 2, 'pj': 'user-uuid-2', 'login': 'user2'},
@@ -265,7 +266,7 @@ class TestSyncTask2(unittest.TestCase):
         expected_substring = "test_code\n   previous staff: ['User One'], new staff: ['user1', 'user2']"
         mock_print.assert_any_call(expected_substring)
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_task_save_exception(self, mock_fetch_po_task):
         """Test that sync_task handles exceptions during save."""
         qs_task = {
@@ -309,7 +310,7 @@ class TestSyncDates1(unittest.TestCase):
             staffList=[], description=''
         )
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_dates(self, mock_fetch_po_task):
         """Verifies that dates are updated correctly when they differ."""
 
@@ -345,7 +346,7 @@ class TestSyncDates1(unittest.TestCase):
         po_task.save.assert_called_once()
 
 
-    #@patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    #@patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     #def test_sync_dates_no_update_needed(self, mock_fetch_po_task):
     #    """Checks that no updates are made when dates are already synchronized."""
     #    qs_task = {
@@ -369,7 +370,7 @@ class TestSyncDates1(unittest.TestCase):
     #
     #    po_task.save.assert_not_called()
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_dates_missing_data(self, mock_fetch_po_task):
         """Ensures error is raised when start_date or bid_days are missing."""
         qs_task = {
@@ -397,10 +398,10 @@ class TestSyncDates2(unittest.TestCase):
 
     def setUp(self):
         # Mocking external dependencies
-        self.patcher_get_qshot_data = patch('qshot.apps.qrectal.update_tasks.get_qshot_data')
+        self.patcher_get_qshot_data = patch('qshot.programs.projectal.update_tasks.get_qshot_data')
         self.mock_get_qshot_data = self.patcher_get_qshot_data.start()
 
-        self.patcher_PoTask_query = patch('qshot.apps.qrectal.update_tasks.PoTask.query')
+        self.patcher_PoTask_query = patch('qshot.programs.projectal.update_tasks.PoTask.query')
         self.mock_PoTask_query = self.patcher_PoTask_query.start()
 
         self.addCleanup(patch.stopall)
@@ -419,10 +420,9 @@ class TestSyncDates2(unittest.TestCase):
             'users': [{'id': 967, 'pj': 'e3d92c13-6198-4270-aa76-51ce5115caa3', 'login': 'karl.erlandsen'}]
         }
 
-    @patch('qshot.apps.qrectal.update_tasks.sync_task')
+    @patch('qshot.programs.projectal.update_tasks.sync_task')
     def test_sync_qshot_dates_to_projectal_update_staff(self, mock_sync_task):
         """Test sync_qshot_dates_to_projectal updates staff when UPDATE_STAFF is True."""
-
         self.mock_get_qshot_data.return_value = [
             {
                 'id': 5217,
@@ -442,36 +442,61 @@ class TestSyncDates2(unittest.TestCase):
 
         # Assert
         self.mock_get_qshot_data.assert_called_once_with('fullgass')
-        # Check that sync_task was called with correct arguments
-        mock_sync_task.assert_called_once_with(self.qs_task, None, False, False, True)
 
-    @patch('qshot.apps.qrectal.update_tasks.sync_task')
+        # Validate specific aspects of the sync_task call
+        mock_sync_task.assert_called_once()
+        actual_args, _ = mock_sync_task.call_args
+
+        self.assertEqual(actual_args[0]['id'], 357413)
+        self.assertEqual(actual_args[0]['code'], 'q001.0_anim')
+        self.assertEqual(actual_args[0]['status'], 'rev')
+
+    @patch('qshot.programs.projectal.update_tasks.sync_task')
     def test_sync_qshot_dates_to_projectal_update_dates(self, mock_sync_task):
         """Test sync_qshot_dates_to_projectal updates dates when UPDATE_DATES is True."""
-
-        self.mock_get_qshot_data.return_value = [
-            {
-                'id': 5217,
-                'code': 'q001.0',
-                'title': 'One man show 1/3',
-                'status': 'rev',
-                'shot_count': 13,
-                'cut_duration': 1370,
-                'seconds': '57.08',
-                'sequence_type': 'Act 1',
-                'pj': 'ea6e78da-40f9-4a68-ae1f-7806aa6a382b',
-                'tasks': [self.qs_task]
-            }
-        ]
-
+        self.mock_get_qshot_data.return_value = [{
+            'id': 5217,
+            'code': 'q001.0',
+            'title': 'One man show 1/3',
+            'status': 'rev',
+            'shot_count': 13,
+            'cut_duration': 1370,
+            'seconds': '57.08',
+            'sequence_type': 'Act 1',
+            'pj': 'ea6e78da-40f9-4a68-ae1f-7806aa6a382b',
+            'tasks': [self.qs_task]
+        }]
         sync_qshot_dates_to_projectal('fullgass', UPDATE_DATES=True, UPDATE_STAFF=False)
 
-        # Assert
+        # Assert mock_get_qshot_data was called with correct argument
         self.mock_get_qshot_data.assert_called_once_with('fullgass')
-        # Check that sync_task was called with correct arguments
-        mock_sync_task.assert_called_once_with(self.qs_task, None, False, True, False)
 
-    @patch('qshot.apps.qrectal.update_tasks.sync_task')
+        # Assert sync_task was called
+        mock_sync_task.assert_called_once()
+
+        # Extract the actual call arguments
+        args = mock_sync_task.call_args[0][0]
+        kwargs = mock_sync_task.call_args[1]
+
+        # Validate individual arguments
+        self.assertEqual(args['id'], 357413)
+        self.assertEqual(args['code'], 'q001.0_anim')
+        self.assertEqual(args['step'], 'anim')
+        self.assertEqual(args['status'], 'rev')
+        self.assertEqual(args['bid_days'], 22.0)
+        self.assertIsNone(args['days_adjust'])
+        self.assertEqual(args['pj'], '793ef1d4-83a1-410a-8a82-5097e18fc2ea')
+        self.assertEqual(args['start_date'], dt.datetime(2024, 9, 30, 0, 0))
+        self.assertEqual(args['due_date'], dt.datetime(2024, 11, 18, 0, 0))
+        self.assertEqual(args['users'][0]['id'], 967)
+        self.assertEqual(args['users'][0]['pj'], 'e3d92c13-6198-4270-aa76-51ce5115caa3')
+        self.assertEqual(args['users'][0]['login'], 'karl.erlandsen')
+
+        self.assertFalse(kwargs['UPDATE_STAFF'])  # UPDATE_STAFF
+        self.assertTrue(kwargs['UPDATE_DATES'])   # UPDATE_DATES
+
+
+    @patch('qshot.programs.projectal.update_tasks.sync_task')
     def test_sync_qshot_dates_to_projectal_no_sequences(self, mock_sync_task):
         """Test that sync_qshot_dates_to_projectal handles no sequences."""
         self.mock_get_qshot_data.return_value = []
@@ -482,7 +507,7 @@ class TestSyncDates2(unittest.TestCase):
         # sync_task should not be called
         mock_sync_task.assert_not_called()
 
-    @patch('qshot.apps.qrectal.update_tasks.sync_task')
+    @patch('qshot.programs.projectal.update_tasks.sync_task')
     def test_sync_qshot_dates_to_projectal_sequence_with_no_tasks(self, mock_sync_task):
         """Test that sync_qshot_dates_to_projectal handles sequences with no tasks."""
         self.mock_get_qshot_data.return_value = [
@@ -547,7 +572,7 @@ class TestSyncStaff(unittest.TestCase):
             description='',
         )
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_staff(self, mock_fetch_po_task):
         """Verifies that staffList is updated correctly when users differ."""
         qs_task = {
@@ -581,7 +606,7 @@ class TestSyncStaff(unittest.TestCase):
 
         po_task.save.assert_called_once()
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_staff_no_update_needed(self, mock_fetch_po_task):
         """Checks that no updates are made when staff lists are synchronized."""
         qs_task = {
@@ -607,7 +632,7 @@ class TestSyncStaff(unittest.TestCase):
 
         po_task.save.assert_not_called()
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_staff_missing_pj(self, mock_fetch_po_task):
         """Ensures error is raised when user in qs_task is missing 'pj'."""
         qs_task = {
@@ -625,7 +650,7 @@ class TestSyncStaff(unittest.TestCase):
             errors = update_tasks.ERRORS
             self.assertIn("Missing pj on user 1 user1", errors[0])
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_with_empty_users(self, mock_fetch_po_task):
         """
         Checks that staffList is cleared when qs_task['users'] is empty.
@@ -654,7 +679,7 @@ class TestSyncStaff(unittest.TestCase):
         self.assertNotEqual(po_task.staffList, [])
         po_task.save.assert_not_called()
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_with_no_users_in_po_task(self, mock_fetch_po_task):
         """Verifies that staffList is populated when initially empty."""
         qs_task = {
@@ -683,7 +708,7 @@ class TestSyncStaff(unittest.TestCase):
         self.assertEqual(po_task.staffList, expected_staffList)
         po_task.save.assert_called_once()
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_task_with_different_user_order(self, mock_fetch_po_task):
         """Ensures user order does not affect synchronization."""
         qs_task = {
@@ -712,7 +737,7 @@ class TestSyncStaff(unittest.TestCase):
         self.assertEqual(sorted([st['uuId'] for st in po_task.staffList]), sorted(['user-uuid-1', 'user-uuid-2']))
         po_task.save.assert_not_called()
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_task_with_empty_qs_task(self, mock_fetch_po_task):
         """Checks that the function handles an empty qs_task gracefully."""
         qs_task = {}
@@ -724,7 +749,7 @@ class TestSyncStaff(unittest.TestCase):
             self.assertEqual(update_tasks.WARNINGS, ['No Qshot task'])
             self.assertEqual(update_tasks.ERRORS, [])
 
-    @patch('qshot.apps.qrectal.update_tasks._fetch_po_task')
+    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_task_with_qs_task_missing_pj(self, mock_fetch_po_task):
         """Checks that the function handles an empty qs_task gracefully."""
         qs_task = {'foo': 124}

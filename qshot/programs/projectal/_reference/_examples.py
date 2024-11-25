@@ -1,52 +1,57 @@
 import projectal
 from projectal import Project, Task, Staff, Stage
-from projectal.entities.project import Project
-from projectal.entities.task import Task
-from projectal.entities.stage import Stage
-from projectal import Staff
-import qshot.apps.qrectal.bootstrap as bs
-from qshot.apps.qrectal.simple_model import PoTask, PoStaff, PoStage, PoProject # type: ignore
-stages = Stage.get(Stage.list())
-##[st['name'] for st in stages]
-FULLGASS = bs.FULLGASS
-
-from qshot.sql.model import User
-users = User.find()
-users_by_id = {u.id: u for u in users}
-
-staff = PoStaff.get_all()#(Staff.list())
-staff_by_identifer = {s.identifier: s for s in staff}
+from qshot.programs.projectal import bootstrap
+##from projectal.entities.project import Project
+##from projectal.entities.task import Task
+##from projectal.entities.stage import Stage
+##from projectal import Staff
+##import qshot.programs.projectal.bootstrap as bs
+##from qshot.programs.projectal.simple_model import PoTask, PoStaff, PoStage, PoProject # type: ignore
+##stages = Stage.get(Stage.list())
+####[st['name'] for st in stages]
+##FULLGASS = bs.FULLGASS
 
 
-for user in users:
-    match: PoStaff = staff_by_identifer.get(str(user.id))
-    if match:
-        user.title = match.uuId
-        print(user, match)
-user.commit()
+def __sync_staff_users():
+    # Get all staff
+    staff = Staff.get(Staff.list())
+    staff = sorted(staff, key=lambda x: x['name'])
+    staff_by_identifer = {stf.uuId
+    # Get Qshot sqlalchemy users
+    from qshot.sql.model import User
+    users = User.find()
+    users_by_id = {u.id: u for u in users}
 
 
+    for user in users:
+        match: PoStaff = staff_by_identifer.get(str(user.id))
+        if match and 3:
+            user.pj   = match.uuId
+            print(user, match)
+    user.commit()
 
-from qshot.apps.qrectal.simple_model import PoTask, PoStaff, PoStage, PoProject # type: ignore
 
-# Get list of project ids
-# Figuring out list() and get() here took a while
-project_ids: list[str] = Project.list()
-
-# Use the `get()` method to expand into full Project objects
-projectlist: list[Project] = Project.get(project_ids)
+##
+##from qshot.programs.projectal.simple_model import PoTask, PoStaff, PoStage, PoProject # type: ignore
+##
+### Get list of project ids
+### Figuring out list() and get() here took a while
+##project_ids: list[str] = Project.list()
+##
+### Use the `get()` method to expand into full Project objects
+##projectlist: list[Project] = Project.get(project_ids)
 
 
 ## Get tasks with project FULLGASS AND links to staff and predecessors
 tasks = Task.query(
-	filter=[["TASK.projectRef", "eq", FULLGASS]],
+	filter=[["TASK.projectRef", "eq", bootstrap.FULLGASS]],
 	links=['staff', 'predecessor_task', 'stage']
 )
 
 
 tasks[0]
 
-from qshot.apps.qrectal import simple_model
+from qshot.programs.projectal import simple_model
 BOOGERS = simple_model.process_task_query_result(tasks)
 BOOGERS.print_task_hierarchy()
 

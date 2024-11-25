@@ -4,9 +4,9 @@ os.environ['MYSQL_UNITTEST'] = '1'
 
 import unittest
 from unittest.mock import patch, MagicMock
-from qshot.apps.qrectal import pusher
-from qshot.apps.qrectal import update_tasks
-module = 'qshot.apps.qrectal.pusher'
+from qshot.programs.projectal import pusher
+from qshot.programs.projectal import update_tasks
+module = 'qshot.programs.projectal.pusher'
 
 class TestPusher(unittest.TestCase):
 
@@ -40,7 +40,7 @@ class TestPusher(unittest.TestCase):
             'shot_count': 143,
             'cut_duration': 13293,
             'seconds': '553',
-            'sequence_type': 'Qshot Test',
+            'sequence_type': 'Act1',
             'pj': '',
             'tasks': []
         }
@@ -192,57 +192,76 @@ class TestLinkTasks(TestPusher):
         mock_reraise.assert_called_once_with(*mock_exc_info())
 
     def test_ding_dong_daddy_task_dependencies(self):
-        """Test ding_dong_daddy handles task dependencies correctly"""
-        # Set up QSHOT_DATA with multiple tasks
-        tasks = [
-            {'id': 1, 'code': 'seq_anim', 'step': 'anim', 'pj': None},  # Ensure 'pj' is None
-            {'id': 2, 'code': 'seq_cfx', 'step': 'cfx', 'pj': None},
-            {'id': 3, 'code': 'seq_fx', 'step': 'fx', 'pj': None},
-            {'id': 4, 'code': 'seq_shottd', 'step': 'shottd', 'pj': None},
-            {'id': 5, 'code': 'seq_light', 'step': 'light', 'pj': None},
-            {'id': 6, 'code': 'seq_comp', 'step': 'comp', 'pj': None},
+        """Test ding_dong_daddy handles task dependencies for multiple sequences correctly"""
+        # Set up QSHOT_DATA with multiple sequences and tasks
+        sequences = [{
+                'id': 100,
+                'code': 'seq1',
+                'title': 'Test Sequence 1',
+                'status': 'omt',
+                'shot_count': 10,
+                'cut_duration': 1000,
+                'seconds': '100',
+                'sequence_type': 'Act1',
+                'pj': '',
+                'tasks': [
+                    {'id': 1, 'code': 'seq1_anim', 'step': 'anim', 'pj': None},
+                    {'id': 2, 'code': 'seq1_cfx', 'step': 'cfx', 'pj': None},
+                    {'id': 3, 'code': 'seq1_fx', 'step': 'fx', 'pj': None},
+                    {'id': 4, 'code': 'seq1_shottd', 'step': 'shottd', 'pj': None},
+                    {'id': 5, 'code': 'seq1_light', 'step': 'light', 'pj': None},
+                    {'id': 6, 'code': 'seq1_comp', 'step': 'comp', 'pj': None},
+                ]
+            }, {
+                'id': 101,
+                'code': 'seq2',
+                'title': 'Test Sequence 2',
+                'status': 'omt',
+                'shot_count': 5,
+                'cut_duration': 500,
+                'seconds': '50',
+                'sequence_type': 'Act2',
+                'pj': '',
+                'tasks': [
+                    {'id': 7, 'code': 'seq2_anim', 'step': 'anim', 'pj': None},
+                    {'id': 8, 'code': 'seq2_cfx', 'step': 'cfx', 'pj': None},
+                    {'id': 9, 'code': 'seq2_fx', 'step': 'fx', 'pj': None},
+                    {'id': 10, 'code': 'seq2_shottd', 'step': 'shottd', 'pj': None},
+                    {'id': 11, 'code': 'seq2_light', 'step': 'light', 'pj': None},
+                    {'id': 12, 'code': 'seq2_comp', 'step': 'comp', 'pj': None},
+                ]
+            }
         ]
-        sequence = {
-            'id': 100,
-            'code': 'seq',
-            'title': 'Test Sequence',
-            'status': 'omt',
-            'shot_count': 10,
-            'cut_duration': 1000,
-            'seconds': '100',
-            'sequence_type': 'Qshot Test',
-            'pj': '',
-            'tasks': tasks
-        }
-
+        self.mock_get_qshot_data.return_value = sequences
         # Mock create_task to return tasks with uuId based on step
         def mock_create_task(qstask, sequence, force=False):
             return {'uuId': qstask['step'] + '-uuid'}
 
-        with patch(module+'.create_task', side_effect=mock_create_task) as mock_create_task:
-            with patch(module+'.link_tasks') as mock_link_tasks:
-                pusher.ding_dong_daddy([sequence])
+        with patch(module + '.create_task', side_effect=mock_create_task) as mock_create_task:
+            with patch(module + '.link_tasks') as mock_link_tasks:
+                pusher.ding_dong_daddy(sequences)
 
                 # Verify that tasks were created
-                self.assertEqual(mock_create_task.call_count, len(tasks))
+                self.assertEqual(mock_create_task.call_count, sum(len(seq['tasks']) for seq in sequences))
 
-                # Verify that link_tasks was called with correct dependencies
+                # Verify that link_tasks was called with correct dependencies for all sequences
                 expected_calls = [
-                    # anim -> cfx
+                    # Sequence 1
                     (({'uuId': 'anim-uuid'}, {'uuId': 'cfx-uuid'}),),
-                    # anim -> fx
                     (({'uuId': 'anim-uuid'}, {'uuId': 'fx-uuid'}),),
-                    # cfx -> shottd
                     (({'uuId': 'cfx-uuid'}, {'uuId': 'shottd-uuid'}),),
-                    # fx -> light
                     (({'uuId': 'fx-uuid'}, {'uuId': 'light-uuid'}),),
-                    # shottd -> light
                     (({'uuId': 'shottd-uuid'}, {'uuId': 'light-uuid'}),),
-                    # light -> comp
+                    (({'uuId': 'light-uuid'}, {'uuId': 'comp-uuid'}),),
+                    # Sequence 2
+                    (({'uuId': 'anim-uuid'}, {'uuId': 'cfx-uuid'}),),
+                    (({'uuId': 'anim-uuid'}, {'uuId': 'fx-uuid'}),),
+                    (({'uuId': 'cfx-uuid'}, {'uuId': 'shottd-uuid'}),),
+                    (({'uuId': 'fx-uuid'}, {'uuId': 'light-uuid'}),),
+                    (({'uuId': 'shottd-uuid'}, {'uuId': 'light-uuid'}),),
                     (({'uuId': 'light-uuid'}, {'uuId': 'comp-uuid'}),)
                 ]
                 mock_link_tasks.assert_has_calls(expected_calls, any_order=True)
-
 
 
 if __name__ == '__main__':

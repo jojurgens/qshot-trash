@@ -1,6 +1,7 @@
 """
-Simplified Classes for somne Projectal data types. The original
-classes have so much noise it's hard to read the contenst of eachinstance.
+Simplified Classes for somne Projectal data types. Thse are constructed when fetching objects
+directly via api.post, rather than going through the full Projectal Python api.
+
 - Adds datetime versions of timestamp columns
 
 - **Linked Entities**:
@@ -14,37 +15,6 @@ classes have so much noise it's hard to read the contenst of eachinstance.
 - **Repr Method**: Provides a readable string representation for debugging.
 
 
-### AllBoogers Class
-
-- **Purpose**: Stores all instances of tasks, staff, and projects, keyed by their `uuId`.
-- **Methods**:
-  - `add_task()`, `add_staff()`, `add_project()`: Add entities to the respective dictionaries.
-  - `task()`, `staff()`, `project()`: Retrieve entities by `uuId`.
-  - `filter_tasks()`: Filters tasks based on provided keyword arguments.
-    - Iterates over all tasks and checks if they match all provided criteria.
-- **Repr Method**: Provides a summary of the stored entities for debugging.
-
-### Processing Task Query Results
-
-- **Function**: `process_task_query_result(task_query_result)`
-  - **Purpose**: Processes a list of task data dictionaries and populates the `AllBoogers` instance.
-  - **Logic**:
-    - Iterates over each task data in the query result.
-    - Checks if the task already exists in `AllBoogers` to avoid duplication.
-    - Creates a new `PoTask` instance and adds it to `AllBoogers`.
-    - The `PoTask` initialization handles linked staff and tasks.
-
-
-## Handling Duplicates and Reusing Instances
-
-- **Avoiding Duplicates**: Before creating a new instance of `PoTask`
-   or `PoStaff`, the code checks if an instance with the same `uuId`
-  already exists in `AllBoogers`.
-- **Reusing Instances**: If an instance already exists, it is reused, ensuring that
-   entities like staff members linked to multiple tasks are represented by the same object.
-- **Recursion and Cyclic Dependencies**: The code handles recursive relationships
-   by checking for existing instances before creating new ones. This prevents
-  infinite recursion in the case of cyclic dependencies.
 
 ## Converting Timestamps to Datetime
 
@@ -82,12 +52,38 @@ class PoStaff(object):
     """Simplified Staff class containing relevant staff data. """
 
     def __init__(self, data: Dict[str, Any]):
-        """ sample data:
-        {'uuId': 'bd8d7c9f-47ac-4e95-8865-4246dbec4bf8', 'name': 'David Beer', 'email': 'david.beer@qvisten.no',
-        'firstName': 'David', 'lastName': 'Beer', 'staffType': 'Full Time', 'position': 'Animator',
-        'payFrequency': 'Monthly', 'payAmount': 0.0, 'payCurrency': 'NOK',
-        'startDate': '1970-01-01', 'endDate': '2050-12-31', 'genericStaff': False, 'resourceQuota': 1, 'resourceLink': {}, 'phones': [], 'websites': [], 'socials': [], 'identifier': '913', '_unknown': {'color': '#fff45d'}}
+        """ Sample data *commented out data is discarded):
 
+        {'actualDuration': 1,
+        'autoScheduling': True,
+        'closeTime': 1728466200000,
+        #'color': '#f1e980',
+        'complexity': 'Medium',
+        'constraintType': 'As_soon_as_possible',
+        'description': 'Synced from Qshot: Nov 26, 2024 - 01:41:38,
+        'duration': 0,
+        'durationAUM': '',
+        'estimatedDuration': 0,
+        'estimatedTimeToComplete': 0,
+        'fixedDuration': 96,
+        'fullPath': 'Flaklypa - Full Gass\nSequences\nAct 1\n'q005.5 - Destructive plowing\nShotTD',
+        'identifier': 'tsk/374087',
+        'lockDuration': False,
+        'name': 'ShotTD',
+        #'order': -4533287356114125263,
+        'parent': '49335c55-0828-4816-9965-31970a4690a4',
+        'plannedProgress': 0.0,
+        'priority': 'High',
+        'progress': 0.0,
+        'projectRef': 'cb3856ce-b7ce-4ba8-a0b5-36c268f63c93',
+        'seq': 'q005.5',
+        'seq_seconds': 22,
+        'shotcount': 5,
+        'staffList': [],
+        'startTime': 1728466200000,
+        'taskType': 'Task',
+        'totalFixedDuration': 96,
+        'uuId': '999e8df9-9eb1-429d-8e83-7eb8d0ff0700'}
         """
         self.sourcedata: Staff = data
         data = data.copy()
@@ -125,43 +121,43 @@ class PoStaff(object):
         entities = sorted(entities, key=lambda x: x['name'])
         return list(map(cls, entities))
 
-from qshot.apps.qrectal.cache import STAGES, PoStage
+from qshot.programs.projectal.cache import STAGES, PoStage
 
 class PoTask:
     """Simplified Task class containing relevant task data."""
 
-    def __init__(self, data: Dict[str, Any], all_boogers: 'AllBoogers'):
-        self.uuId: str = data.get('uuId', '')
-        self.name: str =data.get('name', '')
-        self.color: str = data.get('color', '')
-        self.startTime: Optional[int] = data.get('startTime')
-        self.closeTime: Optional[int] = data.get('closeTime')
-        self.duration: int = data.get('duration', 0)
-        self.durationAUM: str = data.get('durationAUM', '')
-        self.progress: float = data.get('progress', 0.0)
-        self.taskType: str = data.get('taskType', '')
-        self.templateRef: str = data.get('templateRef', '')
-        self.estimatedTimeToComplete: int = data.get('estimatedTimeToComplete', 0)
-        self.fixedDuration: int = data.get('fixedDuration', 0)
-        self.estimatedDuration: int = data.get('estimatedDuration', 0)
-        self.actualDuration: int = data.get('actualDuration', 0)
-        self.plannedProgress: float = data.get('plannedProgress', 0.0)
+    def __init__(self, data: Dict[str, Any]):#, all_boogers: 'AllBoogers'):
+        self.uuId: str = data.pop('uuId', '')
+        self.name: str =data.pop('name', '')
+        self.color: str = data.pop('color', '')
+        self.startTime: Optional[int] = data.pop('startTime')
+        self.closeTime: Optional[int] = data.pop('closeTime')
+        self.duration: int = data.pop('duration', 0)
+        self.durationAUM: str = data.pop('durationAUM', '')
+        self.progress: float = data.pop('progress', 0.0)
+        self.taskType: str = data.pop('taskType', '')
+        self.templateRef: str = data.pop('templateRef', '')
+        self.estimatedTimeToComplete: int = data.pop('estimatedTimeToComplete', 0)
+        self.fixedDuration: int = data.pop('fixedDuration', 0)
+        self.estimatedDuration: int = data.pop('estimatedDuration', 0)
+        self.actualDuration: int = data.pop('actualDuration', 0)
+        self.plannedProgress: float = data.pop('plannedProgress', 0.0)
 
-        self.fullPath: str = data.get('fullPath', '')
+        self.fullPath: str = data.pop('fullPath', '')
         self.fullPathStr: str = self.fullPath.replace('\n', '--')
 
-        self.autoScheduling: bool = data.get('autoScheduling', False)
-        self.lockDuration: bool = data.get('lockDuration', False)
-        self.order: int = data.get('order', 0)
-        self.constraint: str = data.get('constraintType', '')
-        self.projectRef: str = data.get('projectRef', '')
-        self.parent: str = data.get('parent', '')
-        self.totalFixedDuration: int = data.get('totalFixedDuration', 0)
-        if data.get('stage'):
-            self.stage: PoStage = STAGES.get(data['stage']['uuId'], data['stage'])
+        self.autoScheduling: bool = data.pop('autoScheduling', False)
+        self.lockDuration: bool = data.pop('lockDuration', False)
+        self.order: int = data.pop('order', 0)
+        self.constraint: str = data.pop('constraintType', '')
+        self.projectRef: str = data.pop('projectRef', '')
+        self.parent: str = data.pop('parent', '')
+        self.totalFixedDuration: int = data.pop('totalFixedDuration', 0)
+        if 'stage' in data:#.get('stage'):
+            self.stage: PoStage = STAGES.pop(data['stage']['uuId'], data['stage'])
         else:
             self.stage = ''
-        self.childTasks: List[PoTask] = []
+##        self.childTasks: List[PoTask] = []
 ##        if data.get('stage'):
 ##            self.stage:PoStage = STAGES.get(data['stage']['uuId'], data['stage'])
 ##        else:PoStage
@@ -208,11 +204,11 @@ class PoTask:
             f" children: {[t.name for t in self.childTasks]})"
         )
 
-    def print_children(self):
-        # print childTasks recursively
-        for t in self.childTasks:
-            print(t)
-            t.print_children()
+##    def print_children(self):
+##        # print childTasks recursively
+##        for t in self.childTasks:
+##            print(t)
+##            t.print_children()
 
 class PoProject:
     """Simplified Project class containing relevant project data."""
@@ -248,134 +244,6 @@ class PoProject:
     def __repr__(self):
         return f"PoProject(uuId='{self.uuId}', name='{self.name}')"
 
-class AllBoogers:
-    """Class containing all instances of tasks, staff, and projects, keyed by uuId."""
-
-    def __init__(self):
-        self.tasks: Dict[str, PoTask] = {}
-        self.tasks_by_fullpath: Dict[str, 'PoTask'] = {}
-        self.staffs: Dict[str, PoStaff] = {}
-        self.staffs_by_name: Dict[str, PoStaff] = {}
-        self.projects: Dict[str, PoProject] = {}
-
-
-    def add_task(self, task: PoTask):
-        self.tasks[task.uuId] = task
-        assert task.fullPath not in self.tasks_by_fullpath
-        self.tasks_by_fullpath[task.fullPath] = task
-
-    def add_staff(self, staff: PoStaff):
-        self.staffs[staff.uuId] = staff
-        assert staff.name not in self.staffs_by_name
-
-    def add_project(self, project: PoProject):
-        self.projects[project.uuId] = project
-
-    def filter_tasks(self, **kwargs) -> List[PoTask]:
-        """
-        Filter tasks based on provided keyword arguments.
-        Returns a list of tasks matching all criteria.
-        """
-        result = []
-        for task in self.tasks.values():
-            match = True
-            for key, value in kwargs.items():
-                if hasattr(task, key):
-                    if getattr(task, key) != value:
-                        match = False
-                        break
-                else:
-                    match = False
-                    break
-            if match:
-                result.append(task)
-        return result
-
-    def task(self, uuId: str) -> Optional[PoTask]:
-        """Get a task by its uuId."""
-        return self.tasks.get(uuId)
-
-    def staff(self, uuId: str) -> Optional[PoStaff]:
-        """Get a staff member by their uuId."""
-        return self.staffs.get(uuId)
-
-    def project(self, uuId: str) -> Optional[PoProject]:
-        """Get a project by its uuId."""
-        return self.projects.get(uuId)
-
-    def print_task_hierarchy(self):
-        for task in sorted(self.tasks.values(), key=lambda t: t.fullPath):  # Assuming `self.tasks` is a list of all tasks
-            print(f'{task.fullPathStr} ({task.name}) {task.stage}')
-            #print('    parents:')
-            #for parent in task.parents:  # Assuming `task.parents` is a list of parent tasks
-            #    print(f'        {parent.name}  ({parent.fullPath})')
-            #print('    children:')
-            #for child in task.childTasks:  # Assuming `task.children` is a list of child tasks
-            #    print(f'        {child.name}  ({child.fullPath})')
-            #print('    staffList:')
-            for staff_member in task.staffList:  # Assuming `task.staff` is a list of staff objects with a name attribute
-                print(f'        {staff_member.name}')
-
-
-    def __repr__(self):
-        return f"AllBoogers(tasks={len(self.tasks)}, staffs={len(self.staffs)}, projects={len(self.projects)})"
-
-def process_task_query_result(task_query_result: List[Dict[str, Any]]) -> AllBoogers:
-    """
-    Process the task query result and populate the AllBoogers instance.
-    """
-    all_boogers = AllBoogers()
-    for task_data in task_query_result:
-        task_uuId = task_data.get('uuId')
-        if task_uuId in all_boogers.tasks:
-            # Task already exists; skip to avoid duplication
-            continue
-        task = PoTask(task_data, all_boogers)
-        all_boogers.add_task(task)
-
-    # do a final pass where for all StaffList, we add the tasks they have to the staff object
-    """for staff in all_boogers.staffs.values():
-        staff.tasks = [
-            all_boogers.tasks[task['uuId']]
-            for task in task_query_result
-            if staff.uuId in [staff['uuId'] for staff in task['staffList']]
-        ]"""
-    for staff in all_boogers.staffs.values():
-        assigned_tasks = []
-
-        for i, task in enumerate(task_query_result):
-            task_staff_ids = []
-            for staff_member in task['staffList']:
-                try:
-                    if staff_member:
-                        task_staff_ids.append(staff_member['uuId'])
-                except:
-                    # whatev
-                    pass
-            if staff.uuId in task_staff_ids:
-                task_obj = all_boogers.tasks[task['uuId']]
-                assigned_tasks.append(task_obj)
-
-        staff.tasks = assigned_tasks
-##    for staff in all_boogers.staffs.values():
-##        assigned_tasks = []
-##
-##        for task in task_query_result:
-##            task_staff_ids = [staff_member['uuId'] for staff_member in task['staffList']]
-##
-##            if staff.uuId in task_staff_ids:
-##                task_obj = all_boogers.tasks[task['uuId']]
-##                assigned_tasks.append(task_obj)
-##
-##        staff.tasks = assigned_tasks
-
-    # and the same with tasks - whenever a task has a taskList,
-    # add the current task to the childTasks list of all members children in each task.taskList
-    for task in all_boogers.tasks.values():
-        for child_task in task.taskList:
-            child_task.childTasks.append(task)
-    return all_boogers
-
 
 
 from qshot import Path
@@ -389,7 +257,7 @@ class Cache(object):
             entities = sorted(entities, key=lambda x: x['name'])
             cachefile = Path(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\apps\projectal\cache\staff.py')
             cachefile.write('DATA = {\n%s\n}' % pprint.pformat(entities[1:-1]))
-        from qshot.apps.qrectal.cache.staff import DATA
+        from qshot.programs.projectal.cache.staff import DATA
         return sorted(
             map(PoStaff, DATA), key=lambda x: x.name
         )

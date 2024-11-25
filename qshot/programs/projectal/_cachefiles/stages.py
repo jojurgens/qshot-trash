@@ -1,4 +1,4 @@
-import qshot.apps.qrectal.bootstrap
+import qshot.programs.projectal.bootstrap
 from projectal import Stage
 stages = {
     'fullgass': [

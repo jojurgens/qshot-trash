@@ -40,7 +40,7 @@ To retrieve tasks along with their linked staff and predecessor tasks, you can u
 """
 
 from projectal import Task
-import qshot.apps.qrectal.bootstrap as bs
+import qshot.programs.projectal.bootstrap as bs
 
 
 

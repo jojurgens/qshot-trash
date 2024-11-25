@@ -5,7 +5,7 @@ import projectal
 
 # Set credentials.
 # Please for the love of God and all that is holy, don't add the credentials file to Git!
-from qshot.apps.qrectal import _very_secret_password as ssshhh
+from qshot.programs.projectal import _very_secret_password as ssshhh
 projectal.api_base = ssshhh.SERVER
 projectal.api_username = ssshhh.USERNAME
 projectal.api_password = ssshhh.PASSWORD

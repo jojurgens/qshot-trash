@@ -2,13 +2,13 @@ import os
 import pprint
 import projectal
 from qshot import sdict
-from qshot.apps.qrectal.api_silliness import rest_match
+from qshot.programs.projectal.projectal_api import rest_match
 CACHE_DIR = os.path.join(os.path.dirname(__file__), '_cachefiles')
 
-from qshot.apps.qrectal._cachefiles.calendar import CALENDAR
-from qshot.apps.qrectal._cachefiles.staff import STAFF
-from qshot.apps.qrectal._cachefiles.stages import STAGES, STATUSES, PoStage
-from qshot.apps.qrectal._cachefiles.acts import ACTS
+from qshot.programs.projectal._cachefiles.calendar import CALENDAR
+from qshot.programs.projectal._cachefiles.staff import STAFF
+from qshot.programs.projectal._cachefiles.stages import STAGES, STATUSES, PoStage
+from qshot.programs.projectal._cachefiles.acts import ACTS
 
 class _PROJECT_UID(sdict):
 	def __init__(self):

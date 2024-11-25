@@ -9,6 +9,8 @@ from collections import OrderedDict
 
 
 USE_FUNKY_CLASSES = True
+
+
 class QsTask(qshot.sdict):
     def __init__(self, data):
         self.id = data['id']
@@ -52,16 +54,16 @@ class QsUser(qshot.sdict):
 
 def get_qshot_data(projectcode):
 
-    def dodingo():
-        tm = time.time()
-        seqs = Sequence.find(Sequence.projectname=='bukkene', joinedload=['tasks'])
-        task_ids = []
-        for seq in seqs:
-            task_ids.extend([t.id for t in seq.tasks])
-        # fetch tasks with users
-        Task.find(Task.id.in_(task_ids), joinedload=['users'])
-        print('Sqa Query:', time.time()-tm)
-        return seqs
+    #def dodingo():
+    #    tm = time.time()
+    #    seqs = Sequence.find(Sequence.projectname=='bukkene', joinedload=['tasks'])
+    #    task_ids = []
+    #    for seq in seqs:
+    #        task_ids.extend([t.id for t in seq.tasks])
+    #    # fetch tasks with users
+    #    Task.find(Task.id.in_(task_ids), joinedload=['users'])
+    #    print('Sqa Query:', time.time()-tm)
+    #    return seqs
 
     def sort_stupid_shit(tasks):
         # Define the desired order of steps
@@ -85,7 +87,7 @@ def get_qshot_data(projectcode):
     # Execute the SQL query
     def do_raw():
         tm = time.time()
-        sqlquery = """SELECT
+        sqlquery = f"""SELECT
             seq.id            AS 'sequence.id',
             seq.code          AS 'sequence.code',
             seq.title         AS 'sequence.title',
@@ -116,11 +118,12 @@ def get_qshot_data(projectcode):
         LEFT JOIN
             User usr ON usr.id = linktable.user_id
         WHERE
-            seq.projectname = '%s'
+            seq.projectname = '{projectcode}'
             AND tsk.step in ('anim', 'cfx', 'vfx', 'fx', 'shottd', 'light', 'comp')
+            AND seq.sequence_type LIKE 'Act%' OR seq.sequence_type='Qshot Test'
         ORDER BY
             seq.code, tsk.id;
-        """ % projectcode
+        """
 
         rows = execute_query(sqlquery)
         print('Raw Query:', time.time()-tm)
@@ -196,7 +199,7 @@ def get_qshot_data(projectcode):
 
         return seqlist
 
-    def print_balls():
+    def print_balls(self):
         for seq in seqlist:
             """
             {'code':       'q001.5',
