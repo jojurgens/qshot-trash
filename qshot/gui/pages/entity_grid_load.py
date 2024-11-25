@@ -72,7 +72,7 @@ class GridLoader(object):
 		):
 
 		for arg in (
-			'injectRows2018',
+			'injectRows2018', #'force',
 			'injectDataIntoRows',
 		):
 			if locals()[arg]:

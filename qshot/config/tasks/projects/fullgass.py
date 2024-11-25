@@ -38,7 +38,7 @@ PIPELINE_STEPS = sdict(
             'cfx',
             'crowd',
             'slaprender',
-            'vfx',
+            'fx',
             'light',
             'preview',
             'render',
@@ -125,7 +125,7 @@ _TASK_STATUS.editorial = [
 ]
 
 # Steps that wil have Deadline statuses
-for _st in ('animcache', 'slaprender', 'cfx', 'vfx', 'fx', 'render', 'preview', 'comp'):
+for _st in ('animcache', 'slaprender', 'cfx', 'fx', 'render', 'preview', 'comp'):
     if _st in _TASK_STATUS:
         index = _TASK_STATUS[_st].index('view') # index = position in list to insert
         _TASK_STATUS[_st].insert(index, 'pend')

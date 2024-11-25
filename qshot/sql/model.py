@@ -394,7 +394,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 	screenplay   = sq.Column(sq.String(6666)) # used for cfs_manager settings on Full Gass
 	current_step = sq.Column(sq.String(32))
-	cfx_settings = sq.Column(sq.Text) # used for cfs_manager settings on Full Gass
+##	cfx_settings = sq.Column(sq.Text) # used for cfs_manager settings on Full Gass
 	pj           = sq.Column(sq.String(128), info={'no_events': True})
 
 	#@sq.orm.validates('code')
@@ -453,9 +453,10 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('project')
 	def _validate_project(self, key, value):
+		# Calculate seconds based on parent project's fps
 		if value and value.fps and self.cut_duration:
 			self.seconds = round(self.cut_duration / value.fps, 2)
-		return value
+		return super(Sequence, self)._validate_project(key, value)
 
 	@sq.orm.validates('_note_count')
 	def _validate_note_count(self, key, value):

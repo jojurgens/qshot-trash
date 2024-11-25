@@ -5,11 +5,10 @@ import qshot.sql.model as m
 from qshot import loggers
 import qshot.config
 
-if '-qapi2' in sys.argv:
+if qshot._API2:
 	from qshot import api2 as api
 else:
 	from qshot import api
-
 LOG = loggers.getLogger(__name__)
 
 def do_query(entity_type, *args, **kwargs):

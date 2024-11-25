@@ -22,44 +22,40 @@ class AssetPathData:
 
 class AssetVariant(qshot.sdict):
 	""" *cgpt*
-	`AssetVariant` represents a variant of an asset file, holding attributes for:
-
-	- **File Paths & States:** `code`, `name`, `rootdir`, `full_path`, `dev`, `pub`.
-	- **Entity Info:** `entity`, `entity_type`, `context_data`.
-	- **Flags & Types:** `file_loaded_state`, `is_public`, `is_master`, `placeholder`.
-	- **Utility Data:** `asset_type`, `assetname`, sizes, ages for dev and pub states.
-
-	It encapsulates all details needed to manage, load, and display an asset
-	variant in a pipeline.
-
-	`AssetVariant` is designed to be flexible and hold all necessary data about an asset file variant to support operations like filtering, path generation, loading, and rendering in a project pipeline.
-
-
-	`AssetVariant` is a data structure representing a variant of an asset
-	file. It contains attributes describing both development (`dev`) and
-	published (`pub`) states of the asset, file paths, entity metadata, and
-	context data for use in a project pipeline. This class encapsulates
-	detailed information about each asset file variant, such as:
+	`AssetVariant` represents a variant of an asset file, holding attributes for...
 
 	- **Attributes for File Management:**
-	  - `code`, `name`, `id`: Identifiers for the asset variant.
-	  - `rootdir`, `usdfile`, `full_path`: Various paths related to the asset.
-	  - `dev`, `pub`: Dicts containing details of development and published versions of the file, such as paths, existence status, creation and modification times.
-	  - `thumbnail`: A path or identifier for the file's thumbnail.
+	  - `code`, `name`, `id`:
+	    Identifiers for the asset variant.
+	  - `rootdir`, `usdfile`, `full_path`:
+	    Various paths related to the asset.
+	  - `dev`, `pub`:
+	    Dicts containing details of development and published versions
+	    of the file, such as paths, existence status, creation and modification times.
+	  - `thumbnail`:
+	    A path or identifier for the file's thumbnail.
 
 	- **Entity and Context Data:**
-	  - `entity`, `entity_type`: Describe the entity this variant is associated with, such as an asset or project file.
-	  - `context_data`: Metadata and context information for rendering or using the asset variant in its respective environment.
+	  - `entity`, `entity_type`:
+	    The entity this variant is associated with, such as an asset or project file.
+	  - `context_data`:
+	    Metadata and context information for rendering or using the asset variant in its respective environment.
 
 	- **State Flags:**
-	  - `file_loaded_state`: Tracks whether the asset is loaded, referenced, or unloaded in the host application.
-	  - `is_public`, `is_master`, `is_file`, `is_dir`: Various booleans indicating the state and type of the asset variant.
-	  - `placeholder`: A flag to indicate if the variant is a placeholder (i.e., not a registered project file).
+	  - `file_loaded_state`:
+	    Tracks whether the asset is loaded, referenced, or unloaded in the host application.
+	  - `is_public`, `is_master`, `is_file`, `is_dir`:
+	    Various booleans indicating the state and type of the asset variant.
+	  - `placeholder`:
+	    A flag to indicate if the variant is a placeholder (not registered in database).
 
 	- **Utility Attributes:**
-	  - `asset_type`, `assetname`: General information about the asset type and name.
-	  - `dev_age`, `dev_size_bytes`, `dev_size_mb`: Development-related attributes such as file size and age.
-	  - `pub_age`, `pub_size_bytes`, `pub_size_mb`: Similar attributes for the published version.
+	  - `asset_type`, `assetname`:
+	    General information about the asset type and name.
+	  - `dev_age`, `dev_size_bytes`, `dev_size_mb`:
+	    Development-related attributes such as file size and age.
+	  - `pub_age`, `pub_size_bytes`, `pub_size_mb`:
+	    Similar attributes for the published version.
 
 	"""
 	def __init__(

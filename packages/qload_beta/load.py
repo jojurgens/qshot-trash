@@ -15,7 +15,7 @@ from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
 from qshot.core import context as qs_context
 
-if '-qapi2' in sys.argv:
+if qshot._API2:
 	from qshot import api2 as api
 else:
 	from qshot import api
@@ -34,12 +34,13 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	"""Assembles a list of `AssetVariant`s (with additional data for gui display)
 	based on entities and filtering criteria.
 
-	- First, `get_default_paths_2023()` retrieves expected file paths for the provided
-	  entities and their respective steps as a list of `AssetVariant` objects.
-	  hese paths are generated automatically based on the path template
-	- But then `get_default_paths_2023()` ALSO looks on disk for any additional variants
-	- And THEN it checks all paths on disk and retirievs stats for those files that do exist.
-	- Quite an amazing mess of tangled spaghetti
+	1. First, `get_default_paths_2023()` retrieves expected file paths for the
+	   provided entities and their respective steps as a list of `AssetVariant` objects.
+	   These paths are generated automatically based on the path template
+	2. But then `get_default_paths_2023()` ALSO looks on disk for any additional variants
+	3. And THEN it checks all paths on disk and retrieves stats for those files that do exist.
+
+	Quite an amazing mess of tangled spaghetti!
 
 	The result is returned to `load_filelist_2023()` and merged with
 	registered `ProjectFiles` - meaning variants that have been saved to the
@@ -80,14 +81,17 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	    entities, filters.get('steps'), template=template
 	)
 
-	""" We will merge this `default_paths` with registered `ProjectFiles` -
+	"""
+	We will merge this `default_paths` with registered `ProjectFiles` -
 	meaning variants that have been saved to the database - below. But as a
 	lot of files aren't registered a lot of the time, we'll end up using a
 	combination of default paths and registered ones.
-	"""
-	# Oh Sweet jesus, this must have fallen off the wagon at some point:
+
+	UPDATE: WHole database funcyionality is currently disabled
+
+
 	# C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\packages\qload\_deprecated\paths.py
-	"""
+
 	files1_db = paths.get_projectfiles2(entities, filters)
 
 	db_files_by_entity, path_root, path_base = {}, '', ''
@@ -238,7 +242,8 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 		 - **rootdir** - *N:/fullgass/feature/asset/char/chicken*
 		 - **usdfile** - *N:/fullgass/feature/asset/char/chicken/chicken.usda*
 		 - **stepdir** - *N:/fullgass/feature/asset/char/chicken/model*
-	 *  Calls `_search_for_variants_on_disk()`, which searches for existing variants by looking into the step directory.
+	 *  Calls `_search_for_variants_on_disk()`, which searches for existing
+		variants by looking into the step directory.
 		 - If the step directory exists, it lists subdirectories (variants).
 		 - If a variant's workfile exists, it adds that variant to the list.
 	 *  For each variant, constructs the development (*dev*) and published (*pub*)
@@ -290,7 +295,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 
 			# `variant_names` is list of all variants found in stepdir.
 			# There will always be a 'default' variant
-			variant_names =  ['_search_for_variants_on_diskdefault']
+			variant_names =  ['default']
 			if template==2023:
 				# Search on disk for existing variants
 				found = _search_for_variants_on_disk(stepdir, tpl_args)
@@ -336,12 +341,11 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 
 				# jeezus
 				dev2 = api.publish.get_fucking_filedata(
-						dev, check_file=settings.CHECK_FILE
-					)
+					dev, check_file=settings.CHECK_FILE
+				)
 				pub2 = api.publish.get_fucking_filedata(
-						pub, check_file=settings.CHECK_FILE
-					)
-
+					pub, check_file=settings.CHECK_FILE
+				)
 
 				variant = datatypes.AssetVariant(
 					thumbnail = c._DEFAULT_THUMBNAIL,
@@ -435,6 +439,8 @@ def _get_usd__oh_i_dont_know(entity, step):
 	stepdir = qtemplates._get_value('asset_stepdir', **tpl_args)
 	return tpl_args, rootdir, usdfile, stepdir
 
+# Favorites, recent, references. Currenty disabled
+"""
 def load_custom_filelist(app, what, template=2023):
 	# Load favorites etc. Not in use at the moment...
 	LOG.info('load_custom_filelist %s' % what)
@@ -472,7 +478,7 @@ def load_custom_filelist(app, what, template=2023):
 	if what!='Recent':
 		entries = sorted(entries, key=lambda x: x['dev_path'])
 	return entries
-
+"""
 
 def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 	# type: (datatypes.AssetVariant, bool, bool) -> None

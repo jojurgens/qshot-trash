@@ -16,9 +16,8 @@ if __name__=='__main__':
 	this._test1()
 	this._test_thread()
 	this._test2()
-	
 	prjojeccocects = _ProjectCache().by_code()
-	
+
 	import sys
 	sys.exit(1)
 
@@ -703,9 +702,6 @@ class GigaCache(object):
 			else:
 				result = sorted(set([x[column] for x in result]))
 
-			if column=='sm_moco' and 'missing' in result:
-				result.pop(result.index('missing'))
-
 			# Should check schema if result is strings
 			if all([isinstance(x, basestring) for x in result]):
 				result = [x for x in result if x.istitle() or x.title() not in result]
@@ -742,29 +738,27 @@ def _test_thread():
 
 def _test2():
 	poof = {
-	    'position': GigaCache.get_columnvalues('Candidate', 'position'),
-	    'tags': {
-	        'elias_assets':  GigaCache.get_columnvalues('Asset', 'tagstr', 1001),
-	        'elias_shots':   GigaCache.get_columnvalues('Shot', 'tagstr', 1001),
-	        'candidate':     GigaCache.get_columnvalues('Candidate', 'tagstr'),
-	    },
-	    'asset_types': {
-	        'solan3':   GigaCache.get_columnvalues('Asset', 'type', 1000),
-	        'all':      GigaCache.get_columnvalues('Asset', 'type'),
-	        'kutoppen': GigaCache.get_columnvalues('Asset', 'type', 999)}
-	    }
+		'tags': {
+			'elias_assets': GigaCache.get_columnvalues('Asset', 'tagstr', 1001),
+			'elias_shots': GigaCache.get_columnvalues('Shot', 'tagstr', 1001),
+		},
+		'asset_types': {
+			'solan3': GigaCache.get_columnvalues('Asset', 'type', 1000),
+			'all': GigaCache.get_columnvalues('Asset', 'type'),
+			'kutoppen': GigaCache.get_columnvalues('Asset', 'type', 999),
+		},
+	}
 	data = GigaCache._data
 
-	assert data[('Asset', 'tagstr', 1001)]['data'] == ['DJK1', 'NEW', 'OLD', 'OMIT',
-	                                                   'PED1', 'REF', 'teaser1']
+	assert data[('Asset', 'tagstr', 1001)]['data'] == [
+		'DJK1', 'NEW', 'OLD', 'OMIT', 'PED1', 'REF', 'teaser1'
+	]
 
 	expect = [
 		('Asset', 'tagstr', 1001),
 		('Asset', 'type', None),
 		('Asset', 'type', 999),
 		('Asset', 'type', 1000),
-		('Candidate', 'position', None),
-		('Candidate', 'tagstr', None),
 		('Shot', 'tagstr', 1001)
 	]
 	wrongnesses = []

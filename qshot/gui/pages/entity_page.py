@@ -69,11 +69,11 @@ class LoadManager(object):
 		    self,
 		    filters = None, # type: dict
 		    clear = True,
-		    force = False,
-		    inject = None,
+		    force = False, # deprecate?
+		    inject = None, # deprecate?
 		    select_rows = None, # type: list[int]
 		    caller = '',
-		    injectRows2018 = False,
+		    injectRows2018 = False, # deprecate?
 		    **swallow
 		):
 		"""
@@ -84,11 +84,11 @@ class LoadManager(object):
 		- `inject`: Data to inject into the grid.
 		- `select_rows`: List of ids of row to select after loading.
         """
-
 		for arg in ('force', 'inject', 'injectRows2018'): # 'clear',
 			if locals()[arg]:
 				qshot.RAISE_HELL('arg IS used: ' + arg)
-
+		if swallow:
+			qshot.RAISE_HELL('Swallowed something')
 		loggers.shortenedLog(
 		    self._logload, loggers.DEBUG, "gigaLoad %s - caller: %s" % (filters, caller)
 		)

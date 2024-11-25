@@ -2,7 +2,8 @@ from __future__ import division
 from qshot.qsix import unicode, basestring
 
 import sys
-import qshot.context
+import qshot
+from qshot.core import context as qs_context
 from qshot import Path
 from qshot import filesys
 from qshot import loggers
@@ -149,24 +150,20 @@ class SceneOperation(object):
 	def load_usd(self, filepaths, context, options=None):
 		if isinstance(filepaths, basestring):
 			filepaths = [filepaths]
-		try:
-			from qsd.tools.maya.reference_usd_asset import reference_usd_asset
-		except:
-			sys.path.append(r'S:\pipeline\qscripts\qsd\qsd-dev')
-			from qsd.tools.maya.reference_usd_asset import reference_usd_asset
+		from qshot.filesys.qsd_commands import reference_usd_asset
 
 		for pth in filepaths: # pth = filepaths[0]
-			# Seems Context is no lomnger passed here.
+			# Seems Context is no longer passed here.
 			# That's pretty lame, but deal with it later...
 			splat = pth.split('/')
-			if c.MAYA:
-				reference_usd_asset(
-					assetPath=str(pth),
-					assetType=splat[-3],
-					namespace=splat[-2]
-				)
-			else:
-				pth.selectfile()
+			##if c.MAYA:
+			reference_usd_asset(
+				assetPath=str(pth),
+				assetType=splat[-3],
+				namespace=splat[-2]
+			)
+##			else:
+##				pth.selectfile()
 
 	def import_file(self, filepath, context, options=None):
 		self._log.debug(c.IMPORT_FILE)

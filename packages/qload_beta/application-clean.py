@@ -637,16 +637,7 @@ class QloadApi(object):
 			for ent in entities:
 				entry = {}
 				data.append(entry)
-				for k in ('id','code','type','type','entity_type',
-				          'project', 'path_root', 'path_ref'):
-					'code',
-					'type',
-					'type',
-					'entity_type',
-					'project',
-					'path_root',
-					'path_ref',
-					):
+				for k in ('id','code','type','type','entity_type', 'project'):
 					entry[k] = ent.get(k)
 
 			# --------------------------------------------------------------------------

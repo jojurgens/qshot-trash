@@ -348,7 +348,7 @@ def exportGridData(
 		)
 
 	if selectColumns and not copyColumns:
-		# WHat's copyColumns for? Don't remember...
+		# Show column selection dialog if needed
 		dialog = ColumnsDialog(grid.VIEW)
 		dialog.build(
 			columns = getColumns(view, visibleOnly=True),

@@ -56,11 +56,11 @@ def load_publishevents(sourceData):
 			'code':           snapdir.name,
 			'id':             pub['id'],
 			'path_full':      path_full,
-			'snapshot_dir':   snapdir.replace(path_full, ''),
+			'snapshot_dir':   pub['snapshot_dir'],
 			'message':        pub['message'],
 			'created_at':     pub['created_at'],
 			'created_by_str': pub['created_by_str'],
-			'snapshot_dir_full_path': Path(path_full, snapdir.replace(path_full, '')),
+			'snapshot_dir_full_path': snapdir,
 			'_thumbnail': json.dumps({
 				'JSON': True,
 				'thumbnail_path': Path(snapdir, 'screengrab.png'),

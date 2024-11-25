@@ -1,4 +1,5 @@
 import os, sys, time
+os.environ['RUNNING_QLOAD'] = '1'
 
 _tm = time.time()
 try:
@@ -11,6 +12,9 @@ if __name__ == '__main__':
 	sys.path.insert(1, __file__.split('packages')[0])  # sys.path.insert allowed
 	import _init_qt
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qconfig.jpg')
+	import qload.launch as this
+	this._main(_qapp, _splashscreen)
+	sys.exit(0)
 
 
 NEW_APP = True
@@ -20,6 +24,9 @@ import qshot.qt
 import qshot.qt.style
 import qshot.qt.settings as qtsettings
 import qshot.gui.misc
+
+from .gui import window
+from . import overrides
 from qshot.lib.qdebug.widgets import make_debug_hotkeys
 
 if 'qload_beta' in __file__:
@@ -30,7 +37,6 @@ else:
 	from qload.application import QloadGuiApp
 	from qload.gui import window
 	from qload import overrides
-
 
 try:
 	import qsnap # type: ignore
@@ -50,9 +56,9 @@ _PROJECTNAME = os.getenv('PROJECTNAME', 'fullgass')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
-	from _init_qt import _init_qt as init_qt
+	import _init_qt
 
-	init_qt(
+	_init_qt.startup(
 	    # Don't apply style when window has another parent, like MayaWindow or Qshot
 	    applyStyle = parent is None and qshot.EXECUTABLE == 'python'
 	)
@@ -113,27 +119,8 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	return app, gui
 
 
-def _main():
+def _main(_qapp, _splashscreen=None):
 	app, gui = launch(project=_PROJECTNAME)  # type: ignore
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
-	if '-coverage' in sys.argv:
-		_qapp.exec_()
-	else:
-		sys.exit(_qapp.exec_())
-
-
-if __name__ == '__main__':
-	from _qshot_bootstrap import global_argparse
-	parser = global_argparse()
-	args, _ = parser.parse_known_args()
-
-	if args.coverage:
-		import qshot.lib.qdebug
-		with qshot.lib.qdebug.Coverage(
-			args.coverage_path or qshot.PACKAGE_ROOT +  '/coverage/qload'
-			):
-			_main()
-		sys.exit(0)
-	else:
-		_main()
+	sys.exit(_qapp.exec_())

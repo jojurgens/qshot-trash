@@ -52,13 +52,13 @@ WARNINGS = []
 
 def sync_qshot_dates_to_projectal(
 		projectcode,
-		UPDATE_NAME = False,
 		UPDATE_DATES = False,
 		UPDATE_STAFF = False
 	):
 	# Fetch seqs with tasks and users from Qshot
 	sequences = get_qshot_data(projectcode)
 
+	count = 0
 	for sequence in sequences:
 		"""
 		Projectal Sequence (SummaryTask)  may look like this: ::
@@ -79,7 +79,8 @@ def sync_qshot_dates_to_projectal(
 		   'users': [<QsUser 'chris.lampropoulos'>]}
 		"""
 		for task in sequence['tasks']:
-			sync_task(task, None, UPDATE_NAME, UPDATE_DATES, UPDATE_STAFF)
+			sync_task(task, None, UPDATE_DATES=UPDATE_DATES, UPDATE_STAFF=UPDATE_STAFF)
+			count += 1
 
 def _fetch_po_task(uuId, staff=True):
 	# type: (str) -> PoTask
@@ -100,8 +101,8 @@ def _fetch_po_task(uuId, staff=True):
 from  qshot.apps.qrectal.cache import CALENDAR
 
 def sync_task(
-		qs_task, po_task=None, set_description=False,
-		UPDATE_NAME=False, UPDATE_DATES=False, UPDATE_STAFF=False
+		qs_task, po_task=None, set_description=True,
+		UPDATE_DATES=False, UPDATE_STAFF=False
 	):
 
 	if not qs_task:
@@ -207,7 +208,7 @@ def sync_task(
 				qs_task['start_date'].replace( # qshot start date set to 9:00
 				    hour=9, minute=0, second=0, microsecond=0
 				),
-				po_task['startTime']
+				po_task.get('startTime', 0)
 			)
 			start_time
 			##qshot_start_utc = qs_task['start_date'].replace(tzinfo=timezone.utc)
@@ -224,7 +225,7 @@ def sync_task(
 				calendar=bid_to_date.CALENDAR,
 				print_=False
 			)
-			end_time = TaskDateTime(qshot_endtime, po_task.get('closeTime'))
+			end_time = TaskDateTime(qshot_endtime, po_task.get('closeTime', 0))
 
 			if end_time.qs_timestamp != end_time.po_timestamp:
 				po_task['closeTime'] = end_time.qs_timestamp
@@ -271,6 +272,8 @@ def sync_task(
 				))
 		sync_date = dt.datetime.now().strftime('%b %d, %Y - %H:%M:%S')
 		if set_description:
+			old_description = po_task['description'].split('synced from Qshot: ')[-1]
+
 			po_task['description'] = ( # 'fixedDuration', 'estimatedDuration', 'actualDuration', 'totalFixedDuration'
 				f"{ qs_task['code'] } - bid: { qs_task['bid_days']}"
 				f'\nsynced from Qshot: { sync_date }'
@@ -280,8 +283,11 @@ def sync_task(
 				#f'\nPrevious actualDuration: { sec2days(po_previous_values["actualDuration"]) }'
 				#f'\nPrevious totalFixedDuration: { sec2days(po_previous_values["totalFixedDuration"]) }'
 			)
+			if old_description:
+				po_task['description'] += '\n%s\n%s' % ('-'*66, old_description)
 		# WARNING:root:Entity links were modified but entity not fetched with links.
 		# For better performance, include the links when getting the entity. qs_task
+
 		try:
 			po_task.save()
 ##			print(f"Updated Projectal qs_task {po_task['name']} ({po_task['uuId']}).")
