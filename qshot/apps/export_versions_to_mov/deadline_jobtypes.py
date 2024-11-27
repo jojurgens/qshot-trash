@@ -1,3 +1,19 @@
+"""
+Update these functions to use Deadline rest api when required, but do support DeadLienApi as well (the latter is Python2 only)
+Strive to preserve formatting, but do add more inline comments (skip basic stiff like logging, printing and declaring varaibles). DO preserve all existing comments. We generally want to keep the diff as smallas possible, so only make changes where absolutely needed
+
+Create a lot of unit tests with complete coverage, particularly for submit_rvio_job
+You dont need to test the submitting with DeadlineCon - testing submit with rest is more important and should use mocking and all that stuff
+
+Split tests into multiple classes by area and responsibility
+Add single line docstring to each test wexzplaining what it does
+Try to avoid repeating too much setup code all the time. Make helper fucntions for generating the test data, possibly passing overrides when they need custom values in some places
+Try to avoid repeating the same patch decorators all the time, better to set up mocks ion setUp when something gets reused a lot
+NOte that theres a lot of examples of what locals() look like throughout the code, ise this for figiring out test data
+Use tabs, not spaces
+Never refer to dicts as dictionary!!!
+"""
+
 from qshot.qsix import basestring
 
 import os, sys, time
@@ -7,8 +23,10 @@ import qshot.config.environment as qenv
 
 if sys.version_info.major==3:
 	print('Deadline not available for Python 3')
+	REST = True
 else:
 	from qshot.apps.export_versions_to_mov._import_deadline import DeadlineCon
+	REST = False
 
 _JOB_DEFAULTS =  {
 		'Plugin': 'RVIO',
@@ -22,25 +40,26 @@ _JOB_DEFAULTS =  {
 		'FailureDetectionTaskErrors':   10
 	}
 
-def submit_rvio_job(jobname, # type: str
-					source,  # type: str | Path
-					dest,    # type: str | Path
-					start,   # type: int
-					end,     # type: int
-					batchname = '',
-					codec = 'dnxhd',
-					width = 0,
-					height = 0,
-					fps = 24.0,
-					audio = '',
-					audio_offset = 0.0,
-					version_id = None, # type: int | None # not used?
-					jobdata = None,    # type: dict
-					plugindata = None, # type: dict
-					dry_run = False,
-					visitor = None,
-					delete_when_done = False
-					):
+def submit_rvio_job(
+	    jobname, # type: str
+		source, # type: str | Path
+		dest, # type: str | Path
+		start, # type: int
+		end, # type: int
+		batchname = '',
+		codec = 'dnxhd',
+		width = 0,
+		height = 0,
+		fps = 24.0,
+		audio = '',
+		audio_offset = 0.0,
+		version_id = None, # type: int | None # not used?
+		jobdata = None, # type: dict
+		plugindata = None, # type: dict
+		dry_run = False,
+		visitor = None,
+		delete_when_done = False
+	):
 	"""
 	Submit an RVIO job to Deadline.
 
@@ -189,7 +208,49 @@ def submit_rvio_job(jobname, # type: str
 	if isinstance(rvio_job, basestring):
 		raise RuntimeError(rvio_job)
 
-	rvio_job = con.Jobs.SubmitJob(jobdata, plugindata)
+	if REST:
+		# USE DEADLINE REST API HERE
+		# SOMETHING SIMILAR TO THIS:
+		'''
+		# Job submission payload, using the  job and plugin values defined aboev
+		job_payload = {
+			'JobInfo': {
+				'Name': '%s: %s (Nuke 15)' % (
+					os.getenv('PROJECTNAME', 'UNKNOWN_PROJECT'),
+					os.path.basename(nuke.root().name())
+				),
+				'Plugin':...
+			},
+
+			'PluginInfo': {
+				/...
+			},
+			'AuxFiles': []
+		}
+
+		# Submit the job
+		print("""
+	........................................................................................
+	import requests, json
+	response = requests.post(
+		'%s',
+		headers=%s,
+		data=json.dumps({\n %s\n}))
+	print('Submitted job %%s.' %% response.json()['_id']
+		  if response.status_code else response.text)
+	........................................................................................
+		""" % (url, headers, pprint.pformat(job_payload)[1:-1]))
+
+		response = requests.post(url, headers=headers, data=json.dumps(job_payload))
+
+		# Check response
+		if response.status_code:
+		    rvio_job = response.json()
+		else:
+		    raise RuntimeError(response.text)
+			  '''
+	else:
+		rvio_job = con.Jobs.SubmitJob(jobdata, plugindata)
 	if isinstance(rvio_job, basestring):
 		raise RuntimeError(rvio_job)
 
@@ -202,7 +263,86 @@ def submit_rvio_job(jobname, # type: str
 		'Submit Rvio job %s \n\tsource: %s \n\t  dest: %s' % (
 			rvio_job['_id'], source, dest
 	))
-
+	# Example of locals at this point:
+	"""
+	{'audio': '',
+ 'audio_offset': 0.0,
+ 'batchname': 'QShot Rvio Nov 29, 13:49',
+ 'codec': 'h264',
+ 'con': <Deadline.DeadlineConnect.DeadlineCon instance at 0x0000000019165488>,
+ 'delete_when_done': False,
+ 'dest': Qpath(u'//storage01/pipeline/pipeline/test_projects/qshot_test_project/dailies/2024-11-29/w.mov'),
+ 'dry_run': False,
+ 'end': 1,
+ 'fps': 666L,
+ 'height': 1080,
+ 'jobdata': {'BatchName': 'QShot Rvio Nov 29, 13:49',
+             'FailureDetectionJobErrors': 10,
+             'FailureDetectionTaskErrors': 10,
+             'Group': 'rvio',
+             'LimitGroups': 'rvio',
+             'MachineName': 'STASJON109',
+             'Name': u'qshot_test_project - w (Qshot Rvio - 48 shots)',
+             'OutputDirectory0': u'//storage01/pipeline/pipeline/test_projects/qshot_test_project/dailies/2024-11-29',
+             'OutputDirectory1': u'S:/pipeline/qshot_storage2/rv/rv_jo.jurgens/2024-11-29/13',
+             'OutputFilename0': u'w.mov',
+             'OutputFilename1': u'69ef1e70-ae50-11ef-a844-1860247dfd52.rv',
+             'OverrideJobFailureDetection': True,
+             'OverrideTaskFailuredetection': True,
+             'Plugin': 'RVIO',
+             'Pool': 'win',
+             'Priority': 80},
+ 'jobdata_override': None,
+ 'jobname': u'qshot_test_project - w (Qshot Rvio - 48 shots)',
+ 'plugindata': {'CommandLine': '-outparams pix_fmt=yuv420p vcc:b=2000000acc:b=160000vcc:g=30cc:profile=highvcc:bf=0',
+                'Layer0Input1': Qpath(u'S:/pipeline/qshot_storage2/rv/rv_jo.jurgens/2024-11-29/13/69ef1e70-ae50-11ef-a844-1860247dfd52.rv'),
+                'Layer0Input1EndFrame': 1,
+                'Layer0Input1StartFrame': 1,
+                'Layer0Name': 'main',
+                'LayerCount': 1,
+                'OutputCodec': 'libx264',
+                'OutputFPS': 666L,
+                'OutputFile': Qpath(u'//storage01/pipeline/pipeline/test_projects/qshot_test_project/dailies/2024-11-29/w.mov'),
+                'OutputOverrideCodec': True,
+                'OutputOverrideFPS': True,
+                'OutputOverrideResolution': True,
+                'OutputResolutionHeight': 1080,
+                'OutputResolutionWidth': 1920},
+ 'plugindata_override': None,
+ 'rvio_job': {u'Aux': [],
+              u'Bad': [],
+              u'ComFra': 0,
+              u'CompletedChunks': 0,
+              u'DataSize': -1,
+              u'Date': u'2024-11-29T13:49:47.0607585+01:00',
+              u'DateComp': u'0001-01-01T00:00:00Z',
+              u'DateStart': u'0001-01-01T00:00:00Z',
+              u'Errs': 0,
+              u'ExtraElements': None,
+              u'FailedChunks': 0,
+              u'IsSub': False,
+              u'Mach': u'STASJON109',
+              u'Main': False,
+              u'MainEnd': 0,
+              u'MainStart': 0,
+              u'OutDir': [u'//storage01/pipeline/pipeline/test_projects/qshot_test_project/dailies/2024-11-29',
+                          u'S:/pipeline/qshot_storage2/rv/rv_jo.jurgens/2024-11-29/13'],
+              u'OutFile': [u'w.mov',
+                           u'69ef1e70-ae50-11ef-a844-1860247dfd52.rv'],
+              u'PendingChunks': 0,
+              u'Plug': u'RVIO',
+              u'Props': {... abbreviated...
+                         u'Name': u'qshot_test_project - w (Qshot Rvio - 48 shots)',
+                         u'NoBad': False,
+                         u'PlugInfo': ...same as above...,
+                         u'White': False},
+              u'_id': u'6749b86b47451101f8d2b62e'},
+ 'source': Qpath(u'S:/pipeline/qshot_storage2/rv/rv_jo.jurgens/2024-11-29/13/69ef1e70-ae50-11ef-a844-1860247dfd52.rv'),
+ 'start': 1,
+ 'version_id': None,
+ 'visitor': None,
+ 'width': 1920}
+ """
 	return rvio_job
 
 def execute_rvio_job(source, # type: Path
@@ -275,8 +415,6 @@ def execute_rvio_job(source, # type: Path
 						print('    ' + line.rstrip().replace('INFO: MovieFFMpeg: ', ''))
 			else:
 				print('    ' + line.rstrip())
-
-		##assert '100%' in result
 
 		# Check that the destination file exists and that it has been modified more recently than the source file
 		assert dest.exists()

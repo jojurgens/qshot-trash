@@ -57,7 +57,7 @@ class ColumnConfig(shot_columns.ColumnConfig):
             task_summary.TaskSummaryColumn('block', hidden=True),
             task_summary.TaskSummaryColumn('anim', hidden=True),
             task_summary.TaskSummaryColumn('cache_anim', hidden=True),
-            task_summary.TaskSummaryColumn('cfxsim', hidden=True),
+            task_summary.TaskSummaryColumn('cfxsim' if self.project['code']=='sabeltann2' else 'cfx', hidden=True),
             task_summary.TaskSummaryColumn('slaprender', hidden=True),
             task_summary.TaskSummaryColumn('vfx', hidden=True),
             task_summary.TaskSummaryColumn('light', hidden=False),

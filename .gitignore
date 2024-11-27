@@ -62,7 +62,6 @@ credentials.py
 /qshot/work
 /docs
 /qshot/qgrid
-/qshot/qgrid3
 /qshot/lib/qpath/_py3path.py
 *.DS_Store
 daniels_funky_credentials.py
@@ -77,7 +76,7 @@ packages/qload/app_gui.py
 _trash
 .temp.py
 /docs_html
-
-/qshot/apps/projectal/_very_secret_password.py
-_very_secret_password.py
-/qshot/programs/projectal/_crap
+*password*
+*secret*
+_crap
+/tests/work

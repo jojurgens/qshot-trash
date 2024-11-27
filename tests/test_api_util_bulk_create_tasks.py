@@ -282,6 +282,10 @@ class TestCreateMissingTasks(unittest.TestCase):
         tasks = find('Task', [['project_id', 'is', self.project.id]])
         steps_in_tasks = set([task.step for task in tasks])
         # Assuming get_steps_all() returns all possible steps
+
+        all_steps1 = set(
+            step.code for step in qshot.config.tasks.get_steps_all().values()
+        )
         all_steps = set(step.code for step in api2.get_steps_all())
         self.assertTrue(steps_in_tasks.issubset(all_steps))
 
