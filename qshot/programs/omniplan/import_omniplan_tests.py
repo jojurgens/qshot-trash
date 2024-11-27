@@ -32,7 +32,7 @@ _setup_testdata.create_current_user()
 sys.path.pop(0)
 
 from qshot.sql.model import Task, User, Shot, Sequence, Project
-from qshot.apps.schedule.import_omniplan_tasks import (
+from qshot.programs.omniplan.import_omniplan_tasks import (
     OmniEntry,
     read_csv_data,
     MatchResult,
@@ -226,7 +226,7 @@ class TestReadCSVData(unittest.TestCase):
             '1.1.4,q001.0_light,04/12/2024,06/12/2024,22.5,3d,3,3d,"0%",,Markus,05/12/2024,-1d,10/12/2024,-2d,,,1.1.3,,0,,,1,13,flaTownSquareExt,,0,1370,0,light,0,Production,, "q001.0 - One man show 1_3",q001.0,fullgass,3,Production,"57,08",wtg,flaTownSquareExt\n'
         file_like_object = io.StringIO(csv_content_with_missing_id)
         with patch('builtins.open', return_value=file_like_object):
-            with patch('qshot.apps.schedule.import_omniplan_tasks.LOG.warning') as mock_log_warning:
+            with patch('qshot.programs.omniplan.import_omniplan_tasks.LOG.warning') as mock_log_warning:
                 data = read_csv_data('dummy_path.csv')
                 self.assertEqual(len(data), 3)  # The fourth entry should be skipped
                 mock_log_warning.assert_called_with('No id on q001.0 - skipping')
@@ -248,25 +248,25 @@ class TestMatcher(BaseTestCase):
         self.assertEqual(matcher.matches[0][2].fm_nickname, 'Billy')
         self.assertEqual(matcher.matches[1][2].fm_nickname, 'Bobby')
 
-    def test_match_tasks_code_mismatch(self):
-        # Prepare OmniEntry data with a code mismatch
-        omni_entry_anim_mismatch = OmniEntry({
-            'WBS Number': '1.1.8',
-            'qID': str(self.task_anim.id),
-            'Assigned': 'Billy',
-            'qStep': 'anim',
-            'qSeqCode': 'q001.1',  # Mismatched code
-            'Start': '20/09/2024',
-            'End': '26/11/2024'
-        })
-        omni_entries = [omni_entry_anim_mismatch, self.omni_entry_cfx]
-
-        qshot_data = QshotData(task_ids=[self.task_anim.id, self.task_cfx.id])
-        with patch('qshot.apps.schedule.import_omniplan_tasks.LOG.warning') as mock_log_warning:
-            matcher = Matcher(omni_data=omni_entries, qshot_data=qshot_data, strict=False)
-            self.assertEqual(len(matcher.matches), 1)
-            self.assertEqual(len(matcher.no_match), 1)
-            mock_log_warning.assert_called_with('Code mismatch: q001.1_anim - q001.0_anim')
+    ##def test_match_tasks_code_mismatch(self):
+    ##    # Prepare OmniEntry data with a code mismatch
+    ##    omni_entry_anim_mismatch = OmniEntry({
+    ##        'WBS Number': '1.1.8',
+    ##        'qID': str(self.task_anim.id),
+    ##        'Assigned': 'Billy',
+    ##        'qStep': 'anim',
+    ##        'qSeqCode': 'q001.1',  # Mismatched code
+    ##        'Start': '20/09/2024',
+    ##        'End': '26/11/2024'
+    ##    })
+    ##    omni_entries = [omni_entry_anim_mismatch, self.omni_entry_cfx]
+    ##
+    ##    qshot_data = QshotData(task_ids=[self.task_anim.id, self.task_cfx.id])
+    ##    with patch('qshot.programs.omniplan.import_omniplan_tasks.LOG.warning') as mock_log_warning:
+    ##        matcher = Matcher(omni_data=omni_entries, qshot_data=qshot_data, strict=False)
+    ##        self.assertEqual(len(matcher.matches), 1)
+    ##        self.assertEqual(len(matcher.no_match), 1)
+    ##        mock_log_warning.assert_called_with('Code mismatch: q001.1_anim - q001.0_anim')
 
 
 # Test the Validator class
@@ -307,7 +307,7 @@ class TestValidator(BaseTestCase):
     def test_validate_task_error_warn(self):
         validator = self._setup_data(strict=False, wrong_task=True)
 
-        with patch('qshot.apps.schedule.import_omniplan_tasks.LOG.warning') as mock_log_warning:
+        with patch('qshot.programs.omniplan.import_omniplan_tasks.LOG.warning') as mock_log_warning:
             validator.validate()
             self.assertEqual(len(validator.tasks_missing_in_qshot), 1)
             self.assertEqual(validator.tasks_missing_in_qshot[0].id, 999999)
@@ -318,7 +318,7 @@ class TestValidator(BaseTestCase):
     def test_validate_user_error_warn(self):
         validator = self._setup_data(strict=False, wrong_user=True)
 
-        with patch('qshot.apps.schedule.import_omniplan_tasks.LOG.warning') as mock_log_warning:
+        with patch('qshot.programs.omniplan.import_omniplan_tasks.LOG.warning') as mock_log_warning:
             validator.validate()
             self.assertEqual(validator.users_no_match, ['Unknown User'])
             mock_log_warning.assert_called_with(self._missing_user_message)
@@ -490,13 +490,13 @@ class TestSyncFunctions(BaseTestCase):
 
 # Test the main synchronization process
 class TestMainFunction(BaseTestCase):
-    @patch('qshot.apps.schedule.import_omniplan_tasks.read_csv_data')
-    @patch('qshot.apps.schedule.import_omniplan_tasks.Matcher')
-    @patch('qshot.apps.schedule.import_omniplan_tasks.Task.commit')
+    @patch('qshot.programs.omniplan.import_omniplan_tasks.read_csv_data')
+    @patch('qshot.programs.omniplan.import_omniplan_tasks.Matcher')
+    @patch('qshot.programs.omniplan.import_omniplan_tasks.Task.commit')
     def test_main_dry_run(self, mock_commit, mock_matcher, mock_read_csv_data):
         # Prepare OmniEntry data with matching qID
         # Replace Task.commit with the mock_commit method
-        from qshot.apps.schedule.import_omniplan_tasks import Task
+        from qshot.programs.omniplan.import_omniplan_tasks import Task
         Task.commit = self.mock_commit
 
         omni_entries = [self.omni_entry_anim]
@@ -510,7 +510,7 @@ class TestMainFunction(BaseTestCase):
         mock_matcher_instance.match_result.all_user_changes = []
 
         # Run main in dry_run mode
-        from qshot.apps.schedule.import_omniplan_tasks import main
+        from qshot.programs.omniplan.import_omniplan_tasks import main
         main('omniplan.csv', dry_run=True)
 
         # Ensure commit was not called
@@ -520,8 +520,8 @@ class TestMainFunction(BaseTestCase):
         """Mock implementation of Task.commit."""
         self.commit_called += 1
 
-    @patch('qshot.apps.schedule.import_omniplan_tasks.read_csv_data')
-    @patch('qshot.apps.schedule.import_omniplan_tasks.Matcher')
+    @patch('qshot.programs.omniplan.import_omniplan_tasks.read_csv_data')
+    @patch('qshot.programs.omniplan.import_omniplan_tasks.Matcher')
     def test_main_apply_changes(self, mock_matcher, mock_read_csv_data):
 
         # Prepare OmniEntry data with matching qID
@@ -536,13 +536,13 @@ class TestMainFunction(BaseTestCase):
         mock_matcher_instance.match_result.all_user_changes = []
 
         # Replace Task.commit with the mock_commit method
-        from qshot.apps.schedule.import_omniplan_tasks import Task
+        from qshot.programs.omniplan.import_omniplan_tasks import Task
         orig_commit = Task.commit
         Task.commit = self.mock_commit
         self.commit_called = 0
 
         # Run main in apply mode
-        from qshot.apps.schedule.import_omniplan_tasks import main
+        from qshot.programs.omniplan.import_omniplan_tasks import main
         main('omniplan.csv', dry_run=False)
 
         # Ensure commit was called

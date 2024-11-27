@@ -46,6 +46,7 @@ class QsUser(qshot.sdict):
         self.id = data['id']
         self.pj = data['pj']
         self.login = data['login']
+        self.fm_nickname = data['fm_nickname']
         self.__state__[self.id] = self
 
     def __repr__(self):
@@ -108,6 +109,7 @@ def get_qshot_data(projectcode):
             tsk.pj            AS 'task.pj',
             usr.id            AS 'user.id',
             usr.pj            AS 'user.pj',
+            usr.fm_nickname   AS 'user.fm_nickname',
             usr.login         AS 'user.login'
         FROM
             Sequence seq
@@ -119,7 +121,7 @@ def get_qshot_data(projectcode):
             User usr ON usr.id = linktable.user_id
         WHERE
             seq.projectname = '{projectcode}'
-            AND tsk.step in ('anim', 'cfx', 'vfx', 'fx', 'shottd', 'light', 'comp')
+            AND tsk.step ='fx'
             AND seq.sequence_type LIKE 'Act%' OR seq.sequence_type='Qshot Test'
         ORDER BY
             seq.code, tsk.id;
