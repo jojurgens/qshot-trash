@@ -35,7 +35,7 @@ def find_user(name):
         data['thumbnail'] = {}
 
     for k in (
-	    'ID', '_HASH', '_read_notes', 'aliases', 'employee_id', 'retired', 
+	    'ID', '_HASH', '_read_notes', 'aliases', 'employee_id', 'retired',
 	    'created_by_id', 'updated_by_id'
 	    ):
         data.pop(k, None)
@@ -118,22 +118,6 @@ def baked_query(args):
         data = getattr(requests, name)(**args)
 
     return util.prepare_results(data, debug=debug)
-
-
-def get_csv(project, entity_type):
-    from qshot.apps.export_data import export_entitylist
-    reload(export_entitylist)
-    text = export_entitylist.export_assets(project, entity_type)
-    return text
-
-
-
-# untested:
-def get_csv(project, entity_type):
-    from qshot.apps.export_data import export_entitylist
-    reload(export_entitylist)
-    text = export_entitylist.export_assets(project, entity_type)
-    return text
 
 def entity_dump(project, entity_type):
     from qshot.apps.export_data import export_entitylist

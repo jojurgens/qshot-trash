@@ -1,7 +1,9 @@
+import os
 import unittest
 import uuid
-##os.environ['QSHOT_SQLITE'] = 'True'
-##os.environ['RUNNING_UNITTEST'] = 'True'
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 import _qshot_bootstrap
 _qshot_bootstrap.setup_test_environment()
