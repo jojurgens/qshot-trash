@@ -340,7 +340,7 @@ def get_shot_path(state, shot, what='', stepOverride2024=''):
 
 
 
-def _demo():
+def _demo(exec_=True):
 	from _init_qt import _init_qt
 	qapp = _init_qt()
 
@@ -399,6 +399,9 @@ def _demo():
 	mainWidget.show()
 	explorer.show()
 	app.window = mainWidget
-	qapp.exec_()
+	if exec_:
+		qapp.exec_()
+	else:
+		return mainWidget
 
 # See top of this file for running demo

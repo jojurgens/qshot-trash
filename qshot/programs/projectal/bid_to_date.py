@@ -5,7 +5,6 @@ import datetime as dt
 from  qshot.programs.projectal.cache import CALENDAR
 
 
-HOURS_PER_DAY = 8  # 8-hour workday
 
 def get_working_hours(
         calendar: list[dict],
@@ -197,7 +196,7 @@ if __name__=='__main__':
     end_time = get_schedule(
         start_date = dt.datetime(2024, 10, 18),
         bid_days = 4.7,
-        hours_per_day = 8,
+        hours_per_day = 7.5,
         calendar = CALENDAR,
         print_ = True
     )

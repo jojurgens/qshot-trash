@@ -455,6 +455,7 @@ Thousands of lines of code and years of work condensed into a single TLDR. Paste
 
 ### Api summary
 
+The api is a frontend to the underkying SqlAlchemy model.
 Use `find()` (returns list) or `find_one()` (returns one record or raises if not exactly one found):
 ```
 find(
@@ -545,6 +546,8 @@ I repeat: Writing `session.query(Table).filter().all()` is redundant. `Table.fin
     os.environ['QSHOT_SQLITE'] = 'True'
     os.environ['RUNNING_UNITTEST'] = 'True'
     ```
+	It is very important that this is done BEFORE importing any part of Qshot!
+
   - Initialize test data:
     ```python
     sys.path.insert(0, '..')
@@ -641,4 +644,3 @@ I repeat: Writing `session.query(Table).filter().all()` is redundant. `Table.fin
   - Keep tests isolated and ensure they do not depend on each other's data.
   - Use the provided APIs and model methods for all database interactions.
 
-By following this outline, you can create effective unittests within Qshot's SQLAlchemy framework, ensuring compatibility and consistency with the application's data models and session management.

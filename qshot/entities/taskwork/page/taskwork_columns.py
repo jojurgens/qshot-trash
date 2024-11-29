@@ -53,8 +53,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 
             ('entity_name',         'Seq/Asset',            'str',      False,  {'wordwrap': True,
                                                                                  'dataSetter': activity_column.taskCellData,
-                                                                                 'html': True
-                                                                                 }),
+                                                                                 'html': True}),
             ('date',                '',                     'date',     False,  {'html': True,
                                                                                  'dataSetter': activity_column.dateCellData}),
             ('year',                '',                     'int',      False,  {'hidden': True}),

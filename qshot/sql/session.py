@@ -98,8 +98,7 @@ def init(
 					raise RuntimeError('Running unittests with MySQl')
 
 	sqlite = sqlite_in_memory or sqlite_path not in (None, '')
-##	if not sqlite:
-##		raise Exception("SQLITE")
+
 	if qshot.REST_NO_SQLA and not sqlite:
 		qshot.RAISE_HELL('rest')
 
@@ -126,29 +125,18 @@ def init(
 		events._install_event(session, 'after_commit', events.after_commit)
 		events._install_event(session, 'before_flush', None)
 
-	if 1:
-		if config._SESSION_TIMES_CONNECTED < 3:
-			tm = time.time()
-		#if os.getenv('QSHOT_SQLITE'):
-		#	session._CONNECTION_ID = 1234567890
-		#else:
-		#	session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
-		session._OPENED = dt.datetime.now()
-
-		if config._SESSION_TIMES_CONNECTED < 3:# or qshot._LOCATION=='kristiansand':
-			# Only log the first couple of connects, as the initial connect is often
-			# slower than subsequent connects.
-			# FIXME: Should log slow connects later on as well
-			msg = ('SQA: Connect in {:.2f} seconds {}'
-			       .format(time.time()-tm, config._SESSION_TIMES_CONNECTED))
-			_LOG.nag(msg)
-
-	"""except Exception as err:
-		qshot.RAISE_HELL(repr(err))
-		session._CONNECTION_ID = repr(err)
-		session._OPENED = dt.datetime.now()
-	"""
+	if config._SESSION_TIMES_CONNECTED < 3:
+		# Only log the first couple of connects, as the initial connect is often
+		# slower than subsequent connects.
+		# FIXME: Should log slow connects later on as well
+		tm = time.time()
+		_LOG.nag(
+			'SQA: Connect in {:.2f} seconds {}'
+			.format(time.time()-tm, config._SESSION_TIMES_CONNECTED)
+		)
 	config._SESSION_TIMES_CONNECTED += 1
+	session._OPENED = dt.datetime.now()
+	
 	if print_connect:
 		print(
 			'Inited session %i: %s'

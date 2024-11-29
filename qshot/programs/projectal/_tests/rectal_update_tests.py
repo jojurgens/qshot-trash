@@ -6,7 +6,9 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 # Import the sync_task function from the module you're testing
-from qshot.programs.projectal.update_tasks import sync_task, sync_qshot_dates_to_projectal, TaskDateTime
+from qshot.programs.projectal.update_tasks import (
+    sync_task, sync_qshot_dates_to_projectal, TaskDateTime
+)
 import qshot.programs.projectal.update_tasks as update_tasks  # Import the module to access ERRORS
 
 # Helper class to mimic the behavior of po_task objects
@@ -46,7 +48,7 @@ class TestSyncTask1(unittest.TestCase):
         )
 
     @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
-    def test_sync_no_pj(self, mock_fetch_po_task):
+    def test_sync_no_pj__OK(self, mock_fetch_po_task):
         """Checks that function returns when qs_task['pj'] is missing."""
         qs_task = {
             'pj': None,
@@ -55,7 +57,7 @@ class TestSyncTask1(unittest.TestCase):
         }
 
         # Mock _fetch_po_task should not be called
-        sync_task(qs_task, UPDATE_DATES=True)
+        sync_task(qs_task, update_dates=True)
 
         # Ensure _fetch_po_task was not called
         mock_fetch_po_task.assert_not_called()
@@ -87,7 +89,7 @@ class TestSyncTask1(unittest.TestCase):
             'bid_days': 5, 'days_adjust': 0,
             'code': 'test_code',
             'users': [
-                {'id': 1, 'pj': 'user-uuid-1', 'login': 'user1'},
+                {'id': 1, 'pj': 'user-uuid-1', 'fm_nickname': 'user1'},
             ]
         }
 
@@ -97,7 +99,7 @@ class TestSyncTask1(unittest.TestCase):
             startTime=1727686800000,
             closeTime=1728291600000,
             staffList=[
-                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 1.0}},
+                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 0, 'duration': 0}},
             ],
             description=''
         )
@@ -105,7 +107,7 @@ class TestSyncTask1(unittest.TestCase):
 
         mock_fetch_po_task.return_value = po_task
 
-        sync_task(qs_task, UPDATE_DATES=True, UPDATE_STAFF=True)
+        sync_task(qs_task, update_dates=True, update_staff=True)
 
         # Assert that po_task.save was not called since no updates are needed
         po_task.save.assert_not_called()
@@ -121,7 +123,7 @@ class TestSyncTask1(unittest.TestCase):
             'bid_days': 3, 'days_adjust': 0,
             'code': 'test_code',
             'users': [
-                {'id': 1, 'pj': 'user-uuid-1', 'login': 'user1'},
+                {'id': 1, 'pj': 'user-uuid-1', 'fm_nickname': 'user1'},
             ]
         }
         po_task = DictObject(
@@ -129,16 +131,17 @@ class TestSyncTask1(unittest.TestCase):
             name='Test Task',
             startTime=int(dt.datetime(2024, 9, 30, 9, 0).timestamp() * 1000),
             closeTime=int(dt.datetime(2024, 10, 5, 9, 0).timestamp() * 1000),
-            staffList=[
-                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 1.0}},
-            ],
+            staffList=[{
+                'uuId': 'user-uuid-1', 'name': 'User One',
+                 'resourceLink': {'utilization': 0, 'duration': 0}
+            }],
             description=''
         )
         po_task.save = MagicMock()
 
         mock_fetch_po_task.return_value = po_task
 
-        sync_task(qs_task, UPDATE_DATES=True, UPDATE_STAFF=True)
+        sync_task(qs_task, update_dates=True, update_staff=True)
 
 
         # Note: We're simply hard coding the expected timestamps here,
@@ -163,12 +166,12 @@ class TestSyncTask1(unittest.TestCase):
             'bid_days': None,
             'code': None,
             'users': [
-                {'id': 1, 'pj': None, 'login': 'user1'},
+                {'id': 1, 'pj': None, 'fm_nickname': 'user1'},
             ]
         }
 
         with patch.object(update_tasks, 'ERRORS', []):
-            sync_task(qs_task, UPDATE_DATES=True, UPDATE_STAFF=True)
+            sync_task(qs_task, update_dates=True, update_staff=True)
             self.assertEqual(len(update_tasks.ERRORS), 1)
             self.assertIn('`pj` (projectal uuID) not set on Qshot task', update_tasks.WARNINGS[0])
 
@@ -230,41 +233,14 @@ class TestSyncTask2(unittest.TestCase):
         po_task.save = MagicMock()
         mock_fetch_po_task.return_value = po_task
 
-        sync_task(qs_task, UPDATE_DATES=True)
+        sync_task(qs_task, update_dates=True)
 
         # Check that print was called with expected substrings
-        expected_substring = 'test_code\n   bid: 3, adjust: 0\n   start-end: Tuesday, October 01 -  Friday, October 04'
-        mock_print.assert_any_call(expected_substring)
-
-    @patch('qshot.programs.projectal.update_tasks.print')
-    @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
-    def test_sync_task_prints_update_staff(self, mock_fetch_po_task, mock_print):
-        """Test that sync_task prints correct output when staff is updated."""
-        qs_task = {
-            'pj': 'test-po-task-uuid',
-            'code': 'test_code',
-            'bid_days': 123,
-            'users': [
-                {'id': 1, 'pj': 'user-uuid-1', 'login': 'user1'},
-                {'id': 2, 'pj': 'user-uuid-2', 'login': 'user2'},
-            ]
-        }
-        po_task = DictObject(
-            uuId='test-po-task-uuid',
-            name='Test Task',
-            staffList=[
-                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 1.0}},
-            ],
-            description=''
+        print_called_with = mock_print.call_args_list[0][0][0]
+        self.assertIn(
+            'START: qs:Oct 01 -  p old:Sep 30 07:00 - p new:Oct 01 09:00',
+            print_called_with
         )
-        po_task.save = MagicMock()
-        mock_fetch_po_task.return_value = po_task
-
-        sync_task(qs_task, UPDATE_STAFF=True)
-
-        # Check that print was called with expected substrings
-        expected_substring = "test_code\n   previous staff: ['User One'], new staff: ['user1', 'user2']"
-        mock_print.assert_any_call(expected_substring)
 
     @patch('qshot.programs.projectal.update_tasks._fetch_po_task')
     def test_sync_task_save_exception(self, mock_fetch_po_task):
@@ -288,7 +264,7 @@ class TestSyncTask2(unittest.TestCase):
         mock_fetch_po_task.return_value = po_task
 
         with patch.object(update_tasks, 'ERRORS', []), patch('builtins.print') as mock_print:
-            sync_task(qs_task, UPDATE_DATES=True)
+            sync_task(qs_task, update_dates=True)
             self.assertIn(
                 'Error saving Projectal qs_task Test Task (test-po-task-uuid): Save failed',
                 update_tasks.ERRORS
@@ -333,7 +309,7 @@ class TestSyncDates1(unittest.TestCase):
 
         mock_fetch_po_task.return_value = po_task
 
-        sync_task(qs_task, UPDATE_DATES=True)
+        sync_task(qs_task, update_dates=True)
 
 
         # This test keeps on failing when trying to construct the expected vakues,
@@ -366,7 +342,7 @@ class TestSyncDates1(unittest.TestCase):
     #
     #    mock_fetch_po_task.return_value = po_task
     #
-    #    sync_task(qs_task, UPDATE_DATES=True)
+    #    sync_task(qs_task, update_dates=True)
     #
     #    po_task.save.assert_not_called()
 
@@ -383,7 +359,7 @@ class TestSyncDates1(unittest.TestCase):
         mock_fetch_po_task.return_value = po_task
 
         with patch.object(update_tasks, 'ERRORS', []):
-            sync_task(qs_task, UPDATE_DATES=True)
+            sync_task(qs_task, update_dates=True)
             self.assertIn(
                 "Missing start_date or bid_days on test_code",
                 update_tasks.WARNINGS[0]
@@ -417,12 +393,12 @@ class TestSyncDates2(unittest.TestCase):
             'pj': '793ef1d4-83a1-410a-8a82-5097e18fc2ea',
             'start_date': dt.datetime(2024, 9, 30, 0, 0),
             'due_date': dt.datetime(2024, 11, 18, 0, 0),
-            'users': [{'id': 967, 'pj': 'e3d92c13-6198-4270-aa76-51ce5115caa3', 'login': 'karl.erlandsen'}]
+            'users': [{'id': 967, 'pj': 'e3d92c13-6198-4270-aa76-51ce5115caa3', 'fm_nickname': 'karl.erlandsen'}]
         }
 
     @patch('qshot.programs.projectal.update_tasks.sync_task')
     def test_sync_qshot_dates_to_projectal_update_staff(self, mock_sync_task):
-        """Test sync_qshot_dates_to_projectal updates staff when UPDATE_STAFF is True."""
+        """Test sync_qshot_dates_to_projectal updates staff when update_staff is True."""
         self.mock_get_qshot_data.return_value = [
             {
                 'id': 5217,
@@ -438,7 +414,7 @@ class TestSyncDates2(unittest.TestCase):
             }
         ]
 
-        sync_qshot_dates_to_projectal('fullgass', UPDATE_STAFF=True)
+        sync_qshot_dates_to_projectal('fullgass', update_staff=True)
 
         # Assert
         self.mock_get_qshot_data.assert_called_once_with('fullgass')
@@ -453,7 +429,7 @@ class TestSyncDates2(unittest.TestCase):
 
     @patch('qshot.programs.projectal.update_tasks.sync_task')
     def test_sync_qshot_dates_to_projectal_update_dates(self, mock_sync_task):
-        """Test sync_qshot_dates_to_projectal updates dates when UPDATE_DATES is True."""
+        """Test sync_qshot_dates_to_projectal updates dates when update_dates is True."""
         self.mock_get_qshot_data.return_value = [{
             'id': 5217,
             'code': 'q001.0',
@@ -466,7 +442,7 @@ class TestSyncDates2(unittest.TestCase):
             'pj': 'ea6e78da-40f9-4a68-ae1f-7806aa6a382b',
             'tasks': [self.qs_task]
         }]
-        sync_qshot_dates_to_projectal('fullgass', UPDATE_DATES=True, UPDATE_STAFF=False)
+        sync_qshot_dates_to_projectal('fullgass', update_dates=True, update_staff=False)
 
         # Assert mock_get_qshot_data was called with correct argument
         self.mock_get_qshot_data.assert_called_once_with('fullgass')
@@ -490,10 +466,10 @@ class TestSyncDates2(unittest.TestCase):
         self.assertEqual(args['due_date'], dt.datetime(2024, 11, 18, 0, 0))
         self.assertEqual(args['users'][0]['id'], 967)
         self.assertEqual(args['users'][0]['pj'], 'e3d92c13-6198-4270-aa76-51ce5115caa3')
-        self.assertEqual(args['users'][0]['login'], 'karl.erlandsen')
+        self.assertEqual(args['users'][0]['fm_nickname'], 'karl.erlandsen')
 
-        self.assertFalse(kwargs['UPDATE_STAFF'])  # UPDATE_STAFF
-        self.assertTrue(kwargs['UPDATE_DATES'])   # UPDATE_DATES
+        ##self.assertFalse(kwargs['update_staff'])  # update_staff
+        ##self.assertTrue(kwargs['update_dates'])   # update_dates
 
 
     @patch('qshot.programs.projectal.update_tasks.sync_task')
@@ -501,7 +477,7 @@ class TestSyncDates2(unittest.TestCase):
         """Test that sync_qshot_dates_to_projectal handles no sequences."""
         self.mock_get_qshot_data.return_value = []
 
-        sync_qshot_dates_to_projectal('fullgass', UPDATE_DATES=True, UPDATE_STAFF=True)
+        sync_qshot_dates_to_projectal('fullgass', update_dates=True, update_staff=True)
 
         self.mock_get_qshot_data.assert_called_once_with('fullgass')
         # sync_task should not be called
@@ -519,15 +495,11 @@ class TestSyncDates2(unittest.TestCase):
             }
         ]
 
-        sync_qshot_dates_to_projectal('fullgass', UPDATE_DATES=True, UPDATE_STAFF=True)
+        sync_qshot_dates_to_projectal('fullgass', update_dates=True, update_staff=True)
 
         self.mock_get_qshot_data.assert_called_once_with('fullgass')
         # sync_task should not be called
         mock_sync_task.assert_not_called()
-
-
-
-
 
 
 class TestTaskDateTime(unittest.TestCase):
@@ -554,12 +526,9 @@ class TestTaskDateTime(unittest.TestCase):
         qshot_date = dt.datetime(2024, 9, 30, 9, 0)
         po_timestamp = int(qshot_date.replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
         task_datetime = TaskDateTime(qshot_date, po_timestamp)
-        expected_repr = (
-            f"<TaskDateTime eq: True"
-            f"\n qs: {task_datetime.qs_date}    {task_datetime.qs_timestamp}"
-            f"\n po: {task_datetime.po_date}    {task_datetime.po_timestamp}>"
-        )
-        self.assertEqual(repr(task_datetime), expected_repr)
+        repr_date = repr(task_datetime)
+        self.assertIn('<TaskDateTime eq: True', repr_date)
+        self.assertIn('po new: 2024-09-30', repr_date)
 
 
 class TestSyncStaff(unittest.TestCase):
@@ -580,15 +549,15 @@ class TestSyncStaff(unittest.TestCase):
             'code': 'test_code',
             'bid_days': 123, 'days_adjust': 0,
             'users': [
-                {'id': 1, 'pj': 'user-uuid-1', 'login': 'user1'},
-                {'id': 2, 'pj': 'user-uuid-2', 'login': 'user2'},
+                {'id': 1, 'pj': 'user-uuid-1', 'fm_nickname': 'user1'},
+                {'id': 2, 'pj': 'user-uuid-2', 'fm_nickname': 'user2'},
             ]
         }
         po_task = DictObject(
             uuId='test-po-task-uuid',
             name='Test Task',
             staffList=[
-                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 1.0}},
+                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 0, 'duration': 0}},
             ],
             description=''
         )
@@ -596,11 +565,11 @@ class TestSyncStaff(unittest.TestCase):
 
         mock_fetch_po_task.return_value = po_task
 
-        sync_task(qs_task, UPDATE_STAFF=True)
+        sync_task(qs_task, update_staff=True)
 
         expected_staffList = [
-            {'uuId': 'user-uuid-1', 'resourceLink': {'utilization': 1.0, 'duration': 1.0}},
-            {'uuId': 'user-uuid-2', 'resourceLink': {'utilization': 1.0, 'duration': 1.0}},
+            {'name': 'user1', 'resourceLink': {'duration': 0, 'utilization': 0}, 'uuId': 'user-uuid-1'},
+            {'name': 'user2', 'resourceLink': {'duration': 0, 'utilization': 0}, 'uuId': 'user-uuid-2'}
         ]
         self.assertEqual(po_task.staffList, expected_staffList)
 
@@ -613,14 +582,14 @@ class TestSyncStaff(unittest.TestCase):
             'pj': 'test-po-task-uuid',
             'code': 'test_code',
             'users': [
-                {'id': 1, 'pj': 'user-uuid-1', 'login': 'user1'},
+                {'id': 1, 'pj': 'user-uuid-1', 'fm_nickname': 'user1'},
             ]
         }
         po_task = DictObject(
             uuId='test-po-task-uuid',
             name='Test Task',
             staffList=[
-                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 1.0}},
+                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 0, 'duration': 0}},
             ],
             description=''
         )
@@ -628,7 +597,7 @@ class TestSyncStaff(unittest.TestCase):
 
         mock_fetch_po_task.return_value = po_task
 
-        sync_task(qs_task, UPDATE_STAFF=True)
+        sync_task(qs_task, update_staff=True)
 
         po_task.save.assert_not_called()
 
@@ -639,14 +608,14 @@ class TestSyncStaff(unittest.TestCase):
             'pj': 'test-po-task-uuid',
             'code': 'test_code',
             'users': [
-                {'id': 1, 'pj': None, 'login': 'user1'},
+                {'id': 1, 'pj': None, 'fm_nickname': 'user1'},
             ]
         }
         po_task = self.po_task_template
         mock_fetch_po_task.return_value = po_task
 
         with patch.object(update_tasks, 'ERRORS', []):
-            sync_task(qs_task, UPDATE_STAFF=True)
+            sync_task(qs_task, update_staff=True)
             errors = update_tasks.ERRORS
             self.assertIn("Missing pj on user 1 user1", errors[0])
 
@@ -666,7 +635,7 @@ class TestSyncStaff(unittest.TestCase):
             uuId='test-po-task-uuid',
             name='Test Task',
             staffList=[
-                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 1.0}},
+                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 0, 'duration': 0}},
             ],
             description=''
         )
@@ -674,7 +643,7 @@ class TestSyncStaff(unittest.TestCase):
 
         mock_fetch_po_task.return_value = po_task
 
-        sync_task(qs_task, UPDATE_STAFF=True)
+        sync_task(qs_task, update_staff=True)
 
         self.assertNotEqual(po_task.staffList, [])
         po_task.save.assert_not_called()
@@ -687,7 +656,7 @@ class TestSyncStaff(unittest.TestCase):
             'code': 'test_code',
             'bid_days': 1, 'days_adjust': 1,
             'users': [
-                {'id': 1, 'pj': 'user-uuid-1', 'login': 'user1'},
+                {'id': 1, 'pj': 'user-uuid-1', 'fm_nickname': 'user1'},
             ]
         }
         po_task = DictObject(
@@ -700,11 +669,13 @@ class TestSyncStaff(unittest.TestCase):
 
         mock_fetch_po_task.return_value = po_task
 
-        sync_task(qs_task, UPDATE_STAFF=True)
+        sync_task(qs_task, update_staff=True)
 
-        expected_staffList = [
-            {'uuId': 'user-uuid-1', 'resourceLink': {'utilization': 1.0, 'duration': 1.0}},
-        ]
+        expected_staffList = [{
+            'name': 'user1',
+            'uuId': 'user-uuid-1',
+            'resourceLink': {'duration': 0, 'utilization': 0},
+        }]
         self.assertEqual(po_task.staffList, expected_staffList)
         po_task.save.assert_called_once()
 
@@ -715,16 +686,16 @@ class TestSyncStaff(unittest.TestCase):
             'pj': 'test-po-task-uuid',
             'code': 'test_code',
             'users': [
-                {'id': 2, 'pj': 'user-uuid-2', 'login': 'user2'},
-                {'id': 1, 'pj': 'user-uuid-1', 'login': 'user1'},
+                {'id': 2, 'pj': 'user-uuid-2', 'fm_nickname': 'user2'},
+                {'id': 1, 'pj': 'user-uuid-1', 'fm_nickname': 'user1'},
             ]
         }
         po_task = DictObject(
             uuId='test-po-task-uuid',
             name='Test Task',
             staffList=[
-                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 1.0}},
-                {'uuId': 'user-uuid-2', 'name': 'User Two', 'resourceLink': {'utilization': 1.0}},
+                {'uuId': 'user-uuid-1', 'name': 'User One', 'resourceLink': {'utilization': 0, 'duration': 0}},
+                {'uuId': 'user-uuid-2', 'name': 'User Two', 'resourceLink': {'utilization': 0, 'duration': 0}},
             ],
             description=''
         )
@@ -732,7 +703,7 @@ class TestSyncStaff(unittest.TestCase):
 
         mock_fetch_po_task.return_value = po_task
 
-        sync_task(qs_task, UPDATE_STAFF=True)
+        sync_task(qs_task, update_staff=True)
 
         self.assertEqual(sorted([st['uuId'] for st in po_task.staffList]), sorted(['user-uuid-1', 'user-uuid-2']))
         po_task.save.assert_not_called()

@@ -716,7 +716,7 @@ def _return_entitity(entity, return_type='record'):
 		qshot.RAISE_HELL('return_type not specified')
 		return_type = 'record'
 	if isinstance(entity, m.Base):
-		if return_type=='record':
+		if return_type in ('record', 'declarative'):
 			return entity
 		elif return_type=='entity':
 			from .find import find_one

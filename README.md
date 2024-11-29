@@ -2,35 +2,29 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+
 # 3.16.10
+
 * Fantastic OmniPlan megasyncer refactor w tests
 * Infinite Projectal pain 
-* APi clean_filters.py
-* Moved qshot.core.context
-* QShot deadline jobs - send mail via Deadline; added Job table
-* Clean Note loading a little bit, lots of tests
-* MySpace loading via app.context_changed
-* Deprecated old ShotPath class
-* Fixed bug that suddenly showed up when trying to iter empty EntityList (shot.tasks)- 
-  make sure empty list is inited with empty=True
+* API: Clean filters functions
+* Started QShot Deadline jobs: Send mail via Deadline, using new Job table
 * Fun fixes from QShot 4
-* Start supporting QLoad Betsa in Maya (qshot-stable)
+* Start supporting QLoad Beta in Maya (qshot-stable)
 
 
 # 3.16.9
-* Save CfxManager data to QShot
 * EntityForm fixes
 * Clean Note loading a little bit, lots of tests
 * MySpace loading via app.context_changed
-* Fixes
-* Import OmniPlan tasks
 * Deprecated old ShotPath class
-* Fixed bug that suddenly showed up when trying to iter empty EntityList (shot.tasks) 
+* Fixed bug that suddenly showed up when trying to iter empty EntityList (shot.tasks)
   make sure empty list is inited with empty=True
 * Api 2, some sync from Qshot 4, test fixes, fun fixes from QShot 4
 * Fixed retiring notes - some relationships (movies, takes, scenes) have been removed
 
-
+* Fixed Cfx tasks on FullGass playlist page
+* QClock week combo goes all the way back to 2021
 
 # 3.16.8
 * Save task status from PlayList page
@@ -72,9 +66,9 @@ qshot
   - Don't raise on exr/jpg mismatch errors
   - Started imseq validator
   - Added versionfixes to maintenance jobs
-  - Fixed versions with color space in filename; fixed setting Version code & name; 
+  - Fixed versions with color space in filename; fixed setting Version code & name;
     not setting code and name attrs on on FileSystemVersion, tiny bit of cleaning
-  - New, clean refactored extract_renderpasses/aovs with tests, 
+  - New, clean refactored extract_renderpasses/aovs with tests,
     handles colorspace in filenames, generallya lot cleaner and deuglified
 * Improved Qgrid Task cards; some related fixes and card html cleaning
 

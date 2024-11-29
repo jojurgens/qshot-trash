@@ -5362,7 +5362,7 @@ proj.launch-config = {loc('../../QSCRIPTS/studio/studio-master/scripts/git_updat
         ('Task kutoppen',
          '')),
                       loc('qshot/apps/qclock/__main__.py'): ('project',
-        ('-login randi.vedeld',
+        ('',
          'launch-mOuYCIhRR3UYO2cF')),
                       loc('qshot/apps/qclock/gui/create_activity_panel/_demo.py'): ('project',
         ('-testdb',
