@@ -76,6 +76,8 @@ class DeadJobStore(qgrid.store.GroupingStore):
 		for gr in parentItem._store.items:
 			sortValues = []
 			for child in gr.childRows():
+				if child.isGroupingRow:
+					continue
 				sortValue = child.sourceData[colConfig.code]
 				if sortValue is None:
 					sortValue = replaceNone[colConfig.datatype]

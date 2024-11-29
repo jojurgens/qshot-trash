@@ -148,7 +148,15 @@ class BannerWidget(QtGui.QWidget):
 			jquery = 'file:///%s/resources/jQuery-Ez-Background-Resize/' % qshot.PACKAGE_ROOT
 		)
 		if not cache and hasattr(self.webView, 'settings'):
-			self.webView.settings().setObjectCacheCapacities(0, 0, 0)
+			if _PYQT4:
+				self.webView.settings().setObjectCacheCapacities(0, 0, 0)
+			else:
+				# Not properly tested:
+				settings = self.webView.settings()
+				settings.setAttribute(settings.LocalStorageEnabled, False)  # Example of disabling local storage
+				##settings.setAttribute(settings.DiskCacheEnabled, False)     # Disable disk cache
+				settings.setAttribute(settings.JavascriptCanAccessClipboard, False)  # Example additional setting
+
 		if _PYQT4:
 			self.webView.setHtml(html)
 		else:

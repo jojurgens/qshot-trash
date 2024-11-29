@@ -563,18 +563,19 @@ class LinkedImageButton(QtGui.QPushButton):
 
 		self._paintShotName(painter, x, y, w, h)
 		pixmap = self._paintThumbnail(painter, x, y, w, h)
-		self._paintVersionInfo(painter, pixmap.width())
+		if pixmap:
+			self._paintVersionInfo(painter, pixmap.width())
 
-		if self._hover:
-			self._paintToolIcons(painter, x, y, w, h)
-			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
-			x = (thumbnailRect.width() // 2) - 20 + self._offset
-			y = thumbnailRect.y() + (thumbnailRect.height()//2) - (self._playIcon.height() // 2)
-			painter.setRenderHint(QtGui.QPainter.Antialiasing)
-			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
-				painter.drawPixmap(x, y, self._playIcon)
-			else:
-				painter.drawPixmap(x, y, self._playIconInactive)
+			if self._hover:
+				self._paintToolIcons(painter, x, y, w, h)
+				thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
+				x = (thumbnailRect.width() // 2) - 20 + self._offset
+				y = thumbnailRect.y() + (thumbnailRect.height()//2) - (self._playIcon.height() // 2)
+				painter.setRenderHint(QtGui.QPainter.Antialiasing)
+				if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
+					painter.drawPixmap(x, y, self._playIcon)
+				else:
+					painter.drawPixmap(x, y, self._playIconInactive)
 
 		painter.end()
 

@@ -2,6 +2,21 @@ qshot
 =====
 **New in 2024**: New and improved bugs for more spectacular crashes.
 
+# 3.16.10
+* Fantastic OmniPlan megasyncer refactor w tests
+* Infinite Projectal pain 
+* APi clean_filters.py
+* Moved qshot.core.context
+* QShot deadline jobs - send mail via Deadline; added Job table
+* Clean Note loading a little bit, lots of tests
+* MySpace loading via app.context_changed
+* Deprecated old ShotPath class
+* Fixed bug that suddenly showed up when trying to iter empty EntityList (shot.tasks)- 
+  make sure empty list is inited with empty=True
+* Fun fixes from QShot 4
+* Start supporting QLoad Betsa in Maya (qshot-stable)
+
+
 # 3.16.9
 * Save CfxManager data to QShot
 * EntityForm fixes
@@ -13,6 +28,8 @@ qshot
 * Fixed bug that suddenly showed up when trying to iter empty EntityList (shot.tasks) 
   make sure empty list is inited with empty=True
 * Api 2, some sync from Qshot 4, test fixes, fun fixes from QShot 4
+* Fixed retiring notes - some relationships (movies, takes, scenes) have been removed
+
 
 
 # 3.16.8
