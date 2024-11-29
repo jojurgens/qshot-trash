@@ -4,7 +4,8 @@ import warnings
 import unittest
 from unittest.mock import patch, Mock, call
 
-os.environ['RUNNING_UNITTEST'] = 'True'
+os.environ['MYSQL_UNITTEST'] = '1'
+os.environ['RUNNING_UNITTEST'] = '1'
 
 from qshot import Path, sdict
 from qshot.apps.export_versions_to_mov import submit_version as sub

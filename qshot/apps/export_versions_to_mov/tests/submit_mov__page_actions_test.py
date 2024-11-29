@@ -1,5 +1,11 @@
+import os
+
+os.environ['MYSQL_UNITTEST'] = '1'
+os.environ['RUNNING_UNITTEST'] = '1'
+
 import unittest
 from unittest.mock import MagicMock, patch
+
 from qshot.apps.export_versions_to_mov import page_actions
 from qshot.apps.export_versions_to_mov.page_actions import _exportIndividualMovs
 
