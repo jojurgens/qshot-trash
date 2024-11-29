@@ -1573,7 +1573,7 @@ class EntityPage(object):
 
 			import qshot.gui.create_entities as cr
 			gui = cr.show_dialog(
-				self.widget, self.app18, self.page_type,
+				self.widget, self._pageApp, self.page_type,
 				project=self.projectname
 			)
 			gui.after_save.connect(callback)

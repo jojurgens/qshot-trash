@@ -418,12 +418,13 @@ class ProjectMenu(QtGui.QMenu):
 				return self._icons[icon]
 			else:
 				# Determine the icon based on the project department if no specific icon is found
+				department = prj.get('department')
 				if not icon:
-					if prj['department']==2: # drama
+					if department==2: # drama
 						icon = qicons.Icon(self._projectTypes['Short Film']['icon'])
-					elif prj['department']==2: # xtnd
+					elif department==2: # xtnd
 						icon = qicons.Icon(self._projectTypes['Commercial']['icon'])
-					elif prj['department']==1: # drift
+					elif department==1: # drift
 						icon = qicons.Icon(self._projectTypes['Qvisten']['icon'])
 					else:
 						icon = qicons.Icon(self._projectTypes['Web/App']['icon'])

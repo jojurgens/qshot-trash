@@ -359,7 +359,13 @@ class ProcessWidget(QtGui.QWidget):
 		and log messages with coloring.
 		"""
 		text = str(text).replace('\r\n', '\n').replace('\r', '\n')
-		print(text)
+		try:
+			print(text)
+		except UnicodeDecodeError:
+			try:
+				print(text.decode('utf-8', errors='ignore'))
+			except:
+				print('Unicode Error')
 		if (
 			text not in ('Set commands:', '<hr>', '<font color=white><br>')
 			and 'process_dialog.py' not in text
