@@ -9,13 +9,10 @@ import qshot.config.tasks as config_tasks
 import qshot.filesys.projectpaths
 from qshot import filesys
 
-from . import explorer_config as ex
-from . import explorer_widget
+from .. import explorer_config as ex
+from .. import explorer_widget
 
 _log = loggers.getLogger(ex._LOGNAME+'.command')
-
-if qshot.TYPE_CHECKING:
-	from . import explorer_tab
 
 class AssetExplorerState(object):
 	def __init__(self):

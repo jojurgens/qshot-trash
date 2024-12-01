@@ -88,6 +88,10 @@ class ExplorerWidget(QtGui.QWidget):
 		typecheck(show_all, bool)
 		typecheck(show_cd_only, bool)
 
+		# Evil refactor
+
+		self.explorer_paths = explorer_paths.ExplorerPaths()
+
 		super(ExplorerWidget, self).__init__(parent)
 		self._log.debug('')
 		if qshot._DEBUG_CLASS_DICTS:
@@ -205,7 +209,7 @@ class ExplorerWidget(QtGui.QWidget):
 			qshot.RAISE_HELL('data not dict')
 			data = [data]
 
-		explorer_paths.set_path(self, entity_type, what, data, **kwargs)
+		self.explorer_paths.set_path(self, entity_type, what, data, **kwargs)
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
@@ -236,7 +240,7 @@ class ExplorerWidget(QtGui.QWidget):
 		    self, filepath, select_file='', show_warning=True,
 		    show_create_dir=True, warning_text=''
 		):
-		explorer_paths.do_set_folder_refactoring(
+		self.explorer_paths.do_set_folder_refactoring(
 			self, filepath, select_file,
 			show_warning, show_create_dir, warning_text
 		)
@@ -260,7 +264,7 @@ class ExplorerWidget(QtGui.QWidget):
 					break
 		return self.nearest_parent
 
-	def chdir(self, path, showHideWidgets=True, go_up_to_existing_parent=None):
+	def chdir(self, path, showHideWidgets=True, go_up_to_existing_parent=None, select_file=''):
 		if self.toolbar.adress_field.hasFocus() and not os.path.exists(path):
 			return
 
@@ -295,7 +299,7 @@ class ExplorerWidget(QtGui.QWidget):
 			self.show_message('')
 
 		try:
-			self.treewidget.chdir(path)
+			self.treewidget.chdir(path, select_file=select_file)
 			#self.show_widgets(showHideWidgets)
 			self.show_widgets(True)
 			return True

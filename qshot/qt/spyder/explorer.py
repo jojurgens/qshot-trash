@@ -1311,7 +1311,7 @@ class ExplorerTreeWidget(DirView):
 		if directory in self.history:
 			self.histindex = self.history.index(directory)
 
-	def chdir(self, directory=None, browsing_history=False):
+	def chdir(self, directory=None, browsing_history=False, select_file=''):
 		"""Set directory as working directory"""
 		if directory is not None:
 			directory = osp.abspath(to_text_string(directory))
@@ -1338,8 +1338,18 @@ class ExplorerTreeWidget(DirView):
 			self.parent_widget.open_dir.emit(directory)
 		self.refresh(new_path=directory, force_current=True)
 
+		if select_file:
+			self.select_file(directory, select_file) # jj
 		self.dir_changed.emit(directory) # jj
 		return True
+
+	def select_file(self, directory, filename):
+		self.chdir(directory)
+		file_path = osp.join(directory, filename)
+		index = self.get_index(file_path)
+		if index.isValid():
+			self.selectionModel().select(index, QtCore.QItemSelectionModel.ClearAndSelect | QtCore.QItemSelectionModel.Rows)
+			self.scrollTo(index)
 
 
 class _ExplorerWidget(QWidget):
@@ -1357,6 +1367,22 @@ class _ExplorerWidget(QWidget):
 	def __init__(self, parent, rootdir=os.path.dirname(__file__), name_filters=None,
 		         valid_types=None, show_all=False,
 		         show_cd_only=None, show_toolbar=True, show_icontext=True, JJ_HACK=False):
+
+		"""Initialize the ExplorerWidget.
+
+		Args:
+			parent: The parent widget.
+			rootdir (str): The root directory to start in.
+			name_filters (list[str]): List of name filters.
+			valid_types (list[str]): List of valid file types.
+			show_all (bool): Whether to show all files.
+			show_cd_only (bool): Whether to show current directory only.
+			SUBTAB_ARGS (dict): Additional arguments.
+			parentPageEvilHack: Parent page (temporary hack).
+			objectName (str): Object name for the widget.
+
+		"""
+
 		QWidget.__init__(self, parent)
 		assert parent is not None
 
@@ -1419,7 +1445,6 @@ class _ExplorerWidget(QWidget):
 		vlayout.addWidget(self.toolbar)
 		vlayout.addWidget(self.treewidget)
 		self.setLayout(vlayout)
-
 
 	def toggle_toolbar(self, state):
 		"""Toggle toolbar"""

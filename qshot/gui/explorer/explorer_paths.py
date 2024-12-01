@@ -27,26 +27,39 @@ if qshot.TYPE_CHECKING:
 
 
 SHITBALL_REFACTOR = True
-if 1:
-	def set_path(self, entity_type, what, data, step='', **kwargs):
-		self = self # type: ExplorerWidget
+
+class ExplorerPaths(object):
+	"""
+	Very old and bad code. Not used for shot and asset explorers.
+	Will eventrually be phased out.
+
+	Wait, actually, it's possible this isnt used at all! Shot and asset explorers
+	handle paths in their own way, and all other exploreres use the legacy version!
+	"""
+	def set_path(self, widget, entity_type, what, data, step='', **kwargs):
+		widget = widget # type: ExplorerWidget
 		msg = "set_path('%s', '%s', data[len(%s)], '%s', %s" \
 		      % (entity_type, what, len(data), step, kwargs)
 		_log.debug(msg);
 
+		if entity_type=='Asset':
+			raise DeprecationWarning('This should never be reached. Use qshot.gui.explorer.entity_types.asset_explorer')
+		elif entity_type=='Shot':
+			raise DeprecationWarning('This should never be reached. Use qshot.gui.explorer.entity_types.shot_explorer')
+
 		if entity_type=='Slate':
 			import qshot.sm.slatepaths as slatepaths
 			slp = slatepaths.get_paths(data[0])
-			return self.chdir(slp.scene_dir,
+			return widget.chdir(slp.scene_dir,
 			                  showHideWidgets=False,
 			                  go_up_to_existing_parent=False)
 
 		if data:
 			# CLEAN UP THIS: toolbar can't know what data is loaded,
 			# but needs to call set_path
-			self.entities = data
+			widget.entities = data
 		else:
-			data = self.entities
+			data = widget.entities
 
 		if data and not isinstance(data, (list, tuple)):
 			data = [data]
@@ -54,69 +67,51 @@ if 1:
 		if not data or len(data)>1:
 			# why the hell do we call with LIST of selected shots?
 			# aw yeah, cause we still want sequence
-			if entity_type=='Shot':
-				set_thing = set_shot(self, what, data, **kwargs)
-				#self.show_widgets()
-			elif entity_type=='Version':
+			if entity_type=='Version':
 				# Version supports common prefix.Should do this on all types
-				set_thing = set_version(self, what, data)
+				set_thing = self.set_version(widget, what, data)
 			#elif entity_type=='PlayItem':
-			#	set_thing = set_version(self, what, [x['version'] for x in data])
+			#	set_thing = set_version(widget, what, [x['version'] for x in data])
 			else:
-				self.hide_widgets()
+				widget.hide_widgets()
 			return
 
 		set_thing = False
 		if not step: # @09340
 			if what and what.lower() not in ('asset',):
 				step = what
-##				print("Explorer, set step to '%s'" % step)
-##		else:
-##			print("Explorer, step already set to '%s'" % step)
 
 		if entity_type=='Project':
-			set_thing = set_project(self, what, data)
-		#elif entity_type=='Asset':
-		#	set_thing = set_asset(self, what, kwargs['dev'],  kwargs['latest'], data, step=step)
+			set_thing = self.set_project(widget, what, data)
 		elif entity_type=='Sequence':
-			set_thing = set_sequence(self, what, data, step=-1, **kwargs)
-		elif entity_type=='Shot':
-			set_thing = set_shot(self, what, data, step=step, **kwargs)
+			set_thing = self.set_sequence(widget, what, data, step=-1, **kwargs)
 		elif entity_type=='Take':
-			set_thing = set_take(self, what, data, step=step, **kwargs)
+			set_thing = self.set_take(widget, what, data, step=step, **kwargs)
 		elif entity_type==qshot.constants.GALLERY:
-			set_thing = set_assetfile(self, what, data, step=step, **kwargs)
+			set_thing = self.set_assetfile(widget, what, data, step=step, **kwargs)
 		elif entity_type=='Movie':
-			set_thing = set_movie(self, what, data)
+			set_thing = self.set_movie(widget, what, data)
 		elif entity_type=='Version':
-			set_thing = set_version(self, what, data)
+			set_thing = self.set_version(widget, what, data)
 		elif entity_type=='PlayItem':
-			set_thing = set_version(self, what, [data[0]['version']])
+			set_thing = self.set_version(widget, what, [data[0]['version']])
 
 		if set_thing:
-			self.show_widgets()
+			widget.show_widgets()
 		else:
-			self.hide_widgets()
+			widget.hide_widgets()
 
-	def set_project(self, what, data):
+	def set_project(self, widget, what, data):
 		_log.debug(what)
 		what = what or 'root'
 		if not data[0]['path_root']:
-			self.show_message('Project root folder not defined', timeout=2000)
+			widget.show_message('Project root folder not defined', timeout=2000)
 		else:
-			return self.chdir(data[0]['path_root'],
+			return widget.chdir(data[0]['path_root'],
 			                  showHideWidgets=False,
 			                  go_up_to_existing_parent=False)
 
-	"""
-	def set_asset(self, what, dev, data, step=''):
-		_log.debug(what)
-		path = filesys.path_from_entity(data[0], step, db=False)
-		return self.chdir(path, showHideWidgets=False,
-		                  go_up_to_existing_parent=True)
-	"""
-
-	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
+	def set_sequence(self, widget, what, data, projectname='', seqname='', shotname='',
 	                 change_shot=True, step='', caller=''):
 		from qshot.filesys import PROJECTPATHS_NEEDFIX
 		_log.debug(what)
@@ -125,12 +120,12 @@ if 1:
 			warnings.warn('path_root')
 			return
 		if d['path_root']:
-			return self.chdir(d['path_root'], False)
+			return widget.chdir(d['path_root'], False)
 		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])
-		return self.chdir(path, showHideWidgets=False,
+		return widget.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def set_take(self, what, data, step='', caller='', **swallow):
+	def set_take(self, widget, what, data, step='', caller='', **swallow):
 		_log.debug(what)
 		import qshot.sm.takepaths as take_paths
 		paths = take_paths.get_paths(**data[0])
@@ -140,23 +135,23 @@ if 1:
 		    'x2': paths['exposure_dir_x'] % 2,
 		    'x3': paths['exposure_dir_x'] % 3})
 		what = what or 'take_dir'
-		return self.chdir(paths[what], showHideWidgets=False,
+		return widget.chdir(paths[what], showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def set_assetfile(self, what, data, step=''):
+	def set_assetfile(self, widget, what, data, step=''):
 		_log.debug(what)
 		path = Path(data[0]['path_origin']).parent
-		return self.chdir(path, showHideWidgets=False,
+		return widget.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def set_version(self, what, data):
+	def set_version(self, widget, what, data):
 		_log.debug(what)
 		if what:
 			movie = what=='movie'
 		else:
 			# I dont remember how the system for passing and storing the buttons
 			# on the toolbar work, so just query the gui here
-			movie = self.toolbar.buttons2['Version']['movie'].isChecked()
+			movie = widget.toolbar.buttons2['Version']['movie'].isChecked()
 
 		# stupid goddamn kardemomme movie hackfix
 		if not movie and not any([x['path_base'] for x in data]):
@@ -187,17 +182,17 @@ if 1:
 		if path.endswith('.mov'):
 			path = path.parent # kardemomme haha
 
-		return self.chdir(path, showHideWidgets=False,
+		return widget.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def set_movie(self, what, data):# 2.4 only
+	def set_movie(self, widget, what, data):# 2.4 only
 		_log.debug(what)
 		path = data[0]['path_base']
-		self.treewidget.selectionModel()
-		return self.chdir(Path(path).parent, showHideWidgets=False,
+		widget.treewidget.selectionModel()
+		return widget.chdir(Path(path).parent, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def do_set_folder_refactoring(self, dirpath, select_file='',
+	def do_set_folder_refactoring(self, widget, dirpath, select_file='',
 	                              show_warning=True, show_create_dir=True,
 	                              warning_text = ''):
 ##		print('do_set_folder_refactoring', dirpath)
@@ -219,11 +214,11 @@ if 1:
 					break
 
 		if self.requested_path_exists:
-			self.chdir(
+			widget.chdir(
 				self.requested_path, showHideWidgets=False, go_up_to_existing_parent=False
 			)
 		elif self.nearest_parent_exists:
-			self.chdir(
+			widget.chdir(
 				self.nearest_parent,
 				showHideWidgets=False,
 				go_up_to_existing_parent=False,
@@ -237,9 +232,9 @@ if 1:
 					)
 					if show_create_dir:
 						warning_text += u' - <a href="%s">Create Folder</a>'% self.requested_path
-				self.show_message(warning_text, timeout=4000)
+				widget.show_message(warning_text, timeout=4000)
 		else:
-			self.chdir(
+			widget.chdir(
 				'N:/', showHideWidgets=False, go_up_to_existing_parent=False
 			)
 			qshot.RAISE_HELL('no path')
@@ -253,11 +248,11 @@ if 1:
 		# NotImplementedError: pure virtual method 'QAbstractItemModel.index()' not implemented.
 		# https://bugreports.qt.io/browse/PYSIDE-570
 
-	def set_shotpath_debugdata(self, getpaths, data, change_shot, caller):
+	def set_shotpath_debugdata(self, widget, getpaths, data, change_shot, caller):
 		# debugga bugga --------------------------------------------------------
 		debugdata = getpaths.__dict__.copy()
 		debugdata.update({'len_data': len(data), 'change_shot': change_shot,
-		                  'caller': caller, 'parent_what': self.what,
+		                  'caller': caller, 'parent_what': widget.what,
 		                  'exists': getpaths.shotpath.exists()})
 		debug_message = """
 set_shot('{VATT}', [{len_data}],
@@ -266,12 +261,12 @@ set_shot('{VATT}', [{len_data}],
 
 EXISTS      = {exists}
 what        = '{VATT}'
-self.what   = '{what}'
+widget.what   = '{what}'
 parent.what = '{parent_what}'
 projectname/seqname/shotname = {projectname}/{seqname}/{shotname}
 
 {shotpath}
 """.format(**debugdata)
-		self.load_debug_tab(debug_message)
+		widget.load_debug_tab(debug_message)
 		print(debug_message)
 		# ----------------------------------------------------------------------

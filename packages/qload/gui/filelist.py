@@ -248,7 +248,7 @@ class MainWidget(_mainWidgetBase):
 			data = item.sourceData
 			self.itemDoubleClicked.emit(data)
 
-from qshot.gui.explorer import asset_explorer
+from qshot.gui.explorer.entity_types import asset_explorer
 
 class MyFunkyExplorerWidget(asset_explorer.AssetExplorerWidget):
 	def __init__(self,

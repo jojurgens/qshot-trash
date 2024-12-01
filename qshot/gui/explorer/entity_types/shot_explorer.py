@@ -19,8 +19,8 @@ from qshot.filesys import constants as ppk
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.qthelpers as qth
 
-from . import explorer_config as ex
-from . import explorer_widget
+from .. import explorer_config as ex
+from .. import explorer_widget
 
 _log = loggers.getLogger(ex._LOGNAME+'.command')
 

@@ -10,8 +10,9 @@ from qshot.core import _timing
 from . import explorer_config as ex
 from .explorer_config import _x
 from .explorer_widget import ExplorerWidget
-from .asset_explorer import AssetExplorerWidget
-from .shot_explorer import ShotExplorerWidget
+from .entity_types.asset_explorer import AssetExplorerWidget
+from .entity_types.shot_explorer import ShotExplorerWidget
+from .entity_types.version_explorer import VersionExplorerWidget
 
 
 class ExploreTab(tabs.PagePanel):
@@ -45,6 +46,13 @@ class ExploreTab(tabs.PagePanel):
 			)
 		elif self.trf_parentPageConfig.page_type=='Shot':
 			self.content = ShotExplorerWidget(
+				self,
+				SUBTAB_ARGS = self.trf_parentPageConfig,
+				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
+				objectName = self.objectName()+'/Expl*rerWidget'+_x
+			)
+		elif self.trf_parentPageConfig.page_type in ('Version', 'PlayItem'):
+			self.content = VersionExplorerWidget(
 				self,
 				SUBTAB_ARGS = self.trf_parentPageConfig,
 				parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,

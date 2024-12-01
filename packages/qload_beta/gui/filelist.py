@@ -279,7 +279,7 @@ from  qshot.filesys.paths import path_from_entity
 if 'qshot-stable' in __file__:
 	from qshot.gui.explorer2 import asset_explorer
 else:
-	from qshot.gui.explorer import asset_explorer
+	from qshot.gui.explorer.entity_types import asset_explorer
 
 class MyFunkyExplorerWidget(asset_explorer.AssetExplorerWidget):
 	def __init__(
