@@ -39,7 +39,11 @@
 # 5! Slot   _on_group_expanded_toggled(bool)
 # , at line 219, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\grouped_view.py"
 """
-from __future__ import print_function, division
+from __future__ import division
+
+if __name__=='__main__':
+    import qload.gui.grouped_view as this
+    this._demo()
 
 from qshot.qsix import basestring, range2, reload
 import sys
@@ -386,10 +390,8 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
             return QtCore.QSize(380, 100)
 
 
-if __name__ == '__main__':
-
-    #import qload.gui._grouped_view_testdata as testdata
-    import _grouped_view_testdata as testdata
+def _demo():
+    from . import _grouped_view_testdata as testdata
     for x in testdata.TESTDATA:
         x['group'] = 'ANAL'
 

@@ -15,8 +15,8 @@ import qshot.core.support
 from qshot import Path
 from qshot import loggers
 from qshot.qt import QtCore, QtGui
-import qshot.api.publish as api_publish
-import qshot.api._base as api_base
+from qshot.api import publish as api_publish
+from qshot.api import _base as api_base
 import qshot.thumbnail as thumb
 
 from ..datatypes import AssetVariant

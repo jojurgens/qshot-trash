@@ -14,6 +14,7 @@ from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
 from qshot.core import context as qs_context
+from qshot.config.tasks import get_steps
 
 if qshot._API2:
 	from qshot import api2 as api
@@ -55,6 +56,14 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	We then apply filtering rules to the file list, and add additional
 	metadata to each AssetVariant object for gui display.
 	"""
+	# Example locals, to help ChatGPT and CoPilot:
+	"""
+	{'entities': [
+	    {'code': 'bird', 'entity_type': 'Asset','id': 14363, 'path_ref': None,
+		'path_root': None, 'project': <ProjectEntity fullgass (1692)>,'type': 'Char'}],
+	'filters': {'hide_missing': False, 'published_only': False, 'steps': None},
+	'order_by': 'code','template': 2023}
+	"""
 	total_load_time = time.time()
 	filters = filters or {}
 	LOG.info(u'load_filelist_2023: %s, %s, %s' % (
@@ -80,14 +89,81 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	default_paths = get_default_paths_2023(
 	    entities, filters.get('steps'), template=template
 	)
-
+	# Example locals, to help ChatGPT and CoPilot:
+	"""
+	default_paths
+	[<AssetVariant bird-model-default exists: False>,
+	 <AssetVariant bird-look-default exists: False>,
+	 <AssetVariant bird-cloth-default exists: False>,
+	 <AssetVariant bird-groom-default exists: False>,
+	 <AssetVariant bird-shapes-default exists: False>,
+	 <AssetVariant bird-assfx-default exists: False>,
+	 <AssetVariant bird-rig-default exists: False>,
+	 <AssetVariant bird-setdress-default exists: False>]
+	default_paths[0].__dict__
+	{'asset_type': '',
+	 'assetname': 'bird',
+	 'code': 'N:/fullgass/feature/asset/char/bird/model/default/dev/bird-model-default.ma',
+	 'context_data': {},
+	 'dev': {'age': '4 months ago',
+			 'created': datetime.datetime(2024, 7, 3, 10, 27, 59, 2),
+			 'created_str': 'Jul 03, 10:27',
+			 'created_str_short': 'Jul 03',
+			 'exists': True,
+			 'ext': 'ma',
+			 'last_seen': datetime.datetime(2024, 11, 28, 23, 34, 30, 674000),
+			 'modified': datetime.datetime(2024, 7, 3, 10, 27, 59, 2),
+			 'modified_str': 'Jul 03, 10:27',
+			 'modified_str_short': 'Jul 03',
+			 'path': Path('N:/fullgass/feature/asset/char/bird/model/default/dev/bird-model-default.ma'),
+			 'size_bytes': 3812828L,
+			 'size_mb': 3L},
+	 'dev_age': '',
+	 'dev_created': ... same as all keys in 'dev' above, but with prefix
+	 'entity': {'code': 'bird', ... same as entity above,
+	 'entity_type': 'ProjectFile',
+	 'exists': False,
+	 'file_loaded_state': '',
+	 'full_path': '',
+	 'hello': 'lwikdioweuidujiweujdiuj',
+	 'id': None,
+	 'is_dir': False,
+	 'is_file': False,
+	 'is_master': False,
+	 'is_public': False,
+	 'link_code': 'bird',
+	 'link_type': 'Asset',
+	 'name': 'bird-model-default',
+	 'placeholder': True,
+	 'project': None,
+	 'pub': {'age': '4 months ago',
+			 'created': datetime.datetime(2024, 7, 3, 10, 27, 55, 2),
+			 'created_str': 'Jul 03, 10:27',
+			 'created_str_short': 'Jul 03',
+			 'exists': True,
+			 'ext': 'mb',
+			 'last_seen': datetime.datetime(2024, 11, 28, 23, 34, 30, 677000),
+			 'modified': datetime.datetime(2024, 7, 3, 10, 27, 55, 2),
+			 'modified_str': 'Jul 03, 10:27',
+			 'modified_str_short': 'Jul 03',
+			 'path': Path('N:/fullgass/feature/asset/char/bird/model/default/pub/latest/bird-model-default-latest.mb'),
+			 'size_bytes': 2631252L,
+			 'size_mb': 2L},
+	 'pub_age': '',
+	 'pub_created': ... same for all keys in pub, with prefix
+	 'rootdir': Path('N:/fullgass/feature/asset/char/bird'),
+	 'step': 'setdress',
+	 'thumbnail': 'thumbnail_path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg'},
+	 'usdfile': Path('N:/fullgass/feature/asset/char/bird/bird.usda')}
+	"""
+	# Actual comment:
 	"""
 	We will merge this `default_paths` with registered `ProjectFiles` -
 	meaning variants that have been saved to the database - below. But as a
 	lot of files aren't registered a lot of the time, we'll end up using a
 	combination of default paths and registered ones.
 
-	UPDATE: WHole database funcyionality is currently disabled
+	UPDATE: WHole database functionality is currently disabled
 
 
 	# C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\packages\qload\_deprecated\paths.py
@@ -143,6 +219,41 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 
 	files3 = []
 	for f in files2:
+		# Example locals:
+		"""
+		>>> f
+		<AssetVariant bird-model-default exists: False>
+		>>> f.step
+		'setdress'
+		>>> path_root
+		'N:/fullgass/feature'
+		>>> path_base
+		'asset/char/bird/model/default/dev/bird-model-default.ma'
+		>>> f.link_code
+		''
+		>>> f.assetname
+		''
+		>>> f.link_type
+		''
+		>>> f.placeholder
+		False
+		>>> files2
+
+		>>> f[STEP]
+		model
+		>>> type(f[STEP])
+		<class 'qshot.config.tasks.step.Step'>
+		>>> f[STEP].__dict__
+		{'code': 'setdress',
+		 'icon': Icon('C:/qvisten_pipeline/qshot/qshot-stable/resources/icons/gui/grey_16.png'),
+		 'id': 19,
+		 'name': 'Model',
+		 'parent_step': None,
+		 'substep': False,
+		 'used_in': 'Asset',
+		 'weight': 19}
+
+		"""
 		only_pub_exists = not f.dev['exists'] and f.pub['exists']
 		is_maya_file = f.get('file_ext','ma') in ('ma','mb')
 
@@ -253,7 +364,6 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 	* Returns a list of `AssetVariant` or `AssetMissingVariant` representing the shit that will show in the gui
 	"""
 	LOG.debug('get_default_paths')
-	from qshot.config.tasks import get_steps
 	if not isinstance(entities, list):
 		entities = [entities]
 
@@ -266,9 +376,35 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 		steps = [
 			st for st in get_steps('Asset', entities[0]['project']['code'])
 			if st!='design'
-		]
+		] # eg [model, look, cloth, groom, shapes, assfx, rig, setdress]
 	entities_variants = []
 	for entity in entities:
+		# Example locals:
+		"""
+		steps
+		[model, look, cloth, groom, shapes, assfx, rig, setdress]
+		entity
+		{'code': 'bird',
+		 'entity_type': 'Asset',
+		 'id': 14363,
+		 'project': <ProjectEntity fullgass (1692)>,
+		 'type': 'Char'}
+		tpl_args, rootdir, usdfile, stepdir
+		({'asset': 'bird',
+		  'projectdir': 'N:/fullgass/feature',
+		  'step': model,
+		  'template': 2023.0,
+		  'type': 'char'},
+		 Path('N:/fullgass/feature/asset/char/bird'),
+		 Path('N:/fullgass/feature/asset/char/bird/bird.usda'),
+		 Path('N:/fullgass/feature/asset/char/bird/model'))
+		variant_names
+		Traceback (most recent call last):
+		  Debug Console, prompt 41, line 1
+		NameError: name 'variant_names' is not defined
+		template
+		2023
+		"""
 		entity = {
 			'code': entity['code'],
 			'type': entity['type'],
@@ -292,7 +428,16 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 			 - **stepdir** - N:/fullgass/feature/asset/char/chicken/model
 			"""
 			tpl_args, rootdir, usdfile, stepdir = _get_usd__oh_i_dont_know(entity, step)
-
+			# Example locals:
+			"""({'asset': u'bird',
+			    'projectdir': 'N:/fullgass/feature',
+			    'step': model,
+			    'template': 2023.0,
+			    'type': 'char'},
+			    Path('N:/fullgass/feature/asset/char/bird'),
+			    Path('N:/fullgass/feature/asset/char/bird/bird.usda'),
+			    Path('N:/fullgass/feature/asset/char/bird/model'))
+			"""
 			# `variant_names` is list of all variants found in stepdir.
 			# There will always be a 'default' variant
 			variant_names =  ['default']
@@ -313,6 +458,69 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 		assdata = assdata # type:  AssetPathData
 		if 1:
 			for variant in variant_names:
+			# Example locals:
+				"""
+				>>> assdata
+				<AssetPathData bird, model, N:/fullgass/feature/asset/char/bird, variants: ['default']
+				>>> assdata.__dict__
+				{'entity': {'code': 'bird',
+							'entity_type': 'Asset',
+							'id': 14363,
+							'project': <ProjectEntity fullgass (1692)>,
+							'type': 'Char'},
+				 'rootdir': Path('N:/fullgass/feature/asset/char/bird'),
+				 'step': model,
+				 'tpl_args': {'asset': 'bird',
+							  'projectdir': 'N:/fullgass/feature',
+							  'step': model,
+							  'template': 2023.0,
+							  'type': 'char'},
+				 'usdfile': Path('N:/fullgass/feature/asset/char/bird/bird.usda'),
+				 'variant_names': ['default']}
+				>>> pub
+				Path('N:/fullgass/feature/asset/char/bird/model/default/pub/latest/bird-model-default-latest.mb')
+				>>> dev
+				Path('N:/fullgass/feature/asset/char/bird/model/default/dev/bird-model-default.ma')
+
+				>>> dev2
+				{'age': '4 months ago',
+				 'created': datetime.datetime(2024, 7, 3, 10, 27, 59, 2),
+				 'created_str': 'Jul 03, 10:27',
+				 'created_str_short': 'Jul 03',
+				 'exists': True,
+				 'ext': 'ma',
+				 'last_seen': datetime.datetime(2024, 11, 28, 23, 47, 30, 333000),
+				 'modified': datetime.datetime(2024, 7, 3, 10, 27, 59, 2),
+				 'modified_str': 'Jul 03, 10:27',
+				 'modified_str_short': 'Jul 03',
+				 'path': Path('N:/fullgass/feature/asset/char/bird/model/default/dev/bird-model-default.ma'),
+				 'size_bytes': 3812828L,
+				 'size_mb': 3L}
+				>>> pub2
+				{'age': '4 months ago',
+				 'created': datetime.datetime(2024, 7, 3, 10, 27, 55, 2),
+				 'created_str': 'Jul 03, 10:27',
+				 'created_str_short': 'Jul 03',
+				 'exists': True,
+				 'ext': 'mb',
+				 'last_seen': datetime.datetime(2024, 11, 28, 23, 47, 30, 337000),
+				 'modified': datetime.datetime(2024, 7, 3, 10, 27, 55, 2),
+				 'modified_str': 'Jul 03, 10:27',
+				 'modified_str_short': 'Jul 03',
+				 'path': Path('N:/fullgass/feature/asset/char/bird/model/default/pub/latest/bird-model-default-latest.mb'),
+				 'size_bytes': 2631252L,
+				 'size_mb': 2L}
+				>>> variant
+				<AssetVariant bird-model-default exists: False>
+				>>> variant.__dict__
+				{'asset_type': '',
+				 'assetname': '',
+				 'code': 'N:/fullgass/feature/asset/char/bird/model/default/dev/bird-model-default.ma',
+				 'context_data': {},
+				 'dev': {'age': '4 months ago',
+				...
+				same as shown above
+				"""
 				tpl_args['variation'] = variant
 				if template==2020:
 					assdata.entity['entity_type'] = 'Asset'

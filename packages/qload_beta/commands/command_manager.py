@@ -140,7 +140,7 @@ class Command(QtCore.QObject):
 			qshot.RAISE_HELL('kwargs')
 
 		##self._log.debug(str(self))
-		#super(Command, self).__init__(widget)
+		super(Command, self).__init__(widget)
 
 		# Domt register to App - this is recreated on App restart
 		self.app = app
@@ -176,7 +176,7 @@ class LoadUsdCommand(Command):
 		else:
 			# I really don't understand how all this fits together :-<
 			from ..load import _get_usd__oh_i_dont_know
-			rootdir, usdfile, stepdir = _get_usd__oh_i_dont_know(
+			tpl_args, rootdir, usdfile, stepdir = _get_usd__oh_i_dont_know(
 				context.first_entity, 'foo'
 			)
 			filepaths = [usdfile]

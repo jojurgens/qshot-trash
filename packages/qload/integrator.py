@@ -3,6 +3,7 @@ from qshot.qsix import unicode, basestring
 
 import sys
 import qshot
+from qshot.core import context as qs_context
 from qshot import Path
 from qshot import filesys
 from qshot import loggers

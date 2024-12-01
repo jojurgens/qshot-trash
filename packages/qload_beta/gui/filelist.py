@@ -132,9 +132,7 @@ class MainWidget(_mainWidgetBase):
 
 		# -------------------------------------------------------------------------
 		if settings.MAINPANEL_EXPLORER:
-			self.explorer = MyFunkyExplorerWidget(
-			    self, app, name_filters=[], show_all=True
-			)
+			self.explorer = MyFunkyExplorerWidget(self, app)
 
 		if settings.MAINPANEL_QGRID:
 			crashyWidget = QtGui.QWidget(self)
@@ -149,13 +147,13 @@ class MainWidget(_mainWidgetBase):
 		if settings.MAINPANEL_TYPE=='tabs':
 			self.addTab(
 			    self.groupedViewWidget,
-			    ' New Gui ' if settings.MAINPANEL_QGRID else 'Things'
+			    '  Main  ' if settings.MAINPANEL_QGRID else 'Things'
 			)
 			if settings.MAINPANEL_EXPLORER:
-				self.addTab(self.explorer, 'Files')
+				self.addTab(self.explorer, ' File Browser ')
 			if settings.MAINPANEL_QGRID:
-				self.addTab(self.explorer, 'Files')
-				self.addTab(crashyWidget, ' Old Gui ')
+				self.addTab(self.explorer, ' File Browser ')
+				self.addTab(crashyWidget, '  SpreadSheet ')
 		elif settings.MAINPANEL_TYPE=='split':
 			self.addWidget(self.groupedViewWidget)
 			self.addWidget(self.explorer)
@@ -249,7 +247,8 @@ class MainWidget(_mainWidgetBase):
 		##	selectedData = rows['selectedRowsData']
 		##selectedData = rows['selectedRowsData']
 		"""
-		if self.currentIndex()==1:
+		#if self.currentIndex()==1:
+		if isinstance(rows, dict):
 			rows = rows['selectedRowsData']
 
 		if rows:
@@ -277,15 +276,17 @@ class MainWidget(_mainWidgetBase):
 			self.itemDoubleClicked.emit(data)
 
 from  qshot.filesys.paths import path_from_entity
-from qshot.gui.explorer import asset_explorer
-#from  qshot.filesys.paths import path_from_entity
+if 'qshot-stable' in __file__:
+	from qshot.gui.explorer2 import asset_explorer
+else:
+	from qshot.gui.explorer import asset_explorer
 
 class MyFunkyExplorerWidget(asset_explorer.AssetExplorerWidget):
-	def __init__(self,
-				 parent=None, # type: QtGui.QWidget
-				 app=None, # type: QloadGuiApp
-				 name_filters=['*.py', '*.pyw'],
-				 show_all=False, show_cd_only=None, show_icontext=True):
+	def __init__(
+			self,
+			parent=None, # type: QtGui.QWidget
+			app=None, # type: QloadGuiApp
+		):
 		super(MyFunkyExplorerWidget, self).__init__(parent)
 		app.subscribe(
 		    self, ['current_variations', 'current_entities', 'steps', 'variations']

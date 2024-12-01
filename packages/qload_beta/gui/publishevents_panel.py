@@ -116,19 +116,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def _openDir(self):
 		folders = []
 		for ent in self.selectedEntities():
-			try:
-				folders.append(ent['snapshot_dir_full_path'])
-			except:
-				try:
-					snap_path = Path(self._menuApp.context.path).parent / ent['snapshot_dir']
-				except:
-					snap_path = Path(ent['path_full']).parent /  ent['snapshot_dir']
-				folders.append(snap_path)
+			folders.append(ent['snapshot_dir_full_path'])
 		for f in folders:
 			if f.isdir():
 				Path(f).startfile()
 	"""
-	
+
 
 	def _assignThumbnail(self):
 		app = qshot.core.get_app_from_parent(self)

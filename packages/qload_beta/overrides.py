@@ -1,8 +1,11 @@
-from __future__ import division, print_function as _print_function
 from functools import partial
 
 def _override_create_file_manage_actions(self, fnames, **xx):
-	import qshot.gui.explorer.explorer_widget as mod
+	if 'qshot-stable' in __file__:
+		import qshot.gui.explorer2.explorer_widget as mod
+	else:
+		import qshot.gui.explorer.explorer_widget as mod
+
 	mod._override_create_file_manage_actions # WingIde helper
 	import qshot.qt.spyder.explorer as ex
 	widget = self.parent_widget

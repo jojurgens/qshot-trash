@@ -12,12 +12,11 @@ import qshot.core
 import qshot.core.context as qs_context
 import qshot.qt
 from qshot.qt import QtCore, Qt
-
+from qshot import loggers
 import qshot.icons2 as qicons
 import qshot.qt.window as qtwindow
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
-
 from .. import __version__ as _qload_version
 from .. import settings
 from .. import actions
@@ -26,7 +25,6 @@ from . import sidebar
 from . import toolbar
 from . import filelist
 
-from qshot import loggers
 
 SHOW_SUBTABS = False
 

@@ -12,7 +12,20 @@ if __name__ == '__main__':
 	sys.path.insert(1, __file__.split('packages')[0])  # sys.path.insert allowed
 	import _init_qt
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qconfig.jpg')
-	import qload.launch as this
+
+
+import qshot
+if not hasattr(qshot, '_API2'):
+	qshot._API2 = False
+	qshot._DEBUG_CLASS_DICTS = True
+
+if __name__ == '__main__':
+	if 'qload_beta' in __file__:
+		import qshot
+		qshot._API2 = False
+		import qload_beta.launch as this
+	else:
+		import qload.launch as this
 	this._main(_qapp, _splashscreen)
 	sys.exit(0)
 
@@ -56,8 +69,7 @@ _PROJECTNAME = os.getenv('PROJECTNAME', 'fullgass')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
-	import _init_qt
-
+	import  _init_qt
 	_init_qt.startup(
 	    # Don't apply style when window has another parent, like MayaWindow or Qshot
 	    applyStyle = parent is None and qshot.EXECUTABLE == 'python'
@@ -73,7 +85,8 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 		parent = qshot.qt.getMainWindow()
 
 	# First initialize the application
-	app = QloadGuiApp(overrides=overrides.OVERRIDES, project=project)
+	app = QloadGuiApp(project=project)
+	app.appOverrides = overrides.OVERRIDES
 
 	# Initialize the gui
 	gui = window.PublishedWindow(parent)

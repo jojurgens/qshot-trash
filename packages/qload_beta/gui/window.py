@@ -35,6 +35,7 @@ if qshot.TYPE_CHECKING:
 	from qshot.core import context as qs_context
 
 
+
 class PublishedWindow(qtwindow.FunkyWindow):
 	_log = loggers.getLogger(__name__+'.PublishedWindow')
 	requestUpdate = QtCore.Signal(str, dict)
