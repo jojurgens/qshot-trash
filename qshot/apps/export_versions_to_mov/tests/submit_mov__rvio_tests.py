@@ -136,25 +136,6 @@ class TestSubmitRvioJob(unittest.TestCase):
 		# Verify the result
 		self.assertEqual(result, {'_id': 'mock_job_id'})
 
-	def test_submit_rvio_job_with_overrides(self):
-		"""Test submission with jobdata and plugindata overrides."""
-
-		# Provide overrides
-		self.jobdata = {'Priority': 90}
-		self.plugindata = {'OutputFPS': 30.0}
-
-		# Call the function
-		jobdata, plugindata = submit_rvio_job(
-			self.jobname, self.source, self.dest, self.start, self.end,
-			self.batchname, self.codec, self.width, self.height, self.fps,
-			self.audio, self.audio_offset, self.version_id, self.jobdata,
-			self.plugindata, True, self.visitor, self.delete_when_done
-		)
-
-		# Verify that overrides were applied
-		self.assertEqual(jobdata['Priority'], 90)
-		self.assertEqual(plugindata['OutputFPS'], 30.0)
-
 	def test_submit_rvio_job_delete_when_done(self):
 		"""Test job submission with delete_when_done option."""
 
@@ -170,6 +151,116 @@ class TestSubmitRvioJob(unittest.TestCase):
 
 		# Verify 'OnJobComplete' is set to 'Delete'
 		self.assertEqual(jobdata['OnJobComplete'], 'Delete')
+
+
+
+
+class TestSubmitDataOverrides(TestSubmitRvioJob):
+
+	def test_submit_rvio_job_with_jobdata_args(self):
+		"""Test submission with specific jobdata provided as arguments."""
+		self.jobdata = {
+			'Name': 'CustomJob',
+			'Priority': 99,
+			'Pool': 'custom_pool'
+		}
+
+		# Call the function
+		jobdata, plugindata = submit_rvio_job(
+			self.jobname, self.source, self.dest, self.start, self.end,
+			self.batchname, self.codec, self.width, self.height, self.fps,
+			self.audio, self.audio_offset, self.version_id, self.jobdata,
+			self.plugindata, True, self.visitor, self.delete_when_done
+		)
+
+		# Verify the provided values are retained in jobdata
+		self.assertEqual(jobdata['Name'], 'CustomJob')
+		self.assertEqual(jobdata['Priority'], 99)
+		self.assertEqual(jobdata['Pool'], 'custom_pool')
+
+	def test_submit_rvio_job_with_plugindata_args(self):
+		"""Test submission with specific plugindata provided as arguments."""
+		self.plugindata = {
+			'OutputCodec': 'custom_codec',
+			'OutputResolutionWidth': 1280,
+			'OutputResolutionHeight': 720
+		}
+
+		# Call the function
+		jobdata, plugindata = submit_rvio_job(
+			self.jobname, self.source, self.dest, self.start, self.end,
+			self.batchname, self.codec, self.width, self.height, self.fps,
+			self.audio, self.audio_offset, self.version_id, self.jobdata,
+			self.plugindata, True, self.visitor, self.delete_when_done
+		)
+
+		# Verify the provided values are retained in plugindata
+		self.assertEqual(plugindata['OutputCodec'], 'custom_codec')
+		self.assertEqual(plugindata['OutputResolutionWidth'], 1280)
+		self.assertEqual(plugindata['OutputResolutionHeight'], 720)
+
+	def test_submit_rvio_job_with_jobdata_and_plugindata_args(self):
+		"""Test submission with both jobdata and plugindata provided as arguments."""
+		self.jobdata = {
+			'Priority': 70,
+			'Group': 'test_group'
+		}
+		self.plugindata = {
+			'Layer0Input1': '/custom/source/file.exr',
+			'OutputFPS': 30.0
+		}
+
+		# Call the function
+		jobdata, plugindata = submit_rvio_job(
+			self.jobname, self.source, self.dest, self.start, self.end,
+			self.batchname, self.codec, self.width, self.height, self.fps,
+			self.audio, self.audio_offset, self.version_id, self.jobdata,
+			self.plugindata, True, self.visitor, self.delete_when_done
+		)
+
+		# Verify that both overrides are applied correctly
+		self.assertEqual(jobdata['Priority'], 70)
+		self.assertEqual(jobdata['Group'], 'test_group')
+		self.assertEqual(plugindata['Layer0Input1'], '/custom/source/file.exr')
+		self.assertEqual(plugindata['OutputFPS'], 30.0)
+
+	def test_submit_rvio_job_with_empty_jobdata_and_plugindata(self):
+		"""Test job submission when jobdata and plugindata are explicitly empty."""
+		self.jobdata = {}
+		self.plugindata = {}
+
+		# Call the function
+		jobdata, plugindata = submit_rvio_job(
+			self.jobname, self.source, self.dest, self.start, self.end,
+			self.batchname, self.codec, self.width, self.height, self.fps,
+			self.audio, self.audio_offset, self.version_id, self.jobdata,
+			self.plugindata, True, self.visitor, self.delete_when_done
+		)
+
+		# Verify defaults are populated correctly
+		self.assertIn('Priority', jobdata)
+		self.assertIn('OutputCodec', plugindata)
+
+	def test_submit_rvio_job_partial_override(self):
+		"""Test partial overrides in jobdata and plugindata."""
+		self.jobdata = {'Priority': 100}
+		self.plugindata = {'OutputFPS': 60.0}
+
+		# Call the function
+		jobdata, plugindata = submit_rvio_job(
+			self.jobname, self.source, self.dest, self.start, self.end,
+			self.batchname, self.codec, self.width, self.height, self.fps,
+			self.audio, self.audio_offset, self.version_id, self.jobdata,
+			self.plugindata, True, self.visitor, self.delete_when_done
+		)
+
+		# Verify provided overrides are respected
+		self.assertEqual(jobdata['Priority'], 100)
+		self.assertEqual(plugindata['OutputFPS'], 60.0)
+
+		# Verify default values are still present
+		self.assertIn('Plugin', jobdata)
+		self.assertIn('Layer0Name', plugindata)
 
 if __name__=='__main__':
 	unittest.main()

@@ -10,7 +10,6 @@ from qshot import Path, __version__
 import qshot.config.environment as qenv
 
 if sys.version_info.major == 3:
-	print('Deadline not available for Python 3')
 	REST = True
 else:
 	from qshot.apps.export_versions_to_mov._import_deadline import DeadlineCon
@@ -40,7 +39,7 @@ Split tests into multiple classes by area and responsibility
 Add single line docstring to each test wexzplaining what it does
 Try to avoid repeating too much setup code all the time. Make helper fucntions for generating the test data, possibly passing overrides when they need custom values in some places
 Try to avoid repeating the same patch decorators all the time, better to set up mocks ion setUp when something gets reused a lot
-NOte that theres a lot of examples of what locals() look like throughout the code, ise this for figiring out test data
+Note that theres a lot of examples of what locals() look like throughout the code, use this for figuring out test data
 Use tabs, not spaces
 Never refer to dicts as dictionary!!!
 
@@ -67,20 +66,27 @@ def submit_rvio_job(
 		visitor=None,
 		delete_when_done=False
 	):
-
+	source = Path(source)
+	dest = Path(dest)
 
 	# Set jobdata to _JOB_DEFAULTS dict and update it with new values
-	jobdata = _JOB_DEFAULTS.copy()
+	jobdata = jobdata or {}
+	jobdata.update({k: v for k, v in _JOB_DEFAULTS.items() if k not in jobdata})
 	jobdata.update({
-		'Name': jobname,
-		'OutputDirectory0': dest.parent.str,
-		'OutputFilename0': dest.name,
-		'OutputDirectory1': source.parent.str,
-		'OutputFilename1': source.name,
-		'BatchName': batchname,
-		'Priority': 80,
-		'LimitGroups': 'rvio',
-	})
+			k: v
+			for k, v in {
+				'Name': jobname,
+				'OutputDirectory0': dest.parent.str,
+				'OutputFilename0': dest.name,
+				'OutputDirectory1': source.parent.str,
+				'OutputFilename1': source.name,
+				'BatchName': batchname,
+				'Priority': 80,
+				'LimitGroups': 'rvio',
+			}.items()
+			if k not in jobdata
+		}
+	)
 	# Set OnJobComplete to 'Delete' if delete_when_done is True
 	if delete_when_done:
 		jobdata['OnJobComplete'] = 'Delete'
@@ -93,20 +99,26 @@ def submit_rvio_job(
 			height = 1080
 
 	# Set plugindata dict with default values
-	plugindata = {
-		'Layer0Input1': source,
-		'Layer0Input1StartFrame': start,
-		'Layer0Input1EndFrame': end,
-		'Layer0Name': 'main',
-		'LayerCount': 1,
-		'OutputOverrideCodec': True,
-		'OutputOverrideFPS': fps != 24,
-		'OutputOverrideResolution': True,
-		'OutputResolutionWidth': width or 1920,
-		'OutputResolutionHeight': height or 1080,
-		'OutputFPS': fps,
-		'OutputFile': dest,
-	}
+	plugindata = plugindata or {}
+	plugindata.update({
+			k: v
+			for k, v in {
+				'Layer0Input1': source,
+				'Layer0Input1StartFrame': start,
+				'Layer0Input1EndFrame': end,
+				'Layer0Name': 'main',
+				'LayerCount': 1,
+				'OutputOverrideCodec': True,
+				'OutputOverrideFPS': fps != 24,
+				'OutputOverrideResolution': True,
+				'OutputResolutionWidth': width or 1920,
+				'OutputResolutionHeight': height or 1080,
+				'OutputFPS': fps,
+				'OutputFile': dest,
+			}.items()
+			if k not in plugindata
+		}
+	)
 
 	# Configure codec settings
 	if codec == 'dnxhd':
@@ -121,19 +133,23 @@ def submit_rvio_job(
 		# case, it is set to 36000000 which corresponds to a bitrate of 36 Mbps.
 		# This is the maximum bitrate allowed for DNXHD encoding with the ffmpeg
 		# encoder.
-		plugindata['OutputCodec'] = 'dnxhd'
-		plugindata['CommandLine'] = '-outparams pix_fmt=yuv422p vcc:b=36000000'
+		if 'OutputCodec' not in plugindata:
+			plugindata['OutputCodec'] = 'dnxhd'
+		if 'CommandLine' not in plugindata:
+			plugindata['CommandLine'] = '-outparams pix_fmt=yuv422p vcc:b=36000000'
 	elif codec == 'h264':
-		plugindata['OutputCodec'] = 'libx264'
-		plugindata['CommandLine'] = ' '.join((
-			'-outparams',
-			'pix_fmt=yuv420p', # Sets the pixel format to YUV 4:2:0, which is a common subsampling method used for video compression.
-			'vcc:b=2000000'    # Sets the video bitrate to 2,000,000 bits per second.
-			'acc:b=160000'     # Sets the audio bitrate to 160,000 bits per second.
-			'vcc:g=30'         # Sets the GOP size, which is the number of frames between keyframes, to 30.
-			'cc:profile=high'  # Sets the H.264 profile to high, a high-quality compression setting.
-			'vcc:bf=0'         # Sets the number of B-frames to 0, which means that only I-frames and P-frames will be used.
-		))
+		if 'OutputCodec' not in plugindata:
+			plugindata['OutputCodec'] = 'libx264'
+		if 'CommandLine' not in plugindata:
+			plugindata['CommandLine'] = ' '.join((
+				'-outparams',
+				'pix_fmt=yuv420p', # Sets the pixel format to YUV 4:2:0, which is a common subsampling method used for video compression.
+				'vcc:b=2000000'    # Sets the video bitrate to 2,000,000 bits per second.
+				'acc:b=160000'     # Sets the audio bitrate to 160,000 bits per second.
+				'vcc:g=30'         # Sets the GOP size, which is the number of frames between keyframes, to 30.
+				'cc:profile=high'  # Sets the H.264 profile to high, a high-quality compression setting.
+				'vcc:bf=0'         # Sets the number of B-frames to 0, which means that only I-frames and P-frames will be used.
+			))
 		"""
 		I-frames are standalone frames that contain all
 		the information needed to display the image. P-frames and B-frames are
@@ -158,18 +174,12 @@ def submit_rvio_job(
 		"""
 
 	# Set Layer0AudioFiles if source is not a .rv file
-	if not source.lower().endswith('.rv'):
+	if not source.lower().endswith('.rv') and 'Layer0AudioFiles' not in plugindata:
 		plugindata['Layer0AudioFiles'] = audio
 
 	# Set OutputConvertSRGB to True if source is a .exr file
-	if source.lower().endswith('.exr'):
+	if source.lower().endswith('.exr') and 'OutputConvertSRGB' not in plugindata:
 		plugindata['OutputConvertSRGB'] = True
-
-	# Update jobdata and plugindata with overrides if they exist
-	if jobdata_override:
-		jobdata.update(jobdata_override)
-	if plugindata_override:
-		plugindata.update(plugindata_override)
 
 	# Call before_submit method of visitor object if it exists
 	if visitor:
