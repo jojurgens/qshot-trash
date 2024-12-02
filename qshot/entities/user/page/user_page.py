@@ -11,18 +11,22 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	_log = loggers.getLogger(__name__)
 
 	_config_overrides = {
-	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
-	    'pageConfig2017': {
-	        'has_right_sidebar': False,
-	        'auto_load': True,
-	        'side_tabs': [
-	            ('Form', {'class': form.Form,
-	                      'trf_pageType': 'Booooooo',
-	                      'trf_hello': '3disw',
-	                      'code': 'user',
-	                      'name': 'User Info',
-	                      'icon': 'shotgun.User'})]
-	    }
+		c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
+		'pageConfig2017': {
+			'has_right_sidebar': False,
+			'auto_load': True,
+			'side_tabs': [(
+				'Form',
+				{
+					'class': form.Form,
+					'trf_pageType': 'Booooooo',
+					'trf_hello': '3disw',
+					'code': 'user',
+					'name': 'User Info',
+					'icon': 'shotgun.User',
+				})
+			],
+		},
 	}
 
 	def __init__(self, *args,**kwargs):
@@ -30,24 +34,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()
-
-		self.toolBar.flt_search_text.funkyTextEditDone.connect(
-		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_search_text'))
-
-		self.toolBar.flt_active_only.clicked[bool].connect(
-		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_active_only'))
-
-		self.toolBar.flt_assign_tasks.clicked[bool].connect(
-		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_assign_tasks'))
-
-		self.toolBar.flt_long_gone.clicked[bool].connect(
-		    lambda x: self.loadManager.gigaLoad(caller='toolBar.flt_long_gone'))
-
-		if hasattr(self.toolBar, 'location_all'):
-			for rb in (self.toolBar.location_all,self.toolBar.location_grini,
-					   self.toolBar.location_oslo,self.toolBar.location_animando):
-				rb.clicked.connect(
-					lambda x: self.loadManager.gigaLoad(caller='toolBar.location'))
+		for widgetName in ('flt_search_text', 'flt_active_only', 'flt_assign_tasks',
+		                   'flt_imaginary_users', 'flt_long_gone'):
+			widget = getattr(self.toolBar, widgetName)
+			if isinstance(widget, QtGui.QCheckBox):
+				widget.clicked.connect(self.loadManager.gigaLoad)
+			else:
+				widget.funkyTextEditDone.connect(self.loadManager.gigaLoad)
 
 	def getPageFilters(self, caller='?', _loadMethod=None):
 		clauses = []
@@ -58,20 +51,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				textclauses.append([k, 'contains', text])
 			clauses.append({'conditions': textclauses, 'operator': 'any'})
 
-		if self.toolBar.flt_active_only.isChecked():
-			clauses.append(['active','is',True])
-
 		if self.toolBar.flt_assign_tasks.isChecked():
-			clauses.append(['assign_tasks','is',True])
-
-		if hasattr(self.toolBar, 'location_grini'):
-			if self.toolBar.location_grini.isChecked():
-				clauses.append(['location','is','grini'])
-			elif self.toolBar.location_oslo.isChecked():
-				clauses.append(['location','is','oslo'])
+			clauses.append(['assign_tasks', 'is', True])
 
 		if not self.toolBar.flt_long_gone.isChecked():
-			clauses.append(['long_gone','is_not', True])
+			clauses.append(['long_gone', 'is_not', True])
+
+		if self.toolBar.flt_imaginary_users.isChecked():
+			clauses.append(['location', 'is', 'CyberSpace', True])
+		elif self.toolBar.flt_active_only.isChecked():
+			clauses.append(['active', 'is', True])
 
 		conditions = {'conditions': clauses, 'operator': 'all'}
 		if conditions=={'conditions': [], 'operator': 'all'}:

@@ -34,5 +34,9 @@ class ToolBar(tb3.ToolBar):
 		self.flt_assign_tasks.setText('Task Users')
 		self.mainLayout.addWidget(self.flt_assign_tasks)
 
+		self.flt_imaginary_users = QtGui.QCheckBox(self)
+		self.flt_imaginary_users.setText('Imaginary Users')
+		self.mainLayout.addWidget(self.flt_imaginary_users)
+
 	def _updateLongGoneCheckBox(self, state):
 		self.flt_long_gone.setEnabled(not state)
