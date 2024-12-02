@@ -390,8 +390,7 @@ class _MakeLotsOfStuff(object):
 
 
 def _setUp(slef):
-	if os.environ['QSHOT_SQLITE']=='True':
-		qshot.sql.session._setup_sqlite_session()
+	qshot.sql.session._setup_sqlite_session()
 	stp.create_current_user()
 	create = _MakeLotsOfStuff().create_stuff()
 	for k in ('project','seqs','shots','assets','users','tasks'):

@@ -21,6 +21,7 @@ from . import db
 from . import _base as base
 from .update import _set_record_value
 
+_create_note = lambda *x, **xx: create(*x, **xx)
 
 def create(subject        = '', # booger
 		   content        = '',
@@ -225,6 +226,7 @@ def create(subject        = '', # booger
 	NOTE = _TempNotePlaceHolder(code)
 
 	if tasks and tasks[0].link_type=='stupid_tasknote_hack': # move this up
+		# What in the name of God and all that is holy:
 		NOTE.link_code = tasks[0]['code']
 		NOTE.tasks = tasks
 	elif not ticket: # ticket is kind'a deprecated
@@ -920,6 +922,5 @@ def extract_attachments(data):
 
 
 # Function shortcuts, to make finding usages more efficient
-_create_note = create
 _update_note = update
 

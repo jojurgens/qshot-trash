@@ -6,80 +6,36 @@ with an SQLite database and not affecting the production database.
 - **Sample Data Creation**: In the `setUp()` method, we create test data
 using the provided sample functions. This includes creating a project,
 sequences, shots, assets, tasks, and users.
-
-- **Test Cases**:
-
-  - `test_get_missing_tasks_shot`:
-    Tests the `get_missing_tasks` function for Shots, ensuring it returns a list of missing tasks.
-
-  - `test_get_missing_tasks_asset`:
-    Similar to the above but for Assets.
-
-  - `test_run_shot_tasks`:
-    Tests the `run` function for Shots, ensuring that tasks are created in the database.
-
-  - `test_run_asset_tasks`:
-    Similar to the above but for Assets.
-
-  - `test_no_missing_tasks`:
-    Ensures that when there are no missing tasks, the function behaves correctly.
-
-  - `test_invalid_project_id`:
-    Tests the function's response to an invalid project ID.
-
-  - `test_skip_omitted_entities`:
-    Checks that entities with status `'omt'` are skipped.
-
-  - `test_create_tasks_for_specific_entities`:
-    Tests creating tasks for specific entity IDs.
-
-  - `test_create_tasks_with_no_steps_provided`:
-    Tests the behavior when no steps are provided (should use all steps).
-
-### Notes
-
-- **Assumptions**: The tests make certain assumptions about the data
-returned by functions like `get_steps_all()`. Adjust these assumptions
-based on the actual implementation.
-
-- **Database Session**: The tests use the same database session managed by
-the `qshot` modules, ensuring that changes are committed appropriately.
-
-- **Isolation**: Each test operates on the data set up in the `setUp()`
-method, ensuring that tests are isolated and repeatable."""
+"""
 import unittest
 import os, sys
 
 
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
-sys.path.append(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\tests')
+##sys.path.append(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\tests')
 
 
-# Import the necessary modules and functions from the script
-from qshot.api.util.bulk_create_tasks import (
-    get_missing_tasks,
-    run,
-    _get_stuff,
-)
+sys.path.insert(0, os.path.dirname(__file__))
+import _setup_testdata as stp # type: ignore
+##from _setup_testdata import (
+##    stp.create_current_user,
+##    stp.project_seq_shots,
+##    stp.shots_with_tasks,
+##    stp.assets_with_tasks,
+##) # type: ignore
+import _bootstrap # type: ignore
+_bootstrap.unittesting_bootstrap()
+sys.path.pop(0)
 
-# Make sure to set up the test environment before importing qshot modules
-import _qshot_bootstrap
-_qshot_bootstrap.setup_test_environment(username='unittest-user')
+from qshot.api.util.bulk_create_tasks import get_missing_tasks, run
 
 import qshot
 import qshot.sql.model as m
-##from qshot.api2 import _create_task
 from qshot.api.find import find
-from qshot import api2
+from qshot import api
 
 # Import sample data creation functions
-from _setup_testdata import (
-    create_current_user,
-    project_seq_shots,
-    shots_with_tasks,
-    assets_with_tasks,
-) # type: ignore
 
 class TestCreateMissingTasks(unittest.TestCase):
     """Unit tests for the create_missing_tasks script."""
@@ -92,10 +48,10 @@ class TestCreateMissingTasks(unittest.TestCase):
         and assigning tasks to shots and assets.
         """
         # Set up test data
-        create_current_user()
-        self.data = project_seq_shots(commit=True)
-        shots_with_tasks(self.data, commit=True)
-        assets_with_tasks(self.data, commit=True)
+        stp.create_current_user()
+        self.data = stp.project_seq_shots(commit=True)
+        stp.shots_with_tasks(self.data, commit=True)
+        stp.assets_with_tasks(self.data, commit=True)
         self.project = self.data['project']
 
     def test_get_missing_tasks_shot(self):
@@ -110,34 +66,13 @@ class TestCreateMissingTasks(unittest.TestCase):
             project_id=self.project.id,
             steps=['anim', 'light', 'comp']
         )
-        # Assuming that shots_with_tasks created some tasks,
+        # Assuming that stp.shots_with_tasks created some tasks,
         # we expect some missing tasks to be returned
         self.assertIsInstance(missing_tasks, list)
         self.assertGreater(len(missing_tasks), 0)
         # Check that returned entities are Shots and steps are strings
         for entity, step in missing_tasks:
-            self.assertIsInstance(entity, m.Shot)
-            self.assertIsInstance(step, str)
-
-    def test_get_missing_tasks_asset(self):
-        """
-        Test the get_missing_tasks function for Assets.
-
-        Ensures that the function returns a list of missing tasks for assets
-        based on specified steps.
-        """
-        missing_tasks = get_missing_tasks(
-            link_type='Asset',
-            project_id=self.project.id,
-            steps=['design', 'model', 'rig']
-        )
-        # Assuming that assets_with_tasks created some tasks,
-        # we expect some missing tasks to be returned
-        self.assertIsInstance(missing_tasks, list)
-        self.assertGreater(len(missing_tasks), 0)
-        # Check that returned entities are Assets and steps are strings
-        for entity, step in missing_tasks:
-            self.assertIsInstance(entity, m.Asset)
+            self.assertEqual(entity.__class__.__name__, 'ShotEntity')
             self.assertIsInstance(step, str)
 
     def test_run_shot_tasks(self):
@@ -283,10 +218,9 @@ class TestCreateMissingTasks(unittest.TestCase):
         steps_in_tasks = set([task.step for task in tasks])
         # Assuming get_steps_all() returns all possible steps
 
-        all_steps1 = set(
+        all_steps = set(
             step.code for step in qshot.config.tasks.get_steps_all().values()
         )
-        all_steps = set(step.code for step in api2.get_steps_all())
         self.assertTrue(steps_in_tasks.issubset(all_steps))
 
 

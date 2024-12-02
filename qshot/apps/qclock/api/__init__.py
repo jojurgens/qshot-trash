@@ -9,6 +9,7 @@ def _sqlite_check(strict=True):
 			return False
 	return True
 
+
 # Python you so stupid
 import qshot
 if qshot.__version__.startswith("3.11"):

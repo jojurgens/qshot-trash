@@ -1,5 +1,9 @@
-
+import os
 import unittest
+
+os.environ['RUNNING_UNITTEST'] = 'True'
+os.environ['MYSQL_UNITTEST'] = 'True'
+
 from qshot.api.query_filters_clean import clean_filters, _unwrap_nested_conditions
 
 class _TestBase(unittest.TestCase):

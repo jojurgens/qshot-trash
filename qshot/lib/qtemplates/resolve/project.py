@@ -69,15 +69,16 @@ def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 
 	for pth, prj in ProjectCache.by_pathunc().items():
 		pth = simplify_path(pth)
-		by_uncpath[pth] = prj
+		by_uncpath[pth] = prj # storage01/feature/kutoppen3/feature
+		#                       storage01/feature/kutoppen3/feature/
 
 	found_projectdir_entry = [
 		project for projectdir, project in by_projectdir.items()
 		if path.startswith(projectdir)
 	]
 	found_uncpath_entry = [
-		project for uncpath, project in by_uncpath.items()
-		if uncpath in path
+		project for projectdir_uncpath, project in by_uncpath.items()
+		if path.startswith(projectdir_uncpath)
 	]
 
 	if len(found_projectdir_entry) == 1:

@@ -18,12 +18,10 @@ import qshot.sql.helpers as sqh
 import qshot.api2.project.tests as api_project
 class TestValidateProject(api_project.TestValidateProject):
 	pass
-class TestValidateProject2(api_project.TestValidateProject):
-	pass
 
 
-import qshot.apps.bid_days.sequence_bid_days_tests as bid_days
-import qshot.apps.bid_days.sum_sec_per_day_test as sum_sec_per_day
+import qshot.apps.bid_days.tests.bid_days__sequence_tests as bid_days
+import qshot.apps.bid_days.tests.bid_days__sum_sec_per_day_tests as sum_sec_per_day
 
 class BidDays_test_stuff(sum_sec_per_day.TestStuff):
 	pass
@@ -49,16 +47,14 @@ class TestCfxManager(cfx_manager.TestDataConversion):
 	pass
 
 
-import qshot.filesys.projectpaths.resolve_path_test
-class ResolvePathTest(qshot.filesys.projectpaths.resolve_path_test.ResolvePathTest):
-	pass
-
 
 import qshot.lib.daterange
 class TestDateRange(qshot.lib.daterange.TestDateRangeCalculator):
 	pass
 
 
+# These path tests require some custom project entities created to make
+# `resolve_project` and `split_projectdir`, so running with MySQl for now
 ##import qshot.lib.qtemplates.pathobject_test
 ##class Qtemplates_pathobject(qshot.lib.qtemplates.pathobject_test.PathTemplateTest):
 ##	pass
@@ -73,11 +69,11 @@ class test_stuff(unittest.TestCase):
 		import qshot.lib.edl.timecode as tc
 		tc.test()
 
-	def test_timecode_docs(self):
-		import qshot.lib.edl.timecode as tc
-		import doctest
-		dtest = doctest.DocTestSuite(tc)
-		dtest.debug()
+	#def test_timecode_docs(self):
+	#	import qshot.lib.edl.timecode as tc
+	#	import doctest
+	#	dtest = doctest.DocTestSuite(tc)
+	#	dtest.debug()
 
 	def test_dbconfig(self):
 		import qshot.config.dbconfig

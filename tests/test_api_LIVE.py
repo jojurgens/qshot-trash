@@ -184,6 +184,7 @@ class TestTediousStuff(unittest.TestCase):
 	def test_api_projectconfig(self):
 		import qshot.api.config
 		qshot.api.config._test()
+
 class TestTediousStuff(unittest.TestCase):
 	def test_api_cache_thread(self):
 		# Don't run this if Qt isn't available
@@ -242,11 +243,17 @@ class TestProjectCache(unittest.TestCase):
 		project = project_cache.get("NonExistentCode", default=None)
 		self.assertIsNone(project)
 
+import qshot.filesys.projectpaths.resolve_path_test
+class ResolvePathTest(qshot.filesys.projectpaths.resolve_path_test.ResolvePathTest):
+	pass
 
 def run():
-	run_test(TestTediousStuff)
 	run_test(Test_live_fetch_many_to_many)
+	run_test(TestProjectCache)
+	run_test(TestTediousStuff)
 	run_test(Test_live_filters)
+	run_test(Test_ResolveUser)
+	run_test(ResolvePathTest)
 
 if __name__=='__main__':
 	run()

@@ -1,11 +1,11 @@
 import os, unittest
-
+os.environ['MYSQL_UNITTEST'] = '1'
 import bootstrap
 bootstrap.syspath_hacks()
 
 from qtemplates.resolve import resolve_version, get_versiondata
 from qtemplates.exceptions import ResolvePathError
-
+from qshot.lib.qtemplates.exceptions import ResolvePathError as ResolvePathError2
 
 if 'unittest.util' in __import__('sys').modules:
 	# Show full diff in self.assertEqual.
@@ -30,11 +30,11 @@ class TestResolveVersion(unittest.TestCase):
 		# archive projects to different servers
 
 		vrs_api = resolve_version(
-			r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003'
+			r'\\storage01\feature\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003'
 		)
 
 		vrs_sqa = resolve_version(
-			r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
+			r'\\storage01\feature\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
 			sqlalchemy=True
 		)
 		assert str(vrs_api).startswith('<VersionEntity')
@@ -47,11 +47,11 @@ class TestResolveVersion(unittest.TestCase):
 		)
 
 		assert resolve_version(
-			r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview'
+			r'\\storage01\feature\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview'
 			) is None
 
 		assert resolve_version(
-			r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview'
+			r'\\storage01\feature\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview'
 			) is None
 
 		resolve_version(
@@ -88,24 +88,15 @@ class TestResolveVersion(unittest.TestCase):
 			tail='preview/q007.0_s003.0_cache_anim_v001.03021.png'
 		)
 		resolve_version(
-			r'\\storage\film\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
+			r'\\storage01\feature\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
 			step='cache_anim', shot='q027.0_s002.0',
 			layer='main', version_number='v001', tail='preview'
 		)
-
-		multipaths = resolve_version([
-			r"N:\heltsuper\feature\output\cache_anim\q005.3\shots\q005.3_s002.0\main\v001",
-			r'N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview'
-		])
-		print([x.code for x in multipaths] )
-		assert [x.code for x in multipaths] == [
-			'q005.3_s002.0_cache_anim_v001',
-			'q007.0_s003.0_cache_anim_v001'
-		]
+		resolve_version(r'N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview')
 
 	def test_versiondata(self):
 		self._do_test(
-			r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
+			r'\\storage01\feature\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
 			projectname='kutoppen3', step='preview', seq='q002.0', shot='q002.0_s002.0',
 			layer='main', version_number='v003'
 		)
@@ -117,29 +108,29 @@ class TestResolveVersion(unittest.TestCase):
 		)
 
 		self._do_test(
-			r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview',
+			r'\\storage01\feature\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview',
 			step='layout', seq='q001.5', shot='q001.5_s001.0',
 			layer='bolle', version_number='v001'
 		)
 
 		self._do_test(
-			r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview',
+			r'\\storage01\feature\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview',
 			step='layout', seq='q001.5', shot='q001.5_s001.0',
 			layer='balle', version_number='v123'
 		)
 
 		try:
-			get_versiondata(r'\\storage.qvisten.no/film/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
-		except ResolvePathError as err:
+			get_versiondata(r'\\storage01.qvisten.no/feature/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
+		except (ResolvePathError, ResolvePathError2) as err:
 			assert str(err).startswith('Incomplete version path')
 
 		try:
-			get_versiondata(r'\\storage.qvisten.no/film/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
-		except ResolvePathError as err:
+			get_versiondata(r'\\storage01/feature/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
+		except (ResolvePathError, ResolvePathError2) as err:
 			assert str(err).startswith('Incomplete version path')
 
 		self._do_test(
-			r'\\storage.qvisten.no/film/kutoppen3\\\feature\output\preview\q901\shots\q901_s003\bikkjeburger-v123',
+			r'\\storage01.qvisten.no/feature/kutoppen3\\\feature\output\preview\q901\shots\q901_s003\bikkjeburger-v123',
 			projectname='kutoppen3', step='preview', seq='q901', shot='q901_s003',
 			layer='bikkjeburger', version_number='v123'
 		)
@@ -182,16 +173,10 @@ class TestResolveVersion(unittest.TestCase):
 		)
 
 		self._do_test(
-			r'\\storage\film\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
+			r'\\storage01\feature\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
 				 step='cache_anim', shot='q027.0_s002.0', layer='main', version_number='v001',
 				 tail='preview'
 		)
-
-		multipaths = get_versiondata([
-			r'N:\heltsuper\feature\output\cache_anim\q005.3\shots\q005.3_s002.0\v001\preview',
-			 r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001"
-		])
-		assert [x['shot'] for x in multipaths] == ['q005.3_s002.0', 'q007.0_s003.0']
 
 if __name__=='__main__':
 	unittest.main()

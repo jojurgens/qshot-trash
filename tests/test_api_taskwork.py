@@ -49,6 +49,7 @@ THOUGHT FOR 11 SECONDS
 import os
 import unittest
 import datetime as dt
+import warnings
 
 # Ensure environment is set up for testing
 os.environ['QSHOT_SQLITE'] = 'True'
@@ -67,7 +68,7 @@ def create_test_data():
     project = Project('fullgass', name='Flaklypa - Full Gass', tb=123)
     asset = Asset('bird', type='Char', project=project)
 
-    taskgroup_default = TaskGroupDefault(
+    taskgroupdefault = TaskGroupDefault(
         code='46: Animasjon / Char rig (462035))',
         step='rig',
         label='poof'
@@ -77,7 +78,7 @@ def create_test_data():
         tb=462035,
         project=project,
         step='rig',
-        taskgroup_default=taskgroup_default
+        taskgroupdefault=taskgroupdefault
     )
 
     # Create a task linked to the asset and taskgroup
@@ -90,7 +91,7 @@ def create_test_data():
         taskgroup=taskgroup
     )
 
-    for x in (user, project, asset, taskgroup_default, taskgroup, task):
+    for x in (user, project, asset, taskgroupdefault, taskgroup, task):
         x.add_to_session()
     Project.commit()
 
@@ -226,7 +227,7 @@ class TestFindOrCreateTaskWorkNoEntity(unittest.TestCase):
         self.assertEqual(taskwork.user_id, self.user.id)
         self.assertEqual(taskwork.date, self.date)
         self.assertEqual(taskwork.taskgroup_id, self.taskgroup.id)
-        self.assertEqual(taskwork.step, '')
+        self.assertEqual(taskwork.step, None)
 
     def test_find_existing_taskwork_no_entity(self):
         # First, create a TaskWork
@@ -292,6 +293,11 @@ class TestCopyPreviousWeek(unittest.TestCase):
 
     def test_copy_previous_week(self):
         # Test copying TaskWork from previous week
+        from qshot.apps.qclock.api import _sqlite_check
+        if not _sqlite_check(strict=False):
+            warnings.warn('This test requires Python 3.11 with SqLite 3.32.0')
+            return
+
         current_week = self.date_last_week.isocalendar()[1] + 1
         result = copy_previous_week(self.user, week=current_week, year=self.date_last_week.year)
 
