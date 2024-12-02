@@ -2068,15 +2068,15 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 	def hideColumn(self, name):
 		col = self.CONTROLLER.COLUMNS.hideColumn(name) # update qgrid.columns.ColumnList
 		if col:
-			print(
+			self._log.debug(
 				'GRID COLUMNS hide {name}/{col[num]} (v: {index})'.format(
 					index=self.header().visualIndex(col['num']), **locals()
-				))
+			))
 			super(TreeView, self).hideColumn(col['num'])
 
 	def showColumn(self, name):
 		col = self.columns().showColumn(name)
-		print(
+		self._log.debug(
 			'GRID COLUMNS show {name}/{col[num]} (v: {index})'.format(
 				index=self.header().visualIndex(col['num']), **locals()
 		))

@@ -5,7 +5,9 @@ from _qshot_bootstrap import DEBUGMODE
 AUTO_LINK_NOTE_TASKS = 'validator' # duplicate_method, validator, event, False
 
 RENDERJOB_PRIORITY = True
-
+API_ITER_FIX = True
+API_GETITEM_FIX = False
+MM_PRINT = False
 
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
@@ -58,11 +60,6 @@ if PYSIDE_CRASH:
 	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 	import gc
 	gc.disable()
-
-# Not sure where these went:
-MM_PRINT = False
-API_ITER_FIX = True
-API_GETITEM_FIX = False
 
 show_big_buck_bunny = False
 

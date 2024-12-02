@@ -32,7 +32,6 @@ from qshot import loggers
 from qshot import api
 import qshot.apps.scan_versions.scan_versions as scan
 from qshot.sql.model import Version, Shot
-
 from qshot.apps.scan_versions.helpers import ExtractAovError
 
 if qshot.TYPE_CHECKING:
@@ -139,7 +138,7 @@ def run(
 	    set_version_status = '',  # type: list
 	    set_task_status = '',
 	    thumbnails_only = False,
-		shots_with_versions = False,
+	    shots_with_versions = False,
 	    manifest = '',
 	    skip_thumbnails = None,
 	    **swallow
@@ -245,23 +244,27 @@ def run(
 		LOG.debug('render_dirs: %s' % render_dirs)
 
 	found_versions = []
+	processed = []
 	i = 0
+
 	for i, shot_id in enumerate(shot_ids):
+		processed.append(shot_id)
+
 		LOG.debug('..........................=project,id, step.in_(steps)......................................')
 		LOG.info('Scanning %i of %i shots' % (i+1, len(shot_ids)))
 		for step in steps:
 			scan_args = {
-				'project': project_id,
-				'shot': shot_id,
-				'step': step,
-				'render_rootdir': render_rootdir,
-				'render_dirs': render_dirs,
-				'set_version_status': set_version_status,
-				'set_task_status': set_task_status,
-				'thumbnails_only': thumbnails_only,
-				'skip_thumbnails': skip_thumbnails,
-				'manifest': manifest,
-				'instafail': INSTAFAIL
+                'project': project_id,
+                'shot': shot_id,
+                'step': step,
+                'render_rootdir': render_rootdir,
+                'render_dirs': render_dirs,
+                'set_version_status': set_version_status,
+                'set_task_status': set_task_status,
+                'thumbnails_only': thumbnails_only,
+                'skip_thumbnails': skip_thumbnails,
+                'manifest': manifest,
+                'instafail': INSTAFAIL
 			}
 			if INSTAFAIL:
 				result = scan.scan_shot(**scan_args)
@@ -309,11 +312,11 @@ if __name__ == '__main__':
 	_SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 	"""
 	_qshot_bootstrap.setup_logging(
-		loglevel = _SIMPLE_ARGS.get('loglevel', loggers.DEBUG),
-		log_broadcast = True,
-		log_prints = True,
-		format_template = '%(levelname)6s: %(message)s # %(filename)s, %(funcName)s(), line %(lineno)s',
-	)
+        loglevel = _SIMPLE_ARGS.get('loglevel', loggers.DEBUG),
+        log_broadcast = True,
+        log_prints = True,
+        format_template = '%(levelname)6s: %(message)s # %(filename)s, %(funcName)s(), line %(lineno)s',
+    )
 	"""
 	LOG.debug('Imported Qshot: %s' % qshot)
 

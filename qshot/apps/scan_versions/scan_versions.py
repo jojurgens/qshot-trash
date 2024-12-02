@@ -23,9 +23,8 @@ import os, sys, time
 import datetime
 
 import qshot
-from qshot import Path
+from qshot import api, Path
 from qshot.sql.model import Version
-import qshot.api._base as api
 import qshot.sql.model as m
 import qshot.thumbnail
 

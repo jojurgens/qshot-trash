@@ -69,8 +69,12 @@ _PROJECTNAME = os.getenv('PROJECTNAME', 'fullgass')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
-	import  _init_qt
-	_init_qt.startup(
+	if 'qshot-stable' in __file__:
+		from  _init_qt import startup as init_qt
+	else:
+		from _init_qt import init_qt
+
+	init_qt(
 	    # Don't apply style when window has another parent, like MayaWindow or Qshot
 	    applyStyle = parent is None and qshot.EXECUTABLE == 'python'
 	)

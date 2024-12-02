@@ -138,7 +138,7 @@ def project_departments():
 	#		{'label': 'Games', 'value': 4}
 	#	]
 	#else:
-	#	from qshot.api.cache import GigaCache
+	#	from qshot.api import GigaCache
 	#	return GigaCache.get_column_defaults(None, 'Project', 'department')
 	return [
 		{'label': 'Drama', 'order': 1, 'value': 2},
