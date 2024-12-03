@@ -72,7 +72,11 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	if 'qshot-stable' in __file__:
 		from  _init_qt import startup as init_qt
 	else:
-		from _init_qt import init_qt
+		import _init_qt
+		if hasattr(_init_qt, 'init_qt'):
+			from _init_qt import init_qt 
+		else:
+			from _init_qt import _init_qt as init_qt
 
 	init_qt(
 	    # Don't apply style when window has another parent, like MayaWindow or Qshot

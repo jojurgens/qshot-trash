@@ -133,15 +133,53 @@ def _setUserToolTip(widget):
 
 
 def get_active_users_by_location():
+	"""
+	Returns a dict of users by category, something like this... ::
+
+       {
+       'default': [
+           'Qvisten Oslo',
+           [{
+             'entity_type': 'User', 'id': 1234,  'location': 'Oslo',
+             'active': 1, 'assign_tasks': 0,
+             'code': 'bobby_bang',
+             'email': 'bobby.bang@qvisten.no',
+             'login': 'bobby.bang', 'name': 'Bobby Bang',
+             'payment_type': 'Salary', 'shortname': 'Bobby.b', 'tb': 99
+            } ...
+           ],
+       'editorial': ['Editorial',
+                     [{'code': 'fullgass_editorial','email': 'fla-editorial@qvisten.no',...},
+                      {'code': 'sb2_edit', 'email': 'sb2_editorial@qvisten.no',...}
+       'external': ['External',
+                    [{'code': 'danish_animator', 'location': 'External'}...
+       'imaginary': ['Imaginary Users',
+                     [{'code': 'GenericAnimationDirector',
+                       'location': 'CyberSpace',
+                       'login': 'GenericAnimationDirector',},
+                      {'location': 'CyberSpace',
+                       'login': 'GenericCFXArtist',
+                       'name': 'CFX Artist',...
+                       'assign_tasks': 1,
+
+	"""
+
 	import qshot.entities.user.find as user_find # lazy import
 	users = user_find.CachedQueries()
 
-	imaginary = [
+	editorial = [
 		usr for usr in users.active
-		if usr['shortname'] in (
+		if usr['shortname']
+		in (
 			'Hes-2d', 'Kajsaedit', 'Kt3_2d',
 			'Generic freelancer', 'Animera_A', 'Animera_B'
-			) or 'editorial' in usr['shortname'].lower()]
+		)
+		or 'editorial' in usr['shortname'].lower()
+	]
+	imaginary = [
+		usr for usr in users.inactive + users.active
+		if usr['location'].lower() == 'cyberspace'
+	]
 	oslo = [
 		usr for usr in users.active
 		if unicode(usr['location']).lower() not in ('external','None')
@@ -156,6 +194,7 @@ def get_active_users_by_location():
 	    'oslo':      ['Qvisten Oslo',    oslo],
 	    'external':  ['External',        external],
 	    'inactive':  ['Inactive',        users.inactive],
+		'editorial': ['Editorial',       editorial],
 		'imaginary': ['Imaginary Users', imaginary]
 	}
 	for k in locations:
@@ -183,6 +222,7 @@ class UserListMenu(QtGui.QMenu):
 			qshot.RAISE_HELL('yeah, okay')
 
 		entries, mainUsers = self.getUsers()
+		self.__class__._users = entries
 
 		self.omnibar = self._buildOmniBar( mainUsers + entries['external'][1])
 		wac = QtGui.QWidgetAction(self)
@@ -192,10 +232,12 @@ class UserListMenu(QtGui.QMenu):
 		self.populate(entries, mainUsers)
 
 	def getUsers(self):
-		entries = self.__class__._users = get_active_users_by_location()
+		entries = get_active_users_by_location()
 		mainUsers = entries.pop('oslo', entries.pop('default'))[1]
-		mainUsers = sorted(mainUsers + entries['external'][1],
-						   key=lambda usr: usr['shortname'].lower())
+		mainUsers = sorted(
+			mainUsers + entries['external'][1],
+			key=lambda usr: usr['shortname'].lower()
+		)
 		return entries, mainUsers
 
 	def populate(self, entries, mainUsers):
@@ -221,7 +263,7 @@ class UserListMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		entries['all'] = ['All', mainUsers + entries['external'][1]]
-		for x in ('all', '', 'external', 'imaginary'): # 'inactive'
+		for x in ('all', '', 'external', '', 'editorial', 'imaginary'): # 'inactive'
 			if x:
 				label, users = entries[x]
 				users = sorted(users, key=lambda usr: usr['shortname'].lower())
@@ -350,22 +392,22 @@ def unknownUserWarning(parent):
 
 
 
-##def _demo(exec_=True):
-##	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-##
-##	widget = SelectUserButton(None)
-##	widget.setup(secret='98393', hohey=True)
-##	widget.resize(60,30)
-##	widget.setText('User')
-##
-##	def yeah(x):
-##		print(x)
-##
-##	widget.userSelectedSignal.connect(yeah)
-##	if exec_:
-##		widget.show()
-##		qapp.exec_()
-##	return widget
-##
-##if __name__=='__main__':
-##	_demo()
+def _demo(exec_=True):
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+
+	widget = SelectUserButton(None)
+	widget.setup(hohey=True)
+	widget.resize(60,30)
+	widget.setText('User')
+
+	def yeah(x):
+		print(x)
+
+	widget.userSelectedSignal.connect(yeah)
+	if exec_:
+		widget.show()
+		qapp.exec_()
+	return widget
+
+if __name__=='__main__':
+	_demo()

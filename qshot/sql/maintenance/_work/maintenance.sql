@@ -46,11 +46,29 @@ UPDATE VERSION SET version_number=39 WHeRE version_number = 0 AND CODE LIKE '%v0
 SELECT new_value FROM eventlog WHERE entity_type='Task' AND attribute_name='comment' LIMIT 10000;
 DELETE FROM eventlog WHERE entity_type='Task' AND attribute_name='comment' LIMIT 10000;
 
-select count(*) EventLog WHERE entity_type='Version' and attribute_name='project_id' and old_value is NULL
 
-SELECT * FROM EventLog where entity_type='Project' and entity_id=1476
 
-shot_id sequence_id path_base projectname name code
+SELECT COUNT(*) FROM EventLog WHERE `entity_type`='Version' AND attribute_name='project_id' AND old_value IS NULL;
+
+
+DELETE FROM EventLog WHERE `entity_type`='Task' AND attribute_name='comment' AND new_value LIKE '%by qdead%'
+
+DELETE FROM EventLog WHERE `entity_type`='Task' 
+AND attribute_name IN ('custom_task', 'project_id', 'shot_id', 'projectname', 'step', 'link_type', 'code') 
+AND old_value IS NULL
+
+
+custom_task NONE 0
+project_id NONE
+shot_id
+projectname
+step
+link_type
+CODE
+
+SELECT * FROM EventLog WHERE entity_type='Project' AND entity_id=1476
+
+shot_id sequence_id path_base projectname NAME CODE
 
 /*
 ALTER TABLE qshot4_dev.user
