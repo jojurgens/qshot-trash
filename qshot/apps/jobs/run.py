@@ -1,5 +1,4 @@
-import os, sys, time
-
+import os, sys
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	x = os.path.dirname(__file__)
@@ -7,15 +6,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	sys.path.insert(1, x)
 
-from qshot.sql.helpers import execute_query
-from qshot.apps.jobs.whole_shitbang import process_qshot_job
+from qshot.apps.jobs.main import process_all_qshot_jobs
 
 if __name__=='__main__':
-	while True:
-		querystr = "SELECT * FROM Job WHERE `status` = 'wtg' LIMIT 1"
-		qshot_jobs = execute_query(querystr)
-		if qshot_jobs:
-			for qs_job in qshot_jobs:
-				process_qshot_job(qs_job)
-		else:
-			time.sleep(5)
+	process_all_qshot_jobs(continuous=True)
