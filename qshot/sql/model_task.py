@@ -454,6 +454,14 @@ class Task(_b.EntityBase, DeclarativeBase,
 			# set to either
 			pass
 		elif (value or self.status) and value != self.status:
+			if qshot.DEBUGMODE:
+				self._create_taskstatus_job(value)
+			else:
+				try:
+					self._create_taskstatus_job(value)
+				except:
+					self.report_exception()
+
 			self.status_changed = dt.datetime.now()
 			if not os.getenv('DONT_SET_USER'):
 				if _events._FUCKING_USERNAME_HACKSHIT:
@@ -461,6 +469,33 @@ class Task(_b.EntityBase, DeclarativeBase,
 				else:
 					self.status_changed_by = qshot.LoggedInUser.name
 		return value
+
+	def _create_taskstatus_job(self, status):
+		if (
+			self.users
+			and qshot.LoggedInUser._userdata['id'] not in [usr.id for usr in self.users]
+			and 'qshot' not in qshot.LoggedInUser._userdata['shortname']
+			and status not in ('wtg', 'rdy', 'pend')
+			and self.id
+		):
+			from qshot.sql.model import Job
+			job = Job(
+				code = 'task_status_changed_%s/%s' % (self.projectname, self.code),
+				command='task_status_changed',
+				payload={
+					'task': self.id,
+					'previous_status': self.status,
+					'new_status': status,
+					'previous_change': (
+						self.status_changed.strftime('%Y-%m-%d %H:%M:%S')
+						if self.status_changed else None
+					),
+					'previous_change': self.status_changed_by,
+					'changed_by': qshot._entity_hash(qshot.LoggedInUser._userdata)
+				}
+			)
+			job.add_to_session()
+			return job
 
 	@sq.orm.validates('asset', 'asset_id')
 	def _validate_asset(self, key, value):
