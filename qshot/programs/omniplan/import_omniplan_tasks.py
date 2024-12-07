@@ -308,7 +308,6 @@ class QshotData(object):
 		"""
 		users: list[User] = User.find(precommit=False)
 		userdict = {user.fm_nickname: user for user in users}
-		userdict['Sondre Sørby'] = userdict.get('Kiøste')
 		return userdict
 
 class Validator(object):
@@ -607,7 +606,7 @@ def main(file_path, dry_run=False):
 
 
 if __name__ == "__main__":
-	# fla_shots_v4d.csv
+	# fla_shots_v5.csv
 	main('omniplan.csv', dry_run=False)
 
 """

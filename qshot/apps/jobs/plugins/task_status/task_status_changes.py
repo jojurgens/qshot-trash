@@ -1,8 +1,39 @@
+"""
+### Data Structure
+
+
+**`DbRow`**:
+   Represents a database record containing information about a task, asset, or shot. Core fields:
+   - **Task-related**: `task_code`, `task_id`, `task_status`, `task_step`, `task_usernames`
+   - **Asset-related**: `asset_code`, `asset_id`, `asset_type`
+   - **Shot-related**: `shot_code`, `shot_id`, `sequence_code`, `sequence_id`
+   - **Project-related**: `project_id`, `projectname`
+
+2. **`ChangeEntry`**:
+   Represents a single change made to a task. Core fields:
+   - `change_id`: Unique identifier for the change.
+   - `changed`: Timestamp of the change.
+   - `changed_by`: User responsible for the change.
+   - `new_status`, `previous_status`: Task status before and after the change.
+   - Links to the parent task (`_parent`).
+
+3. **`ChangedTask`**:
+   Groups changes made to a specific task. Core fields:
+   - Inherits all fields from `DbRow`.
+   - `change_entries`: List of associated `ChangeEntry` objects.
+   - `latest_change`: The most recent change for this task.
+
+4. **`TaskChanges`**:
+   Central class for managing and analyzing task changes. Core attributes:
+   - `changed_tasks`: List of `ChangedTask` objects.
+   - `all_changes`: Flattened list of all `ChangeEntry` objects across tasks.
+"""
 from __future__ import annotations
 import datetime as dt
 import json
+from copy import deepcopy
 import qshot
-from qshot.sql.model import Task, Shot, Asset, sqh
+from qshot.sql.model import Task, Shot, Asset
 ##from .datatypes import DbRow, ChangeEntry, ChangedTask
 
 import datetime as dt
@@ -15,7 +46,7 @@ class _Data:
 		for k, v in self.__dict__.items():
 			if v not in (None, ''):
 				text.append('{}: {}'.format(k, f"'{v}'" if isinstance(v, str) else v))
-		return f"<{self.__class__.__name__} {', '.join(text)}>"
+		return f"<{self.__class__.__name__} {', '.join(text)} at {hex(id(self))}>"
 
 	def __getitem__(self, key):
 		return getattr(self, key)
@@ -28,6 +59,24 @@ from dataclasses import dataclass
 
 @dataclass # experiment
 class DbRow:
+	"""
+	Data example: ::
+
+	  {'asset_code': 'addMonolith',
+	   'asset_id': 14239,
+	   'asset_type': 'Setdress',
+	   'project_id': 1692,
+	   'projectname': 'fullgass',
+	   'sequence_code': None,
+	   'sequence_id': None,
+	   'shot_code': None,
+	   'shot_id': None,
+	   'task_code': 'addMonolith_model',
+	   'task_id': 358214,
+	   'task_status': 'ip',
+	   'task_step': 'model',
+	   'task_usernames': 'Adrian.d'}
+	"""
 	def __init__(
 			self,
 			asset_code: opt[str]=None,
@@ -48,6 +97,7 @@ class DbRow:
 		for key, value in locals().copy().items():
 			if key not in ('self', '__class__'):
 				setattr(self, key, value)
+		qshot._BREAKPOINT
 
 	def __getitem__(self, key):
 		return getattr(self, key)
@@ -56,6 +106,33 @@ class DbRow:
 		setattr(self, key, value)
 
 class ChangedTask(_Data):
+	"""
+	Data example: ::
+	{
+	   'asset_code': 'addMonolith',
+	   'asset_id': 14239,
+	   'asset_type': 'Setdress',
+	   'change_entries': [
+	       <ChangeEntry addMonolith_model 2024-12-04 01:00 Jo Jurgens ip>,
+		   <ChangeEntry addMonolith_model 2024-12-04 01:00 Jo Jurgens tfix>
+		],
+	   'link_code': 'addMonolith',
+	   'link_id': 14239,
+	   'link_type': 'Asset',
+	   'project_id': 1692,
+	   'projectname': 'fullgass',
+	   'sequence_code': None,
+	   'sequence_id': None,
+	   'shot_code': None,
+	   'shot_id': None,
+	   'task_code': 'addMonolith_model',
+	   'task_id': 358214,
+	   'task_status': 'ip',
+	   'task_step': 'model',
+	   'task_usernames': 'Adrian.d'
+	}
+	"""
+
 	class keys:
 		link_type = 'link_type'
 		link_id = 'link_id'
@@ -80,12 +157,11 @@ class ChangedTask(_Data):
 			data = data.copy()
 		else:
 			data = data.__dict__.copy()
-		self.link_type: str = 'Shot' if data['shot_id'] else 'Asset'
-		self.link_id: int = data['shot_id'] or data['asset_id']
-		self.link_code: str = data['shot_code'] or data['asset_code']
+		self.link_type: str = data.pop('link_type', ('Shot' if data['shot_id'] else 'Asset'))
+		self.link_id: int = data.pop('link_id', (data['shot_id'] or data['asset_id']))
+		self.link_code: str = data.pop('link_code', (data['shot_id'] or data['asset_id']))
 		self.task_id: int = data.pop('task_id')
 		self.task_code: str = data.pop('task_code')
-		self.task_status: str = data.pop('task_status')
 		self.task_step: str = data.pop('task_step')
 		self.task_usernames: str = data.pop('task_usernames')
 		self.project_id: int = data.pop('project_id')
@@ -98,24 +174,58 @@ class ChangedTask(_Data):
 		self.asset_code: str = data.pop('asset_code')
 		self.asset_type: str = data.pop('asset_type')
 
-		change_entries = [ChangeEntry(**x, parent=self) for x in data.pop('change_entries')]
-		self.change_entries: list[ChangeEntry] = sorted(
-			change_entries,
-			key = lambda x: x.changed,
-			reverse = True
-		)
+		# Possibly redundant to have task status here?
+		# We're only really interested in the status on latest ChangedTask
+		self.task_status: str = data.pop('task_status')
+
+		#for i, change in data['change_entries']:
+		#	if
+		##if all([isinstance(x, ChangeEntry) for x in data['change_entries']]):
+		#	change_entries = data.pop('change_entries')
+		#else:
+		change_entries = data.pop('change_entries')
+		self.change_entries: list[ChangeEntry] = []
+		for change in change_entries:
+			if isinstance(change, ChangeEntry):
+				change = xxxxchange.__dict__.copy()
+			#else:
+			#	change = change#.copy()
+			if '_parent' in change:
+				xxxxchange.pop('_parent', None)
+			self.change_entries.append(
+				ChangeEntry(**change, parent=self)
+			)
+		self.change_entries.sort(key=lambda x: x.changed, reverse=True)
+		self.latest_change: ChangeEntry = self.change_entries[0]
+####		change_entries = [ChangeEntry(**x, parent=self) for x in change_entries]
+##		self.change_entries: list[ChangeEntry] = sorted(
+##			self.change_entries,
+##			key = lambda x: x.changed,
+##			reverse = True
+##		)
 		if data:
 			raise ArithmeticError('Unhandled keys in data: %s' % ', '.join(data))
 
-	def __repr__(self) -> str:
-		return f"<ChangedTask {self.text()}>"
 
 	def text(self):
 		count = len(self.change_entries)
-		return (
-			f"{self.projectname} {self.task_code} {self.task_status}"
+		return [
+			f"{self.projectname}/{self.task_code}"
+			f" {self.latest_change.previous_status or '<none'} > {self.latest_change.new_status}"
 			f" ({count} change{'' if count==1 else 's'})"
-		)
+		]
+	def __repr__(self) -> str:
+		return f"<ChangedTask {' '.join(self.text())} at {hex(id(self))}>"
+
+	def __deepcopy__(self, memo):
+		data = self.__dict__.copy()
+		for i, change in enumerate(data['change_entries']):
+			change = change.__dict__.copy()
+			change.pop('_parent')
+			data['change_entries'][i] = change
+##		changes = data.pop('change_entries')
+##		data['change_entries'] = [{k:v for k, v in self.change_entries if k!='_parent'}]
+		return self.__class__(data)
 
 	def __getitem__(self, key):
 		return getattr(self, key)
@@ -124,6 +234,20 @@ class ChangedTask(_Data):
 		setattr(self, key, value)
 
 class ChangeEntry(_Data):
+	"""
+	Data example: ::
+
+	  {'_parent': <ChangedTask fullgass addMonolith_model ip (2 changes)>,
+	  'change_id': 7,
+	  'changed': datetime.datetime(2024, 12, 4, 1, 0, 13),
+	  'changed_by': 'Jo Jurgens',
+	  'code': 'task_status_changed_fullgass/addMonolith_model',
+	  'new_status': 'tfix',
+	  'previous_change': 'Jo',
+	  'previous_status': 'apr',
+	  'task_id': 358214
+	}
+	"""
 	class keys:
 		change_id = 'change_id'
 		changed = 'changed'
@@ -143,8 +267,9 @@ class ChangeEntry(_Data):
 			new_status: str,
 			previous_change: str,
 			previous_status: str,
-			task: int,
 			parent: ChangedTask,
+			task: opt[int]=None, # backwards compatibility
+			task_id: opt[int]=None, # backwards compatibility
 			**unknown_data
 		) -> None:
 		self._parent = parent
@@ -155,14 +280,22 @@ class ChangeEntry(_Data):
 		self.new_status: str = new_status
 		self.previous_change: str = previous_change
 		self.previous_status: str = previous_status
-		self.task_id: int = task
+		self.task_id: int = task or task_id
 		self.__dict__.update(unknown_data)
+		qshot._BREAKPOINT
 
 	def __repr__(self) -> str:
 		return (
 			f"<ChangeEntry {self._parent.task_code}"
 			f" {self.changed.strftime(_DATE_FORMAT)}"
-			f" {self.changed_by} {self.new_status}>"
+			f" {self.changed_by} {self.new_status}"
+			f" at {hex(id(self))}>"
+		)
+	def text(self):
+		return (
+			f"{self._parent.task_code}"
+			f" {self.changed.strftime(_DATE_FORMAT)}"
+			f" {self.changed_by} {self.new_status})"
 		)
 _DATE_FORMAT = '%Y-%m-%d %H:%M'
 
@@ -177,17 +310,17 @@ class TaskChanges:
 		self._raw_data = qshot_job_rows or []
 
 		if changed_tasks:
-			self.changed_tasks = changed_tasks
+			self.changed_tasks: ChangedTask = changed_tasks
 		else:
 			processed = _TaskFetcher(self._raw_data)
-			self.changed_tasks = processed.changed_tasks
+			self.changed_tasks: ChangedTask = processed.changed_tasks
 		self.all_changes = []
 		for ct in self.changed_tasks:
 			self.all_changes.extend(ct.change_entries)
 
-		# just testing:
-		self.mega_organized = self.to_dict(['link_type', 'project_id', 'link_id', 'task_id'])
-		self
+##		# just testing:
+##		self.mega_organized = self.to_dict(['link_type', 'project_id', 'link_id', 'task_id'])
+##		self
 
 	def __repr__(self):
 		text = ['<TaskChanges']
@@ -195,6 +328,24 @@ class TaskChanges:
 			text.append('   %s' % c)
 		text.append('at %s>' % hex(id(self)))
 		return '\n'.join(text)
+
+	def __deepcopy__(self, memo):
+		if qshot._NAVIGATION_HELPER:
+			ChangedTask.__deepcopy__
+			ChangeEntry.__deepcopy__
+		return self.__class__(
+			qshot_job_rows = deepcopy(self._raw_data),
+			changed_tasks = deepcopy(self.changed_tasks)
+		)
+
+	def __len__(self):
+		return len(self.changed_tasks)
+
+	def __index__(self, index):
+		return self.changed_tasks[index]
+
+	def __slice__(self, start, stop):
+		return self.changed_tasks[start:stop]
 
 	def to_dict(self, keys: list) -> dict:
 		dictdata = {}
@@ -348,59 +499,3 @@ class _TaskFetcher:
 		# Attach change entries to the task data
 
 		return result
-
-
-
-
-class ChangeInfo:
-	# Unfinished code, rewrite this!
-	def __init__(self, data):
-		self.username:str = data['username']
-		#self.subject:str = data['subject']
-		#self.body:str = data['body']
-		self.changes:list[TaskChanges] = data['changes']
-
-	def construct_messages():
-		pass
-
-"""
-TODO TODO TODO
-
-Using the above code, group all changes by user and generate emails to him or her
-
-TRy out differet levels of detail, mail per task, mail per step, mail per whatever
-Im really not sure about this. I just wanna party
-
-and then make fucntions for building info classes (for constructijng emails) as detailed in the big comment. Thse are mainly expertimental at this point, so see if you can figure out a few decent ways that this can
-Function that groups all indivdual Shot/step ChangedTask entries and returns dict with changes so that we can construct mails to inform users about stuff like...
-
-Shots on sequence q001 where ANIM tasks assigned to Bobby have changed
-Shots on sequence q001 where RENDER tasks assigned to Bobby have changed
-
-
-Same for assets
-Assets where RIG task status has changed, assigned to Bobby
-Assets where RIG task status has changed, assigned to Larry
-
-We may want different levels of detail for this, so make separete functions that work the same, but have different amounts og grouping
-
-
-This hould be returned as a class with Mail data containing all the relevant change entries as a new TaskChanges object
-AND user friendly text to put in a mail
-
-<TaskChangeInfo>:
-	to: larry@animationstudio.com
-	subject: Task status changes on <projectname>
-	body: 6 tasks have new status: list of task and old/new status
-	changes: list[TaskChanges]
-
-or
-3 rig tasks have new status...
-2 model tasks have new status...
-1 shading task has new status...
-
-For seq/shot tasks it is enought to have name of sequence and count of shots
-
-Note that each task has a step and a user (Taswk.usernames)
-
-"""

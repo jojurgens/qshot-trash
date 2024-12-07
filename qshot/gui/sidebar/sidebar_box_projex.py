@@ -155,12 +155,10 @@ class XTreeFilterBox(sidebar_box2.Box2):
 	_populateXListFilterBox = lambda slf, *x, **xx: slf.populate(*x, **xx)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		#self._log.nag2('')
 		return sbf.ComboFilterBox__getCondition(self, caller, ignore=ignore,
 		                                        returnEmpty=returnEmpty)
 
 	def getGuiValues(self):
-		#self._log.nag2('')
 		if not self.what:
 			raise RuntimeError('self.what not set on '+str(self))
 		filter_operator = getattr(self, '_filter_operator', 'is')

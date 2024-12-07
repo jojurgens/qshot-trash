@@ -1,9 +1,10 @@
 """
-:: The C:/qvisten_pipeline/qshot folder is on PATH on all machines.
-:: When the user runs a `qshot` command, this laucnhes `qshot.bat`, which then calls
-:: `C:/qvisten_pipeline/qshot/scripts/qshot_command.py`. THAT script finally
-:: calls C:\qvisten_pipeline\qshot\qshot-master\scripts\qshot_command.py,
-:: which does all the heavy lifting. Confused yet?
+The C:\qvisten_pipeline\qshot folder is on PATH on all machines.
+
+When the user runs a `qshot` command, this launches `qshot.bat`, which then calls
+`qshot\scripts\qshot_command.py`. THAT script finally
+calls C:\qvisten_pipeline\qshot\qshot-master\scripts\qshot_command.py,
+which does all the heavy lifting. Confused yet?
 """
 
 from __future__ import print_function
@@ -26,6 +27,13 @@ def _import_hacks():
 	return  qshot_root
 
 _qshotpath = _import_hacks()
+
+if os.getenv('PYTHONPATH') and _qshotpath not in os.getenv('PYTHONPATH'):
+	os.environ['PYTHONPATH'] += os.pathsep + _qshotpath
+else:
+	os.environ['PYTHONPATH'] = _qshotpath
+##print('PYTHONPATH', os.environ['PYTHONPATH'])
+
 from _qshot_bootstrap import _DEPLOY_ROOT
 from qshot.qsix import unicode, basestring, raw_input
 
@@ -42,8 +50,8 @@ COMMANDS = {
 	'submit_version': _qshotpath + '/qshot/apps/export_versions_to_mov/submit_version.py',
 	'export_tasks':   _qshotpath + '/qshot/apps/export_data/export_tasks/export_tasks.py',
 	'killdb':         _qshotpath + '/scripts/kill_database_connections.py',
-	'create_user':    _qshotpath + '/scripts/create_user.py',
-	'qore_dupes':     _qshotpath + '/scripts/qore_dupes.py',
+	#'create_user':    _qshotpath + '/scripts/create_user.py',
+	'send_mail':      _qshotpath + '/qshot/apps/jobs/main.py',
 	'logview': (
 		os.path.normpath(_DEPLOY_ROOT + '/packages/logview/__main__.pyw')
 		if _DEPLOY_ROOT else r"C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw"
@@ -97,28 +105,10 @@ def snapshot_history(path=''):
 
 def run_maintenance():
 	import qshot
-	for cmd in (
-		'fix_version_names',
-		'cleanup_projectname',
-		'sequence_bid_days',
-		'sequence_task_status',
-		'sequence_summaries',
-		'sequence_set_thumbnail',
-		'note_set_links',
-		'task_set_notecount',
-		'sequence_set_notecount',
-		'cleanup_task_users',
-		'note_set_thumbnail',
-		'task_set_thumbnail_asset',
-		'task_set_thumbnail_shot',
-		'version_set_shotseqname',
-		'version_set_sizes',
-		'set_version_wh', # `version_set_sizes` missed some
-		'sequence_task_status',
-		'set_taskwork_groupname',
-		'set_entity_counts',
-		'fix_versions'
-	):
+	from qshot.sql._maintenance.run_maintenance import COMMANDS
+
+
+	for cmd in COMMANDS:
 		cmd = (
 			r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'
 			.format(root=qshot.ROOT, cmd=cmd)
@@ -215,6 +205,15 @@ def main():
 	elif arg in COMMANDS:
 		if callable(COMMANDS[arg]):
 			COMMANDS[arg](*sys.argv[2:])
+		elif arg=='send_mail':
+			from qshot.apps.jobs.main import main as jobs_main
+			jobs_main()
+##			cmd = 'python ' + args_to_string(COMMANDS[arg], sys.argv[1:])
+##			if '-d ' not in cmd and '--deadline' not in cmd:
+##				cmd += ' -d'
+##			print('\nExecuting command:\n%s\n' % cmd)
+##			os.system(cmd)
+
 		else:
 			cmd = 'python ' + args_to_string(COMMANDS[arg], sys.argv[2:])
 			print('\nExecuting command:\n%s\n' % cmd)
@@ -224,6 +223,7 @@ def main():
 		command_help(True)
 
 if __name__=='__main__':
+	# send_mail -d --to jo@qvisten.no --subject foo --body "hello, mqasdasdan"
 	# python qshot_command.py hello
 	# python qshot_command.py submit_version -project kardemommeby -run_local
 	# python qshot_command.py create_user --firstname bobby --lastname bang --email "bobby.bang@qvisten.no" --description "Junior animator and CEO" --fm 123

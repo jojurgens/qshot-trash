@@ -1,1 +1,1 @@
-c:\python27\python.exe %~dp0\scripts\qshot_command.py %1 %2
+c:\python27\python.exe %~dp0\scripts\qshot_command.py %*

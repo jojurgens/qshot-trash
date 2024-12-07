@@ -15,35 +15,18 @@ THOUGHT FOR 11 SECONDS
 - **Test Classes:**
   - **`TestFindOrCreateTaskWorkAssetTask`**:
     - Tests the creation and retrieval of `TaskWork` entries linked to an asset task.
-    - `test_create_new_taskwork_asset_task` tests creating a new `TaskWork`.
-    - `test_find_existing_taskwork_asset_task` tests that an existing `TaskWork` is retrieved if it already exists.
 
   - **`TestFindOrCreateTaskWorkNoEntity`**:
     - Tests the creation and retrieval of `TaskWork` entries not linked to any entity.
-    - `test_create_new_taskwork_no_entity` tests creating a new `TaskWork` without an entity.
-    - `test_find_existing_taskwork_no_entity` tests that an existing `TaskWork` is retrieved if it already exists.
 
   - **`TestCopyPreviousWeek`**:
     - Tests the functionality of copying `TaskWork` entries from the previous week.
-    - `test_copy_previous_week` verifies that the `copy_previous_week` function correctly copies taskworks and handles the result appropriately.
-
-- **Assertions:**
-  - We use `assertIsInstance` to check the type of the returned object.
-  - We use `assertEqual` to verify that the attributes of the `TaskWork` match the expected values.
-  - We use `assertIs` to ensure that the same `TaskWork` object is returned when it already exists.
 
 - **Session Management:**
   - In the `tearDown` method of each test class, we rollback the session to ensure that
   each test is isolated and does not affect others.
 
-  - We commit the session after adding entities to ensure they are persisted in the database.
-
-- **Test Data Usage:**
-  - We make use of the examples provided in the original code comments, particularly the bird asset taskwork example.
-  - We also test taskworks that have no entity, as per the first example of arguments.
-
-- **Separate Responsibilities:**
-  - Each test class focuses on a specific aspect of the `find_or_create` function or related functionality, as instructed.
+  - We commit the session after adding entities to ensure the id is set on each record.
 
 """
 import os

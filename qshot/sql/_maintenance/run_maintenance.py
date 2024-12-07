@@ -55,7 +55,10 @@ COMMANDS = (
 	'version_set_sizes',
 	'set_taskwork_groupname',
 	'set_entity_counts',
-	'fix_version_names'
+	'fix_version_names',
+	'sequence_task_status',
+	'set_version_wh',
+	'fix_versions'
 )
 def main():
 	print(sys.argv)
