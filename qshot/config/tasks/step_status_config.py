@@ -56,7 +56,7 @@ from qshot.config.tasks.projects import spermageddon as conf_spermageddon
 from qshot.config.tasks.projects import sabeltann2 as conf_sabeltann2
 from qshot.config.tasks.projects import fullgass as conf_fullgass
 from qshot.config.tasks.projects import test_project as conf_test_project
-from qshot.config.tasks.projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
+from qshot.config.tasks.projects.old_stuff import _STATUS_DEFAULT, CLEAN
 from qshot.config.tasks.projects import old_stuff as old_stuff
 
 # ------------------------------------------------------------------------------
@@ -65,11 +65,11 @@ STEP_STATUS_CONFIG = _(
     playable_steps = [
 		'animatic', 'animatic1', 'animatic2', 'animatic3', 'animatic2d',
 		'layout','block','anim','anim2d','sim','light','render',CLEAN,
-		'denoise', VFX,'comp','geotrack','plate','mocap',
+		'denoise', 'comp','geotrack','plate','mocap',
 		'shoot', 'clean','slap', 'offline', 'color2d', 'anim2d' ,
 		'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',
 		'clothsim', 'fursim', 'hairsim', 'prep', 'prodlight', 'colkey',
-		 'crowdsim', 'animcache', 'slaprender', 'cfxsim', 'lightprep'
+		 'crowdsim', 'animcache', 'slaprender', 'cfxsim', 'lightprep', 'fx', 'vfx'
 	],
 
     playable_steps_2 = _( # @049231
@@ -78,7 +78,7 @@ STEP_STATUS_CONFIG = _(
         knerten5 = conf_k4.K4_PIPELINE_STEPS.steps.Shot_playable,
     ),
 	cache_steps = {
-		'default': ['animcache', 'cfxsim', 'slaprender', 'vfx'],
+		'default': ['animcache', 'cfxsim', 'slaprender', 'vfx', 'fx'],
 	},
 
 	step_gui_names = {
@@ -191,7 +191,7 @@ STEP_STATUS_CONFIG = _(
                             #'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
                             'colkey', 'focus',
                             'cfx', 'sim', 'assetsim', 'cfxsim', 'clothsim', 'hairsim', 'crowdsim',
-                            'vfx', VFX,
+                            'vfx', 'fx',
 
                             # light/render/comp
                             'preview', 'light', 'lightprep', 'render', CLEAN, 'slap','comp'
@@ -219,8 +219,8 @@ STEP_STATUS_CONFIG = _(
 					'setdress',
 				),
                 Slate    = ('shoot',),# 'denoise', 'roto', 'cleanup', 'prep'),#('setup', 'trackers', 'light', 'shoot', 'denoise', 'roto', 'cleanup', 'prep'),
-                Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'assetsim', 'vfx', 'light', 'render', 'comp'),
-                Sequence = ('layout', 'block', 'anim', 'cache_anim', 'assetsim', 'vfx', 'light', 'render', 'comp'),
+                Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'assetsim', 'fx', 'light', 'render', 'comp'),
+                Sequence = ('layout', 'block', 'anim', 'cache_anim', 'assetsim', 'fx', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
         ), # end default task steps
@@ -404,6 +404,7 @@ def get_step_icon(step):
 	    'assetsim': qicons2.tasks.fx_12,
 	    'cfxsim': qicons2.tasks.fx_12,
 	    'vfx':    qicons2.tasks.fx_12,
+	    'fx':     qicons2.tasks.fx_12,
 	    'slap':   qicons2.qshot.slap,
 	    'comp':   qicons2.tasks.comp_12,
 	    'cleanup':qicons2.tasks.cleanup_12,

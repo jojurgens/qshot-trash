@@ -20,6 +20,9 @@ from qshot.qt.QtCore    import QSize, Signal, QEvent
 from qshot import loggers
 
 class AutoResizingTextEdit(QTextEdit):
+	# FixMe: Overlap and nice stuff in both...
+	#  qshot.gui.form.form_widgets.FormCompletionTextEdit()
+	#  qshot.qt.widgets.auto_resizing_text_edit.AutoResizingTextEdit()
 	looseFocus = Signal()
 	log = loggers.getLogger(__name__+'.AutoResizingTextEdit')
 	_maximumHeight = None

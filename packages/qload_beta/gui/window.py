@@ -32,7 +32,8 @@ SHOW_SUBTABS = False
 
 if qshot.TYPE_CHECKING:
 	from ..application import QloadGuiApp
-	from qshot import context as qs_context
+	from qshot.core import context as qs_context
+
 
 
 class PublishedWindow(qtwindow.FunkyWindow):

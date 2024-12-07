@@ -12,7 +12,7 @@ from . import computer_form_ui
 
 class Form(entity_form.Form):
 	entity_type = 'Computer'
-	uiClass = computer_form_ui.Ui_Form
+	_uiClass = computer_form_ui.Ui_Form
 
 	_comboColumns = ['location']
 

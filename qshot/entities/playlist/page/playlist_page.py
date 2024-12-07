@@ -99,9 +99,11 @@ class Page(playback_page.PlaybackPage):
 			assert qshot.config.debug2.BETA.playlist_save_tasks
 			if args['columns']==['artist']:
 				self.showAppMessage(
-					'warn', "Nope, can\'t do", "Can only change task status from here"
+					'warn', "Nope, can\'t do",
+					"Can only change task status from here.\n"
+					"Use the Task tab at the bottom of this page"
 				)
-				raise NotImplementedError('Playlist task artist')
+				raise NotImplementedError('User tried to set artist from PlayList')
 
 			saveTask2018(self, args)
 			self.reloadGridFromPage()

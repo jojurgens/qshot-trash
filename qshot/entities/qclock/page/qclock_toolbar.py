@@ -242,8 +242,11 @@ class WeekCombo(qtw.Combo):
 			self.setToolTip(__name__.replace('/', '.')  + '.WeekCombo')
 		today = dt.date.today()
 		currentWeek = today.isocalendar()[1]
-		for year in (2023, 2024):
+		for year in (2021, 2022, 2023, 2024, 2025):
 			for week in range2(1, 53):
+				if year==2021 and week < 17:
+					# Oldest existing records are from May 2021
+					continue
 				dates = h.days_in_week(year, week)
 				text = '%i (%s - %s, %s)' % (
 				    week,
@@ -259,8 +262,14 @@ class WeekCombo(qtw.Combo):
 					font.setBold(True)
 					item.setFont(font)
 					item.setForeground(QtGui.QColor('yellow'))
-		self.view().setMinimumWidth(150)
 		self.currentIndexChanged.connect(self._currentIndexCHanged)
+
+		view = self.view()
+		view.setMinimumWidth(150)
+		view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
+		view.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
+		view.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
+
 
 	def selectWeekByStartDate(self, date):
 		"""Selects the week in the combo box that starts with the given date."""

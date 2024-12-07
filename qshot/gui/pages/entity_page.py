@@ -70,11 +70,11 @@ class LoadManager(object):
 		    self,
 		    filters = None, # type: dict
 		    clear = True,
-		    force = False,
-		    inject = None,
+		    force = False, # deprecate?
+		    inject = None, # deprecate?
 		    select_rows = None, # type: list[int]
 		    caller = '',
-		    injectRows2018 = False,
+		    injectRows2018 = False, # deprecate?
 		    **swallow
 		):
 		"""
@@ -85,11 +85,11 @@ class LoadManager(object):
 		- `inject`: Data to inject into the grid.
 		- `select_rows`: List of ids of row to select after loading.
         """
-
 		for arg in ('force', 'inject', 'injectRows2018'): # 'clear',
 			if locals()[arg]:
 				qshot.RAISE_HELL('arg IS used: ' + arg)
-
+		if swallow:
+			qshot.RAISE_HELL('Swallowed something')
 		loggers.shortenedLog(
 		    self._logload, loggers.DEBUG, "gigaLoad %s - caller: %s" % (filters, caller)
 		)
@@ -815,7 +815,7 @@ class EntityPage(object):
 			    'DeadTask', 'ProjectService', c.QCLOCK_DATA, c.DEADLINE_PAGETYPE,
 			    'SoftwareAssignment', 'TaskWorkPivot'
 			    ):
-				from qshot.context import Context
+				from qshot.core.context import Context
 				self.context = Context(entities[0])
 				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK:
 					self._pageApp.window.setWindowTitle(self.context.shortname())
@@ -1574,7 +1574,7 @@ class EntityPage(object):
 
 			import qshot.gui.create_entities as cr
 			gui = cr.show_dialog(
-				self.widget, self.app18, self.page_type,
+				self.widget, self._pageApp, self.page_type,
 				project=self.projectname
 			)
 			gui.after_save.connect(callback)

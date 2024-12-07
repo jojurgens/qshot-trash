@@ -1,10 +1,10 @@
-from qshot.qsix import basestring, map2
+from qshot.qsix import map2
 import qshot
-import qshot.sql.model as m
 from qshot import constants as qc, icons2 as qicons
 from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
+from qshot.core import context as qs_context
 from . import constants as c
 from . import lib
 from . import paths
@@ -184,7 +184,7 @@ def load_custom_filelist(app, what):
 	entries = []
 	for f in files:
 		try:
-			ctx = qshot.context.context_from_path(f)
+			ctx = qs_context.context_from_path(f)
 			ctx_files = load_filelist_2020([ctx.entity],
 										   filters={'step': [ctx.step]})
 			entries.extend(ctx_files)

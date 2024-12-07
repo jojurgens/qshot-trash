@@ -17,6 +17,8 @@ from qshot.sql._sqlalchemy_imports import OR
 from . import query_debug
 from . import scratch as api_scratch
 from . import query_helpers
+if qshot._PY3:
+	from .query_filters_clean import clean_filters
 log = loggers.getLogger(__name__)
 
 # ToDo: Check out:
@@ -113,6 +115,16 @@ class QuerySet(object):
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
 
+		if qshot._PY3 and 'dev' in __file__.lower() and (conditions or fancyfilters):
+			# Trying out the new filter cleaner.
+			# We will still tun the older filter cleanup fucntions until we're ceretain this one works
+			if conditions:
+				conditions = clean_filters(conditions)
+			elif fancyfilters:
+				fancyfilters = clean_filters(fancyfilters)
+			#import pprint
+			#pprint.pprint(conditions or fancyfilters)
+			#print('-'*80)
 
 		if conditions:
 			query_debug.cleanup_and_validate_conditions(conditions)

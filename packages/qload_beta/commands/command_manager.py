@@ -140,7 +140,7 @@ class Command(QtCore.QObject):
 			qshot.RAISE_HELL('kwargs')
 
 		##self._log.debug(str(self))
-		#super(Command, self).__init__(widget)
+		super(Command, self).__init__(widget)
 
 		# Domt register to App - this is recreated on App restart
 		self.app = app

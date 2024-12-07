@@ -1,4 +1,4 @@
-__version__ = '4.2.3-legacy'
+__version__ = '4.2.3b-legacy'
 
 def launch():
 	from .launch import launch

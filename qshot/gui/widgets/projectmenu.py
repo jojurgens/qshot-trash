@@ -332,6 +332,7 @@ class ProjectMenu(QtGui.QMenu):
 			icon = self._getIcon(self.selectedProject)
 			if icon:
 				self.button.setIcon(icon)
+			setProjectToolTip(self.button, project)
 		return self.selectedProject
 
 	def project(self):
@@ -417,12 +418,13 @@ class ProjectMenu(QtGui.QMenu):
 				return self._icons[icon]
 			else:
 				# Determine the icon based on the project department if no specific icon is found
+				department = prj.get('department')
 				if not icon:
-					if prj['department']==2: # drama
+					if department==2: # drama
 						icon = qicons.Icon(self._projectTypes['Short Film']['icon'])
-					elif prj['department']==2: # xtnd
+					elif department==2: # xtnd
 						icon = qicons.Icon(self._projectTypes['Commercial']['icon'])
-					elif prj['department']==1: # drift
+					elif department==1: # drift
 						icon = qicons.Icon(self._projectTypes['Qvisten']['icon'])
 					else:
 						icon = qicons.Icon(self._projectTypes['Web/App']['icon'])
@@ -552,12 +554,13 @@ class ProjectMenuButton(qtw.PushButton):
 		if not project:
 			self.setText(self._defaultText)
 			self.setIcon(QtGui.QIcon())
+			self.setToolTip('')
 		else:
 			self.setText(_projectText(project)+' ')
 			icon = self.menu._getIcon(project)
 			if icon:
 				self.setIcon(icon)
-
+			setProjectToolTip(self, project)
 		if not blockSignals:
 			self.changed.emit(project)
 		return project
@@ -587,6 +590,25 @@ def _projectText(project):
 	return name.replace('&','&&')
 ProjectMenuButton2 = ProjectMenuButton # QLaunch expects this
 
+@qshot.catch_errors
+def setProjectToolTip(widget, project):
+	try:
+		widget.setToolTip("""
+		<table style=color:white>
+			<tr><td><b>Year:</b></td>          <td>{year}</td></tr>
+			<tr><td><b>Description:</b>        </td><td>{description}</td></tr>
+			<tr><td><b>Database Id:</b></td>   <td>{id}</td></tr>
+			<tr><td><b>24/7 Id:</b></td>       <td>{tb}</td></tr>
+			<tr><td><b>Status:</b></td>        <td>{status}</td></tr>
+			<tr><td><b>Project Type:</b></td>  <td>{project_type}</td></tr>
+			<tr><td><b>Technique:</b></td>     <td>{technique}</td></tr>
+			<tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
+			<tr><td><b>Fps:</b>                </td><td>{fps}</td></tr>
+			<tr><td><b>Resolution:</b>         </td><td>{resolution}</td></tr>
+		</table>""".format(**project))
+	except:
+		widget.setToolTip('')
+
 def _demo():
 	# The `changed` signal is triggered when the user selects a project
 	def callback(label, button, project):
@@ -614,5 +636,6 @@ def _demo():
 		mainWidget.show()
 	print('Built ProjectMenu in {:.1f} seconds'.format(time.time()-tm))
 	qapp.exec_()
+
 if __name__=='__main__':
 	_demo()

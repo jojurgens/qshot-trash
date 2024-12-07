@@ -71,7 +71,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::TabFocus</enum>
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
                 <string>&amp;Name</string>
@@ -172,7 +172,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::TabFocus</enum>
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
                 <string>&amp;Code</string>
@@ -378,7 +378,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::TabFocus</enum>
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
                 <string>&amp;Brand</string>
@@ -476,7 +476,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::TabFocus</enum>
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
                 <string>&amp;Agency</string>
@@ -582,7 +582,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::ClickFocus</enum>
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
                 <string>&amp;Department</string>
@@ -692,7 +692,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::ClickFocus</enum>
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
                 <string>&amp;Year</string>
@@ -802,7 +802,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::ClickFocus</enum>
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
                 <string>Project T&amp;ype</string>
@@ -920,7 +920,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::ClickFocus</enum>
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="whatsThis">
                 <string/>
@@ -1107,7 +1107,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::StrongFocus</enum>
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
                 <string>T&amp;echnique</string>
@@ -1204,7 +1204,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::StrongFocus</enum>
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
                 <string>Ik Cost</string>
@@ -1299,7 +1299,7 @@
                   </font>
                  </property>
                  <property name="focusPolicy">
-                  <enum>Qt::StrongFocus</enum>
+                  <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="text">
                   <string>&amp;Tags</string>
@@ -1386,7 +1386,7 @@
                   </font>
                  </property>
                  <property name="focusPolicy">
-                  <enum>Qt::StrongFocus</enum>
+                  <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="whatsThis">
                   <string/>
@@ -1418,11 +1418,7 @@
               </layout>
              </item>
              <item>
-              <widget class="QPlainTextEdit" name="w_description">
-               <property name="tabChangesFocus">
-                <bool>true</bool>
-               </property>
-              </widget>
+              <widget class="FormCompletionTextEdit" name="w_description"/>
              </item>
             </layout>
            </item>
@@ -1672,7 +1668,7 @@
                      </font>
                     </property>
                     <property name="focusPolicy">
-                     <enum>Qt::WheelFocus</enum>
+                     <enum>Qt::NoFocus</enum>
                     </property>
                     <property name="text">
                      <string>Resol&amp;ution</string>
@@ -1776,7 +1772,7 @@
                      </font>
                     </property>
                     <property name="focusPolicy">
-                     <enum>Qt::WheelFocus</enum>
+                     <enum>Qt::NoFocus</enum>
                     </property>
                     <property name="text">
                      <string>&amp;FPS</string>
@@ -1879,6 +1875,9 @@
                       <pointsize>10</pointsize>
                      </font>
                     </property>
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
                     <property name="text">
                      <string>Length</string>
                     </property>
@@ -1945,7 +1944,7 @@
                      </font>
                     </property>
                     <property name="focusPolicy">
-                     <enum>Qt::WheelFocus</enum>
+                     <enum>Qt::NoFocus</enum>
                     </property>
                     <property name="text">
                      <string>24/7 id</string>
@@ -2024,7 +2023,7 @@
                    </font>
                   </property>
                   <property name="focusPolicy">
-                   <enum>Qt::WheelFocus</enum>
+                   <enum>Qt::NoFocus</enum>
                   </property>
                   <property name="text">
                    <string>Qshot id</string>
@@ -2343,7 +2342,7 @@
       </layout>
      </item>
      <item>
-      <widget class="QPlainTextEdit" name="plainTextEdit">
+      <widget class="QTextEdit" name="plainTextEdit">
        <property name="font">
         <font>
          <pointsize>10</pointsize>
@@ -2352,8 +2351,8 @@
        <property name="focusPolicy">
         <enum>Qt::NoFocus</enum>
        </property>
-       <property name="plainText">
-        <string/>
+       <property name="tabChangesFocus">
+        <bool>true</bool>
        </property>
       </widget>
      </item>
@@ -2363,6 +2362,9 @@
         <layout class="QHBoxLayout" name="horizontalLayout_6">
          <item>
           <widget class="QRadioButton" name="modeCreate">
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
            <property name="text">
             <string>Create</string>
            </property>
@@ -2370,6 +2372,9 @@
          </item>
          <item>
           <widget class="QRadioButton" name="modeEdit">
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
            <property name="text">
             <string>Edit</string>
            </property>
@@ -2469,6 +2474,11 @@
    <extends>QListWidget</extends>
    <header>qshot.gui.widgets.tagEditor</header>
   </customwidget>
+  <customwidget>
+   <class>FormCompletionTextEdit</class>
+   <extends>QTextEdit</extends>
+   <header>qshot.gui.form.form_widgets</header>
+  </customwidget>
  </customwidgets>
  <tabstops>
   <tabstop>w_name</tabstop>
@@ -2480,33 +2490,22 @@
   <tabstop>w_project_type</tabstop>
   <tabstop>w_status</tabstop>
   <tabstop>w_technique</tabstop>
+  <tabstop>w_ik_cost</tabstop>
   <tabstop>w_tag_str</tabstop>
   <tabstop>w_description</tabstop>
+  <tabstop>w_resolution</tabstop>
+  <tabstop>w_fps</tabstop>
+  <tabstop>w_length</tabstop>
+  <tabstop>w_tb</tabstop>
+  <tabstop>w_id</tabstop>
   <tabstop>w_has_server_folder</tabstop>
   <tabstop>w_path_root</tabstop>
   <tabstop>w_path_unc</tabstop>
-  <tabstop>w_resolution</tabstop>
-  <tabstop>w_fps</tabstop>
-  <tabstop>w_tb</tabstop>
-  <tabstop>w_id</tabstop>
+  <tabstop>randomButton</tabstop>
+  <tabstop>defaultsButton</tabstop>
+  <tabstop>resetButton</tabstop>
   <tabstop>clearButton</tabstop>
   <tabstop>buttonBox</tabstop>
-  <tabstop>resetButton</tabstop>
-  <tabstop>defaultsButton</tabstop>
-  <tabstop>randomButton</tabstop>
-  <tabstop>resolutionLabel</tabstop>
-  <tabstop>positionLabel</tabstop>
-  <tabstop>fPSLabel</tabstop>
-  <tabstop>l_name</tabstop>
-  <tabstop>l_tb</tabstop>
-  <tabstop>l_code</tabstop>
-  <tabstop>l_tb_5</tabstop>
-  <tabstop>l_campaign</tabstop>
-  <tabstop>l_brand</tabstop>
-  <tabstop>modeEdit</tabstop>
-  <tabstop>modeCreate</tabstop>
-  <tabstop>l_technique</tabstop>
-  <tabstop>l_description</tabstop>
  </tabstops>
  <resources>
   <include location="../../../../ui/icons/qrc.qrc"/>

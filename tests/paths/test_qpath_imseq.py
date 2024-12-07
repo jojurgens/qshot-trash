@@ -1,19 +1,18 @@
 import os, sys
-from qshot.qsix import map2
+import unittest
+from unittest.mock import patch
+import unittest
+
+from qshot.qsix import map2, range2
 
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
-
-from qshot.qsix import range2
-os.environ['QSHOT_SQLITE'] = 'True'
 
 _PY3 = sys.version_info.major==3
 if _PY3:
 	def map2(typ, values):
 		return list(map2(typ, values))
 
-import unittest
-import doctest
 
 from qshot.lib.qpath.file_sequence import *
 import qshot.lib.qpath.file_sequence as imq
@@ -87,7 +86,8 @@ class Test_Functions(unittest.TestCase):
 		                     'overshoot_ranges_str': '3-4'}.items():
 			assert frameranges[what] == expect, (what, expect, frameranges[what])
 
-	def test_extract_sequence(self):
+	@patch('qshot.lib.qpath.file_sequence.qtp.resolve.split_projectdir', return_value=('foo', 'bar'))
+	def test_extract_sequence(self, mock_split_projectdir):
 		files = ['c/x.%02d.exr'%i for i in range2(100)]
 		files.extend(['b/y.%02d.png'%i for i in range2(100)])
 		files.extend(['a/foo.%02d.exr'%i for i in range2(100)])
@@ -134,13 +134,13 @@ class Test_FileSequence(unittest.TestCase):
 		files.append('Thumbs.db')
 		files.append('DS.store')
 		try:
-			imseq = FileSequence(files)
-			raise 'Raise Scorpio'
+			FileSequence(files)
+			raise Exception('This shoulda raised something')
 		except ValueError:
 			pass
 
-
-	def test_missing_frames(self):
+	@patch('qshot.lib.qpath.file_sequence.qtp.resolve.split_projectdir', return_value=('foo', 'bar'))
+	def test_missing_frames(self, mock_split_projectdir):
 		files = ['a/x.%02d.exr'%i for i in range2(100)]
 		del(files[10:15], files[17])
 		tempdir, files = tempfiles(files)

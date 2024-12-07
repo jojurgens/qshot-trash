@@ -85,7 +85,8 @@ if qshot.TYPE_CHECKING:
 	import sqlalchemy.exc
 	from sqlalchemy.orm.attributes import InstrumentedAttribute
 
-_noevents = {'no_events': True}
+_no_events = {'info': {'no_events': True}}
+
 
 import warnings as _warnings
 _warnings.filterwarnings('ignore',
@@ -391,7 +392,9 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	production_order = sq.Column(sq.Integer, default=0)
 	sequence_type = sq.Column(sq.String(32), default=True)
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
+	screenplay   = sq.Column(sq.String(6666)) # used for cfs_manager settings on Full Gass
 	current_step = sq.Column(sq.String(32))
+##	cfx_settings = sq.Column(sq.Text) # used for cfs_manager settings on Full Gass
 	pj           = sq.Column(sq.String(128), info={'no_events': True})
 
 	#@sq.orm.validates('code')
@@ -450,9 +453,10 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('project')
 	def _validate_project(self, key, value):
+		# Calculate seconds based on parent project's fps
 		if value and value.fps and self.cut_duration:
 			self.seconds = round(self.cut_duration / value.fps, 2)
-		return value
+		return super(Sequence, self)._validate_project(key, value)
 
 	@sq.orm.validates('_note_count')
 	def _validate_note_count(self, key, value):
@@ -1497,10 +1501,11 @@ if not TASK_REFACTOR:
 		worked      = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.worked)
 		remaining   = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.remaining)
 
-		##	bid2        = sq.Column(sq.Float, default=0) # Sylvia's old hack from Sabeltann
-		##	bid_adjust2  = sq.Column(sq.Float, default=0)
-		##	worked2      = sq.Column(sq.Float, default=0)
-		##	remaining2   = sq.Column(sq.Float, default=0)
+		# depr 2021
+		##	depr 2021 bid2        = sq.Column(sq.Float, default=0) # Sylvia's old hack from Sabeltann
+		##	depr 2018 bid_adjust2  = sq.Column(sq.Float, default=0)
+		##	depr 2021 worked2      = sq.Column(sq.Float, default=0)
+		##	depr 2018 remaining2   = sq.Column(sq.Float, default=0)
 
 		priority    = sq.Column(sq.Integer, default=0)
 		link_type   = sq.Column(sq.String(32), default='')
@@ -1509,10 +1514,10 @@ if not TASK_REFACTOR:
 		master_task = sq.Column(sq.Boolean)
 		comment     = sq.Column(sq.Unicode(2048))
 		taskgroup_id= None
-		#int1        = sq.Column(sq.Integer) # Ms Unique Id
+		#depr 2021 int1        = sq.Column(sq.Integer) # Ms Unique Id
 
-		#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
-		#duration_str= _DEFERRED(sq.Column(sq.String(32)))
+		#depr 2019 duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
+		#depr 2019 duration_str= _DEFERRED(sq.Column(sq.String(32)))
 		_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 		if _dbconf.db_name.startswith('qshot5'):
 			_metadata   = sq.Column(sq.Text, info={'no_events': True})
@@ -1548,7 +1553,7 @@ if not TASK_REFACTOR:
 			return value
 
 		def _set_usernames(self, caller):# test 938328 - not in use
-			# unchanged since 20216/17
+			# unchanged since 2016/17
 			# Validators on list-like attributes are called once per item in list,
 			# so can't use that for auto-setting username
 			# Called by events.before_insert(), before_update()
@@ -1606,7 +1611,7 @@ if not TASK_REFACTOR:
 			return value
 
 		@sq.orm.validates('asset', 'asset_id')
-		def _validate_asset(self, key, value):
+		def _validate_asset(self, key, value): # 2023
 			if value:
 				if key=='asset':
 					self.asset_type = value.type
@@ -1616,7 +1621,7 @@ if not TASK_REFACTOR:
 			return value
 
 		@sq.orm.validates('sequence', 'sequence_id', 'shot', 'shot_id')
-		def _validate_seqshot(self, key, value):
+		def _validate_seqshot(self, key, value): # 2023
 			if value is None:
 				if self.link_type.lower()==key.replace('_id', ''):
 					self.link_type = ''
@@ -1637,7 +1642,7 @@ if not TASK_REFACTOR:
 
 
 		@sq.orm.validates('_metadata') # task._metadata
-		def _validate_metadata(self, key, value):
+		def _validate_metadata(self, key, value): # 2023
 			text = sqh.json_encode(value)
 			return text
 
@@ -1655,12 +1660,12 @@ if not TASK_REFACTOR:
 		_task_get_metadata = get_metadata
 
 		@sq.orm.validates('_note_count')
-		def _validate_note_count(self, key, value):
+		def _validate_note_count(self, key, value): # 2023
 			text = sqh.json_encode(value, force_json=True)
 			return text
 
 		@property
-		def note_count(self):
+		def note_count(self): # 2023
 			try:
 				return sqh.json_decode(self._note_count)
 			except:
@@ -2478,6 +2483,45 @@ class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		text = json.dumps(data)
 		self.data = text
 
+class Job(Base, DeclarativeBase):
+	__tablename__ = 'Job'
+
+	id = sq.Column(sq.Integer, primary_key=True, autoincrement=True)
+	code = sq.Column(sq.String(256), **_no_events)
+	deadline = sq.Column(sq.Boolean, default=None)
+	executable = sq.Column(sq.String(256), **_no_events)
+	command = sq.Column(sq.Text, default=None, **_no_events)
+	payload = sq.Column(sq.Text, default=None, **_no_events)
+	status = sq.Column(sq.String(16), default='wtg', server_default='wtg')
+	execution_id = sq.Column(sq.String(256), default='', **_no_events)
+	results = sq.Column(sq.Text, default=None, **_no_events)
+	started = sq.Column(sq.DateTime, default=None, **_no_events)
+	submitted = sq.Column(sq.DateTime, default=None, **_no_events)
+	finished = sq.Column(sq.DateTime, default=None, **_no_events)
+
+	retired = sq.Column(sq.Boolean, default=False)
+	created_by_id = sq.Column(sq.Integer, sq.ForeignKey('User.id'), **_no_events)
+	created_by_str = sq.Column(sq.String(64), **_no_events)
+	updated_by_id = sq.Column(sq.Integer, sq.ForeignKey('User.id'), **_no_events)
+	updated_by_str = sq.Column(sq.String(64), **_no_events)
+	created_at = sq.Column(sq.DateTime, default=None)
+	updated_at = sq.Column(sq.DateTime, default=None)
+
+	#__table_args__ = (sq.Index('Job.created_by_id', 'created_by_id'))
+
+
+	@sq.orm.validates('payload')
+	def _validate_payload(self, key, data):
+		if isinstance(data, dict):
+			import json
+			return json.dumps(data)
+		return data
+
+	def get_payload(self):
+		if self.payload:
+			import json
+			return json.loads(self.payload)
+		return {}
 """
 sqlalchemy.orm.exc.UnmappedClassError: Class 'qshot.sql.model.z_test' is not mapped
 if os.getenv('RUNNING_UNITTEST'):

@@ -17,7 +17,7 @@ from . import lib
 from . import publish_scratch
 from . import requests
 from . import settings
-from qshot import context as qs_context
+from qshot.core import context as qs_context
 from .datatypes import AssetVariant, AssetMissingVariant
 from .load_2020 import load_filelist_2020
 from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL

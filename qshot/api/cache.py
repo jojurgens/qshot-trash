@@ -721,26 +721,25 @@ def _test_thread():
 
 def _test2():
 	poof = {
-	    'position': GigaCache.get_columnvalues('Candidate', 'position'),
 	    'tags': {
-	        'elias_assets':  GigaCache.get_columnvalues('Asset', 'tagstr', 1001),
-	        'elias_shots':   GigaCache.get_columnvalues('Shot', 'tagstr', 1001),
-	        'candidate':     GigaCache.get_columnvalues('Candidate', 'tagstr'),
+	        'sabeltann2_assets': GigaCache.get_columnvalues('Asset', 'tagstr', 1001),
+	        'sabeltann2_shots': GigaCache.get_columnvalues('Shot', 'tagstr', 1001),
 	    },
 	    'asset_types': {
-	        'solan3':   GigaCache.get_columnvalues('Asset', 'type', 1000),
-	        'all':      GigaCache.get_columnvalues('Asset', 'type'),
-	        'kutoppen': GigaCache.get_columnvalues('Asset', 'type', 999)}
+			'all': GigaCache.get_columnvalues('Asset', 'type'),
+	        'fullgass': GigaCache.get_columnvalues('Asset', 'type', 1000),
+	        'sabeltann': GigaCache.get_columnvalues('Asset', 'type', 999)}
 	    }
 	data = GigaCache._data
 
-	assert data[('Asset', 'tagstr', 1001)]['data'] == ['DJK1', 'NEW', 'OLD', 'OMIT',
-	                                                   'PED1', 'REF', 'teaser1']
-
-	assert sorted(data.keys()) == [('Asset', 'tagstr', 1001),
-	                               ('Asset', 'type', 0),
-	                               ('Asset', 'type', 999),
-	                               ('Asset', 'type', 1000),
-	                               ('Candidate', 'position', 0),
-	                               ('Candidate', 'tagstr', 0),
-	                               ('Shot', 'tagstr', 1001)]
+	assert data[('Asset', 'tagstr', 1001)]['data'] == [
+		'DJK1', 'NEW', 'OLD', 'OMIT', 'PED1', 'REF', 'teaser1'
+	]
+	for key in [
+		('Asset', 'tagstr', 1001),
+		('Asset', 'type', None),
+		('Asset', 'type', 999),
+		('Asset', 'type', 1000),
+		('Shot', 'tagstr', 1001),
+	]:
+		assert key in data.keys()

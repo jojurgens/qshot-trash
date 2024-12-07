@@ -455,6 +455,7 @@ Thousands of lines of code and years of work condensed into a single TLDR. Paste
 
 ### Api summary
 
+The api is a frontend to the underkying SqlAlchemy model.
 Use `find()` (returns list) or `find_one()` (returns one record or raises if not exactly one found):
 ```
 find(
@@ -536,3 +537,110 @@ Helper columns `projectname`, `seqname` and `shotname` are set automatically upo
 - `find_by()`: Keyword argument filtering, equivalent to `filter_by` in SqlAlchemy.
 
 I repeat: Writing `session.query(Table).filter().all()` is redundant. `Table.find()` serves the same purpose, while Table.query() should be used for quries that require more advanced stuff, like joins. Use `Table.commit()`, not `session.commit()`
+
+## Unit Testing
+
+- **Environment Setup**:
+  - Set environment variables to enable SQLite and indicate that unittests are running:
+    ```python
+    os.environ['QSHOT_SQLITE'] = 'True'
+    os.environ['RUNNING_UNITTEST'] = 'True'
+    ```
+	It is very important that this is done BEFORE importing any part of Qshot!
+
+  - Initialize test data:
+    ```python
+    sys.path.insert(0, '..')
+    from tests import _setup_testdata
+    _setup_testdata.create_current_user()
+    sys.path.pop(0)
+    ```
+
+- **Import Models**:
+  - Import models directly from `qshot.sql.model`:
+    ```python
+    from qshot.sql.model import User, Project, Sequence, Shot, Task
+    ```
+
+- **Creating Entities**:
+  - Provide the `code` as the first positional argument when creating entities.
+    ```python
+    user = User('john.doe', firstname='John', shortname='JohnD')
+    project = Project('MyProject')
+    sequence = Sequence('seq001', project=project)
+    shot = Shot('shot001', sequence=sequence, project=project)
+    task = Task('seq001_anim', step='anim', sequence=sequence, users=[user], project=project)
+    ```
+
+- **Session Management**:
+  - Use the session provided by each model (e.g., `Task.session`, `User.session`).
+  - Do not create new sessions or use `sessionmaker`.
+  - Avoid calling `DeclarativeBase.metadata.create_all()`; the schema is managed by Qshot.
+
+- **Committing Changes**:
+  - After adding entities, commit using the model's `commit()` method:
+    ```python
+    User.session.add(user)
+    User.commit()
+    ```
+
+- **Cleaning Up Between Tests**:
+  - Use `tearDown()` to rollback the session or delete specific records.
+    ```python
+    def tearDown(self):
+        Task.session.rollback()
+    ```
+  - Alternatively, delete test data if necessary.
+
+- **Avoid Direct ID Assignment**:
+  - Do not manually assign `id` values to entities; IDs are auto-generated upon commit.
+
+- **Using Model Query Methods**:
+  - Utilize model methods like `find()`, `find_one()`, `commit()`, and `query()` for database operations.
+    ```python
+    tasks = Task.find(Task.code == 'seq001_anim')
+    ```
+
+- **Setting Up Relationships**:
+  - Ensure related entities are properly added to the session and committed before associating them.
+    ```python
+    sequence = Sequence('seq001', project=project)
+    Sequence.session.add(sequence)
+    Sequence.commit()
+    ```
+
+- **No Mocking of SQLAlchemy Models**:
+  - Do not mock models or their methods; create actual records in the SQLite database for testing.
+
+- **Example Test Method Structure**:
+    ```python
+    def test_task_creation(self):
+        # Create entities
+        user = User('john.doe', firstname='John', shortname='JohnD')
+        User.session.add(user)
+        User.commit()
+
+        project = Project('MyProject')
+        Project.session.add(project)
+        Project.commit()
+
+        sequence = Sequence('seq001', project=project)
+        Sequence.session.add(sequence)
+        Sequence.commit()
+
+        task = Task('seq001_anim', step='anim', sequence=sequence, users=[user], project=project)
+        Task.session.add(task)
+        Task.commit()
+
+        # Perform assertions
+        self.assertEqual(task.users[0].firstname, 'John')
+    ```
+
+- **Avoid Unnecessary Database Recreation**:
+  - Do not recreate the database schema in test methods.
+  - Use `qshot.replace_sessions()` only if a new session is explicitly needed.
+
+- **General Practices**:
+  - Keep tests isolated and ensure they do not depend on each other's data.
+  - Use the provided APIs and model methods for all database interactions.
+

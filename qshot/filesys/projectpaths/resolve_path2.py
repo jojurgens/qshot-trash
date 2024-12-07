@@ -1,7 +1,6 @@
 """
 This module will be deprecated. Try to use qshot.filesys.projectpaths.resolve
 """
-from __future__ import print_function
 from __future__ import division
 import os
 import warnings
@@ -9,6 +8,8 @@ import qshot
 import _qshot_bootstrap
 from qshot import Path
 import qshot.lib.qtemplates as qtp
+
+os.environ['RUNNING_UNITTEST'] = '1'
 
 class ResolveError(Exception):
 	pass

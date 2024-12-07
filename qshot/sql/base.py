@@ -6,42 +6,24 @@ Classes
 
 - :class:`RequiredFieldMissing`
     Exception raised when a required field is missing.
+
 - :class:`Base`
     Base class for all ORM models, providing common methods and properties.
+
 - :class:`EntityBase`
     Inherits from :class:`Base`; includes standard columns like `code`, `created_by`, `retired`, etc.
+
 - :class:`ProjectLink_mixin`
     Mixin for entities linked to projects, adding `project_id` and `project` attributes.
+
 - :class:`SequenceLink_mixin`
     Mixin for entities linked to sequences, adding `sequence_id` and `sequence` attributes.
+
 - :class:`ShotLink_mixin`
     Mixin for entities linked to shots, adding `shot_id` and `shot` attributes.
+
 - :class:`Thumbnail_mixin`
     Mixin for entities with thumbnails, handling JSON fields for thumbnails.
-
-Functions
----------
-
-- :func:`get_engine` - Initialize and return a SQLAlchemy engine.
-- :func:`init` - Initialize the SQLAlchemy session and engine.
-- :func:`setup_session` - Set up the global SQLAlchemy session.
-- :func:`setup_sqlite_session` - Set up a SQLite session for testing purposes.
-
-Usage
------
-
-The module defines base classes and mixins that are used to build the SQLAlchemy models
-QShot system. Here are some sample classes that use these base classes: ::
-
-
-   class User(DeclarativeBase):
-
-   class Project(EntityBase, DeclarativeBase, Thumbnail_mixin):
-
-   class Task(EntityBase, DeclarativeBase, ProjectLink_mixin, Thumbnail_mixin):
-
-   class Asset(DeclarativeBase):
-
 """
 
 from __future__ import absolute_import as _absolute_import
@@ -88,8 +70,6 @@ if qshot.TYPE_CHECKING:
 
 DeclarativeBase = sq.declarative_base() # type: sqlalchemy.orm.decl_api.Base # type: ignore
 
-_RAISE_ON_UNKNOWN_COLUMNS = qshot.DEV2022
-
 class RequiredFieldMissing(Exception):
 	"""
     Exception raised when attempting to commit a record with required values not set
@@ -112,17 +92,6 @@ class Base(object):
         _log (Logger): Logger instance for logging messages.
         _session (Session): SQLAlchemy session instance.
         EXCEPTION_CALLBACK (callable): Callback function for exceptions.
-        _force_project (bool): Flag for backward compatibility.
-
-	When a Base subclass is inited, it is created but not added to session until
-	user chooses to do so::
-
-	   >>> project = Project('foo')
-	   project
-	   Project(code='foo', id=None)
-	   >>> project.add_tp_session(commit=TRue)
-	   >>> project
-	   Project(code='foo', id=123)
 
 
 	If passed an id upon initialization, the corresponding record is fetched from
@@ -137,7 +106,7 @@ class Base(object):
 	_log = loggers.getLogger('qshot.api.sql.model')
 	_session = None
 	EXCEPTION_CALLBACK = None
-	_force_project = None # maya backwards compatibility hack
+
 	_dont_commit_shit = False
 	"""Temporarily disable commit, in order to avoid commits in the middle of api operations"""
 
@@ -159,15 +128,14 @@ class Base(object):
 
         Args:
             add_to_session (bool): Whether to add the instance to the session.
-            **kwargs: Column values for initialization.
+            **kwargs: Column values.
 
-        Raises:
-            ArgumentError: If `code` is not set.
+        Raises `ArgumentError` If `code` is not set.
 		"""
 		self._log.nag('')
 
 		if kwargs.get('id'):
-			# Fetcjing existig record, so othing more to do here
+			# Fetcing existing record, so othing more to do here
 			return
 
 		columns = self.columns()
@@ -334,7 +302,7 @@ class Base(object):
 		#	db.inject_custom_columns([self])
 		return data
 
-	def extract(self, extract_thumbnails=True, simplified=False, custom_columns=False):
+	def extract(self, extract_thumbnails=True, simplified=False):
 		# type: (...) -> dict
 		"""
         **Very bad code:** Extracts all data to a dict containing no SQLAlchemy classes.
@@ -394,10 +362,6 @@ class Base(object):
 					data[k] = data[k]['_HASH']
 				elif isinstance(data[k], list):
 					data[k] = [x['_HASH'] for x in data[k]]
-
-		if custom_columns:
-			from qshot.api import db
-			db.inject_custom_columns([self])
 		return data
 
 	def __session(self): pass
@@ -440,7 +404,6 @@ class Base(object):
 		elif not config.AUTO_REPLACE_SESSION:
 			return
 
-		# OH MY GOD I HOPE THIS WORKS!!!!! 2020-01-22
 		if cls._session:
 			if not cls._session.is_active:
 				sqh.recycle_session('Base._auto_replace_session 2', print_=True)
@@ -532,29 +495,6 @@ class Base(object):
 			self.commit()
 		return self
 
-	##@classmethod
-	##def _replace_sessions(cls, exception=None, print_=True,
-	##                      caller='Base._replace_sessions'):
-	##	cls._log.info('')
-	##	assert not isinstance(exception, basestring), TypeError
-	##	assert isinstance(caller, basestring), TypeError
-	##	assert isinstance(print_, bool), TypeError
-	##	return sqh.replace_sessions(caller, print_=print_, exception=exception)
-
-	##@classmethod
-	##def test_connection(cls):
-	##	"""
-	##	Hacky way to test for broken SQL connections before executing a query.
-	##	We need to ensure that the connection hasn't timed out - which isn't
-	##	covered by ``session.is_active()``. This is necessary because Qvisten's
-	##	VPN connection is terribly unstable, but may be removed in the future.
-	##	"""
-	##	try:
-	##		cls.session.execute("SHOW PROCESSLIST")
-	##	except Exception as err:
-	##		# Create a new session. No point committing, since it's - you know - new
-	##		sqh.replace_sessions(caller='query>test_connection', exception=err)
-
 	def __query(self): pass
 
 	@classmethod
@@ -564,24 +504,14 @@ class Base(object):
         Creates a query object for the class with optional filters and options.
 
         Args:
-            *args: Additional arguments for the query.
-            **kwargs: Query options like `defer`, `undefer`, `joinedload`, etc.
-
-        Returns:
-            Query: SQLAlchemy query object.
-
-        Raises:
-            TypeError: If filter arguments are passed incorrectly.
-		"""
-		"""
-        Args:
-            scoped (bool): Use a scoped session.
+            scoped (bool): Use a scoped session. Probably broken...
             defer (list/str): Columns to defer loading.
             undefer (list/str): Columns to undefer loading.
             include_retired (bool): Include retired records.
             joinedload (list/str): Relationships to join eagerly.
             lazyload (list/str): Relationships to load lazily.
             order_by (list/str): Columns to order by.
+            *args: Positional arguments for the query.
 		"""
 		cls._auto_replace_session()
 
@@ -591,11 +521,6 @@ class Base(object):
 		if 'retired' in kwargs and 'include_retired' not in kwargs:
 			qshot.RAISE_HELL('include_retired')
 			kwargs['include_retired'] = kwargs['retired']
-
-		##elif (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
-		##    and not qshot.database_config().sqlite
-		##    and not kwargs.get('scoped')):
-		##	cls.test_connection()
 
 		precommit = kwargs.get('precommit', qshot.constants.precommit)
 		if precommit and not kwargs.get('scoped'):
@@ -669,15 +594,7 @@ class Base(object):
 
 	@classmethod
 	def _query_default_order_by(cls, query):
-		"""
-        Applies a default ordering to the query based on the `code` column.
-
-        Args:
-            query (Query): SQLAlchemy query object.
-
-        Returns:
-            Query: Ordered query.
-		"""
+		"""Applies a default ordering to the query based on the `code` column."""
 		if hasattr(cls, 'code'):
 			return query.order_by(cls.code)
 		return query
@@ -689,7 +606,14 @@ class Base(object):
 
         Args:
             *filters: SQLAlchemy filter expressions.
-            **query_args: Additional query arguments like `limit`, `include_retired`.
+            scoped (bool): Use a scoped session. Probably broken...
+            defer (list/str): Columns to defer loading.
+            undefer (list/str): Columns to undefer loading.
+            include_retired (bool): Include retired records.
+            joinedload (list/str): Relationships to join eagerly.
+            lazyload (list/str): Relationships to load lazily.
+            order_by (list/str): Columns to order by.
+            *filters: Positional filter arguments for the query.
 
         Returns:
             list: List of matching records.
@@ -814,9 +738,6 @@ class Base(object):
 	def _instrumented_attributes(class_):
 		"""
         Returns a dict of instrumented attributes.
-
-        Returns:
-            dict: Dict mapping attribute names to instrumented attributes.
 		"""
 		svette = {}
 		for k in dir(class_):
@@ -868,14 +789,6 @@ class Base(object):
 		else:
 			return data
 
-	@classmethod
-	def get_column_info_all(cls):
-		qshot.RAISE_HELL('[hello there')
-		data = {}
-		for col in cls.columns():
-			data[col] = cls.get_column_info(col)
-		return data
-
 	def _validate_int(self, key, set_zero_to_none=False):
 		if not value:
 			if set_zero_to_none:
@@ -896,17 +809,7 @@ class Base(object):
 
 	def _validate_int(self, value, set_zero_to_none=False):
 		"""
-        Validates and converts a value to an integer.
-
-        Args:
-            value: The value to validate.
-            set_zero_to_none (bool): Convert zero to None.
-
-        Returns:
-            int or None: Validated integer or None.
-
-        Raises:
-            ValueError: If conversion fails.
+        Validates and converts a value to an integer. Returns validated int or None.
 		"""
 		if not value:
 			if set_zero_to_none:
@@ -923,17 +826,7 @@ class Base(object):
 
 	def _validate_float(self, value, set_zero_to_none=False):
 		"""
-        Validates and converts a value to a float.
-
-        Args:
-            value: The value to validate.
-            set_zero_to_none (bool): Convert zero to None.
-
-        Returns:
-            float or None: Validated float or None.
-
-        Raises:
-            ValueError: If conversion fails.
+        Validates and converts a value to a float. Returns validated float or None.
 		"""
 		if not value:
 			if set_zero_to_none:
@@ -949,8 +842,6 @@ class Base(object):
 
 
 class EntityBase(Base):
-	_auto_set_code = True
-	_force_project = False
 
 	# The default columns - code, created_by, retired, etc shouldnt really be on
 	# this class - as we have some tables, such as Renderjob, that don't need
@@ -1195,7 +1086,6 @@ class SequenceLink_mixin(object):
 							   primaryjoin = tablename + '.sequence_id=='+cap('Sequence.id'),
 							   post_update = True, # for sequence itself
 							   uselist = False,
-							   #extension = events.ChildrenAttributeExtension(),
 							   backref = h.str_plural(tablename.lower())) # type: Sequence | sqlalchemy.orm.attributes.InstrumentedAttribute
 
 
@@ -1230,7 +1120,6 @@ class ShotLink_mixin(object):
 							   primaryjoin = tablename + '.shot_id=='+cap('Shot.id'),
 							   post_update = True, # for shot itself
 							   uselist = False,
-							   #extension = events.ChildrenAttributeExtension(),
 							   backref = h.str_plural(tablename.lower())
 							   ) # type: Shot | sqlalchemy.orm.attributes.InstrumentedAttribute
 

@@ -168,20 +168,7 @@ class Test_ResolveUser(unittest.TestCase):
 		import qshot.api.user
 		qshot.api.user._resolve_username_test()
 
-class TestVariousStuff(unittest.TestCase):
-	def test_api_cache_thread(self):
-		from qshot.api import cache
-		cache._test_thread()
-
-	def test_api_cache2(self):
-		from qshot.api import cache
-		cache._test2()
-
-	def test_api_projectconfig(self):
-		import qshot.api.config
-		qshot.api.config._test()
-
-class TestVariousStuff(unittest.TestCase):
+class TestTediousStuff(unittest.TestCase):
 	def test_api_cache_thread(self):
 		from qshot.api import cache
 		cache._test_thread()
@@ -198,13 +185,13 @@ class TestVariousStuff(unittest.TestCase):
 		import qshot.api.config
 		qshot.api.config._test()
 
-class TestVariousStuff(unittest.TestCase):
+class TestTediousStuff(unittest.TestCase):
 	def test_api_cache_thread(self):
 		# Don't run this if Qt isn't available
 		try:
 			from  qshot.qt import Qt
 		except ImportError:
-			print('Skipping TestVariousStuff.test_api_cache_thread() because Qt missing')
+			print('Skipping TestTediousStuff.test_api_cache_thread() because Qt missing')
 			return
 		from qshot.api import cache
 		cache._test_thread()
@@ -215,7 +202,7 @@ class TestVariousStuff(unittest.TestCase):
 
 	def __test_api_cache2(self):
 		if sys.version_info.major==3:
-			print('Skip TestVariousStuff.test_api_cache2() in Python 3')
+			print('Skip TestTediousStuff.test_api_cache2() in Python 3')
 			return
 		from qshot.api import cache
 		cache._test2()
@@ -256,11 +243,17 @@ class TestProjectCache(unittest.TestCase):
 		project = project_cache.get("NonExistentCode", default=None)
 		self.assertIsNone(project)
 
+import qshot.filesys.projectpaths.resolve_path_test
+class ResolvePathTest(qshot.filesys.projectpaths.resolve_path_test.ResolvePathTest):
+	pass
 
 def run():
-	run_test(TestVariousStuff)
 	run_test(Test_live_fetch_many_to_many)
+	run_test(TestProjectCache)
+	run_test(TestTediousStuff)
 	run_test(Test_live_filters)
+	run_test(Test_ResolveUser)
+	run_test(ResolvePathTest)
 
 if __name__=='__main__':
 	run()

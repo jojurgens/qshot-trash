@@ -5,7 +5,7 @@ from .projects import default_projects # type: ignore
 GOD = ['jo.jurgens']
 """Can delete projects and wreak havoc"""
 
-MEGAUSERS = GOD + ['raymond.kreppene']
+MEGAUSERS = GOD + ['raymond.kreppene', 'henrik.linnes']
 """
 Can switch user in Qshot gui
 """
@@ -15,13 +15,13 @@ PRODUCERS = [
 	'emilie.hansen', 'rebecca.padoin', 'ove.heiborg', 'elisabeth.opdal'
 ]
 LINE_PRODUCERS = [
-	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'ase.royset'
+	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'ase.royset',
 ]
 PRODUCTION_MANAGERS = [
-	'mia.skare', 'marte.brekken', 'nikoline.bangen', 'erlend.sakshaug'
+	'mia.skare', 'marte.brekken', 'nikoline.bangen', 'erlend.sakshaug', 'guro.heum'
 ]
 ADMINS = [
-	'hans.kristian.lund', 'agnete.thorsheim', 'fredrik.kiosterud'
+	'hans.kristian.lund', 'agnete.thorsheim', 'fredrik.kiosterud', 'martine.gundersen'
 ]
 
 
@@ -38,7 +38,7 @@ Can switch user in QClock and see TimeLog page
 """
 
 QADMIN = SUPERUSERS + [
-	'henrik.linnes', 'joseph.reyes', 'martin.andersson'
+	'joseph.reyes', 'martin.andersson', 'johan.bogeberg'
 ]
 """
 Can see Admin area, but NOT TimeLogs. Can see Activities but not create them.
@@ -91,9 +91,6 @@ VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test 
 class experimental:
 	MULTI_WINDOW_SUPPORT = _qshot_bootstrap.DEBUGMODE
 	"""Make it possible to run multiple QShot windows in same session"""
-
-	_jsonprefs_allowed = _os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt')
-	JSONPREFS = False #  _jsonprefs_allowed and _qshot.DEBUGMODE
 
 	custom_columns_html = True
 	custom_columns_auto_html = True

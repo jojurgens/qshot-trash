@@ -21,6 +21,8 @@ from . import query_debug
 from . import scratch as api_scratch
 from . import query_helpers
 from ._base import Operators as op
+if qshot._PY3:
+	from .query_filters_clean import clean_filters
 ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
 	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
 )
@@ -67,9 +69,18 @@ class QuerySet(object):
 
 		# The condition and fancyfilters args may be modified by the QuerySet
 		# class, so deepcopy them so that the original value isn't changed upstairs
-		conditions = self._args.get('conditions') # type: dict | None
-		fancyfilters = self._args.get('fancyfilters') # type: list | None
 
+		if 'dev' in __file__.lower() and (conditions or fancyfilters) and qshot._PY3:
+			# Trying out the new filter cleaner.
+			# We will still tun the older filter cleanup fucntions until we're ceretain this one works
+			if conditions:
+				conditions = clean_filters(conditions)
+			elif fancyfilters:
+				fancyfilters = clean_filters(fancyfilters)
+			#import pprint
+			#pprint.pprint(conditions or fancyfilters)
+			#print('-'*80)
+		
 		# Run various type checks and assert that no deprecated args are passed
 		query_debug._validate_query_args(
 			args, kwargs, conditions, fancyfilters, query_name, expressions

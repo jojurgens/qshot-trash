@@ -70,7 +70,7 @@ class ValidateProject(object):
 			if code_safe != self.values['code'].lower():
 				self._add_error('code', "Code contains illegal characters.")
 
-			if code_safe.isdigit():
+			if code_safe[0].isdigit():
 				self._add_error('code', "Code cannot start with a number.")
 
 	def validate_name(self):
@@ -114,7 +114,7 @@ class ValidateProject(object):
 
 	def validate_others(self):
 		if not self.values['project_type']:
-			self._add_error('year', "Missing required value 'Project Type'")
+			self._add_error('project_type', "Missing required value 'Project Type'")
 		if not self.values['status']:
 			self._add_error('status', "Missing required value 'Status'")
 

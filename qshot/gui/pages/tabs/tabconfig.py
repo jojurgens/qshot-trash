@@ -232,7 +232,16 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 
 	def addExplorerTab(self, TABS):
-		if self._pageType=='Task' or (self._pageType in ('Shot', 'Asset') and self._project['path_template'] >= 2023):
+		if qshot._NAVIGATION_HELPER:
+			from qshot.gui.explorer.explorer_tab import ExploreTab, ExplorerWidget # type: ignore
+			from qshot.gui.explorer.legacy.oldexpl_tab import OldExploreTab, OldExplorerWidget # type: ignore
+		if (
+			self._pageType in ('Task', 'Version', 'PlayItem')
+			or (
+				self._pageType in ('Shot', 'Asset')
+				and self._project['path_template'] >= 2023
+			)
+		):
 			className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
 		else:
 			className = 'qshot.gui.explorer.legacy.oldexpl_tab.OldExploreTab'

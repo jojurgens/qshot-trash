@@ -612,7 +612,7 @@ def showMessageBox(
 
 	#app.exec_()
 
-def fileSavedDialog(parent, filepath, message, openFile=True):
+def fileSavedDialog(parent, filepath, message='Oh Boy!', openFile=True):
 	from qshot import Path
 	msg_box = QtGui.QMessageBox(parent)
 	msg_box.setText(message)

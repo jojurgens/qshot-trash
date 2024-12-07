@@ -60,8 +60,7 @@ class TimeOfDayDelegate(qgrid.delegates.BaseDelegate):
 		if cellDataX['display'] and cellDataX['display'].lower() in self._ANGEL_COLORS:
 			fontColor = QtGui.QColor(self._ANGEL_COLORS[cellDataX['display'].lower()])
 		else:
-			fontColor = self._cachedColors2['fontColor']['qcolor']
-		#showSquare = True
+			fontColor = self._cachedColors2['cachedColors_fontColor']['qcolor']
 
 		if not showSquare:
 			self.paintBackground(painter, option, index, colConfigX)

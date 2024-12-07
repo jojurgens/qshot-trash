@@ -25,7 +25,7 @@ from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.core._timing as _timing
 import qshot.constants as c
-from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, CLEAN, VFX, get_step_icon
+from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, CLEAN, get_step_icon
 
 class Step(str):
 	"""
@@ -123,7 +123,7 @@ class _Steps(sdict):
 	    # Seq/scene/shot
 	    'animatic', 'animatic1', 'animatic2', 'animatic3',
 	    'setup', 'layout','block','anim','light','render',CLEAN,
-	    VFX, 'vfx_3d','vfx_sim','comp',
+	    'vfx', 'fx', 'vfx_3d','vfx_sim','comp',
 
 	    # asset
 	    'design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading', 'texture',

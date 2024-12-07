@@ -16,7 +16,7 @@ import datetime as dt
 import qshot
 NULL = qshot.NULL
 import qshot.core
-import qshot.context
+import qshot.core.context
 import qshot.application
 from qshot import Path
 from qshot.qt import QtCore, QtGui, qthelpers as qth
@@ -47,7 +47,7 @@ class NoteApplicationSignals(QtCore.QObject):
 	"""
 	note_updated = QtCore.Signal(str, list)
 
-class NoteContext(qshot.context.Context):
+class NoteContext(qshot.core.context.Context):
 	"""
 	The Context is used throughout the application to keep track of the
 	current entity (the parent of all the notes currently being displayed -

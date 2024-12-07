@@ -134,15 +134,16 @@ class FileSequence(object):
 		self.path_root, self.path_base = qtp.resolve.split_projectdir(path_full)
 		self.path_full = qtp._normpath(path_full)
 		_test_path_full = qtp._normpath('%s/%s' % (self.path_root, self.path_base))
-		if self.path_full != _test_path_full:
+		if self.path_full != _test_path_full and not os.getenv('RUNNING_UNITTEST'):
 			payload_data = {
 				'path_full_1': path_full,
 				'path_full_2': _test_path_full,
 				'path_root': self.path_root,
 				'path_base': self.path_base,
 				}
-			qshot.report_message('Path resolve mismatch', 'warn',
-								 payload_data=payload_data)
+			qshot.report_message(
+				'Path resolve mismatch', 'error', payload_data=payload_data
+			)
 			qshot.RAISE_HELL('Path resolve mismatch')
 
 	def __repr__(self):

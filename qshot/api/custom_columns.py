@@ -217,6 +217,7 @@ def get_schema(
     """
 
 	from . import cache, resolve
+	ColumnSchema._dont_commit_shit = True
 
 	project = cache.ProjectCache.get(project)
 
@@ -294,6 +295,7 @@ def get_schema(
 		)
 		"""
 
+		ColumnSchema._dont_commit_shit = False
 		if commit:
 			# Add schema to session and clear cache
 			schema.add_to_session(True)
@@ -308,8 +310,10 @@ def get_column_name(link_type, projectname, code):
 	"""Get schema by column name.
 
 	Usually this is ``projectname/entity_type/column_name`` - for example
-	``Movie/shot/megaSim``. For custom columns on none-project entity types,
-	its's ``entity/column_name`` - for example ``Project/myColumn``.
+	``Movie/shot/megaSim``.
+
+	For custom columns on none-project entity types, its's ``entity/column_name``
+	- for example ``Project/myColumn``.
 	"""
 	if link_type=='Project':
 		return 'Project/%s' % (code.lower())
@@ -337,6 +341,7 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 	"""
 	# todo: preserve db connection
 	# Removed resolving schemas based on their names - sha1: 8bd6111f5cd8a92674e3a126f1fdcb73b6e8e032
+	CustomColumn._dont_commit_shit = True
 	if not resolved:
 		entity = resolve_one(entity['entity_type'], entity)
 
@@ -378,7 +383,8 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 	else:
 		custcol.value = value
 
-	if add_to_session:
+	CustomColumn._dont_commit_shit = False
+	if add_to_session or commit:
 		custcol.add_to_session()
 	if commit:
 		custcol.commit()

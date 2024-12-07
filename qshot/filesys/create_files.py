@@ -4,7 +4,7 @@ from qshot import Path
 
 
 def _resolve_arguments(ctx_ent, step):
-	from qshot.context import Context
+	from qshot.core.context import Context
 	if step and ('/' in step or '\\' in step):
 		raise qshot.ArgumentError('step')
 	if isinstance(ctx_ent, Context):

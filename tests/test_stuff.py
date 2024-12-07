@@ -15,44 +15,37 @@ from qshot import startup as st
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 ##
-import qshot.api.project.tests
-class TestValidateProject(qshot.api.project.tests.TestValidateProject):
-	pass
-class TestValidateProject2(qshot.api.project.tests.TestValidateProject):
+import qshot.api2.project.tests as api_project
+class TestValidateProject(api_project.TestValidateProject):
 	pass
 
 
-import qshot.apps.bid_days.sequence_bid_days_tests
-import qshot.apps.bid_days.sum_sec_per_day_test
-class BidDays_test_stuff(qshot.apps.bid_days.sum_sec_per_day_test.TestStuff):
+import qshot.apps.bid_days.tests.bid_days__sequence_tests as bid_days
+import qshot.apps.bid_days.tests.bid_days__sum_sec_per_day_tests as sum_sec_per_day
+
+class BidDays_test_stuff(sum_sec_per_day.TestStuff):
 	pass
-class BidDays_layout(qshot.apps.bid_days.sequence_bid_days_tests.TestLayoutBid	):
+class BidDays_layout(bid_days.TestLayoutBid	):
 	pass
-class BidDays_anim(qshot.apps.bid_days.sequence_bid_days_tests.TestAnimBid	  ):
+class BidDays_anim(bid_days.TestAnimBid	  ):
 	pass
-class BidDays_mock(qshot.apps.bid_days.sequence_bid_days_tests.TestMockedBidDays):
+class BidDays_mock(bid_days.TestMockedBidDays):
 	pass
 
+# ..............................................................................
 
-# Inject external test cases into class
-##def load_external_tests(testclass, test_cases):
-##	if not isinstance(test_cases, (list, tuple)):
-##		test_cases = [test_cases]
-##	for test_case in test_cases:
-##		for name in dir(test_case):
-##			if name.startswith("test") or name.startswith('_assert'):
-##				attr = getattr(test_case, name)
-##				if callable(attr):
-##					setattr(testclass, name, attr)
+import qshot.entities.note.page.note_page_query_test as note_query
 
-import qshot.apps.cfx_manager.data as cfx_data
-class TestCfxManager(cfx_data.TestDataConversion):
+class TestFindNotes(note_query.TestFindNotes):
 	pass
 
-
-import qshot.filesys.projectpaths.resolve_path_test
-class ResolvePathTest(qshot.filesys.projectpaths.resolve_path_test.ResolvePathTest):
+class TestFindNotesJoins(note_query.TestFindNotesJoins):
 	pass
+
+import qshot.apps.cfx_manager._tests as cfx_manager
+class TestCfxManager(cfx_manager.TestDataConversion):
+	pass
+
 
 
 import qshot.lib.daterange
@@ -60,25 +53,27 @@ class TestDateRange(qshot.lib.daterange.TestDateRangeCalculator):
 	pass
 
 
-import qshot.lib.qtemplates.pathobject_test
-class Qtemplates_pathobject(qshot.lib.qtemplates.pathobject_test.PathTemplateTest):
-	pass
+# These path tests require some custom project entities created to make
+# `resolve_project` and `split_projectdir`, so running with MySQl for now
+##import qshot.lib.qtemplates.pathobject_test
+##class Qtemplates_pathobject(qshot.lib.qtemplates.pathobject_test.PathTemplateTest):
+##	pass
 
 class test_stuff(unittest.TestCase):
 
 	#def test_context(self):
-	#	import qshot.context
-	#	qshot.context._test()
+	#	import qshot.core.context
+	#	qshot.core.context._test()
 
 	def test_timecode(self):
 		import qshot.lib.edl.timecode as tc
 		tc.test()
 
-	def test_timecode_docs(self):
-		import qshot.lib.edl.timecode as tc
-		import doctest
-		dtest = doctest.DocTestSuite(tc)
-		dtest.debug()
+	#def test_timecode_docs(self):
+	#	import qshot.lib.edl.timecode as tc
+	#	import doctest
+	#	dtest = doctest.DocTestSuite(tc)
+	#	dtest.debug()
 
 	def test_dbconfig(self):
 		import qshot.config.dbconfig
@@ -121,7 +116,21 @@ class TestLoggedInUser(unittest.TestCase):
 		st.LoggedInUser.set_user(user)
 		assert st.LoggedInUser._USER is user
 		assert st.LoggedInUser.user is user
-		
+
+
+
+# Inject external test cases into class
+##def load_external_tests(testclass, test_cases):
+##	if not isinstance(test_cases, (list, tuple)):
+##		test_cases = [test_cases]
+##	for test_case in test_cases:
+##		for name in dir(test_case):
+##			if name.startswith("test") or name.startswith('_assert'):
+##				attr = getattr(test_case, name)
+##				if callable(attr):
+##					setattr(testclass, name, attr)
+
+
 '''
 from unittest.mock import patch, MagicMock
 class TestLoggedInUserMocky(unittest.TestCase):

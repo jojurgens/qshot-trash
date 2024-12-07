@@ -44,15 +44,21 @@ class TestResolveProject(unittest.TestCase):
 		assert str(prj_api).startswith('<ProjectEntity')
 		assert str(prj_sqa).startswith('Project(')
 
-		# hm, passing ONLY projectdir as unc wiythout domain,  and getting
-		# correct unc root back WITH domain
-		assert split_projectdir(r'\\stOrage.qviSten.NO/film/kutoppen3\\feature///\\\/') \
-			   == ('//storage.qvisten.no/film/kutoppen3/feature', '')
+		# hm, passing ONLY projectdir as unc WITH domain,  and getting
+		# correct unc root back WITHOUT domain cause thats whats set on project...
+		# Need SqLite unittests for this
+		assert split_projectdir(
+			r'\\stOrage01.qviSten.NO/feature/kutoppen3\\feature///\\\/'
+		) == ('//storage01/feature/kutoppen3/feature', '')
 
 	def test_split_projectdir(self):
-		split_projectdir(r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview\q007.0_s003.0_cache_anim_v001.03021.png") \
-			== ('N:/kardemommeby/feature',
-				'output/cache_anim/q007.0/shots/q007.0_s003.0/v001/preview/q007.0_s003.0_cache_anim_v001.03021.png')
+		split_projectdir(
+			r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001'"
+			r"r'\preview\q007.0_s003.0_cache_anim_v001.03021.png"
+		) == (
+			'N:/kardemommeby/feature',
+			'output/cache_anim/q007.0/shots/q007.0_s003.0/v001/preview/q007.0_s003.0_cache_anim_v001.03021.png',
+		)
 
 		assert split_projectdir(r'\\storage01\feature/2021_heltsuper\feature/foo') \
 			   == ('//storage01.qvisten.no/feature/2021_heltsuper/feature', 'foo')
@@ -73,15 +79,15 @@ class TestResolveProject(unittest.TestCase):
 			   == ('K:/aukrust/2021_tidende', 'asset')
 		assert split_projectdir(r'K:\aukrust\2021_tidende/') \
 			   == ('K:/aukrust/2021_tidende', '')
-		assert split_projectdir(r'\\stOrage.qviSten.NO/film/kutoppen3\\feature///\\\/') \
-			   == ('//storage.qvisten.no/film/kutoppen3/feature', '')
+		assert split_projectdir(r'\\stOrage01.qviSten.NO/feature/kutoppen3\\feature///\\\/') \
+			   == ('//storage01/feature/kutoppen3/feature', '')
 
 		# and NOW the tricky part
 		assert split_projectdir(r'k:\aukrUst\/2021_TIDENDE/asset/caseSensitivitySucks.ma') \
 			   == ('K:/aukrust/2021_tidende', 'asset/caseSensitivitySucks.ma')
-		assert split_projectdir(r'\\storage.qvisten.no/film/kutoppen3\\feature\output\layout'
+		assert split_projectdir(r'\\storage01.qvisten.no/feature/kutoppen3\\feature\output\layout'
 								r'\q001.5\shots\q001.5_s001.0\Bolle-v001\preview') \
-			   == ('//storage.qvisten.no/film/kutoppen3/feature',
+			   == ('//storage01/feature/kutoppen3/feature',
 				   'output/layout/q001.5/shots/q001.5_s001.0/Bolle-v001/preview')
 
 
@@ -101,7 +107,7 @@ class TestResolveVersion(unittest.TestCase):
 
 
 		self._do_test(
-			r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
+			r'\\storage01\feature\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
 			projectname='kutoppen3', step='preview', seq='q002.0', shot='q002.0_s002.0',
 			layer='main', version_number='v003')
 
@@ -111,33 +117,33 @@ class TestResolveVersion(unittest.TestCase):
 			layer='main', version_number='v001')
 
 		self._do_test(
-			r'\\storage\film\kutoppen3\\feature\output'
+			r'\\storage01\feature\kutoppen3\\feature\output'
 			r'\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview',
 			step='layout', seq='q001.5', shot='q001.5_s001.0',
 			layer='bolle', version_number='v001')
 
 		self._do_test(
-			r'\\storage\film\kutoppen3\\feature\output'
+			r'\\storage01\feature\kutoppen3\\feature\output'
 			r'\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview',
 			step='layout', seq='q001.5', shot='q001.5_s001.0',
 			layer='balle', version_number='v123')
 
 		try:
 			vrs.get_versiondata(
-				r'\\storage.qvisten.no/film/kutoppen3\\feature\output'
+				r'\\storage01.qvisten.no/feature/kutoppen3\\feature\output'
 				r'\layout\q001.5\shots\q001.5_s001.0')
 		except ResolvePathError as err:
 			assert str(err).startswith('Incomplete version path')
 
 		try:
 			vrs.get_versiondata(
-				r'\\storage.qvisten.no/film/kutoppen3\\feature\output'
+				r'\\storage01.qvisten.no/feature/kutoppen3\\feature\output'
 				'\layout\q001.5\shots\q001.5_s001.0')
 		except ResolvePathError as err:
 			assert str(err).startswith('Incomplete version path')
 
 		self._do_test(
-			r'\\storage.qvisten.no/film/kutoppen3\\\feature\output'
+			r'\\storage01.qvisten.no/feature/kutoppen3\\\feature\output'
 			r'\preview\q901\shots\q901_s003\bikkjeburger-v123',
 			projectname='kutoppen3', step='preview', seq='q901', shot='q901_s003',
 			layer='bikkjeburger', version_number='v123')
@@ -172,7 +178,7 @@ class TestResolveVersion(unittest.TestCase):
 			tail='preview/q007.0_s003.0_cache_anim_v001.03021.png')
 
 		self._do_test(
-			r'\\storage\film\kutoppen3\feature\output\cache_anim\q027.0'
+			r'\\storage01\feature\kutoppen3\feature\output\cache_anim\q027.0'
 			r'\shots\q027.0_s002.0\main\v001\preview',
 			step='cache_anim', shot='q027.0_s002.0', layer='main', version_number='v001',
 			tail='preview')
@@ -187,9 +193,9 @@ class TestResolveVersion(unittest.TestCase):
 		# database as of August 2022, and will eventually start failing when we
 		# archive projects to different servers
 
-		vrs_api = vrs.resolve_version(r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003')
+		vrs_api = vrs.resolve_version(r'\\storage01\feature\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003')
 
-		vrs_sqa = vrs.resolve_version(r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
+		vrs_sqa = vrs.resolve_version(r'\\storage01\feature\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
 									  sqlalchemy=True)
 		assert str(vrs_api).startswith('<VersionEntity')
 		assert str(vrs_sqa).startswith('Version(')
@@ -198,9 +204,9 @@ class TestResolveVersion(unittest.TestCase):
 							projectname='kutoppen3', step='layout', seq='q001.5',
 							shot='q001.5_s001.0', layer='main', version_number='v001')
 
-		assert vrs.resolve_version(r'\\storage\film\kutoppen3\\feature\output\layout'
+		assert vrs.resolve_version(r'\\storage01\feature\kutoppen3\\feature\output\layout'
 								   r'\q001.5\shots\q001.5_s001.0\bolle-v001\preview') is None
-		assert vrs.resolve_version(r'\\storage\film\kutoppen3\\feature\output\layout'
+		assert vrs.resolve_version(r'\\storage01\feature\kutoppen3\\feature\output\layout'
 								   r'\q001.5\shots\q001.5_s001.0\balle/v123\preview') is None
 
 
@@ -229,7 +235,7 @@ class TestResolveVersion(unittest.TestCase):
 			tail='preview/q007.0_s003.0_cache_anim_v001.03021.png')
 
 		vrs.resolve_version(
-			r'\\storage\film\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
+			r'\\storage01\feature\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
 			step='cache_anim', shot='q027.0_s002.0', layer='main', version_number='v001',
 			tail='preview')
 

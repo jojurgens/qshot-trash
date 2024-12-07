@@ -1,8 +1,4 @@
 """
-Handles core functionalities for asset and file management within the Qshot ecosystem.
-Provides context handling, command execution, file operations, GUI interactions, and preference management.
-
-Key Methods:
 
 **Context Management:**
 - `set_context`, `get_context`, `clear_context`
@@ -494,9 +490,8 @@ class QloadGuiApp(QloadApp):
 		self._load_filelist()
 
 	def _asset_selection_changed(self, entities):
-		if not entities or entities[0] in ('Favorites', 'Recent', 'References'):
+		if not entities:# or entities[0] in ('Favorites', 'Recent', 'References'):
 			self.megaRefactor['entities'] = entities
-			#files = self.api.get_files(**self.megaRefactor)
 			self.WINDOW.mainTab.loadShit_DoLoadHoHey([])
 		else:
 			if entities != self.megaRefactor['entities']:
@@ -660,35 +655,36 @@ class QloadApi(object):
 		if not isinstance(entities, (list, tuple)):
 			raise TypeError('entities should be list')
 
+		"""
 		if (
 		    entities and entities[0] in ('Favorites', 'Recent', 'References')
 		    ) or getattr(self.APP.WINDOW, '_customSelection', None):
 			files = load_2023.load_custom_filelist(self.APP, entities[0])
 			self.APP.WINDOW._customSelection[0] # depr
-		else:
-			filters = {
-			    'steps': steps,
-			    'hide_missing': hide_missing,
-			    'published_only': published_only
-			}
-			if not entities:
-				return []
+		"""
+		filters = {
+			'steps': steps,
+			'hide_missing': hide_missing,
+			'published_only': published_only
+		}
+		if not entities:
+			return []
 
-			# filter hack @9e4901
-			# Simplify entity data so that it only contains what is needed.
-			# Not really necessary, but makes debugging easier
-			data = []
-			for ent in entities:
-				entry = {}
-				data.append(entry)
-				for k in ('id','code','type','type','entity_type',
-				          'project', 'path_root', 'path_ref'):
-					entry[k] = ent.get(k)
+		# filter hack @9e4901
+		# Simplify entity data so that it only contains what is needed.
+		# Not really necessary, but makes debugging easier
+		data = []
+		for ent in entities:
+			entry = {}
+			data.append(entry)
+			for k in ('id','code','type','type','entity_type',
+					  'project', 'path_root', 'path_ref'):
+				entry[k] = ent.get(k)
 
-			# --------------------------------------------------------------------------
+		# --------------------------------------------------------------------------
 
-			template = 2020 if entities[0]['project'].path_template == 2020 else 2023
-			files = load_2023.load_filelist_2023(data, filters, template)
+		template = 2020 if entities[0]['project'].path_template == 2020 else 2023
+		files = load_2023.load_filelist_2023(data, filters, template)
 
 		if callback:
 			callback(files)
