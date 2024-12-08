@@ -1,4 +1,4 @@
-## Color COCK
+# QGrid Delegate Colors
 
 **ChatGPT o1 preview** not verified!
 
@@ -564,7 +564,7 @@ In the current code, there are hardcoded color configurations for specific colum
   - Columns where `columnConfig.datatype == 'task'`.
 
 - **Color Used**: Color from `qtstyle.colors.taskSummary.gridBackground`.
-- 
+-
 ## Incorporating Custom Colors into `ColorConfig`
 
 With the new `ColorConfig` class, we can handle these custom colors more elegantly by using a mapping or configuration that associates columns or column groups with specific colors.

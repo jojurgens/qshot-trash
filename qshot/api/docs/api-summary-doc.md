@@ -87,7 +87,7 @@ Helper columns `projectname`, `seqname` and `shotname` are set automatically upo
 
 I repeat: Writing `session.query(Table).filter().all()` is redundant. `Table.find()` serves the same purpose, while Table.query() should be used for quries that require more advanced stuff, like joins. Use `Table.commit()`, not `session.commit()`
 
-## Unit Testing
+### Unit Testing
 
 - **Environment Setup**:
   - Set environment variables to enable SQLite and indicate that unittests are running:

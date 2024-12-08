@@ -38,6 +38,11 @@ Old Docs
 Stuff
 ===========================================================
 
+.. toctree::
+   :maxdepth: 2
+
+   modules2/_index
+
 `toc_modules`
 
 .. toctree::

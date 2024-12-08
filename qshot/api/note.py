@@ -596,13 +596,17 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True):
 
 from qshot.qsix import UserList
 class NoteList(UserList):
-	"""Just trying out"""
+	"""Wraps results from `find_notes_by_linked_entity()`"""
 	def __init__(self, data):
+		data = list(map(NoteData, data))
 		super(NoteList, self).__init__(data)
 		_log.nag('')
 		import datetime as dt
 		self._object_created = dt.datetime.now()
 		self.__DATA = self.data
+
+	def __repr__(self):
+		return '<NoteList (%i notes) at %s>' % (len(self.data), hex(id(self)))
 
 	def fetch_replies(self, connection=None):
 		_log.debug('')
@@ -621,6 +625,18 @@ class NoteList(UserList):
 			note.setdefault('replies',[])
 			note['replies'].append(rep)
 		return self
+
+class NoteData(qshot.sdict):
+	def __repr__(self):
+		if len(self):
+			return (
+				'<NoteData {projectname}/{linked_entity_type}/{link_code}:'
+				' {author}, {created_at} - {subject}>'
+				.format(**self.__dict__)
+			)
+		else:
+			return '<NoteData [empty]>'
+
 
 
 def find_notes_by_linked_entity(link_type,

@@ -1,3 +1,5 @@
+# Projectal Stuff
+
 | **Module**           | **Function/Class**    | **Purpose**                                                                                                        |
 |----------------------|-----------------------|--------------------------------------------------------------------------------------------------------------------|
 | **cache.py**         | `get_acts`            | Retrieves and processes a list of actions based on a regex filter, renaming them to a specific format.             |

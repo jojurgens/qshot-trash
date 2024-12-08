@@ -5,10 +5,10 @@ logging, error reporting, and maintaining relationships between parent and
 child apps or widgets.
 
 CoreApp is typically extended by child classes that provide more specific
-functionality, such as a GUI or handling user interaction. It also
+functionality, such as a gui or handling user interaction. It also
 facilitates error logging (e.g., with RollBar), user management, context
 propagation, and state updates between different parts of an application.
-The class is designed to be flexible, supporting both GUI and non-GUI
+The class is designed to be flexible, supporting both gui and non-gui
 environments, and its methods allow for extensibility in handling various
 application-specific logic.
 
@@ -17,7 +17,7 @@ The class includes methods to:
   updates on context changes.
 - Subscribe widgets to specific data changes in the context.
 - Report messages, errors, and logs through external services such as RollBar.
-- Handle GUI-specific behaviors like showing pop-up messages, warnings, or errors.
+- Handle gui-specific behaviors like showing pop-up messages, warnings, or errors.
 - Handle child-parent relationships between apps, allowing for more structured application behavior.
 """
 
@@ -81,7 +81,7 @@ class CoreApp(object):
         - `attach_errorlogger`: Whether to attach the error logger to sys.stderr.
         - `report_exceptions`: Whether to report exceptions.
         - `parent_app`: Parent app - usually None, but may be the main QShot app.
-        - `running_gui`: A flag to indicate whether the app is running in a GUI environment.
+        - `running_gui`: A flag to indicate whether the app is running in a gui environment.
 
 
 		"""
@@ -357,7 +357,7 @@ class CoreApp(object):
 
 		Parameters:
 		- text: The error message to display.
-		- dialog_title: The title of the error dialog (for GUI environments).
+		- dialog_title: The title of the error dialog (for gui environments).
 		"""
 		if self._running_gui:
 			self.window.showError(title=dialog_title, message=text)
@@ -366,13 +366,13 @@ class CoreApp(object):
 
 	def show_warning(self, text='', dialog_title='', none_gui='warn'):
 		"""
-		Displays a warning message. Depending on the environment, it will either show a GUI warning dialog,
-		print the warning, or raise a RuntimeError.
+		Displays a warning message. Depending on the environment, it will either show
+		a Qt warning dialog, print the warning, or raise a RuntimeError.
 
 		Parameters:
 		- text: The warning message to display.
-		- dialog_title: The title of the warning dialog (for GUI environments).
-		- none_gui: How to handle non-GUI environments ('warn' will log the warning, 'raise' will raise an error).
+		- dialog_title: The title of the warning dialog (for gui environments).
+		- none_gui: How to handle non-gui environments ('warn' will log the warning, 'raise' will raise an error).
 		"""
 		if self._running_gui:
 			self.window.showWarning(title=dialog_title, message=text)
@@ -401,3 +401,5 @@ class CoreApp(object):
 		but that requires making sure that every objectName is unique
 		"""
 		raise NotImplementedError('Havent figured this out yet')
+
+

@@ -2,62 +2,27 @@
 
 This documentation provides a detailed overview of the `Entity` and `EntityList` classes in the Qshot API. It is intended for experienced Python programmers who need to write integrations using the Qshot system. The focus is on usage, with multiple examples, explanations of the main methods, the life cycle of entities, and advanced topics such as relationships.
 
----
 
-## Table of Contents
-
-- [Api Entities](#api-entities)
-- [Table of Contents](#table-of-contents)
-- [Introduction](#introduction)
-- [Entity Class](#entity-class)
-  - [Overview](#overview)
-  - [Initialization](#initialization)
-  - [Accessing Data](#accessing-data)
-  - [Updating Data](#updating-data)
-  - [Committing Changes](#committing-changes)
-  - [Thumbnails](#thumbnails)
-- [EntityList Class](#entitylist-class)
-  - [Overview](#overview-1)
-  - [Initialization](#initialization-1)
-  - [Executing Queries](#executing-queries)
-  - [Iteration and Access](#iteration-and-access)
-  - [Fetching Custom Columns](#fetching-custom-columns)
-- [Advanced Topics](#advanced-topics)
-  - [Relationships](#relationships)
-    - [One-to-Many](#one-to-many)
-    - [Many-to-Many](#many-to-many)
-    - [Fetching Related Entities](#fetching-related-entities)
-    - [Setting Relationships](#setting-relationships)
-  - [Caching](#caching)
-  - [Performance Considerations](#performance-considerations)
-- [Examples](#examples)
-  - [Example 1: Fetching Shots in a Project](#example-1-fetching-shots-in-a-project)
-  - [Example 2: Updating an Entity and Committing Changes](#example-2-updating-an-entity-and-committing-changes)
-  - [Example 3: Fetching Related Entities (One-to-Many)](#example-3-fetching-related-entities-one-to-many)
-  - [Example 4: Fetching Related Entities (Many-to-Many)](#example-4-fetching-related-entities-many-to-many)
-
----
-
-## Introduction
+### Introduction
 
 In Qshot, data is organized into enity types such as Shots, Assets, Tasks, etc. Each entity type exists as a separate table in the database. Each entity represents a row (record) in the database. While you can interact with Qshot's entities using raw SQL queries that simpoly return dicts, or full blown SqlAlchemy objects, you may find it easier to use the Entity objects used (for the most part) by Qshot's api.
 
-However, some API areas are incomplete, particularly when linking entities (e.g., linking an asset to a shot or a shot to a sequence), which still requires SQLAlchemy. This is possible because the Qshot database server is in-house. If Qshot were to be used outside the studio, this kind of direct database access wouldnâ€™t be possible for a number of security reasons (google 'Little Bobby Tables')).
+However, some API areas are incomplete, particularly when linking entities (e.g., linking an asset to a shot or a shot to a sequence), which still requires SQLAlchemy. This is possible because the Qshot database server is in-house. If Qshot were to be used outside the studio, this kind of direct database access wouldn’t be possible for a number of security reasons (google 'Little Bobby Tables')).
 
 ---
 
-## Entity Class
+### Entity Class
 
-### Overview
+#### Overview
 
 The `Entity` class represents a single record in the Qshot system. It encapsulates the data and provides methods to access and manipulate the record.
 
-### Initialization
+#### Initialization
 
-Entities are usually not instantiated directly by users. Instead, they are returned by query methods such as `find()` and `find_one()`. 
+Entities are usually not instantiated directly by users. Instead, they are returned by query methods such as `find()` and `find_one()`.
 
-```python 
->>> from qshot.api2 import find, find_one 
+```python
+>>> from qshot.api2 import find, find_one
 >>> projects = find('Project', year=1997)
 >>> projects
 <ProjectList (2 items) at 0x940D908L:  'gay_films_princesses_kiss', 'litago878'>
@@ -79,7 +44,7 @@ data = {'id': 1, 'code': 'SHOT_001', 'project_id': 100}
 entity = Entity(data)
 ```
 
-### Accessing Data
+#### Accessing Data
 
 You can access entity data using attribute access or dict-like access.
 
@@ -91,7 +56,7 @@ print(entity.code)      # Output: 'SHOT_001'
 print(entity['code'])   # Output: 'SHOT_001'
 ```
 
-### Updating Data
+#### Updating Data
 
 **QSHOT 4/API2**. To update an entity's data, you just change the values on it.
 
@@ -132,7 +97,7 @@ print(entity.code)          # Output: 'SHOT_002'
 
 **Note:** The `setattr` method does not immediately save changes to the database. You must call `commit()` to persist changes.
 
-### Committing Changes
+#### Committing Changes
 
 To save changes made to one or more entities, use the `commit()` class method.
 
@@ -143,7 +108,7 @@ Entity.commit()
 
 The `commit()` method will save all pending changes for all entities that have been modified using `setattr`.
 
-### Thumbnails
+#### Thumbnails
 
 Entities may have associated thumbnails. You can access and manipulate thumbnails using the `thumbnail` property.
 
@@ -157,13 +122,13 @@ thumbnail_path = entity.thumbnail_path()
 
 ---
 
-## EntityList Class
+### EntityList Class
 
-### Overview
+#### Overview
 
 The `EntityList` class represents a collection of entities. It provides methods to execute queries, iterate over results, and fetch additional data.
 
-### Initialization
+#### Initialization
 
 `EntityList` instances are usually obtained by performing queries using the `find()` function.
 
@@ -183,7 +148,7 @@ from qshot.api import EntityList
 shots = EntityList(empty=True)
 ```
 
-### Executing Queries
+#### Executing Queries
 
 When you perform a query using `find()`, it returns an `EntityList`. Queries are lazily executed, meaning they only run when necessary.
 
@@ -199,7 +164,7 @@ You can manually execute the query using the `execute()` method.
 shots.execute()
 ```
 
-### Iteration and Access
+#### Iteration and Access
 
 You can iterate over an `EntityList` or access individual entities by index.
 
@@ -212,7 +177,7 @@ for shot in shots:
 first_shot = shots[0]
 ```
 
-### Fetching Custom Columns
+#### Fetching Custom Columns
 
 If entities have custom columns, you can fetch them using the `fetch_custom_columns()` method.
 
@@ -225,13 +190,13 @@ shots.fetch_custom_columns()
 
 ---
 
-## Advanced Topics
+### Advanced Topics
 
-### Relationships
+#### Relationships
 
 Entities in the Qshot system can have relationships with other entities.
 
-#### One-to-Many
+##### One-to-Many
 
 An example of a one-to-many relationship is a `Sequence` having multiple `Shots`.
 
@@ -241,7 +206,7 @@ sequence = find_one('Sequence', id=10)
 shots = sequence._fetch_one_to_many('Shot')
 ```
 
-#### Many-to-Many
+##### Many-to-Many
 
 An example of a many-to-many relationship is `Tasks` assigned to multiple `Users`.
 
@@ -251,7 +216,7 @@ task = find_one('Task', id=20)
 users = task._fetch_many_to_many('User')
 ```
 
-#### Fetching Related Entities
+##### Fetching Related Entities
 
 Use the `_fetch_one_to_many` and `_fetch_many_to_many` methods to fetch related entities.
 
@@ -263,7 +228,7 @@ related_entities = entity._fetch_one_to_many(link_type='Shot')
 related_entities = entity._fetch_many_to_many(other_type='User')
 ```
 
-#### Setting Relationships
+##### Setting Relationships
 
 You can set relationships manually using the `set_relationship_attr` method.
 
@@ -272,7 +237,7 @@ You can set relationships manually using the `set_relationship_attr` method.
 sequence.set_relationship_attr('shots', shots_list, use_list=True)
 ```
 
-### Caching
+#### Caching
 
 Entities may cache related data to avoid redundant database queries. Use the `use_cache` parameter to control caching behavior.
 
@@ -281,7 +246,7 @@ Entities may cache related data to avoid redundant database queries. Use the `us
 parent = entity.fetch_m2o_single('Project', use_cache=False)
 ```
 
-### Performance Considerations
+#### Performance Considerations
 
 - **Lazy Execution:** Queries are lazily executed. Accessing the length or iterating over an `EntityList` triggers execution.
 - **Batch Updates:** Use `Entity.commit()` to batch multiple updates in a single transaction.
@@ -289,9 +254,9 @@ parent = entity.fetch_m2o_single('Project', use_cache=False)
 
 ---
 
-## Examples
+### Examples
 
-### Example 1: Fetching Shots in a Project
+#### Example 1: Fetching Shots in a Project
 
 ```python
 from qshot.api import find
@@ -304,7 +269,7 @@ for shot in shots:
     print(f"Shot ID: {shot.id}, Code: {shot.code}")
 ```
 
-### Example 2: Updating an Entity and Committing Changes
+#### Example 2: Updating an Entity and Committing Changes
 
 ```python
 from qshot.api import find_one, Entity
@@ -319,7 +284,7 @@ shot.setattr('status', 'Completed')
 Entity.commit()
 ```
 
-### Example 3: Fetching Related Entities (One-to-Many)
+#### Example 3: Fetching Related Entities (One-to-Many)
 
 ```python
 from qshot.api import find_one
@@ -335,7 +300,7 @@ for shot in shots:
     print(shot.code)
 ```
 
-### Example 4: Fetching Related Entities (Many-to-Many)
+#### Example 4: Fetching Related Entities (Many-to-Many)
 
 ```python
 from qshot.api import find_one
@@ -349,4 +314,5 @@ users = task._fetch_many_to_many('User')
 # Access users
 for user in users:
     print(user.name)
+```
 ```

@@ -1,8 +1,8 @@
 LOTSALOG = False # qshot.loggers.LOGLEVEL <= loggers._LEVELS['NAG']
 
-LOTSALOG_AND_THEN_SOME = False
+##LOTSALOG_AND_THEN_SOME = False
 SUBJECT_MAX_LENGTH = 40
-SET_FOCUS_NOTE_GRID = False
+##SET_FOCUS_NOTE_GRID = False
 ENABLE_NOTE_STATUS = False
 
 DISABLE_FORM_ON_CLOSED_NOTES = False
@@ -37,7 +37,7 @@ CSS = _qshot.sdict({
     }
     })
 
-
+"""buncha color configs"""
 
 # .............................................................................
 

@@ -460,15 +460,39 @@ class LazyWidget(QtGui.QWidget):
 
 
 class EntityPage_Gui(object):
-	""" Manages the overall GUI construction and layout of an entity page.
+	""" Manages the overall GUI construction and layout of an entity page.  ::
 
-    The class interacts with the `PageLayout` class to build the main page
-    layout and uses various methods to build specific components like the
-    grid, toolbar, details tab, subtabs, and sidebars.
 
-    It also manages the lifecycle of the GUI build process, ensuring that
-    components are initialized and configured properly, and provides
-    methods to interact with the GUI elements after they are built.
+	  | Property name             | Type                         |
+	  |---------------------------|------------------------------|
+	  | app2018                   | QshotApp                     |
+	  | config_global             | GuiConfig                    |
+	  | config_page               | PageConfig                   |
+	  | details                   | Unknown (details panel)      |
+	  | gridLoader                | GridLoader                   |
+	  | guiGrid                   | PageGrid                     |
+	  | happyPanels               | HappyPanels                  |
+	  | lazyWidgets               | dict                         |
+	  | mainLayout                | QLayout                      |
+	  | mainTabs                  | dict                         |
+	  | objectName2018            | str                          |
+	  | page                      | EntityPage                   |
+	  | page_layout               | PageLayout                   |
+	  | page_layout_widget        | PageLayout                   |
+	  | page_type                 | str                          |
+	  | panelManager              | PanelManager                 |
+	  | panels                    | dict                         |
+	  | parentName2018            | str                          |
+	  | project                   | ProjectEntity                |
+	  | projectname               | str                          |
+	  | rightPane                 | EntityTabWidget              |
+	  | sidebar                   | SideBar                      |
+	  | sidebar_right             | Unknown                      |
+	  | sidebar_right_tabwidget   | Unknown                      |
+	  | sub_tabs                  | EntityTabWidget              |
+	  | tab_details               | LazyWidget                   |
+	  | toolBar                   | ToolBar                      |
+	  | widget                    | EntityPage_mainWidget        |
 
 	"""
 	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.EntityPage_Gui')

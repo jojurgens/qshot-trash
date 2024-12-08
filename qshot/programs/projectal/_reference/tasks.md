@@ -1,26 +1,8 @@
-# Detailed Guide with Sample Scripts: Retrieving Tasks with Staff Assignments and Predecessor Tasks
+# Projectal Task reference
+
+Detailed Guide with Sample Scripts: Retrieving Tasks with Staff Assignments and Predecessor Tasks
 
 In this guide, we'll focus on how to retrieve a list of tasks from the Projectal API, including their staff assignments and predecessor tasks. We'll filter the tasks by a specific project ID and optionally by the latest update datetime. We'll also cover how to retrieve only specific fields (e.g., name and UUID) from linked entities.
-
-**Contents:**
-
-1. [Prerequisites](#prerequisites)
-2. [Understanding the Data Flow](#understanding-the-data-flow)
-3. [Retrieving Tasks with Linked Staff and Predecessors](#retrieving-tasks-with-linked-staff-and-predecessors)
-   - [Fetching Tasks with Links](#fetching-tasks-with-links)
-   - [Filtering by Project ID](#filtering-by-project-id)
-   - [Filtering by Update Datetime](#filtering-by-update-datetime)
-4. [Working with Linked Entities](#working-with-linked-entities)
-   - [Understanding Linked Data Returned](#understanding-linked-data-returned)
-   - [Retrieving Specific Fields from Linked Entities](#retrieving-specific-fields-from-linked-entities)
-5. [Optimizing Data Retrieval](#optimizing-data-retrieval)
-   - [Avoiding Duplicate Fetches](#avoiding-duplicate-fetches)
-   - [Reusing Instances of Linked Entities](#reusing-instances-of-linked-entities)
-6. [Constructing Custom Queries with `api.post()`](#constructing-custom-queries-with-apipost)
-   - [Building a Custom Query Payload](#building-a-custom-query-payload)
-   - [Processing Data Locally](#processing-data-locally)
-7. [Complete Sample Script](#complete-sample-script)
-8. [Conclusion](#conclusion)
 
 
 ### Project data example:

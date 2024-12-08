@@ -46,21 +46,21 @@ def fetch_taskworks_pivot(
     Fetches task works pivot data based on the provided filters.
 
     Args:
-    `qshot_filters` (dict):
-            Filters to be applied to the query.
-    `year` (int):
-            Year for the query. This is extracted from the filters if not provided.
-    `month` (int):
-            Month for the query. This is extracted from the filters if not provided.
-    `connection` (sqlalchemy.engine.base.Connection, optional):
-            Database connection to use (default: None).
-    `engine` (sqlalchemy.engine.Engine, optional):
-            Database engine to use (default: None).
-    `close` (bool, optional):
-            Whether to close the connection after execution (default: True).
 
-    Returns:
-            list: List of dicts
+    `qshot_filters` (dict):
+        Filters to be applied to the query.
+    `year` (int):
+        Year for the query. This is extracted from the filters if not provided.
+    `month` (int):
+        Month for the query. This is extracted from the filters if not provided.
+    `connection` (sqlalchemy.engine.base.Connection, optional):
+        Database connection to use (default: None).
+    `engine` (sqlalchemy.engine.Engine, optional):
+        Database engine to use (default: None).
+    `close` (bool, optional):
+        Whether to close the connection after execution (default: True).
+
+    Returns list of dicts
     """
     # type: (...) -> list[dict]
     from qshot.apps.qclock.api.taskworks import _is_missing_comment

@@ -23,6 +23,9 @@ if qshot.TYPE_CHECKING:
 
 
 class PageGrid(qgrid.Controller):
+	"""
+	Subclass of `qgrid.Controller`.
+	"""
 	# Class inherits from qgrid.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
 	_log = loggers.getLogger(__name__+'.PageGrid')

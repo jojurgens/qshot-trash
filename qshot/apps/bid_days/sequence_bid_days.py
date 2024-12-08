@@ -3,8 +3,8 @@ Calculates bid days for layout or anim tasks
 
 * Determines the bid for each shot based on its length and `sec_per_day` attribute.
 * Sums the bid days for all shots in a sequence to determine the total bid days for the sequence.
-* Updates the bid days - as well as `worked` and `remain` on sequence tasks.
- Coopies the values to the corresponding shot tasks.
+* Updates the bid days - as well as `worked` and `remain` on sequence tasks, then
+  copies the values to the corresponding shot tasks.
 """
 # pyright: reportRedeclaration=false
 # pyright: reportAttributeAccessIssue=false
@@ -77,19 +77,36 @@ def update_bid_days(
 		dry_run = False
 	):
 	"""
-	Sets bid days on sequence tasks. This is then copied to the corresponding tasks on shots.
+    Updates bid days on sequence tasks and propagates these updates to tasks on shots.
 
-	The `update_bid_days` function is used to update the bid days on sequences in a project.
+    Args:
+        project (ResolvableProject):
+            Resolvable project object, which can be a string, int, dict,
+            or database record.
+        step (str):
+            Task step to update bid days for. Defaults to 'anim'.
+        sequences (list[ResolvableSequence], optional):
+            List of resolvable sequence objects for which bid days need to
+            be updated. If not provided, updates all sequences in the project
+            that are not omitted and not of type 'extra' or 'test'.
+        update_sequence_length (bool):
+            If True, sets the combined length of all non-omitted shots as
+            the length of the sequence. Defaults to False.
+        echo (bool):
+            If True, prints progress during the bid day updates. Defaults to True.
+        commit (bool):
+            If True, commits the changes to the database. Defaults to True.
+        get_calculations (bool):
+            If True, returns the bid day calculations instead of updating them.
+            Defaults to False.
+        dry_run (bool):
+            If True, simulates the updates without making any changes.
+            Defaults to False.
 
-	- `project`: Resolvable project object (string, int, dict, database record, etc).
-	- `sequences`: If provided, it should be a list of resolvable sequence objects for
-	   which the bid days need to be updated. If not provided, all sequences on given project
-	    (that are not omitted and are not of type 'extra' or 'test') will be updated.
-	- `update_sequence_length`: Set the combined length of all none-omitted shots as the
-	     length of the sequence.
-	- `echo`: Print out the progress of the bid day updates.
-	- `commit`: Commit the changes to the database.
-	- `get_calculations`: Return the calculations for the bid days instead of updating them.
+    Returns:
+        None or dict:
+            If `get_calculations` is True, returns a dictionary of calculated
+            bid days. Otherwise, returns None.
 	"""
 	tm = time.time()
 	assert isinstance(step, str)

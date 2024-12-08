@@ -8,13 +8,13 @@ module). ::
 
 The following... ::
 
-	with VBoxLayout():
-		PushButton('a1')
-		with HBoxLayout):
-			PushButton('b1')
-			PushButton('b2')
-		PushButton('a2')
-		QtGui.QPushButton('a3')
+    with VBoxLayout():
+        PushButton('a1')
+        with HBoxLayout):
+            PushButton('b1')
+            PushButton('b2')
+        PushButton('a2')
+        QtGui.QPushButton('a3')
 
 Will build a layout like this: ::
 
@@ -46,10 +46,13 @@ All widgets allow passing (most) setters as keyword arguments. Instead of...
 ... you can do this: ::
 
     layout = QtGui.QVBoxLayout(margin=10)
-    button = PushButton(self, parentLayout=layout,
-                        text = 'hello',
-                        flat = True
-                        clicked = mycallback)
+    button = PushButton(
+        self,
+        parentLayout = layout,
+        text = 'hello',
+        flat = True
+        clicked = mycallback
+    )
 """
 # pyright: reportGeneralTypeIssues=false, reportUndefinedVariable=false
 

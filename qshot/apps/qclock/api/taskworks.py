@@ -36,7 +36,7 @@ def get_taskworks(
     `TaskWorkEntry` entries that are displayed in the main QClock GUI.
     The id of each returned row is the same as that of the associated task.
 
-    The task rows in the main QClock gui
+    The task rows in the main QClock gui ::
 
        .-----------------------------------------------------------------------.
        |   Project/Activity | status | mon | tue | wed | thu | fri | sun | sat  |
@@ -59,8 +59,8 @@ def get_taskworks(
 
            'qr_project': {'code': 'pipe', 'entity_type': 'Project', 'id': 1546L},
            'qr_sequence': {'code': None, 'entity_type': 'Sequence', 'id': None},
-           'qr_task': {'code': 'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': 'Task', 'id': 311030Le},
-           'qr_taskgroup': {'category': 'It', 'ended': 0, 'entity_type': 'Taskgroup', 'id': 1596L, 'label': 'Banke opp duer i parken\rTimefoering 2.0'},
+           'qr_task': {'code': 'It - Banke opp duer i parken--Timefoering 2.0','entity_type': 'Task', 'id': 311030Le},
+           'qr_taskgroup': {'category': 'It', 'ended': 0, 'entity_type': 'Taskgroup', 'id': 1596L, 'label': 'Banke opp duer i parken--Timefoering 2.0'},
            'qr_user': {'entity_type': 'User', 'id': 15L, 'shortname': 'Jo'},
 
            'qr_code': 'Lystig Gj\xf8k/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
@@ -99,11 +99,11 @@ def get_taskworks(
        'tw_day_name': ('Mon',),
        'tw_hours': 8.0,
        'tw_id': 121849L,
-       'tw_name': u'pipe\\It\\Banke opp duer i parken\rTimefoering 2.0\\Jo\\2023-03-27',
+       'tw_name': u'pipe\\It\\Banke opp duer i parken--Timefoering 2.0\\Jo\\2023-03-27',
        'tw_project': {u'code': u'pipe', 'entity_type': u'Project', u'id': 1546L},
        'tw_sequence': {u'code': None, 'entity_type': u'Sequence', u'id': None},
-       'tw_task': {u'code': u'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': u'Task', u'id': 311030Le},
-       'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimefoering 2.0'},
+       'tw_task': {u'code': u'It - Banke opp duer i parken--Timefoering 2.0','entity_type': u'Task', u'id': 311030Le},
+       'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken--Timefoering 2.0'},
        'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
        'tw_week': (13,)}
 	"""
