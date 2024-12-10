@@ -44,7 +44,7 @@ class SideBar(sidebar.SideBar):
 
 		bx18[qshot.constants.sbv_status] = {
 			'boxClass': status_widgets.StatusFilterBox,
-		    'boxTitle': 'Approval',
+			'boxTitle': 'Approval',
 			'maximumHeight': 220,
 			'boxSuper': 'ListFilterBox',
 			'entity_type': self.page_type,
@@ -66,28 +66,28 @@ class SideBar(sidebar.SideBar):
 			}
 
 		bx18['projectname'] = {
-		    'boxClass': boxes.ProjectBox,
-		    'boxTitle': 'Project',
-		    'boxSuper': 'ListFilterBox',
+			'boxClass': boxes.ProjectBox,
+			'boxTitle': 'Project',
+			'boxSuper': 'ListFilterBox',
 			'height': 175,
 			'boxCollapse': True,
 			'hello': '2y534'
 		}
 
 		bx18['taskgroup_name'] = {
-		    'boxClass': boxes.TaskgGroupBox,
-		    'boxTitle': 'Activities',
-		    'boxSuper': 'ListFilterBox',
+			'boxClass': boxes.TaskgGroupBox,
+			'boxTitle': 'Activities',
+			'boxSuper': 'ListFilterBox',
 			'height': 250,
 			'boxCollapse': True,
 			'hello': '5sdfwsadfy'
 		}
 
 		bx18['step'] = {
-		    'boxClass': XTreeFilterBox,
-		    'boxTitle': 'Steps',
+			'boxClass': XTreeFilterBox,
+			'boxTitle': 'Steps',
 			'dataGetter': lambda **xx: self._getSteps(),
-		    'boxSuper': 'ListFilterBox',
+			'boxSuper': 'ListFilterBox',
 			'boxCollapse': True,
 			'height': 150,
 			'hello': '352g4thy3'
@@ -115,19 +115,16 @@ class SideBar(sidebar.SideBar):
 		lay.setContentsMargins(15, 10, 25, 10)
 		self.mainLayout.insertLayout(0, lay)
 
-		if MEGANICE_REFACTOR:
-			label = QtGui.QLabel('Department')
-			label.setMaximumWidth(80)
-			lay.addWidget(label)
+		label = QtGui.QLabel('Department')
+		label.setMaximumWidth(80)
+		lay.addWidget(label)
 
-			self.departmentCombo = QtGui.QComboBox()
-			lay.addWidget(self.departmentCombo)
-			self.departmentCombo.addItem('')
-			for dept in departments:
-				self.departmentCombo.addItem(dept['label'], dept['value'])
-			self.departmentCombo.currentIndexChanged.connect(
-				lambda *x: self._emit_filters_changed()
-			)
+		self.departmentCombo = QtGui.QComboBox()
+		lay.addWidget(self.departmentCombo)
+		self.departmentCombo.addItem('')
+		for dept in departments:
+			self.departmentCombo.addItem(dept['label'], dept['value'])
+		self.departmentCombo.currentIndexChanged.connect(self._onDepartmentChanged)
 
 		self.hideZero = qtw.CheckBox(
 			self.gui, 'Hide empty entries',
@@ -140,6 +137,32 @@ class SideBar(sidebar.SideBar):
 		for box in self.gui.boxes.values():
 			if hasattr(box, '_populateXListFilterBox'):
 				box._populateXListFilterBox()
+
+	def _onDepartmentChanged(self, *x):
+		for box in (
+				self.boxes['user_id'],
+				self.boxes['projectname'],
+				self.boxes['taskgroup_name']
+			):
+			box.listWidget.clear()
+			box.populate(department=self._getSelectedDepartment())
+
+	def _getSelectedDepartment(self):
+		if self.departmentCombo.currentIndex() > 0:
+			return self.departmentCombo.itemData(self.departmentCombo.currentIndex())
+		return None
+
+	#def populateBoxes(self, forceRefresh=False):
+	#	getterArgs = {}
+	#	if getattr(self, 'getterArgs', None) != getterArgs or forceRefresh:
+	#		for box in self.boxes.values():
+	#			if hasattr(box, '_populateXListFilterBox'):
+	#				isinstance(box, sidebar_box_projex.XTreeFilterBox)
+	#				box._populateXListFilterBox(**getterArgs)
+	#			elif hasattr(box, 'populate'):
+	#				box.populate(department=self._getSelectedDepartment())
+	#	self.getterArgs = getterArgs
+
 
 	def _getSteps(self):
 		stepconfigs = config_tasks.get_steps_all()

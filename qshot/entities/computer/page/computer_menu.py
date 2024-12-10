@@ -38,10 +38,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.addSeparator()
 		self.makeAction(
-			"ssh",
+			"SSH",
 			lambda x: actions.ssh(self._codes()),
 			icon = qicons.icons.command_prompt_16
 		)
+
 		self.makeAction(
 			"Qshot Update",
 			lambda x: actions.ssh(

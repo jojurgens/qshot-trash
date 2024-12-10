@@ -63,6 +63,7 @@ def retire_pooter(parent, entities, callback=None):
 
 def ssh(hosts, command=''):#, check_output=False):
 	# msg /SERVER:%COMPUTERNAME% * /TIME:0 "hello there"
+	# git config --global --add safe.directory C:/qvisten_pipeline/qshot && git pull
 	import os
 	cmd = os.path.expandvars(
 		'ssh qshotdeploy@{}.qvisten.no'
@@ -88,6 +89,7 @@ def ssh(hosts, command=''):#, check_output=False):
 			os.system('start ' + cmd.format(host))
 		except UnicodeEncodeError:
 			print('UnicodeEncodeError')
+
 
 def get_gpu(hosts, parent=None):
 	# fuckit:
@@ -139,11 +141,11 @@ def explorer(hosts, widget=None):
 
 def pdq_copy_names(hostnames):
 	template = """
-    <Target>
-        <Name>{}</Name>
-        <TargetType>PackageComputer</TargetType>
-    </Target>
-    """
+	<Target>
+		<Name>{}</Name>
+		<TargetType>PackageComputer</TargetType>
+	</Target>
+	"""
 
 	targets = "\n".join(template.format(hostname) for hostname in hostnames)
 

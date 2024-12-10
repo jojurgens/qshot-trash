@@ -4,16 +4,24 @@ import qshot.icons2 as qicons
 from qshot.sql.helpers import _sq_exe
 
 
-def fetch_projects(active_only=False):
-	querystr = """
-SELECT prj.id, prj.code, prj.name, prj.project_type, prj.status, prj.department, prj.brand
-FROM
-	taskgroup AS tg
-LEFT JOIN project AS prj ON  tg.project_id = prj.id
-WHERE tg.project_id IS NOT NULL AND tg.retired=0
-GROUP BY prj.id"""
+def fetch_projects(active_only=False, department=None):
+	where_department = where_active = ''
+	if department is not None:
+		where_department = ' AND prj.department = {dep}'.format(dep=int(department))
 	if active_only:
-		querystr = querystr.replace('AND tg.retired=0', "AND status='active' AND tg.retired=0")
+		where_active = ' AND prj.status="active"'
+	querystr = ("""
+		SELECT prj.id, prj.code, prj.name, prj.project_type, prj.status, prj.department, prj.brand
+		FROM
+			taskgroup AS tg
+		LEFT JOIN project AS prj ON  tg.project_id = prj.id
+		WHERE tg.project_id IS NOT NULL AND tg.retired=0{where_department}{where_active}
+		GROUP BY prj.id"""
+    ).format(**locals())
+
+	#if active_only:
+	#	querystr = querystr.replace('AND tg.retired=0', "AND status='active' AND tg.retired=0")
+
 	projects = _sq_exe(querystr)
 	for project in projects:
 		projectname = project['code']
@@ -32,98 +40,82 @@ GROUP BY prj.id"""
 
 	return projects
 
-def fetch_users(active_only):
-	if active_only:
-		users = _sq_exe(
-			"SELECT id, shortname, shortname as code, shortname as name"
-			" FROM User"
-			" WHERE retired=0 AND active=1 AND shortname>''  ORDER BY shortname"
-		)
-	else:
-		users = _sq_exe(
-			"SELECT user_id AS id, username, username AS code, username as name"
-			" FROM TaskWork"
-			" WHERE retired=0 AND username>''  GROUP BY user_id  ORDER BY username"
-		)
-	return users
+def fetch_users(active_only, department=None):
+	"""
+	Fetches user data, optionally filtered by activity status and project department.
+	"""
+	base_where = " WHERE TaskWork.retired=0"
+	activity_where = " AND User.active=1" if active_only else ""
+	department_where = ""
 
-
-def fetch_taskgroups(ended=False):
-	if 0:
-		from qshot.sql.model import TaskGroup, TaskGroupDefault, TaskWork
-		ended_condition = TaskGroup.ended == 0 if not ended else None
-
-		query = session.query(
-			TaskGroupDefault.number.label("number"),
-			func.substring_index(TaskGroupDefault.category, ' ', 1).label("category_number"),
-			case(
-				[
-					(func.length(TaskGroup.category) > 0, TaskGroup.category),
-					],
-				else_=TaskGroupDefault.category_label
-				).label("taskgroup_category"),
-			case(
-				[
-					(func.length(TaskGroup.label) > 0, TaskGroup.label),
-					],
-				else_=TaskGroupDefault.label
-				).label("taskgroup_label"),
-			TaskGroup.id.label("id"),
-			TaskGroup.ended.label("ended"),
-		).join(
-			TaskGroup, TaskWork.taskgroup_id == TaskGroup.id
-		).join(
-			TaskGroupDefault, TaskGroup.taskgroupdefault_id == TaskGroupDefault.id
-		).filter(
-			TaskWork.retired == 0,
-			*([ended_condition] if ended_condition is not None else [])
-		).group_by(
-			TaskWork.taskgroup_id
-		).order_by(
-			"taskgroup_category", "taskgroup_label"
-		)
+	if department is not None:
+		department_where = " AND Project.department = {dep}".format(dep=int(department))
 
 	querystr = """
-SELECT
-	TaskGroupDefault.`number`,
-	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) AS "category_number",
-
-    IF ( LENGTH(TaskGroup.category) > 0,
-	     TaskGroup.category,
-		 TaskGroupDefault.category_label ) AS "taskgroup_category",
-
-	IF ( LENGTH(TaskGroup.label) > 0,
-	     TaskGroup.label,
-		 TaskGroupDefault.label ) AS "taskgroup_label",
-
-	TaskGroup.id            AS "id",
-	TaskGroup.ended         AS "ended"
-
+	SELECT
+		User.id AS id,
+		User.shortname AS code,
+		User.shortname AS name
 	FROM TaskWork
-	JOIN TaskGroup         ON Taskwork.taskgroup_id = TaskGroup.id
-	JOIN TaskGroupDefault  ON TaskGroup.taskgroupdefault_id   = TaskGroupDefault.id
+	LEFT JOIN Project ON TaskWork.project_id = Project.id
+	LEFT JOIN User ON TaskWork.user_id = User.id
+	{base_where}{activity_where}{department_where}
+	GROUP BY User.id
+	ORDER BY User.shortname
+	""".format(
+		base_where=base_where,
+		activity_where=activity_where,
+		department_where=department_where
+	).strip()
 
-	WHERE TaskWork.retired=0 {ended}
-	GROUP BY Taskwork.taskgroup_id
+	return _sq_exe(querystr)
+
+
+def fetch_taskgroups(ended=False, department=None):
+	base_where = ' AND ended=0' if not ended else ''
+	dept_where = ''
+	if department is not None:
+		dept_where = ' AND Project.department = {dep}'.format(dep=int(department))
+
+	querystr = """
+	SELECT
+		TaskGroupDefault.`number`,
+		SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) AS "category_number",
+		IF ( LENGTH(TaskGroup.category) > 0,
+			TaskGroup.category,
+			TaskGroupDefault.category_label ) AS "taskgroup_category",
+		IF ( LENGTH(TaskGroup.label) > 0,
+			TaskGroup.label,
+			TaskGroupDefault.label ) AS "taskgroup_label",
+		TaskGroup.id AS "id",
+		TaskGroup.ended AS "ended"
+	FROM TaskWork
+	JOIN TaskGroup ON TaskWork.taskgroup_id = TaskGroup.id
+	JOIN Project ON TaskWork.project_id = Project.id
+	JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
+	WHERE TaskWork.retired=0{ended}{dept}
+	GROUP BY TaskWork.taskgroup_id
 	ORDER BY taskgroup_category, taskgroup_label
-	""".strip().format(ended=' AND ended=0' if not ended else '')
+	""".format(ended=base_where, dept=dept_where).strip()
 
 	if os.getenv('QSHOT_SQLITE'):
-		# FixMe 2024:  TaskGroupDefault.category_number has been set, right?
 		# Need to use Python 3.11 here for IF statement to work
-		querystr = """SELECT
-	       TaskGroupDefault.`number`,
-	       TaskGroupDefault.category_number AS "category_number",
-           TaskGroupDefault.category_label AS "taskgroup_category",
-	       TaskGroupDefault.label AS "taskgroup_label",
-	       TaskGroup.id AS "id", TaskGroup.ended AS "ended"
-	       FROM TaskWork
-	       JOIN TaskGroup         ON Taskwork.taskgroup_id = TaskGroup.id
-	       JOIN TaskGroupDefault  ON TaskGroup.taskgroupdefault_id   = TaskGroupDefault.id
-	       WHERE TaskWork.retired=0 {ended}
-	       GROUP BY Taskwork.taskgroup_id
-	       ORDER BY taskgroup_category, taskgroup_label
-	       """.strip().format(ended=' AND ended=0' if not ended else '')
+		querystr = """
+		SELECT
+			TaskGroupDefault.`number`,
+			TaskGroupDefault.category_number AS "category_number",
+			TaskGroupDefault.category_label AS "taskgroup_category",
+			TaskGroupDefault.label AS "taskgroup_label",
+			TaskGroup.id AS "id",
+			TaskGroup.ended AS "ended"
+		FROM TaskWork
+		JOIN TaskGroup ON TaskWork.taskgroup_id = TaskGroup.id
+		JOIN Project ON TaskWork.project_id = Project.id
+		JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
+		WHERE TaskWork.retired=0{ended}{dept}
+		GROUP BY TaskWork.taskgroup_id
+		ORDER BY taskgroup_category, taskgroup_label
+		""".format(ended=base_where, dept=dept_where).strip()
 
 	all_groups = _sq_exe(querystr)
 
