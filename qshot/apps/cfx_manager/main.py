@@ -1,8 +1,8 @@
 import os, sys
 
-def launch(parent):
+def launch(parent, projectcode='fullgass'):
     from qshot.apps.cfx_manager import app
-    manager = app.CFxManager(parent, gui=True)
+    manager = app.CFxManager(parent, gui=True, projectcode=projectcode)
     manager.window.show()
     return manager
 
@@ -20,8 +20,11 @@ if __name__=='__main__':
 
     qapp = QApplication([])
     applyStyle()
-
-    manager = launch(None)
+    if len(sys.argv) > 1:
+        projectcode = sys.argv[1]
+    else:
+        projectcode = 'fullgass'
+    manager = launch(None, projectcode)
     make_debug_hotkeys(manager.window)
 
     sys.exit(qapp.exec_())

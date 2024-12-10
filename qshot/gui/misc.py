@@ -191,7 +191,7 @@ class ConfigMenu(QtGui.QMenu):
 		    icon=qicons.logos.omniplan,
 		)
 		menu.addSeparator()
-		menu.addSection('foo')
+
 		def omniExport(typ, prj):
 			acrun.omniplan_dump(typ, prj)
 
@@ -996,7 +996,8 @@ class HotKeys(object):
 			('Ctrl+Alt+Shift+K',  lambda: window.setProject('kardemommeby'), 'Set Project to Kardemommeby'),
 			('Ctrl+Alt+Shift+H',  lambda: window.setProject('heltsuper'), 'Set Project to Helt Super'),
 			('Ctrl+Alt+Shift+G',  lambda: window.setProject('fullgass'), 'Set Project to Full Gass'),
-			('Ctrl+Alt+Shift+W',  lambda: window._testOpenWindows(), 'Ballz'),
+			('Ctrl+Alt+Shift+J',  lambda: window.setProject('julenissen'), 'Set Project to Julenissens Verk'),
+			('Ctrl+Alt+Shift+W',  lambda: window._testOpenWindows(), 'Test something'),
 
 			('-','-','-'),
 			('Ctrl+Alt+Backspace',  lambda: window._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),

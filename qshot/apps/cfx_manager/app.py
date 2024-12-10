@@ -4,6 +4,7 @@ from typing import Union as un, Optional as op
 
 from qshot import Path
 import qshot.qt.all as qt
+from qshot.api.cache import ProjectCache
 from qshot.apps.cfx_manager import reader as cfx_reader
 from qshot.apps.cfx_manager import data as cfx_data
 from qshot.apps.cfx_manager import gui as cfx_gui
@@ -11,9 +12,11 @@ from qshot.apps.cfx_manager import __version__
 from qshot.api import find_one
 
 class CFxManager(object):
-	def __init__(self, parent=None, gui=True):
+	def __init__(self, parent=None, gui=True, projectcode='fullgass'):
+		self.project = ProjectCache.get(projectcode)
+
 		if gui:
-			self.window = cfx_gui.Dialog(parent, self)
+			self.window = cfx_gui.Dialog(parent, self, self.project)
 			self.window.sequenceSelected.connect(self.load_sequence)
 			self.window.save.connect(self.save)
 			self.window.write.connect(self.write)

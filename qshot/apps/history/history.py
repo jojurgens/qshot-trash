@@ -15,6 +15,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import datetime as dt
 import qshot
+import qshot.constants as c
 from qshot import qgrid
 from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
@@ -39,13 +40,12 @@ class TaskHistory(QtGui.QWidget):
 
 
 	def build(self):
-		previous_monday = qshot.lib.helpers.days_in_week(offset=0)[0]
-		yesterday = str(dt.date.today() - dt.timedelta(days=1))
+		month_ago = dt.date.today() - dt.timedelta(days=31)
 
 		self.f_date = QtGui.QDateEdit(self)
 		self.f_date.setMinimumSize(QtCore.QSize(88, 0))
 		self.f_date.setMaximumSize(QtCore.QSize(88, 16777215))
-		self.f_date.setDate(QtCore.QDate(previous_monday))
+		self.f_date.setDate(QtCore.QDate(month_ago))
 		self.f_date.setCalendarPopup(True)
 		self.f_date.dateChanged.connect(lambda *x: self.load())
 
@@ -61,6 +61,7 @@ class TaskHistory(QtGui.QWidget):
 		self.enable_limit_dates = QtGui.QCheckBox(' Show Events after ')
 		self.enable_limit_dates.clicked.connect(
 		    lambda x: self.setDateLimit(x, False))
+		self.enable_limit_dates.setChecked(True)
 		toolbar.addWidget(self.enable_limit_dates)
 
 		toolbar.addWidget(self.f_date)

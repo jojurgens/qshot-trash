@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import annotations
 
 import sys
 from typing import Union as un, Optional as op
@@ -10,8 +11,10 @@ import qshot.qt.all as qt
 import qshot.qt.qtwidgets2 as qtw
 from qshot import icons2 as qicons
 from qshot.gui.sidebar.sidebar_seqlist2 import SeqBrowser
-from qshot.config.projects import default_projects
 from qshot.apps.cfx_manager import __version__
+if False:
+    from qshot.api.cache import CachedProject
+    import qshot.apps.cfx_manager.app
 
 
 class Config:
@@ -473,12 +476,17 @@ class Dialog(qt.QDialog):
     write = qt.Signal(str, str, dict)
     reset = qt.Signal(str, str, dict)
 
-    def __init__(self, parent: op[qt.QWidget] = None, app=None):
+    def __init__(
+            self,
+            parent: op[qt.QWidget],
+            app: qshot.apps.cfx_manager.app.CFxManager,
+            project: CachedProject
+        ):
         super().__init__(parent)
         self.app = app
-        self.initUI()
+        self.initUI(project)
 
-    def initUI(self):
+    def initUI(self, project):
         """
         Set up the user interface, including the table and its properties.
         """
@@ -490,7 +498,7 @@ class Dialog(qt.QDialog):
 
         # Set up the SeqBrowser
         self.seqBrowser = SeqBrowser(self)
-        self.seqBrowser.setProject(default_projects['fullgass'])
+        self.seqBrowser.setProject(project)
         self.seqBrowser.content.loadListWidget()
         self.seqBrowser.sequencesSelected.connect(self.sequenceSelected)
         self.seqBrowser.setMaximumWidth(275)

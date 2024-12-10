@@ -22,8 +22,7 @@ SQLite can be used for testing, with options to persist data to disk.
 | `-sqlite_file` | **QSHOT_SQLITE_FILE** | Path to SQLite db file      |
 
 
-Several methods are available to control which MySQL database Qshot connects to and how to
-connect to the QApi web server.
+Several methods are available to control which MySQL database Qshot connects to and how to connect to the QApi web server.
 
 By default, Qshot retrieves credentials from the following locations:
 - Windows: *\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py*
@@ -60,16 +59,11 @@ Note: The database must be selected at startup and cannot be changed during the 
 
 ### SQLite Testing
 
-For testing with SQLite, use `-sqlite` or set `QSHOT_SQLITE=1`. To persist the database to disk,
-also provide `-sqlite_file <path>` or set `QSHOT_SQLITE_FILE=<path>`. Not all features will work
-properly without persisting the database to disk.
+For testing with SQLite, use `-sqlite` or set `QSHOT_SQLITE=1`. To persist the database to disk, also provide `-sqlite_file <path>` or set `QSHOT_SQLITE_FILE=<path>`. Not all features will work properly without persisting the database to disk.
 
 ### QAPI
 
-On Windows, the url and credentials fpr QApi are read from
-*database_settings.py* as well. On Mac, they are read from the qmenu
-credentials file. See above for ways to override the
-*database_settings.py* location.
+On Windows, the url and credentials fpr QApi are read from *database_settings.py* as well. On Mac, they are read from the qmenu credentials file. See above for ways to override the *database_settings.py* location.
 
 The Qapi credentials can be set with the following environment variables:
  * `QAPI_URL`
@@ -99,6 +93,4 @@ API_NAME = 'qclock'
 API_KEY = 'q_eAfBW1uWkFWMPKZG4kmcYZDAKjAIO0AllCJ1-gha'
 ```
 
-API_URLS is a list of URLs to try, the first one being the default.
-The others are used when switching between environments using the
-`qshot.gui.misc.ApiVersionMenu` in the GUI.
+API_URLS is a list of URLs to try, the first one being the default. The others are used when switching between environments using the `qshot.gui.misc.ApiVersionMenu` in the GUI.

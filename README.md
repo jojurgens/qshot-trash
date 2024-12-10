@@ -5,12 +5,21 @@ qshot
 
 # 3.16.10
 
-* Fantastic OmniPlan megasyncer refactor w tests
+* MegaNice OmniPlan importer
 * Infinite Projectal pain 
-* API: Clean filters functions
 * Started QShot Deadline jobs: Send mail via Deadline, using new Job table
-* Fun fixes from QShot 4
-* Start supporting QLoad Beta in Maya (qshot-stable)
+* Task Status processor (not finished)
+* Cleanup submit Rvio movs; 
+  - Use Deadline REST; tests
+  - Pass jobdata/plugindata overrides, tests
+* Cleaning Explorer
+  - Added VersionExplorer (also used on PlayList page); 
+  - Made a class of explorer_paths (not actually in use)
+* QSshot 4 backporting
+  - QLoad Beta fixes, works in Maya/Py3
+  - Start supporting QLoad Beta in Maya (qshot-stable)
+  - API: Clean filters functions
+* Deprecated old Google Sheets exporter, renamed and cleaned a few tests
 
 
 # 3.16.9
@@ -22,7 +31,6 @@ qshot
   make sure empty list is inited with empty=True
 * Api 2, some sync from Qshot 4, test fixes, fun fixes from QShot 4
 * Fixed retiring notes - some relationships (movies, takes, scenes) have been removed
-
 * Fixed Cfx tasks on FullGass playlist page
 * QClock week combo goes all the way back to 2021
 
