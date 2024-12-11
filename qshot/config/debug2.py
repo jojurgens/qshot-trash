@@ -9,6 +9,9 @@ API_ITER_FIX = True
 API_GETITEM_FIX = False
 MM_PRINT = False
 
+TASK_MULTIUSER = None
+
+
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
 

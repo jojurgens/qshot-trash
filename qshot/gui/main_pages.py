@@ -998,7 +998,7 @@ class PageSet(QtGui.QTabWidget):
 			('Hourss', 'Hours'),
 			('Taskwork', 'Time Logs'),
 			('Taskgroup', 'Activities'),
-			('Task', 'Nfi Accounts'),
+			('TaskGroupDefault', 'Nfi Accounts'),
 ##			('Overview', 'Overview'),
 			('Cutlist', 'Editorial'),
 			('Columnschema', 'Custom Columns'),

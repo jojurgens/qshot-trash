@@ -9,6 +9,18 @@ import qshot.qt.QtGui as q
 
 if 1:
 	def getSidebarFilters(self, caller, extraFilters=None): # Main filter method!
+		"""The main entry point for collecting sidebar filters.
+
+		* If custom search checkbox is enabled, it parses custom search input into filter conditions
+
+		* Optional text search across columns via `SEARCH_FIELD_UGLY_HACK`. If
+		enabled, text search clauses are added to the filter dict.
+
+		* Collects conditions from active filter boxes by calling `getCondition`
+		on each one.
+
+		Returns a conditions dict
+		"""
 		msg = ('%s-SideBar.getSidebarFilters() - called from %s' \
 		       % (self.config_page['page_type'], caller))
 		self._log.debug(msg)
@@ -64,6 +76,9 @@ if 1:
 
 	def ComboFilterBox__getCondition(self, caller='?',
 	                                 ignore=None, returnEmpty=False):
+		"""
+		Constructs filter conditions for combo filter boxes
+		"""
 		self._log.debug('') if caller != 'hasFilters' else self
 
 		values = self.getGuiValues()
@@ -84,7 +99,6 @@ if 1:
 				# special Version hack - use wildcards for fx, fix, custom layers
 				# move this to version_sidebar.Layer box
 				if self.__dict__.get('what') == 'layer':
-					value = entry['value']
 					values = [x for x in entry['value'] if not x.endswith('*')]
 					values_wc = [x.replace('*','') for x in entry['value']
 					             if x.endswith('*')]

@@ -43,7 +43,7 @@ class App(CoreApp):
 
     def message_from_child(self, action, args):
         # There are many ways to implement communication from children to the app.
-        # Here is one way that isn\t more tighly coupled than stictly necessary
+        # Here is one way that isn't more tighly coupled than stictly necessary
         if action=='button_clicked':
             print('Someone clicked a button', args)
 

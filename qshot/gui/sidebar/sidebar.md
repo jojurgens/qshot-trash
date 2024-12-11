@@ -1,16 +1,16 @@
 # Gui: Sidebar
 
 
-This documentation provides an extensive, detailed explanation of the modules and classes related to the `SideBar` GUI component in the application. It focuses on the initialization, configuration, GUI building, preferences loading and saving, interaction with the parent GUI, construction of search filters, and the data flow within the sidebar component.
+This documentation provides an extensive, detailed explanation of the modules and classes related to the `SideBar` gui component in the application. It focuses on the initialization, configuration, gui building, preferences loading and saving, interaction with the parent gui, construction of search filters, and the data flow within the sidebar component.
 
 The main classes involved are:
 
-- [`SideBarGui`](#sidebargui): Responsible for building and managing the sidebar GUI components.
+- [`SideBarGui`](#sidebargui): Responsible for building and managing the sidebar gui components.
 - [`SideBar`](#sidebar): The main class that initializes the sidebar, manages configurations, and handles interactions.
 - [`CustomSearchWidget`](#customsearchwidget): A widget for handling custom search functionality within the sidebar.
 - [`Box_ShotData`](#box_shotdata): An example implementation of a filter box within the sidebar, demonstrating how filters are constructed and applied.
 
-We will describe the lifetime of a sidebar, from initialization to interaction with the parent GUI, and detail how GUI values are collected and combined into filters.
+We will describe the lifetime of a sidebar, from initialization to interaction with the parent gui, and detail how gui values are collected and combined into filters.
 
 ---
 
@@ -18,35 +18,18 @@ We will describe the lifetime of a sidebar, from initialization to interaction w
 
 ### `SideBarGui`
 
-The `SideBarGui` class is responsible for building the GUI components of the sidebar. It inherits from `_SideBarGui_base` (not defined in the provided code) and manages the layout, accordion widgets, filter boxes, and custom search widget.
+Builds the gui components of the sidebar and manages the layout, accordion widgets, filter boxes, and custom search widget.
 
-**Main Methods:**
-
-- `buildSidebar()`: Constructs the main layout of the sidebar, including the accordion widget and custom search widget.
-- `_addItems2018()`: Adds filter boxes to the accordion widget based on the configurations.
-- `_buildBox2018(...)`: Builds individual filter boxes and adds them to the accordion.
-- `clearGuiFilters(blockSignals=False)`: Clears all filters in the GUI and resets the sidebar state.
-- `refreshClearButtons()`: Updates the visibility of the clear buttons based on active filters.
-- `_setBoxHeightsFromContent(caller=None)`: Adjusts the height of filter boxes based on their content.
-- `_expandBoxesWithFilters()`: Expands accordion sections that have active filters.
-
-**Responsibilities:**
-
-- Manage the GUI layout of the sidebar.
-- Build and configure filter boxes within the accordion widget.
-- Handle user interactions within the sidebar (e.g., clearing filters).
-- Update the sidebar's visual state based on active filters.
 
 ### `SideBar`
 
-The `SideBar` class initializes the sidebar, manages configurations, loads and saves preferences, and handles interactions with the parent GUI. It creates an instance of `SideBarGui` and connects signals for filter changes.
+The `SideBar` class initializes the sidebar, manages configurations, loads and saves preferences, and handles interactions with the parent gui. It creates an instance of `SideBarGui` and connects signals for filter changes.
 
 **Main Methods:**
 
-- `__init__(...)`: Initializes the sidebar, sets up configurations, and builds the GUI.
-- `buildSidebar(parent, objectName2018)`: Creates an instance of `SideBarGui` and sets up signals.
-- `get_standard_filters()`: Collects standard filters from the GUI components.
-- `getSidebarFilters()`: Constructs the full set of filters based on GUI inputs.
+- `buildSidebar()`: Creates an instance of `SideBarGui` and sets up signals.
+- `get_standard_filters()`: Collects standard filters from the gui components.
+- `getSidebarFilters()`: Constructs the full set of filters based on gui inputs.
 - `hasFilters()`: Checks if any filters are active.
 - `hasDefaultFilters()`: Checks if only default filters are active (needs implementation in child classes).
 - `_setCustomSearch(state)`: Handles changes in the custom search widget.
@@ -59,14 +42,14 @@ The `SideBar` class initializes the sidebar, manages configurations, loads and s
 **Responsibilities:**
 
 - Initialize the sidebar with configurations and preferences.
-- Build the sidebar GUI using `SideBarGui`.
+- Build the sidebar gui using `SideBarGui`.
 - Manage preferences loading and saving.
-- Handle interactions between the sidebar and the parent GUI.
+- Handle interactions between the sidebar and the parent gui.
 - Construct and provide filters based on user inputs.
 
 ### `CustomSearchWidget`
 
-The `CustomSearchWidget` class provides a widget for Provide a GUI component for entering custom search queries. It includes a checkbox and a line edit for inputting custom search criteria.
+The `CustomSearchWidget` class provides a widget for Provide a gui component for entering custom search queries. It includes a checkbox and a line edit for inputting custom search criteria.
 
 **Main Methods:**
 
@@ -77,23 +60,23 @@ The `CustomSearchWidget` class provides a widget for Provide a GUI component for
 
 **Responsibilities:**
 
-- Provide a GUI component for entering custom search queries.
+- Provide a gui component for entering custom search queries.
 - Manage the state of custom search activation.
 - Communicate custom search changes to the sidebar.
 
 ### `Box_ShotData`
 
-An example implementation of a filter box within the sidebar, inheriting from `sidebar_box2.ComboFilterBox`. It demonstrates how filters are constructed and applied based on GUI inputs.
+An example implementation of a filter box within the sidebar, inheriting from `sidebar_box2.ComboFilterBox`. It demonstrates how filters are constructed and applied based on gui inputs.
 
 **Main Methods:**
 
-- `buildBox()`: Builds the GUI components for the filter box.
+- `buildBox()`: Builds the gui components for the filter box.
 - `_getFilterRowConfigs()`: Defines the configurations for filter rows within the box.
 - `_buildTextSearchWidget()`: Builds a text search widget within the box (if enabled).
 - `_buildTagsRow()`: Builds the tags filter row.
-- `getGuiValues()`: Retrieves the values from GUI components for constructing filters.
+- `getGuiValues()`: Retrieves the values from gui components for constructing filters.
 - `clearSelection(blockSignals=False)`: Clears selections in the filter box.
-- `getCondition(caller='?')`: Constructs the filter conditions based on GUI inputs.
+- `getCondition(caller='?')`: Constructs the filter conditions based on gui inputs.
 - `_getClearableComboFilters_doTheGetting()`: Helper method to gather filter values from combo boxes.
 - `_getClearableComboFilters()`: Constructs asset-related filter conditions.
 - `_getClearableComboFilters_tags(widget)`: Constructs tag-related filter conditions.
@@ -101,7 +84,7 @@ An example implementation of a filter box within the sidebar, inheriting from `s
 **Responsibilities:**
 
 - Provide specific filter options for shot data.
-- Build GUI components for selecting assets, tags, and performing text searches.
+- Build gui components for selecting assets, tags, and performing text searches.
 - Collect user-selected filter values and construct conditions.
 - Integrate with the overall sidebar to contribute to the combined filter set.
 
@@ -111,7 +94,7 @@ An example implementation of a filter box within the sidebar, inheriting from `s
 
 ### Initialization and Configuration
 
-A `SideBar` object is created, typically within the parent GUI (e.g., an `EntityPage_Gui` instance).
+A `SideBar` object is created, typically within the parent gui (e.g., an `EntityPage_Gui` instance).
 
  - If `app` is provided, the sidebar loads preferences specific to its object name from `app.preferences2018`.
 
@@ -127,9 +110,9 @@ A `SideBar` object is created, typically within the parent GUI (e.g., an `Entity
    ```
 
 
-### Building the GUI
+### Building the gui
 
-1. **GUI Creation**:
+1. **gui Creation**:
 
    - The `SideBar` calls `buildSidebar()`, which creates an instance of `SideBarGui`.
 
@@ -174,7 +157,7 @@ A `SideBar` object is created, typically within the parent GUI (e.g., an `Entity
 
 5. **Applying Preferences**:
 
-   - After building the GUI, the `SideBar` calls `applySidebarSettings()`.
+   - After building the gui, the `SideBar` calls `applySidebarSettings()`.
    - This method applies saved preferences to the sidebar components, such as text search content, box collapse states, and expands boxes with active filters.
 
    ```python
@@ -197,7 +180,7 @@ A `SideBar` object is created, typically within the parent GUI (e.g., an `Entity
        self.SEARCH_FIELD_UGLY_HACK.funkyTextEditDone.connect(lambda x: self._onSidebarTextSearch())
    ```
 
-### Interaction with Parent GUI
+### Interaction with Parent gui
 
 1. **Filter Changes**:
 
@@ -210,10 +193,10 @@ A `SideBar` object is created, typically within the parent GUI (e.g., an `Entity
         self.gui.refreshClearButtons()
     ```
 
-2. **Parent GUI Update**:
+2. **Parent gui Update**:
 
-    - The parent GUI listens to the `sidebar_filters_changed` signal.
-    - Upon receiving the signal, the parent GUI can call `getSidebarFilters()` to retrieve the current filters and refresh the displayed data accordingly.
+    - The parent gui listens to the `sidebar_filters_changed` signal.
+    - Upon receiving the signal, the parent gui can call `getSidebarFilters()` to retrieve the current filters and refresh the displayed data accordingly.
 
     ```python
     self.sidebar.sidebar_filters_changed.connect(self.onChanged_filters)
@@ -223,9 +206,9 @@ A `SideBar` object is created, typically within the parent GUI (e.g., an `Entity
 
 ## Data Flow of Filters
 
-### Collecting GUI Values
+### Collecting gui Values
 
-- Each filter box provides a method `getGuiValues()` that collects the current values from its GUI components.
+- Each filter box provides a method `getGuiValues()` that collects the current values from its gui components.
 - For example, `Box_ShotData.getGuiValues()` gathers values from text search inputs, tag selections, and other filter widgets.
 
   ```python
@@ -237,14 +220,14 @@ A `SideBar` object is created, typically within the parent GUI (e.g., an `Entity
 
 ### Constructing Filter Conditions
 
-- The `getCondition()` method in each filter box constructs filter conditions based on the collected GUI values.
+- The `getCondition()` method in each filter box constructs filter conditions based on the collected gui values.
 - Conditions are structured as dicts with operators and values that can be used in queries.
 - Special handling is implemented for different types of filters, such as assets, tags, and text searches.
 
   ```python
   def getCondition(self, caller='?'):
       entries = []
-      # ... construct conditions based on GUI values ...
+      # ... construct conditions based on gui values ...
       if entries:
           filters = {
               'operator': 'all',
@@ -271,11 +254,12 @@ A `SideBar` object is created, typically within the parent GUI (e.g., an `Entity
       return filters
   ```
 
+
 ### Triggering Data Reloads
 
 - When filters change, the sidebar emits the `sidebar_filters_changed` signal.
-- The parent GUI listens for this signal and retrieves the updated filters.
-- The parent GUI then performs data queries or updates its display based on the new filters.
+- The parent gui listens for this signal and retrieves the updated filters.
+- The parent gui then performs data queries or updates its display based on the new filters.
 
   ```python
   def onChanged_filters(self, *x):
@@ -375,11 +359,11 @@ A `SideBar` object is created, typically within the parent GUI (e.g., an `Entity
 
 ---
 
-## How the Sidebar Triggers Loads in Its Parent GUI
+## How the Sidebar Triggers Loads in Its Parent gui
 
 - When a filter changes, the sidebar emits the `sidebar_filters_changed` signal via `_emit_filters_changed()`.
-- The parent GUI listens to this signal and calls `getSidebarFilters()` to retrieve the current filters.
-- The parent GUI then uses these filters to query data and update the display.
+- The parent gui listens to this signal and calls `getSidebarFilters()` to retrieve the current filters.
+- The parent gui then uses these filters to query data and update the display.
 
   ```python
   def _emit_filters_changed(self, *x):
@@ -392,7 +376,7 @@ A `SideBar` object is created, typically within the parent GUI (e.g., an `Entity
 
 ### Collecting Values
 
-- GUI values are collected from filter boxes using methods like `getGuiValues()` and `getCondition()`.
+- gui values are collected from filter boxes using methods like `getGuiValues()` and `getCondition()`.
 - Values include selected options, text inputs, and other user interactions.
 
   ```python
@@ -410,7 +394,7 @@ A `SideBar` object is created, typically within the parent GUI (e.g., an `Entity
   ```python
   def getCondition(self, caller='?'):
       entries = []
-      # ... build conditions based on GUI values ...
+      # ... build conditions based on gui values ...
       if entries:
           filters = {
               'operator': 'all',
@@ -442,15 +426,15 @@ The `Box_ShotData` class is an example of how to implement a filter box within t
 ### Purpose
 
 - Provide specific filtering options for shot data, including assets, tags, and text search.
-- Demonstrate how to collect GUI values and construct filter conditions.
+- Demonstrate how to collect gui values and construct filter conditions.
 
 ### Key Methods
 
 - `__init__()`: Initializes the box with project-specific data.
-- `buildBox()`: Builds the GUI components, including tags and text search widgets.
+- `buildBox()`: Builds the gui components, including tags and text search widgets.
 - `_getFilterRowConfigs()`: Defines filter rows based on assets from the project.
-- `getGuiValues()`: Retrieves current values from GUI components.
-- `getCondition()`: Constructs filter conditions based on GUI values.
+- `getGuiValues()`: Retrieves current values from gui components.
+- `getCondition()`: Constructs filter conditions based on gui values.
 
 ### How Filters are Constructed
 
@@ -490,8 +474,8 @@ def getCondition(self, caller='?'):
 
 ## Conclusion
 
-The `SideBar` module provides a flexible and extensible way to build filterable sidebars in a GUI application. By defining filter boxes and their configurations, connecting signals, and handling preferences, it allows users to interactively filter data displayed in the parent GUI. The data flow from GUI inputs to constructed filters and the interaction with the parent GUI ensures that the application remains responsive to user inputs.
+The `SideBar` module provides a flexible and extensible way to build filterable sidebars in a gui application. By defining filter boxes and their configurations, connecting signals, and handling preferences, it allows users to interactively filter data displayed in the parent gui. The data flow from gui inputs to constructed filters and the interaction with the parent gui ensures that the application remains responsive to user inputs.
 
 ---
 
-This documentation covers the lifecycle of the sidebar, how configurations are set up, how GUIs are built, preferences are loaded and saved, how the sidebar triggers updates in the parent GUI, and how filters are constructed from GUI inputs. Classes and their main methods are listed, with their responsibilities clearly defined.
+This documentation covers the lifecycle of the sidebar, how configurations are set up, how GUIs are built, preferences are loaded and saved, how the sidebar triggers updates in the parent gui, and how filters are constructed from gui inputs. Classes and their main methods are listed, with their responsibilities clearly defined.

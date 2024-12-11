@@ -554,7 +554,7 @@ class EntityPage_Gui(object):
 	def _buildPageLayout(self):
 		"""
 		Initialize the `PageLayout`, which sets up the primary layout of the page.
-		Hides the sidebar if it isn\t meant to be visible.
+		Hides the sidebar if it isn't meant to be visible.
 		"""
 		self._log.debug('/START _buildPageLayout (%s)' % (self.parentName2018))
 		pageConfig = self.config_page

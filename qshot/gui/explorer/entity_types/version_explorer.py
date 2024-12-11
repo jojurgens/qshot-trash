@@ -1,4 +1,4 @@
-import time
+import os, time
 from qshot.qt import all as qt
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.qthelpers as qth

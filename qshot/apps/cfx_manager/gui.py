@@ -521,17 +521,17 @@ class Dialog(qt.QDialog):
                 '   Write USDA  ',
                 default = True,
                 toolTip = 'Writes USDA file and saves to Qshot',
-                clicked = lambda: self.write.emit('fullgass', self.seqname, self.data)
+                clicked = lambda: self.write.emit(self.app.project, self.seqname, self.data)
             )
             qtw.PushButton(
                 '  Save to Qshot  ',
                 toolTip = 'Saves to Qshot without writing no HDA',
-                clicked = lambda: self.save.emit('fullgass', self.seqname, self.data)
+                clicked = lambda: self.save.emit(self.app.project, self.seqname, self.data)
             )
             qtw.PushButton(
                 ' Reset ',
                 toolTip = 'Delets any previous settings from Qshot database',
-                clicked = lambda: self.reset.emit('fullgass', self.seqname, self.data)
+                clicked = lambda: self.reset.emit(self.app.project, self.seqname, self.data)
             )
             qtw.PushButton(
                 ' Cancel ',

@@ -681,6 +681,8 @@ def get_app_strict(widget):
 def connect_to_app2(widget, app=None, name='', persistent=True):
 	#if not app:
 	#	app = get_app_from_parent(widget)
+	if app==666:
+		return
 	if not app:
 		raise TypeError('app is None')
 

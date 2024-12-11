@@ -45,7 +45,7 @@ and functions to retrieve statuses based on entity types and projects.
 
 """
 from __future__ import division
-from qshot.qsix	import basestring, long, map2
+from qshot.qsix	import basestring, long
 
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',
@@ -367,8 +367,12 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 			# (Qube statuses on various render steps, for example)
 			codes = []
 			for stp, statuses in task_statuses.items():
-				codes.extend(statuses)
-			codes = sorted(set(map2(str, codes)))
+				if stp == 'editotial':
+					# This step has a lot of custom statuses we don\t want to show elsewhere
+					pass
+				else:
+					codes.extend(statuses)
+			codes = sorted(set(map(str, codes)))
 		else:
 			codes = task_statuses.get(step)
 		if not codes:

@@ -1,4 +1,4 @@
-
+from __future__ import annotations
 import qshot.qt.all as qt
 from qshot.apps.cfx_manager import reader as cfx_reader
 from qshot.apps.cfx_manager import data as cfx_data
@@ -14,11 +14,11 @@ class CFxManager(object):
             self.gui = None
 
 
-    def doDingDong(self, sequence: dict):
-        seqname = sequence['code']
-
+    def doDingDong(self, sequence: dict) -> None:
         # Load qcache data
-        qcache_data = cfx_reader.read_qcache_assetlists('fullgass', seqname)
+        qcache_data = cfx_reader.read_qcache_assetlists(
+		    sequence['projectname'], sequence['code']
+		)
         if not qcache_data and self.window:
             self.window.populate([])
             return
@@ -65,11 +65,11 @@ from qshot import api
 from qshot import Path as QPath
 from qshot.lib.qtemplates.pathobject import PathTemplate
 
-def read_qcache_assetlists(project, seq):
+def read_qcache_assetlists(project: str, seq: str) -> dict[str, dict]:
 	"""
 	Extracts asset data from the qcache folder for given project/sequence.
 
-	Returns data formaytted like this: ::
+	Returns data formatted like this: ::
 
 	    {
 	    	'q005.0_s001.0': {'assets': ['ludvig', 'solan'], 'exists': True},
@@ -87,7 +87,9 @@ def read_qcache_assetlists(project, seq):
 	ppaths = PathTemplate(shots[0].project.path_root, seq=seq)
 	shotdata = {}
 	for s in shots: # s=shots[0]
-		cachefile = ppaths.cache(step='animcache', shot=s.code, version='latest', ext='qcache')
+		cachefile = ppaths.cache(
+		    step='animcache', shot=s.code, version='latest', ext='qcache'
+		    ) # type: QPath
 		if cachefile.exists():
 			text = cachefile.read()
 			data = eval(text) # jesus

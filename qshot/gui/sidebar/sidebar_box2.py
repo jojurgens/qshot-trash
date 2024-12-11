@@ -5,14 +5,10 @@ from qshot.qsix import basestring, unicode, range2
 q = QtGui
 
 import qshot
-from qshot import api
-from qshot import icons2 as qicons
 from qshot import constants as c
 from qshot import loggers
 import qshot.config as CONFIG
-import qshot.qgrid.methods as qgrid_methods
 import qshot.qt.qthelpers as qth
-import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.widgets.lineEdit as qtline
 import qshot.gui.sidebar.sidebar_comborow as comborow
 import qshot.gui.sidebar.sidebar_widgets as sbwidgets
@@ -21,14 +17,35 @@ import qshot.qt.style
 
 _PREFSLOG = loggers.getLogger('qshot.SETTINGS_GET.sidebar_box')
 
+if qshot.TYPE_CHECKING:
+	from typing import Optional as opt
+	from qshot.gui.sidebar import sidebar
+	from qshot.gui.pages.page_config import PageConfig
+
 class Box2(q.QFrame):
+	""" Base class for Filter Boxes used in sidebars. It includes mechanisms
+	for managing its widgets, emitting signals, and applying preferences.
+
+	When the filters in the current box are changed by the user, it emits
+	`signal_box_changed_2015` and/or `signal_boxChanged_2018`. There will
+	probably be another implementation of this during 2025!
+	"""
+	# Most of this class is unchanged since 2015/18
+
 	signal_box_changed_2015 = QtCore.Signal(object)
 	signal_boxChanged_2018 = QtCore.Signal()
 	signal_command_from_box = QtCore.Signal(str, dict)
 	_boxType = None
 
-	def __init__(self, parent, boxObjectName, config_page,
-	             appPrefsPassToBox=None, height=None, **swallow):
+	def __init__(
+			self,
+			parent, # type: sidebar.SideBarGui | QtGui.QWidget
+			boxObjectName, # type: str
+			config_page, # type: op[PageConfig]
+			appPrefsPassToBox=None, # type: opt[dict]
+			height=None, # type: opt[int]
+			**swallow
+		):
 		self._log = loggers.getLogger('qshot.gui.SIDEBAR.Box2.%s' % self.__class__.__name__)
 		super(Box2, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -53,6 +70,7 @@ class Box2(q.QFrame):
 		self._log.nag("Box2.__init__ DONE (%s)" % boxObjectName)
 
 	def buildBox(self):
+		"""Set up the main layout for the box."""
 		if hasattr(self, 'build'):
 			qshot.RAISE_HELL('buildBox')
 		self.mainLayout = q.QVBoxLayout(self)
@@ -60,6 +78,7 @@ class Box2(q.QFrame):
 		self.setLayout(self.mainLayout)
 
 	def _buildDebugBar(self):
+		"""Add a debug bar to the layout if debugging is enabled."""
 		if not CONFIG.debug2.sidebarBoxes_saveRestoreButtons:
 			return
 		if qshot.DEV2022:
@@ -67,34 +86,39 @@ class Box2(q.QFrame):
 			self.debugWidget.setObjectName(self.objectName()+'/DebugWidget-@e9213')
 			self.mainLayout.addWidget(self.debugWidget)
 
-	def __filters(self): pass
+	if qshot._NAVIGATION_HELPER:
+		def __filters(self): pass
 
 	def getCondition(self, caller=''):
+		"""Retrieve the current filtering condition."""
 		filters = self.getBoxFilters()
 		if not filters:
 			return {}
 		condition = {
-	            'operator': 'all',
-	            '_hello': self.objectName()+'/e891',
-	            'conditions': filters
-	        }
+			'operator': 'all',
+			'_hello': self.objectName()+'/e891',
+			'conditions': filters
+		}
 		condition.update(self.extraFilterData())
 		return condition
 
 	def hasFilters(self):
+		"""Check if the box has active filters."""
 		return self.getCondition('hasFilters') != {}
 
 	def extraFilterData(self):
-		qshot.RAISE_HELL('Well, hello there')
+		"""Provide additional data for filtering. Only implemented by Box_SeqList"""
 		return {}
 
 	def __misc(self): pass
 
 	def onChanged(self, *x):
+		"""Emit ``signal_box_changed_2015`` indicating the box state has changed."""
 		self._log.debug('')
 		self.signal_box_changed_2015.emit('abcde')
 
 	def clearSelection(self, blockSignals=False):
+		"""Clear all widget selections and optionally suppress signals."""
 		self._log.debug('')
 		widgets = (list(self.widgets.values())
 				   if isinstance(self.widgets, dict) else self.widgets)
@@ -115,6 +139,8 @@ class Box2(q.QFrame):
 			self.onChanged()
 
 	def _add_label_widget_pair(self, label, widget, clearButton=False):
+		"""Deprecated: Add a labeled widget pair to the layout."""
+		# Deprecated 2022-04
 		qshot.RAISE_HELL('Well, hello there')
 		self._log.nag('')
 		row = _WidgetRow(self, label, widget, clearButton)
@@ -123,11 +149,12 @@ class Box2(q.QFrame):
 		return row
 
 	def _hackSaveJustThisBox(self):
-		qshot.RAISE_HELL('Well, hello there')
+		"""Trigger saving settings for this box only. Only used by DebugWidget"""
 		_PREFSLOG.debug('Save just one box hack')
 		self._appPrefsPassToBox = self.getBoxSettings()
 
 	def getBoxSettings(self, updateBoxPrefs=None):
+		"""Retrieve and optionally update the current box gui preferences."""
 		# The box settings are passed from sidebar to each box when it is built.
 		# When settings are saved on the sidebar - or when only the settings for
 		# the current box is saved - we need to update this local dict as well.
@@ -146,6 +173,7 @@ class Box2(q.QFrame):
 		return settings
 
 	def _getSettingsData(self):
+		"""Gather GUI-related values for saving settings."""
 		values = self.getGuiValues()
 		values['-hello/Box2._getSettingsData'] = self.objectName()
 		return values
@@ -153,6 +181,11 @@ class Box2(q.QFrame):
 
 
 class _WidgetRow(q.QFrame):
+	"""`
+	Only used by Box.2_WidgetRow` (seprecated 2022-04). Pairs a
+	label with a widget, optionally adding a clear button. It simplifies
+	adding labeled inputs to a filter box.
+	"""
 	def __init__(self, parent, text, widget, clearButton=False):
 		super(_WidgetRow, self).__init__(parent)
 		self._initialWidgetWidth = 0
@@ -174,7 +207,10 @@ class _WidgetRow(q.QFrame):
 
 
 class ComboFilterBox(Box2):
-	"""Box with rows of label, combo and clear/negate buttons"""
+	"""
+	Box with rows of label, combo and clear/negate buttons.
+	Extends `qshot.gui.sidebar.sidebar_box2.Box2`.
+	"""
 	_boxType = 'ComboRows'
 	# Only used by Box_ShotData - can probably use it for more
 

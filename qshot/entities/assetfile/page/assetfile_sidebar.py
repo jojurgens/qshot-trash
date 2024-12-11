@@ -141,7 +141,14 @@ class MainSideBar(sidebar.SideBar):
 	def getSidebarFilters(self, caller='', extraFilters=None): # overridden by task_sidebar
 		self._log.debug('%s-SideBar.get_filters() - called from %s' \
 		           % (self.config_page['page_type'], caller))
-		return sbf.getSidebarFilters(self, caller, extraFilters)
+		filters = sbf.getSidebarFilters(self, caller, extraFilters)
+
+		if qshot.DEBUGMODE:
+			super_filters = super(MainSideBar, self).getSidebarFilters(caller)
+			if filters != super_filters:
+				qshot.RAISE_HELL('filters mismatch')
+		return filters
+
 
 if 1:
 	SideBar = SideBarTabWidget

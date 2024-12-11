@@ -40,7 +40,7 @@ class CFxManager(object):
 		#saved_data = Stuff.find(Stuff.link_type=='Sequence', Stuff.link_id==sequence['id'])
 
 		# Load qcache data
-		qcache_data = cfx_reader.read_qcache_assetlists('fullgass', seqname)
+		qcache_data = cfx_reader.read_qcache_assetlists(self.project.code, seqname)
 		if not qcache_data and self.window:
 			self.window.clear()
 			return

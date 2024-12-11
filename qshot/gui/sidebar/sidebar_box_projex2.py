@@ -47,6 +47,8 @@ MAIN_COLUMN = 1
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
 
 if qshot.TYPE_CHECKING:
+	import qshot._typing as t
+	from typing import Callable
 	from qshot._typing import *
 	import qshot.gui.sidebar.sidebar
 	import PySide2.QtCore
@@ -76,20 +78,20 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 
 	def __init__(
-	        self,
-	        parent, # type: QtGui.QWidget | qshot.gui.sidebar.sidebar.SideBarGui
-	        what = '', # usually column that is used when returning condition, I think
-	        values = None, # type: list | None # deprecated?
-	        dataGetter = None, # type: Callable | None
-	        height = None, # type: int | None
-	        boxObjectName = '',
-	        setHeightFromItemCount = True,
-	        maximumHeight = None, # type: int | None
-	        appPrefsPassToBox = None, # type: dict | None
-	        config_page = None, # type: PageConfig | None
-	        showFilterBar = True,
-	        **kwargs
-	    ):
+		    self,
+		    parent, # type: QtGui.QWidget | qshot.gui.sidebar.sidebar.SideBarGui
+		    what = '', # usually column that is used when returning condition, I think
+		    values = None, # type: list | None # deprecated?
+		    dataGetter = None, # type: Callable | None
+		    height = None, # type: int | None
+		    boxObjectName = '',
+		    setHeightFromItemCount = True,
+		    maximumHeight = None, # type: int | None
+		    appPrefsPassToBox = None, # type: dict | None
+		    config_page = None, # type: t.PageConfig | None
+		    showFilterBar = True,
+		    **kwargs
+		):
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 

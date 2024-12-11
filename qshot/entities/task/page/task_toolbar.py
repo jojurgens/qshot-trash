@@ -1,13 +1,9 @@
-import time
+
 from qshot import api
-from qshot.qt import QtCore, QtGui, Qt
-import qshot.config as CONFIG
-import qshot.icons2 as qicons
+from qshot.qt import QtCore, QtGui
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
-import qshot.gui.widgets as widgets
 import qshot.gui.tooltips
-import qshot.lib.helpers as h
 
 
 class ToolBar(tb3.ToolBar, playback.PlaybackButtons):

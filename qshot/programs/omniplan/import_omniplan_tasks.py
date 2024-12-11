@@ -2,6 +2,40 @@
 Module for synchronizing tasks and user assignments between OmniPlan CSV data
 and Qshot database tasks.
 
+
+- Ensure OmniPlan tasks contain the correct custom fields that map directly to Qshot tasks:
+  - `qID`: The Qshot task ID. This must match an existing Qshot task (check the *Auditing/Id* column in the Qshot task page).
+  - `Assigned`: The user’s *OmniPlan Name* as it appears in Qshot. Must match one existing Qshot user.
+  - `Start` and `End`: Dates in formats accepted by the importer (e.g. `dd/mm/yyyy`).
+
+  The following can be left out, though Qshot will show a warning
+  - `qSeqCode`: The sequence code from Qshot. This must match how sequences are named in Qshot.
+  - `qStep`: The Qshot step name. Must match the step naming used in Qshot.
+
+- Confirm that each OmniPlan task you want to sync has a valid `qID`. Do not rely on task names alone; the importer matches tasks *only* by `qID`.
+
+- Keep OmniPlan user assignments consistent with the exact user short names as set in Qshot.
+- If a user name in OmniPlan differs from Qshot, it won’t sync. Update the **OmniPlan Username** column on the Admin/User page in Qshot.
+
+- Before exporting from OmniPlan, review:
+  - Each relevant task line includes `qID`.
+  - Dates are correct and formatted correctly.
+  - Users and steps are spelled exactly as they appear in Qshot.
+
+- When the CSV is imported, tasks with matching IDs and codes update automatically:
+  - Existing Qshot task user assignments update to match OmniPlan’s `Assigned` user.
+  - Start and end dates in Qshot adjust to match OmniPlan’s `Start` and `End`.
+  - Tasks without matching users or steps remain unchanged.
+
+- If issues occur, check the messages sjhown in the comman window by the importer, and check against the CSV content. Adjust any non-matching fields in OmniPlan and export again.
+
+- After running the importer, a summary of changes is logged. Examine these logs to confirm that tasks and assignments updated as intended.
+
+The importer saves an undo log in case something goes very wrong, but the actual undo functionality has not been implemented yet.
+
+------------------------------------------------------------------------------------------
+
+
 Features:
 - Reads OmniPlan task data from CSV files and maps them to Qshot tasks.
 - Synchronizes user assignments and task dates.
