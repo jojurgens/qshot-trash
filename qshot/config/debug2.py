@@ -37,6 +37,7 @@ class DEBUGGERI:
 	tooltips_extra_info = DEBUGMODE
 	split_entpage_gui = DEBUGMODE
 	remove_pagelayout_debug = DEBUGMODE
+	accordion2 = DEBUGMODE
 	replace_old_tabwidget = DEBUGMODE
 	refactor_tabwidget_collapse = DEBUGMODE
 
