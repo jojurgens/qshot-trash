@@ -35,6 +35,8 @@ class DEBUGGERI:
 	show_retire = DEBUGMODE
 	tooltips_actions = DEBUGMODE
 	tooltips_extra_info = DEBUGMODE
+	split_entpage_gui = DEBUGMODE
+	remove_pagelayout_debug = DEBUGMODE
 
 class PRINTING(object):
 	enabled = False

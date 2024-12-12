@@ -388,8 +388,14 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			return testingMenu
 		self.testingMenu = _addTestingMenu(self)
 
-		from .pages.entity_page_gui import PageDebugMenu
-		self.pageDebugMenu = PageDebugMenu(self, self.mainWindow)
+
+
+		if qshot.debug.DEBUGGERI.split_entpage_gui:
+			from qshot.gui.pages import entity_page_gui_split as entity_page_gui
+		else:
+			from qshot.gui.pages import entity_page_gui
+
+		self.pageDebugMenu = entity_page_gui.PageDebugMenu(self, self.mainWindow)
 		self.pageDebugMenu.setTitle('Gui Debug')
 		self.addMenu(self.pageDebugMenu)
 

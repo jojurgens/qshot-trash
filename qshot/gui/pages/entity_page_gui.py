@@ -86,8 +86,12 @@ from qshot.gui.pages import page_config
 
 from . import get_page_module
 from . import entity_grid as entity_grid
-from . import page_layout as page_layout
 from . import entity_page as entity_page
+
+if qshot.debug.DEBUGGERI.remove_pagelayout_debug:
+	from qshot.gui.pages import page_layout_clean as page_layout
+else:
+	from qshot.gui.pages import page_layout
 
 
 class PanelManager(object):

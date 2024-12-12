@@ -62,28 +62,27 @@ from . import entity_grid
 from . import entity_grid_save_refactor
 
 if qshot.TYPE_CHECKING:
-	from typing import Optional as opt
-	import qshot.qt
-	import qshot.gui.main_config
-	import qshot.gui.pages.entity_page_gui
-	from qshot.api.typehint_helpers import ProjectObject
-	from qshot.entities.note.note_application import NoteGuiApp
-	from . import entity_page_gui
-	from PySide2.QtCore import SignalInstance
-	from qshot.gui.pages.page_layout import PageLayout
-	from qshot.gui.pages._stuff import EntityPage_mainWidget
-	from qshot.entities.shot.page.shot_sidebar import SideBar
-	from qshot.entities.shot.page.shot_toolbar import ToolBar
-	from qshot.gui.pages.entity_grid import PageGrid
-	from qshot.gui.pages.entity_page_gui import EntityPage_Gui, PanelManager, HappyPanels
-	from qshot.gui.pages.entity_grid_load import GridLoader
-	from qshot.gui.pages.tabs.tabwidget import EntityTabWidget
-	from qshot.gui.main_config import GuiConfig
-	from qshot.gui.pages.page_config import PageConfig
-	from qshot.application import QshotApp
-	from qshot.api.entitylist import ProjectEntity
-	from qshot.gui.main import QshotWindow
-	from qshot.qgrid2.data import DisplayData
+	from typing import Optional as opt                          # type: ignore # noqa
+	import qshot.qt                                             # type: ignore # noqa
+	import qshot.gui.main_config                                # type: ignore # noqa
+	import qshot.gui.pages.entity_page_gui                      # type: ignore # noqa
+	from qshot.api.typehint_helpers import ProjectObject        # type: ignore # noqa
+	from qshot.entities.note.note_application import NoteGuiApp # type: ignore # noqa
+	from . import entity_page_gui                               # type: ignore # noqa
+	from PySide2.QtCore import SignalInstance                   # type: ignore # noqa
+	from qshot.gui.pages.page_layout import PageLayout          # type: ignore # noqa
+	from qshot.gui.pages._stuff import EntityPage_mainWidget    # type: ignore # noqa
+	from qshot.entities.shot.page.shot_sidebar import SideBar   # type: ignore # noqa
+	from qshot.entities.shot.page.shot_toolbar import ToolBar   # type: ignore # noqa
+	from qshot.gui.pages.entity_grid import PageGrid            # type: ignore # noqa
+	from qshot.gui.pages.entity_grid_load import GridLoader     # type: ignore # noqa
+	from qshot.gui.pages.tabs.tabwidget import EntityTabWidget  # type: ignore # noqa
+	from qshot.gui.main_config import GuiConfig                 # type: ignore # noqa
+	from qshot.gui.pages.page_config import PageConfig          # type: ignore # noqa
+	from qshot.application import QshotApp                      # type: ignore # noqa
+	from qshot.api.entitylist import ProjectEntity              # type: ignore # noqa
+	from qshot.gui.main import QshotWindow                      # type: ignore # noqa
+	from qshot.qgrid2.data import DisplayData                   # type: ignore # noqa
 
 # todo:
 # REMOVE signal_set_task_value, set_task_multiple_values, etc
@@ -340,7 +339,7 @@ class EntityPage(object):
         Args:
             - `parent`: The parent `QWidget`.
             - `app`: The Qshot application instance.
-            - `project`:: The project object (a `ProjectEntity` or a placeholder dict for pages that aren\t linked to any project).
+            - `project`:: The project object (a `ProjectEntity` or a placeholder dict for pages that aren't linked to any project).
             - `app_id`: `tuple[str, str]`
             - `config_page`: `page_config.PageConfig`
             - `gridConfig`: Grid configuration dict.
@@ -511,7 +510,11 @@ class EntityPage(object):
 
 	def _doBuildPage(self, subtabNameHack=False):
 		# type: (bool) -> None
-		from . import entity_page_gui
+		if qshot.debug.DEBUGGERI.split_entpage_gui:
+			from qshot.gui.pages import entity_page_gui_split as entity_page_gui
+		else:
+			from qshot.gui.pages import entity_page_gui
+
 		guiClass = (
 			self._config_overrides.get(c.PAGE_CLASSES, {}).get('gui')
 			or entity_page_gui.EntityPage_Gui
