@@ -86,7 +86,12 @@ import qshot.qt.qtwidgets2 as qtw2
 
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.stateful2 import StatefulSplitter as StatefulSplitter2
-from qshot.qt.widgets.stateful2 import StatefulTabWidget
+
+if qshot.debug.DEBUGGERI.replace_old_tabwidget:
+	from qshot.qt.widgets.tabwidget import FunkyTabWidget as StatefulTabWidget
+else:
+	from qshot.qt.widgets.stateful2 import StatefulTabWidget
+
 from qshot.qsix import map2
 if TYPE_CHECKING:
 	import qshot.core.application

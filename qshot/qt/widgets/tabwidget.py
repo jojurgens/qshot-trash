@@ -9,9 +9,9 @@ if qshot.TYPE_CHECKING:
 	from qshot.gui.pages import _stuff
 	from  qshot.core import application, app_2022
 
-class FunkyTabWidget(QtGui.QTabWidget, stateful2.StatefulWidget):
+class FunkyTabWidgetOld(QtGui.QTabWidget, stateful2.StatefulWidget):
 	# Extracting this from stateful2.StatefulTabWidget
-	_log = loggers.getLogger(__name__+'.FunkyTabWidget')
+	_log = loggers.getLogger(__name__+'.FunkyTabWidgetOld')
 
 	def __init__(
 		    self,
@@ -279,6 +279,13 @@ class FunkyTabWidget(QtGui.QTabWidget, stateful2.StatefulWidget):
 			if self.maximumWidth() < 100:
 				self.setMaximumWidth(123456)
 				self._log.nag('OUCH IN THE EAST')
+
+
+
+if qshot.debug.DEBUGGERI.refactor_tabwidget_collapse:
+	from qshot.qt.widgets.tabwidget2 import FunkyTabWidgetNew as FunkyTabWidget
+else:
+	FunkyTabWidget = FunkyTabWidgetOld
 
 
 class TabBarWithTearoffButton(QtGui.QTabBar):
