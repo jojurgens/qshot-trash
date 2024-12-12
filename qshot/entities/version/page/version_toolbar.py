@@ -19,20 +19,26 @@ _BUTTON_CSS = """
      QPushButton:hover {background-color: rgb(99,99,99);}
      QPushButton:pressed {background-color: rgb(99,99,99));}"""
 
-class ToolBar(tb3.ToolBar,
-              playback.PlaybackButtons):
+
+class ToolBar(tb3.ToolbarWithFilters, playback.PlaybackButtons):
+	_filterColumns = ['step']
 
 	play          = QtCore.pyqtSignal()
 	play_selected = QtCore.pyqtSignal()
-	signal_toolbar_step_selected = QtCore.pyqtSignal(list)
 
 	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def _addToolBarItems(self):
-		self._log.debug('')
-		qth.createSpacer(self.mainLayout, 10, 1, False)
+		super(ToolBar, self)._addToolBarItems()
 
-		if self.project['code']=='all_versions':
+		if self.config_page['is_subtab']:
+			self.addWidget(QtGui.QLabel(' '))
+			self.skipPurged = QtGui.QCheckBox('Hide Purged')
+			self.skipPurged.setChecked(True)
+			self.skipPurged.clicked.connect(lambda *x: self.filtersChanged.emit({}))
+			self.addWidget(self.skipPurged)
+
+		elif self.project['code']=='all_versions':
 			for label, dateRange, color in (
 				(' This Month ', 'this_month', 'grey'),
 				(' This Week ', 'this_week', 'grey'),
@@ -50,65 +56,3 @@ class ToolBar(tb3.ToolBar,
 		self.addPlaySelectedButton(None, self.mainLayout, label='')
 		self.addQuickPlayButton(None, self.mainLayout, label='')
 		self.addPlaybackOptionsButton()
-
-		if self.config_page['is_subtab']:
-			self.addWidget(QtGui.QLabel('   Step: '))
-			self.stepCombo = self.addStepCombo()
-
-			self.addWidget(QtGui.QLabel(' '))
-			self.skipPurged = QtGui.QCheckBox('Hide Purged')
-			self.skipPurged.setChecked(True)
-			self.skipPurged.clicked.connect(lambda *x: self._onStepsSelected())
-			self.addWidget(self.skipPurged)
-		else:
-			self.stepCombo = None
-
-		if dbconfig.show_qube_page.getbool(self.config_page.project['id']):
-			qth.createSpacer(self.mainLayout, 10, 1, False)
-			self.renderDialogButton = \
-				qtw.PushButton(self, 'Renders',
-							   icon=qicons.apps.qube,
-							   clicked = lambda *x: self.signal_command.emit('showRenderDialog', {}),
-							   parentLayout=self)
-		qth.createSpacer(self.mainLayout, 10, 1, True)
-
-	def addStepCombo(self):
-		steps = config_tasks.get_steps('Shot',
-		                                self.config_page['projectname'],
-		                                playable=True)
-		combo = statusCombo.IconCheckBoxCombo(self, steps,
-		                                      objectName2018=self.objectName()+'/StatusCombo')
-		combo.finishedEditing.connect(lambda *x: self._onStepsSelected())
-		combo.setFixedWidth(70)
-		combo.view().setMinimumWidth(140)
-		self.addWidget(combo)
-
-		previously_selected_steps = self.get_saved_settings()
-		if previously_selected_steps:
-			combo._setCheckboxComboValues(previously_selected_steps, blockSignals=True)
-		return combo
-
-	def _onStepsSelected(self, *x):
-		values = self.stepCombo.getCheckedData()
-		if not values and self.stepCombo.text():
-			# hack @982392 - checkBoxes are broken
-			values = [self.stepCombo.text()]
-		self.signal_toolbar_step_selected.emit(values)
-
-	def save_settings(self):
-		if getattr(self, 'stepCombo', None) is not None:
-			values = self.stepCombo.getCheckedData()
-			values = [x['code'] for x in values]
-
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('widgets///'+self._WIDGET_NAME+'/steps', values)
-
-	def get_saved_settings(self):
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value('widgets///'+self._WIDGET_NAME+'/steps', [])
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	tb = ToolBar(None, None)
-	tb.show()
-	qapp.exec_()
