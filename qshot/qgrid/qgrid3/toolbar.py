@@ -17,11 +17,13 @@ import qshot.config as QCONFIG
 import qshot.qt.style as qtstyle
 from . import menus as qgrid_menus
 
-_WIDTH = 193
 _INDIVIDUAL_BUTTONS = True
 _TIP = QCONFIG._set_tooltip
-_FLAT = False
 _ICON_SIZE = 'small'
+
+if qshot.TYPE_CHECKING:
+	from qshot.gui.toolbar3 import ToolBar
+	from qshot import qgrid
 
 class ViewButtonsController(QtCore.QObject):
 	signal_setView = QtCore.pyqtSignal(str)
@@ -30,6 +32,7 @@ class ViewButtonsController(QtCore.QObject):
 	signal_from_qgrid_toolbar = QtCore.Signal(str, object)
 
 	def __init__(self, parent, viewController, gridViews):
+		# type: (ToolBar, qgrid.Controller, str) -> None
 		super(ViewButtonsController, self).__init__(parent)
 
 		self.menuButton = ViewMenuButton(parent)
@@ -57,6 +60,7 @@ class ViewButtonsController(QtCore.QObject):
 		self.buttons['setView_cards'].hide() # completely broken html templates, fuck it for now
 
 	def _setupButtons(self, viewController):
+		# type: (qgrid.Controller) -> None
 		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
 			for name, what in [('setView_grid', 'gridView'),
 			                   ('setviewLayout_box', 'boxView'),
@@ -67,7 +71,8 @@ class ViewButtonsController(QtCore.QObject):
 			# signal_reload_grid is emitted from toolbar
 			butts['reload'].clicked[bool].connect(lambda x: \
 		                                          self.parent().signal_reload_grid.emit())
-			## column vis menu
+
+			# Visibility menu
 			colMenu = qgrid_menus.ColumnsMenu(self.buttonWidget,
 			                                  viewController.appGrid,
 			                                  viewController.COLUMNS,
@@ -82,7 +87,7 @@ class ViewButtonsController(QtCore.QObject):
 			butts['setColumnVisibility'].setMenu(colMenu)
 
 			# -----------------------------------------------------------------
-			# column vis menu
+			# Sort menu
 			sortMenu = qgrid_menus.SortingMenu(self.buttonWidget,
 											   viewController.appGrid,
 											   viewController.COLUMNS,
@@ -95,7 +100,7 @@ class ViewButtonsController(QtCore.QObject):
 
 			# -----------------------------------------------------------------
 
-			# groupingMenu
+			# Grouping menu
 			groupMenu = qgrid_menus.GroupingMenu(self.buttonWidget,
 												 viewController.appGrid,
 												 viewController.COLUMNS, '',

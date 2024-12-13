@@ -484,12 +484,12 @@ class SpacerItem(QtGui.QSpacerItem, Base):
 		Base.__init__(self, **kwargs)
 
 
-def _demo():
+def _demo(parent=None):
 	def onClicked(*x):
 		print('clicked button %s' % x)
 
 	from qshot.qt import qtwidgets2 as qtw
-	with qtw.Widget() as widget:
+	with qtw.Widget(parent) as widget:
 		with qtw.VBoxLayout(objectName='1'):
 			qtw.PushButton('a1', objectName='a1',
 						   styleSheet='background:yellow',

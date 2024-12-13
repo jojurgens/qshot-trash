@@ -1,5 +1,5 @@
 import qshot
-if qshot._QGRID==2:
+if qshot.debug.DEBUGGERI.qgrid==2:
 	from  qshot.qgrid2.delegates.delegates_base import *
 else:
 	from  qshot.qgrid.qgrid3.delegates.delegates_base import *

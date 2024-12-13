@@ -2,7 +2,7 @@ import qshot
 from qshot.lib import qdebug
 import qshot.qgrid.formatters as frm
 from qshot.gui.widgets import value_widgets
-import qshot.qgrid2.formatters
+import qshot.qgrid.formatters
 from qshot.sql.model import TidsBiffen
 from qshot.sql.model import TaskWork, TaskGroup
 from qshot.apps.qclock.config import columnkeys as _

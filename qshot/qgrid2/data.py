@@ -74,7 +74,7 @@ class RowDataX(sdict):
 	_rowDataUpdate = lambda slf, *x, **xx: slf.update(secret='skdjkdj', *x, **xx)
 
 	def getRowData(self, index, item=None, colConfigX=None, **swallow):
-		# type:( QtCore.QModelIndex, qshot.qgrid2.TreeItem, columns.Column | None) -> tuple[qshot.qgrid.model.TreeItem, columns.Column, dict, dict]
+		# type:( QtCore.QModelIndex, qshot.qgrid.TreeItem, columns.Column | None) -> tuple[qshot.qgrid.model.TreeItem, columns.Column, dict, dict]
 
 		"""
 		Get the data that the grid and its delegates needs for each cell.

@@ -2,7 +2,6 @@ import qshot
 import qshot.qt.qthelpers as qth
 from qshot.qt import QtGui
 from qshot import qgrid
-import qshot.qgrid2.formatters
 from qshot.gui.widgets import value_widgets
 from qshot.apps.qclock.config import columnkeys as _
 

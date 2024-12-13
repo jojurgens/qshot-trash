@@ -19,8 +19,8 @@ class BETA:
 	playlist_save_tasks = True
 
 class DEBUGGERI:
+	qgrid = 3
 	app_cleanup = DEBUGMODE
-	assetfile_extra_audit_columns = DEBUGMODE
 	class_dicts = DEBUGMODE
 	debug_helpers = DEBUGMODE
 	debug_widgets = DEBUGMODE
@@ -28,18 +28,18 @@ class DEBUGGERI:
 	enable_edit = DEBUGMODE
 	extra_header_buttons = DEBUGMODE
 	include_testprojects = DEBUGMODE
-	is_dev_not_master = 'master' not in __file__
 	page_context_test = DEBUGMODE
 	show_extra_info = DEBUGMODE
 	show_project_details = DEBUGMODE
 	show_retire = DEBUGMODE
 	tooltips_actions = DEBUGMODE
 	tooltips_extra_info = DEBUGMODE
-	split_entpage_gui = DEBUGMODE
-	remove_pagelayout_debug = DEBUGMODE
-	accordion2 = DEBUGMODE
-	replace_old_tabwidget = DEBUGMODE
-	refactor_tabwidget_collapse = DEBUGMODE
+
+	split_entpage_gui           = False
+	remove_pagelayout_debug     = False
+	accordion2                  = False
+	replace_old_tabwidget       = False
+	refactor_tabwidget_collapse = False
 
 class PRINTING(object):
 	enabled = False

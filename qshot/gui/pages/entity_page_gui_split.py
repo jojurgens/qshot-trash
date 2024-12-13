@@ -756,15 +756,15 @@ class SidePanels1(object):
 		def tearOffCallback(widget):
 			if qshot._NAVIGATION_HELPER:
 				# Called from...
-				from qshot.qt.widgets.tabwidget import FunkyTabWidget
-				FunkyTabWidget.tearOff
+				from qshot.qt.widgets.tabwidget import FunkyTabWidget # noqa
+				FunkyTabWidget.tearOff # noqa
 			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
 		def restoreCallback(widget):
 			if qshot._NAVIGATION_HELPER:
 				# Called from...
-				from qshot.qt.widgets.tabwidget import FunkyTabWidget
-				FunkyTabWidget.restore
+				from qshot.qt.widgets.tabwidget import FunkyTabWidget # noqa
+				FunkyTabWidget.restore # noqa
 			self.page_layout.centerSplitter_bottomContentLayout.addWidget(widget)
 			self.page_layout.centerSplitter_bottomContentWidget.show()
 

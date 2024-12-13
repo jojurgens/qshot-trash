@@ -1222,20 +1222,21 @@ class _ViewBase(_DragDropMixin):
 	# We will be renaming these, so that methods will be named `indexes()`,
 	# not `getIndexes()`, etc
 
-	def cellUnderMouse(self):
+	def cellUnderMouse(self): # type: () -> dict|None
 		# not much used, and seems to fail when selecting the lowest part of a row
 		# 2023-03: Actually, this fails quite a lot with QClock rightclick
 		self = _cast(TreeView, self)
 
 		pos = QtGui.QCursor.pos()
 		localPos = self.mapFromGlobal(pos)
-		# print('Cursor pos: %s' % pos)
-		# print('Cursor mapped to view: %s' % localPos)
 
 		indexAt = self.indexAt(localPos)
 		if not indexAt.isValid():
 			return None
 		itemAt = indexAt.internalPointer()
+		if itemAt.isGroupingRow:
+			return None
+
 		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(
 			index2017=indexAt, caller='_ViewBase.cellUnderMouse'
 		)
@@ -1681,6 +1682,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 						  groupBy, sortBy, objectName2018)
 
 		self._resizeHelper = view_plugins.ResizeThumbnails(self)
+		self._initialShowHideColumn = {'hide': False, 'show': False}
 
 		self._log.debug('')
 		self.DELEGATE_WITH_EDITOR = None
@@ -1741,13 +1743,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 
 	def _setEditTriggers(self):
 		"""
-		NoEditTriggers	No editing possible.
-		CurrentChanged	Editing start whenever current item changes.
-		DoubleClicked	Editing starts when an item is double clicked.
-		SelectedClicked	Editing starts when clicking on an already selected item.
-		EditKeyPressed	Editing starts when the platform edit key has been pressed over an item.
-		AnyKeyPressed	Editing starts when any key is pressed over an item.
-		AllEditTriggers	Editing starts for all above actions.
+		- `NoEditTriggers`	No editing possible.
+		- `CurrentChanged`	Editing start whenever current item changes.
+		- `DoubleClicked`	Editing starts when an item is double clicked.
+		- `SelectedClicked`	Editing starts when clicking on an already selected item.
+		- `EditKeyPressed`	Editing starts when the platform edit key has been pressed over an item.
+		- `AnyKeyPressed`	Editing starts when any key is pressed over an item.
+		- `AllEditTriggers`	Editing starts for all above actions.
 		"""
 		app = self.getAppHack()
 		if app and hasattr(app, 'global_config'):
@@ -1779,7 +1781,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		header.setClickable(True) # pyqt5 deprecated? Use setSectionsClickable?
 		header.clicked.connect(self.sort)
 
-	def __click(self): pass
+	if qshot._NAVIGATION_HELPER:
+		def _CLICKING________(self): pass
 
 	def  scrollTo(self, index, hint):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#scrollTo"""
@@ -1991,6 +1994,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		super(TreeView, self).keyReleaseEvent(event)
 		#self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
+	if qshot._NAVIGATION_HELPER:
+		def _COLUMN_OPERATIONS_______(self): pass
+
 	def _columnHideHack(self, hidden=None): # devcrepate argument?
 		"""Stupid hack: can't show columns that are initially hidden, unless
 		they're *all* shown first. Deal with later. We could do insertColumns at
@@ -2025,18 +2031,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		self.header().setSortIndicator(clickedColumn['num'], Qt.AscendingOrder) # Not really necessary (PySide?)
 
 	def _setupHeaderMenu(self):
-		self._log.nag('')
-
 		def headerMenu(pos):
 			globalPos = self.header().mapToGlobal(pos)
 			colnum = self.header().logicalIndexAt(pos)
 			colname = self.columns().getColName(colnum)
-
 			menu = self._setupViewContextMenu(self.header(), colname)
-
-			selectedItem = menu.exec_(globalPos) # fails in PySide
-			if selectedItem:
-				print("_setupHeaderMenu()>headerMenu() selected: %s" % selectedItem)
+			menu.exec_(globalPos)
 
 		self.header().setContextMenuPolicy(Qt.CustomContextMenu)
 		self.header().customContextMenuRequested.connect(headerMenu)
@@ -2045,43 +2045,44 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		# type: () -> qgrid_columns.ColumnList
 		return self.CONTROLLER.COLUMNS
 
-	def data(self):
-		qshot.RAISE_HELL('view.data()')
-		return self.CONTROLLER.DATA
-
-	def __columns(self): pass
-
 	def showHideColumns(self, operation, names):
+		# type: (str, list[str]) -> None
 		if operation=='toggle':
 			operation = 'hide' if self.columns().isVisible(names[0]) else 'show'
 
-		for name in names:
-			if operation=='show':
-				self.showColumn(name)
-			else:
-				self.hideColumn(name)
-		if _qgrid_config.SIGNALS:
-			self.model()._emitLayoutChanged()
+		def stupid_py3_qt_whatever():
+			for name in names:
+				if operation=='show':
+					self.showColumn(name)
+				else:
+					self.hideColumn(name)
+		stupid_py3_qt_whatever()
+
+		if qshot._PY3 and not self._initialShowHideColumn[operation]:
+			# Insanely annoying bug in Python 3 where the show/hide command won't
+			# have any effect the FIRST time it is used on each grid.
+			# Just run it again and move on to more intersting problems.
+			stupid_py3_qt_whatever()
+		self._initialShowHideColumn[operation] = True
 
 	def hideColumn(self, name):
-		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
-		col = self.columns().hideColumn(name) # update qgrid.columns.ColumnList
+		col = self.CONTROLLER.COLUMNS.hideColumn(name) # update qgrid.columns.ColumnList
 		if col:
-			self._log.debug('%i - hide %s/%i (v: %i)'
-						% (id(self), name, col['num'],
-						   self.header().visualIndex(col['num'])))
-			super(TreeView, self).hideColumn(col['num']) # update Qt view
+			self._log.debug(
+				'GRID COLUMNS hide {name}/{col[num]} (v: {index})'.format(
+					index=self.header().visualIndex(col['num']), **locals()
+			))
+			super(TreeView, self).hideColumn(col['num'])
 
 	def showColumn(self, name):
-		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
 		col = self.columns().showColumn(name)
-		self._log.nag('%i - show %s/%s (v: %i)'
-					  % (id(self), name, col['num'],
-						 self.header().visualIndex(col['num'])))
+		self._log.debug(
+			'GRID COLUMNS show {name}/{col[num]} (v: {index})'.format(
+				index=self.header().visualIndex(col['num']), **locals()
+		))
 		super(TreeView, self).showColumn(col['num'])
 
 	def getColumnWidths(self):
-		self._log.nag('')
 		columns = {}
 		for column in self.columns().getColumns(hidden=True):
 			""" mega refactor

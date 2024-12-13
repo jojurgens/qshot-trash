@@ -1,5 +1,3 @@
-from __future__ import absolute_import
-import os, time
 import qshot
 from qshot import constants as c
 import qshot.config.dbconfig as dbconfig
@@ -73,7 +71,6 @@ class ToolBar(QtGui.QToolBar):
 		# apply gui state settings if they have been saved (not sure which toolbas use this)
 		self.apply_settings()
 
-
 	def add_spacer(self, width, height, expanding):
 		qth.createSpacer(self.mainLayout, width, height, expanding)
 
@@ -102,11 +99,15 @@ class ToolBar(QtGui.QToolBar):
 				 or (self.page_type in ('Shot', 'Sequence') and showTaskStatusSeq))):
 			self._addTaskStatusButton()
 
-		if qshot.DEBUGMODE:
-			from qshot.gui.pages.entity_page_gui import PageDebugMenu
-			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
-				                                   fixedSize=(20,20))
-			self._debugButton._PageDebugMenu = PageDebugMenu(self, self.window())
+		if qshot.DEBUGMODE and not self.config_page.is_subtab:
+			if qshot.debug.DEBUGGERI.split_entpage_gui:
+				from qshot.gui.pages import entity_page_gui_split as entity_page_gui
+			else:
+				from qshot.gui.pages import entity_page_gui
+			self._debugButton = qtw.FlatHoverButt2(
+				self, icon=qicons.icons.firebug_16.QIcon, fixedSize=(20,20)
+			)
+			self._debugButton._PageDebugMenu = entity_page_gui.PageDebugMenu(self, self.window())
 			self._debugButton.setMenu(self._debugButton._PageDebugMenu)
 			self.addWidget(self._debugButton)
 

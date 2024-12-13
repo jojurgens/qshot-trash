@@ -586,6 +586,8 @@ class StatefulTabWidget(_super[0], _super[1]):
 				self._log.nag('OUCH IN THE EAST')
 
 
+
+
 class _PyQt4TabBar(QtGui.QTabBar):
 	"""seems QTabBar in PyQt4 has no tabBarClicked signal."""
 	tabBarClicked = QtCore.Signal(int) # _StatefulTabBar

@@ -12,14 +12,14 @@ from . import get_page_module
 from . import entity_grid_load
 
 if qshot.TYPE_CHECKING:
-	from qshot.core.application import Application
-	from qshot.application import QshotApp
-	from qshot.gui.pages._stuff import EntityPage_mainWidget
-	import qshot.entities._all as ents
-	import qshot.api
-	import qshot.thumbnail
-	import qshot.gui.pages._stuff
-	from qshot.qgrid2.columns import ColumnConfig, ColumnConfig2, ColumnConfig3 # type: ignore
+	from qshot.core.application import Application # noqa
+	from qshot.application import QshotApp # noqa
+	from qshot.gui.pages._stuff import EntityPage_mainWidget # noqa
+	import qshot.entities._all as ents # noqa
+	import qshot.api # noqa
+	import qshot.thumbnail # noqa
+	import qshot.gui.pages._stuff # noqa
+	from qshot.qgrid2.columns import ColumnConfig, ColumnConfig2, ColumnConfig3  # noqa
 
 
 class PageGrid(qgrid.Controller):
