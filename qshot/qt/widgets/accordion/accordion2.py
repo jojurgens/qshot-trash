@@ -37,7 +37,7 @@ from qshot.qsix import range2
 from qshot import loggers
 
 LOGALOT = False
-
+ICONDIR = qshot.Path(__file__).parent / 'icons'
 
 class AccordionConfig(object):
 	# type: () -> None
@@ -65,6 +65,12 @@ class AccordionConfig(object):
 	COLORS = qshot.qt.style.colors.accordion
 	SHOW_UNDERLINE = False
 
+class Icons:
+	icondir = qshot.Path(__file__).parent / 'icons'
+	close = icondir / 'closeTriangle.png'
+	clear = icondir / 'clear.png'
+	config = icondir / 'config10.png'
+
 
 class ClearButton(object):
 	"""Clear button helper."""
@@ -77,7 +83,7 @@ class ClearButton(object):
 		self.width = 16
 		self.height = 16
 		self.parent = parent
-		self.icon = QPixmap(os.path.join(os.path.split(__file__)[0], 'icons/clear.png'))
+		self.icon = QPixmap(ICONDIR / 'clear.png')
 
 	def rect(self): # type: () -> QRect
 		"""Return button rectangle."""
@@ -156,12 +162,12 @@ class AccordionItem(QGroupBox, DragMixin, CollapseMixin):
 		self._clicked = False
 		self._customData = {}
 
-		ic = qicons.Icon(os.path.join(os.path.split(__file__)[0], 'icons/closeTriangle.png'))
+		ic = qicons.Icon(Icons.close)
 		self._pixmap = ic.getQPixmap(invert='maybe')
 
 		self._default_close_icon = self._pixmap
-		self._clear = QPixmap(os.path.join(os.path.split(__file__)[0], 'icons/clear.png'))
-		self._config = QPixmap(os.path.join(os.path.split(__file__)[0], 'icons/config10.png'))
+		self._clear = QPixmap(Icons.clear)
+		self._config = QPixmap(Icons.config)
 		self.custom_icon = (self._pixmap != self._default_close_icon)
 
 		self.clearButton = ClearButton(self)
@@ -183,7 +189,6 @@ class AccordionItem(QGroupBox, DragMixin, CollapseMixin):
 		"""Accept drag from sibling items if internal drag-drop mode is enabled."""
 		if not self._dragDropMode:
 			return
-		mime = event.mimeData()
 		source = event.source()
 		if (
 			source
@@ -493,19 +498,21 @@ class AccordionWidget(QScrollArea):
 		self.setUpdatesEnabled(True)
 		return item
 
-	def eventFilter(self, object, event):
-		# type: (QObject, QEvent) -> bool
-		"""Filter events to handle mouse interactions inside the scroll area."""
-		if event.type() == QEvent.MouseButtonPress:
-			self.mousePressEvent(event)
-			return True
-		elif event.type() == QEvent.MouseMove:
-			self.mouseMoveEvent(event)
-			return True
-		elif event.type() == QEvent.MouseButtonRelease:
-			self.mouseReleaseEvent(event)
-			return True
-		return False
+	if not qshot._PY3:
+		# Not entirely sure what this is for, but it broke scrolling in Python 3, so...
+		def eventFilter(self, object, event):
+			# type: (QObject, QEvent) -> bool
+			"""Filter events to handle mouse interactions inside the scroll area."""
+			if event.type() == QEvent.MouseButtonPress:
+				self.mousePressEvent(event)
+				return True
+			elif event.type() == QEvent.MouseMove:
+				self.mouseMoveEvent(event)
+				return True
+			elif event.type() == QEvent.MouseButtonRelease:
+				self.mouseReleaseEvent(event)
+				return True
+			return False
 
 	def canScroll(self): # type: () -> bool
 		"""Return True if vertical scrolling is possible."""

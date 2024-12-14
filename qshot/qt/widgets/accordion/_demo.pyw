@@ -26,7 +26,7 @@ from qshot.qt.QtCore import Qt
 from qshot.qt.QtGui import QVBoxLayout, QWidget, QLabel, QFormLayout, QSpinBox, QCheckBox, QScrollArea
 from qshot.qsix import range2
 
-from .accordion3 import *
+from .accordion2 import *
 
 
 
