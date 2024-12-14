@@ -298,7 +298,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			return
 		item, colConfigX, rowDataX, cellDataX = item.rowObject.getRowData(index, item)
 
-		if item.columnConfig(index).code == 'value' \
+		if item.trColumnConfig(index).code == 'value' \
 		   and rowDataX['entity_type'] == 'Config'\
 		   and rowDataX['datatype'] == 'list':
 			value = cellDataX['value'].split(',')

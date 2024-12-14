@@ -22,6 +22,7 @@ class REFACTOR_2024:
 
 DEFAULT_COLUMN_WIDTH = 50
 HEADER_DEBUG_TOOLTIPS = False
+
 HTML_HEADERS = {
 	'default': False,
 	'fontSize': 9,
@@ -107,9 +108,7 @@ delegate_defaults = {'alternatingRowColors': True,
 
 # debug
 SIGNALS = True # disable all emits - some old debug thing
-CLICK = True
 DOUBLECLICK = True
-DELEGATES = True
 CONTEXT_SIGNALS = True
 MODELTEST = False
 THUMBNAIL_PROXY = False

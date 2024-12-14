@@ -43,10 +43,6 @@ class Grouping2018(object):
 			qshot.RAISE_HELL('Saved grouping has wrongness in it')
 			return
 
-		if caller not in ('gridView.signal','toolbar.menu.sig_setGrouping',
-		                  'setTaskGrouping', '_onDisplayDataBuilt'):
-			LOG.warn('_setgroupConf18 - Unknown calller %s' % caller)
-
 		if groupConf18 in (None, False, '', [],{},[{}],'turnOffMotherFucker'):
 			raise qshot.exc.ArgumentError('group what?')
 			return

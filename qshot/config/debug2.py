@@ -19,7 +19,9 @@ class BETA:
 	playlist_save_tasks = True
 
 class DEBUGGERI:
-	qgrid = 3
+	qgrid = 3 if DEBUGMODE else 2
+	qgrid_subrow_test = False
+
 	app_cleanup = DEBUGMODE
 	class_dicts = DEBUGMODE
 	debug_helpers = DEBUGMODE
@@ -35,11 +37,11 @@ class DEBUGGERI:
 	tooltips_actions = DEBUGMODE
 	tooltips_extra_info = DEBUGMODE
 
-	split_entpage_gui           = False
-	remove_pagelayout_debug     = False
-	accordion2                  = False
-	replace_old_tabwidget       = False
-	refactor_tabwidget_collapse = False
+	split_entpage_gui           = DEBUGMODE
+	remove_pagelayout_debug     = DEBUGMODE
+	accordion2                  = DEBUGMODE
+	replace_old_tabwidget       = DEBUGMODE
+	refactor_tabwidget_collapse = DEBUGMODE
 
 class PRINTING(object):
 	enabled = False

@@ -50,9 +50,13 @@ def _cast(cls, obj):
 
 class _GroupingMixin(object):
 
-	def _viewSetGrouping(self, columns):#, refreshModel=True):
+	def _viewSetGrouping(self,
+						 columns # type: list[dict]
+						 ):#, refreshModel=True):
 		"""
 		Make a few changes to view when grouping
+
+		`columns` may be something like `[{'collapse': False, 'column': u'value1', 'groupSort': [], 'rowSort': []}]`
 		"""
 		self = _cast(TreeView, self)
 		self._log.debug('')
@@ -98,6 +102,8 @@ class _GroupingMixin(object):
 			#self.setColumnWidth(0, (width + offsetPerGroupLevel + extraWidth))
 			width = _qgconf.firstColWidth
 			extraWidth = 0 #10 if len(columns)==1 else 12
+			#if _qgconf.SUBCHILDREN_TEST and any([hasattr(x, 'subChildren') for x in self.model().store.allItems]):
+			#	extraWidth += 25
 			offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
 
 			_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
@@ -109,6 +115,8 @@ class _GroupingMixin(object):
 				groupLevelCount = len(self.CONTROLLER.gridGrouping())
 				width = _qgconf.firstColWidth
 				extraWidth = 0#10 if len(columns)==1 else 12
+				#if _qgconf.SUBCHILDREN_TEST and any([hasattr(x, 'subChildren') for x in self.model().store.allItems]):
+				#	extraWidth += 25
 				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
 				_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
 			else:
@@ -127,7 +135,7 @@ class _GroupingMixin(object):
 				# Removed bunch of debug printing from here - 072282f69e1320dc1a69ab45f2f6c149a58071a7
 				childIndex = model.index(rowNum, 0, parentIndex, caller='View.spanAll-1')
 				childItem = childIndex.internalPointer() # type: qgrid.TreeItem # type: ignore
-				childCount = childItem.childCount()
+				childCount = childItem.trChildCount()
 				if childCount:
 					for x in iterChildren(self, childIndex):
 						self.setFirstColumnSpanned(x.row(), parentIndex, True)
@@ -225,7 +233,7 @@ class _DragDropMixin(QtCore.QObject):
 		# Activate editor immediately if clicking with left button and
 		# `singleClick` is True on clicked column
 		if event.button() == Qt.LeftButton and indexAt.isValid():
-			columnConfig = itemAt.columnConfig(indexAt)
+			columnConfig = itemAt.trColumnConfig(indexAt)
 			if itemAt and not itemAt.isGroupingRow:
 				if columnConfig.get('showMenuOnSingleClickWhenMultipleSelected'):
 					self.contextMenu(None)
@@ -564,11 +572,11 @@ class _DragDropMixin(QtCore.QObject):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
 				return False
-			if itemAt.columnConfig(indexAt).draggable:
+			if itemAt.trColumnConfig(indexAt).draggable:
 				# whole cell is draggable
 				return True
 			if itemAt.isGroupingRow\
-			   or itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail'):
+			   or itemAt.trColumnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail'):
 				return False
 
 		if not indexAt:
@@ -611,7 +619,7 @@ class _DragDropMixin(QtCore.QObject):
 		if not itemAt or itemAt.isGroupingRow:
 			return False
 
-		columnConfig = itemAt.columnConfig(indexAt, caller='View.isDraggable')
+		columnConfig = itemAt.trColumnConfig(indexAt, caller='View.isDraggable')
 		if columnConfig.draggable:
 			# whole cell is draggable
 			return True
@@ -621,7 +629,7 @@ class _DragDropMixin(QtCore.QObject):
 		if self._isListView and isInDragArea:
 			return True
 		return isInDragArea\
-		       and itemAt.columnConfig(indexAt).datatype \
+		       and itemAt.trColumnConfig(indexAt).datatype \
 		       in ('filmstrip','thumbnail')
 
 	def _dragAcceptable(self, event):
@@ -1344,7 +1352,7 @@ class _ViewBase(_DragDropMixin):
 				continue
 
 			## this fails if grouping, i think
-			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
+			columnConfig = item.trColumnConfig(colnum, caller='View.getSelected')
 			tm = timeit('columnConfig', tm)
 
 			tm = timeit('rownum', tm)
@@ -1810,10 +1818,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		# Call order is _mouseReleaseEvent > super > this (this method is
 		# connected to clicked signal). There's not really any point having any
 		# code here, is there? Should all be done by _mouseReleaseEvent
-		if not _qgrid_config.CLICK:
-			return
+		# if not _qgrid_config.CLICK:
+		# 	return
 		item = index.internalPointer()  # type: qgrid.TreeItem
-		columnConfig = item.columnConfig(index)
+		columnConfig = item.trColumnConfig(index)
 		row, col = index.row(), index.column()
 
 		try:
@@ -1855,7 +1863,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		if item.isGroupingRow:
 			# Implement Expand/Collapse here, Man'
 			return
-		columnConfig = item.columnConfig(index)
+		columnConfig = item.trColumnConfig(index)
 		if columnConfig.get('showMenuOnDoubleClick'):
 			self.contextMenu(None)
 
