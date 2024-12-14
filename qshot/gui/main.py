@@ -10,7 +10,7 @@
 
 # SPLIT FILES:
 #     model.py -> model.task
-#     misc.py -> debugmenu
+#     misc.py -> debugmenu, toolsMenu
 #     bootstrap.py -> argparse
 #     qt_init -> spashscreen
 #     api.retire
@@ -1207,7 +1207,7 @@ class CreateEntityDialogs(object):
 def launch(**kwargs):
 	import qshot.gui.manage as manage
 	qapp, splashscreen = qshot.gui.manage._showSplashScreen()
-	app, gui = manage.launch(None, splashscreen, **kwargs)
+	app, gui = manage.launch(None, splashscreen, **kwargs) # type: ignore
 	qapp.exec_()
 main = launch
 

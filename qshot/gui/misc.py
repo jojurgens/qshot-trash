@@ -33,6 +33,8 @@ if qshot.TYPE_CHECKING:
 	from qshot.gui.main import QshotWindow
 	from qshot.application import QshotApp
 
+PROJECTS = ('sabeltann2', 'fullgass', 'julenissen')
+
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.Signal()
 	signal_save_settings    = QtCore.Signal(bool)
@@ -70,69 +72,16 @@ class ConfigMenu(QtGui.QMenu):
 	def addItems(self):
 		self._log.debug('')
 
-		# TaskStatus
-		qth.makeAction(
-		    self, 'Schedule/Status',
-		    partial(acdialogs.showScheduleWindow, self.mainWindow),
-		    qicons.view.calendar,
-		    noBool=True,
-		)
-
-		history = QtGui.QMenu(self)
-		history.setTitle('History')
-		history.setTearOffEnabled(True)
-
-		PROJECTS = ('sabeltann2', 'fullgass')
-		for prj in PROJECTS: # dbconfig
-			qth.makeAction(
-			    history, '%s Task History' % prj.capitalize(),
-			    partial(acrun.show_history, 'task', prj),
-			    icon=qicons.icons.history,
-			    noBool=True,
-			)
-		for prj in PROJECTS: # dbconfig
-			qth.makeAction(
-			    history, '%s Editorial History' % prj.capitalize(),
-			    partial(acrun.show_history, 'editorial', prj),
-			    icon=qicons.icons.history,
-			    noBool=True,
-			)
-		history.addSeparator()
 
 		qth.makeAction2(
 			self, 'Cfx Manager',
-			lambda: acrun.show_cfx_manager(),
+			lambda: acrun.show_cfx_manager(self.mainWindow.project['code']),
 			icon=ima.icon2('fa.copyright'),
 		)
 
-		schedule = QtGui.QMenu(self)
-		schedule.setTitle('Scheduling')
-		schedule.setTearOffEnabled(True)
+		self.addMenu(self._historyMenu())
+		self.addMenu(self._scheduleMenu())
 
-		def omniExport(typ, prj):
-			acrun.omniplan_dump(typ, prj)
-
-		for prj in PROJECTS:
-			qth.makeAction2(
-			    schedule, 'Export Assets to OmniPlan (%s)' % prj,
-			    partial(omniExport, 'Asset', prj),
-			    icon=qicons.filetypes.excel,
-			)
-			qth.makeAction2(
-			    schedule, 'Export Seqs to OmniPlan (%s)' % prj,
-			    partial(omniExport, 'Sequence', prj),
-			    icon=qicons.filetypes.excel,
-			)
-
-		schedule.addSeparator()
-		qth.makeAction2(
-		    schedule, 'Batch create tasks...',
-		    acrun.bulk_create_tasks,
-		    icon=qicons.icons.command_prompt_16,
-		)
-
-		self.addMenu(schedule)
-		self.addMenu(history)
 		self.addSeparator()
 		self._maintenanceMenu()
 		##fontMenu = FontSizeMenu(self)
@@ -142,7 +91,6 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		import qshot.qt.settings as qtsettings
 		qth.makeAction(
 		    self, 'Save Settings',
 		    lambda *x: self.mainWindow.saveWindowSettings(writeJson=True),
@@ -189,6 +137,83 @@ class ConfigMenu(QtGui.QMenu):
 		)
 		if CONFIG._old_debug_settings['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
+
+	def _historyMenu(self):
+		menu = QtGui.QMenu(self)
+		menu.setTitle('History')
+		menu.setTearOffEnabled(True)
+
+		for prj in PROJECTS: # dbconfig
+			qth.makeAction(
+			    menu, '%s Task History' % prj.capitalize(),
+			    partial(acrun.show_history, 'task', prj),
+			    icon=qicons.icons.history,
+			    noBool=True,
+			)
+		menu.addSeparator()
+
+		for prj in PROJECTS: # dbconfig
+			qth.makeAction(
+			    menu, '%s Editorial History' % prj.capitalize(),
+			    partial(acrun.show_history, 'editorial', prj),
+			    icon=qicons.icons.menu,
+			    noBool=True,
+			)
+		return menu
+
+	def _scheduleMenu(self):
+		menu = QtGui.QMenu(self)
+		menu.setTitle('Scheduling')
+		menu.setTearOffEnabled(True)
+
+		def inmport_omni_csv():
+			if not qshot._PY3:
+				QtGui.QMessageBox.information(
+					self.mainWindow, 'OmniPlan Import',
+					'OmniPlan Import is not supported in Python 2',
+				)
+			else:
+				from qshot.programs.omniplan.gui import main
+				self.omniImporter = main(self.mainWindow)
+				self.omniImporter.show()
+
+
+		# TaskStatus
+		qth.makeAction(
+		    menu, 'Schedule/Status',
+		    partial(acdialogs.showScheduleWindow, self.mainWindow),
+		    qicons.view.calendar,
+		    noBool=True,
+		)
+		qth.makeAction2(
+		    menu, 'Import OmniPlan Csv...',
+		    inmport_omni_csv,
+		    icon=qicons.logos.omniplan,
+		)
+		menu.addSeparator()
+
+		def omniExport(typ, prj):
+			acrun.omniplan_dump(typ, prj)
+
+		for prj in PROJECTS:
+			qth.makeAction2(
+			    menu, 'Export Assets to OmniPlan (%s)' % prj,
+			    partial(omniExport, 'Asset', prj),
+			    icon=qicons.filetypes.excel,
+			)
+			qth.makeAction2(
+			    menu, 'Export Seqs to OmniPlan (%s)' % prj,
+			    partial(omniExport, 'Sequence', prj),
+			    icon=qicons.filetypes.excel,
+			)
+
+		#menu.addSeparator()
+		#qth.makeAction2(
+		#    menu, 'Batch create tasks...',
+		#    acrun.bulk_create_tasks,
+		#    icon=qicons.icons.command_prompt_16,
+		#)
+		return menu
 
 	def _maintenanceMenu(self):
 		maintenance = QtGui.QMenu(self)
@@ -363,8 +388,14 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			return testingMenu
 		self.testingMenu = _addTestingMenu(self)
 
-		from .pages.entity_page_gui import PageDebugMenu
-		self.pageDebugMenu = PageDebugMenu(self, self.mainWindow)
+
+
+		if qshot.debug.DEBUGGERI.split_entpage_gui:
+			from qshot.gui.pages import entity_page_gui_split as entity_page_gui
+		else:
+			from qshot.gui.pages import entity_page_gui
+
+		self.pageDebugMenu = entity_page_gui.PageDebugMenu(self, self.mainWindow)
 		self.pageDebugMenu.setTitle('Gui Debug')
 		self.addMenu(self.pageDebugMenu)
 
@@ -1000,7 +1031,8 @@ class HotKeys(object):
 			('Ctrl+Alt+Shift+K',  lambda: window.setProject('kardemommeby'), 'Set Project to Kardemommeby'),
 			('Ctrl+Alt+Shift+H',  lambda: window.setProject('heltsuper'), 'Set Project to Helt Super'),
 			('Ctrl+Alt+Shift+G',  lambda: window.setProject('fullgass'), 'Set Project to Full Gass'),
-			('Ctrl+Alt+Shift+W',  lambda: window._testOpenWindows(), 'Ballz'),
+			('Ctrl+Alt+Shift+J',  lambda: window.setProject('julenissen'), 'Set Project to Julenissens Verk'),
+			('Ctrl+Alt+Shift+W',  lambda: window._testOpenWindows(), 'Test something'),
 
 			('-','-','-'),
 			('Ctrl+Alt+Backspace',  lambda: window._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),

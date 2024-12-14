@@ -4,7 +4,6 @@ from qshot.qsix import range2
 
 __all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
 
-import logging
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -13,7 +12,6 @@ import qshot.core.support
 #import qshot.qt.tank.debug as qtdb
 from qshot import loggers
 from . import config as qgrid_config
-from . import data as qgrid_data
 from . config import CRASHY, REFACTOR_2024
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
@@ -33,35 +31,33 @@ if qsconfig.debug2.PYSIDE_CRASH:
 class ModelFuckFail(Exception):
 	pass
 
-
 _DIE_ON_EXCEPTIONS = qshot.USERNAME=='jo.jurgens'
 _DIE_ON_RAISE_HELL = qshot.USERNAME=='jo.jurgens'
 if CRASHY.trackItems:
 	_ALL_FUCKING_ITEMS = []
 
-
-
 def _cast(cls, obj):
-	# type: (...) -> TreeModel
+	# type: (...) -> TreeItem
 	return obj
 
 
-class TreeItem(object):
-	if qshot._NAVIGATION_HELPER:
-		# This class, as well as RootItem and GroupItem, is inited by...
-		qgrid.model.TreeModel.__init__
-		qgrid.store.RowStore.createItems
+if qshot._NAVIGATION_HELPER:
+	# This class, as well as RootItem and GroupItem, is inited by...
+	qgrid.model.TreeModel.__init__
+	qgrid.store.RowStore.createItems
+	# Called by TreeModel._initModel() when creating RootItem
+	#           GroupingStoreManager._doCreateGroupItem() when creating group rows
+	#           RowStore.createItems() when creating normal boring rows
 
-	_COUNT_CALLS = False
+class TreeItem(object):
+	_COUNT_CALLS = True
 
 	def __init__(
-		    self,
-		    rowObject, # type: list |
-		    parent=None, # type: RootItem | GroupItem | None # None if this is RootItem, or is that a lie?
-		    root=False,
-		    displayData=None,
-		    isGroupingRow=False,
-		    caller=''
+		self,
+			rowObject, # type: list
+			parent=None, # type: RootItem | GroupItem | None # None if this is RootItem, or is that a lie?
+			root=False, displayData=None, isGroupingRow=False,
+			caller=''
 		):
 		if parent:
 			qshot.RAISE_HELL('this has daddy issues')
@@ -90,9 +86,10 @@ class TreeItem(object):
 			index2017 = None, # type: qt.QModelIndex | None
 			caller = ''
 		):
+		# REDUNDANT and barely used
 		if caller!='_getRowDataStupidDebug':
 			caller
-		if self._COUNT_CALLS: self._countCalls('rowInfo')
+		##if self._COUNT_CALLS: self._countCalls('rowInfo')
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible
 		# `index` is required if colConfigX isnt passed;
 
@@ -103,8 +100,8 @@ class TreeItem(object):
 			k: v for k, v in self.rowObject.__dict__.items()
 			if not k.startswith('_')
 		} # type: ignore # keep local reference for debug
-		_isGroupingRow = self.isGroupingRow
-		if _isGroupingRow:
+
+		if self.isGroupingRow:
 			raise RuntimeError('Cannot get row data for Grouping rows')
 
 		itemX, colConfigX, rowDataX, cellDataX = \
@@ -144,28 +141,32 @@ class TreeItem(object):
 			return colConfigX, rowDataX, cellDataX
 
 	@property
-	def childItems(self):
-		if self._COUNT_CALLS: self._countCalls('childItems')
+	def trChildItems(self):
+		# Only accessed by this and GroupingStoreManager
+		##if self._COUNT_CALLS: self._countCalls('trChildItems')
+		if hasattr(self, 'subChildren'):
+			return self.subChildren # type: list[TreeItem] # type: ignore
 		if self._store:
 			return self._store.items
 		return []
 
-	def appendChild(self, item):
-		if self._COUNT_CALLS: self._countCalls('appendChild')
-		if not item:
-			item
-		self.childItems.append(item)
+	def trAppendChild(self, item):
+		# Only accessed by this and GroupingStoreManager
+		##if self._COUNT_CALLS: self._countCalls('trAppendChild')
+		self.trChildItems.append(item)
 
-	def setStore(self, store):
+	def trSetStore(self, store):
+		# Only accessed by Model and GroupingStoreManager
 		self._store = store
 		for item in store.items:
 			item.parentItem = self
-
+	"""
 	def store(self):
+		# Not used?
 		return self._store
-
-	def setData(self, column, value):
-		if self._COUNT_CALLS: self._countCalls('setData')
+	# 2016
+	def setData(self, column, value): # NOt used?
+		##if self._COUNT_CALLS: self._countCalls('trSetData')
 		if column < 0 or column >= len(self.itemData):
 			if _DIE_ON_EXCEPTIONS:
 				raise ModelFuckFail('column < 0 or column >= len(self.itemData)')
@@ -174,80 +175,87 @@ class TreeItem(object):
 
 		self.itemData[column] = value
 		return True # does original Qt method do this?
+	"""
 
-	def __sourceData(self):
-		assert self.itemRowSourceData is self.rowObject._rowSourceData18
-		return self.itemRowSourceData
-
-	def columnConfig(self, key=None, caller=''):
-		if self._COUNT_CALLS: self._countCalls('columnConfig')
+	def trColumnConfig(self, key=None, caller=''):
+		##if self._COUNT_CALLS: self._countCalls('trColumnConfig')
 		if self.isGroupingRow:
 			return None
 		return self.DATA.columns.get(key)
 
+	"""
+	# 2016
 	def _data(self, colNum):
+		qshot.RAISE_HELL('Hey, im getting called')
 		if colNum < 0:
 			# Qt -1 is not the same as Python -1
 			# is this ever reached?
 			if not qgrid_config.MODELTEST:
 				print('TreeItem.data() got colNum %i - should only get 0?' % colNum)
 			return None
-		return self.itemData[colNum]
+		return self.itemData[colNum]"""
 
 	##@_timing.model_timing
-	def child(self, row):
-		if self._COUNT_CALLS: self._countCalls('child')
+	def trChild(self, row):
+		# Used by GridLoader._selectRowsAfterLoad
+		##if self._COUNT_CALLS: self._countCalls('trChild')
 		assert isinstance(row, int), 'Argument must be int'
 		if row < 0: # ModelTest
 			# Return empty index when called with negative numbers.
 			# Negative numbers mean one thing in Python, another in Qt.
+			qshot.RAISE_HELL('Negative number')
 			return QtCore.QModelIndex()
 
-		if row >= len(self.childItems):
+		if row >= len(self.trChildItems):
 			if _DIE_ON_EXCEPTIONS:
-				raise ModelFuckFail('row >= len(self.childItems)')
+				raise ModelFuckFail('row >= len(self.trChildItems)')
 			else:
-				print("ModelFuckFail: row >= len(self.childItems)")
+				print("ModelFuckFail: row >= len(self.trChildItems)")
 				return QtCore.QModelIndex()
-		return self.childItems[row]
+		return self.trChildItems[row]
+	child = trChild
 
-	def lastChild(self): # new
-		return self.child(self.childCount()-1)
+	##def lastChild(self): # 2016
+	##	return self.child(self.trChildCount()-1)
 
-	def childCount(self):
-		if self._COUNT_CALLS: self._countCalls('childCount')
-		return len(self.childItems)
+	def trChildCount(self):
+		# used once by model and once by view
+		##if self._COUNT_CALLS: self._countCalls('trChildCount')
+		return len(self.trChildItems)
 
-	def childNumber(self):
+	def trChildNumber(self):
 		"""
 		Returns the index number of current item (``self``) in parent item's list of children.
 
 		There's a big bad bug here with GroupItems
 		"""
-		if self._COUNT_CALLS: self._countCalls('childNumber')
+		# Used once by model
+		##if self._COUNT_CALLS: self._countCalls('trChildNumber')
 		if self.parentItem != None:
 			try:
-				return self.parentItem.childItems.index(self)
+				return self.parentItem.trChildItems.index(self)
 			except ValueError as err:
 				# --------------------------------------------------------------
 				##if qshot.DEV:
 				##	try:
-				##		self.parentItem.childItems.index(self)
+				##		self.parentItem.trChildItems.index(self)
 				##	except:
 				##		pass
 				if qgrid_config.PRINT_MODEL_ERRORS:
 					print("""
-# model.childNumber() # BUG 3873874
+# model.trChildNumber() # BUG 3873874
 #     parent: %s, parent.children: %s, self: %s
-#     %s""" % (self.parentItem, self.parentItem.childItems, self, err))
+#     %s""" % (self.parentItem, self.parentItem.trChildItems, self, err))
 				return 0
 
-	def columnCount(self):
-		if self._COUNT_CALLS: self._countCalls('columnCount')
+	def trColumnCount(self):
+		# Used once by model
+		##if self._COUNT_CALLS: self._countCalls('trColumnCount')
 		return len(self.itemData)
 
-	def parent(self):
-		if self._COUNT_CALLS: self._countCalls('parent')
+	def trParent(self):
+		# Used twice by model
+		##if self._COUNT_CALLS: self._countCalls('trParent')
 		if not hasattr(self, 'parentItem'):
 			"""
 			Fatal Python error: GC object already tracked
@@ -264,27 +272,31 @@ class TreeItem(object):
 				return None
 		return self.parentItem
 
-	def setParent(self, item):
-		if self._COUNT_CALLS: self._countCalls('setParent')
+	def trSetParent(self, item):
+		# Used by store
+		##if self._COUNT_CALLS: self._countCalls('trSetParent')
 		if not item:
-			item
+			qshot.RAISE_HELL('item')
 		self.parentItem = item
-
-	def removeChildren(self, position, count):
-		if position < 0 or position + count > len(self.childItems):
+	"""
+	def removeChildren(self, position, _COUNTDATA):
+		if position < 0 or position + _COUNTDATA > len(self.trChildItems):
 			return False
-		for row in range2(count):
-			self.childItems.pop(position)
+		for row in range2(_COUNTDATA):
+			self.trChildItems.pop(position)
 		return True
-
+	"""
 	_COUNTDATA = {}
 	def _countCalls(self, name):
 		if self._COUNT_CALLS:
+			name = name[2].lower() + name[3:]
 			if name not in self._COUNTDATA:
 				self._COUNTDATA[name] = 0
 			self._COUNTDATA[name] += 1
 			if self._COUNTDATA[name] % 1000 == 0:
 				print('TreeItem.%s: %i' % (name, self._COUNTDATA[name]))
+
+
 
 class RootItem(TreeItem):
 	def __init__(self, *args, **kwargs):
@@ -296,6 +308,8 @@ class RootItem(TreeItem):
 
 	def childRows(self):
 		"""Returns all rows (not child groups) under this group. """
+		# used once by deadjob_model
+
 		rowList = []
 		def recurseChildren(group, rowList=None):
 			children = group.childItems
@@ -309,33 +323,34 @@ class RootItem(TreeItem):
 		return recurseChildren(self, rowList)
 
 
-class GroupItem(TreeItem):
+class GroupItem(RootItem):
 	def __init__(
-			self,
-			rowObject,  # type: dict | qgrid.GroupingRow
-			groupLevel,  # type: int
-			groupSortValue,  # type: str
-			groupDefinition,  # type: GroupDefinition
-			groupKey,  # type: str
-			caller=''
+		self,
+		rowObject, # type: dict | qgrid.GroupingRow
+		grItem_groupLevel, # type: int
+		grItem_groupSortValue, # type: str
+		grItem_groupDefinition, # type: GroupDefinition
+		grItem_groupKey, # type: str
+		caller=''
 		):
 		from .data import GroupingRow
 		if not isinstance(rowObject, GroupingRow):
 			qshot.RAISE_HELL('GroupingRow')
-		self.groupLevel = groupLevel
-		self.groupDefinition = groupDefinition
-		self.groupSortValue = groupSortValue
-		self.groupKey = groupKey
+		self.grItem_groupLevel      = grItem_groupLevel
+		self.grItem_groupDefinition = grItem_groupDefinition
+		self.grItem_groupSortValue  = grItem_groupSortValue
+		self.grItem_groupKey        = grItem_groupKey
 		super(GroupItem, self).__init__(rowObject, isGroupingRow=True)
 		if not REFACTOR_2024.deprecate_item_ROOT_attribute:
 			self.ROOT = False
 
 	def __repr__(self):
 		return ("<GroupItem '%s' at %s>'"
-		        % (self.groupKey, hex(id(self)).upper().replace('X', 'x')))
+		        % (self.grItem_groupKey, hex(id(self)).upper().replace('X', 'x')))
 
 	def childRows(self):
 		"""Returns all rows (not child groups) under this group. """
+		# used once by deadjob_model
 		rowList = []
 		def recurseChildren(group, rowList=None):
 			children = group.childItems
@@ -348,6 +363,9 @@ class GroupItem(TreeItem):
 			return rowList
 		return recurseChildren(self, rowList)
 
+if qshot.debug.DEBUGGERI.qgrid_subrow_test:
+	class SubItemTest(TreeItem):
+		pass
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
 
@@ -589,8 +607,10 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		childItem = None
 		# The following duplicates the functionaliy of TreeItem.child
 		# This is to avoid thousands of calls to parentItem.child(row)
-		if parentItem.childItems:
-			parentChildCount = len(parentItem.childItems)
+		if parentItem.trChildItems:
+			parentChildCount = len(parentItem.trChildItems)
+			#if not qgrid_config.MODELTEST \
+			#	   and qgrid_config.PRINT_MODEL_ERRORS:
 			if row >= parentChildCount:  # ModelTest
 				if not qgrid_config.MODELTEST \
 				   and qgrid_config.PRINT_MODEL_ERRORS:
@@ -604,7 +624,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 							  % (row, parentChildCount, caller))
 				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
 
-			childItem = parentItem.childItems[row]
+			childItem = parentItem.trChildItems[row]
 
 		if childItem:
 			index = self.createIndex(row, colNum, childItem)
@@ -622,7 +642,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		childItem = self.getItem(index, 'parent')
 
-		if childItem.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
+		if childItem.__class__.__name__ not in ('TreeItem','RootItem','GroupItem','SubItemTest'):
 			"""
 			Maya fail - https://github.com/qvistenanimation/qshot/issues/93
 
@@ -663,7 +683,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				return QtCore.QModelIndex()
 		# ----------------------------------------------------------------------
 
-		parentItem = childItem.parent()
+		parentItem = childItem.trParent()
 		if parentItem == self.rootItem:
 			# make sure that a top level index has a parent that is an invalid
 			# QModelIndex (or did I mean *valid*?)
@@ -677,12 +697,13 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			if _DIE_ON_EXCEPTIONS:
 				raise ModelFuckFail(msg)
 			else:
-				parentItem = childItem.parent()
+				parentItem = childItem.trParent()
 				print('ModelFail - '+msg)
 			return QtCore.QModelIndex()
-		return self.createIndex(parentItem.childNumber(), 0, parentItem)
+		return self.createIndex(parentItem.trChildNumber(), 0, parentItem)
 
 	def getItem(self, index, caller=''):
+		# type: (QtCore.QModelIndex, str) -> TreeItem
 		# Deleted old Model.getItem() debug code - PySide crashes in 2016 (072282f69e1320dc1a69ab45f2f6c149a58071a7)
 		if self.DESTROYED:
 			# This happened again Sep 2024
@@ -692,7 +713,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if item is None:
 			return self.rootItem
 		else:
-			if item.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
+			if item.__class__.__name__ not in ('TreeItem','RootItem','GroupItem','SubItemTest'):
 				"""
 				FUCK - got...
 				2019-07-07: <class 'sqlalchemy.sql.annotation.AnnotatedSelect'>
@@ -705,18 +726,19 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			return item
 
 			# This happened again Sep 2024
+
 	def rowCount(self, parent=QtCore.QModelIndex()):
 		if self.DESTROYED:
 			# This happened again Sep 2024
 			print('rowCount: object is destroyed')
 ##			return 0
 		parentItem = self.getItem(parent, 'rowCount')
-		return parentItem.childCount()
+		return parentItem.trChildCount()
 
 	def columnCount(self, parent=None):
 		if self.DESTROYED:
 			print('rowCount: object is destroyed')
-		return self.rootItem.columnCount()
+		return self.rootItem.trColumnCount()
 
 
 class TreeModel(_TreeModelCore):
@@ -767,8 +789,6 @@ class TreeModel(_TreeModelCore):
 		self._controller = controller
 		self._storeClass = storeClass
 
-		#self.setObjectName(objectName2018)
-
 		# We ought to be able to set grouping right here during init, but Qgrid
 		# just loads nothing then. Refactor next year (2023)
 		self.modelGroupBy2 = None # savedSettings.grouping2018
@@ -788,7 +808,7 @@ class TreeModel(_TreeModelCore):
 		# this probably doesnt solve the crash problem
 		self.removeRows(0, self.rowCount())
 		if self.rootItem._store:
-			self.rootItem._store.clear()
+			self.rootItem._store._rowStoreClear()
 		self._emitLayoutChanged()
 	_modelClear = lambda slf, *x, **xx: slf.clear(secret='skdjkdj', *x, **xx)
 
@@ -814,18 +834,18 @@ class TreeModel(_TreeModelCore):
 			self.store = store2.NoGroupingStore(items=None, displayData=self.DATA,
 												columns=self.COLUMNS,
 												savedSettings=self.savedSettings)
-			self.rootItem.setStore(self.store)
+			self.rootItem.trSetStore(self.store)
 		else:
 			if self._storeClass:
 				cls = self._storeClass
 			else:
-				cls = store2.GroupingStore
-			_LOADLOG.nag('Model - Create GroupingStore (%s)' % cls)
+				cls = store2.GroupingStoreManager
+			_LOADLOG.nag('Model - Create GroupingStoreManager (%s)' % cls)
 
 			self.store = cls(self.DATA, self.rootItem,
 							 self.modelGroupBy2, self.COLUMNS,
 							 self.savedSettings)
-			isinstance(self.store, store2.GroupingStore)
+			isinstance(self.store, store2.GroupingStoreManager)
 
 		if self.modelSortConfig:
 			_LOADLOG.nag('    Model.setupModelData() > Call Model.sort()')
@@ -894,10 +914,17 @@ class TreeModel(_TreeModelCore):
 			# saves grid selection etc
 			self.beforeSort.emit(numcol, order, _initial_sort)
 
+		"""
+		if len(self.COLUMNS) <= numcol:
+			# Prefs were probably saved by another Qshot version with larger number of columns
+			raise ModelFuckFail('Cannot sort by column %i; column _COUNTDATA is %s'\
+			                % (numcol, len(self.COLUMNS)))
+		"""
 		is_summary_column = column['datatype'] in('task','task2')
 		if CRASHY.separateFlatAndGroupStore and not self.modelGroupBy2:
-			self.store.noGroupStoreSort(self.rootItem, numcol, order, is_summary_column,
-										sortConfigRefactoring=self.modelSortConfig)
+			##self.store.noGroupStoreSort(self.rootItem, numcol, order, is_summary_column,
+			self.store._rowStoreSort(self.rootItem, numcol, order, is_summary_column,
+									 sortConfigRefactoring=self.modelSortConfig)
 		else:
 			self.store.groupStoreSort(self.rootItem, numcol, order, is_summary_column,
 									  sortConfigRefactoring=self.modelSortConfig)

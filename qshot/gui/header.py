@@ -348,6 +348,13 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			)
 			butt.setFixedWidth(100)
 
+		if qshot.debug.DEBUGGERI.qgrid==3:
+			butt = button(
+				text = 'QGrid3',
+				styleSheet='color:grey'
+			)
+			butt.setFixedWidth(40)
+
 		if _OPTIONS['button_qclock']:
 			self.qclockButton = button(qicons.launcher.clock.QIcon, 'QClock', None)
 			self.qclockButton.clicked.connect(

@@ -9,11 +9,12 @@ import json
 from qshot import Path, __version__
 import qshot.config.environment as qenv
 
-if sys.version_info.major == 3:
-	REST = True
-else:
-	from qshot.apps.export_versions_to_mov._import_deadline import DeadlineCon
-	REST = False
+##if sys.version_info.major == 3:
+##	REST = True
+##else:
+##	from qshot.apps.export_versions_to_mov._import_deadline import DeadlineCon
+##	REST = False
+REST = True
 
 _JOB_DEFAULTS = {
 	'Plugin': 'RVIO',

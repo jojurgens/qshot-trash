@@ -1,3 +1,7 @@
+"""
+Temporary class used in a few places while phasing out the old Application class. 
+This will eventually be replaced by FunkyApp
+"""
 # -*- coding: utf-8-*-
 import six
 from qshot.qsix import basestring, long, reload

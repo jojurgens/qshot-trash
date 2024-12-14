@@ -70,4 +70,4 @@ if __name__ == "__main__":
     target_folder = os.path.dirname(__file__)
 
     copy_and_rename_md_files(target_folder, target_folder)
-    generate_toctree(target_folder, "index.rst")
+    generate_toctree(target_folder, "_all.rst")

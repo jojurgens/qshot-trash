@@ -11,6 +11,7 @@ HRS_PER_DAY = 7.5 # dbconfig
 
 def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
                          COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR=False, inject=True):
+	# foo
 	"""
 main_task_keys = ['id', 'code', 'step', 'status', 'usernames', 'projectname', 'project_id', 'bid_days', 'days_adjust', 'remaining', 'worked', 'sequence_id',]
 for t in tasks:
@@ -145,33 +146,34 @@ for t in tasks:
 def get_taskworks(link_type, tasks, use_seq_id=True):
 	"""Fetches taskwork entries for a list of tasks and links them to the tasks
 
-	For seqs/shots, the taskworks are actually linked to the sequence tasks
-	For example this taskwork:
-		{
-			'date': datetime.date(2023, 12, 15),
-			'groupname': 'Elisabeth.j/sabeltann2/seq-anim',
-			'hours': 4.0,
-			'id': 154135,
-			'sequence_id': 5057,
-			'task_id': 338179,
-			'username': 'Elisabeth.j',
-		}
+    For seqs/shots, the taskworks are actually linked to the sequence tasks
+    For example this taskwork: ::
 
-	Will be linked to a task like this
+        {
+            'date': datetime.date(2023, 12, 15),
+            'groupname': 'Elisabeth.j/sabeltann2/seq-anim',
+            'hours': 4.0,
+            'id': 154135,
+            'sequence_id': 5057,
+            'task_id': 338179,
+            'username': 'Elisabeth.j',
+        }
 
-	{
-		'id': 338182,
-		'step': 'anim',
-		'status': 'fin',
-		'usernames': 'Elisabeth.j',
-		'bid_days': 16.4444,
-		'days_adjust': None,
-		'remaining': 16.4444,
-		'worked': None,
-	}
+    Will be linked to a task like this ::
 
-	But for gui display, we need to inject these taskworks into every shot task.
-	When loading taskworks for
+    {
+        'id': 338182,
+        'step': 'anim',
+        'status': 'fin',
+        'usernames': 'Elisabeth.j',
+        'bid_days': 16.4444,
+        'days_adjust': None,
+        'remaining': 16.4444,
+        'worked': None,
+    }
+
+    But for gui display, we need to inject these taskworks into every shot task.
+    When loading taskworks for
     """
 
 

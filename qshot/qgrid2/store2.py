@@ -105,13 +105,39 @@ class RowStore(object):
 
 			item.rowObject = rowObject
 			item.isGroupingRow = False
-
 			item.itemRowSourceData = rowObject._rowSourceData18
 			items.append(item)
+
+			if qshot.debug.DEBUGGERI.qgrid_subrow_test:
+				self._subChildrenTest(item, rowObject)
 			if _TIMING:
 				_TIMING['RowStore.createItems 2'][0] += 1
 				_TIMING['RowStore.createItems 2'][1] += time.time()-tm
-		return items # type: grid.TreeItem
+
+		return items # type: list[grid.TreeItem]
+
+	def _subChildrenTest(self,
+						 item,     # type: qgrid_model.TreeItem
+						 rowObject # type: qgrid_data.RowDataX
+						 ):
+
+		item.subChildren = []
+		for i in range(3):
+			try:
+				data = rowObject._rowSourceData18.copy()
+			except:
+				data = rowObject
+
+			for k, v in data.items():
+				if isinstance(v, str):
+					data[k] = 'x: ' + v
+			extraRow = qgrid_data.RowDataX(data, rowObject._rowColumnConfig18)
+
+			subItem = qgrid_model.SubItemTest(
+				extraRow, displayData=self.displayData, caller='Row'+'Store.createItems'
+			)
+			subItem.parentItem = item
+			item.subChildren.append(subItem)
 
 	def _rowStoreSort(self, parent, numcol, direction, is_summary_column=False,
 					  sortConfigRefactoring=None):

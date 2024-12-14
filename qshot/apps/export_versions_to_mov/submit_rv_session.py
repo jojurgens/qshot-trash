@@ -7,30 +7,25 @@ import os, sys
 from datetime import datetime
 import qshot.config.environment as qenv
 
-if sys.version_info.major==2:
-	# This script can not be run in Python 3 yet, but we may want to launch
-	# argparseqt, which is py3 only
-	if __name__=='__main__':
-		_here = os.path.dirname(__file__)
-		if _here == '': _here = os.getcwd()
-		import imp as _imp; _x = os.path.dirname(_here)
-		while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-		_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
-		del _here, _x, _imp
+if __name__=='__main__':
+	_here = os.path.dirname(__file__)
+	if _here == '': _here = os.getcwd()
+	import imp as _imp; _x = os.path.dirname(_here)
+	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+	del _here, _x, _imp
 
-	import qshot
-	from qshot import Path
-	try:
-		import deadline_jobtypes as jobtypes
-	except ImportError:
-		from . import deadline_jobtypes as jobtypes
+import qshot
+from qshot import Path
+try:
+	import deadline_jobtypes as jobtypes
+except ImportError:
+	from . import deadline_jobtypes as jobtypes
 
-	from qshot import loggers
-	LOG = loggers.getLogger('qshot.apps...submit_rv_session')
+from qshot import loggers
+LOG = loggers.getLogger('qshot.apps...submit_rv_session')
 
-	FPS_DEFAULT = qshot.constants.FPS_DEFAULT
-else:
-	FPS_DEFAULT = 24
+FPS_DEFAULT = qshot.constants.FPS_DEFAULT
 
 """
 def _argparse(debug=True):

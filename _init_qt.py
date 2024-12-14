@@ -18,12 +18,13 @@ import os, sys, time
 
 _PRINT_TIMING = True
 
-_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\happy_man1.jpg"
+_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\kid.jpg"
+_SPLASHSCREEN_PATH = r'qshot_xmas.jpg'
 _MAX_DIMENSIONS = (600, 800)
-_AI = True # let the user know if splash is AI
+_AI = False # let the user know if splash is AI
 _TEXT_TOP = False
 _COLOR_AI = 'black'
-_COLOR_MAIN = 'white'
+_COLOR_MAIN = 'grey'
 _COLOR_TOP = ''
 _COLOR_BOTTOM = ''
 ##else:

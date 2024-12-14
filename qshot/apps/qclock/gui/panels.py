@@ -5,7 +5,10 @@ import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw, qthelpers as qth
 from qshot.gui.pages import entity_grid as gr
-from qshot.qgrid2.stuff.group_summary import _floatToStr
+if qshot.debug.DEBUGGERI.qgrid==2:
+	from qshot.qgrid2.stuff.group_summary import _floatToStr
+else:
+	from qshot.qgrid.qgrid3.stuff.group_summary import _floatToStr
 from .. import app as qclock_app
 from ..config import constants as const, SHOW_COMMENT_POPUP
 

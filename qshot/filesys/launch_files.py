@@ -121,7 +121,6 @@ def cache_usd(operation, entity, step, parent):
 		else:
 			_launch_usdview(parent, entity, path)
 	elif parent:
-		qshot._PY3_ERRORS.append('crashes on multiple shows')
 		QtGui.QMessageBox.warning(
 			parent, 'No such luck', 'Could not find ' + path
 		)
@@ -171,7 +170,6 @@ def cache_usd_2020(what, entity, parent=None):
 					_launch_usdview(parent, entity, path)
 					return
 	if parent:
-		qshot._PY3_ERRORS.append('crashes on multiple shows')
 		QtGui.QMessageBox.warning(
 		    parent, 'No such luck',
 		    'Could not find any cache versions in ' + cache_rootdir,

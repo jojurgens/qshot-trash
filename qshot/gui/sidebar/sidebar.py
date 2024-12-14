@@ -20,6 +20,20 @@ accordion.AccordionWidget.NoDragDrop = True
 _PREFSLOG = loggers.getLogger('qshot.SETTINGS_GET.sidebar')
 
 class SideBarGui(_SideBarGui_base):
+	""" Builds the gui widgets of the sidebar and manages the layout,
+	accordion widgets, filter boxes, and custom search widget.
+
+	- `buildSidebar`: Constructs the main layout of the sidebar
+	- `_addItems2018()`: Adds filter boxes to the accordion widget.
+	- `_buildBox2018(...)`: Builds individual filter boxes.
+
+	- `clearGuiFilters`: Clears all filters resets the sidebar state.
+	- `refreshClearButtons()`: Updates the visibility of the clear buttons based on active filters.
+	- `_setBoxHeightsFromContent(caller=None)`: Adjusts the height of filter boxes based on their content.
+	- `_expandBoxesWithFilters()`: Expands accordion sections that have active filters.
+
+	"""
+
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBarGui')
 	showClearButton = True
 
@@ -32,6 +46,7 @@ class SideBarGui(_SideBarGui_base):
 		return self.DADDY.app18
 
 	def buildSidebar(self): # SideBarGui
+		"""Construct the main layout of the sidebar, including the accordion widget and custom search widget."""
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
@@ -71,6 +86,7 @@ class SideBarGui(_SideBarGui_base):
 				self.clearButton.hide()
 
 	def _addItems2018(self):
+		"""Adds filter boxes to the accordion widget based on the configurations."""
 		self.loading = False
 		boxes = self._boxConfig
 
@@ -157,6 +173,7 @@ class SideBarGui(_SideBarGui_base):
 		self.accordions[boxCode] = acc
 
 	def clearGuiFilters(self, blockSignals=False):
+		"""Clears all filters in the gui and resets the sidebar state."""
 		# overridden by task_sidebar - only used by setSelectedSequences
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
@@ -194,6 +211,7 @@ class SideBarGui(_SideBarGui_base):
 				box.setHeightFromContent()
 
 	def _expandBoxesWithFilters(self):
+		"""Expands accordion sections that have active filters"""
 		# Override any saved prefs or defaults, so that boxes that have active
 		# filters are expanded
 		for code, box in self.boxes.items():
@@ -203,6 +221,36 @@ class SideBarGui(_SideBarGui_base):
 
 
 class SideBar(object):
+	"""
+	.. list-table:: Sidebar gui Methods
+   :header-rows: 1
+   :widths: auto
+
+   * - Method
+     - Description
+   * - ``buildSidebar()``
+     - Creates an instance of ``SideBarGui`` and sets up signals.
+   * - ``get_standard_filters()``
+     - Collects standard filters from the gui components.
+   * - ``getSidebarFilters()``
+     - Constructs the full set of filters based on gui inputs.
+   * - ``hasFilters()``
+     - Checks if any filters are active.
+   * - ``hasDefaultFilters()``
+     - Checks if only default filters are active (needs implementation in child classes).
+   * - ``_setCustomSearch(state)``
+     - Handles changes in the custom search widget.
+   * - ``applySidebarSettings()``
+     - Applies saved preferences to the sidebar and its components.
+   * - ``setBoxDefaults(bx18)``
+     - Sets default configurations for filter boxes.
+   * - ``appPrefs_sidebarGetState(saveBoxes=None)``
+     - Gathers the current state of the sidebar for saving preferences.
+   * - ``_emit_filters_changed(*x)``
+     - Emits a signal when filters have changed.
+   * - ``_setupBoxSignals()``
+     - Connects signals from filter boxes to the sidebar.
+	 """
 	_guiClass = SideBarGui
 	page_type = None
 	_searchTextTip = ''
@@ -300,6 +348,7 @@ class SideBar(object):
 		return self._objectName
 
 	def buildSidebar(self, parent, objectName2018): # SideBar
+		"""Creates an instance of ``SideBarGui`` and sets up signals."""
 		self._log.debug('Start buidling sidebar')
 		self.gui = self._guiClass(parent = parent,
 		                          daddy = self,
@@ -323,6 +372,7 @@ class SideBar(object):
 		pass
 
 	def get_standard_filters(self, caller=''): # used by task_sidebar
+		"""Collects standard filters - primarily custom_search_filter."""
 		assert isinstance(caller, basestring), TypeError('caller')
 
 		# FIXME issues/76 2019-02-28: custom_search_filter stuff is done by
@@ -360,12 +410,16 @@ class SideBar(object):
 		return filters
 
 	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
+		""" Gathers conditions from all filter boxes and constructs a combined
+		condition dict that includes all active conditions. - If a custom search
+		is active, it overrides other filters with the custom conditions."""
 		msg = '%s-SideBar.get_filters() - called from %s' \
 		    % (self.config_page['page_type'], caller)
 		self._log.debug(msg)
 		return sbf.getSidebarFilters(self, caller)
 
 	def hasFilters(self): # SideBar - # overridden by task_sidebar
+		"""Checks if any filters are active"""
 		#self._log.nag2('')
 		return self.getSidebarFilters('hasFilters') != {}
 
@@ -380,6 +434,7 @@ class SideBar(object):
 		return None
 
 	def _setCustomSearch(self, state):
+		"""Handles changes in the custom search widget"""
 		self.accordion_widget.setEnabled(not state)
 		self._emit_filters_changed()
 
@@ -387,6 +442,7 @@ class SideBar(object):
 
 	@qshot.catch_errors
 	def applySidebarSettings(self): # not used by task_sidebar
+		"""Applies saved preferences to the sidebar and its components"""
 		# This method has very little to do usually. Box order and collapse state
 		# are applied by the sidebar's build method, and the settings for
 		# individual boxs is applied by the box class. Eventually we'll probably
@@ -410,6 +466,7 @@ class SideBar(object):
 		self.gui._expandBoxesWithFilters()
 
 	def setBoxDefaults(self, bx18):
+		"""Sets default configurations for filter boxes"""
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
 
@@ -487,6 +544,7 @@ class SideBar(object):
 		self.gui.refreshClearButtons()
 
 	def _setupBoxSignals(self):
+		"""Connects signals from filter boxes to the sidebar"""
 		self._log.debug('')
 		for code, box in self.gui.boxes.items():
 			box.signal_box_changed_2015.connect(
@@ -521,6 +579,8 @@ class SideBar(object):
 
 
 class CustomSearchWidget(QtGui.QWidget):
+	"""Widget for entering custom search queries. It includes a checkbox
+	and a line edit."""
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.CustomSearchWidget')
 	setCustomSearchState = QtCore.Signal(bool)
 

@@ -72,11 +72,12 @@ class StatusApp(qshot.core.Application):
 			" ORDER BY code"
 		)
 		projects_assets = [pr['code'] for pr in projects_assets]
+		projects_seq = ['fullgass', 'julenissen'] if qshot.DEBUGMODE else []
 		#projects_seq = api.execute_query("SELECT code FROM Project"
 		#								 " WHERE properties LIKE '%show_taskStatusGui_seq%'"
 		#								 " ORDER BY code")
 		#projects_seq = [pr['code'] for pr in projects_seq]
-		projects_seq = ['sabeltann2', 'fullgass'] if qshot.DEBUGMODE else []
+		projects_seq = ['sabeltann2', 'fullgass']# if qshot.DEBUGMODE else []
 
 		tabs = []
 		for prj in sorted(set(projects_assets + projects_seq)):

@@ -1,5 +1,3 @@
-from __future__ import absolute_import
-import os, time
 import qshot
 from qshot import constants as c
 import qshot.config.dbconfig as dbconfig
@@ -27,15 +25,15 @@ class ToolBar(QtGui.QToolBar):
 	runCommandSignal = QtCore.Signal(str, dict)
 
 	def __init__(self,
-		    parent, # type: EntityPage_mainWidget
-		    APPX, # type: QshotApp
-		    page, # type: EntityPage
-		    page_type = '',
-		    project = '',
-		    config_global = None, # type: main_config.GuiConfig
-		    config_page = None, # type: page_config.PageConfig
-		    view_controller = None, # type: entity_grid.PageGrid
-		    toolbarParentPage = None, # type: entity_page_gui.EntityPage_Gui
+			parent, # type: EntityPage_mainWidget
+			APPX, # type: QshotApp
+			page, # type: EntityPage
+			page_type = '',
+			project = '',
+			config_global = None, # type: main_config.GuiConfig
+			config_page = None, # type: page_config.PageConfig
+			view_controller = None, # type: entity_grid.PageGrid
+			toolbarParentPage = None, # type: entity_page_gui.EntityPage_Gui
 		):
 		super(ToolBar, self).__init__(parent)
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'ToolBar')
@@ -73,7 +71,6 @@ class ToolBar(QtGui.QToolBar):
 		# apply gui state settings if they have been saved (not sure which toolbas use this)
 		self.apply_settings()
 
-
 	def add_spacer(self, width, height, expanding):
 		qth.createSpacer(self.mainLayout, width, height, expanding)
 
@@ -98,15 +95,19 @@ class ToolBar(QtGui.QToolBar):
 		showTaskStatusAsset = dbconfig.show_taskstatus_asset.getbool(self.page.project['id'])
 		showTaskStatusSeq   = dbconfig.show_taskstatus_seq.getbool(self.page.project['id'])
 		if (not self._pageIsSubtab()
-		    and ((self.page_type == 'Asset' and showTaskStatusAsset)
+			and ((self.page_type == 'Asset' and showTaskStatusAsset)
 				 or (self.page_type in ('Shot', 'Sequence') and showTaskStatusSeq))):
 			self._addTaskStatusButton()
 
-		if qshot.DEBUGMODE:
-			from qshot.gui.pages.entity_page_gui import PageDebugMenu
-			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
-				                                   fixedSize=(20,20))
-			self._debugButton._PageDebugMenu = PageDebugMenu(self, self.window())
+		if qshot.DEBUGMODE and not self.config_page.is_subtab:
+			if qshot.debug.DEBUGGERI.split_entpage_gui:
+				from qshot.gui.pages import entity_page_gui_split as entity_page_gui
+			else:
+				from qshot.gui.pages import entity_page_gui
+			self._debugButton = qtw.FlatHoverButt2(
+				self, icon=qicons.icons.firebug_16.QIcon, fixedSize=(20,20)
+			)
+			self._debugButton._PageDebugMenu = entity_page_gui.PageDebugMenu(self, self.window())
 			self._debugButton.setMenu(self._debugButton._PageDebugMenu)
 			self.addWidget(self._debugButton)
 
@@ -127,7 +128,7 @@ class ToolBar(QtGui.QToolBar):
 			pagetype = self.config_page['page_type']
 
 			if pagetype in ('Take', 'Movie', 'Version', qshot.constants.GALLERY,
-			                'Cutlist', 'Playlist', 'PublishEvent', 'ProjectFile', 'PublishFile'):
+							'Cutlist', 'Playlist', 'PublishEvent', 'ProjectFile', 'PublishFile'):
 				if pagetype=='PublishEvents':
 					pagetype = 'Snapshots/Publishes '
 				elif pagetype==qshot.constants.GALLERY:
@@ -164,14 +165,14 @@ class ToolBar(QtGui.QToolBar):
 				self.scheduleWindow.window.show()
 			else:
 				w = acdialogs.showScheduleWindow(self.mainWindow(),
-				                                 entity_type=self.config_page['page_type'],
-				                                 projectname=self.config_page['projectname'],
-				                                 forceTab = True)
+												 entity_type=self.config_page['page_type'],
+												 projectname=self.config_page['projectname'],
+												 forceTab = True)
 				self.scheduleWindow = w
 
 		b = widgets.createCommandButton(self.mainLayout, 'Task Status ', callback,
-		                                qicons.view.bar_chart_grey.QIcon, flat=False,
-		                                objectName=self.objectName()+'/TaskStatusButton')
+										qicons.view.bar_chart_grey.QIcon, flat=False,
+										objectName=self.objectName()+'/TaskStatusButton')
 		self.status_gui_button = b
 
 	# what's this?
@@ -179,7 +180,7 @@ class ToolBar(QtGui.QToolBar):
 		if not self._pageIsSubtab() \
 		   and (force or self.config_page['has_edit_entity']):
 			butt = qtw.FlatHoverButt2(self,
-			                          icon=qicons.actions.edit_document.getQIcon())
+									  icon=qicons.actions.edit_document.getQIcon())
 			butt.clicked.connect(lambda *x: self.signal_command.emit('edit', {}))
 			self.mainLayout.addWidget(butt)
 
@@ -189,8 +190,8 @@ class ToolBar(QtGui.QToolBar):
 		# entitytype, project etc and selects which menu to show
 		if force or self.config_page['has_open_dir']:
 			butt = qtw.FlatHoverButt2(self, 'Folders',
-			                          tip = 'Open folders - Hotkey: f',
-			                          icon=qicons.actions.nounproject_folder_open.getQIcon())
+									  tip = 'Open folders - Hotkey: f',
+									  icon=qicons.actions.nounproject_folder_open.getQIcon())
 			#butt.clicked[bool].connect(self.signal_open_dir)
 
 			if self.config_page['page_type']=='Shot':
@@ -207,9 +208,9 @@ class ToolBar(QtGui.QToolBar):
 
 	def addPlaybackOptionsButton(self):
 		self.playback_menu_button = butt = \
-		    qtw.FlatHoverButt2(self, 'Playback',
-		                       tip='Playback settings',
-		                       minimumWidth=90)
+			qtw.FlatHoverButt2(self, 'Playback',
+							   tip='Playback settings',
+							   minimumWidth=90)
 		self.setPlayerIcon()
 
 		from qshot.gui.pages.playback import PlaybackSettingsMenu
@@ -231,12 +232,12 @@ class ToolBar(QtGui.QToolBar):
 			raise Exception('Cannot add view buttons unless view instance is passed to constructor')
 		self.add_spacer(1,1,True)
 		gridViews = self.config_page.get('gridViews-2017',
-		                                 ['grid','box','card'])
+										 ['grid','box','card'])
 		v = self.view_buttons_controller = \
-	        qgrid_toolbar.ViewButtonsController(self, self.view_controller, gridViews)
+			qgrid_toolbar.ViewButtonsController(self, self.view_controller, gridViews)
 
 		v.signal_from_qgrid_toolbar.connect(
-		    lambda *x: self.signal_command.emit(*x))
+			lambda *x: self.signal_command.emit(*x))
 
 		self.view_buttons = v.buttonWidget
 		self.view_buttons_menuButton = v.menuButton
@@ -266,18 +267,176 @@ class ToolBar(QtGui.QToolBar):
 	def mainWindow(self):
 		return self.config_global.mainwindow_instance
 
+from qshot import api
+from qshot.config import tasks as config_tasks
+from qshot.gui.widgets import statusCombo
 
-"""
-def __wrapWidgetInWidget(parent, children, parentLayout):
-	# show label above widget
-	# eg: wrapWidgetInWidget(self, [QtGui.QLabel(''), self.w.showHidden], self.mainLayout)
-	widget = QtGui.QWidget(parent)
-	lay = QtGui.QVBoxLayout(widget)
-	for c in children:
-		lay.addWidget(c)
-	widget.setLayout(lay)
-	lay.setContentsMargins(0,0,0,0)
-	widget.setContentsMargins(10,0,0,0)
-	widget.setMaximumHeight(45)
-	parentLayout.addWidget(widget)
-"""
+
+class ToolbarWithFilters(ToolBar):
+	filtersChanged = QtCore.Signal(dict)
+	_filterColumns = []
+
+	def __init__(self, *args, **kwargs):
+		self._filterWidgets = {}
+		super(ToolbarWithFilters, self).__init__(*args, **kwargs)
+
+	def _addToolBarItems(self):
+		if self.config_page.is_subtab:
+			for what in self._filterColumns:
+				self.addWidget(QtGui.QLabel('%s: ' % what.capitalize()))
+				self._filterWidgets[what] = self._addFilterCombos(what)
+				self.addWidget(QtGui.QLabel('   '))
+
+	def _addToolBarItemsLast(self):
+		# Add label/intfield/label
+		self._maxItemsLabel = QtGui.QLabel("   Max:")
+		self.addWidget(self._maxItemsLabel)
+		self._maxItemsField = QtGui.QSpinBox(self)
+##		self._maxItemsField.setMinimum(1)
+		self._maxItemsField.setReadOnly(False)
+		saved_settings = self.get_saved_settings()
+		if saved_settings and 'maxItems' in saved_settings:
+			self._maxItemsField.setValue(saved_settings['maxItems'])
+		else:
+			self._maxItemsField.setValue(10)
+		self.addWidget(self._maxItemsField)
+		#self._selectedLabel = QtGui.QLabel("selected {page_type}s")
+		#self.addWidget(self._selectedLabel)
+
+		for w in (self._maxItemsField, self._maxItemsLabel):
+			w.setToolTip('Load tasks for maximum number of entities')
+
+		super(ToolbarWithFilters, self)._addToolBarItemsLast()
+		self._maxItemsField.setFocusPolicy(QtCore.Qt.StrongFocus)
+
+	def keyPressEvent(self, event):
+		# Ensure that key events propagate to the spinbox
+		if self._maxItemsField.hasFocus():
+			return self._maxItemsField.keyPressEvent(event)
+		super().keyPressEvent(event)
+
+	def _addFilterCombos(self, what):
+		# type: (str) -> statusCombo.IconCheckBoxCombo
+		objectName = '{objName}/{what}FilterCombo'.format(
+			objName=self.objectName(), what=what
+		)
+		data = self._getFilterComboData(what)
+		combo = statusCombo.IconCheckBoxCombo(self, data, objectName)
+		combo.finishedEditing.connect(
+			lambda *x: self.filtersChanged.emit(self.filterValues())
+		)
+		combo.setFixedWidth(70)
+		combo.view().setMinimumWidth(140)
+		self.addWidget(combo)
+		return combo
+
+	def _getFilterComboData(self, what):
+		if what=='status':
+			data = config_tasks.get_statuses('Task', self.config_page['projectname'])
+		elif what=='step':
+			data = config_tasks.get_steps(
+				entity_type = ('Asset' if 'Asset' in self.objectName() else 'Shot'),
+				projectname = self.config_page['projectname']
+			)
+		elif what=='usernames' and self.config_page['page_type']=='Task':
+			data = [
+				x for x in api.GigaCache.get_columnvalues(
+					'Task', what, self.config_page['project']['id']
+				) if ',' not in x
+			]
+			data = [{'code': x, 'icon': qshot.icons2.shotgun.User} for x in data]
+		else:
+			data = [
+				{'code': x, 'icon': qshot.icons2.shotgun.User}
+				for x in api.GigaCache.get_columnvalues(
+					entity_type = self.config_page['page_type'],
+					column = what,
+					project_id = self.config_page['project']['id']
+				)
+			]
+		return data
+
+	def filterValues(self):
+		# type: () -> {dict[str, list[str]]}
+		return {
+			column: [x['code'] for x in widget.getCheckedData()]
+			for column, widget in self._filterWidgets.items()
+		}
+
+	def _filtersChanged(self, *x):
+		self.filtersChanged.emit(self.filterValues())
+
+	def save_settings(self):
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue(
+			'widgets///' + self.objectName(), {
+				'filters': self.filterValues(),
+				'maxItems': self._maxItemsField.value()
+			}
+		)
+
+	def get_saved_settings(self):
+		# type: () -> {dict}
+		return QtCore.QSettings(*qshot.__id__).value(
+			'widgets///'+self.objectName(), {}
+		)
+
+	def apply_settings(self):
+		settings = self.get_saved_settings() or {}
+		if settings and settings.get('filters'):
+			for column, widget in self._filterWidgets.items(): # type: (str, statusCombo.IconCheckBoxCombo)
+				if column in settings['filters']:
+					widget._setCheckboxComboValues(
+						settings['filters'][column], blockSignals=True
+					)
+		if settings and 'maxItems' in settings:
+			self._maxItemsField.setValue(settings['maxItems'])
+
+	def get_max_items(self):
+		# type: () -> int
+		return self._maxItemsField.value()
+
+
+
+# Trying to figure out a stupid bug
+
+### Custom QSpinBox with key event and focus event handling
+##class StupidSpinBox(QtGui.QSpinBox):
+##	def __init__(self, parent=None):
+##		super(StupidSpinBox, self).__init__(parent)
+##
+##	def keyPressEvent(self, event):
+##		"""Override the key press event to capture and handle key presses."""
+##		print(f"Key Pressed: {event.text()}")
+##		super(StupidSpinBox, self).keyPressEvent(event)  # Call the base class to ensure the usual behavior
+##
+##	def focusInEvent(self, event):
+##		"""Handle the focus-in event."""
+##		print("SpinBox Focused In")
+##		super(StupidSpinBox, self).focusInEvent(event)
+##
+##	def focusOutEvent(self, event):
+##		"""Handle the focus-out event."""
+##		print("SpinBox Focused Out")
+##		super(StupidSpinBox, self).focusOutEvent(event)
+
+
+### Custom QLineEdit with key event and focus event handling
+##class CustomLineEdit(QLineEdit):
+##	def __init__(self, parent=None):
+##		super().__init__(parent)
+##
+##	def keyPressEvent(self, event):
+##		"""Override the key press event to capture and handle key presses."""
+##		print(f"Key Pressed: {event.text()}")
+##		super().keyPressEvent(event)  # Call the base class to ensure the usual behavior
+##
+##	def focusInEvent(self, event):
+##		"""Handle the focus-in event."""
+##		print("LineEdit Focused In")
+##		super().focusInEvent(event)
+##
+##	def focusOutEvent(self, event):
+##		"""Handle the focus-out event."""
+##		print("LineEdit Focused Out")
+##		super().focusOutEvent(event)

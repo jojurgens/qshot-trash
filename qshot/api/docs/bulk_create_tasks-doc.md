@@ -1,4 +1,4 @@
-# Script Documentation: Creating Missing Tasks in Qshot Projects
+# Batch Create Tasks
 
 Automate the creation of missing tasks for all entities (Assets, Sequeces
 or Shots) within a specified project. Identifies entities that lack certain tasks and

@@ -20,12 +20,12 @@ from . import grouping
 from . import menus
 from . import methods
 from . import model
-from . import store2 as store
 from . import toolbar
 from . import view
 from . import view_manager
 from . import formatters
 from . import preferences
+from . import store2 as store
 
 from .columns import *
 from .controller import *
@@ -38,7 +38,6 @@ from .grouping import *
 from .menus import *
 from .methods import *
 from .model import *
-from .store2 import *
 from .toolbar import *
 from .view import TreeView, ListView
 from .view_manager import *

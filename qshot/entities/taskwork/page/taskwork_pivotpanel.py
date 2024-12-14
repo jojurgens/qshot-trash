@@ -21,13 +21,12 @@ if qshot.TYPE_CHECKING:
 if qshot._NAVIGATION_HELPER:
 	# Navigation helpers...
 	# This is where the Form panel is inited from
-	import qshot.gui.pages.entity_page_gui as __x
-	__x.EntityPage_Gui._buildDetailsTab
-
+	import qshot.gui.pages.entity_page_gui as __x # type: ignore # noqa
+	__x.EntityPage_Gui._buildDetailsTab           # type: ignore # noqa
 	# Some helper methdos here and there
-	__x.EntityPage_Gui.detailsTabActive
-	__x.EntityPage_Gui._detailsTab
-	__x.EntityPage_Gui._detailsPage
+	__x.EntityPage_Gui.detailsTabActive           # type: ignore # noqa
+	__x.EntityPage_Gui._detailsTab                # type: ignore # noqa
+	__x.EntityPage_Gui._detailsPage               # type: ignore # noqa
 	__x.EntityPage_Gui.hasMainTabs()
 
 

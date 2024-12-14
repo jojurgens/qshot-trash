@@ -86,8 +86,12 @@ from qshot.gui.pages import page_config
 
 from . import get_page_module
 from . import entity_grid as entity_grid
-from . import page_layout as page_layout
 from . import entity_page as entity_page
+
+if qshot.debug.DEBUGGERI.remove_pagelayout_debug:
+	from qshot.gui.pages import page_layout_clean as page_layout
+else:
+	from qshot.gui.pages import page_layout
 
 
 class PanelManager(object):
@@ -460,15 +464,39 @@ class LazyWidget(QtGui.QWidget):
 
 
 class EntityPage_Gui(object):
-	""" Manages the overall GUI construction and layout of an entity page.
+	""" Manages the overall GUI construction and layout of an entity page.  ::
 
-    The class interacts with the `PageLayout` class to build the main page
-    layout and uses various methods to build specific components like the
-    grid, toolbar, details tab, subtabs, and sidebars.
 
-    It also manages the lifecycle of the GUI build process, ensuring that
-    components are initialized and configured properly, and provides
-    methods to interact with the GUI elements after they are built.
+	  | Property name             | Type                         |
+	  |---------------------------|------------------------------|
+	  | app2018                   | QshotApp                     |
+	  | config_global             | GuiConfig                    |
+	  | config_page               | PageConfig                   |
+	  | details                   | Unknown (details panel)      |
+	  | gridLoader                | GridLoader                   |
+	  | guiGrid                   | PageGrid                     |
+	  | happyPanels               | HappyPanels                  |
+	  | lazyWidgets               | dict                         |
+	  | mainLayout                | QLayout                      |
+	  | mainTabs                  | dict                         |
+	  | objectName2018            | str                          |
+	  | page                      | EntityPage                   |
+	  | page_layout               | PageLayout                   |
+	  | page_layout_widget        | PageLayout                   |
+	  | page_type                 | str                          |
+	  | panelManager              | PanelManager                 |
+	  | panels                    | dict                         |
+	  | parentName2018            | str                          |
+	  | project                   | ProjectEntity                |
+	  | projectname               | str                          |
+	  | rightPane                 | EntityTabWidget              |
+	  | sidebar                   | SideBar                      |
+	  | sidebar_right             | Unknown                      |
+	  | sidebar_right_tabwidget   | Unknown                      |
+	  | sub_tabs                  | EntityTabWidget              |
+	  | tab_details               | LazyWidget                   |
+	  | toolBar                   | ToolBar                      |
+	  | widget                    | EntityPage_mainWidget        |
 
 	"""
 	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.EntityPage_Gui')
@@ -530,7 +558,7 @@ class EntityPage_Gui(object):
 	def _buildPageLayout(self):
 		"""
 		Initialize the `PageLayout`, which sets up the primary layout of the page.
-		Hides the sidebar if it isn\t meant to be visible.
+		Hides the sidebar if it isn't meant to be visible.
 		"""
 		self._log.debug('/START _buildPageLayout (%s)' % (self.parentName2018))
 		pageConfig = self.config_page
@@ -686,15 +714,15 @@ class EntityPage_Gui(object):
 		def tearOffCallback(widget):
 			if qshot._NAVIGATION_HELPER:
 				# Called from...
-				from qshot.qt.widgets.tabwidget import FunkyTabWidget
-				FunkyTabWidget.tearOff
+				from qshot.qt.widgets.tabwidget import FunkyTabWidget # noqa
+				FunkyTabWidget.tearOff # noqa
 			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
 		def restoreCallback(widget):
 			if qshot._NAVIGATION_HELPER:
 				# Called from...
-				from qshot.qt.widgets.tabwidget import FunkyTabWidget
-				FunkyTabWidget.restore
+				from qshot.qt.widgets.tabwidget import FunkyTabWidget # noqa
+				FunkyTabWidget.restore # noqa
 			self.page_layout.centerSplitter_bottomContentLayout.addWidget(widget)
 			self.page_layout.centerSplitter_bottomContentWidget.show()
 

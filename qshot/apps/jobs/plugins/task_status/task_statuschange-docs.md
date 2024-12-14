@@ -1,6 +1,4 @@
-**Specification for Task Status Notification System**
-
-## Task Changes module
+# Task Changes app
 
 The `TaskChanges` class holds data related to task changes.
 The data is based on Qshot database entries that are stored when a task status changes.

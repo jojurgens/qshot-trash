@@ -50,9 +50,13 @@ def _cast(cls, obj):
 
 class _GroupingMixin(object):
 
-	def _viewSetGrouping(self, columns):#, refreshModel=True):
+	def _viewSetGrouping(self,
+						 columns # type: list[dict]
+						 ):#, refreshModel=True):
 		"""
 		Make a few changes to view when grouping
+
+		`columns` may be something like `[{'collapse': False, 'column': u'value1', 'groupSort': [], 'rowSort': []}]`
 		"""
 		self = _cast(TreeView, self)
 		self._log.debug('')
@@ -98,6 +102,8 @@ class _GroupingMixin(object):
 			#self.setColumnWidth(0, (width + offsetPerGroupLevel + extraWidth))
 			width = _qgconf.firstColWidth
 			extraWidth = 0 #10 if len(columns)==1 else 12
+			#if _qgconf.SUBCHILDREN_TEST and any([hasattr(x, 'subChildren') for x in self.model().store.allItems]):
+			#	extraWidth += 25
 			offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
 
 			_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
@@ -109,6 +115,8 @@ class _GroupingMixin(object):
 				groupLevelCount = len(self.CONTROLLER.gridGrouping())
 				width = _qgconf.firstColWidth
 				extraWidth = 0#10 if len(columns)==1 else 12
+				#if _qgconf.SUBCHILDREN_TEST and any([hasattr(x, 'subChildren') for x in self.model().store.allItems]):
+				#	extraWidth += 25
 				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
 				_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
 			else:
@@ -127,7 +135,7 @@ class _GroupingMixin(object):
 				# Removed bunch of debug printing from here - 072282f69e1320dc1a69ab45f2f6c149a58071a7
 				childIndex = model.index(rowNum, 0, parentIndex, caller='View.spanAll-1')
 				childItem = childIndex.internalPointer() # type: qgrid.TreeItem # type: ignore
-				childCount = childItem.childCount()
+				childCount = childItem.trChildCount()
 				if childCount:
 					for x in iterChildren(self, childIndex):
 						self.setFirstColumnSpanned(x.row(), parentIndex, True)
@@ -225,7 +233,7 @@ class _DragDropMixin(QtCore.QObject):
 		# Activate editor immediately if clicking with left button and
 		# `singleClick` is True on clicked column
 		if event.button() == Qt.LeftButton and indexAt.isValid():
-			columnConfig = itemAt.columnConfig(indexAt)
+			columnConfig = itemAt.trColumnConfig(indexAt)
 			if itemAt and not itemAt.isGroupingRow:
 				if columnConfig.get('showMenuOnSingleClickWhenMultipleSelected'):
 					self.contextMenu(None)
@@ -564,11 +572,11 @@ class _DragDropMixin(QtCore.QObject):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
 				return False
-			if itemAt.columnConfig(indexAt).draggable:
+			if itemAt.trColumnConfig(indexAt).draggable:
 				# whole cell is draggable
 				return True
 			if itemAt.isGroupingRow\
-			   or itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail'):
+			   or itemAt.trColumnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail'):
 				return False
 
 		if not indexAt:
@@ -611,7 +619,7 @@ class _DragDropMixin(QtCore.QObject):
 		if not itemAt or itemAt.isGroupingRow:
 			return False
 
-		columnConfig = itemAt.columnConfig(indexAt, caller='View.isDraggable')
+		columnConfig = itemAt.trColumnConfig(indexAt, caller='View.isDraggable')
 		if columnConfig.draggable:
 			# whole cell is draggable
 			return True
@@ -621,7 +629,7 @@ class _DragDropMixin(QtCore.QObject):
 		if self._isListView and isInDragArea:
 			return True
 		return isInDragArea\
-		       and itemAt.columnConfig(indexAt).datatype \
+		       and itemAt.trColumnConfig(indexAt).datatype \
 		       in ('filmstrip','thumbnail')
 
 	def _dragAcceptable(self, event):
@@ -1222,20 +1230,21 @@ class _ViewBase(_DragDropMixin):
 	# We will be renaming these, so that methods will be named `indexes()`,
 	# not `getIndexes()`, etc
 
-	def cellUnderMouse(self):
+	def cellUnderMouse(self): # type: () -> dict|None
 		# not much used, and seems to fail when selecting the lowest part of a row
 		# 2023-03: Actually, this fails quite a lot with QClock rightclick
 		self = _cast(TreeView, self)
 
 		pos = QtGui.QCursor.pos()
 		localPos = self.mapFromGlobal(pos)
-		# print('Cursor pos: %s' % pos)
-		# print('Cursor mapped to view: %s' % localPos)
 
 		indexAt = self.indexAt(localPos)
 		if not indexAt.isValid():
 			return None
 		itemAt = indexAt.internalPointer()
+		if itemAt.isGroupingRow:
+			return None
+
 		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(
 			index2017=indexAt, caller='_ViewBase.cellUnderMouse'
 		)
@@ -1343,7 +1352,7 @@ class _ViewBase(_DragDropMixin):
 				continue
 
 			## this fails if grouping, i think
-			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
+			columnConfig = item.trColumnConfig(colnum, caller='View.getSelected')
 			tm = timeit('columnConfig', tm)
 
 			tm = timeit('rownum', tm)
@@ -1681,6 +1690,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 						  groupBy, sortBy, objectName2018)
 
 		self._resizeHelper = view_plugins.ResizeThumbnails(self)
+		self._initialShowHideColumn = {'hide': False, 'show': False}
 
 		self._log.debug('')
 		self.DELEGATE_WITH_EDITOR = None
@@ -1741,13 +1751,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 
 	def _setEditTriggers(self):
 		"""
-		NoEditTriggers	No editing possible.
-		CurrentChanged	Editing start whenever current item changes.
-		DoubleClicked	Editing starts when an item is double clicked.
-		SelectedClicked	Editing starts when clicking on an already selected item.
-		EditKeyPressed	Editing starts when the platform edit key has been pressed over an item.
-		AnyKeyPressed	Editing starts when any key is pressed over an item.
-		AllEditTriggers	Editing starts for all above actions.
+		- `NoEditTriggers`	No editing possible.
+		- `CurrentChanged`	Editing start whenever current item changes.
+		- `DoubleClicked`	Editing starts when an item is double clicked.
+		- `SelectedClicked`	Editing starts when clicking on an already selected item.
+		- `EditKeyPressed`	Editing starts when the platform edit key has been pressed over an item.
+		- `AnyKeyPressed`	Editing starts when any key is pressed over an item.
+		- `AllEditTriggers`	Editing starts for all above actions.
 		"""
 		app = self.getAppHack()
 		if app and hasattr(app, 'global_config'):
@@ -1779,7 +1789,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		header.setClickable(True) # pyqt5 deprecated? Use setSectionsClickable?
 		header.clicked.connect(self.sort)
 
-	def __click(self): pass
+	if qshot._NAVIGATION_HELPER:
+		def _CLICKING________(self): pass
 
 	def  scrollTo(self, index, hint):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#scrollTo"""
@@ -1807,10 +1818,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		# Call order is _mouseReleaseEvent > super > this (this method is
 		# connected to clicked signal). There's not really any point having any
 		# code here, is there? Should all be done by _mouseReleaseEvent
-		if not _qgrid_config.CLICK:
-			return
+		# if not _qgrid_config.CLICK:
+		# 	return
 		item = index.internalPointer()  # type: qgrid.TreeItem
-		columnConfig = item.columnConfig(index)
+		columnConfig = item.trColumnConfig(index)
 		row, col = index.row(), index.column()
 
 		try:
@@ -1852,7 +1863,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		if item.isGroupingRow:
 			# Implement Expand/Collapse here, Man'
 			return
-		columnConfig = item.columnConfig(index)
+		columnConfig = item.trColumnConfig(index)
 		if columnConfig.get('showMenuOnDoubleClick'):
 			self.contextMenu(None)
 
@@ -1991,6 +2002,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		super(TreeView, self).keyReleaseEvent(event)
 		#self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
+	if qshot._NAVIGATION_HELPER:
+		def _COLUMN_OPERATIONS_______(self): pass
+
 	def _columnHideHack(self, hidden=None): # devcrepate argument?
 		"""Stupid hack: can't show columns that are initially hidden, unless
 		they're *all* shown first. Deal with later. We could do insertColumns at
@@ -2025,18 +2039,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		self.header().setSortIndicator(clickedColumn['num'], Qt.AscendingOrder) # Not really necessary (PySide?)
 
 	def _setupHeaderMenu(self):
-		self._log.nag('')
-
 		def headerMenu(pos):
 			globalPos = self.header().mapToGlobal(pos)
 			colnum = self.header().logicalIndexAt(pos)
 			colname = self.columns().getColName(colnum)
-
 			menu = self._setupViewContextMenu(self.header(), colname)
-
-			selectedItem = menu.exec_(globalPos) # fails in PySide
-			if selectedItem:
-				print("_setupHeaderMenu()>headerMenu() selected: %s" % selectedItem)
+			menu.exec_(globalPos)
 
 		self.header().setContextMenuPolicy(Qt.CustomContextMenu)
 		self.header().customContextMenuRequested.connect(headerMenu)
@@ -2045,43 +2053,44 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		# type: () -> qgrid_columns.ColumnList
 		return self.CONTROLLER.COLUMNS
 
-	def data(self):
-		qshot.RAISE_HELL('view.data()')
-		return self.CONTROLLER.DATA
-
-	def __columns(self): pass
-
 	def showHideColumns(self, operation, names):
+		# type: (str, list[str]) -> None
 		if operation=='toggle':
 			operation = 'hide' if self.columns().isVisible(names[0]) else 'show'
 
-		for name in names:
-			if operation=='show':
-				self.showColumn(name)
-			else:
-				self.hideColumn(name)
-		if _qgrid_config.SIGNALS:
-			self.model()._emitLayoutChanged()
+		def stupid_py3_qt_whatever():
+			for name in names:
+				if operation=='show':
+					self.showColumn(name)
+				else:
+					self.hideColumn(name)
+		stupid_py3_qt_whatever()
+
+		if qshot._PY3 and not self._initialShowHideColumn[operation]:
+			# Insanely annoying bug in Python 3 where the show/hide command won't
+			# have any effect the FIRST time it is used on each grid.
+			# Just run it again and move on to more intersting problems.
+			stupid_py3_qt_whatever()
+		self._initialShowHideColumn[operation] = True
 
 	def hideColumn(self, name):
-		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
-		col = self.columns().hideColumn(name) # update qgrid.columns.ColumnList
+		col = self.CONTROLLER.COLUMNS.hideColumn(name) # update qgrid.columns.ColumnList
 		if col:
-			self._log.debug('%i - hide %s/%i (v: %i)'
-						% (id(self), name, col['num'],
-						   self.header().visualIndex(col['num'])))
-			super(TreeView, self).hideColumn(col['num']) # update Qt view
+			self._log.debug(
+				'GRID COLUMNS hide {name}/{col[num]} (v: {index})'.format(
+					index=self.header().visualIndex(col['num']), **locals()
+			))
+			super(TreeView, self).hideColumn(col['num'])
 
 	def showColumn(self, name):
-		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
 		col = self.columns().showColumn(name)
-		self._log.nag('%i - show %s/%s (v: %i)'
-					  % (id(self), name, col['num'],
-						 self.header().visualIndex(col['num'])))
+		self._log.debug(
+			'GRID COLUMNS show {name}/{col[num]} (v: {index})'.format(
+				index=self.header().visualIndex(col['num']), **locals()
+		))
 		super(TreeView, self).showColumn(col['num'])
 
 	def getColumnWidths(self):
-		self._log.nag('')
 		columns = {}
 		for column in self.columns().getColumns(hidden=True):
 			""" mega refactor

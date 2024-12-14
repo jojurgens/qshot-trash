@@ -17,12 +17,14 @@ class ProjectBox(XTreeFilterBox2):
 			clicked=self.populate
 		)
 
-	def populate(self, **kwargs):
-		data = queries.fetch_projects(self.showActiveOnly.isChecked())
+	def populate(self, department=None, **kwargs):
 		# data looks like this:
 		#[{'id': 1010, 'code': 'bukkene', 'name': 'Bukkene Bruse', 'project_type': 'Feature Film',
 		#' status': 'Active', 'department': 2, 'brand': 'Bukkene Bruse',
 		# 'icon': <PySide2.QtGui.QIcon...},
+		data = queries.fetch_projects(
+			self.showActiveOnly.isChecked(), department
+		)
 		super(ProjectBox, self).populate(data, groupBy='project_type')
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
@@ -58,14 +60,13 @@ class UserBox(XTreeFilterBox2):
 			clicked=self.populate
 		)
 
-	def populate(self, **kwargs):
-		data = queries.fetch_users(self.showActiveOnly.isChecked())
+	def populate(self, department=None, **kwargs):
 		# data looks like this:
 		#[{'code': 'Adrian.d', 'id': 1005, 'name': 'Adrian.d', 'shortname': 'Adrian.d'}]
+		data = queries.fetch_users(self.showActiveOnly.isChecked(), department)
 		super(UserBox, self).populate(data)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		# FixMe: Filter key, for eample user_id in qshot.entities.taskwork.page.taskwork_sidebar.UserBox
 		selectedData = self.getGuiValues()['selected']
 		ids = [x['id'] for x in selectedData]
 		if ids:
@@ -92,14 +93,8 @@ class TaskgGroupBox(XTreeFilterBox2):
 			clicked=self.populate
 		)
 
-	def populate(self, **kwargs):
-		from qshot.qsix import reload
-		reload(queries)
-		data = queries.fetch_taskgroups(self.showEnded.isChecked())
-		# data looks like this:
-		# [{'number': 11, 'category_number': '666', 'taskgroup_category': 'Produsentforeningen',
-		#   'taskgroup_label': 'Produsentforeningen', 'id': [421], 'ended': 0, 'groupColumn':
-		#   '666 Produsentforeningen', 'code': '11: Produsentforeningen', 'name': '11: Produsentforeningen'}]
+	def populate(self, department=None, **kwargs):
+		data = queries.fetch_taskgroups(self.showEnded.isChecked(), department=department)
 		super(TaskgGroupBox, self).populate(data, groupBy='groupColumn')
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):

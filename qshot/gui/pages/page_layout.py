@@ -76,6 +76,10 @@ import sys
 from qshot import TYPE_CHECKING
 
 import qshot
+
+if qshot.debug.DEBUGGERI.remove_pagelayout_debug:
+	qshot.RAISE_HELL('remove_pagelayout_debug')
+
 from qshot import loggers as loggers
 import qshot.config as CONFIG
 from qshot.qt import Qt, QtGui
@@ -298,6 +302,7 @@ class PageLayout(_Widget):
 		Adds the main vertical splitter dividing the main content area and the right pane.
 		"""
 		if _NEW_SPLITTER:
+			# 2022
 			self.mainSplitter = StatefulSplitter2(self, self.appx,
 												  self.objectName()+'/mainSplitter',
 												  stretchFactor = [(0, 1), (1, 0)],
@@ -305,6 +310,7 @@ class PageLayout(_Widget):
 												  #collapse = True
 												  )
 		else:
+			# 2014
 			self.mainSplitter = StatefulSplitter(self, self.objectName()+'/mainSplitter',
 												 stretchFactor = [(0,1),(1,0)],
 												 initialSize = _GUI_DEFAULTS['mainSplitter'],
@@ -361,6 +367,7 @@ class PageLayout(_Widget):
 
 						# centerSplitter contains the upper grid and the lower subtabs
 						if _NEW_SPLITTER:
+							# 2022
 							self.centerSplitter = \
 								StatefulSplitter2(self, self.appx,
 												  self.objectName()+'/centerSplitter',
@@ -370,6 +377,7 @@ class PageLayout(_Widget):
 												  orientation = Qt.Vertical
 												  )
 						else:
+							# 2014
 							self.centerSplitter = \
 								StatefulSplitter(self, self.objectName()+'/centerSplitter',
 												 initialSize = _GUI_DEFAULTS['centerSplitter'],

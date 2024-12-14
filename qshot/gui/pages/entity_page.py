@@ -5,7 +5,36 @@ grids, panels, and toolbars.
 
 The page interacts with data through filters and user input, and it
 provides methods for loading, refreshing, and displaying data in response
-to these actions.
+to these actions. ::
+
+
+   | Class      | Property name             | Type                         |
+   |----------- |---------------------------|------------------------------|
+   | EntityPage | DICT                      | dict                         |
+   | EntityPage | app                       | QshotApp                     |
+   | EntityPage | objectName2018            | str                          |
+   | EntityPage | _pageWindows              | dict                         |
+   | EntityPage | project                   | ProjectEntity or None        |
+   | EntityPage | projectname               | str                          |
+   | EntityPage | _parentPage               | EntityPage or None           |
+   | EntityPage | _mainWindow               | QshotWindow or None          |
+   | EntityPage | _internal                 | dict                         |
+   | EntityPage | config_global             | GuiConfig or None            |
+   | EntityPage | config_page               | PageConfig or None           |
+   | EntityPage | loadManager               | LoadManager or None          |
+   | EntityPage | widget                    | EntityPage_mainWidget or None|
+   | EntityPage | gui                       | EntityPage_Gui or None       |
+   | EntityPage | GUI                       | EntityPage_Gui or None       |
+   | EntityPage | pageGrid                  | PageGrid or None             |
+   | EntityPage | toolBar                   | ToolBar or None              |
+   | EntityPage | sub_tabs                  | EntityTabWidget or None      |
+   | EntityPage | sidebar                   | SideBar or None              |
+   | EntityPage | detailsTab                | Unknown (from GUI)           |
+   | EntityPage | PANELS                    | PanelManager or None         |
+   | EntityPage | rightPane                 | EntityTabWidget or None      |
+   | EntityPage | bottomPane                | EntityTabWidget or None      |
+   | EntityPage | _loadFromSubtabsKaboohm   | bool                         |
+
 """
 
 __all__ = ['EntityPage', 'LoadManager']
@@ -34,10 +63,27 @@ from . import entity_grid
 from . import entity_grid_save_refactor
 
 if qshot.TYPE_CHECKING:
-	import qshot.qt
-	import qshot.gui.main_config
-	import qshot.gui.pages.entity_page_gui
-	from qshot.api.typehint_helpers import ProjectObject
+	from typing import Optional as opt                          # type: ignore # noqa
+	import qshot.qt                                             # type: ignore # noqa
+	import qshot.gui.main_config                                # type: ignore # noqa
+	import qshot.gui.pages.entity_page_gui                      # type: ignore # noqa
+	from qshot.api.typehint_helpers import ProjectObject        # type: ignore # noqa
+	from qshot.entities.note.note_application import NoteGuiApp # type: ignore # noqa
+	from . import entity_page_gui                               # type: ignore # noqa
+	from PySide2.QtCore import SignalInstance                   # type: ignore # noqa
+	from qshot.gui.pages.page_layout import PageLayout          # type: ignore # noqa
+	from qshot.gui.pages._stuff import EntityPage_mainWidget    # type: ignore # noqa
+	from qshot.entities.shot.page.shot_sidebar import SideBar   # type: ignore # noqa
+	from qshot.entities.shot.page.shot_toolbar import ToolBar   # type: ignore # noqa
+	from qshot.gui.pages.entity_grid import PageGrid            # type: ignore # noqa
+	from qshot.gui.pages.entity_grid_load import GridLoader     # type: ignore # noqa
+	from qshot.gui.pages.tabs.tabwidget import EntityTabWidget  # type: ignore # noqa
+	from qshot.gui.main_config import GuiConfig                 # type: ignore # noqa
+	from qshot.gui.pages.page_config import PageConfig          # type: ignore # noqa
+	from qshot.application import QshotApp                      # type: ignore # noqa
+	from qshot.api.entitylist import ProjectEntity              # type: ignore # noqa
+	from qshot.gui.main import QshotWindow                      # type: ignore # noqa
+	from qshot.qgrid2.data import DisplayData                   # type: ignore # noqa
 
 # todo:
 # REMOVE signal_set_task_value, set_task_multiple_values, etc
@@ -59,7 +105,7 @@ class LoadManager(object):
 
 	def __init__(self, page):
 		# type: (EntityPage) -> None
-		self.page = page
+		self.page = page  # type: EntityPage
 		self.PAGEDADDY = page
 
 		self.pageConfig = self.page.config_page  # type: page_config.PageConfig | None
@@ -248,13 +294,13 @@ class EntityPage(object):
 	def __init__(
 		    self,
 		    parent,  # type: QtGui.QWidget
-		    app = None,  # type: qshot.application.QshotApp
-		    project = None,  # type: ProjectObject
-		    app_id = None,  # type: tuple[str, str] | None
-		    config_page = None,  # type: page_config.PageConfig | None
-		    gridConfig = None,  # type: dict | None
+		    app = None,  # type: QshotApp # type: ignore
+		    project = None,  # type: ProjectObject # type: ignore
+		    app_id = None,  # type: tuple[str, str] # type: ignore
+		    config_page = None,  # type: PageConfig # type: ignore
+		    gridConfig = None,  # type: dict # type: ignore
 		    subTab = None,
-		    parentPage = None,  # type: EntityPage | None
+		    parentPage = None,  # type: EntityPage # type: ignore
 		    objectName2018 = '',  #
 
 		    # Additional arguments that may also be passed through config_page
@@ -294,7 +340,7 @@ class EntityPage(object):
         Args:
             - `parent`: The parent `QWidget`.
             - `app`: The Qshot application instance.
-            - `project`:: The project object (a `ProjectEntity` or a placeholder dict for pages that aren\t linked to any project).
+            - `project`:: The project object (a `ProjectEntity` or a placeholder dict for pages that aren't linked to any project).
             - `app_id`: `tuple[str, str]`
             - `config_page`: `page_config.PageConfig`
             - `gridConfig`: Grid configuration dict.
@@ -326,7 +372,6 @@ class EntityPage(object):
         """
 		### Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
 		# Renaming some arguments that have silly old debug names
-
 		if not app:
 			if 'APPX' in deprecatedArgs:
 				app = deprecatedArgs.pop('APPX')
@@ -354,19 +399,19 @@ class EntityPage(object):
 
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesn't matter (for now)
-		self.app = qshot.core.connect_app2018(self, app, 'Page')
+		self.app = qshot.core.connect_app2018(self, app, 'Page')  # type: QshotApp
 
-		self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
+		self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018) # type: str
 
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
-		self.project = project
+		self.project = project  # type: ProjectEntity | None
 		self.projectname = project['code'] if project else ''
-		self._parentPage = parentPage
+		self._parentPage = parentPage # type: EntityPage | None
 
 		# aggg - this may not have been set on app yet, at least not in QClock.
 		# Make this a property method!
-		self._mainWindow = app.window
+		self._mainWindow = app.window # type: QshotWindow
 
 
 		# _internal['built'] will be set to True when page contents
@@ -388,7 +433,7 @@ class EntityPage(object):
 
 		self.widget = _stuff.EntityPage_mainWidget(
 			parent, self, self.objectName2018 + '/MainWidget-38d'
-		)
+		) # type: EntityPage_mainWidget
 		self.widget.daddy = self
 		self._loadFromSubtabsKaboohm = False
 
@@ -397,7 +442,7 @@ class EntityPage(object):
 
 		if qshot.TYPE_CHECKING:
 			self.projectname = ''
-			self.widget = None        # type: QtGui.QWidget | None
+			self.widget = None # type: QtGui.QWidget # type: ignore
 			self.sidebar_right = None
 			self.page_type = ''
 			self.project = None
@@ -426,7 +471,7 @@ class EntityPage(object):
 		"""
         Inits `page_config.PageConfig` by combining global settings, overrides, and page-specific parameters.
         """
-
+		# type: (...) -> None
 		self.config_page = page_config.PageConfig(
 		    owner = self,
 		    config_page_passed = config_page,
@@ -438,15 +483,18 @@ class EntityPage(object):
 		)
 
 	def parent(self):
+		# type: () -> QtGui.QWidget
 		return self.widget.parent()
 
 	def objectName(self):
+		# type: () -> str
 		try:
 			return self.objectName2018
 		except:
 			return 'Page: %s' % self.page_type
 
 	def buildPage(self, subtabNameHack=False):
+		# type: (bool) -> None
 		if getattr(self._mainWindow, 'BUILDING_WINDOW', False):
 			# Catch errors while windows is opening, so that we actually
 			# manage to create the windows
@@ -462,30 +510,34 @@ class EntityPage(object):
 			self._doBuildPage(subtabNameHack)
 
 	def _doBuildPage(self, subtabNameHack=False):
-		from . import entity_page_gui
+		# type: (bool) -> None
+		if qshot.debug.DEBUGGERI.split_entpage_gui:
+			from qshot.gui.pages import entity_page_gui_split as entity_page_gui
+		else:
+			from qshot.gui.pages import entity_page_gui
+
 		guiClass = (
 			self._config_overrides.get(c.PAGE_CLASSES, {}).get('gui')
 			or entity_page_gui.EntityPage_Gui
 		)
 
-		self.gui = self.GUI = guiClass(
+		self.GUI = guiClass(
 			self,
 			app = self._pageApp,
 			parentName2018 = self.objectName2018
-		) # type: entity_page_gui.EntityPage_Gui
+		) # type: EntityPage_Gui
+		self.gui = self.GUI # type: EntityPage_Gui
 		self.GUI.buildGui()
 
-		self.pageGrid = self.GUI.guiGrid
-		assert isinstance(self.pageGrid, entity_grid.PageGrid)
+		self.pageGrid = self.GUI.guiGrid # type: PageGrid
 
-		self.toolBar = self.GUI.toolBar
-		self.sub_tabs = self.GUI.sub_tabs
-		self.sidebar = self.GUI.sidebar
-		#self.details = self.GUI.details # BROKEN!
+		self.toolBar = self.GUI.toolBar  # type: ToolBar
+		self.sub_tabs = self.GUI.sub_tabs  # type: EntityTabWidget
+		self.sidebar = self.GUI.sidebar  # type: SideBar
 
 		# rename stuff to this
-		self.rightPane = self.GUI.rightPane
-		self.bottomPane = self.GUI.sub_tabs
+		self.rightPane = self.GUI.rightPane  # type: EntityTabWidget
+		self.bottomPane = self.GUI.sub_tabs  # type: EntityTabWidget
 		self.detailsTab = self.GUI.details
 
 		self.PANELS = entity_page_gui.PanelManager(self, self.GUI)
@@ -496,15 +548,13 @@ class EntityPage(object):
 		self._afterBuild()
 		self.widget.signal_pageBuilt.emit(self)
 
-	def _afterBuild(self):
-		# this belongs on gui class, but keep one here to make subclassing easier
+	def _afterBuild(self): # type: () -> None
 		pass
 
-	def _onShow(self):
+	def _onShow(self): # type: () -> None
 		pass
 
-	def _init_slots_after_build(self):
-		"""Suck your duck"""
+	def _init_slots_after_build(self): # type: () -> None
 		self._log.debug('')
 		# connect to contextMenu signal on view
 
@@ -533,6 +583,7 @@ class EntityPage(object):
 				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake'))
 
 			def emitSelectionChangedSignal(signal, gridSelectionData):
+				# type: (SignalInstance, dict) -> None
 				gridSelectionData[qgconst.SL_PAGE] = self
 				signal.emit(gridSelectionData)
 				if qshot.DEBUGMODE:
@@ -573,6 +624,7 @@ class EntityPage(object):
 	def _grid____________________(self): pass
 
 	def gridSaved(self, grid, args):
+		# type: (PageGrid, dict) -> None
 		pass
 
 	reloadGridFromPage = lambda slf, *x, **xx: slf.reload(*x, **xx)
@@ -580,13 +632,14 @@ class EntityPage(object):
 		    self,
 		    caller = '',
 		    clear = False,
-		    filters = None,
-		    force_load = None, # decrepating
-		    include_ids = None,
-		    select_rows = None,
+		    filters = None,  # type: dict | None
+		    force_load = None, # type: bool | None
+		    include_ids = None, # type: list | None
+		    select_rows = None, # type: list | None
 		    busyCursor = True,
 		    emit_selection_changed = False
 		):
+		# type: (...) -> None
 		"""
 		Unless filters passed, this will do a straight reload with the current filters
 		in order to get filters over again, call self.sidebar.getSidebarFilters()
@@ -609,7 +662,7 @@ class EntityPage(object):
 		# to be emitted. When that happens, self.loadSubtabs gets called, which
 		# ensures all visible subpanels are reloaded as well.
 
-	def finishedLoadingGrid(self):
+	def finishedLoadingGrid(self): # type: () -> None
 		# FIXME: Combine afterGridSelectionChangedSlot and finishedLoadingGrid
 
 		if self.pageGrid.sourceData() != self.ENTITY_LIST2:
@@ -682,7 +735,14 @@ class EntityPage(object):
 			self.toolBar._refreshAfterGridLoaded(self.ENTITY_LIST2, slected)
 
 
-	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
+	def subTabBuilt2018(
+		    self,
+		    tabLayout, # type: qshot.gui.pages.page_layout._MainSplitterRight
+		    tabName, # type: str
+		    tabLabel,  # type: str
+		    lazyWidget, # type: qshot.gui.pages.tabs.tabwidget.LazyWidget
+		    tabWidget # type: QWidget
+		):
 		# Call App. Qload uses this - not sure if we need it
 		args = qdebug.locals_to_dict(locals())
 		self._pageApp.execute_command('subTabs_lazyWidgetBuilt', args)
@@ -696,6 +756,7 @@ class EntityPage(object):
 			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._onDataChanged(x))
 
 	def getPageFilters(self, caller='?'):
+		# type: (str) -> dict
 		self._log.debug('')
 		self._logload.nag('EntityPage.getPageFilters')
 		caller += '/EntityPage.getPageFilters'
@@ -705,12 +766,14 @@ class EntityPage(object):
 			return self.GUI.toolBar.get_filters(caller)
 
 	def hasFilters(self):
+		# type: () -> bool
 		"""Returns True if either SideBar or ToolBar has filters"""
 		self._logload.nag('EntityPage.hasFilters')
 		filters = self.getPageFilters('Page.hasFilters')
 		return filters != {}
 
 	def clear(self, clearSubtabs=True):
+		# type: (bool) -> None
 		'''Tells the ViewManager to clear all views belonging to page'''
 		self._log.nag('')
 
@@ -734,7 +797,7 @@ class EntityPage(object):
 
 	@property
 	def ENTITY_LIST2(self):
-		# type: () -> qshot.qgrid.data.RowDataX
+		# type: () -> list[qgrid.RowDataX]
 		qshot.qgrid.data.RowDataX
 		data = self.pageGrid.DATA
 		if data:
@@ -743,17 +806,21 @@ class EntityPage(object):
 			return []
 
 	def entities(self, secret=''):
+		# type: () -> list[qgrid.RowDataX]
 		if not secret:
 			qshot._BREAKPOINT # print('unsolicited call to page.entities() - this is a stupid debug message')
 		return self.ENTITY_LIST2
 
 	def _pageGridData(self):
+		# type: () -> list[qgrid.RowDataX]
 		return self.ENTITY_LIST2
 
 	def _pageEntities(self):
+		# type: () -> list[dict]
 		return [x._rowSourceData18 for x in self.ENTITY_LIST2]
 
 	def selectedEntities(self):
+		# type: () -> list[dict]
 		if not self.ENTITY_LIST2:
 			return []
 		rows = self.pageGrid.view3().getSelected() # something selected signal
@@ -761,6 +828,7 @@ class EntityPage(object):
 	_pageSelectedEntities = lambda slf: slf.selectedEntities()
 
 	def hideRows(self, ids=None, selected=False):
+		# type: (list | None, bool) -> None
 		selected_ids =  [x['id'] for x in self._pageSelectedEntities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
@@ -773,6 +841,7 @@ class EntityPage(object):
 			                     'Show Selected Only')
 
 	def setCustomSearch(self, text, label='Custom Search'):
+		# type: (str, str) -> None
 		"""
 		Normally, this will activate the custom search functionality on the
 		sidebar, but if text is ``selectSequences``, we select the specified sequences in
@@ -784,6 +853,7 @@ class EntityPage(object):
 		searchWidget.setActive(state=True, text=text, label=label)
 
 	def setTextSearch(self, text):
+		# type: (str) -> None
 		self.sidebar.gui.clearGuiFilters(blockSignals=True)
 		textSearchWidget = self.sidebar.SEARCH_FIELD_UGLY_HACK
 		textSearchWidget.setDefaultText('')
@@ -792,6 +862,8 @@ class EntityPage(object):
 		self.sidebar._emit_filters_changed()
 
 	def setSelectedSequences(self, sequences, shot_ids=None, **swallow):
+		# type: (list[dict], list[int] | None, **dict) -> None
+
 		# Todo: Cleanup this mess - emitSelectionChanged isnt working properly
 		# Todo: When page is selected, firstRow is selected by default and THEN this method is called
 		self.sidebar.gui.clearGuiFilters()
@@ -808,6 +880,7 @@ class EntityPage(object):
 		self.loadManager.loadSubtabs(self.selectedEntities())
 
 	def _setPageContextTest(self, entities):
+		# type: (list) -> None
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
 			if entities and self.page_type not in (
@@ -830,6 +903,8 @@ class EntityPage(object):
 	def __view_signals(self):pass
 
 	def onDoubleClicked(self, view, index):
+		# type: (qgrid.TreeView|qgrid.ListView, QtCore.QModelIndex) -> None
+
 		#qshot.RAISE_HELL('This method doesnt belong here at all!')
 		## happens when double clicking Sequence/Title
 		#self._log.nag('%i/%i' % (index.row(),index.column()))
@@ -850,6 +925,7 @@ class EntityPage(object):
 				return
 
 	def _emptyFilters(self, filters):
+		# type: (dict) -> bool
 		"""ONLY USED ONCE"""
 		for v in filters.values():
 			if isinstance(v, dict) and 'conditions' in v:
@@ -863,6 +939,7 @@ class EntityPage(object):
 		return result
 
 	def _on_sidebar_filters_changed(self, caller='', filters=None):
+		# type: (str, dict | None) -> None
 		self._logload.debug("%s page _on_sidebar_filters_changed() - caller: %s" \
 		                    % (self.page_type, caller))
 		caller += '/_on_sidebar_filters_changed'
@@ -922,6 +999,7 @@ class EntityPage(object):
 			self._internal['is_loading'] = False
 
 	def _on_show_contextmenu(self, menu):
+		# type: (QtGui.Qmenu) -> None
 		self._log.nag('')
 
 		if hasattr(menu, 'signal_set_task_value'):
@@ -948,6 +1026,7 @@ class EntityPage(object):
 			self._mixin__on_show_contextmenu(menu) # type: ignore
 
 	def _onSubTabSelectionChanged(self, subtab, subpage, view, entities):
+		# type: (object, object, object, list) -> None FIX HINT
 		self._loadFromSubtabsKaboohm = True
 		if entities:
 			self.loadManager.loadNotes(entities[0]) # breakpoint 2018-03-09
@@ -963,7 +1042,7 @@ class EntityPage(object):
 				self.pageGrid.signal_afterSelectionChanged_DATA.emit(view, rows)
 
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
-		# type: (dict[str, EntityPage | list[qgrid.SourceData]]) -> None
+		# type: (dict[str, EntityPage | list[dict]]) -> None
 		# FIXME: Combine afterGridSelectionChangedSlot and finishedLoadingGrid
 
 		# Auto switch project (just updating header.entityBar and projectMenu
@@ -1023,6 +1102,7 @@ class EntityPage(object):
 
 
 	def receivedDrop(self, view, rowData, dropped):
+		# type: (qgrid.TReeVIew|qgrid.ListView, list[dict], list[dict]) -> None  FIX HINT
 		"""
 		Signalled from view (receivedDropShit);  Page.addImage()
 		Overidden by Gallery page to add images to gallery."""
@@ -1035,7 +1115,7 @@ class EntityPage(object):
 
 	def __pages(self): pass
 
-	def _after_page_selected(self, **kwargs):
+	def _after_page_selected(self, **kwargs): # type: (**dict) -> None
 		"""
 		Called by PageManager.setPageXXX(). Page has already been switched to and built when this is called.
 
@@ -1140,6 +1220,7 @@ class EntityPage(object):
 			self._command_delegator(c.EXPORT_MOV, {'entities': self.selectedEntities()})
 
 	def _command_delegator2(self, operation):
+		# type: (str) -> None
 		args = {'entities': self._pageSelectedEntities(),
 				'page': self,
 				'command2': True,
@@ -1147,6 +1228,8 @@ class EntityPage(object):
 		self.widget.signal_command.emit(operation, args)
 
 	def runCommand(self, name, args=None):
+		# type: (str, dict | None) -> None
+
 		# New Command thing that includes entities and stuff with args and
 		# auto discovers what action to run.
 		# Don't think this is used much yet
@@ -1171,6 +1254,7 @@ class EntityPage(object):
 			func(self.widget, **args)
 
 	def _signal_from_subtab_2019(self, what, args):
+		# type: (str, dict) -> None
 		if what=='explorerOpen':
 			from qshot.filesys.launch_files import launch_files
 			launch_files(projectname = self.project['code'],
@@ -1179,6 +1263,7 @@ class EntityPage(object):
 			raise NotImplementedError('signal_from_subtab_2019')
 
 	def _command_delegator(self, what, args):
+		# type: (str, dict) -> None
 		import qshot
 
 		self._log.debug(what)
@@ -1392,10 +1477,12 @@ class EntityPage(object):
 	def __commands(self): pass
 
 	def appCommand(self, what, args):
+		# type: (str, dict) -> None
 		args['page'] = self
 		self._pageApp.app_command(what, args)
 
 	def showAppMessage(self, what, title, message):
+		# type: (str, str, str) -> None
 		"""what = info, warning, critical - or popup"""
 		if what=='popup':
 			self._mainWindow.showPopup(message)
@@ -1406,6 +1493,7 @@ class EntityPage(object):
 			)
 
 	def addImage(self, operation, paths=None): # perhaps move to app
+		# type: (str, list | list[str] | None) -> None
 		"""
 		Handles various ways of adding images - by displaying a screengrab
 		dialog or when pasting an image. Both will save the image as a thumbnail
@@ -1460,6 +1548,7 @@ class EntityPage(object):
 			self.receivedDrop(None, selected[0].sourcedata, paths)
 
 	def thumbnailCommand(self, operation, **kwargs):
+		# type: (str, **dict) -> None
 		if operation=='add':
 			entity = kwargs['entity']
 			paths = kwargs['paths']
@@ -1504,6 +1593,8 @@ class EntityPage(object):
 
 	_pageOpenDir2021 = lambda slf, *x, **xx: slf.openDir(refactor2021=True, *x, **xx)
 	def openDir(self, entities=None, selectedTaskStep='', movie=False, **kwargs):
+		# type: (list[dict] | None, str, bool, **dict) -> None
+
 		# FixMe: Is this used at all?
 		qshot.RAISE_HELL('Well, HELLO theeere')
 		c.actions.openDir
@@ -1524,6 +1615,8 @@ class EntityPage(object):
 
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
+		# type: (str, bool) -> None
+
 		# Used by version toolbar Open Folder button at least!
 		#### qshot.RAISE_HELL('please go away 2014')
 		self._log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
@@ -1557,7 +1650,8 @@ class EntityPage(object):
 				'Cannot find %s' % ', '.join(not_found),
 			) # fixme: Use text dialog with copyable text
 
-	def cmd_create(self):
+	def cmd_create(self): # type: () -> None
+
 		if self.page_type in ('User', 'Asset'):
 			if qshot._NAVIGATION_HELPER:
 				qshot.gui.main.CreateEntityDialogs.showCreateAsset
@@ -1582,6 +1676,7 @@ class EntityPage(object):
 			self._pageWindows['createEntity'].append(gui)
 
 	def notePanel(self, lazy=False):
+		# type(bool) -> qshot.gui.pages.tabs.tabpanels.NoteTab
 		if lazy:
 			warnings.warn('notePanel lazy not implemented')
 		if getattr(self, 'rightPane', None):
@@ -1593,21 +1688,22 @@ class EntityPage(object):
 					return panel
 
 	def infoPanel(self, lazy=False):
+		# type: (bool) -> QWidget
 		if lazy:
 			warnings.warn('infoPanel lazy not implemented')
 		if self.rightPane:
 			return self.rightPane.tabs.get('Movie')
 
 	def noteApp(self):
+		# type: () -> NoteGuiApp | None
 		panel = self.notePanel()
 		app = None
 		if 'LazyWidget' not in str(panel):
 			app = getattr(panel, 'NoteApp', None)
-		import qshot.entities.note.note_application as napp
-		isinstance(app, napp.NoteApplication) # Wing helper
 		return app
 
 	def _debug_info(self, detailed=True):
+		# type: (bool) -> dict
 		errlog = {
 		    '# page': {
 				'pageType': self.page_type,
@@ -1629,9 +1725,10 @@ class EntityPage(object):
 		return errlog
 
 	def _debug_pageinfo(self, detailed=True):
+		# type: (bool) -> dict
 		return self._debug_info(detailed)
 
-	def saveSettings(self):
+	def saveSettings(self): # type: () -> None
 		if hasattr(self, 'PANELS') and self.PANELS.centerTabWidget:
 			mainTabIndex = self.PANELS.centerTabWidget.currentIndex()
 
@@ -1639,7 +1736,7 @@ class EntityPage(object):
 				self.objectName() + '-mainTabIndex', mainTabIndex
 			)
 
-	def restoreSettings(self):
+	def restoreSettings(self): # type: () -> None
 		if hasattr(self._pageApp, '_app_id_2018'):
 			qsettings = QtCore.QSettings(*self._pageApp._app_id_2018)
 			if self.PANELS.centerTabWidget:
@@ -1648,7 +1745,7 @@ class EntityPage(object):
 				if mainTabIndex is not None:
 					self.PANELS.centerTabWidget.setCurrentIndex(mainTabIndex)
 
-	def _qtTest_createButton(self):
+	def _qtTest_createButton(self): # type: () -> None
 		import qshot.gui.tests
 		QTest = _import_qtest()
 		if getattr(self, 'toolBar', None):

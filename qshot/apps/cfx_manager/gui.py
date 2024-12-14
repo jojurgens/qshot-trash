@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import annotations
 
 import sys
 from typing import Union as un, Optional as op
@@ -10,8 +11,10 @@ import qshot.qt.all as qt
 import qshot.qt.qtwidgets2 as qtw
 from qshot import icons2 as qicons
 from qshot.gui.sidebar.sidebar_seqlist2 import SeqBrowser
-from qshot.config.projects import default_projects
 from qshot.apps.cfx_manager import __version__
+if False:
+    from qshot.api.cache import CachedProject
+    import qshot.apps.cfx_manager.app
 
 
 class Config:
@@ -473,16 +476,23 @@ class Dialog(qt.QDialog):
     write = qt.Signal(str, str, dict)
     reset = qt.Signal(str, str, dict)
 
-    def __init__(self, parent: op[qt.QWidget] = None, app=None):
+    def __init__(
+            self,
+            parent: op[qt.QWidget],
+            app: qshot.apps.cfx_manager.app.CFxManager,
+            project: CachedProject
+        ):
         super().__init__(parent)
         self.app = app
-        self.initUI()
+        self.initUI(project)
 
-    def initUI(self):
+    def initUI(self, project):
         """
         Set up the user interface, including the table and its properties.
         """
-        self.setWindowTitle('CFX Manager %s (Qshot %s)' % (__version__, qshot.__version__))
+        self.setWindowTitle(
+            f"CFX Manager {__version__} (Qshot {qshot.__version__}) - {project['code']}"
+        )
         self.resize(1000, 600)
 
         # Create the table widget
@@ -490,7 +500,7 @@ class Dialog(qt.QDialog):
 
         # Set up the SeqBrowser
         self.seqBrowser = SeqBrowser(self)
-        self.seqBrowser.setProject(default_projects['fullgass'])
+        self.seqBrowser.setProject(project)
         self.seqBrowser.content.loadListWidget()
         self.seqBrowser.sequencesSelected.connect(self.sequenceSelected)
         self.seqBrowser.setMaximumWidth(275)
@@ -509,21 +519,24 @@ class Dialog(qt.QDialog):
                 CFxManager.save
                 CFxManager.write
 
+            def poof(*x):
+                self.write.emit(self.app.project['code'], self.seqname, self.data)
             qtw.PushButton(
                 '   Write USDA  ',
                 default = True,
                 toolTip = 'Writes USDA file and saves to Qshot',
-                clicked = lambda: self.write.emit('fullgass', self.seqname, self.data)
+                #clicked = lambda: self.write.emit(self.app.project, self.seqname, self.data)
+                clicked = poof
             )
             qtw.PushButton(
                 '  Save to Qshot  ',
                 toolTip = 'Saves to Qshot without writing no HDA',
-                clicked = lambda: self.save.emit('fullgass', self.seqname, self.data)
+                clicked = lambda: self.save.emit(self.app.project['code'], self.seqname, self.data)
             )
             qtw.PushButton(
                 ' Reset ',
-                toolTip = 'Delets any previous settings from Qshot database',
-                clicked = lambda: self.reset.emit('fullgass', self.seqname, self.data)
+                toolTip = 'Deletes any previous settings from Qshot database',
+                clicked = lambda: self.reset.emit(self.app.project, self.seqname, self.data)
             )
             qtw.PushButton(
                 ' Cancel ',

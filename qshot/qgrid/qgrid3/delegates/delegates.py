@@ -27,7 +27,6 @@ from .. import config as qgridconfig
 from qshot.core import _timing
 
 
-
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 

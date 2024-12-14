@@ -71,7 +71,9 @@ def bulk_create_tasks():
 	"""
 	Create multiple tasks in qshot by running a bulk creation script with appended arguments.
 	"""
-	command = os.path.normpath(qenv.PYTHON2 + ' ' + qshot.ROOT+ '/api/util/bulk_create_tasks.py')
+	command = os.path.normpath(
+		qenv.PYTHON2 + ' ' + qshot.ROOT+ '/api/util/bulk_create_tasks.py'
+	)
 	if len(sys.argv)>1:
 		# append some default args, like -database
 		import _qshot_bootstrap
@@ -102,11 +104,9 @@ def run_jupyter():
 jupyter = run_jupyter
 
 def show_history(what, projectname):
-	"""
-	Display the history of an entity by executing the history-tracking Python script.
-	"""
+	"""Show the EVentLog gui for tasks or editorial vchanges on given project."""
 	pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
-	_run(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
+	_run(' '.join([qenv.PYTHONW3, pyscript, what, projectname]))
 
 #"C:\Program Files\VideoLAN\VLC\vlc.exe"   --loop --no-video-title-show  "N:\kardemommeby\feature\editorial\qshot_import\animatic00\q079.0_animatic00_v001\q079.0_animatic00_v001_h264.mov"
 def play_in_vlc(movie, fullscreen=False, loop=True, show_title=False):
@@ -157,13 +157,13 @@ def submit_slapcomp(projectname, shotnames):
 			   % (script, projectname, shotnames))
 	_run(command, start=True)
 
-def show_cfx_manager():
+def show_cfx_manager(projectcode):
 	"""
-	Launch the CFX Manager application for managing compositing effects.
+	Launch the CFX Manager application for managing per-asset CFX settings.
 	"""
 	command = (
-		r'C:\Python37\python.exe %s\qshot\apps\cfx_manager\main.py'
-		% qshot.PACKAGE_ROOT
+		r'C:\Python37\python.exe %s\qshot\apps\cfx_manager\main.py %s'
+		% (qshot.PACKAGE_ROOT, projectcode)
 	)
 	_run(command, start=True)
 

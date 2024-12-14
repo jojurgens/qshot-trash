@@ -207,29 +207,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		data = parentPageData
 
 		if data[0]['entity_type']=='Shot': # LinkedVersionsTab
-			shot_ids = [x['id'] for x in data]
-			filters = {
-				'conditions': {
-					'conditions': [['shot_id', op.IS, shot_ids]],
-					'operator': op.ALL,
-				}
-			}
-			if '/SubTabs-bottom/%s' % circlejerk.TABNAMES.version in self.objectName():
-				# oh dear, this is SCREAMING for a refactor > extract get_filters method
-				steps = self.content.GUI.toolBar.stepCombo.getCheckedData()
-				if steps:
-					steps = [x['code'] for x in steps]
-				elif self.content.GUI.toolBar.stepCombo.text():
-					# hack @982392 - checkBoxes are broken
-					steps = [self.content.GUI.toolBar.stepCombo.text()]
-				if steps:
-					filters['conditions']['conditions'].append(['step', op.IS, steps])
-			self.setGrouping('shotname', shot_ids)
-
-			if self.content.GUI.toolBar.skipPurged.isChecked():
-				filters['conditions']['conditions'].append(
-					['status', op.IS_NOT, ['purge', 'purged']]
-				)
+			qshot.RAISE_HELL('LinkedVersionsTab')
 
 		elif data[0]['entity_type']=='Movie':
 			shot_ids = list(set([d['shot_id'] for d in data]))

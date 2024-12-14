@@ -125,6 +125,9 @@ def find(entity_type,
 	matching the search criteria. If `map_entity` is True, these are `Entity` instances,
 	otherwise, they're dicts.
     """
+	
+	if kwargs.get('api2'):
+		_qshot.RAISE_HELL('api2 arg')
 	kwargs.pop('api2', None)
 	if kwargs.get('qq_order_by'):
 		assert not order_by

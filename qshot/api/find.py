@@ -115,6 +115,7 @@ def _fnd(entity_type,
 	otherwise, they're dicts.
 	"""
 	if api2:
+		qshot.RAISE_HELL('api2 arg')
 		kwargs.update({
 			k: v for k, v in locals().copy().items()
 			if k not in ('kwargs', 'extract_thumbnails', 'api2', )

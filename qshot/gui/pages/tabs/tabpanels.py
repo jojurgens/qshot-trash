@@ -274,11 +274,12 @@ class LinkedVersionsTab(PagePanel):
 
 	def buildPanel(self):
 		super(LinkedVersionsTab, self).buildPanel()
-		self.content.GUI.toolBar.signal_toolbar_step_selected\
-			                                   .connect(self._on_steps_changed)
-
-		# @d939 Subtab change NotePanel etc
-		self.content.widget.signal_afterGridSelectionChanged.connect(self._emitSubTabSelectionChanged)
+		self.content.GUI.toolBar.filtersChanged.connect(
+			lambda *x: self.loadPanel(self.parentSelectedEntities())
+		)
+		self.content.widget.signal_afterGridSelectionChanged.connect(
+			self._emitSubTabSelectionChanged
+		)
 
 	def _on_steps_changed(self, steps):
 		parentPageSelected = self.parentSelectedEntities()
@@ -292,24 +293,64 @@ class LinkedVersionsTab(PagePanel):
 			print(err)
 
 	def loadPanel(self, parentPageData):
-		first = parentPageData[0]
+		if not parentPageData:
+			self.content.clear()
+			return
+
+		limit = self.content.GUI.toolBar.get_max_items()
+		parentPageData = parentPageData[:limit]
+
+		data = parentPageData
+		if not data:
+			self.content.clear()
+			return
+
+		first = data[0]
+
 		if first['entity_type'] in ('Task', c.DEADLINE_ENTITY_TYPE):
 			project = first['project']['code'] if first['entity_type']=='Task' else None
-			# fixme: Support multi-selection
 			conditions = {
 				'project': project,
 				'conditions': {
 					'operator': 'all',
 					'hello': 'LinkedVersionsTab.loadPanel',
-					'conditions': [['shot_id', 'is', first['shot_id']],
-								   ['step', 'is', first['step']]]
+					'conditions': [
+						['shot_id', 'is', [x['shot_id'] for x in data if x.get('shot_id')]],
+						['step', 'is', list(set([x['step'] for x in data if x.get('step')]))]
+					]
 				}
 			}
-			self.content.loadManager.gigaLoad(conditions, clear=False,
-											  caller='LinkedVersionsTab')
-			self.content.SUBTAB_PARENT_ENTITIES_HACK = parentPageData
-		else:
-			super(LinkedVersionsTab, self).loadPanel(parentPageData)
+			self.content.loadManager.gigaLoad(conditions, clear=False, caller='LinkedVersionsTab')
+
+		elif first['entity_type']=='Shot':
+			shot_ids = [x['id'] for x in data]
+			filters = {
+				'conditions': {
+					'conditions': [['shot_id', 'is', shot_ids]],
+					'operator': 'all'
+				}}
+
+			if '/SubTabs-bottom/Version':
+				additionalFilters = self.content.toolBar.filterValues() # type: dict[str, list[str]]
+
+				if any([v for v in additionalFilters.values()]):
+					additionalFilterClauses = []
+					for column, values in additionalFilters.items():
+						if values:
+							additionalFilterClauses.append([column, 'is', values])
+					filters['conditions']['conditions'].extend(additionalFilterClauses)
+			self.setGrouping('shotname', shot_ids)
+
+			if self.content.GUI.toolBar.skipPurged.isChecked():
+				filters['conditions']['conditions'].append(
+					['status', 'is_not', ['purge', 'purged']]
+				)
+
+			self.content.loadManager.gigaLoad(
+				filters, clear=False, caller='LinkedVersionsTab'
+			)
+			self.content.SUBTAB_PARENT_ENTITIES_HACK = data
+
 
 
 
@@ -346,116 +387,165 @@ class GitLogTab(LinkedVersionsTab):
 class LinkedTasksTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedTasks')
 
+	def buildPanel(self):
+		super(LinkedTasksTab, self).buildPanel()
+		self.content.GUI.toolBar.filtersChanged.connect(
+			lambda *x: self.loadPanel(self.parentSelectedEntities())
+		)
+
 	def loadPanel(self, parentPageData):
-		# todo: move these queries to reader, and use new style api.find
 		self._log.debug(self.objectName())
-		from qshot.sql.model import Task
+
+		if not parentPageData:
+			self.content.clear()
+			return
+
+		limit = self.content.GUI.toolBar.get_max_items()
+		parentPageData = parentPageData[:limit]
+
 		data = parentPageData
 
-		ids = [e['id'] for e in data]
+		if qshot.DEBUGMODE:
+			tmp = []
+			for entity in data: # type: dict
+				tmp.append({
+					'id': entity['id'],
+					'code': entity['code'],
+					'entity_type': entity['code'],
+					'asset_id': entity.get('asset_id', -1),
+					'shot_id': entity.get('shot_id', -1),
+					'sequence_id': entity.get('sequence_id', -1),
+					'version': entity.get('version'),
+					'shortname': entity.get('shortname'),
+					'link_type': entity.get('link_type')
+				})
+			data = tmp
+
+		if not data:
+			self.content.clear()
+			return
+
 		page_type = self.trf_parentPageConfig['page_type']
+		filters = {'conditions': [], 'operator': 'all'}
+
+		ids = [e['id'] for e in data]
+
 		if not ids:
 			self.content.clear()
 			return
 
 		api2 = self.app18.preferences2018.get('api2', False) and qshot._API2_SWITCH
 		if page_type=='Assetfile':
-			data = data[0]
-			if data['link_type'] in ('Project', 'Sequence'):
-				self.content.clear()
+			asset_ids = []
+			shot_ids = []
+			project_or_sequence = False
+			for d in data:
+				if d['link_type'] in ('Project','Sequence'):
+					project_or_sequence = True
+				elif d['link_type'] == 'Asset':
+					if d['asset_id']:
+						asset_ids.append(d['asset_id'])
+				elif d['link_type'] == 'Shot':
+					if d['shot_id']:
+						shot_ids.append(d['shot_id'])
+			if project_or_sequence and not asset_ids and not shot_ids:
+				pass
+			elif asset_ids and shot_ids:
+				filters['conditions'] = [
+					['shot_id', 'is', shot_ids],
+					['asset_id', 'is', asset_ids]
+				]
+				filters['operator'] = 'or'
+			elif asset_ids:
+				filters['conditions'] = [['asset_id', 'is', asset_ids]]
+			elif shot_ids:
+				filters['conditions'] = [['shot_id', 'is', shot_ids]]
 
-			elif data['link_type'] == 'Asset':
-				link_id = data['asset_id'] or -1
-				result = rd.find_tasks([['asset_id', 'is', link_id]], api2=api2)
+		elif page_type == 'Asset':
+			filters['conditions'] = [['asset_id', 'is', ids]]
 
-			elif data['link_type'] == 'Shot':
-				link_id = data['shot_id'] or -1
-				result = rd.find_tasks([['shot_id', 'is', link_id]], api2=api2)
+		elif page_type == 'Shot':
+			filters['conditions'] = [['shot_id', 'is', ids]]
 
-		elif page_type=='Asset':
-			result = rd.find_tasks([['asset_id', 'is', ids]], api2=api2)
+		elif page_type == 'User':
+			shortnames = [x['shortname'] for x in data if x.get('shortname')]
+			if shortnames:
+				filters['conditions'] = [
+					['usernames', 'is', shortnames],
+					['status', 'is', ('ip', 'apr', 'view', 'rev', 'rej', 'tchk', 'tfix')]
+				]
 
-		elif page_type=='Shot':
-			result = rd.find_tasks(
-			    [['shot_id', 'is', ids]],
-			    use_seq_id=False,
-			    api2=api2
-			)
+		elif page_type == 'Sequence':
+			filters['conditions'] = [['sequence_id', 'is', ids]]
 
-		elif page_type=='User':
-			result = rd.find_tasks(
-			    [['usernames', 'is', data[0]['shortname']],
-			     ['status', 'is', ('ip', 'apr', 'view', 'rev', 'rej', 'tchk', 'tfix')]
-			    ],
-			    api2=api2
-			)
-
-		# linked shot tasks on seq page
-		#elif page_type=='Sequence': # 2.6.7 seq shottask tab
-		#	from qshot.sql.model import Task
-		#	import qshot.sql.helpers as sqh
-		#	seq_ids  = [e['id'] for e in data]
-		#	shot_ids = sqh._sq_exe('SELECT id from Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seq_ids)))
-		#	shot_ids  = [e['id'] for e in shot_ids]
-        #
-		#	query = Task.query().filter(Task.shot_id.in_(shot_ids))
-		#	query = sqh.format_query(query)
-		#	records = sqh._sq_exe(query)
-        #
-		#	for record in records:
-		#		record['entity_type'] = 'Task'
-
-		elif page_type=='Sequence':
-			result = rd.find_tasks([['sequence_id', 'is', ids]], api2=api2)
-
-		elif page_type=='Task':
+		elif page_type == 'Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
-
 			if asset_ids and shot_ids:
-				result = rd.find_tasks({
-						'conditions': [
-							['shot_id', 'is', shot_ids],
-							['asset_id', 'is', asset_ids],
-						],
-						'operator': 'or',
-					},
-					api2=api2,
-				)
-
+				filters['conditions'] = [
+					['shot_id', 'is', shot_ids],
+					['asset_id', 'is', asset_ids]
+				]
+				filters['operator'] = 'or'
 			elif asset_ids:
-				result = rd.find_tasks([['asset_id', 'is', asset_ids]], api2=api2)
-
+				filters['conditions'] = [['asset_id', 'is', asset_ids]]
 			elif shot_ids:
-				result = rd.find_tasks([['shot_id', 'is', shot_ids]], api2=api2)
+				filters['conditions'] = [['shot_id', 'is', shot_ids]]
 
-		elif page_type=='Movie':
-			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = rd.find_tasks([['shot_id', 'is', shot_ids]], api2=api2)
+		elif page_type == 'Movie':
+			shot_ids = list(set([x['shot_id'] for x in data if x.get('shot_id')]))
+			if shot_ids:
+				filters['conditions'] = [['shot_id', 'is', shot_ids]]
 
-		elif page_type=='Version':
-			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = rd.find_tasks([['shot_id', 'is', shot_ids]], api2=api2)
+		elif page_type == 'Version':
+			shot_ids = list(set([x['shot_id'] for x in data if x.get('shot_id')]))
+			if shot_ids:
+				filters['conditions'] = [['shot_id', 'is', shot_ids]]
 
 		elif page_type in ('PlayItem', c.DEADLINE_PAGETYPE):
-			shot_id = data[0]['shot_id']
-			if not shot_id:
-				# hmm... why aren't shot_id set on PlayItems?
-				shot_id = data[0]['version']['shot_id']
-			result = rd.find_tasks([['shot_id', 'is', shot_id]], api2=api2)
+			shot_ids = []
+			for d in data:
+				sid = d.get('shot_id')
+				if not sid and d.get('version', {}).get('shot_id'):
+					sid = d['version']['shot_id']
+				if sid:
+					shot_ids.append(sid)
+			if shot_ids:
+				filters['conditions'] = [['shot_id', 'is', shot_ids]]
 
-		elif page_type=='Take':
+		elif page_type == 'Take':
 			print('Take page tasks disabled')
 			return
 
 		else:
 			raise Exception('Unsupported page type: %s' % page_type)
 
-		if not result:#.execute(True):
+		if not filters['conditions']:
+			self.content.clear()
+			return
+
+		additionalFilters = self.content.toolBar.filterValues() # type: dict[str, list[str]]
+		if any([v for v in additionalFilters.values()]):
+			additionalFilterClauses = []
+			for column, values in additionalFilters.items():
+				if values:
+					additionalFilterClauses.append([column, 'is', values])
+			if filters['operator'] == 'or':
+				filters = {
+					'conditions': [filters] + additionalFilterClauses,
+					'operator': 'all'
+				}
+			else:
+				filters['conditions'].extend(additionalFilterClauses)
+
+		result = rd.find_tasks(filters)
+
+		if not result:
 			self.content.clear()
 		else:
-			result.sort_by(['link','step'], in_place=True)
+			result.sort_by(['link', 'step'], in_place=True)
 			self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
+
 
 
 class TaskWorkTab(PagePanel):

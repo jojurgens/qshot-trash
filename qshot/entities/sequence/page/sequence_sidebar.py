@@ -47,7 +47,13 @@ class SideBar(sidebar.SideBar):
 		msg = '%s-SideBar.get_filters() - called from %s' \
 		    % (self.config_page['page_type'], caller)
 		self._log.debug(msg)
+
 		filters = sbf.getSidebarFilters(self, caller)
+
+		if qshot.DEBUGMODE:
+			super_filters = super(SideBar, self).getSidebarFilters(caller)
+			if filters != super_filters:
+				qshot.RAISE_HELL('filters mismatch')
 
 		# Some very hard hacking here. Get the SHOTS that match these various
 		# conditions. Then return their parent seqs as the final filter

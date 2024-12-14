@@ -19,9 +19,12 @@ class _NoteDemoWindow(QtGui.QWidget):
 	_showDebugWidget = False
 	def __init__(self, parent=None, app=None, config_page=None, showToc=True):
 		super(_NoteDemoWindow, self).__init__(parent)
-		self.appOld = note_app.NoteGuiApp(parent_widget=self, config_page=config_page,
-										  projectname='kutoppen',
-										  id_2018=[qshot.__id2__, 'NoteDemo'])
+		self.appOld = note_app.NoteGuiApp(
+			parent_widget=self,
+			config_page=config_page,
+			projectname='kutoppen',
+			id_2018=[qshot.__id2__, 'NoteDemo']
+		)
 		try:
 			self.appOld.gui.window = self
 		except AttributeError:

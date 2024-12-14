@@ -47,6 +47,8 @@ MAIN_COLUMN = 1
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
 
 if qshot.TYPE_CHECKING:
+	import qshot._typing as t
+	from typing import Callable
 	from qshot._typing import *
 	import qshot.gui.sidebar.sidebar
 	import PySide2.QtCore
@@ -409,9 +411,9 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 		modifiers = QtGui.QApplication.keyboardModifiers()
 		if modifiers == Qt.ShiftModifier:
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
+			# Sorting will fail if data returns None in Python 3
 			self.model().layoutChanged.emit()
-			qshot._PY3_ERRORS.append('projexBox sorting') # if value is None
-			# TypeError '<' not supported between instances of 'NoneType' and 'NoneType'
+			qshot._PY3_ERRORS.append('projexBox sorting')
 			selectedData = sorted(
 				[x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
 			)

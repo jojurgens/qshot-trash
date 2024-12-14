@@ -8,13 +8,13 @@ module). ::
 
 The following... ::
 
-	with VBoxLayout():
-		PushButton('a1')
-		with HBoxLayout):
-			PushButton('b1')
-			PushButton('b2')
-		PushButton('a2')
-		QtGui.QPushButton('a3')
+    with VBoxLayout():
+        PushButton('a1')
+        with HBoxLayout):
+            PushButton('b1')
+            PushButton('b2')
+        PushButton('a2')
+        QtGui.QPushButton('a3')
 
 Will build a layout like this: ::
 
@@ -46,10 +46,13 @@ All widgets allow passing (most) setters as keyword arguments. Instead of...
 ... you can do this: ::
 
     layout = QtGui.QVBoxLayout(margin=10)
-    button = PushButton(self, parentLayout=layout,
-                        text = 'hello',
-                        flat = True
-                        clicked = mycallback)
+    button = PushButton(
+        self,
+        parentLayout = layout,
+        text = 'hello',
+        flat = True
+        clicked = mycallback
+    )
 """
 # pyright: reportGeneralTypeIssues=false, reportUndefinedVariable=false
 
@@ -481,12 +484,12 @@ class SpacerItem(QtGui.QSpacerItem, Base):
 		Base.__init__(self, **kwargs)
 
 
-def _demo():
+def _demo(parent=None):
 	def onClicked(*x):
 		print('clicked button %s' % x)
 
 	from qshot.qt import qtwidgets2 as qtw
-	with qtw.Widget() as widget:
+	with qtw.Widget(parent) as widget:
 		with qtw.VBoxLayout(objectName='1'):
 			qtw.PushButton('a1', objectName='a1',
 						   styleSheet='background:yellow',

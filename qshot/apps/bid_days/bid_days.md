@@ -1,21 +1,5 @@
 # Bid Management
 
-## Table of Contents
-- [Bid Management Module Documentation](#bid-management-module-documentation)
-  - [Introduction](#introduction)
-    - [What Are Bid Days?](#what-are-bid-days)
-    - [Calculating Bid Days](#calculating-bid-days)
-  - [Developer Documentation](#developer-documentation)
-    - [API Usage Guide](#api-usage-guide)
-      - [Example: Updating Bid Days for a Sequence](#example-updating-bid-days-for-a-sequence)
-      - [Example: Transferring Bid Days Between Sequences](#example-transferring-bid-days-between-sequences)
-    - [Detailed Function Reference](#detailed-function-reference)
-      - [`set_sec_per_day`](#set_sec_per_day)
-      - [`update_bid_days`](#update_bid_days)
-      - [`transfer_bid_days`](#transfer_bid_days)
-      - [`copy_seq_to_shot`](#copy_seq_to_shot)
-      - [`set_sequence_length`](#set_sequence_length)
-
 ### What Are Bid Days?
 
 **Bid days** represent the estimated amount of time, measured in workdays, required to complete a specific task or a sequence of tasks in animation production. They serve as a unit for planning and allocating resources, helping to ensure that the project stays on schedule and within budget.

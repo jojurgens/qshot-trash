@@ -10,8 +10,8 @@ import os, time
 from copy import deepcopy
 from qshot import TYPE_CHECKING
 if TYPE_CHECKING:
-	from . import entity_grid
-	import qshot.gui.pages.entity_page_gui
+	from . import entity_grid               # type: ignore # noqa
+	import qshot.gui.pages.entity_page_gui  # type: ignore # noqa
 
 
 import qshot

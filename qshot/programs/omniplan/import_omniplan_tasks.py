@@ -1,19 +1,103 @@
 """
-COMPLETELY IGNORE commented out code
-I repeat IGNORE commented out code, it WILL be removed
-Unit tests and docs exist in separate files
+Module for synchronizing tasks and user assignments between OmniPlan CSV data
+and Qshot database tasks.
+
+
+- Ensure OmniPlan tasks contain the correct custom fields that map directly to Qshot tasks:
+  - `qID`: The Qshot task ID. This must match an existing Qshot task (check the *Auditing/Id* column in the Qshot task page).
+  - `Assigned`: The user’s *OmniPlan Name* as it appears in Qshot. Must match one existing Qshot user.
+  - `Start` and `End`: Dates in formats accepted by the importer (e.g. `dd/mm/yyyy`).
+
+  The following can be left out, though Qshot will show a warning
+  - `qSeqCode`: The sequence code from Qshot. This must match how sequences are named in Qshot.
+  - `qStep`: The Qshot step name. Must match the step naming used in Qshot.
+
+- Confirm that each OmniPlan task you want to sync has a valid `qID`. Do not rely on task names alone; the importer matches tasks *only* by `qID`.
+
+- Keep OmniPlan user assignments consistent with the exact user short names as set in Qshot.
+- If a user name in OmniPlan differs from Qshot, it won’t sync. Update the **OmniPlan Username** column on the Admin/User page in Qshot.
+
+- Before exporting from OmniPlan, review:
+  - Each relevant task line includes `qID`.
+  - Dates are correct and formatted correctly.
+  - Users and steps are spelled exactly as they appear in Qshot.
+
+- When the CSV is imported, tasks with matching IDs and codes update automatically:
+  - Existing Qshot task user assignments update to match OmniPlan’s `Assigned` user.
+  - Start and end dates in Qshot adjust to match OmniPlan’s `Start` and `End`.
+  - Tasks without matching users or steps remain unchanged.
+
+- If issues occur, check the messages sjhown in the comman window by the importer, and check against the CSV content. Adjust any non-matching fields in OmniPlan and export again.
+
+- After running the importer, a summary of changes is logged. Examine these logs to confirm that tasks and assignments updated as intended.
+
+The importer saves an undo log in case something goes very wrong, but the actual undo functionality has not been implemented yet.
+
+------------------------------------------------------------------------------------------
+
+
+Features:
+- Reads OmniPlan task data from CSV files and maps them to Qshot tasks.
+- Synchronizes user assignments and task dates.
+- Provides validation for missing or mismatched tasks and users.
+- Supports saving change logs and generating Markdown summaries.
+
+Classes:
+- `OmniEntry`: Represents a task entry in the OmniPlan system.
+- `MatchResult`: Categorizes matched Qshot and OmniPlan tasks.
+- `Validator`: Validates the consistency of OmniPlan and Qshot data.
+- `Matcher`: Matches and categorizes OmniPlan tasks with Qshot tasks.
+- `QshotData`: Retrieves Qshot tasks and user data.
+
+Functions:
+- `read_csv_data`: Parse OmniPlan CSV into OmniEntry objects.
+- `sync_task_users`: Update user assignments in Qshot tasks and related data.
+- `sync_dates`: Synchronize task start and due dates.
+- `save_changes_log`: Save change details as JSON and Markdown summaries.
+- `import_omniplan_tasks`: Main function for syncing OmniPlan and Qshot tasks.
+
+
+Command Line Interface:
+- Supports arguments for input file path, interactive mode, and dry-run simulation. ::
+
+    usage: import_omniplan_tasks.py [-h] [-interactive] [-dry_run] [-testdb] filepath
+
+    positional arguments:
+      filepath      Path to CSV file
+
+    optional arguments:
+      -interactive  Ask for confirmation before saving to database
+      -dry_run      Run sync without saving any changes
+      -testdb       Use test database
+
 """
 
 from __future__ import annotations
 
-import csv
+import os, sys
 import datetime as dt
+import csv
+import json
+import argparse
 from itertools import groupby
 from typing import Optional as opt, List, Tuple
 import sqlalchemy
-import qshot.sql.events
+
+if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
+
+
+if '-testdb' in sys.argv:
+	os.environ['QSHOT_TEST_DB'] = '1'
+
+from qshot import Path as Qpath
 from qshot.lib.prettytable import PrettyTable
 from qshot.sql.model import Task, User, Shot
+
 
 import logging
 import logging.handlers
@@ -40,16 +124,12 @@ LOG = _configure_logging(
 	socket_handler=__name__ == '__main__',
 	console_handler=__name__ == '__main__'
 )
-qshot.sql.events.NO_EVENTS2 = True
+
+#import qshot.sql.events
+#qshot.sql.events.NO_EVENTS2 = True
 
 ERROR_HANDLING = 'warn'
-
-# ToDo: Dont print errors: Store them in `self.warnings:list` on each object
-# CataStrophic errors (like csv not found, database deleted) that make anu kind of syncing impossible, should be pout in `self.errors`
-# Change `strcit` arguments to `error_level` with optiins `ignore`, `warn`, `strict`, `fail_immediately`
-# If `strict`, print all warnings at the end and then raise exception,
-# rather than raising it right away
-# if `fail_immediately`, raise exception immediately on first error found
+LOG_DIR = 'S:\Schedule\qshot\omniplan_imports'
 
 
 
@@ -136,7 +216,6 @@ def read_csv_data(file_path: str) -> list[OmniEntry]:
 	     OmniEntry(370246, Markus, light, q001.0),
 	    etc
 	"""
-##	missing_id = []
 	with open(file_path, 'r', encoding='utf-8-sig') as file:
 		reader = csv.DictReader(file)
 		data = [dict(row) for row in reader]
@@ -149,7 +228,6 @@ def read_csv_data(file_path: str) -> list[OmniEntry]:
 			name = row[_OmniKeys.CODE] or row["Title"]
 			if name.startswith('q'):
 				LOG.warning(f'No id on {name} - skipping')
-##				missing_id.append((row[_OmniKeys.CODE] or row["Title"]).lower())
 	return result
 
 
@@ -198,29 +276,19 @@ def sync_task_users(
 	LOG.debug((
 		f'{seq_task.code} qshot: {[usr.fm_nickname for usr in seq_task.users]} - omni: {omni.user} '
 	))
-	changes.append([
-		'Task', seq_task.id, 'users',
-		[usr.id for usr in seq_task.users],
-		[user.id]
-	]) # eg: ['Task', 370246, 'users', [1146], [1146]]
-
-	# Example of task before:
-	#  seq_task:
-	#      Task('fullgass/q001.0_light/PatriciaD. Cid/wtg', id=370246)
-	#  seq_task.users:
-	#      [<User('patricia.cid', id=1061)]
+	changes.append({
+		"task_id": seq_task.id,
+		"task_code": seq_task.code,
+		"column": "users",
+		"old_value": [usr.id for usr in seq_task.users],
+		"new_value": [user.id],
+		"old_user": seq_task.usernames,
+		"new_user": user.fm_nickname
+	})
 
 	if not dry_run:
 		seq_task.users = [user]
 		seq_task.usernames = user.shortname
-
-	# Example of task after:
-	#  seq_task:
-	#      Task('fullgass/q001.0_light/Markus.B/wtg', id=370246)
-	#                                  ~~~~~~~~
-	#  seq_task.users:
-	#      [<User('markus.bruland', id=1146)]
-	#              ~~~~~~~~~~~~~~
 
 	# Update tasks on all shots linked to sequence
 	seq_shots: list[Shot] = shots_by_seq[seq_task.sequence_id]
@@ -229,17 +297,17 @@ def sync_task_users(
 		shot_tasks = [t for t in shot.tasks if t.step == seq_task.step]
 		if shot_tasks:
 			shot_task: Task = shot_tasks[0]
-			LOG.debug(
-				f'{shot_task.code}'
-				f' users:  {[usr.shortname for usr in shot_task.users]}'
-				f' > {[user.shortname]}'
-			)
+			LOG.debug(f'{shot_task.code} users:  {[usr.shortname for usr in shot_task.users]} > {[user.shortname]}')
 
-			changes.append([
-				'Task', shot_task.id, 'users',
-				[usr.id for usr in shot_task.users],
-				[user.id]
-			]) # eg ['Task', 367556, 'users', [1061], [1146]]
+			changes.append({
+				"task_id": shot_task.id,
+				"task_code": shot_task.code,
+				"column": "users",
+				"old_value": [usr.id for usr in shot_task.users],
+				"new_value": [user.id],
+				"old_user": shot_task.usernames,
+				"new_user": user.fm_nickname
+			})
 
 			if not dry_run:
 				shot_task.users = [user]
@@ -247,32 +315,44 @@ def sync_task_users(
 	return changes
 
 def sync_dates(
-	seq_task:Task,
-	omni:OmniEntry,
-	column:str,
-	shots_by_seq:dict[int, list[Shot]],
-    dry_run:bool
-):
+	seq_task: Task,
+	omni: OmniEntry,
+	column: str,
+	shots_by_seq: dict[int, list[Shot]],
+	dry_run: bool
+) -> None:
 	changes = []
 	seq_date = getattr(seq_task, column)
 	omni_date = omni[column]
 	if seq_date != omni_date:
 		LOG.debug(f'{seq_task.code} {column} = {seq_date} > {omni_date}')
-		changes.append([
-			'Task', seq_task.id, column,
-			seq_date, omni_date
-		])
+		changes.append({
+			"task_id": seq_task.id,
+			"task_code": seq_task.code,
+			"column": column,
+			"old_value": seq_date,
+			"new_value": omni_date,
+			"old_user": None,
+			"new_user": None
+		})
 		if not dry_run:
 			setattr(seq_task, column, omni_date)
+
 		seq_shots = shots_by_seq[seq_task.sequence_id]
 		for shot in seq_shots:
 			shot_tasks = [t for t in shot.tasks if t.step == seq_task.step]
 			if shot_tasks:
 				shot_task = shot_tasks[0]
-				LOG.debug(f'   {shot_task.code} {column} = {shot_task[column]} > {omni_date}')
-				changes.append([
-					'Task', shot_task.id, column, shot_task[column], omni_date
-				])
+				LOG.debug(f'   {shot_task.code} {column} = {getattr(shot_task, column)} > {omni_date}')
+				changes.append({
+					"task_id": shot_task.id,
+					"task_code": shot_task.code,
+					"column": column,
+					"old_value": getattr(shot_task, column),
+					"new_value": omni_date,
+					"old_user": None,
+					"new_user": None
+				})
 
 				if not dry_run:
 					setattr(shot_task, column, omni_date)
@@ -288,7 +368,6 @@ class QshotData(object):
 	def _get_qshot_tasks(self, task_ids: list[int], strict: bool) -> list[Task]:
 		tasks: list[Task] = Task.find(Task.id.in_(task_ids))
 
-		# maybe move back to main
 		found_task_ids = [t.id for t in tasks]
 		missing_in_qshot = [id for id in task_ids if id not in found_task_ids]
 		if missing_in_qshot:
@@ -371,6 +450,8 @@ def _plural(objects):
 		's': '' if count==1 else 's',
 		'es':  'es' if count==1 else ''
 	}
+
+
 class Matcher(object):
 	"""Matches Omni data with Qshot data to synchronize tasks and users."""
 	def __init__(self, omni_data: list[OmniEntry], qshot_data, sync_different_user: bool = True, strict: bool = False):
@@ -434,9 +515,6 @@ class Matcher(object):
 		 <User('martin.fatnes', id=1072)),
 		 ...
 		"""
-		##tasks = {t for t in tasks if t.id in (357413,376059,370245,370246,374076)}
-		##omni_dict = {id: omni_dict.get(id) for id in (357413,376059,370245,370246,374076)}
-		##usr = {name: user_by_name.get(name) for name in ('Chris','Johannes','Markus', 'Martin F.' )}
 		matches = []
 		no_match = []
 		for t in tasks:
@@ -551,7 +629,8 @@ class Matcher(object):
 					if print_tasks:
 						print(table)
 
-def main(file_path, dry_run=False):
+
+def import_omniplan_tasks(file_path, dry_run=False, interactive=True):
 	"""Main function for synchronizing OmniPlan and Qshot tasks."""
 	omni_data = read_csv_data(file_path)
 	omni_dict = {omni.id: omni for omni in omni_data if omni.id}
@@ -590,6 +669,8 @@ def main(file_path, dry_run=False):
 		shots_by_seq[shot.sequence_id].append(shot)
 	# ..................................................................................
 
+	if interactive and not dry_run:
+		input('\nPress Enter to continue, or close this window...')
 	changes = []
 
 	for seq_task, omni, user in match_result.all_user_changes:
@@ -603,85 +684,55 @@ def main(file_path, dry_run=False):
 
 	if not dry_run:
 		Task.commit()
+	return changes
 
 
+INTERACTIVE = True
 if __name__ == "__main__":
-	# fla_shots_v5.csv
-	main('omniplan.csv', dry_run=False)
+	parser = argparse.ArgumentParser()
+	parser.add_argument(
+		'filepath', default='omniplan.csv', help='Path to CSV file'
+	)
+	parser.add_argument(
+		'-interactive', action='store_true',
+		help='Ask for confirmation before saving to database'
+	)
+	parser.add_argument(
+		'-dry_run', action='store_true',
+		help='Run sync without saving any changes'
+	)
+	#parser.add_argument(
+	#	'-strict', action='store_true',
+	#	help='Die immediately on any errors, instead of importing those tasks that dont have errors')
+	parser.add_argument(
+		'-testdb', action='store_true',
+		help='Use test database')
+	args = parser.parse_args()
+	if args.dry_run:
+		print('Test run - no changes will be saved!')
+	if args.interactive:
+		try:
+			changes = import_omniplan_tasks(
+				args.filepath, dry_run=args.dry_run, interactive=args.interactive
+			)
+		except Exception as err:
+			import traceback
+			print(traceback.format_exc())
+			qshot.report_exception(print_=False)
+			input('\nMiserable failure :-(')
+			sys.exit(666)
+	else:
+		changes = import_omniplan_tasks(
+			args.filepath, dry_run=args.dry_run, interactive=args.interactive
+		)
 
-"""
-from enum import Enum, auto
-from typing import List, Optional, Any
+	from qshot.programs.omniplan.save_changelogs import ChangesLogger
+	changelogs = ChangesLogger(changes, args.filepath)
+	changelogs.save_all()
 
-class ErrorLevel(Enum):
-    IGNORE = auto()
-    WARN = auto()
-    STRICT = auto()
-    FAIL_IMMEDIATELY = auto()
-
-class SyncError:
-    def __init__(self, message: str, error_type: str):
-        self.message = message
-        self.error_type = error_type
-
-class ErrorTracker:
-    def __init__(self, error_level: ErrorLevel = ErrorLevel.WARN):
-        self.errors: List[SyncError] = []
-        self.warnings: List[SyncError] = []
-        self.error_level = error_level
-
-    def add_error(self, message: str, error_type: str = 'generic'):
-        error = SyncError(message, error_type)
-
-        if self.error_level == ErrorLevel.IGNORE:
-            return
-
-        if self.error_level == ErrorLevel.WARN:
-            self.warnings.append(error)
-
-        if self.error_level == ErrorLevel.STRICT:
-            self.errors.append(error)
-
-        if self.error_level == ErrorLevel.FAIL_IMMEDIATELY:
-            raise ValueError(f"{error_type}: {message}")
-
-    def check_errors(self):
-        if self.error_level == ErrorLevel.STRICT and self.errors:
-            raise ValueError("\n".join(
-                f"{error.error_type}: {error.message}"
-                for error in self.errors
-            ))
-
-
-from dataclasses import dataclass, field
-from typing import Optional, List
-from error_handling import ErrorLevel  # Assumes previous artifact
-
-@dataclass
-class SyncConfig:
-    "" "Configuration for Qshot-OmniPlan synchronization."" "
-    error_level: ErrorLevel = ErrorLevel.WARN
-    dry_run: bool = False
-    sync_different_user: bool = True
-    log_level: str = 'INFO'
-
-    # Flexible date parsing configurations
-    date_formats: List[str] = field(default_factory=lambda: [
-        '%Y-%m-%d',
-        '%d/%m/%Y',
-        '%m/%d/%Y'
-    ])
-
-    # Optional custom user mapping
-    user_mappings: dict = field(default_factory=dict)
-
-    # Ignored or special case handling
-    ignore_steps: List[str] = field(default_factory=list)
-
-    def validate(self) -> Optional[List[str]]:
-        "" "Validate configuration parameters."" "
-        issues = []
-        if not self.date_formats:
-            issues.append("At least one date format must be specified")
-        return issues if issues else None
-"""
+	if args.interactive or 1:
+		print(f"Saved logs to {changelogs.folder}.")
+		if input(
+			'Press F, then Enter, to open log folder. Press Enter to exit...\n'
+			).lower() =='f':
+			changelogs.summary_file.selectfile()

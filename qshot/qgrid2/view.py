@@ -50,9 +50,13 @@ def _cast(cls, obj):
 
 class _GroupingMixin(object):
 
-	def _viewSetGrouping(self, columns):#, refreshModel=True):
+	def _viewSetGrouping(self,
+						 columns # type: list[dict]
+						 ):#, refreshModel=True):
 		"""
 		Make a few changes to view when grouping
+
+		`columns` may be something like `[{'collapse': False, 'column': u'value1', 'groupSort': [], 'rowSort': []}]`
 		"""
 		self = _cast(TreeView, self)
 		self._log.debug('')
@@ -98,6 +102,8 @@ class _GroupingMixin(object):
 			#self.setColumnWidth(0, (width + offsetPerGroupLevel + extraWidth))
 			width = _qgconf.firstColWidth
 			extraWidth = 0 #10 if len(columns)==1 else 12
+			#if _qgconf.SUBCHILDREN_TEST and any([hasattr(x, 'subChildren') for x in self.model().store.allItems]):
+			#	extraWidth += 25
 			offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
 
 			_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
@@ -109,6 +115,8 @@ class _GroupingMixin(object):
 				groupLevelCount = len(self.CONTROLLER.gridGrouping())
 				width = _qgconf.firstColWidth
 				extraWidth = 0#10 if len(columns)==1 else 12
+				#if _qgconf.SUBCHILDREN_TEST and any([hasattr(x, 'subChildren') for x in self.model().store.allItems]):
+				#	extraWidth += 25
 				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
 				_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
 			else:

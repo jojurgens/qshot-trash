@@ -1,23 +1,19 @@
 """
-The `CoreApp` class serves as the foundation for many apps in QShot. It
-handles the core functionalities such as managing context changes,
-logging, error reporting, and maintaining relationships between parent and
-child apps or widgets.
+The `CoreApp` class is a common starting point for QShot applications
+- both gui and commandline. It manages essential functionalities such as
+context changes, logging, error reporting, and communication between
+parent and child apps or widgets.
 
-CoreApp is typically extended by child classes that provide more specific
-functionality, such as a GUI or handling user interaction. It also
-facilitates error logging (e.g., with RollBar), user management, context
-propagation, and state updates between different parts of an application.
-The class is designed to be flexible, supporting both GUI and non-GUI
-environments, and its methods allow for extensibility in handling various
-application-specific logic.
+The main purpose of CoreApp is to manage application/gui state,
+and to effeciently push state changes to all child widgets.
+
 
 The class includes methods to:
 - Connect widgets or child objects to the core application, allowing them to receive
   updates on context changes.
 - Subscribe widgets to specific data changes in the context.
 - Report messages, errors, and logs through external services such as RollBar.
-- Handle GUI-specific behaviors like showing pop-up messages, warnings, or errors.
+- Handle gui-specific behaviors like showing pop-up messages, warnings, or errors.
 - Handle child-parent relationships between apps, allowing for more structured application behavior.
 """
 
@@ -48,17 +44,28 @@ if qshot.TYPE_CHECKING:
 	from qshot.apps.qclock.gui.activity_panel.activity_panel import ActivityApp # type: ignore
 	from qshot.entities.project.form.create_project_form import CreateProjectApp # type: ignore
 
+class Context(object):
+	"""
+	The context represents the current state of the application.
+	It is usually used to store data that needs to be shared across
+	different parts of the app.
+
+	CoreApp allows child widgets to depend on the context in two ways:
+
+	 - **Connected Widgets** receive the entire context evey time it changes.
+	 - **Subscribed widgets** only recieves data when specific 'subscribed to'
+	    properties on the context change.
+	"""
+	# The Context class is simply a container for data, so it will have to be
+	# implemented from scratch in each app. This is just a bare bones implementation
+	# for demonstration purposes, but we may implement more stuff here later.
+
 
 class CoreApp(object):
 	_name = ''
 	_version = 0
 	_minor_version = 0
 	_log = None # type: qshot.loggers.QshotLogger # type: ignore
-
-	@property
-	def _id(self):
-		qshot.RAISE_HELL('appi_id')
-		return self.app_id_2024
 
 	def __init__(
 		    self,
@@ -72,21 +79,24 @@ class CoreApp(object):
 		Base class for apps. This won't do much on its own, as it is designed to be
 		subclassed by more specific app classes.
 
-        Initializes core properties like app ID, versioning, logging, error reporting,
-        whether it's runnin in a gui, and context management.
+        Initializes core properties like app id, versioning, logging, error reporting,
+        whether it's running in a gui, and context management.
 
-        If a parent app is passed, it inherits certain attributes such as
-        error reporting and logging handlers.
+       If a parent application is provided, it inherits error
+	   reporting and logging handlers from the parent.
 
-        - `attach_errorlogger`: Whether to attach the error logger to sys.stderr.
-        - `report_exceptions`: Whether to report exceptions.
-        - `parent_app`: Parent app - usually None, but may be the main QShot app.
-        - `running_gui`: A flag to indicate whether the app is running in a GUI environment.
+        Args:
+            attach_errorlogger (bool):
+                Whether to attach the error logger to sys.stderr.
+            report_exceptions (bool):
+                Whether to report exceptions.
+            parent_app (CoreApp, optional):
+                The parent application, typically None or the main QShot app.
+            running_gui (bool):
+                Indicates if the app is running in a GUI environment.
 
-
+        Raises `Exception` if any unexpected keyword arguments are provided.
 		"""
-		if swallow:
-			qshot.RAISE_HELL('I swallowed')
 		self.app_id_2024 = (self._name, self._version)
 		self._version_str = (
 			'{_name} {_version}-beta{_minor_version}'.format(
@@ -133,7 +143,7 @@ class CoreApp(object):
 		self._previous_context = self.context
 
 	def set_context(self, context):
-		"""Sets the current context for the app and pushes the context to all child objects."""
+		"""Sets a new context for the app and pushes the context to all child objects."""
 		self.context = context
 		self.push_context()
 
@@ -147,8 +157,9 @@ class CoreApp(object):
 	def push_context(self):
 		"""
 		Pushes the current context to all connected child widgets or objects (usually
-		Qt widgets). These will have registered themselves with the app by calling
-		`app.connect()`.
+		Qt widgets). Calls their `contextChanged` or `context_changed` methods with the updated
+		context - and updates subscribed child objects with specific context
+		data changes.
 
 		Any object that has a method named either ``contextChanged`` or
 		``context_changed`` are called with the context. It is then up to each
@@ -255,14 +266,9 @@ class CoreApp(object):
 		The child object must implement a `contextChanged` or `context_changed` method to
 		handle these updates.
 
-		This is similar to
-		children that are subscribing to specific context property changes -
+		This is similar to children that are subscribing to specific context property changes -
 		the difference being that it will get called on *all* context changes,
 		rather than only when the subscribed property is changed.
-
-		Parameters:
-		- `child`: The child object (usually a Qt widget) to connect to the app.
-		- `secret`: Stupid debug
 		"""
 		if not secret:
 			qshot.RAISE_HELL('Use _connect_child()')
@@ -270,6 +276,16 @@ class CoreApp(object):
 			self._log.debug('Connected child %s to app' % simpleRepr(child))
 			self._children.append(child)
 		return self
+
+	#def _app_connect2(self, child, setter=None):
+	#	# 2024 refactor
+	#	# Setter: The method on the child that should be called with context changes.
+	#	# If None, we will look for a method named either context_changed or contextChanged
+	#	# on the child and use that
+	#	if child not in self._children2:
+	#		self._log.debug('Connected child %s to app' % simpleRepr(child))
+	#		self._children2.append((child, self.message_))
+
 
 	def register_widget(self, objectName, widget, *x, **xx):
 		"""
@@ -279,6 +295,7 @@ class CoreApp(object):
 		if qshot.__version__.startswith('4'):
 			qshot.RAISE_HELL('Use _connect_child()')
 		self._connect_child(widget)
+
 
 	def subscribe(self, widget, keys):
 		"""
@@ -314,11 +331,11 @@ class CoreApp(object):
 		Sends a message to an external logging service (like RollBar, or any other service we may support in the future).
 
 		Parameters:
-		- msg: The message to log.
-		- extra_data: Additional metadata to include with the log message.
-		- payload_data: Specific data about the environment or app state to be included.
-		- level: The log level (e.g., 'info', 'error').
-		- prefix: An optional prefix for the message text.
+            msg (str): The message to log.
+            extra_data (dict, optional): Additional metadata.
+            payload_data (dict, optional): Environment or app state data.
+            level (str): Log level (e.g., 'info', 'error').
+            prefix (str): Optional message prefix.
 		"""
 		assert msg
 		payload_data = payload_data or {}
@@ -341,7 +358,7 @@ class CoreApp(object):
 
 	def show_message(self, text='', timeout=2000):
 		"""
-		Shows given text in a popup box when running in gui (not a QmessageBox!),
+		Shows given text in a popup label widget when running in gui (not a QmessageBox!),
 		or just prints the message text if running commandline.
 		"""
 		if self._running_gui:
@@ -354,10 +371,9 @@ class CoreApp(object):
 		"""
 		Shows an error message to the user.  If running in a gui, it will show an error dialog.
 		Otherwise, it raises an Exception.
-
-		Parameters:
-		- text: The error message to display.
-		- dialog_title: The title of the error dialog (for GUI environments).
+        Args:
+            text (str): The error message.
+            dialog_title (str): Title for the error dialog.
 		"""
 		if self._running_gui:
 			self.window.showError(title=dialog_title, message=text)
@@ -366,13 +382,16 @@ class CoreApp(object):
 
 	def show_warning(self, text='', dialog_title='', none_gui='warn'):
 		"""
-		Displays a warning message. Depending on the environment, it will either show a GUI warning dialog,
-		print the warning, or raise a RuntimeError.
-
-		Parameters:
-		- text: The warning message to display.
-		- dialog_title: The title of the warning dialog (for GUI environments).
-		- none_gui: How to handle non-GUI environments ('warn' will log the warning, 'raise' will raise an error).
+		Displays a warning message. Depending on the environment, it will either show
+		a Qt warning dialog, print the warning, or raise a RuntimeError.
+        Args:
+            text (str):
+                The warning message.
+            dialog_title (str):
+                Title for the warning dialog when running in a Qt gui.
+            none_gui (str):
+                Handling method for non-GUI environments ('warn' to log,
+                'raise' to raise an error).
 		"""
 		if self._running_gui:
 			self.window.showWarning(title=dialog_title, message=text)
@@ -386,18 +405,17 @@ class CoreApp(object):
 
 	def save_settings(self):
 		"""
-		Need to figure out the best way to do this...
+        Save application settings.
 
-		Qshot uses QSettings, but that sucks in multiple ways. So should we use
-		json, yaml, .ini files, database?
+        Implementation pending. Consider using JSON, YAML, INI files, or a database
+        for storing settings. Evaluate whether each widget should save its own state
+        or if the top-level GUI should manage it. Ensure unique identification for each
+        widget in the saved settings.
 
-		Database is probably the best, since user settings won't be bound to the
-		machine it is saved on. But maybe we should have a fallback to some kind
-		of local storage for offline use.
-
-		Should each widget save it's own state or should the top gui do it?
-
-		How to identify each widget in the saved settings. Qshot uses objectName(),
-		but that requires making sure that every objectName is unique
-		"""
+        Raises:
+            NotImplementedError:
+                Always raised to indicate the method should be implemented.
+        """
 		raise NotImplementedError('Havent figured this out yet')
+
+

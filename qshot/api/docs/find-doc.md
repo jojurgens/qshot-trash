@@ -1,23 +1,5 @@
 # Api Find
 
-- [Api Find](#api-find)
-  - [Using Test Database](#using-test-database)
-  - [Finding stuff](#finding-stuff)
-    - [find()](#find)
-    - [find\_one()](#find_one)
-    - [Filters](#filters)
-    - [Filter examples](#filter-examples)
-    - [Conditions dicts](#conditions-dicts)
-  - [Example](#example)
-  - [SqlAlchemy](#sqlalchemy)
-  - [Raw SQL queries](#raw-sql-queries)
-  - [Examples](#examples)
-  - [Condensed Summary](#condensed-summary)
-    - [Api summary](#api-summary)
-    - [Schema](#schema)
-    - [SqlAlchemy Summary](#sqlalchemy-summary)
-
-
 **Note**
 
   - Qshot 3 (the one everytone is using these days) has two versions of the `api` - `qshot.api` and `qshot.api2`
@@ -187,11 +169,22 @@ And so on. Et cetera. Ad infinitum.
 
 When using filters or keyword arguments, queries are combined with the equivalent of SQL's `AND` operator, meaning the result will match all the conditions you provide. For more complex queries where you want to use the equivalent of SQL's `OR` operators, you can use condition dicts:
 
-To find an entity where
- - column `foo` has value *bar*
+A condition dict contains list of filters (or nested dicts) with an optional `operator`:
+
+   - **conditions**: A list of individual clauses or nested condition dictionaries.
+   - **operator**: Specifies the logical relationship between the conditions. Possible values are :
+     - `'all'`: All child conditions/filters must be true.
+     - `'any'`: Equivalent to SQL _"OR"_ - at least one condition must be true.
+     - If no operator is specified, default is `all`.
+
+
+
+To find an entity where 
+- Column `foo` **equals** *bar*
  - **AND**
-   -  the column `type` is one of *'my_type'*, *'some_type'* and *'your_type'*
+   -  the value of  `type` is one of *'my_type'*, *'some_type'* and *'your_type'*
    -  **OR** the `project_id` is 1
+   -  
 ```python
 filters = [
     ["foo", "is", "bar"],
@@ -226,7 +219,7 @@ filters = [
 ```
 This will return all shots where...
 
-- `foo` equals *'bar'*
+- `foo` **equals** *'bar'*
 - **AND**
      - `project_id` is 1 **OR** `type` is *'my_type'*
   - **OR**
@@ -240,10 +233,9 @@ The syntax for conditions dicts are kind of a bitch.  If your query has no OR cl
 ## Example
 ```python
 """
-Please for the love of God and all that is holy, remember to
-activate the test environment before running any of the code
-in this page, or the REAL version of Qshot will be littered
-with projects named 'test_project'
+Please for the love of God and all that is holy, remember to activate
+the test environment before running any of the code in this page,
+or the production database will be littered with projects named 'test_project'
 """
 from _qshot_bootstrap import setup_test_environment
 setup_test_environment(username='booboo')

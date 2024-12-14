@@ -107,8 +107,6 @@ class Controller(QtCore.QObject):
 		         qsettingsRefactorHack2024 = None,
 
 		         colors = None, # not implemented
-##	             dark = True,
-##	             focusShit = True,
 		         thumbnailRatio = 1,
 	             htmlHeaders = None,
 

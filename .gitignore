@@ -81,3 +81,9 @@ _trash
 _crap
 /tests/work
 *.lnk
+/qshot/entities/note/_mini/note_edit-mini-gui.py
+/qshot/entities/note/page/note_page_query_test2.py
+/qshot/entities/note/page/note_page_query_test3.py
+
+*mine.*
+*trash.py
